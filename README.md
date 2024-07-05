@@ -6,7 +6,7 @@ PHP (v.^8.3) dan Composer (v.^2.7) sudah terinstall di PC masing-masing.
 
 ## Newcomer 🚅🚅
 
-1. Ketik _command_ `git clone: https://`[{personal_access_token}](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#personal-access-tokens-classic)`@github.com/monster-data-asia/psycho_app.git`.
+1. Ketik _command_ `git clone: https://`[{personal_access_token}](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#personal-access-tokens-classic)`@github.com/monster-data-asia/psycho-app.git`.
 2. Ketik _command_ `composer install` dan `npm install`.
 3. bikin `.env` file mandiri.
 4. Ketik command `php artisan key:generate` (untuk generate API KEY di environment file).
