@@ -26,6 +26,8 @@ class DashboardPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->sidebarCollapsibleOnDesktop()
+            ->registration()
+            ->emailVerification()
             ->id('dashboard')
             ->path('dashboard')
             ->login()
