@@ -8,11 +8,17 @@ use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Parables\Cuid\GeneratesCuid;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasRoles, GeneratesCuid;
+
+    public static function cuidColumn(): string
+    {
+        return 'user_id';
+    }
 
     /**
      * The attributes that are mass assignable.
