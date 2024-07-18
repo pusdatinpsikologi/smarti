@@ -7,7 +7,9 @@ export default {
         "node_modules/preline/dist/*.js",
     ],
     theme: {
-        extend: {},
+        fontFamily: {
+            helnue: ["Helvetica Neue", "sans-serif"],
+        },
     },
     plugins: [require("preline/plugin"), require("@tailwindcss/forms")],
 };

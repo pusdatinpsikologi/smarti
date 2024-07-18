@@ -10,7 +10,7 @@
 </head>
 
 <body>
-    <div class="container">@yield('content')</div>
+    <div class="font-helnue">@yield('content')</div>
 </body>
 
 </html>

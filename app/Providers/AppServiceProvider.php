@@ -24,7 +24,6 @@ class AppServiceProvider extends ServiceProvider
         LanguageSwitch::configureUsing(function (LanguageSwitch $switch) {
             $switch
                 ->locales(['id', 'en'])
-                ->visible(outsidePanels: true)
                 ->circular();
         });
     }
