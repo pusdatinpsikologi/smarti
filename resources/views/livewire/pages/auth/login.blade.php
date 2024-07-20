@@ -11,7 +11,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     /**
      * Handle an incoming authentication request.
      */
-    public function login(): void
+    public function login()
     {
         $this->validate();
 
@@ -23,11 +23,13 @@ new #[Layout('layouts.authentication')] class extends Component {
     }
 }; ?>
 
-<div>
+<div class="flex flex-col gap-5">
+    <h1 class="text-3xl">Login</h1>
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form wire:submit="login">
+    <form wire:submit="login" class="flex flex-col gap-2">
         <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('Email')" />
@@ -40,23 +42,23 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
 
-            <x-text-input wire:model="form.password" id="password" class="mt-1 block w-full" type="password"
-                name="password" required autocomplete="current-password" />
+            <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password" class="mt-1 block w-full"
+                type="password" name="password" required autocomplete="current-password" />
 
             <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
         </div>
 
         <!-- Remember Me -->
-        <div class="mt-4 block">
+        {{-- <div class="mt-4 block">
             <label for="remember" class="inline-flex items-center">
                 <input wire:model="form.remember" id="remember" type="checkbox"
                     class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
                     name="remember">
                 <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
             </label>
-        </div>
+        </div> --}}
 
-        <div class="mt-4 flex flex-1">
+        <div class="mt-4">
             {{-- @if (Route::has('password.request'))
             <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                 href="{{ route('password.request') }}" wire:navigate>
@@ -64,10 +66,8 @@ new #[Layout('layouts.authentication')] class extends Component {
             </a>
             @endif --}}
 
-            <button type="submit"
-                class="w-full items-center gap-x-2 rounded-lg border border-transparent bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-50">
-                {{ __('Login') }}
-            </button>
+            <livewire:components.preline-button name="Login" type="submit" />
         </div>
     </form>
-</div>
+    <a href="{{ route('register') }}" class="text-blue-600 text-center font-bold text-sm">Belum punya akun?</a>
+    </divv>
