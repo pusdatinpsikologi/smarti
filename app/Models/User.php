@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Parables\Cuid\GeneratesCuid;
-
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, GeneratesCuid;
+    use HasFactory, Notifiable, GeneratesCuid, HasRoles;
 
     public static function cuidColumn(): string
     {
