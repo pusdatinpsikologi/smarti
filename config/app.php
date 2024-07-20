@@ -117,4 +117,15 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+   |--------------------------------------------------------------------------
+    | Cuid2 Size
+    |--------------------------------------------------------------------------
+    |
+    | This value determines the size of Cuid2. Set this in your ".env" file.
+    |
+    */
+
+    'cuid_size' => env('CUID_SIZE', 15),
 ];
