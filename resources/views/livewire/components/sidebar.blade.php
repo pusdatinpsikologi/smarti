@@ -1,14 +1,15 @@
 <aside class="bg-white px-8 py-8">
     <nav class="flex min-h-screen w-[300px] flex-col space-x-2 lg:flex-col lg:space-x-0 lg:space-y-1">
-        <ul class="flex flex-col gap-4">
+        <div class="flex flex-col gap-4">
             <x-sidebar-link :href="route('dashboard')" wire:navigate.hover
                 :class="$currentRouteName ==='dashboard' ? 'bg-purple-ui text-white': ''">
                 {{ __('Dashboard') }}
             </x-sidebar-link>
 
-            <div id="test-section">
+            <div id="test-section flex gap-4 flex-col">
                 <span class="text-sm font-medium">Test</span>
-                <x-sidebar-link :href="route('profile')" wire:navigate.hover>
+                <x-sidebar-link :href="route('profile')" wire:navigate.hover
+                    :class="$currentRouteName ==='profile' ? 'bg-purple-ui text-white': ''">
                     {{ __('Test Tersedia') }}
                 </x-sidebar-link>
                 <x-sidebar-link :href="route('profile')" wire:navigate.hover>
@@ -50,6 +51,6 @@
                     {{ __('Akses') }}
                 </x-sidebar-link>
             </div>
-        </ul>
+        </div>
     </nav>
 </aside>
