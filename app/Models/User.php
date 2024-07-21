@@ -15,7 +15,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function cuidColumn(): string
     {
-        return 'user_id';
+        return 'app_id';
     }
 
     /**
