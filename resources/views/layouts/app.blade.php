@@ -25,10 +25,14 @@
         </header>
         @endif
 
-        <!-- Page Content -->
-        <main>
-            {{ $slot }}
-        </main>
+        <div class="flex gap-4">
+            <livewire:components.sidebar />
+            <!-- Page Content -->
+            <div class="w-full">
+                {{ $slot }}
+            </div>
+        </div>
+
     </div>
 </body>
 
