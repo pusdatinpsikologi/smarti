@@ -36,28 +36,31 @@ new #[Layout('layouts.authentication')] class extends Component
     }
 }; ?>
 
-<div>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password
-        reset link that will allow you to choose a new one.') }}
+<div class="h-full grid place-items-center">
+    <div class="flex flex-col gap-12 w-[400px] mx-auto my-28">
+        <h1 class="text-3xl font-bold">Lupa Password</h1>
+
+        <x-auth-session-status class="mb-4" :status="session('status')" />
+
+        <form wire:submit="sendPasswordResetLink">
+            <div>
+                <x-input-label for="email" :value="__('Email')" />
+                <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
+                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            </div>
+
+            <div class="flex items-center justify-end mt-4">
+                <livewire:components.preline-button name="Reset Password" type="submit" />
+            </div>
+        </form>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form wire:submit="sendPasswordResetLink">
-        <!-- Email Address -->
+    <div class="fixed bottom-8 flex">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required
-                autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <div class="fixed right-10 bottom-5">
+            <livewire:components.need-help-button />
         </div>
-    </form>
+    </div>
 </div>
