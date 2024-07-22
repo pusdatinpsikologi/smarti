@@ -23,6 +23,8 @@ export default {
                 "purple-ui": "#9370db",
                 "soft-blue-ui": "#F7FBFF",
                 "blue-ui": "#1982D2",
+                "chill-blue-ui": "#3F99DE",
+                "light-blue-ui": "#BBE1FE",
             },
             boxShadow: {
                 "need-help-shadow": "0px 1px 1px 0px rgba(0, 0, 0, 0.06)",

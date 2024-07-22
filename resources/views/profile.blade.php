@@ -1,21 +1,16 @@
 <x-app-layout>
-    <div class="py-6 space-y-6 mx-auto sm:px-6 lg:px-8">
-        <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-            <div class="max-w-xl">
-                <livewire:profile.update-profile-information-form />
-            </div>
+    <h2 class="font-quicksand font-bold text-3xl p-8">Profile</h2>
+    <div class="space-y-6 mx-auto">
+        <div class="px-8">
+            <livewire:profile.update-profile-information-form />
         </div>
 
-        <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-            <div class="max-w-xl">
-                <livewire:profile.update-password-form />
-            </div>
+        <div class="px-8">
+            <livewire:profile.update-password-form />
         </div>
 
-        <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-            <div class="max-w-xl">
-                <livewire:profile.delete-user-form />
-            </div>
+        <div class="px-8">
+            <livewire:profile.delete-user-form />
         </div>
     </div>
 </x-app-layout>
