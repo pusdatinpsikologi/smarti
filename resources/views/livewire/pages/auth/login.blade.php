@@ -23,51 +23,71 @@ new #[Layout('layouts.authentication')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-5">
-    <h1 class="text-3xl">Login</h1>
+<div>
+    <div class="flex flex-col gap-12 w-[400px] mx-auto my-28">
+        <h1 class="text-3xl font-bold">Login</h1>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+        <!-- Session Status -->
+        <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form wire:submit="login" class="flex flex-col gap-2">
-        <!-- Email Address -->
+        <form wire:submit="login" class="flex flex-col gap-4">
+            <!-- Email Address -->
+            <div>
+                <x-input-label for="email" :value="__('Email')" class="font-semibold" />
+                <x-text-input wire:model="form.email" id="email" class="mt-1 block w-full" type="email" name="email"
+                    required autofocus autocomplete="username" />
+                <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+            </div>
+
+            <!-- Password -->
+            <div class="mt-4">
+                <x-input-label for="password" :value="__('Password')" class="font-semibold" />
+
+                <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password"
+                    class="mt-1 block w-full" type="password" name="password" required
+                    autocomplete="current-password" />
+
+                <div class="float-right mt-2">
+                    <span class="text-sm text-blue-ui font-medium">Lupa Password</span>
+                </div>
+
+                <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+            </div>
+
+            <!-- Remember Me -->
+            {{-- <div class="mt-4 block">
+                <label for="remember" class="inline-flex items-center">
+                    <input wire:model="form.remember" id="remember" type="checkbox"
+                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
+                        name="remember">
+                    <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+                </label>
+            </div> --}}
+
+            <div class="mt-4 flex flex-col gap-4">
+                {{-- @if (Route::has('password.request'))
+                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    href="{{ route('password.request') }}" wire:navigate>
+                    {{ __('Forgot your password?') }}
+                </a>
+                @endif --}}
+
+                <div>
+                    <livewire:components.preline-button name="Login" type="submit" />
+                    <div class="pt-2">
+                        <p class="text-center">atau Login dengan</p>
+                    </div>
+                </div>
+                <livewire:components.preline-button name="Sign in with google" type="button" />
+            </div>
+        </form>
+    </div>
+    <div class="fixed bottom-8 flex">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="mt-1 block w-full" type="email" name="email"
-                required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+            <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password" class="mt-1 block w-full"
-                type="password" name="password" required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+        <div class="fixed right-10 bottom-5">
+            <livewire:components.need-help-button />
         </div>
-
-        <!-- Remember Me -->
-        {{-- <div class="mt-4 block">
-            <label for="remember" class="inline-flex items-center">
-                <input wire:model="form.remember" id="remember" type="checkbox"
-                    class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
-                    name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div> --}}
-
-        <div class="mt-4">
-            {{-- @if (Route::has('password.request'))
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
-                href="{{ route('password.request') }}" wire:navigate>
-                {{ __('Forgot your password?') }}
-            </a>
-            @endif --}}
-
-            <livewire:components.preline-button name="Login" type="submit" />
-        </div>
-    </form>
-    <a href="{{ route('register') }}" class="text-blue-600 text-center font-bold text-sm">Belum punya akun?</a>
-    </divv>
+    </div>
+</div>

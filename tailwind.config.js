@@ -16,9 +16,17 @@ export default {
         extend: {
             fontFamily: {
                 sans: ["Figtree", ...defaultTheme.fontFamily.sans],
+                inter: ["Inter", ...defaultTheme.fontFamily.sans],
+                quicksand: ["Quicksand", ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 "purple-ui": "#9370db",
+                "soft-blue-ui": "#F7FBFF",
+                "blue-ui": "#1982D2",
+            },
+            boxShadow: {
+                "need-help-shadow":
+                    "box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.06)",
             },
         },
     },
