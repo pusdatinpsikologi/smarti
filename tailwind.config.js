@@ -25,8 +25,8 @@ export default {
                 "blue-ui": "#1982D2",
             },
             boxShadow: {
-                "need-help-shadow":
-                    "box-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.06)",
+                "need-help-shadow": "0px 1px 1px 0px rgba(0, 0, 0, 0.06)",
+                "ui-yellow-horizon": "0px 4px 24px 0px #00000040",
             },
         },
     },
