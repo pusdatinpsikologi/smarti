@@ -16,8 +16,6 @@
         "vite": "^5.0"
     },
     "dependencies": {
-        "@preline/accordion": "^2.3.0",
-        "@preline/toggle-password": "^2.3.0",
         "preline": "^2.3.0"
     }
 }
