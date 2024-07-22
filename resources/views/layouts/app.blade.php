@@ -17,25 +17,32 @@
 </head>
 
 <body class="font-inter antialiased">
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
-        <livewire:layout.navigation />
+    <div class="bg-white dark:bg-gray-900 px-4 py-4">
 
-        <!-- Page Heading -->
-        @if (isset($header))
-        <header class="bg-white shadow dark:bg-gray-800">
-            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                {{ $header }}
-            </div>
-        </header>
-        @endif
-
-        <div class="flex gap-4">
-            <livewire:components.sidebar />
-            <!-- Page Content -->
-            <div class="w-full">
-                {{ $slot }}
-            </div>
+        <div class="fixed right-14 top-4">
+            <livewire:layout.navigation />
         </div>
+
+        <div class="flex">
+            <!-- Page Heading -->
+            @if (isset($header))
+            <header class="bg-white shadow dark:bg-gray-800">
+                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                    {{ $header }}
+                </div>
+            </header>
+            @endif
+
+            <div class="flex gap-4 flex-1">
+                <livewire:components.sidebar />
+                <!-- Page Content -->
+                <div class="w-full">
+                    {{ $slot }}
+                </div>
+            </div>
+
+        </div>
+
 
     </div>
 </body>
