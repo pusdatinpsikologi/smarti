@@ -20,6 +20,10 @@ Route::middleware("guest")->group(function () {
     Volt::route("sent-email", "pages.auth.sent-email")->name(
         "sent.email"
     );
+
+    Volt::route("user-profile", "pages.auth.register.company.user-profile")->name(
+        "register.company.user.profile"
+    );
 });
 
 Route::middleware("auth")->group(function () {
