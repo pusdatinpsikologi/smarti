@@ -45,12 +45,15 @@ new #[Layout('layouts.authentication')] class extends Component
         <form wire:submit="sendPasswordResetLink">
             <div>
                 <x-input-label for="email" :value="__('Email')" />
-                <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
+                <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required
+                    autofocus />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             <div class="flex items-center justify-end mt-10">
-                <livewire:components.preline-button name="Reset Password" type="submit" />
+                <x-primary-button class="text-white">
+                    Reset Passsword
+                </x-primary-button>
             </div>
         </form>
     </div>

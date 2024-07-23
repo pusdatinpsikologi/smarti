@@ -20,12 +20,12 @@
 <body class="font-inter text-gray-900 antialiased">
     <div class="md:h-[100vh] flex pt-6 sm:pt-0 dark:bg-gray-900 gap-4 p-5 bg-soft-blue-ui">
         <div class="fixed right-20">
-            <img src="{{ asset('assets/img/fpsi-yellow-horizon.png') }}" alt="fpsi logo" class="h-[126px]">
+            <x-icon-fpsi-yellow-horizon class="h-[126px]" />
         </div>
 
         <div class="w-full mt-5 px-6 py-6 overflow-hidden bg-blue-ui rounded-2xl flex flex-1 text-white">
             <div class="flex flex-col gap-20">
-                <img src="{{ asset('assets/img/header-ui.svg') }}" alt="header ui" class="w-[118px] h-[38px]">
+                <x-icon-header-ui class="w-[118px] h-[38px]" />
                 <div class="px-10 flex flex-col gap-6">
                     <div class="title">
                         <span class="text-4xl font-quicksand font-bold">Unlock Potential, <br> Discover
@@ -38,7 +38,7 @@
                             lebih cerah.</p>
                     </div>
                     <div>
-                        <img src="{{ asset('assets/img/hero-img.svg') }}" alt="hero ui">
+                        <x-icon-hero-img />
                     </div>
 
                 </div>

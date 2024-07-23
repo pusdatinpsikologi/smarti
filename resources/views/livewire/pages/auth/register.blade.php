@@ -53,50 +53,30 @@ new #[Layout("layouts.authentication")] class extends Component {
         <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
         <form wire:submit="register">
             <div class="mt-10 flex gap-x-[10px]">
-                <label
-                    for="compnay"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
-                >
-                    <input
-                        type="radio"
-                        id="compnay"
-                        name="account_type"
-                        class="hidden"
-                        checked
-                    />
-                    <x-icon-building class="h-6 w-6" />
+                <label for="compnay"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui">
+                    <input type="radio" id="compnay" name="account_type" class="hidden" checked />
+                    <x-icon-building-black class="h-6 w-6" />
                     Perusahaan
                 </label>
-                <label
-                    for="personal"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
-                >
-                    <input
-                        type="radio"
-                        id="personal"
-                        name="account_type"
-                        class="hidden"
-                    />
-                    <x-icon-user class="h-6 w-6" />
+                <label for="personal"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui">
+                    <input type="radio" id="personal" name="account_type" class="hidden" />
+                    <x-icon-user-black class="h-6 w-6" />
                     Personal
                 </label>
-                <label
-                    for="practitioners"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
-                >
-                    <input
-                        type="radio"
-                        id="practitioners"
-                        name="account_type"
-                        class="hidden"
-                    />
-                    <x-icon-stethoscope class="h-6 w-6" />
+                <label for="practitioners"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui">
+                    <input type="radio" id="practitioners" name="account_type" class="hidden" />
+                    <x-icon-stethoscope-black class="h-6 w-6" />
                     Praktisi
                 </label>
             </div>
 
             <div class="mt-10 flex items-center justify-end">
-                <livewire:components.preline-button name="Lanjutkan" type="submit" />
+                <x-primary-button class="text-white">
+                    {{ __('Lanjutkan')}}
+                </x-primary-button>
             </div>
         </form>
     </div>
@@ -104,10 +84,7 @@ new #[Layout("layouts.authentication")] class extends Component {
         <div>
             <span>
                 Udah punya akun?
-                <a
-                    href="{{ route("login") }}"
-                    class="font-bold text-blue-600"
-                >
+                <a href="{{ route('login') }}" class="font-bold text-blue-600">
                     Login disini
                 </a>
             </span>
