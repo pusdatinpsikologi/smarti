@@ -12,9 +12,9 @@ new #[Layout("layouts.authentication")] class extends Component {
     <div
         class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
     >
-        <button class="w-fit rounded bg-white p-4 shadow-chevron-button">
+        <a href="{{ route("register") }}" class="w-fit rounded bg-white p-4 shadow-chevron-button">
             <x-icon-chevron-left />
-        </button>
+        </a>
 
         <div>
             <hgroup class="flex items-center gap-x-4">
