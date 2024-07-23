@@ -38,9 +38,9 @@ new #[Layout("layouts.authentication")] class extends Component {
 }; ?>
 
 <div class="grid h-full place-items-center">
-    <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
+    <div class="mx-auto my-28 flex w-[400px] flex-col">
         <h2 class="text-2xl font-medium">Verifikasi</h2>
-        <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <div class="mb-[40px] text-sm text-gray-600 dark:text-gray-400">
             {{
             __('Kode verifikasi sudah dikirimkan ke email Anda
             alamat@email.com.')
@@ -61,7 +61,7 @@ new #[Layout("layouts.authentication")] class extends Component {
                 <x-input-error :messages="$errors->get('verify')" class="mt-2" />
             </div>
 
-            <div class="mt-4 flex items-center justify-between">
+            <div class="mt-[40px] flex items-center justify-between">
                 <x-primary-button class="text-white">
                     {{ __('Verifikasi')}}
                 </x-primary-button>
