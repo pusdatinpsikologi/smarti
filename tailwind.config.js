@@ -26,6 +26,8 @@ export default {
                 "blue-ui": "#1982D2",
                 "chill-blue-ui": "#3F99DE",
                 "light-blue-ui": "#BBE1FE",
+                "preline-dark": '#1F2937',
+                "preline-gray":"#E5E7EB"
             },
             boxShadow: {
                 "need-help-shadow": "0px 1px 1px 0px rgba(0, 0, 0, 0.06)",

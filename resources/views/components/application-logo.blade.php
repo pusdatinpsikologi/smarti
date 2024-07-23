@@ -1,1 +1,0 @@
-<img src="{{ asset('assets/img/fpsi-logo.jpg') }}" alt="fpsi logo" {{ $attributes }}>

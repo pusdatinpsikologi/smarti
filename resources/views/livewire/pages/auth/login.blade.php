@@ -24,7 +24,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 }; ?>
 
 <div>
-    <div class="flex flex-col gap-12 w-[400px] mx-auto my-28">
+    <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
         <h1 class="text-3xl font-bold">Login</h1>
 
         <!-- Session Status -->
@@ -34,8 +34,8 @@ new #[Layout('layouts.authentication')] class extends Component {
             <!-- Email Address -->
             <div>
                 <x-input-label for="email" :value="__('Email')" class="font-semibold" />
-                <x-text-input wire:model="form.email" placeholder="nama@email.com" id="email" class="mt-1 block w-full" type="email" name="email"
-                    required autofocus autocomplete="username" />
+                <x-text-input wire:model="form.email" placeholder="nama@email.com" id="email" class="mt-1 block w-full"
+                    type="email" name="email" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
 
@@ -48,7 +48,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="current-password" />
 
                 <div class="float-right mt-2">
-                    <span class="text-sm text-blue-ui font-medium">Lupa Password</span>
+                    <span class="text-blue-ui text-sm font-medium">Lupa Password</span>
                 </div>
 
                 <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
@@ -73,12 +73,22 @@ new #[Layout('layouts.authentication')] class extends Component {
                 @endif --}}
 
                 <div>
-                    <livewire:components.preline-button name="Login" type="submit" />
+                    <x-primary-button class="text-white">{{ __('Login') }}</x-primary-button>
                     <div class="pt-2">
                         <p class="text-center">atau Login dengan</p>
                     </div>
                 </div>
-                <livewire:components.preline-button name="Sign in with google" type="button" />
+                <x-primary-button class="text-preline-dark border-preline-gray bg-white hover:bg-gray-100">
+                    <div class="flex gap-2 justify-center">
+                        <div>
+                            <x-icon-google />
+                        </div>
+                        {{ __('Sign in with Google') }}
+                        <div class="flex justify-center items-center">
+                            <x-icon-chevron-right-black />
+                        </div>
+                    </div>
+                </x-primary-button>
             </div>
         </form>
     </div>
@@ -86,7 +96,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
         </div>
-        <div class="fixed right-10 bottom-5">
+        <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
         </div>
     </div>
