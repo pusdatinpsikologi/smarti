@@ -1,0 +1,120 @@
+<?php
+
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+
+new #[Layout("layouts.authentication")] class extends Component {
+    //
+};
+?>
+
+<div class="grid h-full place-items-center">
+    <div
+        class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
+    >
+        <a href="{{ route("register") }}" class="w-fit rounded bg-white p-4 shadow-chevron-button">
+            <x-icon-chevron-left />
+        </a>
+
+        <div>
+            <hgroup class="flex items-center gap-x-4">
+                <p class="inline-flex items-center space-x-[10px] text-blue-ui">
+                    <x-icon-user class="h-4 w-4" />
+                    <span>Akun Perusahaan</span>
+                </p>
+                <x-icon-chevron-right class="h-3 w-3" />
+                <p class="text-black-ui font-semibold">User</p>
+            </hgroup>
+            <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
+        </div>
+
+        <form action="{{ route("register.company.company.profile") }}" class="flex flex-col gap-[30px]">
+            <div>
+                <x-input-label
+                    for="name"
+                    :value="__('Nama Lengkap')"
+                    class="font-semibold"
+                />
+                <x-text-input
+                    wire:model="form.name"
+                    placeholder="Emilia"
+                    id="name"
+                    class="mt-1 block w-full"
+                    type="text"
+                    name="name"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.name')"
+                    class="mt-2"
+                />
+            </div>
+
+            <div>
+                <x-input-label
+                    for="email"
+                    :value="__('Email')"
+                    class="font-semibold"
+                />
+                <x-text-input
+                    wire:model="form.email"
+                    placeholder="me@emailia.com"
+                    id="email"
+                    class="mt-1 block w-full"
+                    type="email"
+                    name="email"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.email')"
+                    class="mt-2"
+                />
+            </div>
+
+            <div class="mt-4">
+                <x-input-label
+                    for="password"
+                    :value="__('Password')"
+                    class="font-semibold"
+                />
+
+                <x-text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs-toggle-password"
+                    class="mt-1 block w-full"
+                    type="password"
+                    placeholder="Password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                />
+
+                <x-text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs-toggle-password"
+                    class="mt-[10px] block w-full"
+                    type="password"
+                    placeholder="Konfirmasi Password"
+                    name="confirmPassword"
+                    required
+                    autocomplete="current-password"
+                />
+
+                <x-input-error
+                    :messages="$errors->get('form.password')"
+                    class="mt-2"
+                />
+            </div>
+
+            <div class="mt-10">
+                <x-primary-button class="text-white">
+                    Lanjut
+                </x-primary-button>
+            </div>
+        </form>
+    </div>
+</div>
