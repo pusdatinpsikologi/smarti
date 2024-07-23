@@ -33,7 +33,7 @@ new #[Layout("layouts.authentication")] class extends Component {
         </div>
 
         <form
-            action="{{ route("register.company.verify") }}"
+            action="{{ route("register.company.verify.email") }}"
             class="flex flex-col gap-[30px]"
         >
             <fieldset class="flex flex-col gap-y-[30px]">
