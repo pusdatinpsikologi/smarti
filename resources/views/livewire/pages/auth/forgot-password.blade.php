@@ -7,7 +7,7 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.authentication')] class extends Component
 {
     public string $email = '';
-
+    
     /**
      * Send a password reset link to the provided email address.
      */
@@ -42,7 +42,7 @@ new #[Layout('layouts.authentication')] class extends Component
 
         <x-auth-session-status class="mb-4" :status="session('status')" />
 
-        <form wire:submit="sendPasswordResetLink">
+        <form wire:submit="verifyEmailAddress">
             <div>
                 <x-input-label for="email" :value="__('Email')" />
                 <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
