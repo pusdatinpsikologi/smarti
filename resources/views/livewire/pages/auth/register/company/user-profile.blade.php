@@ -28,11 +28,11 @@ new #[Layout("layouts.authentication")] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
-        <form wire:submit="login" class="flex flex-col gap-[30px]">
+        <form action="{{ route("register.company.company.profile") }}" class="flex flex-col gap-[30px]">
             <div>
                 <x-input-label
                     for="name"
-                    :value="__('Name')"
+                    :value="__('Nama Lengkap')"
                     class="font-semibold"
                 />
                 <x-text-input
