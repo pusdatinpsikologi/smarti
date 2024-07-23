@@ -29,8 +29,8 @@ Route::middleware("guest")->group(function () {
         "register.company.company.profile"
     );
 
-    Volt::route("register/company/verify", "pages.auth.register.company.verify")->name(
-        "register.company.verify"
+    Volt::route("register/company/verify-email", "pages.auth.register.company.verify-email")->name(
+        "register.company.verify.email"
     );
 
     Volt::route("invite/company/user-profile", "pages.auth.register.company.invite.user-profile")->name(
