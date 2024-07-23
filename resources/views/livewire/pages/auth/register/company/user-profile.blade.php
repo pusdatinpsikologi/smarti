@@ -111,7 +111,9 @@ new #[Layout("layouts.authentication")] class extends Component {
             </div>
 
             <div class="mt-10">
-                <livewire:components.preline-button name="Lanjut" type="button" />
+                <x-primary-button class="text-white">
+                    Lanjut
+                </x-primary-button>
             </div>
         </form>
     </div>

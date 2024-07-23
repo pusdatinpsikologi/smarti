@@ -85,7 +85,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         </div>
                         {{ __('Sign in with Google') }}
                         <div class="flex justify-center items-center">
-                            <x-icon-chevron-right-black />
+                            <x-icon-chevron-right />
                         </div>
                     </div>
                 </x-primary-button>
