@@ -34,7 +34,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <!-- Email Address -->
             <div>
                 <x-input-label for="email" :value="__('Email')" class="font-semibold" />
-                <x-text-input wire:model="form.email" id="email" class="mt-1 block w-full" type="email" name="email"
+                <x-text-input wire:model="form.email" placeholder="nama@email.com" id="email" class="mt-1 block w-full" type="email" name="email"
                     required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
@@ -44,7 +44,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-input-label for="password" :value="__('Password')" class="font-semibold" />
 
                 <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password"
-                    class="mt-1 block w-full" type="password" name="password" required
+                    class="mt-1 block w-full" type="password" placeholder="Password" name="password" required
                     autocomplete="current-password" />
 
                 <div class="float-right mt-2">
