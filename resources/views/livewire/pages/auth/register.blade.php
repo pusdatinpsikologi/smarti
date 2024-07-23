@@ -105,7 +105,7 @@ new #[Layout("layouts.authentication")] class extends Component {
             <span>
                 Udah punya akun?
                 <a
-                    href="{{ route("register") }}"
+                    href="{{ route("login") }}"
                     class="font-bold text-blue-600"
                 >
                     Login disini
