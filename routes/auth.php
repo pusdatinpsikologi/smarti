@@ -25,6 +25,10 @@ Route::middleware("guest")->group(function () {
         "register.company.user.profile"
     );
 
+    Volt::route("register/personal/user-profile", "pages.auth.register.personal.user-profile")->name(
+        "register.personal.user.profile"
+    );
+
     Volt::route("register/company/company-profile", "pages.auth.register.company.company-profile")->name(
         "register.company.company.profile"
     );
