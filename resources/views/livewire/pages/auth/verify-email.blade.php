@@ -36,25 +36,33 @@ new #[Layout('layouts.authentication')] class extends Component
 }; ?>
 
 <div>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the
-        link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+    <div class="flex flex-col gap-12 w-[400px] mx-auto my-28">
+        <h2 class="text-2xl font-medium">Verifikasi</h2>
+        <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+            {{ __('Kode verifikasi sudah dikirimkan ke email Anda
+                                    alamat@email.com.') }}
+        </div>
 
-    @if (session('status') == 'verification-link-sent')
-    <div class="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
-        {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-    </div>
-    @endif
+        @if (session('status') == 'verification-link-sent')
+            <div class="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
+                {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+            </div>
+        @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <x-primary-button wire:click="sendVerification">
-            {{ __('Resend Verification Email') }}
-        </x-primary-button>
+        <form wire:submit>
+            <div>
+                <x-input-label for="verify" :value="__('Kode Verifikasi')" />
+                <x-text-input wire:model="verify" id="verify" placeholder="This is placeholder" class="block mt-1 w-full"
+                    type="verify" name="verify" required autofocus />
+                <x-input-error :messages="$errors->get('verify')" class="mt-2" />
+            </div>
 
-        <button wire:click="logout" type="submit"
-            class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
-            {{ __('Log Out') }}
-        </button>
+            <div class="mt-4 flex items-center justify-between">
+                <livewire:components.preline-button name="Verifikasi" type="submit" />
+                {{-- <x-primary-button wire:click="sendVerification"> --}}
+                {{-- {{ __('Resend Verification Email') }} --}}
+                {{-- </x-primary-button> --}}
+            </div>
+        </form>
     </div>
 </div>
