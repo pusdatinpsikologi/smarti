@@ -29,6 +29,7 @@ export default {
             boxShadow: {
                 "need-help-shadow": "0px 1px 1px 0px rgba(0, 0, 0, 0.06)",
                 "ui-yellow-horizon": "0px 4px 24px 0px #00000040",
+                "account-type": "0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012"
             },
         },
     },
