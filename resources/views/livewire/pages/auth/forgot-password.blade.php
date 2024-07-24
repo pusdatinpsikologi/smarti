@@ -4,8 +4,7 @@ use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.authentication')] class extends Component
-{
+new #[Layout('layouts.authentication')] class extends Component {
     public string $email = '';
 
     /**
@@ -20,9 +19,7 @@ new #[Layout('layouts.authentication')] class extends Component
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we
         // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $this->only('email')
-        );
+        $status = Password::sendResetLink($this->only('email'));
 
         if ($status != Password::RESET_LINK_SENT) {
             $this->addError('email', __($status));
@@ -36,8 +33,8 @@ new #[Layout('layouts.authentication')] class extends Component
     }
 }; ?>
 
-<div class="h-full grid place-items-center">
-    <div class="flex flex-col gap-12 w-[400px] mx-auto my-28">
+<div class="grid h-full place-items-center">
+    <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
         <h1 class="text-3xl font-bold">Lupa Password</h1>
 
         <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -45,13 +42,13 @@ new #[Layout('layouts.authentication')] class extends Component
         <form wire:submit="sendPasswordResetLink">
             <div>
                 <x-input-label for="email" :value="__('Email')" />
-                <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required
-                    autofocus />
+                <x-text-input wire:model="email" id="email" class="mt-1 block w-full" type="email" name="email"
+                    required autofocus />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
-            <div class="flex items-center justify-end mt-10">
-                <x-primary-button class="text-white">
+            <div class="mt-10 flex items-center justify-end">
+                <x-primary-button class="w-full text-white">
                     Reset Passsword
                 </x-primary-button>
             </div>
@@ -62,7 +59,7 @@ new #[Layout('layouts.authentication')] class extends Component
         <div>
             <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
         </div>
-        <div class="fixed right-10 bottom-5">
+        <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
         </div>
     </div>

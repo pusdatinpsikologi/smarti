@@ -36,6 +36,9 @@ export default {
                 "chevron-button": "0px 1px 2px 0px #0000000D",
                 "text-input": "0px 1px 2px 0px #0000000D"
             },
+            backgroundImage: {
+                'radial-gradient': "radial-gradient(50% 50% at 50% 35%, #FFFFFF 0%, #62AAE0 58.12%, #4399DA 77.27%, #1982D2 100%)"
+            }
         },
     },
 

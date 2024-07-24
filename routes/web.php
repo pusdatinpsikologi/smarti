@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
 
 Route::view('/', 'landing-page');
 
@@ -12,6 +13,7 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
-Route::view('onboard', 'onboard')->name('onboard');
+Route::view('onboard', 'onboard',)->middleware('auth')->name('onboard');
+Volt::route('profile-filling', 'pages.profile-filling')->middleware('auth')->name('profile-filling');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

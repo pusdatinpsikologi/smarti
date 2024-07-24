@@ -48,7 +48,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="current-password" />
 
                 <div class="float-right mt-2">
-                    <span class="text-blue-ui text-sm font-medium">Lupa Password</span>
+                    <span class="text-sm font-medium text-blue-ui">Lupa Password</span>
                 </div>
 
                 <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
@@ -73,18 +73,18 @@ new #[Layout('layouts.authentication')] class extends Component {
                 @endif --}}
 
                 <div>
-                    <x-primary-button class="text-white">{{ __('Login') }}</x-primary-button>
+                    <x-primary-button class="w-full text-white">{{ __('Login') }}</x-primary-button>
                     <div class="pt-2">
                         <p class="text-center">atau Login dengan</p>
                     </div>
                 </div>
-                <x-primary-button class="text-preline-dark border-preline-gray bg-white hover:bg-gray-100">
-                    <div class="flex gap-2 justify-center">
+                <x-primary-button class="w-full border-preline-gray bg-white text-preline-dark hover:bg-gray-100">
+                    <div class="flex justify-center gap-2">
                         <div>
                             <x-icon-google />
                         </div>
                         {{ __('Sign in with Google') }}
-                        <div class="flex justify-center items-center">
+                        <div class="flex items-center justify-center">
                             <x-icon-chevron-right />
                         </div>
                     </div>
