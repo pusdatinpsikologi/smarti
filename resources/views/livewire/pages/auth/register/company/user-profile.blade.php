@@ -9,8 +9,13 @@ new #[Layout('layouts.authentication')] class extends Component {
 ?>
 
 <div class="grid h-full place-items-center">
-    <div class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10">
-        <a href="{{ route('register') }}" class="w-fit rounded bg-white p-4 shadow-chevron-button">
+    <div
+        class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
+    >
+        <a
+            href="{{ route('register') }}"
+            class="w-fit rounded bg-white p-4 shadow-chevron-button"
+        >
             <x-icon-chevron-left />
         </a>
 
@@ -26,34 +31,89 @@ new #[Layout('layouts.authentication')] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
-        <form action="{{ route('register.company.company.profile') }}" class="flex flex-col gap-[30px]">
+        <form
+            action="{{ route('register.company.company.profile') }}"
+            class="flex flex-col gap-[30px]"
+        >
             <div>
-                <x-input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
-                <x-text-input wire:model="form.name" placeholder="Emilia" id="name" class="mt-1 block w-full"
-                    type="text" name="name" required autofocus autocomplete="username" />
-                <x-input-error :messages="$errors->get('form.name')" class="mt-2" />
+                <x-input-label
+                    for="name"
+                    :value="__('Nama Lengkap')"
+                    class="font-semibold"
+                />
+                <x-text-input
+                    wire:model="form.name"
+                    placeholder="Emilia"
+                    id="name"
+                    class="mt-1 block w-full"
+                    type="text"
+                    name="name"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.name')"
+                    class="mt-2"
+                />
             </div>
 
             <div>
-                <x-input-label for="email" :value="__('Email')" class="font-semibold" />
-                <x-text-input wire:model="form.email" placeholder="me@emailia.com" id="email"
-                    class="mt-1 block w-full" type="email" name="email" required autofocus
-                    autocomplete="username" />
-                <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+                <x-input-label
+                    for="email"
+                    :value="__('Email')"
+                    class="font-semibold"
+                />
+                <x-text-input
+                    wire:model="form.email"
+                    placeholder="me@emailia.com"
+                    id="email"
+                    class="mt-1 block w-full"
+                    type="email"
+                    name="email"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.email')"
+                    class="mt-2"
+                />
             </div>
 
             <div class="mt-4">
-                <x-input-label for="password" :value="__('Password')" class="font-semibold" />
+                <x-input-label
+                    for="password"
+                    :value="__('Password')"
+                    class="font-semibold"
+                />
 
-                <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password"
-                    class="mt-1 block w-full" type="password" placeholder="Password" name="password" required
-                    autocomplete="current-password" />
+                <x-text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs-toggle-password"
+                    class="mt-1 block w-full"
+                    type="password"
+                    placeholder="Password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                />
 
-                <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password"
-                    class="mt-[10px] block w-full" type="password" placeholder="Konfirmasi Password"
-                    name="confirmPassword" required autocomplete="current-password" />
+                <x-text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs-toggle-password"
+                    class="mt-[10px] block w-full"
+                    type="password"
+                    placeholder="Konfirmasi Password"
+                    name="confirmPassword"
+                    required
+                    autocomplete="current-password"
+                />
 
-                <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+                <x-input-error
+                    :messages="$errors->get('form.password')"
+                    class="mt-2"
+                />
             </div>
 
             <div class="mt-10">

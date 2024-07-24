@@ -6,6 +6,7 @@
         "prettier-plugin-tailwindcss"
     ],
     "pluginSearchDirs": false,
+    "singleQuote": true,
     "overrides": [
     {
       "files": ["*.blade.php"],
