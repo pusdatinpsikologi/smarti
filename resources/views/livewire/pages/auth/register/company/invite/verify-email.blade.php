@@ -45,7 +45,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         >
             {{
                 __('Kode verifikasi sudah dikirimkan ke email Anda
-                                                                                        alamat@email.com.')
+                                                                                                        alamat@email.com.')
             }}
         </p>
 
@@ -63,7 +63,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     for="verify"
                     :value="__('Kode Verifikasi')"
                 />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="verify"
                     id="verify"
                     placeholder="Emilia"

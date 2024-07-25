@@ -41,7 +41,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     :value="__('Email')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="form.email"
                     placeholder="nama@email.com"
                     id="email"
@@ -66,7 +66,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-input-toggle-password
+                <x-forms.text-input-toggle-password
                     wire:model="form.password"
                     id="hs-toggle-password"
                     class="mt-1 block w-full"

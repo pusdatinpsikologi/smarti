@@ -24,19 +24,22 @@ new #[Layout('layouts.profile')] class extends Component {
 
 <div class="mx-auto my-28 flex w-[478px] flex-col gap-8">
     @if ($step === 2)
-        <x-button-with-icon
+        <x-forms.button-with-icon
             wire:click="decreaseStep"
             class="h-[34px] w-[38px] border-preline-gray bg-white px-3 py-[10px] text-preline-dark hover:bg-gray-100"
         >
             <x-icon-chevron-left />
-        </x-button-with-icon>
+        </x-forms.button-with-icon>
     @endif
 
     <form class="flex flex-col gap-4">
         @if ($step === 1)
             <div class="flex flex-col gap-1">
-                <x-form-label for="birthplace" name="Tempat Lahir" />
-                <x-text-input
+                <x-forms.input-label
+                    for="birthplace"
+                    :value="__('Tempat Lahir')"
+                />
+                <x-forms.text-input
                     placeholder="Jakarta"
                     id="birthplace"
                     class="mt-1 block w-full"
@@ -47,58 +50,76 @@ new #[Layout('layouts.profile')] class extends Component {
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="birthdate" name="Tanggal Lahir" />
-                    <x-text-input type="date" name="birthdate" />
+                    <x-forms.input-label
+                        for="birthdate"
+                        :value="__('Tanggal Lahir')"
+                    />
+                    <x-forms.text-input type="date" name="birthdate" />
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="gender" name="Jenis Kelamin" />
-                    <x-select-box>
+                    <x-forms.input-label
+                        for="gender"
+                        :value="__('Jenis Kelamin')"
+                    />
+                    <x-forms.select-box>
                         <option value="pria">Pria</option>
                         <option value="wanita">Wanita</option>
-                    </x-select-box>
+                    </x-forms.select-box>
                 </div>
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="education" name="Pendidikan Terakhir" />
-                    <x-select-box>
+                    <x-forms.input-label
+                        for="education"
+                        :value="__('Pendidikan Terakhir')"
+                    />
+                    <x-forms.select-box>
                         <option value="sarjana">Sarjana</option>
                         <option value="d3">D3</option>
                         <option value="sma">SMA</option>
-                    </x-select-box>
+                    </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="major" name="Jurusan" />
-                    <x-text-input name="major" placeholder="Teknik Industri" />
+                    <x-forms.input-label for="major" :value="__('Jurusan')" />
+                    <x-forms.text-input
+                        name="major"
+                        placeholder="Teknik Industri"
+                    />
                 </div>
             </div>
             <div class="flex flex-col gap-1">
-                <x-form-label for="address" name="Address" />
-                <x-text-area
+                <x-forms.input-label for="address" :value="__('Address')" />
+                <x-forms.text-area
                     placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
                     class="h-[107px]"
                 />
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="province" name="Provinsi" />
-                    <x-select-box>
+                    <x-forms.input-label
+                        for="province"
+                        :value="__('Provinsi')"
+                    />
+                    <x-forms.select-box>
                         <option value="jabar">Jawa Barat</option>
-                    </x-select-box>
+                    </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-form-label for="city" name="Kota" />
-                    <x-select-box>
+                    <x-forms.input-label for="city" :value="__('Kota')" />
+                    <x-forms.select-box>
                         <option value="depok">Depok</option>
-                    </x-select-box>
+                    </x-forms.select-box>
                 </div>
             </div>
         @endif
 
         @if ($step === 2)
             <div class="flex flex-col gap-1">
-                <x-form-label for="phone_number" name="Nomor Ponsel" />
-                <x-text-input
+                <x-forms.input-label
+                    for="phone_number"
+                    :value="__('Nomor Ponsel')"
+                />
+                <x-forms.text-input
                     placeholder="08xxxxxxxxxx"
                     id="phone_number"
                     class="mt-1 block w-full"
@@ -108,8 +129,8 @@ new #[Layout('layouts.profile')] class extends Component {
                 />
             </div>
             <div class="flex flex-col gap-1">
-                <x-form-label for="nik" name="Nik" />
-                <x-text-input
+                <x-forms.input-label for="nik" :value="__('Nik')" />
+                <x-forms.text-input
                     placeholder="12345678"
                     id="nik"
                     class="mt-1 block w-full"
@@ -119,11 +140,11 @@ new #[Layout('layouts.profile')] class extends Component {
                 />
             </div>
             <div class="flex flex-col gap-1">
-                <x-form-label for="id_card" name="Upload KTP" />
+                <x-forms.input-label for="id_card" :value="__('Upload KTP')" />
                 <div
                     class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6"
                 >
-                    <x-file-upload></x-file-upload>
+                    <x-forms.file-upload></x-forms.file-upload>
                 </div>
             </div>
         @endif

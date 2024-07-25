@@ -47,7 +47,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <x-forms.input-label for="password" :value="__('Password')" />
 
-            <x-text-input
+            <x-forms.text-input
                 wire:model="password"
                 id="password"
                 class="mt-1 block w-full"

@@ -8,11 +8,5 @@
         <div class="px-8">
             <livewire:profile.update-data-form />
         </div>
-
-        {{--
-            <div class="px-8">
-            <livewire:profile.delete-user-form />
-            </div>
-        --}}
     </div>
 </x-app-layout>

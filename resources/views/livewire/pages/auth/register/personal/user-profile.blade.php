@@ -41,7 +41,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     :value="__('Nama Lengkap')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="form.name"
                     placeholder="Emilia"
                     id="name"
@@ -64,7 +64,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     :value="__('Email')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="form.email"
                     placeholder="me@emailia.com"
                     id="email"
@@ -88,7 +88,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-input-toggle-password
+                <x-forms.text-input-toggle-password
                     wire:model="form.password"
                     id="hs-toggle-password"
                     class="mt-1 block w-full"
@@ -99,7 +99,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="current-password"
                 />
 
-                <x-text-input-toggle-password
+                <x-forms.text-input-toggle-password
                     wire:model="form.password"
                     id="hs-toggle-password"
                     class="mt-[10px] block w-full"

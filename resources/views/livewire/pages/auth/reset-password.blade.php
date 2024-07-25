@@ -80,7 +80,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <!-- Email Address -->
         <div>
             <x-forms.input-label for="email" :value="__('Email')" />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="email"
                 id="email"
                 class="mt-1 block w-full"
@@ -96,7 +96,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <!-- Password -->
         <div class="mt-4">
             <x-forms.input-label for="password" :value="__('Password')" />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="password"
                 id="password"
                 class="mt-1 block w-full"
@@ -115,7 +115,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 :value="__('Confirm Password')"
             />
 
-            <x-text-input
+            <x-forms.text-input
                 wire:model="password_confirmation"
                 id="password_confirmation"
                 class="mt-1 block w-full"

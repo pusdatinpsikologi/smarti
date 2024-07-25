@@ -61,7 +61,7 @@ new class extends Component {
                     class="sr-only"
                 />
 
-                <x-text-input
+                <x-forms.text-input
                     wire:model="password"
                     id="password"
                     name="password"

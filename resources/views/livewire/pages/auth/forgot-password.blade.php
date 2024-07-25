@@ -42,7 +42,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="sendPasswordResetLink">
             <div>
                 <x-forms.input-label for="email" :value="__('Email')" />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="email"
                     id="email"
                     class="mt-1 block w-full"

@@ -25,7 +25,7 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-input
+                <x-forms.text-input
                     id="phone_number"
                     name="phone_number"
                     class="mt-1 block w-full"
@@ -39,10 +39,10 @@ new class extends Component {
                     :value="__('Jenis Kelamin')"
                     class="font-semibold"
                 />
-                <x-select-box>
+                <x-forms.select-box>
                     <option value="pria">Pria</option>
                     <option value="wanita">Wanita</option>
-                </x-select-box>
+                </x-forms.select-box>
             </div>
         </div>
 
@@ -54,7 +54,7 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-input
+                <x-forms.text-input
                     id="birthplace"
                     name="birthplace"
                     class="mt-1 block w-full"
@@ -68,7 +68,7 @@ new class extends Component {
                     :value="__('Tanggal Lahir')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     type="date"
                     id="birthdate"
                     name="birthdate"
@@ -85,11 +85,11 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-select-box>
+                <x-forms.select-box>
                     <option value="sarjana">Sarjana</option>
                     <option value="d3">D3</option>
                     <option value="sma">SMA</option>
-                </x-select-box>
+                </x-forms.select-box>
             </div>
 
             <div class="flex flex-1 flex-col gap-1">
@@ -98,7 +98,7 @@ new class extends Component {
                     :value="__('Jurusan')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     id="major"
                     name="major"
                     class="mt-1 block w-full"
@@ -114,7 +114,7 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-area
+                <x-forms.text-area
                     placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
                     class="h-[107px]"
                 />
@@ -129,11 +129,11 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-select-box>
+                <x-forms.select-box>
                     <option value="sarjana">Sarjana</option>
                     <option value="d3">D3</option>
                     <option value="sma">SMA</option>
-                </x-select-box>
+                </x-forms.select-box>
             </div>
 
             <div class="flex flex-1 flex-col gap-1">
@@ -142,9 +142,9 @@ new class extends Component {
                     :value="__('Kota')"
                     class="font-semibold"
                 />
-                <x-select-box>
+                <x-forms.select-box>
                     <option value="Jakarta">Jakarta</option>
-                </x-select-box>
+                </x-forms.select-box>
             </div>
         </div>
 
@@ -167,7 +167,7 @@ new class extends Component {
                 <div
                     class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6"
                 >
-                    <x-file-upload></x-file-upload>
+                    <x-forms.file-upload></x-forms.file-upload>
                 </div>
             </div>
         </div>

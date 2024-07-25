@@ -67,7 +67,7 @@ new class extends Component {
                 for="update_password_current_password"
                 :value="__('Current Password')"
             />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="current_password"
                 id="update_password_current_password"
                 name="current_password"
@@ -86,7 +86,7 @@ new class extends Component {
                 for="update_password_password"
                 :value="__('New Password')"
             />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="password"
                 id="update_password_password"
                 name="password"
@@ -102,7 +102,7 @@ new class extends Component {
                 for="update_password_password_confirmation"
                 :value="__('Confirm Password')"
             />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="password_confirmation"
                 id="update_password_password_confirmation"
                 name="password_confirmation"

@@ -43,7 +43,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         :value="__('Nama Perusahaan')"
                         class="font-semibold"
                     />
-                    <x-text-input
+                    <x-forms.text-input
                         wire:model="form.name"
                         placeholder="Emilia"
                         id="name"
@@ -65,7 +65,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         :value="__('Jenis Industri')"
                         class="font-semibold"
                     />
-                    <x-text-input
+                    <x-forms.text-input
                         wire:model="form.industry"
                         placeholder="Logistik"
                         id="industry"
@@ -88,7 +88,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         class="font-semibold"
                     />
 
-                    <x-text-input
+                    <x-forms.text-input
                         wire:model="form.industry"
                         id="position"
                         class="mt-1 block w-full"

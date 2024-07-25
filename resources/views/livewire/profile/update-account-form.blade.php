@@ -88,7 +88,7 @@ new class extends Component {
                 :value="__('Nama Lengkap')"
                 class="font-semibold"
             />
-            <x-text-input
+            <x-forms.text-input
                 wire:model="name"
                 id="name"
                 name="name"
@@ -109,7 +109,7 @@ new class extends Component {
                     class="font-semibold"
                 />
 
-                <x-text-input
+                <x-forms.text-input
                     wire:model="email"
                     id="email"
                     name="email"
@@ -155,7 +155,7 @@ new class extends Component {
                     :value="__('Password')"
                     class="font-semibold"
                 />
-                <x-text-input
+                <x-forms.text-input
                     wire:model="current_password"
                     id="update_password_current_password"
                     name="current_password"
