@@ -1,16 +1,18 @@
 <x-app-layout>
-    <h2 class="font-quicksand font-bold text-3xl p-8">Profile</h2>
-    <div class="space-y-6 mx-auto">
+    <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>
+    <div class="mx-auto flex flex-col gap-[60px]">
         <div class="px-8">
-            <livewire:profile.update-profile-information-form />
+            <livewire:profile.update-account-form />
         </div>
 
         <div class="px-8">
-            <livewire:profile.update-password-form />
+            <livewire:profile.update-data-form />
         </div>
 
-        <div class="px-8">
+        {{--
+            <div class="px-8">
             <livewire:profile.delete-user-form />
-        </div>
+            </div>
+        --}}
     </div>
 </x-app-layout>

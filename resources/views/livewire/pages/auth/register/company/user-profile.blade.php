@@ -36,7 +36,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             class="flex flex-col gap-[30px]"
         >
             <div>
-                <x-input-label
+                <x-forms.input-label
                     for="name"
                     :value="__('Nama Lengkap')"
                     class="font-semibold"
@@ -59,7 +59,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div>
-                <x-input-label
+                <x-forms.input-label
                     for="email"
                     :value="__('Email')"
                     class="font-semibold"
@@ -82,7 +82,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-4">
-                <x-input-label
+                <x-forms.input-label
                     for="password"
                     :value="__('Password')"
                     class="font-semibold"

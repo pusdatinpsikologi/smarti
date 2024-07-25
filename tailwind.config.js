@@ -1,46 +1,47 @@
-import defaultTheme from "tailwindcss/defaultTheme";
-import forms from "@tailwindcss/forms";
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
-        "./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php",
-        "./storage/framework/views/*.php",
-        "./resources/**/*.blade.php",
-        "./resources/**/*.js",
-        "./resources/**/*.vue",
-        "node_modules/preline/dist/*.js",
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/**/*.blade.php',
+        './resources/**/*.js',
+        './resources/**/*.vue',
+        'node_modules/preline/dist/*.js',
     ],
 
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Figtree", ...defaultTheme.fontFamily.sans],
-                inter: ["Inter", ...defaultTheme.fontFamily.sans],
-                quicksand: ["Quicksand", ...defaultTheme.fontFamily.sans],
+                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                inter: ['Inter', ...defaultTheme.fontFamily.sans],
+                quicksand: ['Quicksand', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                "black-ui": "1F2937",
-                "purple-ui": "#9370db",
-                "soft-blue-ui": "#F7FBFF",
-                "blue-ui": "#1982D2",
-                "chill-blue-ui": "#3F99DE",
-                "light-blue-ui": "#BBE1FE",
-                "preline-dark": '#1F2937',
-                "preline-gray":"#E5E7EB"
+                'black-ui': '1F2937',
+                'purple-ui': '#9370db',
+                'soft-blue-ui': '#F7FBFF',
+                'blue-ui': '#1982D2',
+                'chill-blue-ui': '#3F99DE',
+                'light-blue-ui': '#BBE1FE',
+                'preline-dark': '#1F2937',
+                'preline-gray': '#E5E7EB',
             },
             boxShadow: {
-                "need-help-shadow": "0px 1px 1px 0px rgba(0, 0, 0, 0.06)",
-                "ui-yellow-horizon": "0px 4px 24px 0px #00000040",
-                "account-type": "0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012",
-                "chevron-button": "0px 1px 2px 0px #0000000D",
-                "text-input": "0px 1px 2px 0px #0000000D"
+                'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
+                'account-type':
+                    '0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012',
+                'chevron-button': '0px 1px 2px 0px #0000000D',
+                'text-input': '0px 1px 2px 0px #0000000D',
             },
             backgroundImage: {
-                'radial-gradient': "radial-gradient(50% 50% at 50% 35%, #FFFFFF 0%, #62AAE0 58.12%, #4399DA 77.27%, #1982D2 100%)"
-            }
+                'radial-gradient':
+                    'radial-gradient(50% 50% at 50% 35%, #FFFFFF 0%, #62AAE0 58.12%, #4399DA 77.27%, #1982D2 100%)',
+            },
         },
     },
 
-    plugins: [require("preline/plugin"), forms],
+    plugins: [require('preline/plugin'), forms],
 };

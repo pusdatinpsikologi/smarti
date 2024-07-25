@@ -19,7 +19,10 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true,
+        );
     }
 }; ?>
 
@@ -33,52 +36,92 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="login" class="flex flex-col gap-4">
             <!-- Email Address -->
             <div>
-                <x-input-label for="email" :value="__('Email')" class="font-semibold" />
-                <x-text-input wire:model="form.email" placeholder="nama@email.com" id="email" class="mt-1 block w-full"
-                    type="email" name="email" required autofocus autocomplete="username" />
-                <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+                <x-forms.input-label
+                    for="email"
+                    :value="__('Email')"
+                    class="font-semibold"
+                />
+                <x-text-input
+                    wire:model="form.email"
+                    placeholder="nama@email.com"
+                    id="email"
+                    class="mt-1 block w-full"
+                    type="email"
+                    name="email"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.email')"
+                    class="mt-2"
+                />
             </div>
 
             <!-- Password -->
             <div class="mt-4">
-                <x-input-label for="password" :value="__('Password')" class="font-semibold" />
+                <x-forms.input-label
+                    for="password"
+                    :value="__('Password')"
+                    class="font-semibold"
+                />
 
-                <x-text-input-toggle-password wire:model="form.password" id="hs-toggle-password"
-                    class="mt-1 block w-full" type="password" placeholder="Password" name="password" required
-                    autocomplete="current-password" />
+                <x-text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs-toggle-password"
+                    class="mt-1 block w-full"
+                    type="password"
+                    placeholder="Password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                />
 
                 <div class="float-right mt-2">
-                    <span class="text-sm font-medium text-blue-ui">Lupa Password</span>
+                    <span class="text-sm font-medium text-blue-ui">
+                        Lupa Password
+                    </span>
                 </div>
 
-                <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+                <x-input-error
+                    :messages="$errors->get('form.password')"
+                    class="mt-2"
+                />
             </div>
 
             <!-- Remember Me -->
-            {{-- <div class="mt-4 block">
+            {{--
+                <div class="mt-4 block">
                 <label for="remember" class="inline-flex items-center">
-                    <input wire:model="form.remember" id="remember" type="checkbox"
-                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
-                        name="remember">
-                    <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+                <input wire:model="form.remember" id="remember" type="checkbox"
+                class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800"
+                name="remember">
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
                 </label>
-            </div> --}}
+                </div>
+            --}}
 
             <div class="mt-4 flex flex-col gap-4">
-                {{-- @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                {{--
+                    @if (Route::has('password.request'))
+                    <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                     href="{{ route('password.request') }}" wire:navigate>
                     {{ __('Forgot your password?') }}
-                </a>
-                @endif --}}
+                    </a>
+                    @endif
+                --}}
 
                 <div>
-                    <x-primary-button class="w-full text-white">{{ __('Login') }}</x-primary-button>
+                    <x-primary-button class="w-full text-white">
+                        {{ __('Login') }}
+                    </x-primary-button>
                     <div class="pt-2">
                         <p class="text-center">atau Login dengan</p>
                     </div>
                 </div>
-                <x-primary-button class="w-full border-preline-gray bg-white text-preline-dark hover:bg-gray-100">
+                <x-primary-button
+                    class="w-full border-preline-gray bg-white text-preline-dark hover:bg-gray-100"
+                >
                     <div class="flex justify-center gap-2">
                         <div>
                             <x-icon-google />
@@ -94,7 +137,15 @@ new #[Layout('layouts.authentication')] class extends Component {
     </div>
     <div class="fixed bottom-8 flex">
         <div>
-            <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
+            <span>
+                Belum punya akun?
+                <a
+                    href="{{ route('register') }}"
+                    class="font-bold text-blue-600"
+                >
+                    Daftar
+                </a>
+            </span>
         </div>
         <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />

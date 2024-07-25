@@ -18,7 +18,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         ]);
 
         if (
-            !Auth::guard('web')->validate([
+            ! Auth::guard('web')->validate([
                 'email' => Auth::user()->email,
                 'password' => $this->password,
             ])
@@ -30,7 +30,10 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         session(['auth.password_confirmed_at' => time()]);
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true,
+        );
     }
 }; ?>
 
@@ -42,10 +45,17 @@ new #[Layout('layouts.authentication')] class extends Component {
     <form wire:submit="confirmPassword">
         <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
+            <x-forms.input-label for="password" :value="__('Password')" />
 
-            <x-text-input wire:model="password" id="password" class="mt-1 block w-full" type="password" name="password"
-                required autocomplete="current-password" />
+            <x-text-input
+                wire:model="password"
+                id="password"
+                class="mt-1 block w-full"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+            />
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>

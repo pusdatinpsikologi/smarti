@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout("layouts.authentication")] class extends Component {
-    public string $email = "";
+new #[Layout('layouts.authentication')] class extends Component {
+    public string $email = '';
 
     /**
      * Send a password reset link to the provided email address.
@@ -53,7 +53,7 @@ new #[Layout("layouts.authentication")] class extends Component {
 
         <form>
             <div>
-                <x-input-label for="name" :value="__('Nama Lengkap')" />
+                <x-forms.input-label for="name" :value="__('Nama Lengkap')" />
                 <x-text-input
                     wire:model="name"
                     id="name"
@@ -67,7 +67,7 @@ new #[Layout("layouts.authentication")] class extends Component {
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
             <div>
-                <x-input-label
+                <x-forms.input-label
                     for="email"
                     :value="__('Email')"
                     class="mt-[30px]"
@@ -88,7 +88,7 @@ new #[Layout("layouts.authentication")] class extends Component {
                 />
             </div>
             <div>
-                <x-input-label
+                <x-forms.input-label
                     for="password"
                     :value="__('Password')"
                     class="mt-[30px]"

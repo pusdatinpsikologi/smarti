@@ -41,10 +41,20 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         <form wire:submit="sendPasswordResetLink">
             <div>
-                <x-input-label for="email" :value="__('Email')" />
-                <x-text-input wire:model="email" id="email" class="mt-1 block w-full" type="email" name="email"
-                    required autofocus />
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                <x-forms.input-label for="email" :value="__('Email')" />
+                <x-text-input
+                    wire:model="email"
+                    id="email"
+                    class="mt-1 block w-full"
+                    type="email"
+                    name="email"
+                    required
+                    autofocus
+                />
+                <x-input-error
+                    :messages="$errors->get('email')"
+                    class="mt-2"
+                />
             </div>
 
             <div class="mt-10 flex items-center justify-end">
@@ -57,7 +67,15 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     <div class="fixed bottom-8 flex">
         <div>
-            <span>Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-blue-600">Daftar</a></span>
+            <span>
+                Belum punya akun?
+                <a
+                    href="{{ route('register') }}"
+                    class="font-bold text-blue-600"
+                >
+                    Daftar
+                </a>
+            </span>
         </div>
         <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />

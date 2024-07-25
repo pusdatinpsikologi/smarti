@@ -8,8 +8,13 @@ new #[Layout('layouts.authentication')] class extends Component {
 }; ?>
 
 <div class="grid h-full place-items-center">
-    <div class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10">
-        <a href="{{ route('register.company.user.profile') }}" class="w-fit rounded bg-white p-4 shadow-chevron-button">
+    <div
+        class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
+    >
+        <a
+            href="{{ route('register.company.user.profile') }}"
+            class="w-fit rounded bg-white p-4 shadow-chevron-button"
+        >
             <x-icon-chevron-left />
         </a>
 
@@ -27,34 +32,83 @@ new #[Layout('layouts.authentication')] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Perusahaan</h1>
         </div>
 
-        <form action="{{ route('register.company.verify.email') }}" class="flex flex-col gap-[30px]">
+        <form
+            action="{{ route('register.company.verify.email') }}"
+            class="flex flex-col gap-[30px]"
+        >
             <fieldset class="flex flex-col gap-y-[30px]">
                 <div>
-                    <x-input-label for="name" :value="__('Nama Perusahaan')" class="font-semibold" />
-                    <x-text-input wire:model="form.name" placeholder="Emilia" id="name" class="mt-1 block w-full"
-                        type="text" name="name" required autofocus />
-                    <x-input-error :messages="$errors->get('form.name')" class="mt-2" />
+                    <x-forms.input-label
+                        for="name"
+                        :value="__('Nama Perusahaan')"
+                        class="font-semibold"
+                    />
+                    <x-text-input
+                        wire:model="form.name"
+                        placeholder="Emilia"
+                        id="name"
+                        class="mt-1 block w-full"
+                        type="text"
+                        name="name"
+                        required
+                        autofocus
+                    />
+                    <x-input-error
+                        :messages="$errors->get('form.name')"
+                        class="mt-2"
+                    />
                 </div>
 
                 <div>
-                    <x-input-label for="industry" :value="__('Jenis Industri')" class="font-semibold" />
-                    <x-text-input wire:model="form.industry" placeholder="Logistik" id="industry"
-                        class="mt-1 block w-full" type="text" name="industry" required autofocus />
-                    <x-input-error :messages="$errors->get('form.industry')" class="mt-2" />
+                    <x-forms.input-label
+                        for="industry"
+                        :value="__('Jenis Industri')"
+                        class="font-semibold"
+                    />
+                    <x-text-input
+                        wire:model="form.industry"
+                        placeholder="Logistik"
+                        id="industry"
+                        class="mt-1 block w-full"
+                        type="text"
+                        name="industry"
+                        required
+                        autofocus
+                    />
+                    <x-input-error
+                        :messages="$errors->get('form.industry')"
+                        class="mt-2"
+                    />
                 </div>
 
                 <div>
-                    <x-input-label for="position" :value="__('Jabatan Anda')" class="font-semibold" />
+                    <x-forms.input-label
+                        for="position"
+                        :value="__('Jabatan Anda')"
+                        class="font-semibold"
+                    />
 
-                    <x-text-input wire:model="form.industry" id="position" class="mt-1 block w-full" type="text"
-                        placeholder="Staff" name="position" required />
+                    <x-text-input
+                        wire:model="form.industry"
+                        id="position"
+                        class="mt-1 block w-full"
+                        type="text"
+                        placeholder="Staff"
+                        name="position"
+                        required
+                    />
 
-                    <x-input-error :messages="$errors->get('form.industry')" class="mt-2" />
+                    <x-input-error
+                        :messages="$errors->get('form.industry')"
+                        class="mt-2"
+                    />
                 </div>
             </fieldset>
 
             <div class="mt-10">
-                <x-primary-button class="w-full text-white">Daftar</x-primary-button>
+                <x-primary-button class="w-full text-white">
+                    Daftar
+                </x-primary-button>
             </div>
         </form>
     </div>

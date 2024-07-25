@@ -1,8 +1,6 @@
-<button class="flex bg-#F3F4F6 gap-2 shadow-need-help-shadow m-auto rounded-md p-2">
+<button class="m-auto flex gap-2 rounded-md bg-[#F3F4F6] p-2 shadow-md">
     <x-icon-whatsapp />
     <div class="m-auto">
-        <span class="text-sm">
-            Butuh bantuan ?
-        </span>
+        <span class="text-sm">Butuh bantuan ?</span>
     </div>
 </button>
