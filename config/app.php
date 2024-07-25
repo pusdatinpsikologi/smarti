@@ -12,7 +12,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Psychology UI'),
+    'name' => env('APP_NAME', 'SMARTI UI'),
 
     /*
     |--------------------------------------------------------------------------
