@@ -12,15 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('app_id');
+            $table->id()->generatedAs()->always();
+            $table->string('app_id', length:15)->unique();
+            $table->unsignedBigInteger('company_id')->nullable();
+            $table->foreign('company_id')->references('id')->on('companies');
+            $table->string('nik', length:16)->unique()->nullable();
+            $table->string('npwp', length:16)->unique()->nullable();
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->enum('type', ['company', 'individual', 'practitioner'])->default('individual');
             $table->boolean('is_onboard')->default(false);
+            $table->string('password');
             $table->rememberToken();
+            $table->timestamp('birthdate')->nullable();
+            $table->string('birthplace', length:255)->nullable();
+            $table->enum('gender', ['pria', 'wanita'])->nullable();
+            $table->text("address")->nullable();
+            $table->string("city", length: 255)->nullable();
+            $table->string("education", length: 255)->nullable();
+            $table->string("major", length: 255)->nullable();
+            $table->string("phone_number", length: 20)->nullable();
+            $table->text("id_card_photo")->nullable();
+            $table->text("selfie_with_id_card_photo")->nullable();
             $table->timestamps();
+            $table->string('created_by', length:255)->nullable();
+            $table->string('updated_by', length:255)->nullable();
+            $table->softDeletes('deleted_at');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
