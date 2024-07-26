@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+
+class UserService
+{
+    // mass assignment
+    public function create($formData)
+    {
+        return User::query()->create($formData);
+    }
+
+    // mass update
+    public function update($appId, $formData)
+    {
+        return User::query()->where('app_id', $appId)->update($formData);
+    }
+
+    // single delete
+    public function delete($appId)
+    {
+        return User::query()->when($appId)->delete();
+    }
+}

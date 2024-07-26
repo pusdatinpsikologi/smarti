@@ -1,19 +1,44 @@
 <?php
 
+use App\Services\UserService;
+use App\Livewire\Forms\ProfileFilling;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.profile')] class extends Component {
     public $step;
+    public ProfileFilling $form;
+
+    private $userService;
+
     public function mount()
     {
         $this->step = 1;
     }
 
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     public function increaseStep()
     {
         $this->step++;
+        $appId = auth()->user()->app_id;
+
+        $this->userService->update($appId, [
+            'birthplace' => $this->form->birthplace,
+            'birthdate' => $this->form->birthdate,
+            'gender' => $this->form->gender,
+            'education' => $this->form->education,
+            'major' => $this->form->major,
+            'address' => $this->form->address,
+            'province' => $this->form->province,
+            'city' => $this->form->city,
+            'phone_number' => $this->form->phone_number,
+            'nik' => $this->form->nik,
+        ]);
     }
 
     public function decreaseStep()
@@ -46,22 +71,28 @@ new #[Layout('layouts.profile')] class extends Component {
                     name="birthplace"
                     required
                     autofocus
+                    wire:model="form.birthplace"
                 />
             </div>
+
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label
                         for="birthdate"
                         :value="__('Tanggal Lahir')"
                     />
-                    <x-forms.text-input type="date" name="birthdate" />
+                    <x-forms.text-input
+                        type="date"
+                        name="birthdate"
+                        wire:model="form.birthdate"
+                    />
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label
                         for="gender"
                         :value="__('Jenis Kelamin')"
                     />
-                    <x-forms.select-box>
+                    <x-forms.select-box wire:model="form.gender">
                         <option value="pria">Pria</option>
                         <option value="wanita">Wanita</option>
                     </x-forms.select-box>
@@ -73,7 +104,7 @@ new #[Layout('layouts.profile')] class extends Component {
                         for="education"
                         :value="__('Pendidikan Terakhir')"
                     />
-                    <x-forms.select-box>
+                    <x-forms.select-box wire:model="form.education">
                         <option value="sarjana">Sarjana</option>
                         <option value="d3">D3</option>
                         <option value="sma">SMA</option>
@@ -84,6 +115,7 @@ new #[Layout('layouts.profile')] class extends Component {
                     <x-forms.text-input
                         name="major"
                         placeholder="Teknik Industri"
+                        wire:model="form.major"
                     />
                 </div>
             </div>
@@ -92,6 +124,7 @@ new #[Layout('layouts.profile')] class extends Component {
                 <x-forms.text-area
                     placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
                     class="h-[107px]"
+                    wire:model="form.address"
                 />
             </div>
             <div class="flex gap-5">
@@ -100,14 +133,16 @@ new #[Layout('layouts.profile')] class extends Component {
                         for="province"
                         :value="__('Provinsi')"
                     />
-                    <x-forms.select-box>
+                    <x-forms.select-box wire:model="form.province">
                         <option value="jabar">Jawa Barat</option>
+                        <option value="jatim">Jawa Timur</option>
                     </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="city" :value="__('Kota')" />
-                    <x-forms.select-box>
+                    <x-forms.select-box wire:model="form.city">
                         <option value="depok">Depok</option>
+                        <option value="jakarta">Jakarta</option>
                     </x-forms.select-box>
                 </div>
             </div>
