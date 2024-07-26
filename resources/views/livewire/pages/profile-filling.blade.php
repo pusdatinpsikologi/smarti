@@ -13,6 +13,9 @@ new #[Layout('layouts.profile')] class extends Component {
 
     public function increaseStep()
     {
+        if ($this->step === 2) {
+            return;
+        }
         $this->step++;
     }
 
@@ -24,10 +27,8 @@ new #[Layout('layouts.profile')] class extends Component {
 
 <div class="mx-auto my-28 flex w-[478px] flex-col gap-8">
     @if ($step === 2)
-        <x-forms.button-with-icon
-            wire:click="decreaseStep"
-            class="h-[34px] w-[38px] border-preline-gray bg-white px-3 py-[10px] text-preline-dark hover:bg-gray-100"
-        >
+        <x-forms.button-with-icon wire:click="decreaseStep"
+            class="h-[34px] w-[38px] border-preline-gray bg-white px-3 py-[10px] text-preline-dark hover:bg-gray-100">
             <x-icon-chevron-left />
         </x-forms.button-with-icon>
     @endif
@@ -35,32 +36,17 @@ new #[Layout('layouts.profile')] class extends Component {
     <form class="flex flex-col gap-4">
         @if ($step === 1)
             <div class="flex flex-col gap-1">
-                <x-forms.input-label
-                    for="birthplace"
-                    :value="__('Tempat Lahir')"
-                />
-                <x-forms.text-input
-                    placeholder="Jakarta"
-                    id="birthplace"
-                    class="mt-1 block w-full"
-                    name="birthplace"
-                    required
-                    autofocus
-                />
+                <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
+                <x-forms.text-input placeholder="Jakarta" id="birthplace" class="mt-1 block w-full" name="birthplace"
+                    required autofocus />
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="birthdate"
-                        :value="__('Tanggal Lahir')"
-                    />
+                    <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
                     <x-forms.text-input type="date" name="birthdate" />
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="gender"
-                        :value="__('Jenis Kelamin')"
-                    />
+                    <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
                     <x-forms.select-box>
                         <option value="pria">Pria</option>
                         <option value="wanita">Wanita</option>
@@ -69,10 +55,7 @@ new #[Layout('layouts.profile')] class extends Component {
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="education"
-                        :value="__('Pendidikan Terakhir')"
-                    />
+                    <x-forms.input-label for="education" :value="__('Pendidikan Terakhir')" />
                     <x-forms.select-box>
                         <option value="sarjana">Sarjana</option>
                         <option value="d3">D3</option>
@@ -81,25 +64,17 @@ new #[Layout('layouts.profile')] class extends Component {
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="major" :value="__('Jurusan')" />
-                    <x-forms.text-input
-                        name="major"
-                        placeholder="Teknik Industri"
-                    />
+                    <x-forms.text-input name="major" placeholder="Teknik Industri" />
                 </div>
             </div>
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="address" :value="__('Address')" />
-                <x-forms.text-area
-                    placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
-                    class="h-[107px]"
-                />
+                <x-forms.text-area placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
+                    class="h-[107px]" />
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="province"
-                        :value="__('Provinsi')"
-                    />
+                    <x-forms.input-label for="province" :value="__('Provinsi')" />
                     <x-forms.select-box>
                         <option value="jabar">Jawa Barat</option>
                     </x-forms.select-box>
@@ -115,56 +90,31 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 2)
             <div class="flex flex-col gap-1">
-                <x-forms.input-label
-                    for="phone_number"
-                    :value="__('Nomor Ponsel')"
-                />
-                <x-forms.text-input
-                    placeholder="08xxxxxxxxxx"
-                    id="phone_number"
-                    class="mt-1 block w-full"
-                    name="phone_number"
-                    required
-                    autofocus
-                />
+                <x-forms.input-label for="phone_number" :value="__('Nomor Ponsel')" />
+                <x-forms.text-input placeholder="08xxxxxxxxxx" id="phone_number" class="mt-1 block w-full"
+                    name="phone_number" required autofocus />
             </div>
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="nik" :value="__('Nik')" />
-                <x-forms.text-input
-                    placeholder="12345678"
-                    id="nik"
-                    class="mt-1 block w-full"
-                    name="nik"
-                    required
-                    autofocus
-                />
+                <x-forms.text-input placeholder="12345678" id="nik" class="mt-1 block w-full" name="nik"
+                    required autofocus />
             </div>
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="id_card" :value="__('Upload KTP')" />
-                <div
-                    class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6"
-                >
+                <div class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6">
                     <x-forms.file-upload></x-forms.file-upload>
                 </div>
             </div>
         @endif
 
         @if ($step === 1)
-            <x-primary-button
-                class="w-[127px] text-[15px] text-white"
-                type="button"
-                wire:click="increaseStep"
-            >
+            <x-primary-button class="w-[127px] text-[15px] text-white" type="button" wire:click="increaseStep">
                 Lanjut
             </x-primary-button>
         @endif
 
         @if ($step === 2)
-            <x-primary-button
-                class="w-[127px] text-[15px] text-white"
-                type="button"
-                wire:click="increaseStep"
-            >
+            <x-primary-button class="w-[127px] text-[15px] text-white" type="button" wire:click="increaseStep">
                 Selesai
             </x-primary-button>
         @endif
@@ -173,10 +123,7 @@ new #[Layout('layouts.profile')] class extends Component {
     <div class="fixed bottom-8 right-10">
         <div>
             <span>
-                <a
-                    href="{{ route('dashboard') }}"
-                    class="text-[18px] font-bold text-blue-ui"
-                >
+                <a href="{{ route('dashboard') }}" class="text-[18px] font-bold text-blue-ui">
                     Lewati
                 </a>
             </span>
