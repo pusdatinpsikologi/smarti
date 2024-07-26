@@ -1,10 +1,45 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Illuminate\Validation\Rules\Password;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    //
+    public $name = '';
+    public $email = '';
+    public $password = '';
+    public $password_confirmation = '';
+
+    public function register()
+    {
+        $validated = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+        ]);
+
+        // session()->put('account_profile', $validated);
+
+        User::factory()->create($validated);
+
+        // User::factory()->create([
+        //     'name' => $validated['name'],
+        //     'email' => $validated['email'],
+        //     'password' => Hash::make($validated['password']),
+        //     'email_verified_at' => null,
+        // ]);
+
+        
+
+        // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
+        // dd(session());
+
+        $this->redirect(route('register.personal.verify.email'));
+    }
 };
 ?>
 
@@ -31,10 +66,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
-        <form
-            action="{{ route('register.company.company.profile') }}"
-            class="flex flex-col gap-[30px]"
-        >
+        <form wire:submit="register" class="flex flex-col gap-[30px]">
             <div>
                 <x-forms.input-label
                     for="name"
@@ -42,7 +74,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="form.name"
+                    wire:model="name"
                     placeholder="Emilia"
                     id="name"
                     class="mt-1 block w-full"
@@ -52,10 +84,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('form.name')"
-                    class="mt-2"
-                />
+                <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
             <div>
@@ -65,7 +94,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="form.email"
+                    wire:model="email"
                     placeholder="me@emailia.com"
                     id="email"
                     class="mt-1 block w-full"
@@ -76,7 +105,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="username"
                 />
                 <x-input-error
-                    :messages="$errors->get('form.email')"
+                    :messages="$errors->get('email')"
                     class="mt-2"
                 />
             </div>
@@ -89,7 +118,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="form.password"
+                    wire:model="password"
                     id="hs-toggle-password"
                     class="mt-1 block w-full"
                     type="password"
@@ -100,7 +129,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="form.password"
+                    wire:model="password_confirmation"
                     id="hs-toggle-password"
                     class="mt-[10px] block w-full"
                     type="password"
@@ -111,7 +140,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-input-error
-                    :messages="$errors->get('form.password')"
+                    :messages="$errors->get('password')"
                     class="mt-2"
                 />
             </div>
