@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Illuminate\Validation\Rules\Password;
@@ -22,9 +23,12 @@ new #[Layout('layouts.authentication')] class extends Component {
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        // session()->put('account_profile', $validated);
+        $user = User::factory()->create($validated);
 
-        User::factory()->create($validated);
+        // Kirim email verifikasi
+        $user->sendEmailVerificationNotification();
+
+        // session()->put('account_profile', $validated);
 
         // User::factory()->create([
         //     'name' => $validated['name'],
