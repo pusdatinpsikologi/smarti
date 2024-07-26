@@ -1,10 +1,35 @@
 <?php
 
+use App\Models\User;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    //
+    public $name = '';
+    public $industry = '';
+    public $position = '';
+
+    public function register()
+    {
+        session()->put(
+            'account_company',
+            $this->only([
+                'name',
+                'industry',
+                'position',
+            ]), 
+        );
+
+        User::factory()->create([
+            'name' => session()->get('account_profile.name'),
+            'email' => session()->get('account_profile.email'),
+            'password' => session()->get('account_profile.password'),
+        ]);
+
+        dd(session());
+
+        $this->redirect(route('register.company.verify.email'));
+    }
 }; ?>
 
 <div class="grid h-full place-items-center">
@@ -32,10 +57,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Perusahaan</h1>
         </div>
 
-        <form
-            action="{{ route('register.company.verify.email') }}"
-            class="flex flex-col gap-[30px]"
-        >
+        <form wire:submit="register" class="flex flex-col gap-[30px]">
             <fieldset class="flex flex-col gap-y-[30px]">
                 <div>
                     <x-forms.input-label
@@ -44,7 +66,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         class="font-semibold"
                     />
                     <x-forms.text-input
-                        wire:model="form.name"
+                        wire:model="name"
                         placeholder="Emilia"
                         id="name"
                         class="mt-1 block w-full"
@@ -66,7 +88,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         class="font-semibold"
                     />
                     <x-forms.text-input
-                        wire:model="form.industry"
+                        wire:model="industry"
                         placeholder="Logistik"
                         id="industry"
                         class="mt-1 block w-full"
@@ -89,7 +111,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     />
 
                     <x-forms.text-input
-                        wire:model="form.industry"
+                        wire:model="position"
                         id="position"
                         class="mt-1 block w-full"
                         type="text"
