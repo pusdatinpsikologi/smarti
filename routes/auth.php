@@ -25,10 +25,6 @@ Route::middleware("guest")->group(function () {
         "register.company.user.profile"
     );
 
-    Volt::route("register/personal/user-profile", "pages.auth.register.personal.user-profile")->name(
-        "register.personal.user.profile"
-    );
-
     Volt::route("register/company/company-profile", "pages.auth.register.company.company-profile")->name(
         "register.company.company.profile"
     );
@@ -44,10 +40,18 @@ Route::middleware("guest")->group(function () {
     Volt::route("invite/company/verify-email", "pages.auth.register.company.invite.verify-email")->name(
         "invite.company.verify.email"
     );
+
+    Volt::route("register/personal/user-profile", "pages.auth.register.personal.user-profile")->name(
+        "register.personal.user.profile"
+    );
+
+    Volt::route("register/personal/verify-email", "pages.auth.register.personal.verify-email")->name(
+        "register.personal.verify.email"
+    );
 });
 
 Route::middleware("auth")->group(function () {
-    Volt::route("verify-email", "pages.auth.verify-email")->name(
+    Volt::route("verify-email", "pages.auth.register.company.verify-email")->name(
         "verification.notice"
     );
 

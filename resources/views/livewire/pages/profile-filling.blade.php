@@ -24,6 +24,9 @@ new #[Layout('layouts.profile')] class extends Component {
 
     public function increaseStep()
     {
+        if ($this->step === 2) {
+            return;
+        }
         $this->step++;
         $appId = auth()->user()->app_id;
 

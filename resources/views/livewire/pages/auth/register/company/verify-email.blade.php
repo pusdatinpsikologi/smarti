@@ -43,10 +43,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <p
             class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400"
         >
-            {{
-                __('Kode verifikasi sudah dikirimkan ke email Anda
-                                                                                                        alamat@email.com.')
-            }}
+            {{ __('Kode verifikasi sudah dikirimkan ke email Anda alamat@email.com.') }}
         </p>
 
         @if (session('status') == 'verification-link-sent')
@@ -57,7 +54,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
         @endif
 
-        <form wire:submit>
+        <form wire:submit="sendVerification">
             <div>
                 <x-forms.input-label
                     for="verify"

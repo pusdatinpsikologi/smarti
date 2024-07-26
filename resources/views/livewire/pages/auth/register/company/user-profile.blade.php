@@ -4,7 +4,28 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    //
+    public $name = '';
+    public $email = '';
+    public $password = '';
+    public $password_confirmation = '';
+
+    public function register()
+    {
+        session()->put(
+            'account_profile',
+            $this->only([
+                'name',
+                'email',
+                'password',
+                'password_confirmation',
+            ]),
+        );
+
+        // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
+        // dd(session());
+
+        $this->redirect(route('register.company.company.profile'));
+    }
 };
 ?>
 
@@ -32,7 +53,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         </div>
 
         <form
-            action="{{ route('register.company.company.profile') }}"
+            wire:submit="register"
             class="flex flex-col gap-[30px]"
         >
             <div>
@@ -42,7 +63,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="form.name"
+                    wire:model="name"
                     placeholder="Emilia"
                     id="name"
                     class="mt-1 block w-full"
@@ -65,7 +86,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="form.email"
+                    wire:model="email"
                     placeholder="me@emailia.com"
                     id="email"
                     class="mt-1 block w-full"
@@ -89,7 +110,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="form.password"
+                    wire:model="password"
                     id="hs-toggle-password"
                     class="mt-1 block w-full"
                     type="password"
@@ -100,7 +121,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="form.password"
+                    wire:model="password_confirmation"
                     id="hs-toggle-password"
                     class="mt-[10px] block w-full"
                     type="password"
