@@ -8,9 +8,8 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.profile')] class extends Component {
     public $step;
-    public ProfileFilling $form;
-
     private $userService;
+    public ProfileFilling $form;
 
     public function mount()
     {
@@ -28,6 +27,15 @@ new #[Layout('layouts.profile')] class extends Component {
             return;
         }
         $this->step++;
+    }
+
+    public function decreaseStep()
+    {
+        $this->step--;
+    }
+
+    public function save()
+    {
         $appId = auth()->user()->app_id;
 
         $this->userService->update($appId, [
@@ -42,11 +50,6 @@ new #[Layout('layouts.profile')] class extends Component {
             'phone_number' => $this->form->phone_number,
             'nik' => $this->form->nik,
         ]);
-    }
-
-    public function decreaseStep()
-    {
-        $this->step--;
     }
 }; ?>
 
@@ -201,7 +204,7 @@ new #[Layout('layouts.profile')] class extends Component {
             <x-primary-button
                 class="w-[127px] text-[15px] text-white"
                 type="button"
-                wire:click="increaseStep"
+                wire:click="save"
             >
                 Selesai
             </x-primary-button>
