@@ -1,103 +1,75 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
+use App\Services\UserService;
+use Illuminate\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
+use App\Livewire\Forms\Profile;
 
-use function Livewire\Volt\{layout, state, rules, mount};
+new #[Layout('layouts.app')] class extends Component {
+    private $userService;
+    public Profile $profile;
 
-layout('layouts.app');
+    public function mount()
+    {
+        $appId = Auth::user()->app_id;
+        $user = $this->userService->getUserbyAppId($appId);
 
-state([
-    'name' => '',
-    'email' => '',
-    'current_password' => '',
-    'phone_number' => '',
-    'gender' => 'pria',
-    'birthplace' => '',
-    'birthdate' => '',
-    'education' => '',
-    'major' => '',
-    'address' => '',
-    'province' => '',
-    'city' => '',
-    'id_card_photo' => '',
-    'nik' => '',
-]);
-
-rules([
-    'name' => ['required', 'string', 'max:255'],
-    'email' => [
-        'required',
-        'string',
-        'lowercase',
-        'email',
-        'max:255',
-        Rule::unique(User::class)->ignore(auth()->user()->id),
-    ],
-    'phone_number' => ['required', 'string', 'max:255'],
-    'gender' => ['required', 'string', 'in:pria,wanita'],
-    'birthplace' => ['required', 'string', 'max:255'],
-    'birthdate' => ['required'],
-    'education' => ['nullable'],
-    'major' => ['nullable'],
-    'address' => ['nullable'],
-    'province' => ['nullable', 'string'],
-    'city' => ['nullable'],
-    'id_card_photo' => ['nullable'],
-    'nik' => ['nullable'],
-]);
-
-mount(function () {
-    $this->name = auth()->user()->name;
-    $this->email = auth()->user()->email;
-    $this->phone_number = auth()->user()->phone_number;
-    $this->gender = auth()->user()->gender;
-    $this->birthplace = auth()->user()->birthplace;
-    $this->birthdate = auth()
-        ->user()
-        ->birthdate->format('Y-m-d');
-    $this->education = auth()->user()->education;
-    $this->major = auth()->user()->major;
-    $this->address = auth()->user()->address;
-    $this->province = auth()->user()->province;
-    $this->city = auth()->user()->city;
-    $this->id_card_photo = auth()->user()->id_card_photo;
-    $this->nik = auth()->user()->nik;
-});
-
-$updateProfileInformation = function () {
-    $user = auth()->user();
-
-    $validated = $this->validate();
-
-    $user->fill($validated);
-
-    if ($user->isDirty('email')) {
-        $user->email_verified_at = null;
+        $this->profile->name = $user->name;
+        $this->profile->email = $user->email;
+        $this->profile->phone_number = $user->phone_number;
+        $this->profile->gender = $user->gender;
+        $this->profile->birthplace = $user->birthplace;
+        $this->profile->birthdate = $user->birthdate->format('Y-m-d');
+        $this->profile->education = $user->education;
+        $this->profile->major = $user->major;
+        $this->profile->address = $user->address;
+        $this->profile->province = $user->province;
+        $this->profile->city = $user->city;
+        $this->profile->nik = $user->nik;
     }
 
-    $user->save();
-
-    $this->dispatch('profile-updated', name: $user->name);
-};
-
-$sendVerification = function () {
-    $user = auth()->user();
-
-    if ($user->hasVerifiedEmail()) {
-        $this->redirectIntended(default: route('dashboard', absolute: false));
-
-        return;
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
     }
 
-    $user->sendEmailVerificationNotification();
+    public function updateProfileInformation()
+    {
+        $user = Auth::user();
 
-    Session::flash('status', 'verification-link-sent');
-};
+        $validated = $this->validate();
 
-?>
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        $this->dispatch('profile-updated', name: $user->name);
+    }
+
+    public function sendVerification()
+    {
+        $user = Auth::user();
+
+        if ($user->hasVerifiedEmail()) {
+            $this->redirectIntended(
+                default: route('dashboard', absolute: false),
+            );
+
+            return;
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        Session::flash('status', 'verification-link-sent');
+    }
+}; ?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>
@@ -122,7 +94,7 @@ $sendVerification = function () {
                                 class="font-semibold"
                             />
                             <x-forms.text-input
-                                wire:model="name"
+                                wire:model="profile.name"
                                 id="name"
                                 name="name"
                                 type="text"
@@ -146,7 +118,7 @@ $sendVerification = function () {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="email"
+                                    wire:model="profile.email"
                                     id="email"
                                     name="email"
                                     type="email"
@@ -192,7 +164,7 @@ $sendVerification = function () {
                                     class="font-semibold"
                                 />
                                 <x-forms.text-input
-                                    wire:model="current_password"
+                                    wire:model="profile.current_password"
                                     id="update_password_current_password"
                                     name="current_password"
                                     type="password"
@@ -224,7 +196,7 @@ $sendVerification = function () {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="phone_number"
+                                    wire:model="profile.phone_number"
                                     id="phone_number"
                                     name="phone_number"
                                     class="mt-1 block w-full"
@@ -239,7 +211,9 @@ $sendVerification = function () {
                                     :value="__('Jenis Kelamin')"
                                     class="font-semibold"
                                 />
-                                <x-forms.select-box wire:model="gender">
+                                <x-forms.select-box
+                                    wire:model.fill="profile.gender"
+                                >
                                     <option value="pria">Pria</option>
                                     <option value="wanita">Wanita</option>
                                 </x-forms.select-box>
@@ -255,7 +229,7 @@ $sendVerification = function () {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="birthplace"
+                                    wire:model="profile.birthplace"
                                     id="birthplace"
                                     name="birthplace"
                                     class="mt-1 block w-full"
@@ -270,7 +244,7 @@ $sendVerification = function () {
                                     class="font-semibold"
                                 />
                                 <x-forms.text-input
-                                    wire:model="birthdate"
+                                    wire:model="profile.birthdate"
                                     type="date"
                                     id="birthdate"
                                     name="birthdate"
@@ -287,7 +261,9 @@ $sendVerification = function () {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.select-box wire:model="education">
+                                <x-forms.select-box
+                                    wire:model="profile.education"
+                                >
                                     <option value="sarjana">Sarjana</option>
                                     <option value="d3">D3</option>
                                     <option value="sma">SMA</option>
@@ -301,7 +277,7 @@ $sendVerification = function () {
                                     class="font-semibold"
                                 />
                                 <x-forms.text-input
-                                    wire:model="major"
+                                    wire:model="profile.major"
                                     id="major"
                                     name="major"
                                     class="mt-1 block w-full"
@@ -318,7 +294,7 @@ $sendVerification = function () {
                                 />
 
                                 <x-forms.text-area
-                                    wire:model="address"
+                                    wire:model="profile.address"
                                     placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
                                     class="h-[107px]"
                                 />
@@ -333,7 +309,9 @@ $sendVerification = function () {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.select-box wire:model="province">
+                                <x-forms.select-box
+                                    wire:model="profile.province"
+                                >
                                     <option value="jakarta">Jakarta</option>
                                     <option value="jabar">Jawa Barat</option>
                                     <option value="jatim">Jawa Timur</option>
@@ -346,7 +324,7 @@ $sendVerification = function () {
                                     :value="__('Kota')"
                                     class="font-semibold"
                                 />
-                                <x-forms.select-box wire:model="city">
+                                <x-forms.select-box wire:model="profile.city">
                                     <option value="depok">Depok</option>
                                     <option value="jakarta">Jakarta</option>
                                 </x-forms.select-box>
@@ -361,7 +339,7 @@ $sendVerification = function () {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="nik"
+                                    wire:model="profile.nik"
                                     id="nik"
                                     name="nik"
                                     class="mt-1 block w-full"

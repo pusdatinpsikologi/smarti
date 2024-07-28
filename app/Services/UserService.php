@@ -23,4 +23,9 @@ class UserService
     {
         return User::query()->when($appId)->delete();
     }
+
+    public function getUserbyAppId($appId)
+    {
+        return User::query()->where('app_id', $appId)->first();
+    }
 }
