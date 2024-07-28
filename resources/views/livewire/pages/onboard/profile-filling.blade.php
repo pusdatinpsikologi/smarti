@@ -50,6 +50,8 @@ new #[Layout('layouts.profile')] class extends Component {
             'phone_number' => $this->form->phone_number,
             'nik' => $this->form->nik,
         ]);
+
+        $this->redirectRoute('profile');
     }
 }; ?>
 

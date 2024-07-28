@@ -19,6 +19,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return 'app_id';
     }
 
+    protected $casts = [
+        'birthdate' => 'date:Y-m-d',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -28,6 +32,17 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'phone_number',
+        'gender',
+        'birthplace',
+        'birthdate',
+        'education',
+        'major',
+        'address',
+        'province',
+        'city',
+        'id_card_photo',
+        'nik',
     ];
 
     /**
@@ -35,10 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @var array<int, string>
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
     /**
      * Get the attributes that should be cast.
@@ -53,7 +65,8 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    public function companies(): BelongsTo {
+    public function companies(): BelongsTo
+    {
         return $this->belongsTo(Company::class);
     }
 }

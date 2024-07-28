@@ -35,7 +35,6 @@ new class extends Component {
                             <div
                                 x-data="{{ json_encode(['email' => auth()->user()->email]) }}"
                                 x-text="email"
-                                x-on:profile-updated.window="email = $event.detail.email"
                                 class="text-gray-500"
                             ></div>
                         </div>

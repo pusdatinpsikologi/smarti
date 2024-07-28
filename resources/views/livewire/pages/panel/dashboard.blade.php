@@ -6,4 +6,4 @@ layout('layouts.app');
 
 ?>
 
-<div>dashboard</div>
+<div></div>
