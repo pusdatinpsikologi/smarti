@@ -21,7 +21,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         // $validated = $this->validate([
         //     'name' => ['required', 'string', 'max:255'],
         //     'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            // 'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        // 'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         // ]);
 
         // $validated['password'] = Hash::make($validated['password']);
@@ -33,18 +33,15 @@ new #[Layout('layouts.authentication')] class extends Component {
         session()->put('account_type', $this->account_type);
         // dd(session()->get('account_type'));
 
-
         switch ($this->account_type) {
-            case "company":
+            case 'company':
                 return $this->redirect(route('register.company.user.profile'));
-            case "personal":
+            case 'personal':
                 // dd($this->account_type);
                 return $this->redirect(route('register.personal.user.profile'));
-            case "practitioner":
-                
+            case 'practitioner':
                 break;
             default:
-                
                 break;
         }
 
@@ -116,7 +113,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>
                 Udah punya akun?
-                <a href="{{ route('login') }}" class="font-bold text-blue-600">
+                <a href="/login" wire:navigate class="font-bold text-blue-600">
                     Login disini
                 </a>
             </span>
