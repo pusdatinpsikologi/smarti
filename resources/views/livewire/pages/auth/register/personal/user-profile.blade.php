@@ -1,18 +1,11 @@
 <?php
 
 use App\Livewire\Forms\UserFilling;
-use App\Models\User;
 use App\Services\UserService;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Illuminate\Validation\Rules\Password;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    // public $name = '';
-    // public $email = '';
-    // public $password = '';
-    // public $password_confirmation = '';
-
     private $userService;
     public UserFilling $form;
     
@@ -21,29 +14,8 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->userService = $userService;
     }
 
-    // public function register()
-    // {
-    //     $validated = $this->validate([
-    //         'name' => ['required', 'string', 'max:255'],
-    //         'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-    //         'password' => ['required', 'string', 'confirmed', Password::defaults()],
-    //     ]);
-
-    //     $user = User::factory()->create($validated);
-    //     $user->sendEmailVerificationNotification();
-
-    //     session()->put('user-data', $user);
-    //     return $this->redirect(route('register.personal.verify.email'));
-    // }
-
     public function register()
     {
-        // $validated = $this->validate([
-        //     $this->form->name => ['required', 'string', 'max:255'],
-        //     $this->form->email => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-        //     $this->form->password => ['required', 'string', 'confirmed', Password::defaults()],
-        // ]);
-
         $user = $this->userService->create($this->form->validated());
         $user->sendEmailVerificationNotification();
 
