@@ -58,7 +58,9 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10 flex items-center justify-end">
-                <x-primary-button class="w-full text-white">
+                <x-primary-button
+                    class="w-full px-4 py-[14px] text-sm text-white"
+                >
                     Reset Passsword
                 </x-primary-button>
             </div>

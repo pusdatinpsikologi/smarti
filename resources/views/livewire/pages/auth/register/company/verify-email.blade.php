@@ -46,7 +46,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $sessionCode = Session::get('verification_code');
         $expiresAt = Session::get('verification_code_expires_at');
 
-        if (!$expiresAt || now()->greaterThan($expiresAt)) {
+        if (! $expiresAt || now()->greaterThan($expiresAt)) {
             session()->flash('error', 'Kode verifikasi telah kedaluwarsa.');
             return;
         }
@@ -137,7 +137,9 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10 flex items-center justify-between">
-                <x-primary-button class="w-full text-white">
+                <x-primary-button
+                    class="w-full px-4 py-[14px] text-sm text-white"
+                >
                     {{ __('Verifikasi') }}
                 </x-primary-button>
             </div>
