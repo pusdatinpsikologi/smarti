@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -11,18 +13,16 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function register()
     {
+        $validated = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+        ]);
+        
         session()->put(
             'account_profile',
-            $this->only([
-                'name',
-                'email',
-                'password',
-                'password_confirmation',
-            ]),
+            $validated
         );
-
-        // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
-        // dd(session());
 
         $this->redirect(route('register.company.company.profile'));
     }
