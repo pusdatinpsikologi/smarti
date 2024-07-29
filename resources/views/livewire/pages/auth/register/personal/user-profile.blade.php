@@ -1,45 +1,26 @@
 <?php
 
-use App\Models\User;
+use App\Livewire\Forms\UserFilling;
+use App\Services\UserService;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Illuminate\Validation\Rules\Password;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    public $name = '';
-    public $email = '';
-    public $password = '';
-    public $password_confirmation = '';
+    private $userService;
+    public UserFilling $form;
+    
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
 
     public function register()
     {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'string', 'confirmed', Password::defaults()],
-        ]);
-
-        $user = User::factory()->create($validated);
-
-        // Kirim email verifikasi
+        $user = $this->userService->create($this->form->validated());
         $user->sendEmailVerificationNotification();
 
-        // session()->put('account_profile', $validated);
-
-        // User::factory()->create([
-        //     'name' => $validated['name'],
-        //     'email' => $validated['email'],
-        //     'password' => Hash::make($validated['password']),
-        //     'email_verified_at' => null,
-        // ]);
-
-        
-
-        // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
-        // dd(session());
-
         session()->put('user-data', $user);
-        return $this->redirect(route('register.personal.verify.email'));
+        $this->redirectRoute('register.personal.verify.email');
     }
 };
 ?>
@@ -59,7 +40,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <hgroup class="flex items-center gap-x-4">
                 <p class="inline-flex items-center space-x-[10px] text-blue-ui">
                     <x-icon-user class="h-4 w-4" />
-                    <span>Akun Perusahaan</span>
+                    <span>Akun Personal</span>
                 </p>
                 <x-icon-chevron-right class="h-3 w-3" />
                 <p class="font-semibold text-black-ui">User</p>
@@ -75,7 +56,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="name"
+                    wire:model="form.name"
                     placeholder="Emilia"
                     id="name"
                     class="mt-1 block w-full"
@@ -95,7 +76,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="email"
+                    wire:model="form.email"
                     placeholder="me@emailia.com"
                     id="email"
                     class="mt-1 block w-full"
@@ -119,7 +100,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="password"
+                    wire:model="form.password"
                     id="hs-toggle-password"
                     class="mt-1 block w-full"
                     type="password"
@@ -130,7 +111,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="password_confirmation"
+                    wire:model="form.password_confirmation"
                     id="hs-toggle-password"
                     class="mt-[10px] block w-full"
                     type="password"

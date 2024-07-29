@@ -5,9 +5,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    /**
-     * Send an email verification notification to the user.
-     */
     public function register(): void
     {
         dd(session());
@@ -20,9 +17,6 @@ new #[Layout('layouts.authentication')] class extends Component {
             ->sendEmailVerificationNotification();
     }
 
-    /**
-     * Log the current user out of the application.
-     */
     public function logout(Logout $logout): void
     {
         $logout();
@@ -84,8 +78,6 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <button wire:click="resend" class="font-bold text-blue-600">
                     Kirim Ulang Kode
                 </button>
-
-                <!-- <a href="" class="font-bold text-blue-600">Kirim Ulang Kode</a> -->
             </span>
         </div>
         <div class="fixed bottom-5 right-10">

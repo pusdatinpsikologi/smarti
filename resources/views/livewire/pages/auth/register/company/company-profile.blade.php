@@ -1,34 +1,41 @@
 <?php
 
+use App\Livewire\Forms\CompanyFilling;
 use App\Models\User;
+use App\Services\CompanyService;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    public $name = '';
-    public $industry = '';
-    public $position = '';
+    private $companyService;
+    public CompanyFilling $form;
+
+    public function boot(CompanyService $companyService)
+    {
+        $this->companyService = $companyService;
+    }
 
     public function register()
     {
-        session()->put(
-            'account_company',
-            $this->only([
-                'name',
-                'industry',
-                'position',
-            ]), 
+        $account_profile = session()->get('account_profile');
+
+        $user = User::factory()->create($account_profile);
+        $user->sendEmailVerificationNotification();
+
+        $company_profile = $this->form->validated();
+        $data = array_merge(
+            [
+                'pic_name' => $account_profile['name'],
+                'email' => $account_profile['email'],
+                'password' => $account_profile['password'],
+            ],
+            $company_profile,
         );
 
-        User::factory()->create([
-            'name' => session()->get('account_profile.name'),
-            'email' => session()->get('account_profile.email'),
-            'password' => session()->get('account_profile.password'),
-        ]);
+        $this->companyService->create($data);
 
-        dd(session());
-
-        $this->redirect(route('register.company.verify.email'));
+        session()->put('user-data', $user);
+        $this->redirectRoute('register.company.verify.email');
     }
 }; ?>
 
@@ -66,7 +73,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                         class="font-semibold"
                     />
                     <x-forms.text-input
-                        wire:model="name"
+                        wire:model="form.name"
                         placeholder="Emilia"
                         id="name"
                         class="mt-1 block w-full"
@@ -83,45 +90,45 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <div>
                     <x-forms.input-label
-                        for="industry"
+                        for="sector"
                         :value="__('Jenis Industri')"
                         class="font-semibold"
                     />
                     <x-forms.text-input
-                        wire:model="industry"
+                        wire:model="form.sector"
                         placeholder="Logistik"
-                        id="industry"
+                        id="sector"
                         class="mt-1 block w-full"
                         type="text"
-                        name="industry"
+                        name="sector"
                         required
                         autofocus
                     />
                     <x-input-error
-                        :messages="$errors->get('form.industry')"
+                        :messages="$errors->get('form.sector')"
                         class="mt-2"
                     />
                 </div>
 
                 <div>
                     <x-forms.input-label
-                        for="position"
+                        for="occupation"
                         :value="__('Jabatan Anda')"
                         class="font-semibold"
                     />
 
                     <x-forms.text-input
-                        wire:model="position"
-                        id="position"
+                        wire:model="form.occupation"
+                        id="occupation"
                         class="mt-1 block w-full"
                         type="text"
                         placeholder="Staff"
-                        name="position"
+                        name="occupation"
                         required
                     />
 
                     <x-input-error
-                        :messages="$errors->get('form.industry')"
+                        :messages="$errors->get('form.sector')"
                         class="mt-2"
                     />
                 </div>

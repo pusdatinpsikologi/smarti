@@ -16,6 +16,15 @@ class Company extends Model
         return 'app_id';
     }
 
+    protected $fillable = [
+        'pic_name',
+        'email',
+        'password',
+        'name',
+        'sector',
+        'occupation',
+    ];
+
     public function users(): HasMany {
         return $this->hasMany(User::class);
     }
