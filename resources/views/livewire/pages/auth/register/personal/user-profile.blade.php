@@ -20,23 +20,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         ]);
 
         $user = User::factory()->create($validated);
-
-        // Kirim email verifikasi
         $user->sendEmailVerificationNotification();
-
-        // session()->put('account_profile', $validated);
-
-        // User::factory()->create([
-        //     'name' => $validated['name'],
-        //     'email' => $validated['email'],
-        //     'password' => Hash::make($validated['password']),
-        //     'email_verified_at' => null,
-        // ]);
-
-        
-
-        // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
-        // dd(session());
 
         session()->put('user-data', $user);
         return $this->redirect(route('register.personal.verify.email'));
