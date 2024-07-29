@@ -19,7 +19,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function mount()
     {
-        if (Auth::user()->hasVerifiedEmail()) {
+        $user = session()->get('user-data');
+        if ($user->hasVerifiedEmail()) {
             $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
 
             return;
@@ -29,8 +30,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function sendVerificationCode()
     {
+        $user = session()->get('user-data');
         $expiresAt = Session::get('verification_code_expires_at');
-        $user = Auth::user();
 
         // Cek apakah kode verifikasi yang ada belum kedaluwarsa
         if ($expiresAt && now()->lessThan($expiresAt)) {
@@ -39,16 +40,17 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         // Cek apakah kode verifikasi yang ada belum kedaluwarsa
         $expiresAt = $user->created_at->addMinutes(10);
-        Session::put('verification_code', Auth::user()->verification_code);
+        Session::put('verification_code', $user->verification_code);
         Session::put('verification_code_expires_at', $expiresAt);
 
         // Send email
-        Auth::user()->notify(new EmailVerification());
+        $user->notify(new EmailVerification());
         session()->flash('message', 'Kode verifikasi baru telah dikirim.');
     }
 
     public function verifyCode()
     {
+        $user = session()->get('user-data');
         $sessionCode = Session::get('verification_code');
         $expiresAt = Session::get('verification_code_expires_at');
 
@@ -62,7 +64,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             Session::forget('verification_code'); // Hapus kode dari session
             Session::forget('verification_code_expires_at');
             // Clear the code from session
-            Auth::user()->update([
+            $user->update([
                 'email_verified_at' => now(), // Update verified_at column
             ]);
             session()->flash('message', 'Email berhasil diverifikasi.');
@@ -75,20 +77,21 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function resendCode()
     {
+        $user = session()->get('user-data');
         // Generate kode verifikasi baru dan waktu kedaluwarsa
         $verificationCode = rand(100000, 999999);
         $expiresAt = now()->addMinutes(10);
-        Auth::user()->update([
+        $user->update([
             'verification_code' => $verificationCode, // Update verified_at column
         ]);
 
         // Simpan kode verifikasi dan waktu kedaluwarsa ke session
-        Session::put('verification_code', Auth::user()->verification_code);
+        Session::put('verification_code', $user->verification_code);
         Session::put('verification_code_expires_at', $expiresAt);
 
         // Kirim email
         session()->flash('message', 'Kode verifikasi baru telah dikirim.');
-        Auth::user()->notify(new EmailVerification());
+        $user->notify(new EmailVerification($verificationCode));
 
         // Notifikasi pengguna bahwa kode baru telah dikirim
     }
@@ -137,9 +140,9 @@ new #[Layout('layouts.authentication')] class extends Component {
     </div>
     <div class="fixed bottom-8 flex">
         <div>
-            <span wire:click='resendCode'>
-                <a href="" class="font-bold text-blue-600">Kirim Ulang Kode</a>
-            </span>
+            <button wire:click='resendCode'>
+                <span class="font-bold text-blue-600">Kirim Ulang Kode</span>
+            </button>
         </div>
         <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
