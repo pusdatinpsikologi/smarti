@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'verification_code' => rand(100000, 999999)
         ]);
     }
 }
