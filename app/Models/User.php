@@ -45,7 +45,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'city',
         'id_card_photo',
         'nik',
-        'email_verified_at'
+        'email_verified_at',
+        'verification_code'
     ];
 
     /**

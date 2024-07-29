@@ -11,7 +11,7 @@ class EmailVerification extends Notification
 {
     use Queueable;
 
-    protected $verificationCode;
+    // protected $verificationCode;
 
     /**
      * Create a new notification instance.
@@ -19,9 +19,9 @@ class EmailVerification extends Notification
      * @param  int  $verificationCode
      * @return void
      */
-    public function __construct($verificationCode)
+    public function __construct()
     {
-        $this->verificationCode = $verificationCode;
+        // $this->verificationCode = $verificationCode;
     }
 
     /**
@@ -46,7 +46,7 @@ class EmailVerification extends Notification
         return (new MailMessage)
             ->subject('Your Verification Code')
             ->line('Here is your verification code:')
-            ->line($this->verificationCode)
+            ->line($notifiable->verification_code)
             ->line('Please use this code to verify your email address.');
     }
 
@@ -59,7 +59,7 @@ class EmailVerification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'verification_code' => $this->verificationCode,
+            // 'verification_code' => $this->verificationCode,
         ];
     }
 }
