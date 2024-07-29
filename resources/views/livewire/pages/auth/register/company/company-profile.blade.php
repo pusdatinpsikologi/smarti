@@ -24,7 +24,9 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $account_profile = session()->get('account_profile');
 
-        $user = $this->userService->create($account_profile);
+        $user = $this->userService->create(array_merge($account_profile, [
+            'verification_code' => random_int(100000, 999999),
+        ]));
 
         $company_profile = $this->form->validated();
         $data = array_merge(
