@@ -34,6 +34,11 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function mount()
     {
+        if (Auth::user()->hasVerifiedEmail()) {
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+
+            return;
+        }
         $this->sendVerificationCode();
     }
 
