@@ -89,7 +89,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         Session::put('verification_code_expires_at', $expiresAt);
 
         session()->flash('message', 'Kode verifikasi baru telah dikirim.');
-        $user->notify(new EmailVerification($verificationCode));
+        $user->notify(new EmailVerification());
     }
 
     public function logout(Logout $logout): void
