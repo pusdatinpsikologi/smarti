@@ -5,15 +5,8 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Notifications\EmailVerification;
-use Illuminate\Support\Carbon;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    /**
-     * Send an email verification notification to the user.
-     */
-    /**
-     * Log the current user out of the application.
-     */
     public $inputCode;
 
     public function mount()
@@ -39,12 +32,10 @@ new #[Layout('layouts.authentication')] class extends Component {
             return;
         }
 
-        // Cek apakah kode verifikasi yang ada belum kedaluwarsa
         $expiresAt = $user->created_at->addMinutes(10);
         Session::put('verification_code', $user->verification_code);
         Session::put('verification_code_expires_at', $expiresAt);
 
-        // Send email
         $user->notify(new EmailVerification());
         session()->flash('message', 'Kode verifikasi baru telah dikirim.');
     }
@@ -55,7 +46,6 @@ new #[Layout('layouts.authentication')] class extends Component {
         $sessionCode = Session::get('verification_code');
         $expiresAt = Session::get('verification_code_expires_at');
 
-        // Cek apakah kode telah kedaluwarsa
         if (!$expiresAt || now()->greaterThan($expiresAt)) {
             session()->flash('error', 'Kode verifikasi telah kedaluwarsa.');
             return;
@@ -81,10 +71,9 @@ new #[Layout('layouts.authentication')] class extends Component {
         $verificationCode = rand(100000, 999999);
         $expiresAt = now()->addMinutes(10);
         $user->update([
-            'verification_code' => $verificationCode, // Update verified_at column
+            'verification_code' => $verificationCode,
         ]);
 
-        // Simpan kode verifikasi dan waktu kedaluwarsa ke session
         Session::put('verification_code', $user->verification_code);
         Session::put('verification_code_expires_at', $expiresAt);
 
