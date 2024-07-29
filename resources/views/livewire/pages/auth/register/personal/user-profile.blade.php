@@ -30,7 +30,8 @@ new #[Layout('layouts.authentication')] class extends Component {
         class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
     >
         <a
-            href="{{ route('register') }}"
+            href="/register"
+            wire:navigate
             class="w-fit rounded bg-white p-4 shadow-chevron-button"
         >
             <x-icon-chevron-left />

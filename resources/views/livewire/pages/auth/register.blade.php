@@ -5,11 +5,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    // public string $name = '';
-    // public string $email = '';
-    // public string $password = '';
-    // public string $password_confirmation = '';
-
     public $account_type = '';
 
     /**
@@ -17,35 +12,24 @@ new #[Layout('layouts.authentication')] class extends Component {
      */
     public function register()
     {
-        // return $this->redirect(route('register.company.user.profile'));
-        // $validated = $this->validate([
-        //     'name' => ['required', 'string', 'max:255'],
-        //     'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-        // 'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
-        // ]);
-
-        // $validated['password'] = Hash::make($validated['password']);
-
-        // event(new Registered(($user = User::create($validated))));
-
-        // Auth::login($user);
-
         session()->put('account_type', $this->account_type);
-        // dd(session()->get('account_type'));
 
         switch ($this->account_type) {
             case 'company':
-                return $this->redirect(route('register.company.user.profile'));
+                return $this->redirect(
+                    '/register/company/user-profile',
+                    navigate: true,
+                );
             case 'personal':
-                // dd($this->account_type);
-                return $this->redirect(route('register.personal.user.profile'));
+                return $this->redirect(
+                    'register/personal/user-profile',
+                    navigate: true,
+                );
             case 'practitioner':
                 break;
             default:
                 break;
         }
-
-        // $this->redirect(route('register.company.user.profile'));
     }
 }; ?>
 
@@ -53,7 +37,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     <div class="mx-auto my-28 w-[400px]">
         <h2 class="text-2xl font-medium">Buat Akun</h2>
         <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
-        <form wire:submit="register">
+        <div>
             <div class="mt-10 flex gap-x-[10px]">
                 <label
                     for="compnay"
@@ -104,12 +88,13 @@ new #[Layout('layouts.authentication')] class extends Component {
 
             <div class="mt-10 flex items-center justify-end">
                 <x-primary-button
+                    wire:click="register"
                     class="w-full px-4 py-[14px] text-sm text-white"
                 >
                     {{ __('Lanjutkan') }}
                 </x-primary-button>
             </div>
-        </form>
+        </div>
     </div>
     <div class="fixed bottom-8 flex">
         <div>

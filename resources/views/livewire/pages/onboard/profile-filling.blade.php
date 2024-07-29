@@ -217,7 +217,8 @@ new #[Layout('layouts.profile')] class extends Component {
         <div>
             <span>
                 <a
-                    href="{{ route('dashboard') }}"
+                    href="/dashboard"
+                    wire:navigate
                     class="text-[18px] font-bold text-blue-ui"
                 >
                     Lewati

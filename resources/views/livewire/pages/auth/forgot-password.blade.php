@@ -72,7 +72,8 @@ new #[Layout('layouts.authentication')] class extends Component {
             <span>
                 Belum punya akun?
                 <a
-                    href="{{ route('register') }}"
+                    href="/register"
+                    wire:navigate
                     class="font-bold text-blue-600"
                 >
                     Daftar
