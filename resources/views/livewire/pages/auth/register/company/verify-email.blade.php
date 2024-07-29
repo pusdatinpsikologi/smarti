@@ -8,29 +8,14 @@ use Livewire\Volt\Component;
 use App\Notifications\EmailVerification;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    /**
-     * Send an email verification notification to the user.
-     */
-    // public function sendVerification(): void
-    // {
-    //     if (Auth::user()->hasVerifiedEmail()) {
-    //         $this->redirectIntended(
-    //             default: route('dashboard', absolute: false),
-    //             navigate: true,
-    //         );
-
-    //         return;
-    //     }
-
-    //     Auth::user()->sendEmailVerificationNotification();
-
-    //     Session::flash('status', 'verification-link-sent');
-    // }
-
-    /**
-     * Log the current user out of the application.
-     */
     public $inputCode;
+
+    public function resend(): void
+    {
+        session()
+            ->get('user-data')
+            ->sendEmailVerificationNotification();
+    }
 
     public function mount()
     {
@@ -131,7 +116,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit.prevent="verifyCode">
             <div>
                 <x-forms.input-label for="verify" :value="__('Kode Verifikasi')" />
-                <x-forms.text-input wire:model="inputCode" id="verify" placeholder="Emilia" class="mt-1 block w-full"
+                <x-forms.text-input wire:model="inputCode" id="verify" placeholder="081234" class="mt-1 block w-full"
                     type="number" name="verify" required autofocus />
                 <x-input-error :messages="$errors->get('verify')" class="mt-2" />
             </div>
