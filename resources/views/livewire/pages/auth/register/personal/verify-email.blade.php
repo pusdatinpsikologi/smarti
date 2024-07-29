@@ -52,7 +52,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-forms.text-input
                     wire:model="verify"
                     id="verify"
-                    placeholder="Emilia"
+                    placeholder="081234"
                     class="mt-1 block w-full"
                     type="text"
                     name="verify"
