@@ -43,7 +43,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <hgroup class="flex items-center gap-x-4">
                 <p class="inline-flex items-center space-x-[10px] text-blue-ui">
                     <x-icon-user class="h-4 w-4" />
-                    <span>Akun Perusahaan</span>
+                    <span>Akun Personal</span>
                 </p>
                 <x-icon-chevron-right class="h-3 w-3" />
                 <p class="font-semibold text-black-ui">User</p>
