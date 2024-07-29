@@ -1,26 +1,30 @@
 <?php
 
 use App\Livewire\Forms\CompanyFilling;
-use App\Models\User;
+use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;
+use App\Services\UserService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
     private $companyService;
+    private $userService;
     public CompanyFilling $form;
+    public LoginForm $hidden;
 
-    public function boot(CompanyService $companyService)
+    public function boot(CompanyService $companyService, UserService $userService)
     {
         $this->companyService = $companyService;
+        $this->userService = $userService;
     }
 
     public function register()
     {
         $account_profile = session()->get('account_profile');
 
-        $user = User::factory()->create($account_profile);
-        $user->sendEmailVerificationNotification();
+        $user = $this->userService->create($account_profile);
 
         $company_profile = $this->form->validated();
         $data = array_merge(
@@ -35,7 +39,20 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->companyService->create($data);
 
         session()->put('user-data', $user);
-        $this->redirectRoute('register.company.verify.email');
+        $this->authenticate($account_profile);
+        return $this->redirectRoute('register.company.verify.email');
+    }
+
+    public function authenticate($account_profile)
+    {
+        $this->hidden->fill([
+            'email' => $account_profile['email'],
+            'password' => $account_profile['password'],
+        ]);
+        $this->hidden->authenticate();
+
+        Session::regenerate();
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
