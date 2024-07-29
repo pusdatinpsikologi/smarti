@@ -61,7 +61,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         </div>
 
         <div class="mt-4 flex justify-end">
-            <x-primary-button class="w-full px-4 py-[14px] text-sm">
+            <x-primary-button class="w-full">
                 {{ __('Confirm') }}
             </x-primary-button>
         </div>

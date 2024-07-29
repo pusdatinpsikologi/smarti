@@ -14,10 +14,8 @@ new #[Layout('layouts.authentication')] class extends Component {
     public CompanyFilling $form;
     public LoginForm $hidden;
 
-    public function boot(
-        CompanyService $companyService,
-        UserService $userService,
-    ) {
+    public function boot(CompanyService $companyService, UserService $userService)
+    {
         $this->companyService = $companyService;
         $this->userService = $userService;
     }
@@ -26,11 +24,9 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $account_profile = session()->get('account_profile');
 
-        $user = $this->userService->create(
-            array_merge($account_profile, [
-                'verification_code' => random_int(100000, 999999),
-            ]),
-        );
+        $user = $this->userService->create(array_merge($account_profile, [
+            'verification_code' => random_int(100000, 999999),
+        ]));
 
         $company_profile = $this->form->validated();
         $data = array_merge(
@@ -58,10 +54,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->hidden->authenticate();
 
         Session::regenerate();
-        $this->redirectIntended(
-            default: route('dashboard', absolute: false),
-            navigate: true,
-        );
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -161,9 +154,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </fieldset>
 
             <div class="mt-10">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-primary-button class="w-full text-white">
                     Daftar
                 </x-primary-button>
             </div>

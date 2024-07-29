@@ -107,9 +107,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-primary-button class="w-full text-white">
                     Lanjut
                 </x-primary-button>
             </div>

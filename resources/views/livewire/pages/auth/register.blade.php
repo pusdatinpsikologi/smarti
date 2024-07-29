@@ -1,137 +1,125 @@
 <?php
 
-use App\Models\User;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
+use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    public string $name = '';
-    public string $email = '';
-    public string $password = '';
-    public string $password_confirmation = '';
+    // public string $name = '';
+    // public string $email = '';
+    // public string $password = '';
+    // public string $password_confirmation = '';
+
+    public $account_type = '';
 
     /**
      * Handle an incoming registration request.
      */
-    public function register(): void
+    public function register()
     {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                'unique:' . User::class,
-            ],
-            'password' => [
-                'required',
-                'string',
-                'confirmed',
-                Rules\Password::defaults(),
-            ],
-        ]);
+        // return $this->redirect(route('register.company.user.profile'));
+        // $validated = $this->validate([
+        //     'name' => ['required', 'string', 'max:255'],
+        //     'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+        // 'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        // ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        // $validated['password'] = Hash::make($validated['password']);
 
-        event(new Registered(($user = User::create($validated))));
+        // event(new Registered(($user = User::create($validated))));
 
-        Auth::login($user);
+        // Auth::login($user);
 
-        $this->redirect(route('dashboard', absolute: false), navigate: true);
+        session()->put('account_type', $this->account_type);
+        // dd(session()->get('account_type'));
+
+        switch ($this->account_type) {
+            case 'company':
+                return $this->redirect(route('register.company.user.profile'));
+            case 'personal':
+                // dd($this->account_type);
+                return $this->redirect(route('register.personal.user.profile'));
+            case 'practitioner':
+                break;
+            default:
+                break;
+        }
+
+        // $this->redirect(route('register.company.user.profile'));
     }
 }; ?>
 
-<div>
-    <form wire:submit="register">
-        <!-- Name -->
+<div class="grid h-full place-items-center">
+    <div class="mx-auto my-28 w-[400px]">
+        <h2 class="text-2xl font-medium">Buat Akun</h2>
+        <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
+        <form wire:submit="register">
+            <div class="mt-10 flex gap-x-[10px]">
+                <label
+                    for="compnay"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                >
+                    <input
+                        type="radio"
+                        id="compnay"
+                        name="account_type"
+                        wire:model="account_type"
+                        class="hidden"
+                        value="company"
+                    />
+                    <x-icon-building class="h-6 w-6" />
+                    Perusahaan
+                </label>
+                <label
+                    for="personal"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                >
+                    <input
+                        type="radio"
+                        id="personal"
+                        name="account_type"
+                        wire:model="account_type"
+                        class="hidden"
+                        value="personal"
+                    />
+                    <x-icon-user class="h-6 w-6" />
+                    Personal
+                </label>
+                <label
+                    for="practitioners"
+                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                >
+                    <input
+                        type="radio"
+                        id="practitioners"
+                        name="account_type"
+                        wire:model="account_type"
+                        class="hidden"
+                        value="practitioner"
+                    />
+                    <x-icon-stethoscope class="h-6 w-6" />
+                    Praktisi
+                </label>
+            </div>
+
+            <div class="mt-10 flex items-center justify-end">
+                <x-primary-button class="w-full text-white">
+                    {{ __('Lanjutkan') }}
+                </x-primary-button>
+            </div>
+        </form>
+    </div>
+    <div class="fixed bottom-8 flex">
         <div>
-            <x-forms.input-label for="name" :value="__('Name')" />
-            <x-forms.text-input
-                wire:model="name"
-                id="name"
-                class="mt-1 block w-full"
-                type="text"
-                name="name"
-                required
-                autofocus
-                autocomplete="name"
-            />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <span>
+                Udah punya akun?
+                <a href="/login" wire:navigate class="font-bold text-blue-600">
+                    Login disini
+                </a>
+            </span>
         </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-forms.input-label for="email" :value="__('Email')" />
-            <x-forms.text-input
-                wire:model="email"
-                id="email"
-                class="mt-1 block w-full"
-                type="email"
-                name="email"
-                required
-                autocomplete="username"
-            />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="fixed bottom-5 right-10">
+            <livewire:components.need-help-button />
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-forms.input-label for="password" :value="__('Password')" />
-
-            <x-forms.text-input
-                wire:model="password"
-                id="password"
-                class="mt-1 block w-full"
-                type="password"
-                name="password"
-                required
-                autocomplete="new-password"
-            />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-forms.input-label
-                for="password_confirmation"
-                :value="__('Confirm Password')"
-            />
-
-            <x-forms.text-input
-                wire:model="password_confirmation"
-                id="password_confirmation"
-                class="mt-1 block w-full"
-                type="password"
-                name="password_confirmation"
-                required
-                autocomplete="new-password"
-            />
-
-            <x-input-error
-                :messages="$errors->get('password_confirmation')"
-                class="mt-2"
-            />
-        </div>
-
-        <div class="mt-4 flex items-center justify-end">
-            <a
-                class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                href="{{ route('login') }}"
-                wire:navigate
-            >
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4 px-4 py-[14px] text-sm">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
+    </div>
 </div>

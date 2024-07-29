@@ -45,7 +45,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         >
             {{
                 __('Kode verifikasi sudah dikirimkan ke email Anda
-                                                                                                                        alamat@email.com.')
+                                                                                                        alamat@email.com.')
             }}
         </p>
 
@@ -80,9 +80,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10 flex items-center justify-between">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-primary-button class="w-full text-white">
                     {{ __('Verifikasi') }}
                 </x-primary-button>
             </div>
