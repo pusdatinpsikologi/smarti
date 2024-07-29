@@ -15,14 +15,23 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                'unique:' . User::class,
+            ],
+            'password' => [
+                'required',
+                'string',
+                'confirmed',
+                Password::defaults(),
+            ],
         ]);
-        
-        session()->put(
-            'account_profile',
-            $validated
-        );
+
+        session()->put('account_profile', $validated);
 
         $this->redirect(route('register.company.company.profile'));
     }
@@ -52,10 +61,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
-        <form
-            wire:submit="register"
-            class="flex flex-col gap-[30px]"
-        >
+        <form wire:submit="register" class="flex flex-col gap-[30px]">
             <div>
                 <x-forms.input-label
                     for="name"
@@ -138,7 +144,9 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10">
-                <x-primary-button class="w-full text-white">
+                <x-primary-button
+                    class="w-full px-4 py-[14px] text-sm text-white"
+                >
                     Lanjut
                 </x-primary-button>
             </div>

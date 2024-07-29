@@ -194,7 +194,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 1)
             <x-primary-button
-                class="w-[127px] text-[15px] text-white"
+                class="w-[127px] px-4 py-[14px] text-[15px] text-sm text-white"
                 type="button"
                 wire:click="increaseStep"
             >
@@ -204,7 +204,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 2)
             <x-primary-button
-                class="w-[127px] text-[15px] text-white"
+                class="w-[127px] px-4 py-[14px] text-[15px] text-sm text-white"
                 type="button"
                 wire:click="save"
             >

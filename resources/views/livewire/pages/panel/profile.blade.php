@@ -19,16 +19,19 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->profile->name = $user->name;
         $this->profile->email = $user->email;
-        $this->profile->phone_number = $user->phone_number;
-        $this->profile->gender = $user->gender;
-        $this->profile->birthplace = $user->birthplace;
-        $this->profile->birthdate = $user->birthdate->format('Y-m-d');
-        $this->profile->education = $user->education;
-        $this->profile->major = $user->major;
-        $this->profile->address = $user->address;
-        $this->profile->province = $user->province;
-        $this->profile->city = $user->city;
-        $this->profile->nik = $user->nik;
+        $this->profile->phone_number = $user->phone_number ?? '';
+        $this->profile->gender = $user->gender ?? '';
+        $this->profile->birthplace = $user->birthplace ?? '';
+        $this->profile->birthdate =
+            $user->birthdate === null
+                ? date('Y-m-d')
+                : $user->birthdate->format('Y-m-d');
+        $this->profile->education = $user->education ?? '';
+        $this->profile->major = $user->major ?? '';
+        $this->profile->address = $user->address ?? '';
+        $this->profile->province = $user->province ?? '';
+        $this->profile->city = $user->city ?? '';
+        $this->profile->nik = $user->nik ?? '';
     }
 
     public function boot(UserService $userService)
@@ -163,14 +166,31 @@ new #[Layout('layouts.app')] class extends Component {
                                     :value="__('Password')"
                                     class="font-semibold"
                                 />
-                                <x-forms.text-input
-                                    wire:model="profile.current_password"
-                                    id="update_password_current_password"
-                                    name="current_password"
-                                    type="password"
-                                    class="mt-1 block w-full"
-                                    autocomplete="current-password"
-                                />
+
+                                <div class="relative">
+                                    <x-forms.text-input
+                                        type="password"
+                                        class="mt-1 block w-full"
+                                        disabled
+                                        placeholder="••••••••••"
+                                    />
+
+                                    <div x-data="{ modalOpen: false }">
+                                        <x-primary-button
+                                            @click="modalOpen = true"
+                                            class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
+                                        >
+                                            Ubah Password
+                                        </x-primary-button>
+
+                                        <x-forms.modal
+                                            title="title"
+                                            modalOpen="modalOpen"
+                                        >
+                                            <p>content</p>
+                                        </x-forms.modal>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -376,7 +396,10 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <x-primary-button class="text-white" typ="submit">
+                <x-primary-button
+                    class="px-4 py-[14px] text-sm text-white"
+                    typ="submit"
+                >
                     {{ __('Perbaharui Data') }}
                 </x-primary-button>
 

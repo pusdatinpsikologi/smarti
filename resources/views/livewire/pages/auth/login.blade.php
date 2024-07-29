@@ -112,7 +112,9 @@ new #[Layout('layouts.authentication')] class extends Component {
                 --}}
 
                 <div>
-                    <x-primary-button class="w-full text-white">
+                    <x-primary-button
+                        class="w-full px-4 py-[14px] text-sm text-white"
+                    >
                         {{ __('Login') }}
                     </x-primary-button>
                     <div class="pt-2">
@@ -120,7 +122,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     </div>
                 </div>
                 <x-primary-button
-                    class="w-full border-preline-gray bg-white text-preline-dark hover:bg-gray-100"
+                    class="w-full border-preline-gray bg-white px-4 py-[14px] text-sm text-preline-dark hover:bg-gray-100"
                 >
                     <div class="flex justify-center gap-2">
                         <div>
