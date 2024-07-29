@@ -38,7 +38,8 @@ new #[Layout('layouts.authentication')] class extends Component {
         // dd($this->only(['name', 'email', 'password', 'password_confirmation']));
         // dd(session());
 
-        $this->redirect(route('register.personal.verify.email'));
+        session()->put('user-data', $user);
+        return $this->redirect(route('register.personal.verify.email'));
     }
 };
 ?>

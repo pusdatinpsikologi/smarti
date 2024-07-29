@@ -1,8 +1,6 @@
 <?php
 
 use App\Livewire\Actions\Logout;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -13,6 +11,13 @@ new #[Layout('layouts.authentication')] class extends Component {
     public function register(): void
     {
         dd(session());
+    }
+
+    public function resend(): void
+    {
+        session()
+            ->get('user-data')
+            ->sendEmailVerificationNotification();
     }
 
     /**
@@ -29,6 +34,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 <div class="grid h-full place-items-center">
     <div class="mx-auto my-28 flex w-[400px] flex-col">
         <h2 class="text-2xl font-medium">Verifikasi</h2>
+
         <p
             class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400"
         >
@@ -75,7 +81,11 @@ new #[Layout('layouts.authentication')] class extends Component {
     <div class="fixed bottom-8 flex">
         <div>
             <span>
-                <a href="" class="font-bold text-blue-600">Kirim Ulang Kode</a>
+                <button wire:click="resend" class="font-bold text-blue-600">
+                    Kirim Ulang Kode
+                </button>
+
+                <!-- <a href="" class="font-bold text-blue-600">Kirim Ulang Kode</a> -->
             </span>
         </div>
         <div class="fixed bottom-5 right-10">
