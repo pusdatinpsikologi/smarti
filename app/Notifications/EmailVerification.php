@@ -1,6 +1,5 @@
 <?php
 
-// app/Notifications/EmailVerification.php
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
@@ -14,7 +13,6 @@ class EmailVerification extends Notification
     /**
      * Create a new notification instance.
      *
-     * @param  string  $verificationCode
      * @return void
      */
     public function __construct()
