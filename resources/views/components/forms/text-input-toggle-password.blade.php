@@ -1,13 +1,13 @@
-@props(['disabled' => false])
+@props(['disabled' => false, 'identifier' => ''])
 
 <div class="relative">
     <input {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'py-3 px-4 block w-full
     border-gray-200
     rounded-lg text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none
     dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500
-    dark:focus:ring-neutral-600']) !!}>
+    dark:focus:ring-neutral-600', 'identifier' => '']) !!}>
     <button type="button" data-hs-toggle-password='{
-        "target": "#hs-toggle-password"
+        "target": "#{{ $identifier }}"
       }' class="absolute top-0 end-0 p-3.5 rounded-e-md">
         <svg class="flex-shrink-0 size-3.5 text-gray-400 dark:text-neutral-600" width="24" height="24"
             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
