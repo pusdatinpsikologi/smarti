@@ -1,9 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::view('/', 'landing-page');
+Volt::route('/', 'pages.auth.login');
 
 Volt::route('dashboard', 'pages.panel.dashboard')
     ->middleware(['auth', 'verified', 'onboard'])
