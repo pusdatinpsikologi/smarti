@@ -12,10 +12,9 @@ new #[Layout('layouts.app')] class extends Component {
     private $userService;
     public Profile $profile;
 
-    public function mount()
+    public function setFormData()
     {
-        $appId = Auth::user()->app_id;
-        $user = $this->userService->getUserbyAppId($appId);
+        $user = Auth::user();
 
         $this->profile->name = $user->name;
         $this->profile->email = $user->email;
@@ -32,6 +31,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->profile->province = $user->province ?? '';
         $this->profile->city = $user->city ?? '';
         $this->profile->nik = $user->nik ?? '';
+    }
+
+    public function mount()
+    {
+        $this->setFormData();
     }
 
     public function boot(UserService $userService)
@@ -175,20 +179,22 @@ new #[Layout('layouts.app')] class extends Component {
                                         placeholder="••••••••••"
                                     />
 
-                                    <div x-data="{ modalOpen: false }">
-                                        <x-primary-button
-                                            type="button"
-                                            @click="modalOpen=true"
-                                            class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
-                                        >
-                                            Ubah Password
-                                        </x-primary-button>
-                                        <x-forms.modal
-                                            title="title"
-                                            modalOpen="modalOpen"
-                                        >
-                                            <p>content</p>
-                                        </x-forms.modal>
+                                    <div wire:key="{{ rand() }}">
+                                        <div x-data="{ modalOpen: false }">
+                                            <x-primary-button
+                                                type="button"
+                                                @click="modalOpen=true"
+                                                class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
+                                            >
+                                                Ubah Password
+                                            </x-primary-button>
+                                            <x-forms.modal
+                                                title="title"
+                                                modalOpen="modalOpen"
+                                            >
+                                                <p>content</p>
+                                            </x-forms.modal>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
