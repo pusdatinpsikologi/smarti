@@ -1,10 +1,53 @@
 <?php
 
+use App\Livewire\Forms\LoginForm;
+use App\Livewire\Forms\UserFilling;
+use App\Services\UserService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
-    //
+    private $userService;
+    public UserFilling $form;
+    public LoginForm $hidden;
+
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
+    public function register()
+    {
+        $data = array_merge($this->form->validated(), [
+            'verification_code' => random_int(100000, 999999),
+        ]);
+        $user = $this->userService->create($data);
+
+        $account_profile = [
+            'email' => $data['email'],
+            'password' => $data['password'],
+        ];
+
+        session()->put('user-data', $user);
+        $this->authenticate($account_profile);
+        $this->redirectRoute('register.verify.email');
+    }
+
+    public function authenticate($account_profile)
+    {
+        $this->hidden->fill([
+            'email' => $account_profile['email'],
+            'password' => $account_profile['password'],
+        ]);
+        $this->hidden->authenticate();
+
+        Session::regenerate();
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true,
+        );
+    }
 };
 ?>
 
@@ -27,17 +70,17 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="login" class="flex flex-col gap-[30px]">
             <div>
                 <x-forms.input-label
-                    for="name"
+                    for="form.name"
                     :value="__('Name')"
                     class="font-semibold"
                 />
                 <x-forms.text-input
                     wire:model="form.name"
                     placeholder="Emilia"
-                    id="name"
+                    id="form.name"
                     class="mt-1 block w-full"
                     type="text"
-                    name="name"
+                    name="form.name"
                     required
                     autofocus
                     autocomplete="username"
@@ -50,17 +93,17 @@ new #[Layout('layouts.authentication')] class extends Component {
 
             <div>
                 <x-forms.input-label
-                    for="email"
+                    for="form.email"
                     :value="__('Email')"
                     class="font-semibold"
                 />
                 <x-forms.text-input
                     wire:model="form.email"
                     placeholder="me@emailia.com"
-                    id="email"
+                    id="form.email"
                     class="mt-1 block w-full"
                     type="email"
-                    name="email"
+                    name="form.email"
                     required
                     autofocus
                     autocomplete="username"
@@ -73,29 +116,31 @@ new #[Layout('layouts.authentication')] class extends Component {
 
             <div class="mt-4">
                 <x-forms.input-label
-                    for="password"
+                    for="form.password"
                     :value="__('Password')"
                     class="font-semibold"
                 />
 
                 <x-forms.text-input-toggle-password
                     wire:model="form.password"
-                    id="hs-toggle-password"
+                    id="hs_toggle_password"
+                    identifier="hs_toggle_password"
                     class="mt-1 block w-full"
                     type="password"
                     placeholder="Password"
-                    name="password"
+                    name="form.password"
                     required
                     autocomplete="current-password"
                 />
 
                 <x-forms.text-input-toggle-password
-                    wire:model="form.password"
-                    id="hs-toggle-password"
+                    wire:model="form.password_confirmation"
+                    id="hs_toggle_password_confirmation"
+                    identifier="hs_toggle_password_confirmation"
                     class="mt-[10px] block w-full"
                     type="password"
                     placeholder="Konfirmasi Password"
-                    name="confirmPassword"
+                    name="form.password_confirmation"
                     required
                     autocomplete="current-password"
                 />

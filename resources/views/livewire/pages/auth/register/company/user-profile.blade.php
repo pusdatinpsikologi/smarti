@@ -118,7 +118,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <x-forms.text-input-toggle-password
                     wire:model="password"
-                    id="hs-toggle-password"
+                    id="hs_toggle_password"
+                    identifier="hs_toggle_password"
                     class="mt-1 block w-full"
                     type="password"
                     placeholder="Password"
@@ -129,7 +130,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <x-forms.text-input-toggle-password
                     wire:model="password_confirmation"
-                    id="hs-toggle-password"
+                    id="hs_toggle_password_confirmation"
+                    identifier="hs_toggle_password_confirmation"
                     class="mt-[10px] block w-full"
                     type="password"
                     placeholder="Konfirmasi Password"

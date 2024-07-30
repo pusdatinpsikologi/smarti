@@ -68,7 +68,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <x-forms.text-input-toggle-password
                     wire:model="form.password"
-                    id="hs-toggle-password"
+                    id="hs_toggle_password"
+                    identifier="hs_toggle_password"
                     class="mt-1 block w-full"
                     type="password"
                     placeholder="Password"
