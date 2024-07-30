@@ -13,10 +13,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $user = session()->get('user-data');
         if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(
-                default: route('dashboard', absolute: false),
-                navigate: true,
-            );
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
 
             return;
         }
@@ -46,7 +43,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $sessionCode = Session::get('verification_code');
         $expiresAt = Session::get('verification_code_expires_at');
 
-        if (! $expiresAt || now()->greaterThan($expiresAt)) {
+        if (!$expiresAt || now()->greaterThan($expiresAt)) {
             session()->flash('error', 'Kode verifikasi telah kedaluwarsa.');
             return;
         }
@@ -67,6 +64,13 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function resendCode()
     {
+        $rCooldown = Session::get('resend_cooldown');
+
+        if ($rCooldown && now()->lessThanOrEqualTo($rCooldown)) {
+            session()->flash('error', 'Tunggu sebentar untuk mengirim ulang code.');
+            return;
+        }
+        Session::put('resend_cooldown', now()->addSeconds(10));
         $user = session()->get('user-data');
         $verificationCode = rand(100000, 999999);
         $expiresAt = now()->addMinutes(10);
@@ -92,54 +96,32 @@ new #[Layout('layouts.authentication')] class extends Component {
 <div class="grid h-full place-items-center">
     <div class="mx-auto my-28 flex w-[400px] flex-col">
         <h2 class="text-2xl font-medium">Verifikasi</h2>
-        <p
-            class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400"
-        >
+        <p class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400">
             {{ __('Kode verifikasi sudah dikirimkan ke email Anda alamat@email.com.') }}
         </p>
 
         @if (session('message'))
-            <div
-                class="mb-10 text-sm font-medium text-green-600 dark:text-green-400"
-            >
+            <div class="mb-10 text-sm font-medium text-green-600 dark:text-green-400">
                 {{ session('message') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div
-                class="mb-10 text-sm font-medium text-red-600 dark:text-red-400"
-            >
+            <div class="mb-10 text-sm font-medium text-red-600 dark:text-red-400">
                 {{ session('error') }}
             </div>
         @endif
 
         <form wire:submit.prevent="verifyCode">
             <div>
-                <x-forms.input-label
-                    for="verify"
-                    :value="__('Kode Verifikasi')"
-                />
-                <x-forms.text-input
-                    wire:model="inputCode"
-                    id="verify"
-                    placeholder="081234"
-                    class="mt-1 block w-full"
-                    type="number"
-                    name="verify"
-                    required
-                    autofocus
-                />
-                <x-input-error
-                    :messages="$errors->get('verify')"
-                    class="mt-2"
-                />
+                <x-forms.input-label for="verify" :value="__('Kode Verifikasi')" />
+                <x-forms.text-input wire:model="inputCode" id="verify" placeholder="081234" class="mt-1 block w-full"
+                    type="number" name="verify" required autofocus />
+                <x-input-error :messages="$errors->get('verify')" class="mt-2" />
             </div>
 
             <div class="mt-10 flex items-center justify-between">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Verifikasi') }}
                 </x-primary-button>
             </div>
