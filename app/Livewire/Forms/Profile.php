@@ -41,8 +41,5 @@ class Profile extends Form
     public string $city = '';
 
     #[Validate('nullable')]
-    public string $id_card_photo = '';
-
-    #[Validate('nullable')]
     public string $nik = '';
 }

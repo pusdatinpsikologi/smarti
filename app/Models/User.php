@@ -43,7 +43,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'address',
         'province',
         'city',
-        'id_card_photo',
         'nik',
         'email_verified_at',
         'verification_code',
