@@ -12,6 +12,7 @@
         "livewire/livewire": "^3.4",
         "livewire/volt": "^1.0",
         "parables/laravel-cuid2": "^1.0",
+        "resend/resend-php": "^0.12.0",
         "spatie/laravel-permission": "^6.9"
     },
     "require-dev": {
