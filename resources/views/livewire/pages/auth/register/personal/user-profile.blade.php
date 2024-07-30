@@ -1,13 +1,16 @@
 <?php
 
+use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
     private $userService;
     public UserFilling $form;
+    public LoginForm $hidden;
 
     public function boot(UserService $userService)
     {
@@ -16,11 +19,34 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function register()
     {
-        $user = $this->userService->create($this->form->validated());
-        $user->sendEmailVerificationNotification();
+        $data = array_merge($this->form->validated(), [
+            'verification_code' => random_int(100000, 999999),
+        ]);
+        $user = $this->userService->create($data);
+
+        $account_profile = [
+            'email' => $data['email'],
+            'password' => $data['password'],
+        ];
 
         session()->put('user-data', $user);
-        $this->redirectRoute('register.personal.verify.email');
+        $this->authenticate($account_profile);
+        $this->redirectRoute('register.verify.email');
+    }
+
+    public function authenticate($account_profile)
+    {
+        $this->hidden->fill([
+            'email' => $account_profile['email'],
+            'password' => $account_profile['password'],
+        ]);
+        $this->hidden->authenticate();
+
+        Session::regenerate();
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true,
+        );
     }
 };
 ?>
@@ -52,50 +78,53 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="register" class="flex flex-col gap-[30px]">
             <div>
                 <x-forms.input-label
-                    for="name"
+                    for="form.name"
                     :value="__('Nama Lengkap')"
                     class="font-semibold"
                 />
                 <x-forms.text-input
                     wire:model="form.name"
                     placeholder="Emilia"
-                    id="name"
+                    id="form.name"
                     class="mt-1 block w-full"
                     type="text"
-                    name="name"
+                    name="form.name"
                     required
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                <x-input-error
+                    :messages="$errors->get('form.name')"
+                    class="mt-2"
+                />
             </div>
 
             <div>
                 <x-forms.input-label
-                    for="email"
+                    for="form.email"
                     :value="__('Email')"
                     class="font-semibold"
                 />
                 <x-forms.text-input
                     wire:model="form.email"
                     placeholder="me@emailia.com"
-                    id="email"
+                    id="form.email"
                     class="mt-1 block w-full"
                     type="email"
-                    name="email"
+                    name="form.email"
                     required
                     autofocus
                     autocomplete="username"
                 />
                 <x-input-error
-                    :messages="$errors->get('email')"
+                    :messages="$errors->get('form.email')"
                     class="mt-2"
                 />
             </div>
 
             <div class="mt-4">
                 <x-forms.input-label
-                    for="password"
+                    for="form.password"
                     :value="__('Password')"
                     class="font-semibold"
                 />
@@ -106,7 +135,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="mt-1 block w-full"
                     type="password"
                     placeholder="Password"
-                    name="password"
+                    name="form.password"
                     required
                     autocomplete="current-password"
                 />
@@ -117,13 +146,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="mt-[10px] block w-full"
                     type="password"
                     placeholder="Konfirmasi Password"
-                    name="confirmPassword"
+                    name="form.password_confirmation"
                     required
                     autocomplete="current-password"
                 />
 
                 <x-input-error
-                    :messages="$errors->get('password')"
+                    :messages="$errors->get('form.password')"
                     class="mt-2"
                 />
             </div>
