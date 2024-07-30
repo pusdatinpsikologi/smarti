@@ -47,7 +47,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         session()->put('user-data', $user);
         $this->authenticate($account_profile);
-        return $this->redirectRoute('register.company.verify.email');
+        return $this->redirectRoute('register.verify.email');
     }
 
     public function authenticate($account_profile)
