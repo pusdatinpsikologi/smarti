@@ -122,16 +122,40 @@ new #[Layout('layouts.authentication')] class extends Component {
                         :value="__('Jenis Industri')"
                         class="font-semibold"
                     />
-                    <x-forms.text-input
-                        wire:model="form.sector"
-                        placeholder="Logistik"
-                        id="sector"
-                        class="mt-1 block w-full"
-                        type="text"
-                        name="sector"
-                        required
-                        autofocus
-                    />
+                    <label
+                        for="form.sector"
+                        class="block w-full mt-1 rounded-lg bg-white shadow-text-input"
+                    >
+                        <select
+                            name="form.sector"
+                            id="form.sector"
+                            wire:model="form.sector"
+                            class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                        >
+                            <option
+                                value=""
+                                disabled
+                                selected
+                                class="text-neutral-400"
+                            >
+                                Logistik
+                            </option>
+                            <option value="Telekomunikasi">
+                                Telekomunikasi
+                            </option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Logistik">Logistik</option>
+                            <option value="Pertambangan">Pertambangan</option>
+                            <option value="Energi">Energi</option>
+                            <option value="Properti">Properti</option>
+                            <option value="Konstruksi">Konstruksi</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Asuransi">Asuransi</option>
+                            <option value="Pendidikan">Pendidikan</option>
+                            <option value="Hukum">Hukum</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </label>
                     <x-input-error
                         :messages="$errors->get('form.sector')"
                         class="mt-2"
