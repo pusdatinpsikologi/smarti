@@ -46,7 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'id_card_photo',
         'nik',
         'email_verified_at',
-        'verification_code'
+        'verification_code',
     ];
 
     /**
@@ -71,7 +71,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function companies(): BelongsTo
     {
-        return $this->belongsTo(Company::class);
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function sendEmailVerificationNotification(): void

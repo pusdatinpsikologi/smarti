@@ -25,13 +25,6 @@ new #[Layout('layouts.authentication')] class extends Component {
     public function register()
     {
         $account_profile = session()->get('account_profile');
-
-        $user = $this->userService->create(
-            array_merge($account_profile, [
-                'verification_code' => random_int(100000, 999999),
-            ]),
-        );
-
         $company_profile = $this->form->validated();
         $data = array_merge(
             [
@@ -42,7 +35,15 @@ new #[Layout('layouts.authentication')] class extends Component {
             $company_profile,
         );
 
-        $this->companyService->create($data);
+        $company = $this->companyService->create($data);
+        $user = $this->userService->create(
+            array_merge($account_profile, [
+                'verification_code' => random_int(100000, 999999),
+            ]),
+        );
+
+        $user->companies()->associate($company);
+        $user->save();
 
         session()->put('user-data', $user);
         $this->authenticate($account_profile);

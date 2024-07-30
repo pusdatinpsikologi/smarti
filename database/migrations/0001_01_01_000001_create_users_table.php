@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->unsignedBigInteger('company_id')->nullable();
             $table->foreign('company_id')->references('id')->on('companies');
             $table->string('nik', length: 16)->unique()->nullable();
-            $table->string('npwp', length: 16)->unique()->nullable();
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
@@ -36,8 +35,6 @@ return new class extends Migration {
             $table->string('education', length: 255)->nullable();
             $table->string('major', length: 255)->nullable();
             $table->string('phone_number', length: 20)->nullable();
-            $table->text('id_card_photo')->nullable();
-            $table->text('selfie_with_id_card_photo')->nullable();
             $table->timestamps();
             $table->string('created_by', length: 255)->nullable();
             $table->string('updated_by', length: 255)->nullable();

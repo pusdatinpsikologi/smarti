@@ -33,7 +33,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         session()->put('account_profile', $validated);
 
-        $this->redirect(route('register.company.company.profile'));
+        $this->redirect('/register/company/company-profile', navigate: true);
     }
 };
 ?>
