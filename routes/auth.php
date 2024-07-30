@@ -29,24 +29,24 @@ Route::middleware("guest")->group(function () {
         "register.company.company.profile"
     );
 
-    Volt::route("register/company/verify-email", "pages.auth.register.company.verify-email")->name(
-        "register.company.verify.email"
-    );
+    
+        
+    
 
     Volt::route("invite/company/user-profile", "pages.auth.register.company.invite.user-profile")->name(
         "invite.company.user.profile"
     );
 
-    Volt::route("invite/company/verify-email", "pages.auth.register.company.invite.verify-email")->name(
-        "invite.company.verify.email"
-    );
+    
+        
+    
 
     Volt::route("register/personal/user-profile", "pages.auth.register.personal.user-profile")->name(
         "register.personal.user.profile"
     );
 
-    Volt::route("register/personal/verify-email", "pages.auth.register.personal.verify-email")->name(
-        "register.personal.verify.email"
+    Volt::route("register/verify-email", "pages.auth.verify-email")->name(
+        "register.verify.email"
     );
 });
 
