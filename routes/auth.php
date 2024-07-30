@@ -33,8 +33,8 @@ Route::middleware("guest")->group(function () {
         
     
 
-    Volt::route("invite/company/user-profile", "pages.auth.register.company.invite.user-profile")->name(
-        "invite.company.user.profile"
+    Volt::route("register/invite/user-profile", "pages.auth.register.company.invite.user-profile")->name(
+        "register.invite.user.profile"
     );
 
     
