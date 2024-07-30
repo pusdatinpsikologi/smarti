@@ -177,12 +177,12 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <div x-data="{ modalOpen: false }">
                                         <x-primary-button
-                                            @click="modalOpen = true"
+                                            type="button"
+                                            @click="modalOpen=true"
                                             class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
                                         >
                                             Ubah Password
                                         </x-primary-button>
-
                                         <x-forms.modal
                                             title="title"
                                             modalOpen="modalOpen"
@@ -396,10 +396,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <x-primary-button
-                    class="px-4 py-[14px] text-sm text-white"
-                    typ="submit"
-                >
+                <x-primary-button class="px-4 py-[14px] text-sm text-white">
                     {{ __('Perbaharui Data') }}
                 </x-primary-button>
 
