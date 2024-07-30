@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Actions\Logout;
 use App\Services\UserService;
 use App\Livewire\Forms\ProfileFilling;
 use Illuminate\View\View;
@@ -53,6 +54,13 @@ new #[Layout('layouts.profile')] class extends Component {
 
         $this->redirectRoute('profile');
     }
+
+    public function logout(Logout $logout): void
+    {
+        $logout();
+
+        $this->redirect('/', navigate: true);
+    }
 }; ?>
 
 <div class="mx-auto my-28 flex w-[478px] flex-col gap-8">
@@ -64,6 +72,8 @@ new #[Layout('layouts.profile')] class extends Component {
             <x-icon-chevron-left />
         </x-forms.button-with-icon>
     @endif
+
+    <button wire:click="logout">logout</button>
 
     <form class="flex flex-col gap-4">
         @if ($step === 1)
