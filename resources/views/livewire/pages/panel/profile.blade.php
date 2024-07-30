@@ -367,30 +367,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                             </div>
                         </div>
-
-                        <div class="flex gap-5">
-                            <div class="flex flex-1 flex-col gap-2">
-                                <div class="flex justify-between">
-                                    <x-forms.input-label
-                                        for="id_card_photo"
-                                        :value="__('Upload KTP')"
-                                        class="font-semibold"
-                                    />
-                                    <label
-                                        for="id_card_photo"
-                                        class="text-xs font-semibold text-blue-ui"
-                                    >
-                                        Lihat KTP
-                                    </label>
-                                </div>
-
-                                <div
-                                    class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6"
-                                >
-                                    <x-forms.file-upload></x-forms.file-upload>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </section>
             </div>

@@ -182,14 +182,6 @@ new #[Layout('layouts.profile')] class extends Component {
                     autofocus
                 />
             </div>
-            <div class="flex flex-col gap-1">
-                <x-forms.input-label for="id_card" :value="__('Upload KTP')" />
-                <div
-                    class="rounded-md border border-[##E2E8F0] bg-[#F8FAFC] p-6"
-                >
-                    <x-forms.file-upload></x-forms.file-upload>
-                </div>
-            </div>
         @endif
 
         @if ($step === 1)
