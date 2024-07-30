@@ -81,7 +81,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="username"
                 />
                 <x-input-error
-                    :messages="$errors->get('form.name')"
+                    :messages="$errors->get('name')"
                     class="mt-2"
                 />
             </div>
@@ -94,7 +94,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
                 <x-forms.text-input
                     wire:model="email"
-                    placeholder="me@emailia.com"
+                    placeholder="me@emilia.com"
                     id="email"
                     class="mt-1 block w-full"
                     type="email"
@@ -104,7 +104,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="username"
                 />
                 <x-input-error
-                    :messages="$errors->get('form.email')"
+                    :messages="$errors->get('email')"
                     class="mt-2"
                 />
             </div>
@@ -139,7 +139,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <x-input-error
-                    :messages="$errors->get('form.password')"
+                    :messages="$errors->get('password')"
                     class="mt-2"
                 />
             </div>
