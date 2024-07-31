@@ -279,7 +279,25 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
 
-                        <div class="flex gap-5">
+                        <div
+                            class="flex gap-5"
+                            x-data="{
+                                disabled: true,
+                                selectedValue: '',
+                                educationOptions: [
+                                    'SD',
+                                    'SMP',
+                                    'SMA',
+                                    'D1',
+                                    'D2',
+                                    'D3',
+                                    'D4',
+                                    'S1',
+                                    'S2',
+                                    'S3',
+                                ],
+                            }"
+                        >
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label
                                     for="education"
@@ -289,10 +307,14 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <x-forms.select-box
                                     wire:model="profile.education"
+                                    x-model="selectedValue"
+                                    @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
                                 >
-                                    <option value="sarjana">Sarjana</option>
-                                    <option value="d3">D3</option>
-                                    <option value="sma">SMA</option>
+                                    <template
+                                        x-for="option in educationOptions"
+                                    >
+                                        <option x-text="option"></option>
+                                    </template>
                                 </x-forms.select-box>
                             </div>
 
@@ -303,6 +325,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
                                 <x-forms.text-input
+                                    x-bind:disabled="disabled"
                                     wire:model="profile.major"
                                     id="major"
                                     name="major"
