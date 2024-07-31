@@ -59,7 +59,7 @@
                 </div>
             </div>
             <div
-                class="mt-5 flex w-full flex-1 flex-col gap-2 overflow-hidden px-6 py-4"
+                class="mt-5 flex w-full flex-1 flex-col gap-2 overflow-x-hidden overflow-y-scroll px-6 py-4"
             >
                 {{ $slot }}
             </div>
