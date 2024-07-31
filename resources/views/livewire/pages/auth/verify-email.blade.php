@@ -8,10 +8,12 @@ use App\Notifications\EmailVerification;
 
 new #[Layout('layouts.authentication')] class extends Component {
     public $inputCode;
+    public $emailAddress;
 
     public function mount()
     {
         $user = session()->get('user-data');
+        $this->emailAddress = $user->email;
         if ($user->hasVerifiedEmail()) {
             $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
 
@@ -97,7 +99,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     <div class="mx-auto my-28 flex w-[400px] flex-col">
         <h2 class="text-2xl font-medium">Verifikasi</h2>
         <p class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400">
-            {{ __('Kode verifikasi sudah dikirimkan ke email Anda alamat@email.com.') }}
+            {{ __('Kode verifikasi sudah dikirimkan ke email Anda ' . $emailAddress) }}
         </p>
 
         @if (session('message'))
