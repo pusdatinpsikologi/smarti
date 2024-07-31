@@ -169,6 +169,7 @@ new #[Layout('layouts.profile')] class extends Component {
                     name="phone_number"
                     required
                     autofocus
+                    wire:model="form.phone_number"
                 />
             </div>
             <div class="flex flex-col gap-1">
@@ -180,6 +181,7 @@ new #[Layout('layouts.profile')] class extends Component {
                     name="nik"
                     required
                     autofocus
+                    wire:model="form.nik"
                 />
             </div>
         @endif

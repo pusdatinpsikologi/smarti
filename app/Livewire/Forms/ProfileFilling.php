@@ -10,18 +10,17 @@ class ProfileFilling extends Form
     public string $birthplace = '';
 
     public string $birthdate;
-    public string $gender = 'Pria';
+    public string $gender = 'pria';
 
-    public string $education = '';
+    public string $education = 'sarjana';
     public string $major = '';
 
     public string $address = '';
 
-    public string $province = '';
-    public string $city = '';
+    public string $province = 'jabar';
+    public string $city = 'depok';
 
     // step 2
     public string $phone_number = '';
     public string $nik = '';
-    public string $id_card = '';
 }
