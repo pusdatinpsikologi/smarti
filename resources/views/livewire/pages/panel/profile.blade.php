@@ -390,5 +390,13 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="float-right">
             <livewire:components.need-help-button />
         </div>
+
+        <div wire:key="{{ rand() }}">
+            <div x-data="{ toastOpen: false }">
+                <x-toast toastOpen="toastOpen">
+                    Berhasil perbaharui data anda.
+                </x-toast>
+            </div>
+        </div>
     </div>
 </div>
