@@ -25,7 +25,17 @@ class Company extends Model
         'occupation',
     ];
 
-    public function users(): HasMany {
+    protected $hidden = ['password'];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+        ];
+    }
+
+    public function users(): HasMany
+    {
         return $this->hasMany(User::class);
     }
 }
