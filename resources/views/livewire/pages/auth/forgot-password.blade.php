@@ -27,7 +27,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     }
 }; ?>
 
-<div class="grid h-full place-items-center">
+<div class="flex h-full place-items-center">
     <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
         <h1 class="text-3xl font-bold">Lupa Password</h1>
 

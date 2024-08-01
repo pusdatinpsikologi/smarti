@@ -28,7 +28,10 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(
+            default: route('dashboard', absolute: false),
+            navigate: true,
+        );
     }
 }; ?>
 
@@ -42,28 +45,62 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="login" class="flex flex-col gap-4">
             <!-- Email Address -->
             <div>
-                <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
-                <x-forms.text-input wire:model="form.email" placeholder="nama@email.com" id="email"
-                    class="mt-1 block w-full" type="email" name="email" required autofocus
-                    autocomplete="username" />
-                <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+                <x-forms.input-label
+                    for="email"
+                    :value="__('Email')"
+                    class="font-semibold"
+                />
+                <x-forms.text-input
+                    wire:model="form.email"
+                    placeholder="nama@email.com"
+                    id="email"
+                    class="mt-1 block w-full"
+                    type="email"
+                    name="email"
+                    required
+                    autofocus
+                    autocomplete="username"
+                />
+                <x-input-error
+                    :messages="$errors->get('form.email')"
+                    class="mt-2"
+                />
             </div>
 
             <!-- Password -->
             <div class="mt-4">
-                <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
+                <x-forms.input-label
+                    for="password"
+                    :value="__('Password')"
+                    class="font-semibold"
+                />
 
-                <x-forms.text-input-toggle-password wire:model="form.password" id="hs_toggle_password"
-                    identifier="hs_toggle_password" class="mt-1 block w-full" type="password" placeholder="Password"
-                    name="password" required autocomplete="current-password" />
+                <x-forms.text-input-toggle-password
+                    wire:model="form.password"
+                    id="hs_toggle_password"
+                    identifier="hs_toggle_password"
+                    class="mt-1 block w-full"
+                    type="password"
+                    placeholder="Password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                />
 
                 <div class="float-right mt-2">
-                    <a href="{{ route('password.request') }}" class="text-sm font-medium text-blue-ui">
+                    <a
+                        href="/forgot-password"
+                        class="text-sm font-medium text-blue-ui"
+                        wire:navigate
+                    >
                         Lupa Password
                     </a>
                 </div>
 
-                <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+                <x-input-error
+                    :messages="$errors->get('form.password')"
+                    class="mt-2"
+                />
             </div>
 
             <!-- Remember Me -->
@@ -89,7 +126,9 @@ new #[Layout('layouts.authentication')] class extends Component {
                 --}}
 
                 <div>
-                    <x-primary-button class="w-full px-4 py-[14px] text-sm text-white">
+                    <x-primary-button
+                        class="w-full px-4 py-[14px] text-sm text-white"
+                    >
                         {{ __('Login') }}
                     </x-primary-button>
                     <div class="pt-2">
@@ -97,7 +136,8 @@ new #[Layout('layouts.authentication')] class extends Component {
                     </div>
                 </div>
                 <x-primary-button
-                    class="w-full border-preline-gray bg-white px-4 py-[14px] text-sm text-preline-dark hover:bg-gray-100">
+                    class="w-full border-preline-gray bg-white px-4 py-[14px] text-sm text-preline-dark hover:bg-gray-100"
+                >
                     <div class="flex justify-center gap-2">
                         <div>
                             <x-icon-google />
@@ -115,7 +155,11 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>
                 Belum punya akun?
-                <a href="/register" wire:navigate class="font-bold text-blue-600">
+                <a
+                    href="/register"
+                    wire:navigate
+                    class="font-bold text-blue-600"
+                >
                     Daftar
                 </a>
             </span>
