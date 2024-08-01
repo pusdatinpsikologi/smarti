@@ -58,9 +58,9 @@ new #[Layout('layouts.authentication')] class extends Component {
                     name="password" required autocomplete="current-password" />
 
                 <div class="float-right mt-2">
-                    <span class="text-sm font-medium text-blue-ui">
+                    <a href="{{ route('password.request') }}" class="text-sm font-medium text-blue-ui">
                         Lupa Password
-                    </span>
+                    </a>
                 </div>
 
                 <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
