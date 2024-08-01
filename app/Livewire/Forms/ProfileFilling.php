@@ -7,18 +7,18 @@ use Livewire\Form;
 class ProfileFilling extends Form
 {
     // step 1
-    public string $birthplace = '';
+    public string $birthplace;
 
     public string $birthdate;
-    public string $gender = 'pria';
+    public string $gender;
 
-    public string $education = 'sarjana';
-    public string $major = '';
+    public string $education;
+    public string $major;
 
-    public string $address = '';
+    public string $address;
 
-    public string $province = 'jabar';
-    public string $city = 'depok';
+    public string $province;
+    public string $city;
 
     // step 2
     public string $phone_number = '';

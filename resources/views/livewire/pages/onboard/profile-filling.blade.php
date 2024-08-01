@@ -14,6 +14,16 @@ new #[Layout('layouts.profile')] class extends Component {
     public function mount()
     {
         $this->step = 1;
+        $this->form->birthplace = '';
+        $this->form->birthdate = date('Y-m-d');
+        $this->form->gender = 'pria';
+        $this->form->education = 'SD';
+        $this->form->major = '';
+        $this->form->address = '';
+        $this->form->province = '';
+        $this->form->city = 'jakarta';
+        $this->form->phone_number = '';
+        $this->form->nik = '';
     }
 
     public function boot(UserService $userService)
@@ -51,7 +61,15 @@ new #[Layout('layouts.profile')] class extends Component {
             'nik' => $this->form->nik,
         ]);
 
-        $this->redirectRoute('profile');
+        $this->updateOnboardingStatus();
+    }
+
+    public function updateOnboardingStatus()
+    {
+        $user = auth()->user();
+        $user->is_onboard = true;
+        $user->save();
+        $this->redirect('/profile', navigate: true);
     }
 }; ?>
 
@@ -106,22 +124,45 @@ new #[Layout('layouts.profile')] class extends Component {
                     </x-forms.select-box>
                 </div>
             </div>
-            <div class="flex gap-5">
+            <div
+                class="flex gap-5"
+                x-data="{
+                    disabled: true,
+                    selectedValue: '',
+                    educationOptions: [
+                        'SD',
+                        'SMP',
+                        'SMA',
+                        'D1',
+                        'D2',
+                        'D3',
+                        'D4',
+                        'S1',
+                        'S2',
+                        'S3',
+                    ],
+                }"
+            >
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label
                         for="education"
                         :value="__('Pendidikan Terakhir')"
                     />
-                    <x-forms.select-box wire:model="form.education">
-                        <option value="sarjana">Sarjana</option>
-                        <option value="d3">D3</option>
-                        <option value="sma">SMA</option>
+                    <x-forms.select-box
+                        wire:model="form.education"
+                        x-model="selectedValue"
+                        @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                    >
+                        <template x-for="option in educationOptions">
+                            <option x-text="option"></option>
+                        </template>
                     </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="major" :value="__('Jurusan')" />
                     <x-forms.text-input
                         name="major"
+                        x-bind:disabled="disabled"
                         placeholder="Teknik Industri"
                         wire:model="form.major"
                     />
@@ -211,9 +252,8 @@ new #[Layout('layouts.profile')] class extends Component {
         <div>
             <span>
                 <a
-                    href="/dashboard"
-                    wire:navigate
-                    class="text-[18px] font-bold text-blue-ui"
+                    wire:click="updateOnboardingStatus"
+                    class="cursor-pointer text-[18px] font-bold text-blue-ui"
                 >
                     Lewati
                 </a>
