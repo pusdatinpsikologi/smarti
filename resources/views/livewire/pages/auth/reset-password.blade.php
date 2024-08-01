@@ -17,19 +17,12 @@ new #[Layout('layouts.authentication')] class extends Component {
     public string $password = '';
     public string $password_confirmation = '';
 
-    /**
-     * Mount the component.
-     */
     public function mount(string $token): void
     {
         $this->token = $token;
-
         $this->email = request()->string('email');
     }
 
-    /**
-     * Reset the password for the given user.
-     */
     public function resetPassword(): void
     {
         $this->validate([
@@ -43,9 +36,6 @@ new #[Layout('layouts.authentication')] class extends Component {
             ],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
         $status = Password::reset(
             $this->only('email', 'password', 'password_confirmation', 'token'),
             function ($user) {
@@ -60,9 +50,6 @@ new #[Layout('layouts.authentication')] class extends Component {
             },
         );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
         if ($status != Password::PASSWORD_RESET) {
             $this->addError('email', __($status));
 
@@ -75,66 +62,61 @@ new #[Layout('layouts.authentication')] class extends Component {
     }
 }; ?>
 
-<div>
-    <form wire:submit="resetPassword">
-        <!-- Email Address -->
-        <div>
-            <x-forms.input-label for="email" :value="__('Email')" />
-            <x-forms.text-input
-                wire:model="email"
-                id="email"
-                class="mt-1 block w-full"
-                type="email"
-                name="email"
-                required
-                autofocus
-                autocomplete="username"
-            />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+<div class="grid h-full place-items-center">
+    <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
+        <h1 class="text-3xl font-bold">Masukkan Password Baru</h1>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-forms.input-label for="password" :value="__('Password')" />
-            <x-forms.text-input
-                wire:model="password"
-                id="password"
-                class="mt-1 block w-full"
-                type="password"
-                name="password"
-                required
-                autocomplete="new-password"
-            />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        <form wire:submit="resetPassword">
+            <div class="mt-4">
+                <x-forms.input-label
+                    for="password"
+                    :value="__('Password')"
+                    class="font-semibold"
+                />
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-forms.input-label
-                for="password_confirmation"
-                :value="__('Confirm Password')"
-            />
+                <x-forms.text-input-toggle-password
+                    wire:model="password"
+                    id="password"
+                    identifier="password"
+                    class="mt-1 block w-full"
+                    type="password"
+                    name="password"
+                    required
+                    autocomplete="new-password"
+                />
+            </div>
 
-            <x-forms.text-input
-                wire:model="password_confirmation"
-                id="password_confirmation"
-                class="mt-1 block w-full"
-                type="password"
-                name="password_confirmation"
-                required
-                autocomplete="new-password"
-            />
+            <div class="mt-4">
+                <x-forms.input-label
+                    for="password_confirmation"
+                    :value="__('Confirm Password')"
+                    class="font-semibold"
+                />
 
-            <x-input-error
-                :messages="$errors->get('password_confirmation')"
-                class="mt-2"
-            />
-        </div>
+                <x-forms.text-input-toggle-password
+                    wire:model="password_confirmation"
+                    id="password_confirmation"
+                    identifier="password_confirmation"
+                    class="mt-1 block w-full"
+                    type="password"
+                    name="password_confirmation"
+                    required
+                    autocomplete="new-password"
+                />
 
-        <div class="mt-4 flex items-center justify-end">
-            <x-primary-button class="w-full px-4 py-[14px] text-sm">
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
+                <x-input-error
+                    :messages="$errors->get('password')"
+                    class="mt-2"
+                />
+            </div>
+
+            <div class="mt-4 flex items-center justify-end">
+                <x-primary-button
+                    class="w-full px-4 py-[14px] text-sm text-white"
+                >
+                    {{ __('Reset Password') }}
+                </x-primary-button>
+            </div>
+        </form>
+    </div>
 </div>
