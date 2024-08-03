@@ -10,25 +10,23 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('vouchers', function (Blueprint $table) {
+        Schema::create('user_test_schedules', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
-            $table->unsignedBigInteger('company_id');
-            $table->foreign('company_id')->references('id')->on('companies');
+            $table->unsignedBigInteger('user_id');
+            $table->foreign('user_id')->references('id')->on('users');
             $table->unsignedBigInteger('purchased_test_id');
             $table
                 ->foreign('purchased_test_id')
                 ->references('id')
                 ->on('purchased_tests');
-            $table->string('code', length: 255);
-            $table->string('description', length: 255);
-            $table->int('quantity');
-            $table
-                ->enum('status', ['reedeemed', 'not_reedemed'])
-                ->default('not_reedemed');
+            $table->string('voucher_code', length: 255);
+            $table->timestamps('actual_start_date');
+            $table->timestamps('actual_end_date');
             $table->timestamps();
             $table->string('created_by', length: 255);
             $table->string('updated_by', length: 255);
+            $table->softDeletes('deleted_at');
         });
     }
 
@@ -37,6 +35,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('vouchers');
+        Schema::dropIfExists('user_test_schedules');
     }
 };
