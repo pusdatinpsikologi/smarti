@@ -35,9 +35,7 @@ class ProfileTest extends TestCase
             ->set('email', 'test@example.com')
             ->call('updateProfileInformation');
 
-        $component
-            ->assertHasNoErrors()
-            ->assertNoRedirect();
+        $component->assertHasNoErrors()->assertNoRedirect();
 
         $user->refresh();
 
@@ -57,9 +55,7 @@ class ProfileTest extends TestCase
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 
-        $component
-            ->assertHasNoErrors()
-            ->assertNoRedirect();
+        $component->assertHasNoErrors()->assertNoRedirect();
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
@@ -74,9 +70,7 @@ class ProfileTest extends TestCase
             ->set('password', 'password')
             ->call('deleteUser');
 
-        $component
-            ->assertHasNoErrors()
-            ->assertRedirect('/');
+        $component->assertHasNoErrors()->assertRedirect('/');
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
@@ -92,9 +86,7 @@ class ProfileTest extends TestCase
             ->set('password', 'wrong-password')
             ->call('deleteUser');
 
-        $component
-            ->assertHasErrors('password')
-            ->assertNoRedirect();
+        $component->assertHasErrors('password')->assertNoRedirect();
 
         $this->assertNotNull($user->fresh());
     }
