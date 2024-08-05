@@ -12,7 +12,7 @@ class QuestionRequest
 
     public function __construct()
     {
-        $this->id = 1;
+        $this->id = '1';
         $this->question = 'question 1';
         $this->answer = 'answer 1';
         $this->type = 'type 1';

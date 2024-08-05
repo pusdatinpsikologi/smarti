@@ -14,7 +14,7 @@ class QuestionManagementTest extends TestCase
         $questionServices = new QuestionServices();
 
         $questionRequest = new QuestionRequest();
-        $questionRequest->id = User::factory()->create()->id;
+        $questionRequest->id = '1';
         $questionRequest->question = 'question';
         $questionRequest->answer = 'answer';
         $questionRequest->type = 'type';

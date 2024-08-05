@@ -14,7 +14,7 @@ class QuestionServices
         QuestionRequest $questionRequest
     ): QuestionResponse {
         $item = new QuestionResponse();
-        $item->id = 1;
+        $item->id = '1';
         $item->question = $questionRequest->question;
         $item->answer = $questionRequest->answer;
         $item->options = $questionRequest->options;
