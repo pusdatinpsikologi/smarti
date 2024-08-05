@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Yourtests\Yourtest;
+use App\Services\Yourtests\YourTestServices;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -8,7 +8,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $testService;
     public $myTests;
 
-    public function boot(Yourtest $yourTest)
+    public function boot(YourTestServices $yourTest)
     {
         $this->testService = $yourTest;
     }

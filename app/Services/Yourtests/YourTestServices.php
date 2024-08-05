@@ -16,7 +16,21 @@ class TestRequest
     }
 }
 
-class YourTest
+class TestResponse
+{
+    public string $id;
+    public string $name;
+    public string $email;
+
+    public function __construct($id, $name, $email)
+    {
+        $this->id = $id;
+        $this->name = $name;
+        $this->email = $email;
+    }
+}
+
+class YourTestServices
 {
     public array $tests = [];
     /**

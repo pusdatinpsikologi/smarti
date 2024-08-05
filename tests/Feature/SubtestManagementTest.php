@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class SubtestManagementTest extends TestCase
 {
-    public function test_create_subtests()
+    public function test_create_subtest()
     {
         $subtestServices = new SubtestServices();
 
