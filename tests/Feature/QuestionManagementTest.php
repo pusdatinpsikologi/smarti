@@ -13,12 +13,13 @@ class QuestionManagementTest extends TestCase
     {
         $questionServices = new QuestionServices();
 
-        $questionRequest = new QuestionRequest();
-        $questionRequest->id = '1';
-        $questionRequest->question = 'question';
-        $questionRequest->answer = 'answer';
-        $questionRequest->type = 'type';
-        $questionRequest->options = 'options';
+        $questionRequest = new QuestionRequest(
+            '1',
+            'question',
+            'answers',
+            'type',
+            'options'
+        );
 
         $createdQuestion = $questionServices->createQuestions($questionRequest);
 
@@ -30,7 +31,7 @@ class QuestionManagementTest extends TestCase
 
         $this->assertNotNull($questionResponse);
         $this->assertEquals('question', $questionResponse->question);
-        $this->assertEquals('answer', $questionResponse->answer);
+        $this->assertEquals('answers', $questionResponse->answer);
         $this->assertEquals('type', $questionResponse->type);
         $this->assertEquals('options', $questionResponse->options);
 

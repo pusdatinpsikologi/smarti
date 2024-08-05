@@ -12,11 +12,12 @@ class SubtestManagementTest extends TestCase
     {
         $subtestServices = new SubtestServices();
 
-        $subtestRequest = new SubtestRequest();
-        $subtestRequest->id = '1';
-        $subtestRequest->name = 'name';
-        $subtestRequest->measuring_instrument = 'measuring_instrument';
-        $subtestRequest->component = 'component';
+        $subtestRequest = new SubtestRequest(
+            '1',
+            'name',
+            'measuring_instrument',
+            'component'
+        );
 
         $createdSubtest = $subtestServices->createSubtests($subtestRequest);
 

@@ -9,11 +9,11 @@ class SubtestRequest
     public string $measuring_instrument;
     public string $component;
 
-    public function __construct()
+    public function __construct($id, $name, $measuring_instrument, $component)
     {
-        $this->id = '1';
-        $this->name = '';
-        $this->measuring_instrument = '';
-        $this->component = '';
+        $this->id = $id;
+        $this->name = $name;
+        $this->measuring_instrument = $measuring_instrument;
+        $this->component = $component;
     }
 }

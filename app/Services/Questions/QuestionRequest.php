@@ -10,12 +10,12 @@ class QuestionRequest
     public string $type;
     public string $options;
 
-    public function __construct()
+    public function __construct($id, $question, $answer, $type, $options)
     {
-        $this->id = '1';
-        $this->question = 'question 1';
-        $this->answer = 'answer 1';
-        $this->type = 'type 1';
-        $this->options = 'options 1';
+        $this->id = $id;
+        $this->question = $question;
+        $this->answer = $answer;
+        $this->type = $type;
+        $this->options = $options;
     }
 }
