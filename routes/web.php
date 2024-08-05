@@ -20,4 +20,8 @@ Volt::route('profile-filling', 'pages.onboard.profile-filling')
     ->middleware('auth')
     ->name('profile-filling');
 
+Volt::route('your-test', 'pages.panel.your-test')
+    ->middleware('auth')
+    ->name('test');
+
 require __DIR__ . '/auth.php';

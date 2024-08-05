@@ -33,9 +33,9 @@
                 <span class="text-sm font-bold text-white">Akun Anda</span>
             </div>
             <x-sidebar-link
-                :href="route('dashboard')"
+                :href="route('test')"
                 wire:navigate
-                :class="$currentRouteName ==='your-account' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                :class="$currentRouteName ==='test' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
             >
                 <div class="flex items-center">
                     <x-icon-list-todo-white class="h-4 w-4" />
