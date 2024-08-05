@@ -24,9 +24,21 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="px-8">
         <div class="flex gap-10">
             @foreach ($myTests as $test)
-                <div wire:key="{{ $test->id }}">
+                <div wire:key="{{ $test->id }}" class="flex flex-col gap-2">
                     <p>Name: {{ $test->name }}</p>
-                    <p>Email: {{ $test->email }}</p>
+                    <p>Description: {{ $test->description }}</p>
+                    <p>Start Date: {{ $test->start_date }}</p>
+
+                    <p>End Date: {{ $test->end_date }}</p>
+                    <p>Shift: {{ $test->shift }}</p>
+
+                    <x-primary-button
+                        class="px-4 py-[14px] text-sm text-white"
+                        href="/your-test/{{ $test->id }}"
+                        wire:navigate
+                    >
+                        {{ __('Lihat Detail Tes') }}
+                    </x-primary-button>
                 </div>
             @endforeach
         </div>

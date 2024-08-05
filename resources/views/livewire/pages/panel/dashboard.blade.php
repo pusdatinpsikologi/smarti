@@ -1,9 +1,10 @@
 <?php
 
-use function Livewire\Volt\{layout, state};
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
 
-layout('layouts.app');
-
-?>
+new #[Layout('layouts.app')] class extends Component {
+    //
+}; ?>
 
 <div></div>
