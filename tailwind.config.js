@@ -22,6 +22,7 @@ export default {
             colors: {
                 'black-ui': '1F2937',
                 'purple-ui': '#9370db',
+                'yellow-ui': '#F3D400',
                 'soft-blue-ui': '#F7FBFF',
                 'blue-ui': '#1982D2',
                 'badge-blue': '#2563EB',
