@@ -696,12 +696,88 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                 'number_of_questions' => 10,
                                 'is_have_time_limit' => true,
                             ],
+                            'questions' => [
+                                (object) [
+                                    'name' => 'Bagian 1',
+                                    'level' => 'easy',
+                                    'instructions' =>
+                                        'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar. ',
+                                    'detail' => [
+                                        (object) [
+                                            'id' => '1',
+                                            'description' => 'C - 8- L - 3',
+                                            'answer' => 'C - L - 8 - 3',
+                                        ],
+                                        (object) [
+                                            'id' => '2',
+                                            'description' => 'G - 6 - S - 1',
+                                            'answer' => 'G - S - 6 - 1',
+                                        ],
+                                        (object) [
+                                            'id' => '3',
+                                            'description' => 'F - 9 - W - 7 ',
+                                            'answer' => 'F - W - 9 - 7',
+                                        ],
+                                    ],
+                                ],
+                                (object) [
+                                    'name' => 'Bagian 2',
+                                    'level' => 'medium',
+                                    'instructions' =>
+                                        'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
+                                    'detail' => [
+                                        (object) [
+                                            'id' => 'rbshg5ic4m51179r75ief5bb',
+                                            'description' =>
+                                                '2 - R - 1 - T - 6 - K',
+                                            'answer' =>
+                                                ' R - T - K - 2 - 1 - 6',
+                                        ],
+                                        (object) [
+                                            'id' => 'fry4lkt62kckcfb1lrjc1okg',
+                                            'description' => 'G - 6 - S - 1',
+                                            'answer' => 'G - S - 6 - 1 ',
+                                        ],
+                                        (object) [
+                                            'id' => 'htc77fcjn27ht20y9hrtrv92',
+                                            'description' =>
+                                                '5 - L - 2 - S - 7 - K',
+                                            'answer' => 'L - S - K - 5 - 2 - 7',
+                                        ],
+                                        (object) [
+                                            'id' => 'qqtgapk1nk69i777tapq11ks',
+                                            'description' =>
+                                                'K - 3 - M - 7 - P - 2',
+                                            'answer' => 'K - M - P - 3 - 7 - 2',
+                                        ],
+                                        (object) [
+                                            'id' => 'kcwb7zfs0adp15j87lpfmfic',
+                                            'description' =>
+                                                '8 - N - 5 - K - 4 - S',
+                                            'answer' => 'N - K - S - 8 - 5 - 4',
+                                        ],
+                                        (object) [
+                                            'id' => 'sfwhsbjpa4tw47y44uid8fqs',
+                                            'description' =>
+                                                '9 - R - 5 - M - 1 - K',
+                                            'answer' => 'R - M - K - 9 - 5 - 1',
+                                        ],
+                                        (object) [
+                                            'id' => 'klbbhkd97m1aee5ola2ciwhy',
+                                            'description' =>
+                                                'P - 7 - S - 2 - K - 4 - R',
+                                            'answer' =>
+                                                'P - S - K - R - 7 - 2 - 4',
+                                        ],
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
                 ];
             })
             ->all();
-
+        dd($tests);
         return $tests;
     }
 }
