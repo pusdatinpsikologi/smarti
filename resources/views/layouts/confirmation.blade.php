@@ -21,8 +21,8 @@
     <body class="font-inter antialiased">
         <div class="bg-white px-4 py-4 dark:bg-gray-900">
             <div class="relative">
-                <div class="absolute right-14">
-                    
+                <div class="absolute right-10">
+                    <x-icon-fpsi-yellow-horizon class="h-[126px]" />
                 </div>
             </div>
 
