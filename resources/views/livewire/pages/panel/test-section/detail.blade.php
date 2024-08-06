@@ -94,5 +94,13 @@ new #[Layout('layouts.app')] class extends Component {
             Detil Tes
             <hr class="w-full" />
         </h4>
+        <p>
+            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan
+            mengevaluasi berbagai aspek psikologi seseorang, seperti kognisi,
+            emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya.
+            Tujuan dari tes ini adalah untuk mendapatkan informasi yang tidak
+            bias tentang karakteristik dan potensi psikologis seseorang sehingga
+            mereka dapat lebih memahami diri mereka lebih baik.
+        </p>
     </article>
 </section>
