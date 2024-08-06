@@ -34,7 +34,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <x-primary-button
                         class="px-4 py-[14px] text-sm text-white"
-                        href="/your-test/{{ $test->id }}"
+                        href="/my-test/{{ $test->id }}/detail"
                         wire:navigate
                     >
                         {{ __('Lihat Detail Tes') }}

@@ -21,12 +21,20 @@ Volt::route('profile-filling', 'pages.onboard.profile-filling')
     ->middleware('auth')
     ->name('profile-filling');
 
-Volt::route('your-test', 'pages.panel.tests-section.your-test')
+Volt::route('my-test', 'pages.panel.test-section.my-test')
     ->middleware('auth')
-    ->name('your-test');
+    ->name('my-test');
 
-Volt::route('your-test/{id}', 'pages.panel.tests-section.test-detail')
+Volt::route('my-test/{id}/detail', 'pages.panel.test-section.detail')
     ->middleware('auth')
-    ->name('test-detail/{id}');
+    ->name('my-test/{id}/detail}');
+
+Volt::route('my-test/{id}/preparation', 'pages.panel.test-section.preparation')
+    ->middleware('auth')
+    ->name('my-test/{id}/preparation}');
+
+Volt::route('my-test/{id}/todo', 'pages.panel.test-section.todo')
+    ->middleware('auth')
+    ->name('my-test/{id}/todo}');
 
 require __DIR__ . '/auth.php';
