@@ -9,4 +9,6 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>test preparation</div>
+<section class="grid grid-cols-12 gap-10 p-5">
+    
+</section>
