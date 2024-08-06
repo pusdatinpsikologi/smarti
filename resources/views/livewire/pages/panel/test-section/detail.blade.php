@@ -24,4 +24,10 @@ new #[Layout('layouts.app')] class extends Component {
             Tes Intelegensi (IQ)
         </h2>
     </blockquote>
+
+    <article class="col-span-4">
+        
+    </article>
+
+    <article class="col-span-8"></article>
 </section>
