@@ -25,11 +25,17 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </h2>
     </blockquote>
 
-    <article class="basis-5/12">
-        
+    <article
+        class="bg-pastel-background-sky border-pastel-outline-sky basis-5/12 rounded-[20px] border px-8 py-5"
+    >
+        <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
+
+        <figure
+            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center rounded-[10px] bg-preline-dark"
+        >
+            <x-icon-camera-off class="text-yellow-ui h-6 w-6" />
+        </figure>
     </article>
 
-    <article class="basis-6/12">
-        
-    </article>
+    <article class="basis-6/12"></article>
 </section>
