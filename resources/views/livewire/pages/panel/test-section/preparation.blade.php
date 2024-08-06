@@ -26,14 +26,24 @@ new #[Layout('layouts.confirmation')] class extends Component {
     </blockquote>
 
     <article
-        class="bg-pastel-background-sky border-pastel-outline-sky basis-5/12 rounded-[20px] border px-8 py-5"
+        class="basis-5/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky px-8 py-5"
+        x-data="{ isCameraActive: false }"
     >
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
         <figure
-            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center rounded-[10px] bg-preline-dark"
+            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center rounded-[10px] overflow-clip bg-preline-dark"
         >
-            <x-icon-camera-off class="text-yellow-ui h-6 w-6" />
+            <img
+                x-show="isCameraActive"
+                src="/images/dummy_camera.jpg"
+                alt="dummy_camera"
+                class="h-full w-full"
+            />
+            <x-icon-camera-off
+                x-show="!isCameraActive"
+                class="h-6 w-6 text-yellow-ui"
+            />
         </figure>
 
         <dl class="mt-6 space-y-5 py-2.5">
@@ -80,6 +90,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
             class="mx-auto my-9 flex w-fit cursor-pointer items-center gap-x-4 px-4 py-2"
         >
             <input
+                x-model="isCameraActive"
                 id="camera_check"
                 type="checkbox"
                 class="rounded accent-blue-ui"
@@ -90,7 +101,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </label>
     </article>
 
-    <article class="basis-6/12 py-5 space-y-8">
+    <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
         <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
         <p class="mt-8">
             Dengan ini, saya Emilia Regar menyatakan :
@@ -110,8 +121,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
             pihak manapun
         </p>
 
-        <blockquote class="space-y-4 bg-white p-5 rounded-xl shadow-text-input border">
-            <p class="text-tertiary-gray text-xs">
+        <blockquote
+            class="space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
+        >
+            <p class="text-xs text-tertiary-gray">
                 Saya telah membaca, memahami, dan menyetujui semua syarat dan
                 kondisi yang berlaku untuk mengikuti tes ini. Saya menyadari
                 bahwa ketidakpatuhan terhadap syarat dan kondisi yang telah
@@ -122,17 +135,19 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 class="flex w-fit cursor-pointer items-center gap-x-4"
             >
                 <input
+                    x-model="isAgree"
                     id="agree_check"
                     type="checkbox"
                     class="rounded accent-blue-ui"
                 />
-                <span class="select-none font-medium text-blue-ui">
-                    Setuju
-                </span>
+                <span class="select-none font-medium text-blue-ui">Setuju</span>
             </label>
         </blockquote>
 
-        <x-primary-button class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400" disabled="true">
+        <x-primary-button
+            class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            x-bind:disabled="isAgree"
+        >
             Masuk
         </x-primary-button>
     </article>
