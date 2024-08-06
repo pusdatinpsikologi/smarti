@@ -38,6 +38,53 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </picture>
         </figure>
+
+        <dl class="flex flex-col gap-y-4 p-5">
+            <dt class="font-semibold">Subtest</dt>
+
+            <ul class="flex flex-col">
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Similarities
+                </li>
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Vocabulary
+                </li>
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Block Design
+                </li>
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Matrix Reasoning
+                </li>
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Figure Weights
+                </li>
+                <li
+                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                    Digit Span and Coding
+                </li>
+            </ul>
+
+            <dt class="font-semibold">Total Waktu</dt>
+
+            <dd>± 50 menit - 1 jam</dd>
+        </dl>
     </article>
 
     <article class="col-span-8"></article>
