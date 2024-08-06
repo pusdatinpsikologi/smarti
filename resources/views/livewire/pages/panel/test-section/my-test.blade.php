@@ -5,14 +5,14 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    // public function boot()
-    // {
-    //     $this->testService = new MyTestServices();
-    // }
-    // public function mount()
-    // {
-    //     $this->myTests = $this->testService->getAllTests();
-    // }
+    public function boot()
+    {
+        $this->testService = new MyTestServices();
+    }
+    public function mount()
+    {
+        $this->myTests = $this->testService->getAllTests();
+    }
     private $tabSelected = 'tersedia';
 
     function changeTab($tab)
