@@ -90,5 +90,24 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </label>
     </article>
 
-    <article class="basis-6/12 py-5"></article>
+    <article class="basis-6/12 py-5">
+        <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
+        <p class="mt-8">
+            Dengan ini, saya Emilia Regar menyatakan :
+            <br />
+            <br />
+            1. Saya mengerjakan tes secara bersungguh-sungguh dan jujur
+            <br />
+            2. Tidak akan bekerja sama dengan orang lain dalam hal memberi
+            dan/atau menerima bantuan dalam menjawab pertanyaan tes.
+            <br />
+            3. Menggandakan, merekam, mengambil gambar dan/atau menyebarluaskan
+            materi tes dalam bentuk apapun kepada pihak manapun
+            <br />
+            <br />
+            Demikian pernyataan ini saya buat dengan sebenar-benarnya dalam
+            keadaan sadar dan penuh tanggung jawab, tanpa adanya paksaan dari
+            pihak manapun
+        </p>
+    </article>
 </section>
