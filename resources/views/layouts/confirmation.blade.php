@@ -22,7 +22,7 @@
         <div class="bg-white px-4 py-4 dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-14">
-                    <livewire:layout.navigation />
+                    
                 </div>
             </div>
 
