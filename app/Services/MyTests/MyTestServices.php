@@ -777,7 +777,6 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                 ];
             })
             ->all();
-        dd($tests);
         return $tests;
     }
 }
