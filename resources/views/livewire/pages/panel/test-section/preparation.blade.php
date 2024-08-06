@@ -9,7 +9,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     }
 }; ?>
 
-<section class="flex flex-wrap justify-between gap-10 p-6">
+<section class="flex w-[calc(100%-95px)] flex-wrap justify-between gap-10 p-6">
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -75,11 +75,20 @@ new #[Layout('layouts.confirmation')] class extends Component {
             </dd>
         </dl>
 
-        <label for="camera_check" class="my-9 flex items-center gap-x-4 w-fit mx-auto px-4 py-2 cursor-pointer">
-            <input id="camera_check" type="checkbox" class="ml-4 rounded accent-blue-ui">
-            <span class="font-medium select-none text-blue-ui">Aktifkan Kamera</span>
+        <label
+            for="camera_check"
+            class="mx-auto my-9 flex w-fit cursor-pointer items-center gap-x-4 px-4 py-2"
+        >
+            <input
+                id="camera_check"
+                type="checkbox"
+                class="ml-4 rounded accent-blue-ui"
+            />
+            <span class="select-none font-medium text-blue-ui">
+                Aktifkan Kamera
+            </span>
         </label>
     </article>
 
-    <article class="basis-6/12"></article>
+    <article class="basis-6/12 py-5"></article>
 </section>
