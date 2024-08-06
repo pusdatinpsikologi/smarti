@@ -5,14 +5,14 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    public function boot()
-    {
-        $this->testService = new MyTestServices();
-    }
-    public function mount()
-    {
-        $this->myTests = $this->testService->getAllTests();
-    }
+    // public function boot()
+    // {
+    //     $this->testService = new MyTestServices();
+    // }
+    // public function mount()
+    // {
+    //     $this->myTests = $this->testService->getAllTests();
+    // }
     private $tabSelected = 'tersedia';
 
     function changeTab($tab)
@@ -29,7 +29,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="relative">
                 <x-icon-search class="absolute bottom-[10px] left-[13px] h-[18px] w-[18px]" />
                 <input type="text"
-                    class="mr-[113px] h-[38px] w-[239px] border-[#E5E7EB] pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
+                    class="mr-[113px] h-[38px] w-[239px] bg-transparent border-[#E5E7EB] pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
                     placeholder="Cari Tes" style="border-width: 0 0 1px" />
             </div>
             <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
