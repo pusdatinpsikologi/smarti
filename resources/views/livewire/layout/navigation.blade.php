@@ -15,7 +15,7 @@ new class extends Component {
     }
 }; ?>
 
-<nav x-data="{ open: false }" class="bg-white">
+<nav x-data="{ open: false }">
     <!-- Primary Navigation Menu -->
     <div class="flex h-16">
         <!-- Settings Dropdown -->
@@ -23,7 +23,7 @@ new class extends Component {
             <x-dropdown width="48">
                 <x-slot name="trigger">
                     <button
-                        class="inline-flex rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
+                        class="inline-flex rounded-md border border-transparent px-3 py-2 text-sm font-medium leading-4 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
                     >
                         <div class="flex flex-col gap-2 text-left">
                             <div
