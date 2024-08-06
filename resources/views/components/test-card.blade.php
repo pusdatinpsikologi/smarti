@@ -1,4 +1,6 @@
-@props(['object'])
+@props([
+    'object',
+])
 @php
     $start_date = $object->start_date;
     $end_date = $object->end_date;
@@ -17,9 +19,12 @@
 
     [$start_hour, $start_minute] = explode(':', $start_time);
     [$end_hour, $end_minute] = explode(':', $end_time);
-
 @endphp
-<div class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white" wire:key="{{ $object->id }}">
+
+<div
+    class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white"
+    wire:key="{{ $object->id }}"
+>
     <img src="https://picsum.photos/316/200" alt="" class="w-full" />
     {{-- desc --}}
     <div class="flex flex-col gap-y-[16px] p-[20px]">
@@ -45,19 +50,26 @@
                 <div class="flex">
                     <x-icon-clock-5 class="h-[16px] w-[16px]" />
                     <p class="ms-[8px] text-sm font-medium">
-                        {{ $start_hour }}.{{ $start_minute }} - {{ $end_hour }}.{{ $end_minute }}
+                        {{ $start_hour }}.{{ $start_minute }} -
+                        {{ $end_hour }}.{{ $end_minute }}
                     </p>
                 </div>
             </div>
-            <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+            <div
+                class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1"
+            >
                 <p class="text-center text-xs font-medium text-[#2563EB]">
                     {{ $object->shift }}
                 </p>
             </div>
         </div>
         <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
-        <button class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white">
-            <a href="/my-test/{{ $object->id }}/detail">Mulai Test</a>
+        <button
+            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+        >
+            <a href="/my-test/{{ $object->id }}/detail" wire:navigate>
+                Mulai Test
+            </a>
         </button>
     </div>
 </div>
