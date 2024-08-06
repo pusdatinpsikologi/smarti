@@ -18,7 +18,10 @@ class MyTestManagementTest extends TestCase
             date('Y-m-d-'),
             date('Y-m-d'),
             'Shift 1',
-            'Available'
+            'Available',
+            'false',
+            'false',
+            []
         );
         $createdTest = $myTestServices->createTest($testRequest);
         $this->assertNotNull($createdTest[0]->id);
