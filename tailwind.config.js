@@ -28,6 +28,7 @@ export default {
                 'light-blue-ui': '#BBE1FE',
                 'preline-dark': '#1F2937',
                 'preline-gray': '#E5E7EB',
+                'tertiary-gray':'#6B7280'
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
