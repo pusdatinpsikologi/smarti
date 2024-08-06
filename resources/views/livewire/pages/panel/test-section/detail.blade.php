@@ -7,6 +7,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
     }
+
+    public function next()
+    {
+        $this->redirectRoute('my-test/{id}/preparation', 123);
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 p-5">
@@ -152,6 +157,6 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </ol>
         
-        <x-primary-button class="px-4 py-2 text-white">Lanjut</x-primary-button>
+        <x-primary-button wire:click="next" class="px-4 py-2 text-white">Lanjut</x-primary-button>
     </article>
 </section>
