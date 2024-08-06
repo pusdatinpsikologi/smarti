@@ -119,5 +119,11 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
             <span class="rounded-full px-4 py-2 border border-badge-outline-blue text-badge-blue">Shift 1</span>
         </blockquote>
+        <h4
+            class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
+        >
+            Teknis Pelaksanaan
+            <hr class="w-full" />
+        </h4>
     </article>
 </section>
