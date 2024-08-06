@@ -1,10 +1,11 @@
 <?php
 
-use App\Services\MyTests\MyTestServices;
+use App\Services\myTests\MyTestServices;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $tabSelected = 'tersedia';
     private $testService;
     public $myTests;
 
@@ -16,7 +17,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->myTests = $this->testService->getAllTests();
     }
-    private $tabSelected = 'tersedia';
 
     function changeTab($tab)
     {
@@ -30,59 +30,41 @@ new #[Layout('layouts.app')] class extends Component {
         {{-- tab --}}
         <div class="flex font-inter">
             <div class="relative">
-                <x-icon-search
-                    class="absolute bottom-[10px] left-[13px] h-[18px] w-[18px]"
-                />
-                <input
-                    type="text"
+                <x-icon-search class="absolute bottom-[10px] left-[13px] h-[18px] w-[18px]" />
+                <input type="text"
                     class="mr-[113px] h-[38px] w-[239px] border-[#E5E7EB] bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
-                    placeholder="Cari Tes"
-                    style="border-width: 0 0 1px"
-                />
+                    placeholder="Cari Tes" style="border-width: 0 0 1px" />
             </div>
             <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
                 <button
                     class="{{ $this->tabSelected === 'tersedia' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('tersedia')"
-                >
+                    wire:click="changeTab('tersedia')">
                     <x-icon-clipboard-signature
-                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'tersedia' ? 'text-[#1982D2]' : '' }} "
-                    />
+                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'tersedia' ? 'text-[#1982D2]' : '' }} " />
                     Tersedia
-                    <span
-                        class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
-                    >
+                    <span class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
                         1
                     </span>
                 </button>
 
                 <button
                     class="{{ $this->tabSelected === 'selesai' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('selesai')"
-                >
+                    wire:click="changeTab('selesai')">
                     <x-icon-check-square
-                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'selesai' ? 'text-[#1982D2]' : '' }}"
-                    />
+                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'selesai' ? 'text-[#1982D2]' : '' }}" />
                     Selesai
-                    <span
-                        class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]"
-                    >
+                    <span class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]">
                         10
                     </span>
                 </button>
             </div>
         </div>
         {{-- content --}}
-        <div
-            class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter"
-        >
+        <div class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
             {{-- card --}}
-            <x-test-card />
-            <x-test-card />
-            <x-test-card />
-            <x-test-card />
-            <x-test-card />
-            <x-test-card />
+            @foreach ($this->myTests as $test)
+                <x-test-card :object="$test" />
+            @endforeach
         </div>
     </div>
 </div>
