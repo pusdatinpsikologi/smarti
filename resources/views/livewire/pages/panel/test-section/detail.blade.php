@@ -151,5 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
                 melewati batas waktu yang ditentukan.
             </li>
         </ol>
+        
+        <x-primary-button class="px-4 py-2 text-white">Lanjut</x-primary-button>
     </article>
 </section>
