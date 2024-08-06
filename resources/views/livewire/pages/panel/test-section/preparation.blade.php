@@ -9,8 +9,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
     }
 }; ?>
 
-<section class="grid grid-cols-12 gap-10 p-6">
-    <blockquote class="col-span-12">
+<section class="flex flex-wrap justify-between gap-10 p-6">
+    <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
                 <x-icon-clipboard />
@@ -24,4 +24,12 @@ new #[Layout('layouts.confirmation')] class extends Component {
             Persiapan Tes
         </h2>
     </blockquote>
+
+    <article class="basis-5/12">
+        
+    </article>
+
+    <article class="basis-6/12">
+        
+    </article>
 </section>
