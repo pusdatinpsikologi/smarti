@@ -18,8 +18,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
-    <body class="font-inter antialiased">
-        <div class="bg-white px-4 py-4 dark:bg-gray-900">
+    <body class="font-inter antialiased bg-[#F7FBFF]">
+        <div class="px-4 py-4 dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-14">
                     <livewire:layout.navigation />
@@ -29,7 +29,7 @@
             <div class="flex">
                 <!-- Page Heading -->
                 @if (isset($header))
-                    <header class="bg-white shadow dark:bg-gray-800">
+                    <header class="shadow dark:bg-gray-800">
                         <div
                             class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
                         >
