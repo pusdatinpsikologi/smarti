@@ -5,42 +5,315 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    private $testService;
-    public $myTests;
-
-    public function boot(MyTestServices $yourTest)
-    {
-        $this->testService = $yourTest;
-    }
-
-    public function mount()
-    {
-        $this->myTests = $this->testService->getAllTests();
-    }
+    // private $testService;
+// public $myTests;
+// public function boot(MyTestServices $yourTest)
+// {
+//     $this->testService = $yourTest;
+// }
+// public function mount()
+// {
+//     $this->myTests = $this->testService->getAllTests();
+// }
 }; ?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
     <div class="px-8">
-        <div class="flex gap-10">
-            @foreach ($myTests as $test)
-                <div wire:key="{{ $test->id }}" class="flex flex-col gap-2">
-                    <p>Name: {{ $test->name }}</p>
-                    <p>Description: {{ $test->description }}</p>
-                    <p>Start Date: {{ $test->start_date }}</p>
+        {{-- tab --}}
+        <div class="flex font-inter">
+            <div class="relative">
+                <x-icon-search class="absolute left-[13px] bottom-[10px] h-[18px] w-[18px]" />
+                <input type="text"
+                    class="mr-[113px] h-[38px] w-[239px] font-medium text-[15px] pl-[35px] outline-0 border-[#E5E7EB] focus:ring-0"
+                    placeholder="Cari Tes" style="border-width: 0 0 1px;"></input>
+            </div>
+            <div class="border-b flex h-[38px] w-[272px] gap-x-[10px]">
+                <button class="flex-1  text-[16px] text-[#1982D2] font-medium"><x-icon-clipboard-signature
+                        class="inline-block h-[20px] w-[20px] text-[#1982D2] " />
+                    Tersedia</button>
 
-                    <p>End Date: {{ $test->end_date }}</p>
-                    <p>Shift: {{ $test->shift }}</p>
-
-                    <x-primary-button
-                        class="px-4 py-[14px] text-sm text-white"
-                        href="/my-test/{{ $test->id }}/detail"
-                        wire:navigate
-                    >
-                        {{ __('Lihat Detail Tes') }}
-                    </x-primary-button>
+                <button class="flex-1 text-[16px] font-medium"><x-icon-check-square
+                        class="inline-block h-[20px] w-[20px]" />
+                    Selesai</button>
+            </div>
+        </div>
+        {{-- content --}}
+        <div class="mt-[41px]
+                        h-auto w-full flex gap-x-[30px] gap-y-6 font-inter flex-wrap">
+            {{-- card --}}
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
                 </div>
-            @endforeach
+            </div>
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-[calc(33.333%-30px)] bg-white  overflow-hidden rounded-lg border">
+                <img src="https://picsum.photos/316/200" alt="" class="w-[316px]" />
+                {{-- desc --}}
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        Tes Intelegensi (IQ)
+                    </h1>
+                    <p class="text-sm font-normal">
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        {{-- date & time --}}
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                        <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                            <p class="text-center text-xs font-medium text-[#2563EB]">
+                                Shift 1
+                            </p>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-[#E5E7EB]">
+                    </div>
+                    <button class="w-[102px] h-[46px] bg-blue-ui font-semibold text-[15px] text-white rounded-md">
+                        Mulai Tes
+                    </button>
+                </div>
+            </div>
+
+
         </div>
     </div>
 </div>
