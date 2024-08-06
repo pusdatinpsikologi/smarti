@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Services\YourTests;
+namespace App\Services\MyTests;
 
 use DateTime;
-use DateTimeZone;
 use IntlDateFormatter;
 
 class TestRequest
@@ -64,7 +63,7 @@ class TestResponse
     }
 }
 
-class YourTestServices
+class MyTestServices
 {
     public array $tests = [];
     /**
