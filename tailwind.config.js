@@ -25,7 +25,7 @@ export default {
                 'soft-blue-ui': '#F7FBFF',
                 'blue-ui': '#1982D2',
                 'badge-blue': '#2563EB',
-                'badge-border-blue': '#60A5FA',
+                'badge-outline-blue': '#60A5FA',
                 'chill-blue-ui': '#3F99DE',
                 'light-blue-ui': '#BBE1FE',
                 'preline-dark': '#1F2937',
