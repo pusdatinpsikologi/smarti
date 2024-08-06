@@ -27,14 +27,14 @@ Volt::route('my-test', 'pages.panel.test-section.my-test')
 
 Volt::route('my-test/{id}/detail', 'pages.panel.test-section.detail')
     ->middleware('auth')
-    ->name('my-test/{id}/detail}');
+    ->name('my-test/{id}/detail');
 
 Volt::route('my-test/{id}/preparation', 'pages.panel.test-section.preparation')
     ->middleware('auth')
-    ->name('my-test/{id}/preparation}');
+    ->name('my-test/{id}/preparation');
 
 Volt::route('my-test/{id}/todo', 'pages.panel.test-section.todo')
     ->middleware('auth')
-    ->name('my-test/{id}/todo}');
+    ->name('my-test/{id}/todo');
 
 require __DIR__ . '/auth.php';
