@@ -131,5 +131,9 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 </span>
             </label>
         </blockquote>
+
+        <x-primary-button class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400" disabled="true">
+            Masuk
+        </x-primary-button>
     </article>
 </section>
