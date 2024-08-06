@@ -87,5 +87,12 @@ new #[Layout('layouts.app')] class extends Component {
         </dl>
     </article>
 
-    <article class="col-span-8"></article>
+    <article class="col-span-8 space-y-7">
+        <h4
+            class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
+        >
+            Detil Tes
+            <hr class="w-full" />
+        </h4>
+    </article>
 </section>
