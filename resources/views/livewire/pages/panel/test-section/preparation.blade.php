@@ -74,6 +74,11 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 </span>
             </dd>
         </dl>
+
+        <label for="camera_check" class="my-9 flex items-center gap-x-4 w-fit mx-auto px-4 py-2 cursor-pointer">
+            <input id="camera_check" type="checkbox" class="ml-4 rounded accent-blue-ui">
+            <span class="font-medium select-none text-blue-ui">Aktifkan Kamera</span>
+        </label>
     </article>
 
     <article class="basis-6/12"></article>
