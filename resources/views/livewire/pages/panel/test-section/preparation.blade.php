@@ -82,7 +82,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
             <input
                 id="camera_check"
                 type="checkbox"
-                class="ml-4 rounded accent-blue-ui"
+                class="rounded accent-blue-ui"
             />
             <span class="select-none font-medium text-blue-ui">
                 Aktifkan Kamera
@@ -90,7 +90,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </label>
     </article>
 
-    <article class="basis-6/12 py-5">
+    <article class="basis-6/12 py-5 space-y-8">
         <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
         <p class="mt-8">
             Dengan ini, saya Emilia Regar menyatakan :
@@ -109,5 +109,27 @@ new #[Layout('layouts.confirmation')] class extends Component {
             keadaan sadar dan penuh tanggung jawab, tanpa adanya paksaan dari
             pihak manapun
         </p>
+
+        <blockquote class="space-y-4 bg-white p-5 rounded-xl shadow-text-input border">
+            <p class="text-tertiary-gray text-xs">
+                Saya telah membaca, memahami, dan menyetujui semua syarat dan
+                kondisi yang berlaku untuk mengikuti tes ini. Saya menyadari
+                bahwa ketidakpatuhan terhadap syarat dan kondisi yang telah
+                ditetapkan dapat berakibat pada pembatalan hasil tes saya.
+            </p>
+            <label
+                for="agree_check"
+                class="flex w-fit cursor-pointer items-center gap-x-4"
+            >
+                <input
+                    id="agree_check"
+                    type="checkbox"
+                    class="rounded accent-blue-ui"
+                />
+                <span class="select-none font-medium text-blue-ui">
+                    Setuju
+                </span>
+            </label>
+        </blockquote>
     </article>
 </section>
