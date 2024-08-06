@@ -35,6 +35,45 @@ new #[Layout('layouts.confirmation')] class extends Component {
         >
             <x-icon-camera-off class="text-yellow-ui h-6 w-6" />
         </figure>
+
+        <dl class="mt-6 space-y-5 py-2.5">
+            <dd class="inline-flex items-center gap-x-3">
+                <x-icon-check class="min-h-4 min-w-4" />
+                <span>
+                    Pastikan kamera (webcam) dalam posisi aktif dan tidak
+                    tertutup
+                </span>
+            </dd>
+            <dd class="inline-flex items-center gap-x-3">
+                <x-icon-check class="min-h-4 min-w-4" />
+                <span>
+                    Pastikan wajah berada di dalam frame webcam (tidak terpotong
+                    atau berada diluar frame)
+                </span>
+            </dd>
+            <dd class="inline-flex items-center gap-x-3">
+                <x-icon-check class="min-h-4 min-w-4" />
+                <span>
+                    Tidak menggunakan aksesoris yang menutupi wajah seperti
+                    masker, topi dan aksesoris lainnya. namun diperbolehkan
+                    menggunakan kacamata
+                </span>
+            </dd>
+            <dd class="inline-flex items-center gap-x-3">
+                <x-icon-check class="min-h-4 min-w-4" />
+                <span>
+                    Berada di ruangan dengan pencahayaan yang baik (tidak
+                    membelakangi cahaya atau mengesampingkan cahaya)
+                </span>
+            </dd>
+            <dd class="inline-flex items-center gap-x-3">
+                <x-icon-check class="min-h-4 min-w-4" />
+                <span>
+                    Jangan ada gambar/foto/bayangan pada layar belakang atau
+                    background
+                </span>
+            </dd>
+        </dl>
     </article>
 
     <article class="basis-6/12"></article>
