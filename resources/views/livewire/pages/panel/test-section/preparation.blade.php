@@ -9,7 +9,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     }
 }; ?>
 
-<section class="flex w-[calc(100%-95px)] flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
+<section class="flex w-full flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
