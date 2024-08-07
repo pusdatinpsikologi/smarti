@@ -23,7 +23,6 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->form->province = '';
         $this->form->city = 'jakarta';
         $this->form->phone_number = '';
-        $this->form->nik = '';
     }
 
     public function boot(UserService $userService)
@@ -58,7 +57,6 @@ new #[Layout('layouts.profile')] class extends Component {
             'province' => $this->form->province,
             'city' => $this->form->city,
             'phone_number' => $this->form->phone_number,
-            'nik' => $this->form->nik,
         ]);
 
         $this->updateOnboardingStatus();
@@ -211,18 +209,6 @@ new #[Layout('layouts.profile')] class extends Component {
                     required
                     autofocus
                     wire:model="form.phone_number"
-                />
-            </div>
-            <div class="flex flex-col gap-1">
-                <x-forms.input-label for="nik" :value="__('Nik')" />
-                <x-forms.text-input
-                    placeholder="12345678"
-                    id="nik"
-                    class="mt-1 block w-full"
-                    name="nik"
-                    required
-                    autofocus
-                    wire:model="form.nik"
                 />
             </div>
         @endif

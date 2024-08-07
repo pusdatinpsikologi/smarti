@@ -30,7 +30,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->profile->address = $user->address ?? '';
         $this->profile->province = $user->province ?? '';
         $this->profile->city = $user->city ?? '';
-        $this->profile->nik = $user->nik ?? '';
     }
 
     public function mount()
@@ -377,23 +376,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     <option value="depok">Depok</option>
                                     <option value="jakarta">Jakarta</option>
                                 </x-forms.select-box>
-                            </div>
-                        </div>
-                        <div class="flex gap-5">
-                            <div class="flex flex-1 flex-col gap-1">
-                                <x-forms.input-label
-                                    for="nik"
-                                    :value="__('NIK')"
-                                    class="font-semibold"
-                                />
-
-                                <x-forms.text-input
-                                    wire:model="profile.nik"
-                                    id="nik"
-                                    name="nik"
-                                    class="mt-1 block w-full"
-                                    required
-                                />
                             </div>
                         </div>
                     </div>
