@@ -85,6 +85,103 @@ new #[Layout('layouts.confirmation')] class extends Component {
             </dt>
             <dd class="mt-4 text-base font-normal">± 50 menit - 1 jam</dd>
         </dl>
+
+        <ul class="mt-8">
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span class="h-2 w-2 rounded-full bg-badge-blue"></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-badge-blue">
+                        Similarities
+                    </h6>
+                    <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
+                </blockquote>
+            </li>
+
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span
+                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                        ></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-preline-dark">
+                        Vocabulary
+                    </h6>
+                </blockquote>
+            </li>
+
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span
+                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                        ></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-preline-dark">
+                        Block Design
+                    </h6>
+                </blockquote>
+            </li>
+
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span
+                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                        ></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-preline-dark">
+                        Matrix Reasoning
+                    </h6>
+                </blockquote>
+            </li>
+
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span
+                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                        ></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-preline-dark">
+                        Figure Weight
+                    </h6>
+                </blockquote>
+            </li>
+
+            <li class="flex">
+                <hgroup class="flex flex-col items-center">
+                    <div class="grid place-items-center p-2.5">
+                        <span
+                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                        ></span>
+                    </div>
+                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                </hgroup>
+                <blockquote class="mb-3 pl-3">
+                    <h6 class="mt-1 font-semibold text-preline-dark">
+                        Digit Span and Coding
+                    </h6>
+                </blockquote>
+            </li>
+        </ul>
     </article>
 
     <article
