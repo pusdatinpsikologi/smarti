@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 use App\Services\myTests\MyTestServices;
@@ -164,13 +165,13 @@ new #[Layout('layouts.confirmation')] class extends Component {
             </p>
             <label
                 for="agree_check"
-                class="flex w-fit cursor-pointer items-center gap-x-4 has-[:first-child:disabled]:opacity-50"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:opacity-50 has-[*:disabled]:cursor-not-allowed"
             >
                 <input
                     x-model="isAgree"
                     id="agree_check"
                     type="checkbox"
-                    class="peer/input rounded accent-blue-ui"
+                    class="rounded accent-blue-ui cursor-pointer disabled:cursor-not-allowed"
                     x-bind:disabled="!isCameraActive"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>
