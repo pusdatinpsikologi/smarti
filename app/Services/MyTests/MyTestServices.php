@@ -832,7 +832,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
     public function getTestBySearch($searchInput)
     {
         if (empty($searchInput)) {
-            return;
+            return 'empty';
         }
         $tests = $this->getAllTests();
         $searchDatas = array_filter($tests, function ($test) use (
