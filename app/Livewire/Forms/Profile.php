@@ -39,7 +39,4 @@ class Profile extends Form
 
     #[Validate('nullable')]
     public string $city = '';
-
-    #[Validate('nullable')]
-    public string $nik = '';
 }

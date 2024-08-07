@@ -22,5 +22,4 @@ class ProfileFilling extends Form
 
     // step 2
     public string $phone_number = '';
-    public string $nik = '';
 }
