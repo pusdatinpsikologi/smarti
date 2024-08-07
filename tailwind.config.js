@@ -29,6 +29,7 @@ export default {
                 'badge-outline-blue': '#60A5FA',
                 'pastel-background-sky': '#E0F1FF',
                 'pastel-outline-sky': '#C7E7FF',
+                'pastel-dot-sky': '#94CEFF',
                 'chill-blue-ui': '#3F99DE',
                 'light-blue-ui': '#BBE1FE',
                 'preline-dark': '#1F2937',
