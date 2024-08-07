@@ -8,6 +8,9 @@ use App\Services\myTests\MyTestServices;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     #[Locked]
+    public string $testId;
+
+    #[Locked]
     public string $subtestId;
 
     private $testServices;
@@ -22,6 +25,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     public function mount($id, $subtestId)
     {
+        $this->testId = $id;
         $this->subtestId = $subtestId;
         $this->subtest = $this->testServices->getSubtestById(
             $id,
@@ -45,6 +49,14 @@ new #[Layout('layouts.confirmation')] class extends Component {
     {
         $this->testServices->getAllAnswer();
     }
+
+    public function calculateSubtestScore()
+    {
+        $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId,
+        );
+    }
 }; ?>
 
-<div>first subtest</div>
+<div wire:click="calculateSubtestScore">first subtest</div>

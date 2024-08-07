@@ -3,6 +3,7 @@
 namespace App\Services\MyTests;
 
 use DateTime;
+use Illuminate\Support\Facades\Auth;
 use IntlDateFormatter;
 
 class Subtests
@@ -863,6 +864,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
         });
         return $testStatus;
     }
+
     public function getTestBySearch($searchInput)
     {
         if (empty($searchInput)) {
@@ -876,5 +878,27 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
         });
 
         return $searchDatas;
+    }
+
+    public function calculateSubtestScore(string $testId, string $subtestId)
+    {
+        $user = Auth::user();
+        $yearOfBirth = (int) $user->birthdate->format('Y');
+        $userAge = date('Y') - $yearOfBirth;
+
+        $subtest = $this->getSubtestById($testId, $subtestId);
+        $keyAnswer = collect($subtest->questions)->flatMap(function (
+            $question
+        ) {
+            return collect($question->detail)->map(function ($item) {
+                return (object) [
+                    'id' => $item->id,
+                    'order' => $item->order,
+                    'description' => $item->description,
+                    'answer' => $item->answer,
+                ];
+            });
+        });
+        dd($keyAnswer->all());
     }
 }
