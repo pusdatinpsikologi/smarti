@@ -78,6 +78,13 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 class="h-full w-full"
             />
         </figure>
+
+        <dl>
+            <dt class="mt-5 text-nowrap text-base font-semibold">
+                Total Waktu
+            </dt>
+            <dd class="mt-4 text-base font-normal">± 50 menit - 1 jam</dd>
+        </dl>
     </article>
 
     <article
