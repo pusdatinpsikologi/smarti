@@ -31,6 +31,11 @@ new #[Layout('layouts.app')] class extends Component {
             navigate: true,
         );
     }
+
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/my-test', navigate: true);
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 p-5">
@@ -38,7 +43,12 @@ new #[Layout('layouts.app')] class extends Component {
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
                 <x-icon-clipboard />
-                <span class="text-sm font-medium">Tes Anda</span>
+                <span
+                    class="cursor-pointer text-sm font-medium"
+                    wire:click="backToPreviousPage"
+                >
+                    Tes Anda
+                </span>
             </div>
             <x-icon-chevron-right />
             <span class="text-black-ui">Detil</span>

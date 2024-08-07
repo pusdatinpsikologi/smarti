@@ -38,6 +38,11 @@ new #[Layout('layouts.confirmation')] class extends Component {
             navigate: true,
         );
     }
+
+    public function backToPreviousPage()
+    {
+        $this->redirectRoute('my-test', navigate: true);
+    }
 }; ?>
 
 <section
@@ -113,7 +118,12 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
                 <x-icon-clipboard />
-                <span class="text-sm font-medium">Tes Anda</span>
+                <span
+                    class="cursor-pointer text-sm font-medium"
+                    wire:click="backToPreviousPage"
+                >
+                    Tes Anda
+                </span>
             </div>
             <x-icon-chevron-right />
             <span class="text-black-ui">Tes Intelegensi (IQ)</span>
