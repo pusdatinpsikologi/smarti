@@ -3,10 +3,28 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.app')] class extends Component {
-    public function mount($id)
+use App\Services\myTests\MyTestServices;
+
+new #[Layout('layouts.confirmation')] class extends Component {
+    #[Locked]
+    public string $subtestId;
+
+    private $testServices;
+    public $subtest;
+
+    public function boot()
     {
+        $this->testServices = new MyTestServices();
+    }
+
+    public function mount($id, $subtestId)
+    {
+        $this->subtestId = $subtestId;
+        $this->subtest = $this->testServices->getSubtestById(
+            $id,
+            $this->subtestId,
+        );
     }
 }; ?>
 
-<div>test todo</div>
+<div>first subtest</div>

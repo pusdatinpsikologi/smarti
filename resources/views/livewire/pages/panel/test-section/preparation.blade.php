@@ -3,9 +3,42 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
+use App\Services\myTests\MyTestServices;
+
 new #[Layout('layouts.confirmation')] class extends Component {
+    #[Locked]
+    public string $testId;
+
+    #[Locked]
+    public string $subtestId;
+
+    private $testServices;
+    public $subtest;
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+    }
+
     public function mount($id)
     {
+        $this->testId = $id;
+
+        $this->subtest = $this->testServices->getSubtestByOrder(
+            $this->testId,
+            1, // always get the first subtest
+        );
+
+        $this->subtestId = $this->subtest->id;
+    }
+
+    public function startTest()
+    {
+        $this->redirectRoute(
+            'my-test/{id}/subtest/{subtestId}',
+            [$this->testId, $this->subtestId],
+            navigate: true,
+        );
     }
 }; ?>
 
@@ -145,8 +178,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </blockquote>
 
         <x-primary-button
+            type="button"
             class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-bind:disabled="!isAgree"
+            wire:click="startTest"
         >
             Masuk
         </x-primary-button>
