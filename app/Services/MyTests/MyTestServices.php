@@ -823,10 +823,21 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
 
     public function getTestByStatus(string $status)
     {
-        $test = $this->getAllTests();
-        $testStatus = array_filter($test, function ($test) use ($status) {
+        $tests = $this->getAllTests();
+        $testStatus = array_filter($tests, function ($test) use ($status) {
             return $test->status == $status;
         });
         return $testStatus;
+    }
+    public function getTestBySearch($searchInput)
+    {
+        $tests = $this->getAllTests();
+        $searchDatas = array_filter($tests, function ($test) use (
+            $searchInput
+        ) {
+            return stripos($test->name, $searchInput) !== false;
+        });
+
+        return $searchDatas;
     }
 }
