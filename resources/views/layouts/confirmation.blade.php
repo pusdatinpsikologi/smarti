@@ -38,7 +38,7 @@
                     </header>
                 @endif
 
-                <div class="flex flex-1 gap-4">
+                <div class="flex flex-1 gap-4 pr-24">
                     <div class="w-full">
                         {{ $slot }}
                     </div>
