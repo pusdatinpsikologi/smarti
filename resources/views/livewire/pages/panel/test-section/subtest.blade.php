@@ -69,7 +69,15 @@ new #[Layout('layouts.confirmation')] class extends Component {
     <article
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
-        
+        <figure
+            class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-preline-dark"
+        >
+            <img
+                src="/images/dummy_camera.jpg"
+                alt="dummy_camera"
+                class="h-full w-full"
+            />
+        </figure>
     </article>
 
     <article
