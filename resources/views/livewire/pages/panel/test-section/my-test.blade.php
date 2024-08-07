@@ -16,7 +16,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->myTests = $this->testService->getAllTests();
-        dd($this->myTests);
     }
 
     function changeTab($tab)

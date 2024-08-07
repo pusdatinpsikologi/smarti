@@ -176,6 +176,7 @@ class MyTestServices
                     'description' => $testRequest->description,
                     'start_date' => $testRequest->start_date,
                     'end_date' => $testRequest->end_date,
+                    'status' => $testRequest->status,
                     'shift' => $testRequest->shift,
                     'settings' => (object) [
                         'number_of_questions' => 10,
