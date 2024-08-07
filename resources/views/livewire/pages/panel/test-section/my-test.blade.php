@@ -5,11 +5,12 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    public $tabSelected;
+    public $myTests;
     private $testService;
     public $searchInput;
-    public $myTests;
+    public $tabSelected;
     public $searchFailed = false;
+    public $statusCount;
 
     public function boot()
     {
@@ -21,6 +22,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->myTests = $this->testService->getTestByStatus(
             $this->tabSelected,
         );
+
+        $this->statusCount = $this->testService->getTestByStatus('', true);
     }
 
     function changeTab($tab)
@@ -77,7 +80,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
                     >
-                        1
+                        {{ $this->statusCount['available'] }}
                     </span>
                 </button>
 
@@ -92,7 +95,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]"
                     >
-                        10
+                        {{ $this->statusCount['done'] }}
                     </span>
                 </button>
             </div>
