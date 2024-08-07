@@ -820,4 +820,13 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
 
         return $subtests;
     }
+
+    public function getTestByStatus(string $status)
+    {
+        $test = $this->getAllTests();
+        $testStatus = array_filter($test, function ($test) use ($status) {
+            return $test->status == $status;
+        });
+        return $testStatus;
+    }
 }
