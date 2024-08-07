@@ -9,7 +9,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     }
 }; ?>
 
-<section class="flex w-[calc(100%-95px)] flex-wrap justify-between gap-10 p-6">
+<section class="flex w-[calc(100%-95px)] flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -27,7 +27,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     <article
         class="border-pastel-outline-sky bg-pastel-background-sky basis-5/12 rounded-[20px] border px-8 py-5"
-        x-data="{ isCameraActive: false }"
     >
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
@@ -132,13 +131,14 @@ new #[Layout('layouts.confirmation')] class extends Component {
             </p>
             <label
                 for="agree_check"
-                class="flex w-fit cursor-pointer items-center gap-x-4"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[:first-child:disabled]:opacity-50"
             >
                 <input
                     x-model="isAgree"
                     id="agree_check"
                     type="checkbox"
-                    class="rounded accent-blue-ui"
+                    class="peer/input rounded accent-blue-ui"
+                    x-bind:disabled="!isCameraActive"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>
             </label>
