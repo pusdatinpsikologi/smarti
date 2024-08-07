@@ -65,4 +65,17 @@ new #[Layout('layouts.confirmation')] class extends Component {
             Persiapan Tes
         </h2>
     </blockquote>
+
+    <article
+        class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
+    >
+        
+    </article>
+
+    <article
+        class="grow basis-8/12 space-y-8 py-5 text-preline-dark"
+        x-data="{ isAgree: false }"
+    >
+        
+    </article>
 </section>
