@@ -1,14 +1,15 @@
 <?php
-
 use App\Services\myTests\MyTestServices;
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    private $tabSelected = 'Available';
+    public $tabSelected;
     private $testService;
     public $searchInput;
     public $myTests;
+    public $searchFailed = false;
 
     public function boot()
     {
@@ -16,6 +17,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function mount()
     {
+        $this->tabSelected = Session::get('tab-selected') ?? 'Available';
         $this->myTests = $this->testService->getTestByStatus(
             $this->tabSelected,
         );
@@ -23,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     function changeTab($tab)
     {
+        Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
         $this->myTests = $this->testService->getTestByStatus($tab);
     }
@@ -31,8 +34,15 @@ new #[Layout('layouts.app')] class extends Component {
         $filteredTests = $this->testService->getTestBySearch(
             $this->searchInput,
         );
+        if ($filteredTests === 'empty') {
+            $this->changeTab($this->tabSelected);
+            $this->searchFailed = false;
+            return;
+        }
         if ($filteredTests) {
             $this->myTests = $filteredTests;
+        } else {
+            $this->searchFailed = true;
         }
     }
 }; ?>
@@ -92,9 +102,13 @@ new #[Layout('layouts.app')] class extends Component {
             class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter"
         >
             {{-- card --}}
-            @foreach ($this->myTests as $test)
-                <x-test-card :object="$test" />
-            @endforeach
+            @if ($this->searchFailed)
+                <p>Test yang anda cari tidak tersedia!</p>
+            @else
+                @foreach ($this->myTests as $test)
+                    <x-test-card :object="$test" />
+                @endforeach
+            @endif
         </div>
     </div>
 </div>
