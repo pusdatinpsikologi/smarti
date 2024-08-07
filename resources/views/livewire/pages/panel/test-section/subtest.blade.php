@@ -2,6 +2,7 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Illuminate\Support\Facades\Session;
 
 use App\Services\myTests\MyTestServices;
 
@@ -11,6 +12,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     private $testServices;
     public $subtest;
+
+    public string $answer;
 
     public function boot()
     {
@@ -24,6 +27,23 @@ new #[Layout('layouts.confirmation')] class extends Component {
             $id,
             $this->subtestId,
         );
+    }
+
+    public function saveAnswer()
+    {
+        $allAnswer = session('answer', []);
+        $currentAnswer = (object) [
+            'subtestId' => $this->subtestId,
+            'questionId' => 1,
+            'answer' => $this->answer,
+        ];
+        $allAnswer[] = $currentAnswer;
+        session(['answer' => $allAnswer]);
+    }
+
+    public function showResult()
+    {
+        $this->testServices->getAllAnswer();
     }
 }; ?>
 
