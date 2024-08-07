@@ -7,6 +7,7 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.app')] class extends Component {
     private $tabSelected = 'Available';
     private $testService;
+    public $searchInput;
     public $myTests;
 
     public function boot()
@@ -18,13 +19,21 @@ new #[Layout('layouts.app')] class extends Component {
         $this->myTests = $this->testService->getTestByStatus(
             $this->tabSelected,
         );
-        // dd($this->myTests);
     }
 
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
         $this->myTests = $this->testService->getTestByStatus($tab);
+    }
+    function search()
+    {
+        $filteredTests = $this->testService->getTestBySearch(
+            $this->searchInput,
+        );
+        if ($filteredTests) {
+            $this->myTests = $filteredTests;
+        }
     }
 }; ?>
 
@@ -42,6 +51,8 @@ new #[Layout('layouts.app')] class extends Component {
                     class="mr-[113px] h-[38px] w-[239px] border-[#E5E7EB] bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
                     placeholder="Cari Tes"
                     style="border-width: 0 0 1px"
+                    wire:change="search"
+                    wire:model.lazy="searchInput"
                 />
             </div>
             <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
