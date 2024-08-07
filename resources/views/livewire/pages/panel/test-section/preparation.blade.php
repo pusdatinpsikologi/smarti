@@ -36,14 +36,17 @@ new #[Layout('layouts.confirmation')] class extends Component {
     public function startTest()
     {
         $this->redirectRoute(
-            'my-test/{id}/subtest/{subtestId}',
+            'my-test/{id}/subtest/{subtestId}/instructions',
             [$this->testId, $this->subtestId],
             navigate: true,
         );
     }
 }; ?>
 
-<section class="flex w-full flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
+<section
+    class="flex w-full flex-wrap justify-between gap-10 p-6"
+    x-data="{ isCameraActive: false }"
+>
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -165,13 +168,13 @@ new #[Layout('layouts.confirmation')] class extends Component {
             </p>
             <label
                 for="agree_check"
-                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:opacity-50 has-[*:disabled]:cursor-not-allowed"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed has-[*:disabled]:opacity-50"
             >
                 <input
                     x-model="isAgree"
                     id="agree_check"
                     type="checkbox"
-                    class="rounded accent-blue-ui cursor-pointer disabled:cursor-not-allowed"
+                    class="cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
                     x-bind:disabled="!isCameraActive"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>

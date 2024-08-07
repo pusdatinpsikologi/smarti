@@ -32,6 +32,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
         $this->myTests = $this->testService->getTestByStatus($tab);
     }
+
     function search()
     {
         $filteredTests = $this->testService->getTestBySearch(

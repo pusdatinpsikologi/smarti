@@ -34,6 +34,13 @@ Volt::route('my-test/{id}/preparation', 'pages.panel.test-section.preparation')
     ->name('my-test/{id}/preparation');
 
 Volt::route(
+    'my-test/{id}/subtest/{subtestId}/instructions',
+    'pages.panel.test-section.instructions'
+)
+    ->middleware('auth')
+    ->name('my-test/{id}/subtest/{subtestId}/instructions');
+
+Volt::route(
     'my-test/{id}/subtest/{subtestId}',
     'pages.panel.test-section.subtest'
 )
