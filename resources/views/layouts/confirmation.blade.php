@@ -18,8 +18,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
-    <body class="font-inter antialiased bg-[#F7FBFF]">
-        <div class="px-4 py-4 dark:bg-gray-900">
+    <body class="bg-[#F7FBFF] font-inter antialiased">
+        <div class="dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-10">
                     <x-icon-fpsi-yellow-horizon class="h-[126px]" />
