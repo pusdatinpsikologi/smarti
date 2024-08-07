@@ -198,5 +198,85 @@ new #[Layout('layouts.confirmation')] class extends Component {
             <br />
             Kesamaan adalah sub-tes inti Pemahaman Verbal tanpa batas waktu.
         </p>
+
+        <h5 class="text-nowrap font-semibold">Contoh</h5>
+        <blockquote
+            class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
+        >
+            <p class="mt-0 text-sm text-tertiary-gray">
+                Bagaimana kemarahan dan kegembiraan serupa?
+                <span
+                    class="absolute right-5 rounded-full border border-badge-outline-blue px-4 py-2 text-badge-outline-blue"
+                >
+                    1 Poin
+                </span>
+            </p>
+            <label
+                for="answer_1"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed"
+            >
+                <input
+                    id="answer_1"
+                    type="checkbox"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
+                    disabled="disabled"
+                    checked="checked"
+                />
+                <span class="select-none font-medium">
+                    Situasi eksternal tidak pernah mempengaruhi emosi
+                </span>
+            </label>
+            <label
+                for="answer_1"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed"
+            >
+                <input
+                    id="answer_1"
+                    type="checkbox"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
+                    disabled="disabled"
+                />
+                <span class="select-none font-medium">
+                    Pemikiran internal tidak memiliki perandalam timbulnya emosi
+                </span>
+            </label>
+            <label
+                for="answer_1"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed"
+            >
+                <input
+                    id="answer_1"
+                    type="checkbox"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
+                    disabled="disabled"
+                />
+                <span class="select-none font-medium">
+                    Hubungan interpersonal tidak berkontribusipada munculnya
+                    emosi
+                </span>
+            </label>
+            <label
+                for="answer_1"
+                class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed"
+            >
+                <input
+                    id="answer_1"
+                    type="checkbox"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
+                    disabled="disabled"
+                />
+                <span class="select-none font-medium">
+                    Tuntutan dan harapan dapat menjadi penyebabemosi
+                </span>
+            </label>
+        </blockquote>
+
+        <x-primary-button
+            type="button"
+            class="select-none px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            wire:click="startTest"
+        >
+            Mulai Test
+        </x-primary-button>
     </article>
 </section>
