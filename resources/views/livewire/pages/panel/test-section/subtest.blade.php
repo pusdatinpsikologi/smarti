@@ -188,6 +188,15 @@ new #[Layout('layouts.confirmation')] class extends Component {
         class="grow basis-8/12 space-y-8 py-5 text-preline-dark"
         x-data="{ isAgree: false }"
     >
-        
+        <h4 class="text-nowrap font-semibold">Petunjuk Umum</h4>
+        <p class="mt-8 w-10/12 text-sm">
+            Kesamaan mengukur pemikiran logis, pembentukan konsep verbal dan
+            penalaran abstrak verbal. Dua objek atau konsep yang serupa tetapi
+            berbeda disajikan, dan siswa diminta untuk menceritakan persamaan
+            atau perbedaannya.
+            <br />
+            <br />
+            Kesamaan adalah sub-tes inti Pemahaman Verbal tanpa batas waktu.
+        </p>
     </article>
 </section>
