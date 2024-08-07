@@ -48,19 +48,28 @@ new #[Layout('layouts.confirmation')] class extends Component {
 }; ?>
 
 <section
+    x-data="{ isEnsure: false }"
     class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
+    :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
     <!-- max-h-screen overflow-hidden -->
-    <div class="absolute right-0 backdrop-blur-md top-0 z-10 h-full w-full bg-white/30"></div>
+    <div
+        class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md"
+        x-show="isEnsure"
+    ></div>
     <article
         class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
+        x-show="isEnsure"
     >
-        <button class="w-fit ml-auto p-[11px] -mt-[30px] -mr-[30px]">
-            <x-icon-x class="w-4 h-4" />
+        <button
+            class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]"
+            x-on:click="isEnsure = false"
+        >
+            <x-icon-x class="h-4 w-4" />
         </button>
 
         <div
-            class="grid h-16 w-16 -mt-3 place-items-center rounded-full border-8 border-[#FEFCE8] bg-[#FEF9C3] text-[#854D0E]"
+            class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-[#FEF9C3] text-[#854D0E]"
         >
             <x-icon-alert-triangle />
         </div>
@@ -91,11 +100,17 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </dl>
 
         <div class="mt-5">
-            <button class="shadow-text-input px-4 py-2 rounded-lg border">
+            <button
+                class="rounded-lg border px-4 py-2 shadow-text-input"
+                x-on:click="isEnsure = false"
+            >
                 Batal
             </button>
 
-            <x-primary-button class="shadow-text-input px-4 py-2 rounded-lg text-white">
+            <x-primary-button
+                class="rounded-lg px-4 py-2 text-white shadow-text-input"
+                wire:click="saveAnswer"
+            >
                 Ya, Mulai
             </x-primary-button>
         </div>
@@ -324,7 +339,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <x-primary-button
             type="button"
             class="select-none px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
-            wire:click="startTest"
+            x-on:click="isEnsure = true"
         >
             Mulai Test
         </x-primary-button>
