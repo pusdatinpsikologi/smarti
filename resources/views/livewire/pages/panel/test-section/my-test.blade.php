@@ -5,7 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    private $tabSelected = 'tersedia';
+    private $tabSelected = 'Available';
     private $testService;
     public $myTests;
 
@@ -15,12 +15,16 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function mount()
     {
-        $this->myTests = $this->testService->getAllTests();
+        $this->myTests = $this->testService->getTestByStatus(
+            $this->tabSelected,
+        );
+        // dd($this->myTests);
     }
 
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
+        $this->myTests = $this->testService->getTestByStatus($tab);
     }
 }; ?>
 
@@ -42,11 +46,11 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
                 <button
-                    class="{{ $this->tabSelected === 'tersedia' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('tersedia')"
+                    class="{{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
+                    wire:click="changeTab('Available')"
                 >
                     <x-icon-clipboard-signature
-                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'tersedia' ? 'text-[#1982D2]' : '' }} "
+                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} "
                     />
                     Tersedia
                     <span
@@ -57,11 +61,11 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
 
                 <button
-                    class="{{ $this->tabSelected === 'selesai' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('selesai')"
+                    class="{{ $this->tabSelected === 'Done' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
+                    wire:click="changeTab('Done')"
                 >
                     <x-icon-check-square
-                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'selesai' ? 'text-[#1982D2]' : '' }}"
+                        class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Done' ? 'text-[#1982D2]' : '' }}"
                     />
                     Selesai
                     <span
