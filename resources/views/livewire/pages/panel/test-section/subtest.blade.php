@@ -50,6 +50,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
 <section
     class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
 >
+    <!-- max-h-screen overflow-hidden -->
+    <div class="absolute right-0 backdrop-blur-md top-0 z-10 h-full w-full bg-white/30"></div>
     <article
         class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
     >
