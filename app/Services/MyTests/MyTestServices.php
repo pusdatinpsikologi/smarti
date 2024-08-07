@@ -202,6 +202,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                                     'detail' => [
                                         (object) [
                                             'id' => 'ue4w50s8woz2maz699sj7o2e',
+                                            'order' => 1,
                                             'description' =>
                                                 '1. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                                             'choices' => [
@@ -245,6 +246,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                                         ],
                                         (object) [
                                             'id' => 'mccdu5d3dhsznjyzjk8bps2x',
+                                            'order' => 2,
                                             'description' =>
                                                 '2. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf ketiga di atas?',
                                             'choices' => [
@@ -288,6 +290,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                                         ],
                                         (object) [
                                             'id' => 'e6h438m084hkxqmmcqfrucwv',
+                                            'order' => 3,
                                             'description' =>
                                                 '3. Manakah pernyataan berikut yang merupakan hubungan antara paragraf satu dan paragraf dua?',
                                             'choices' => [
@@ -331,6 +334,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                                         ],
                                         (object) [
                                             'id' => 'isaxfz53qhuxubr7yu66x9mt',
+                                            'order' => 4,
                                             'description' =>
                                                 '4. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
                                             'choices' => [
@@ -384,6 +388,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                                     'detail' => [
                                         (object) [
                                             'id' => 'mesgc98h4b5v4d6xyeykxcl0',
+                                            'order' => 5,
                                             'description' =>
                                                 '5. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                                             'choices' => [
@@ -427,6 +432,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                                         ],
                                         (object) [
                                             'id' => 'm3if8rlqbcy7xrxy1u74r1et',
+                                            'order' => 6,
                                             'description' =>
                                                 '6. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf kedua pada bacaan di atas?',
                                             'choices' => [
@@ -470,6 +476,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                                         ],
                                         (object) [
                                             'id' => 'heazi8mucbxvfolowst64l8t',
+                                            'order' => 7,
                                             'description' =>
                                                 '7. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf ketiga pada bacaan di atas?',
                                             'choices' => [
@@ -513,6 +520,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                                         ],
                                         (object) [
                                             'id' => 'kumwq1byds72luy274jq7kgq',
+                                            'order' => 8,
                                             'description' =>
                                                 '8. Manakah pernyataan berikut yang merupakan hubungan antara paragraf satu dan paragraf dua?',
                                             'choices' => [
@@ -566,6 +574,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                     'detail' => [
                                         (object) [
                                             'id' => 'bxodj6p94lvp0714yy8szsry',
+                                            'order' => 9,
                                             'description' =>
                                                 '9. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                                             'choices' => [
@@ -609,6 +618,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                         ],
                                         (object) [
                                             'id' => 'pqr49i57ok0yrx0xm25yentq',
+                                            'order' => 10,
                                             'description' =>
                                                 '10. Manakah pernyataan berikut yang MEMPERLEMAH hasil studi yang disampaikan pada bacaan di atas?',
                                             'choices' => [
@@ -712,16 +722,19 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                     'detail' => [
                                         (object) [
                                             'id' => '1',
+                                            'order' => 1,
                                             'description' => 'C - 8- L - 3',
                                             'answer' => 'C - L - 8 - 3',
                                         ],
                                         (object) [
                                             'id' => '2',
+                                            'order' => 2,
                                             'description' => 'G - 6 - S - 1',
                                             'answer' => 'G - S - 6 - 1',
                                         ],
                                         (object) [
                                             'id' => '3',
+                                            'order' => 3,
                                             'description' => 'F - 9 - W - 7 ',
                                             'answer' => 'F - W - 9 - 7',
                                         ],
@@ -735,6 +748,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                     'detail' => [
                                         (object) [
                                             'id' => 'rbshg5ic4m51179r75ief5bb',
+                                            'order' => 4,
                                             'description' =>
                                                 '2 - R - 1 - T - 6 - K',
                                             'answer' =>
@@ -742,35 +756,41 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                                         ],
                                         (object) [
                                             'id' => 'fry4lkt62kckcfb1lrjc1okg',
+                                            'order' => 5,
                                             'description' => 'G - 6 - S - 1',
                                             'answer' => 'G - S - 6 - 1 ',
                                         ],
                                         (object) [
                                             'id' => 'htc77fcjn27ht20y9hrtrv92',
+                                            'order' => 6,
                                             'description' =>
                                                 '5 - L - 2 - S - 7 - K',
                                             'answer' => 'L - S - K - 5 - 2 - 7',
                                         ],
                                         (object) [
                                             'id' => 'qqtgapk1nk69i777tapq11ks',
+                                            'order' => 7,
                                             'description' =>
                                                 'K - 3 - M - 7 - P - 2',
                                             'answer' => 'K - M - P - 3 - 7 - 2',
                                         ],
                                         (object) [
                                             'id' => 'kcwb7zfs0adp15j87lpfmfic',
+                                            'order' => 8,
                                             'description' =>
                                                 '8 - N - 5 - K - 4 - S',
                                             'answer' => 'N - K - S - 8 - 5 - 4',
                                         ],
                                         (object) [
                                             'id' => 'sfwhsbjpa4tw47y44uid8fqs',
+                                            'order' => 9,
                                             'description' =>
                                                 '9 - R - 5 - M - 1 - K',
                                             'answer' => 'R - M - K - 9 - 5 - 1',
                                         ],
                                         (object) [
                                             'id' => 'klbbhkd97m1aee5ola2ciwhy',
+                                            'order' => 10,
                                             'description' =>
                                                 'P - 7 - S - 2 - K - 4 - R',
                                             'answer' =>
