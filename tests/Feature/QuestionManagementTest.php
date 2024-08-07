@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Services\Questions\QuestionRequest;
 use App\Services\Questions\QuestionResponse;
 use App\Services\Questions\QuestionServices;

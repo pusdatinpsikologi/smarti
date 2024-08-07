@@ -97,7 +97,7 @@ class TestResponse
 
 class MyTestServices
 {
-    public array $tests = [];
+    public array $tests;
     /**
      * Create a new class instance.
      */
@@ -778,5 +778,15 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
             })
             ->all();
         return $tests;
+    }
+
+    public function getTestById(string $id)
+    {
+        $allTests = $this->getAllTests();
+        $test = collect($allTests)->first(function ($test) use ($id) {
+            return $test->id === $id;
+        });
+
+        return $test;
     }
 }

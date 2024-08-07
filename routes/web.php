@@ -33,8 +33,11 @@ Volt::route('my-test/{id}/preparation', 'pages.panel.test-section.preparation')
     ->middleware('auth')
     ->name('my-test/{id}/preparation');
 
-Volt::route('my-test/{id}/todo', 'pages.panel.test-section.todo')
+Volt::route(
+    'my-test/{id}/subtest/{subtestId}',
+    'pages.panel.test-section.subtest'
+)
     ->middleware('auth')
-    ->name('my-test/{id}/todo');
+    ->name('my-test/{id}/subtest/{subtestId}');
 
 require __DIR__ . '/auth.php';

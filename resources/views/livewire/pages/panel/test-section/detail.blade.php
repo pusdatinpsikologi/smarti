@@ -4,13 +4,23 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
+use App\Services\myTests\MyTestServices;
+
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
+    private $testServices;
+    public $test;
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+    }
 
     public function mount($id)
     {
         $this->testId = $id;
+        $this->test = $this->testServices->getTestById($this->testId);
     }
 
     public function next()
