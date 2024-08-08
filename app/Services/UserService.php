@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class UserService
 {
@@ -27,5 +28,14 @@ class UserService
     public function getUserbyAppId($appId)
     {
         return User::query()->where('app_id', $appId)->first();
+    }
+
+    public function getUserAge()
+    {
+        $user = Auth::user();
+        $yearOfBirth = (int) $user->birthdate->format('Y');
+        $userAge = date('Y') - $yearOfBirth;
+
+        return $userAge;
     }
 }

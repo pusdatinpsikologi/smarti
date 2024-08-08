@@ -7,6 +7,9 @@ use App\Services\myTests\MyTestServices;
 
 new #[Layout('layouts.test')] class extends Component {
     #[Locked]
+    public string $testId;
+
+    #[Locked]
     public string $subtestId;
 
     private $testServices;
@@ -24,6 +27,7 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function mount($id, $subtestId)
     {
+        $this->testId = $id;
         $this->subtestId = $subtestId;
         $this->subtest = $this->testServices->getSubtestById(
             $id,
@@ -92,6 +96,13 @@ new #[Layout('layouts.test')] class extends Component {
             $this->subtest->questions[$this->subtest->order - 1]->detail[
                 $this->questionAt - 1
             ];
+
+    public function calculateSubtestScore()
+    {
+        $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId,
+        );
     }
 }; ?>
 
