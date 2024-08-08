@@ -34,14 +34,16 @@ export default {
                 'light-blue-ui': '#BBE1FE',
                 'preline-dark': '#1F2937',
                 'preline-gray': '#E5E7EB',
-                'tertiary-gray':'#6B7280'
+                'tertiary-gray': '#6B7280',
+                'secondary-gray': '#6B7280',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
-                'account-type': '0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012',
+                'account-type':
+                    '0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012',
                 'chevron-button': '0px 1px 2px 0px #0000000D',
                 'text-input': '0px 1px 2px 0px #0000000D',
-                'card': '0px 8px 5px 0px #00000014, 0px 20px 13px 0px #00000008'
+                card: '0px 8px 5px 0px #00000014, 0px 20px 13px 0px #00000008',
             },
             backgroundImage: {
                 'radial-gradient':

@@ -1,8 +1,4 @@
-<div
-    @keydown.escape.window="{{ $modalOpen }} = false"
-    :class="{ 'z-40': {{ $modalOpen }} }"
-    class="relative h-auto w-auto"
->
+<div :class="{ 'z-40': {{ $modalOpen }} }" class="relative h-auto w-auto">
     <template x-teleport="body">
         <div
             x-show="{{ $modalOpen }}"
@@ -29,12 +25,9 @@
                 x-transition:leave="duration-200 ease-in"
                 x-transition:leave-start="translate-y-0 opacity-100 sm:scale-100"
                 x-transition:leave-end="-translate-y-2 opacity-0 sm:scale-95"
-                class="relative w-full border border-neutral-200 bg-white px-7 py-6 shadow-lg sm:max-w-lg sm:rounded-lg"
+                class="relative w-[400px] border border-neutral-200 bg-white px-7 py-6 shadow-lg sm:rounded-lg"
             >
                 <div class="flex items-center justify-between pb-3">
-                    <h3 class="text-lg font-semibold">
-                        {{ $title ?? 'Modal Title' }}
-                    </h3>
                     <button
                         @click="{{ $modalOpen }} = false"
                         class="absolute right-0 top-0 mr-5 mt-5 flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-50 hover:text-gray-800"
@@ -55,26 +48,8 @@
                         </svg>
                     </button>
                 </div>
-                <div class="relative w-auto pb-8">
+                <div class="relative w-auto pb-4">
                     {{ $slot }}
-                </div>
-                <div
-                    class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2"
-                >
-                    <button
-                        @click="{{ $modalOpen }} = false"
-                        type="button"
-                        class="inline-flex h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-neutral-100 focus:ring-offset-2"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        @click="{{ $modalOpen }} = false"
-                        type="button"
-                        class="inline-flex h-10 items-center justify-center rounded-md border border-transparent bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:ring-offset-2"
-                    >
-                        Continue
-                    </button>
                 </div>
             </div>
         </div>

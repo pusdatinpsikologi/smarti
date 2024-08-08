@@ -7,10 +7,21 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
 use App\Livewire\Forms\Profile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userService;
     public Profile $profile;
+
+    public string $current_password = '';
+    public string $password = '';
+    public string $password_confirmation = '';
+
+    public $showModal = false;
+    public $showNewPasswordModal = false;
 
     public function setFormData()
     {
@@ -75,6 +86,61 @@ new #[Layout('layouts.app')] class extends Component {
 
         Session::flash('status', 'verification-link-sent');
     }
+
+    public function confirmCurrentPassword()
+    {
+        try {
+            $validated = $this->validate([
+                'current_password' => [
+                    'required',
+                    'string',
+                    'current_password',
+                ],
+            ]);
+            $this->showModal = false;
+            $this->showNewPasswordModal = true;
+        } catch (ValidationException $e) {
+            $this->showModal = true;
+            $this->reset('current_password');
+
+            throw $e;
+        }
+    }
+
+    public function cancelChangePassword()
+    {
+        $this->reset();
+        $this->resetErrorBag();
+        $this->showModal = false;
+        $this->showNewPasswordModal = false;
+    }
+
+    public function updatePassword(): void
+    {
+        try {
+            $validated = $this->validate([
+                'password' => [
+                    'required',
+                    'string',
+                    Password::defaults(),
+                    'confirmed',
+                ],
+            ]);
+            $this->showNewPasswordModal = false;
+        } catch (ValidationException $e) {
+            $this->reset('password', 'password_confirmation');
+
+            throw $e;
+        }
+
+        Auth::user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $this->reset('password', 'password_confirmation');
+
+        $this->dispatch('password-updated');
+    }
 }; ?>
 
 <div>
@@ -111,7 +177,7 @@ new #[Layout('layouts.app')] class extends Component {
                             />
                             <x-input-error
                                 class="mt-2"
-                                :messages="$errors->get('name')"
+                                :messages="$errors->get('profile.name')"
                             />
                         </div>
 
@@ -134,7 +200,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-input-error
                                     class="mt-2"
-                                    :messages="$errors->get('email')"
+                                    :messages="$errors->get('profile.email')"
                                 />
 
                                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
@@ -175,11 +241,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="password"
                                         class="mt-1 block w-full"
                                         disabled
-                                        placeholder="••••••••••"
+                                        placeholder="••••••••"
                                     />
 
+                                    {{-- confirm password modal --}}
                                     <div wire:key="{{ rand() }}">
-                                        <div x-data="{ modalOpen: false }">
+                                        <div
+                                            x-data="{ modalOpen: $wire.entangle('showModal') }"
+                                        >
                                             <x-primary-button
                                                 type="button"
                                                 @click="modalOpen=true"
@@ -188,10 +257,170 @@ new #[Layout('layouts.app')] class extends Component {
                                                 Ubah Password
                                             </x-primary-button>
                                             <x-forms.modal
-                                                title="title"
                                                 modalOpen="modalOpen"
                                             >
-                                                <p>content</p>
+                                                <form
+                                                    wire:submit="confirmCurrentPassword"
+                                                >
+                                                    <div
+                                                        class="mt-4 flex flex-col gap-4"
+                                                    >
+                                                        <div
+                                                            class="flex items-center justify-center"
+                                                        >
+                                                            <x-icon-pass-key />
+                                                        </div>
+                                                        <div
+                                                            class="flex flex-col gap-2 text-center"
+                                                        >
+                                                            <span
+                                                                class="text-2xl font-bold"
+                                                            >
+                                                                Ubah Password
+                                                            </span>
+                                                            <p
+                                                                class="text-secondary-gray font-medium"
+                                                            >
+                                                                Masukan password
+                                                                lama Anda
+                                                                sebelum ubah
+                                                                password
+                                                            </p>
+                                                        </div>
+
+                                                        <x-forms.text-input-toggle-password
+                                                            wire:model="current_password"
+                                                            id="hs_toggle_password"
+                                                            identifier="hs_toggle_password"
+                                                            name="current_password"
+                                                            type="password"
+                                                            class="flex w-full flex-1"
+                                                        />
+                                                        <x-input-error
+                                                            class="mt-2"
+                                                            :messages="$errors->get('current_password')"
+                                                        />
+                                                        <div
+                                                            class="flex items-center justify-center gap-4"
+                                                        >
+                                                            <x-secondary-button
+                                                                type="submit"
+                                                                class="h-[38px] text-sm font-semibold"
+                                                            >
+                                                                {{ __('Konfirmasi') }}
+                                                            </x-secondary-button>
+                                                            <x-primary-button
+                                                                type="button"
+                                                                class="h-[38px] w-[75px] text-white"
+                                                                wire:click="cancelChangePassword"
+                                                            >
+                                                                {{ __('Cancel') }}
+                                                            </x-primary-button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </x-forms.modal>
+                                        </div>
+                                    </div>
+
+                                    {{-- create new password modal --}}
+                                    <div wire:key="{{ rand() }}">
+                                        <div
+                                            x-data="{ modalOpen: $wire.entangle('showNewPasswordModal') }"
+                                        >
+                                            <x-forms.modal
+                                                modalOpen="modalOpen"
+                                            >
+                                                <form
+                                                    wire:submit="updatePassword"
+                                                >
+                                                    <div
+                                                        class="mt-4 flex flex-col gap-4"
+                                                    >
+                                                        <div
+                                                            class="flex items-center justify-center"
+                                                        >
+                                                            <x-icon-pass-key />
+                                                        </div>
+
+                                                        <div
+                                                            class="flex flex-col gap-2 text-center"
+                                                        >
+                                                            <span
+                                                                class="text-2xl font-bold"
+                                                            >
+                                                                Buat Password
+                                                                Baru
+                                                            </span>
+                                                            <p
+                                                                class="text-secondary-gray font-medium"
+                                                            >
+                                                                Masukan password
+                                                                baru Anda dan
+                                                                konfirmasi
+                                                                password
+                                                            </p>
+                                                        </div>
+
+                                                        <div
+                                                            class="flex flex-col gap-2"
+                                                        >
+                                                            <x-forms.input-label
+                                                                for="password"
+                                                                :value="__('Password Baru')"
+                                                                class="font-semibold"
+                                                            />
+                                                            <x-forms.text-input-toggle-password
+                                                                wire:model="password"
+                                                                id="hs_toggle_password"
+                                                                identifier="hs_toggle_password"
+                                                                name="password"
+                                                                type="password"
+                                                                class="flex w-full flex-1"
+                                                            />
+                                                            <x-input-error
+                                                                class="mt-2"
+                                                                :messages="$errors->get('password')"
+                                                            />
+
+                                                            <x-forms.input-label
+                                                                for="password_confirmation"
+                                                                :value="__('Konfirmasi Password')"
+                                                                class="font-semibold"
+                                                            />
+                                                            <x-forms.text-input-toggle-password
+                                                                wire:model="password_confirmation"
+                                                                id="hs_toggle_password"
+                                                                identifier="hs_toggle_password"
+                                                                name="password_confirmation"
+                                                                type="password"
+                                                                class="flex w-full flex-1"
+                                                            />
+                                                            <x-input-error
+                                                                class="mt-2"
+                                                                :messages="$errors->get('password_confirmation')"
+                                                            />
+                                                        </div>
+
+                                                        <div
+                                                            class="flex items-center justify-center gap-4"
+                                                        >
+                                                            <x-secondary-button
+                                                                type="submit"
+                                                                class="h-[38px] text-sm font-semibold"
+                                                            >
+                                                                {{ __('Ubah Password') }}
+                                                            </x-secondary-button>
+                                                            <x-primary-button
+                                                                type="button"
+                                                                class="h-[38px] w-[75px] text-white"
+                                                                wire:click="cancelChangePassword"
+                                                            >
+                                                                {{ __('Cancel') }}
+                                                            </x-primary-button>
+                                                        </div>
+                                                    </div>
+                                                </form>
                                             </x-forms.modal>
                                         </div>
                                     </div>
