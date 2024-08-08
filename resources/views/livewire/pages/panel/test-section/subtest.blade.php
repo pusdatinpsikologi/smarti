@@ -3,7 +3,6 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Illuminate\Support\Facades\Session;
-
 use App\Services\myTests\MyTestServices;
 
 new #[Layout('layouts.test')] class extends Component {
@@ -14,6 +13,9 @@ new #[Layout('layouts.test')] class extends Component {
     public $subtest;
 
     public string $answer;
+    public $selectedAnswer;
+    public $questions;
+    public $questionAt = 1;
 
     public function boot()
     {
@@ -27,7 +29,19 @@ new #[Layout('layouts.test')] class extends Component {
             $id,
             $this->subtestId,
         );
-        // dd($this->subtest);
+        // get detail
+        if (
+            isset(
+                $this->subtest->questions[$this->subtest->order - 1]->detail[
+                    $this->questionAt - 1
+                ],
+            )
+        ) {
+            $this->questions =
+                $this->subtest->questions[$this->subtest->order - 1]->detail[
+                    $this->questionAt - 1
+                ];
+        }
     }
 
     public function saveAnswer()
@@ -46,6 +60,39 @@ new #[Layout('layouts.test')] class extends Component {
     {
         $this->testServices->getAllAnswer();
     }
+    public function next()
+    {
+        $this->questionAt = $this->questionAt + 1;
+        if ($this->questionAt >= count($this->questions->choices)) {
+            $this->subtest->order = $this->subtest->order + 1;
+            $this->questionAt = 1;
+        }
+        if (
+            isset(
+                $this->subtest->questions[$this->subtest->order - 1]->detail[
+                    $this->questionAt - 1
+                ],
+            )
+        ) {
+            $this->questions =
+                $this->subtest->questions[$this->subtest->order - 1]->detail[
+                    $this->questionAt - 1
+                ];
+        }
+        return;
+        // todo save jawaban ke session ,nomer pertanyaan , object jawaban
+    }
+    public function previous()
+    {
+        $this->questionAt = $this->questionAt - 1;
+        if (1 >= $this->questionAt + 1) {
+            return;
+        }
+        $this->questions =
+            $this->subtest->questions[$this->subtest->order - 1]->detail[
+                $this->questionAt - 1
+            ];
+    }
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
@@ -57,6 +104,10 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- content --}}
     <div class="relative flex flex-1">
         {{-- camera & timer --}}
+        <div class="absolute h-[100px] w-full overflow-scroll">
+            {{-- get all questions --}}
+            {{ $this->subtest->questions[$this->subtest->order - 1]->main_paragraph }}
+        </div>
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
                 class="-left-[1/2] absolute -top-7 h-[160px] w-[240px] -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]"
@@ -70,65 +121,37 @@ new #[Layout('layouts.test')] class extends Component {
         </div>
         {{-- question --}}
         <div class="flex w-1/2 items-center justify-center px-[70px]">
-            “Semua penduduk pesisir pantai bermata pencaharian sebagai nelayan.
-            Pak Bardi tinggal di pesisir pantai dan berdagang sembako”.
-            Kesimpulan:
+            {{ $this->questions->description ?? '' }}
         </div>
         <div
             class="mt-[100px] flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]"
         >
-            <div class="flex gap-x-[20px] rounded-lg border px-3 py-[10px]">
-                <input
-                    type="checkbox"
-                    name="test"
-                    id=""
-                    value="daadad"
-                    class="block border border-[#E5E7EB]"
-                />
-                <label for="test" class="select-none text-sm">
-                    Pak Bardi tinggal di pesisir pantai karenanya ia bermata
-                    pencaharian sebagai nelayan
+            {{-- $this->questions->choices as $key --}}
+            @foreach ($this->questions->choices as $item)
+                <label
+                    for="{{ $item->id }}"
+                    class="group flex items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                >
+                    <div
+                        class="flex h-[16px] w-[16px] items-center justify-center rounded-md border bg-white group-has-[:checked]:bg-[#2563EB]"
+                    >
+                        <x-icon-checklist class="text-white" />
+                    </div>
+
+                    <input
+                        type="radio"
+                        name="{{ $item->id }}"
+                        id="{{ $item->id }}"
+                        wire:model="selectedAnswer"
+                        value="{{ $item->id }}"
+                        class="hidden"
+                    />
+
+                    {{ $item->text }}
                 </label>
-            </div>
-            <div class="flex gap-x-[20px] rounded-lg border px-3 py-[10px]">
-                <input
-                    type="checkbox"
-                    name="test"
-                    id=""
-                    value="daadad"
-                    class="block border border-[#E5E7EB]"
-                />
-                <label for="test" class="select-none text-sm">
-                    Pak Bardi tinggal di pesisir pantai karenanya ia bermata
-                    pencaharian sebagai nelayan
-                </label>
-            </div>
-            <div class="flex gap-x-[20px] rounded-lg border px-3 py-[10px]">
-                <input
-                    type="checkbox"
-                    name="test"
-                    id=""
-                    value="daadad"
-                    class="block border border-[#E5E7EB]"
-                />
-                <label for="test" class="select-none text-sm">
-                    Pak Bardi tinggal di pesisir pantai karenanya ia bermata
-                    pencaharian sebagai nelayan
-                </label>
-            </div>
-            <div class="flex gap-x-[20px] rounded-lg border px-3 py-[10px]">
-                <input
-                    type="checkbox"
-                    name="test"
-                    id=""
-                    value="daadad"
-                    class="block border border-[#E5E7EB]"
-                />
-                <label for="test" class="select-none text-sm">
-                    Pak Bardi tinggal di pesisir pantai karenanya ia bermata
-                    pencaharian sebagai nelayan
-                </label>
-            </div>
+            @endforeach
+
+            {{-- <p>{{ $item->text }}</p> --}}
         </div>
     </div>
     {{-- footer --}}
@@ -136,7 +159,8 @@ new #[Layout('layouts.test')] class extends Component {
         class="flex h-[100px] w-full items-center justify-between bg-white px-[42px]"
     >
         <button
-            class="rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
+            class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
+            wire:click="previous()"
         >
             Sebelumnya
         </button>
@@ -145,15 +169,18 @@ new #[Layout('layouts.test')] class extends Component {
             <select
                 name=""
                 id=""
-                class="mt-[8px] h-[48px] w-[160px] rounded-lg"
+                class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800"
             >
-                <option value="" class="block p-2 font-bold">Soal ke 03</option>
+                <option value="" class="block appearance-none p-2 font-bold">
+                    Soal ke 03
+                </option>
                 <option value="" class="block p-2 font-bold">Soal ke 03</option>
                 <option value="" class="block p-2 font-bold">Soal ke 03</option>
             </select>
         </div>
         <button
             class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
+            wire:click="next()"
         >
             Selanjutnya
         </button>
