@@ -107,6 +107,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function showPasswordModal()
+    {
+        $this->showModal = true;
+    }
+
     public function cancelChangePassword()
     {
         $this->reset();
@@ -251,7 +256,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         >
                                             <x-primary-button
                                                 type="button"
-                                                @click="modalOpen=true"
+                                                wire:click="showPasswordModal"
                                                 class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
                                             >
                                                 Ubah Password
