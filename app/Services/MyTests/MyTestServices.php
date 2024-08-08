@@ -2,8 +2,10 @@
 
 namespace App\Services\MyTests;
 
+use App\Services\Norms;
+use App\Services\UserService;
 use DateTime;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 use IntlDateFormatter;
 
 class Subtests
@@ -880,12 +882,8 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
         return $searchDatas;
     }
 
-    public function calculateSubtestScore(string $testId, string $subtestId)
+    public function getKeyAnswer(string $testId, string $subtestId)
     {
-        $user = Auth::user();
-        $yearOfBirth = (int) $user->birthdate->format('Y');
-        $userAge = date('Y') - $yearOfBirth;
-
         $subtest = $this->getSubtestById($testId, $subtestId);
         $keyAnswer = collect($subtest->questions)->flatMap(function (
             $question
@@ -899,6 +897,41 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                 ];
             });
         });
-        dd($keyAnswer->all());
+
+        return $keyAnswer;
+    }
+
+    public function calculateSubtestScore(string $testId, string $subtestId)
+    {
+        $userAnswer = Session::get('answer');
+        $keyAnswer = $this->getKeyAnswer($testId, $subtestId);
+
+        $keyAnswerCollection = collect($keyAnswer)->keyBy('id');
+        $userAnswerCollection = collect($userAnswer);
+
+        $correctAnswersCount = $userAnswerCollection
+            ->filter(function ($item) use ($keyAnswerCollection) {
+                return isset($keyAnswerCollection[$item->questionId]) &&
+                    $keyAnswerCollection[$item->questionId]->answer ===
+                        $item->answer;
+            })
+            ->count();
+
+        // this is the formula for calculating the score based on norms.
+        $userService = new UserService();
+        $userAge = $userService->getUserAge();
+
+        $norm = new Norms();
+        $readingComprehensionNorms = $norm->getAllReadingComprehensionNorms();
+
+        $rawScore = $readingComprehensionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
     }
 }
