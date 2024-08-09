@@ -150,17 +150,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
         @script
             <script>
                 const videoPreview = document.getElementById('videoPreview');
-                let mediaRecorder;
-
                 try {
-                    const stream =
-                        await navigator.mediaDevices.getUserMedia({
-                            video: true,
-                        });
-
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
                     videoPreview.srcObject = stream;
-                    mediaRecorder = new MediaRecorder(stream);
-
+                    const mediaRecorder = new MediaRecorder(stream);
                     mediaRecorder.start();
                 } catch (error) {
                     window.alert('Error starting recording:', error);
