@@ -28,69 +28,73 @@
             </x-sidebar-link>
         </div>
 
-        <div id="test-section">
-            <div class="px-10">
-                <span class="text-sm font-bold text-white">Akun Anda</span>
+        @can('view-tests')
+            <div id="test-section">
+                <div class="px-10">
+                    <span class="text-sm font-bold text-white">Akun Anda</span>
+                </div>
+                <x-sidebar-link
+                    :href="route('my-test')"
+                    wire:navigate
+                    :class="$currentRouteName ==='my-test' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-list-todo-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Test Anda') }}
+                </x-sidebar-link>
+
+                <x-sidebar-link
+                    :href="route('dashboard')"
+                    wire:navigate
+                    :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-bookmark-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Favorit') }}
+                </x-sidebar-link>
+
+                <x-sidebar-link
+                    :href="route('profile')"
+                    wire:navigate
+                    :class="$currentRouteName ==='profile' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-profile-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Profile') }}
+                </x-sidebar-link>
             </div>
-            <x-sidebar-link
-                :href="route('my-test')"
-                wire:navigate
-                :class="$currentRouteName ==='my-test' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-list-todo-white class="h-4 w-4" />
-                </div>
-                {{ __('Test Anda') }}
-            </x-sidebar-link>
+        @endcan
 
-            <x-sidebar-link
-                :href="route('dashboard')"
-                wire:navigate
-                :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-bookmark-white class="h-4 w-4" />
+        @can('view-payments')
+            <div id="transaction-section">
+                <div class="px-10">
+                    <span class="text-sm font-bold text-white">Transaksi</span>
                 </div>
-                {{ __('Favorit') }}
-            </x-sidebar-link>
+                <x-sidebar-link
+                    :href="route('dashboard')"
+                    wire:navigate
+                    :class="$currentRouteName ==='your-account' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-wallet-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Pembayaran') }}
+                </x-sidebar-link>
 
-            <x-sidebar-link
-                :href="route('profile')"
-                wire:navigate
-                :class="$currentRouteName ==='profile' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-profile-white class="h-4 w-4" />
-                </div>
-                {{ __('Profile') }}
-            </x-sidebar-link>
-        </div>
-
-        <div id="transaction-section">
-            <div class="px-10">
-                <span class="text-sm font-bold text-white">Transaksi</span>
+                <x-sidebar-link
+                    :href="route('dashboard')"
+                    wire:navigate
+                    :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-ticket-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Voucher') }}
+                </x-sidebar-link>
             </div>
-            <x-sidebar-link
-                :href="route('dashboard')"
-                wire:navigate
-                :class="$currentRouteName ==='your-account' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-wallet-white class="h-4 w-4" />
-                </div>
-                {{ __('Pembayaran') }}
-            </x-sidebar-link>
-
-            <x-sidebar-link
-                :href="route('dashboard')"
-                wire:navigate
-                :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-ticket-white class="h-4 w-4" />
-                </div>
-                {{ __('Voucher') }}
-            </x-sidebar-link>
-        </div>
+        @endcan
     </nav>
 </aside>
