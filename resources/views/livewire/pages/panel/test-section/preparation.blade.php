@@ -77,11 +77,11 @@ new #[Layout('layouts.confirmation')] class extends Component {
     </blockquote>
 
     <article
-        class="border-pastel-outline-sky bg-pastel-background-sky basis-5/12 rounded-[20px] border px-8 py-5"
+        class="basis-5/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky px-8 py-5"
     >
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
-        <figure
+        <!-- <figure
             class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
         >
             <img
@@ -90,10 +90,33 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 alt="dummy_camera"
                 class="h-full w-full"
             />
+            <x-icon-camera-off x-show="!isCameraActive" class="text-yellow-ui h-6 w-6"  />
+        </figure> -->
+
+        <figure
+            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
+        >
+            <video
+                x-show="isCameraActive"
+                id="videoPreview"
+                class="h-full w-full bg-white"
+                autoplay
+            ></video>
             <x-icon-camera-off
                 x-show="!isCameraActive"
-                class="text-yellow-ui h-6 w-6"
+                class="h-6 w-6 text-yellow-ui"
             />
+            <!-- <div class="controls"> -->
+            <!-- <button id="startRecording" class="button start"> -->
+            <!-- 🔴 Start Recording -->
+            <!-- </button> -->
+            <!-- <button id="stopRecording" class="button stop" disabled> -->
+            <!-- ⏹️ Stop Recording -->
+            <!-- </button> -->
+            <!-- </div> -->
+            <!-- <a id="downloadLink" class="download-link" style="display: none"> -->
+            <!-- ⬇️ Download Video -->
+            <!-- </a> -->
         </figure>
 
         <dl class="mt-6 space-y-5 py-2.5">
@@ -149,6 +172,40 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 Aktifkan Kamera
             </span>
         </label>
+
+        @script
+            <script>
+                const videoPreview = document.getElementById('videoPreview');
+                const startRecordingButton =
+                    document.getElementById('camera_check');
+                let mediaRecorder;
+
+                startRecordingButton.addEventListener('change', async () => {
+                    if (startRecordingButton.checked) {
+                        try {
+                            const stream =
+                                await navigator.mediaDevices.getUserMedia({
+                                    video: true,
+                                });
+
+                            videoPreview.srcObject = stream;
+                            mediaRecorder = new MediaRecorder(stream);
+
+                            mediaRecorder.start();
+                        } catch (error) {
+                            window.alert('Error starting recording:', error);
+                        }
+                    } else {
+                        if (
+                            mediaRecorder &&
+                            mediaRecorder.state === 'recording'
+                        ) {
+                            mediaRecorder.stop();
+                        }
+                    }
+                });
+            </script>
+        @endscript
     </article>
 
     <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
@@ -174,7 +231,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <blockquote
             class="space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
         >
-            <p class="text-tertiary-gray text-xs">
+            <p class="text-xs text-tertiary-gray">
                 Saya telah membaca, memahami, dan menyetujui semua syarat dan
                 kondisi yang berlaku untuk mengikuti tes ini. Saya menyadari
                 bahwa ketidakpatuhan terhadap syarat dan kondisi yang telah
