@@ -934,4 +934,21 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
 
         return $score;
     }
+
+    public function calculateAllIntelligenceSubtestScore()
+    {
+        $subtestScoreRaw = Session::get('subtestScore');
+        $subtestScoreCollection = collect($subtestScoreRaw)->map(function (
+            $subtest
+        ) {
+            return (object) [
+                'score' => $subtest->score,
+            ];
+        });
+
+        $sumSubtestScore = $subtestScoreCollection->sum('score');
+        $result = $sumSubtestScore / 6;
+
+        return $result;
+    }
 }
