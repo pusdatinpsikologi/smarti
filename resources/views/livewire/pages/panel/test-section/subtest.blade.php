@@ -95,7 +95,6 @@ new #[Layout('layouts.test')] class extends Component {
     public function previous()
     {
         if ($this->questionAt <= 1) {
-            dd($this->questionAt);
             return;
         }
         $this->questionAt = $this->questionAt - 1;
