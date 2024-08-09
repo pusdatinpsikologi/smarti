@@ -33,13 +33,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
         $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
-        // get detail
-        if (isset($this->subtest->questions[$this->subtest->order - 1]->detail[$this->questionAt - 1])) {
-            $this->questions = $this->subtest->questions[$this->subtest->order - 1]->detail[$this->questionAt - 1];
-        }
-        // get total question number
         foreach ($this->subtest->questions as $items) {
-            // todo get paragraph by id from detail
             $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
             $this->totalQuestions = count($this->questionsLists);
             foreach ($items->detail as $item) {
@@ -119,7 +113,6 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
-        // dd($this->questionAt);
     }
 }; ?>
 
@@ -136,7 +129,7 @@ new #[Layout('layouts.test')] class extends Component {
             <div
                 class="-left-[1/2] absolute -top-7 h-[160px] w-[240px] -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]">
             </div>
-            <div wire:click='test'
+            <div
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
                 <x-icon-timer class="mr-[5px]" /> 01:20
             </div>
