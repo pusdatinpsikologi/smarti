@@ -3,7 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
-use App\Services\myTests\MyTestServices;
+use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     #[Locked]
@@ -56,7 +56,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         x-show="isEnsure"
     ></div>
     <article
-        class="shadow-card absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10"
+        class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
         x-show="isEnsure"
     >
         <button
@@ -74,7 +74,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
         <h5 class="mt-5 text-2xl font-bold text-preline-dark">Perhatian</h5>
 
-        <p class="text-tertiary-gray mt-2.5 text-center font-medium">
+        <p class="mt-2.5 text-center font-medium text-tertiary-gray">
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-preline-dark">
                 Tes Intelegensi (IQ) - Similarities
@@ -135,7 +135,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     </blockquote>
 
     <article
-        class="border-pastel-outline-sky bg-pastel-background-sky min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border p-[30px] pb-20"
+        class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
         <figure
             class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-preline-dark"
@@ -158,15 +158,15 @@ new #[Layout('layouts.confirmation')] class extends Component {
             <li class="flex">
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
-                        <span class="bg-badge-blue h-2 w-2 rounded-full"></span>
+                        <span class="h-2 w-2 rounded-full bg-badge-blue"></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
-                    <h6 class="text-badge-blue mt-1 font-semibold">
+                    <h6 class="mt-1 font-semibold text-badge-blue">
                         Similarities
                     </h6>
-                    <p class="text-tertiary-gray mt-1">15 Soal - 10 menit</p>
+                    <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
                 </blockquote>
             </li>
 
@@ -174,10 +174,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
                         <span
-                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
                         ></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
                     <h6 class="mt-1 font-semibold text-preline-dark">
@@ -190,10 +190,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
                         <span
-                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
                         ></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
                     <h6 class="mt-1 font-semibold text-preline-dark">
@@ -206,10 +206,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
                         <span
-                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
                         ></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
                     <h6 class="mt-1 font-semibold text-preline-dark">
@@ -222,10 +222,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
                         <span
-                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
                         ></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
                     <h6 class="mt-1 font-semibold text-preline-dark">
@@ -238,10 +238,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <hgroup class="flex flex-col items-center">
                     <div class="grid place-items-center p-2.5">
                         <span
-                            class="border-pastel-dot-sky h-2 w-2 rounded-full border bg-white"
+                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
                         ></span>
                     </div>
-                    <hr class="border-pastel-dot-sky h-full w-0 border" />
+                    <hr class="h-full w-0 border border-pastel-dot-sky" />
                 </hgroup>
                 <blockquote class="mb-3 pl-3">
                     <h6 class="mt-1 font-semibold text-preline-dark">
@@ -271,10 +271,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <blockquote
             class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
         >
-            <p class="text-tertiary-gray mt-0 text-sm">
+            <p class="mt-0 text-sm text-tertiary-gray">
                 Bagaimana kemarahan dan kegembiraan serupa?
                 <span
-                    class="border-badge-outline-blue text-badge-outline-blue absolute right-5 rounded-full border px-4 py-2"
+                    class="absolute right-5 rounded-full border border-badge-outline-blue px-4 py-2 text-badge-outline-blue"
                 >
                     1 Poin
                 </span>
@@ -286,7 +286,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <input
                     id="answer_1"
                     type="checkbox"
-                    class="accent-badge-blue cursor-pointer rounded disabled:cursor-not-allowed"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
                     disabled="disabled"
                     checked="checked"
                 />
@@ -301,7 +301,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <input
                     id="answer_1"
                     type="checkbox"
-                    class="accent-badge-blue cursor-pointer rounded disabled:cursor-not-allowed"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
                     disabled="disabled"
                 />
                 <span class="select-none font-medium">
@@ -315,7 +315,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <input
                     id="answer_1"
                     type="checkbox"
-                    class="accent-badge-blue cursor-pointer rounded disabled:cursor-not-allowed"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
                     disabled="disabled"
                 />
                 <span class="select-none font-medium">
@@ -330,7 +330,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 <input
                     id="answer_1"
                     type="checkbox"
-                    class="accent-badge-blue cursor-pointer rounded disabled:cursor-not-allowed"
+                    class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
                     disabled="disabled"
                 />
                 <span class="select-none font-medium">

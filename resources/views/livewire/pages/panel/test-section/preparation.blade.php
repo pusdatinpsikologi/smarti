@@ -4,7 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
-use App\Services\myTests\MyTestServices;
+use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     #[Locked]
@@ -77,7 +77,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     </blockquote>
 
     <article
-        class="border-pastel-outline-sky bg-pastel-background-sky basis-5/12 rounded-[20px] border px-8 py-5"
+        class="basis-5/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky px-8 py-5"
     >
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
@@ -92,7 +92,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
             />
             <x-icon-camera-off
                 x-show="!isCameraActive"
-                class="text-yellow-ui h-6 w-6"
+                class="h-6 w-6 text-yellow-ui"
             />
         </figure>
 
@@ -174,7 +174,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <blockquote
             class="space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
         >
-            <p class="text-tertiary-gray text-xs">
+            <p class="text-xs text-tertiary-gray">
                 Saya telah membaca, memahami, dan menyetujui semua syarat dan
                 kondisi yang berlaku untuk mengikuti tes ini. Saya menyadari
                 bahwa ketidakpatuhan terhadap syarat dan kondisi yang telah

@@ -4,7 +4,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-use App\Services\myTests\MyTestServices;
+use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
@@ -152,7 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="ml-2">09.00 - 10.00 WIB</span>
             </p>
             <span
-                class="border-badge-outline-blue text-badge-blue rounded-full border px-4 py-2"
+                class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
             >
                 Shift 1
             </span>
@@ -163,7 +163,7 @@ new #[Layout('layouts.app')] class extends Component {
             Teknis Pelaksanaan
             <hr class="w-full" />
         </h4>
-        <ol class="text-tertiary-gray ml-5 list-decimal">
+        <ol class="ml-5 list-decimal text-tertiary-gray">
             <li>
                 Mohon gunakan browser Mozilla Firefox atau Google Chrome versi
                 terbaru.
