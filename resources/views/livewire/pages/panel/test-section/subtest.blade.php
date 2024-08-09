@@ -138,7 +138,7 @@ new #[Layout('layouts.test')] class extends Component {
             </div>
             <div wire:click='test'
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
-                01:20
+                <x-icon-timer class="mr-[5px]" /> 01:20
             </div>
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
         </div>
@@ -176,7 +176,7 @@ new #[Layout('layouts.test')] class extends Component {
             Sebelumnya
         </button>
         <div class="justify-center text-center">
-            <p class="text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
+            <p class="text-sm font-semibold mb-[10px]">Total soal {{ $this->totalQuestions ?? '' }}</p>
             <select name="" id="" wire:model="questionAt"
                 wire:change='selectQuestion($event.target.value)'
                 class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800">
