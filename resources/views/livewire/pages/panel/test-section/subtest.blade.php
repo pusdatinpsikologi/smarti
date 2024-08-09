@@ -154,29 +154,18 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- camera & timer --}}
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
-                class="-left-[1/2] absolute -translate-y-1/2 max-h-[160px] h-[160px] w-[240px] grid place-items-center overflow-hidden -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]"
+                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-[#E5E7EB]"
             >
-                <video
-                    id="videoPreview"
-                    class="w-full h-full"
-                    autoplay
-                ></video>
+                <video id="videoPreview" class="h-full w-full" autoplay></video>
             </div>
 
             @script
                 <script>
                     const videoPreview = document.getElementById('videoPreview');
-                    let mediaRecorder;
-
                     try {
-                        const stream =
-                            await navigator.mediaDevices.getUserMedia({
-                                video: true,
-                            });
-
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
                         videoPreview.srcObject = stream;
-                        mediaRecorder = new MediaRecorder(stream);
-
+                        const mediaRecorder = new MediaRecorder(stream);
                         mediaRecorder.start();
                     } catch (error) {
                         window.alert('Error starting recording:', error);
