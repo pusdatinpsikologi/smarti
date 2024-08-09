@@ -20,7 +20,7 @@ new #[Layout('layouts.test')] class extends Component {
     public $selectedAnswer;
     public $totalQuestions;
     public $questionsLists = [];
-    public $questions;
+    public $questionsParagraph;
     public $questionAt = 1;
 
     public function boot()
@@ -38,10 +38,16 @@ new #[Layout('layouts.test')] class extends Component {
             $this->questions = $this->subtest->questions[$this->subtest->order - 1]->detail[$this->questionAt - 1];
         }
         // get total question number
-        foreach ($this->subtest->questions as $item) {
+        foreach ($this->subtest->questions as $items) {
             // todo get paragraph by id from detail
-            $this->questionsLists = array_merge(...array_map(fn($item) => $item->detail, $this->subtest->questions));
+            $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
             $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
         }
     }
 
@@ -63,10 +69,19 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
+        // dd($this->questionsParagraph);
         if ($this->questionAt >= $this->totalQuestions) {
             return;
         }
         $this->questionAt = $this->questionAt + 1;
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
         // todo save jawaban ke session ,nomer pertanyaan , object jawaban
     }
     public function previous()
@@ -76,11 +91,35 @@ new #[Layout('layouts.test')] class extends Component {
             return;
         }
         $this->questionAt = $this->questionAt - 1;
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
     }
 
     public function calculateSubtestScore()
     {
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+    }
+    public function selectQuestion($value)
+    {
+        $this->questionAt = $value;
+        foreach ($this->subtest->questions as $items) {
+            // todo get paragraph by id from detail
+            $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
+        // dd($this->questionAt);
     }
 }; ?>
 
@@ -97,7 +136,7 @@ new #[Layout('layouts.test')] class extends Component {
             <div
                 class="-left-[1/2] absolute -top-7 h-[160px] w-[240px] -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]">
             </div>
-            <div
+            <div wire:click='test'
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
                 01:20
             </div>
@@ -106,7 +145,7 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- question --}}
         <div class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]">
             <p class="h-[300px] w-full overflow-x-hidden overflow-y-scroll">
-                {{ $this->subtest->questions[$this->subtest->order - 1]->main_paragraph }}
+                {{ $this->questionsParagraph }}
             </p>
             <p>
                 {{ $this->questionsLists[$this->questionAt - 1]->description ?? '' }}
@@ -138,7 +177,8 @@ new #[Layout('layouts.test')] class extends Component {
         </button>
         <div class="justify-center text-center">
             <p class="text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
-            <select name="" id=""
+            <select name="" id="" wire:model="questionAt"
+                wire:change='selectQuestion($event.target.value)'
                 class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800">
                 @foreach ($this->questionsLists as $item)
                     <option value="{{ $item->order }}" class="block appearance-none p-2 font-bold">
