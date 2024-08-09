@@ -66,6 +66,7 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
+        // dd($this->subtest);
         $this->questionAt = $this->questionAt + 1;
         if ($this->questionAt >= count($this->questions->choices)) {
             $this->subtest->order = $this->subtest->order + 1;
@@ -116,10 +117,11 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- content --}}
     <div class="relative flex flex-1">
         {{-- camera & timer --}}
-        <div class="absolute h-[100px] w-full overflow-scroll">
-            {{-- get all questions --}}
+        {{--
+            <div class="absolute h-[100px] w-full overflow-scroll">
             {{ $this->subtest->questions[$this->subtest->order - 1]->main_paragraph }}
-        </div>
+            </div>
+        --}}
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
                 class="-left-[1/2] absolute -top-7 h-[160px] w-[240px] -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]"
@@ -132,17 +134,23 @@ new #[Layout('layouts.test')] class extends Component {
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
         </div>
         {{-- question --}}
-        <div class="flex w-1/2 items-center justify-center px-[70px]">
-            {{ $this->questions->description ?? '' }}
+        <div
+            class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
+        >
+            <p class="h-[300px] w-full overflow-x-hidden overflow-y-scroll">
+                {{ $this->subtest->questions[$this->subtest->order - 1]->main_paragraph }}
+            </p>
+            <p>
+                {{ $this->questions->description ?? '' }}
+            </p>
         </div>
         <div
             class="mt-[100px] flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]"
         >
-            {{-- $this->questions->choices as $key --}}
             @foreach ($this->questions->choices as $item)
                 <label
                     for="{{ $item->id }}"
-                    class="group flex items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                    class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                 >
                     <div
                         class="flex h-[16px] w-[16px] items-center justify-center rounded-md border bg-white group-has-[:checked]:bg-[#2563EB]"
