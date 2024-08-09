@@ -81,18 +81,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
     >
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
-        <!-- <figure
-            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
-        >
-            <img
-                x-show="isCameraActive"
-                src="/images/dummy_camera.jpg"
-                alt="dummy_camera"
-                class="h-full w-full"
-            />
-            <x-icon-camera-off x-show="!isCameraActive" class="text-yellow-ui h-6 w-6"  />
-        </figure> -->
-
         <figure
             class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
         >
@@ -106,17 +94,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 x-show="!isCameraActive"
                 class="h-6 w-6 text-yellow-ui"
             />
-            <!-- <div class="controls"> -->
-            <!-- <button id="startRecording" class="button start"> -->
-            <!-- 🔴 Start Recording -->
-            <!-- </button> -->
-            <!-- <button id="stopRecording" class="button stop" disabled> -->
-            <!-- ⏹️ Stop Recording -->
-            <!-- </button> -->
-            <!-- </div> -->
-            <!-- <a id="downloadLink" class="download-link" style="display: none"> -->
-            <!-- ⬇️ Download Video -->
-            <!-- </a> -->
         </figure>
 
         <dl class="mt-6 space-y-5 py-2.5">
