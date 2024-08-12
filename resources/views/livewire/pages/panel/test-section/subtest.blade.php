@@ -45,6 +45,7 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
+
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
         if (!empty(Session::get('answer'))) {
             $allAnswer = Session::get('answer');
