@@ -20,4 +20,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
     }
 }; ?>
 
-<div>Hasil Tes</div>
+<section class="grid w-full grid-cols-12 gap-16 p-10">
+    
+</section>
