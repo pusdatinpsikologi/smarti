@@ -16,8 +16,11 @@ new #[Layout('layouts.test')] class extends Component {
     public $subtest;
 
     public string $answer;
+    // todo get pargraph from filter from all question && reconfig questionAt system
     public $selectedAnswer;
-    public $questions;
+    public $totalQuestions;
+    public $questionsLists = [];
+    public $questionsParagraph;
     public $questionAt = 1;
 
     public function boot()
@@ -33,18 +36,23 @@ new #[Layout('layouts.test')] class extends Component {
             $id,
             $this->subtestId,
         );
-        // get detail
-        if (
-            isset(
-                $this->subtest->questions[$this->subtest->order - 1]->detail[
-                    $this->questionAt - 1
-                ],
-            )
-        ) {
-            $this->questions =
-                $this->subtest->questions[$this->subtest->order - 1]->detail[
-                    $this->questionAt - 1
-                ];
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn ($items) => $items->detail,
+                    $this->subtest->questions,
+                ),
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
         }
     }
 
@@ -66,36 +74,41 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
+        // dd($this->questionsParagraph);
+        if ($this->questionAt >= $this->totalQuestions) {
+            return;
+        }
         $this->questionAt = $this->questionAt + 1;
-        if ($this->questionAt >= count($this->questions->choices)) {
-            $this->subtest->order = $this->subtest->order + 1;
-            $this->questionAt = 1;
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
         }
-        if (
-            isset(
-                $this->subtest->questions[$this->subtest->order - 1]->detail[
-                    $this->questionAt - 1
-                ],
-            )
-        ) {
-            $this->questions =
-                $this->subtest->questions[$this->subtest->order - 1]->detail[
-                    $this->questionAt - 1
-                ];
-        }
-        return;
         // todo save jawaban ke session ,nomer pertanyaan , object jawaban
     }
     public function previous()
     {
-        $this->questionAt = $this->questionAt - 1;
-        if (1 >= $this->questionAt + 1) {
+        if ($this->questionAt <= 1) {
             return;
         }
-        $this->questions =
-            $this->subtest->questions[$this->subtest->order - 1]->detail[
-                $this->questionAt - 1
-            ];
+        $this->questionAt = $this->questionAt - 1;
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
     }
 
     public function calculateSubtestScore()
@@ -104,6 +117,29 @@ new #[Layout('layouts.test')] class extends Component {
             $this->testId,
             $this->subtestId,
         );
+    }
+    public function selectQuestion($value)
+    {
+        $this->questionAt = $value;
+        foreach ($this->subtest->questions as $items) {
+            // todo get paragraph by id from detail
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn ($items) => $items->detail,
+                    $this->subtest->questions,
+                ),
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
     }
 }; ?>
 
@@ -116,33 +152,53 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- content --}}
     <div class="relative flex flex-1">
         {{-- camera & timer --}}
-        <div class="absolute h-[100px] w-full overflow-scroll">
-            {{-- get all questions --}}
-            {{ $this->subtest->questions[$this->subtest->order - 1]->main_paragraph }}
-        </div>
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
-                class="-left-[1/2] absolute -top-7 h-[160px] w-[240px] -translate-x-1/2 transform rounded-lg bg-[#E5E7EB]"
-            ></div>
+                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-[#E5E7EB]"
+            >
+                <video id="videoPreview" class="h-full w-full" autoplay></video>
+            </div>
+
+            @script
+                <script>
+                    const videoPreview = document.getElementById('videoPreview');
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                        videoPreview.srcObject = stream;
+                        const mediaRecorder = new MediaRecorder(stream);
+                        mediaRecorder.start();
+                    } catch (error) {
+                        window.alert('Error starting recording:', error);
+                    }
+                </script>
+            @endscript
+
             <div
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm"
             >
+                <x-icon-timer class="mr-[5px]" />
                 01:20
             </div>
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
         </div>
         {{-- question --}}
-        <div class="flex w-1/2 items-center justify-center px-[70px]">
-            {{ $this->questions->description ?? '' }}
+        <div
+            class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
+        >
+            <p class="h-[300px] w-full overflow-x-hidden overflow-y-scroll">
+                {{ $this->questionsParagraph }}
+            </p>
+            <p>
+                {{ $this->questionsLists[$this->questionAt - 1]->description ?? '' }}
+            </p>
         </div>
         <div
             class="mt-[100px] flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]"
         >
-            {{-- $this->questions->choices as $key --}}
-            @foreach ($this->questions->choices as $item)
+            @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $item)
                 <label
                     for="{{ $item->id }}"
-                    class="group flex items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                    class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                 >
                     <div
                         class="flex h-[16px] w-[16px] items-center justify-center rounded-md border bg-white group-has-[:checked]:bg-[#2563EB]"
@@ -162,8 +218,6 @@ new #[Layout('layouts.test')] class extends Component {
                     {{ $item->text }}
                 </label>
             @endforeach
-
-            {{-- <p>{{ $item->text }}</p> --}}
         </div>
     </div>
     {{-- footer --}}
@@ -177,17 +231,24 @@ new #[Layout('layouts.test')] class extends Component {
             Sebelumnya
         </button>
         <div class="justify-center text-center">
-            <p class="text-sm font-semibold">Total test : 10</p>
+            <p class="mb-[10px] text-sm font-semibold">
+                Total soal {{ $this->totalQuestions ?? '' }}
+            </p>
             <select
                 name=""
                 id=""
+                wire:model="questionAt"
+                wire:change="selectQuestion($event.target.value)"
                 class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800"
             >
-                <option value="" class="block appearance-none p-2 font-bold">
-                    Soal ke 03
-                </option>
-                <option value="" class="block p-2 font-bold">Soal ke 03</option>
-                <option value="" class="block p-2 font-bold">Soal ke 03</option>
+                @foreach ($this->questionsLists as $item)
+                    <option
+                        value="{{ $item->order }}"
+                        class="block appearance-none p-2 font-bold"
+                    >
+                        Soal ke {{ $item->order }}
+                    </option>
+                @endforeach
             </select>
         </div>
         <button

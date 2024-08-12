@@ -84,12 +84,12 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <figure
             class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
         >
-            <img
+            <video
                 x-show="isCameraActive"
-                src="/images/dummy_camera.jpg"
-                alt="dummy_camera"
-                class="h-full w-full"
-            />
+                id="videoPreview"
+                class="h-full w-full bg-white"
+                autoplay
+            ></video>
             <x-icon-camera-off
                 x-show="!isCameraActive"
                 class="h-6 w-6 text-yellow-ui"
@@ -149,6 +149,40 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 Aktifkan Kamera
             </span>
         </label>
+
+        @script
+            <script>
+                const videoPreview = document.getElementById('videoPreview');
+                const startRecordingButton =
+                    document.getElementById('camera_check');
+                let mediaRecorder;
+
+                startRecordingButton.addEventListener('change', async () => {
+                    if (startRecordingButton.checked) {
+                        try {
+                            const stream =
+                                await navigator.mediaDevices.getUserMedia({
+                                    video: true,
+                                });
+
+                            videoPreview.srcObject = stream;
+                            mediaRecorder = new MediaRecorder(stream);
+
+                            mediaRecorder.start();
+                        } catch (error) {
+                            window.alert('Error starting recording:', error);
+                        }
+                    } else {
+                        if (
+                            mediaRecorder &&
+                            mediaRecorder.state === 'recording'
+                        ) {
+                            mediaRecorder.stop();
+                        }
+                    }
+                });
+            </script>
+        @endscript
     </article>
 
     <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">

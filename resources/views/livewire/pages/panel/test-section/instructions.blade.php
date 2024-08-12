@@ -140,12 +140,26 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <figure
             class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-preline-dark"
         >
-            <img
-                src="/images/dummy_camera.jpg"
-                alt="dummy_camera"
-                class="h-full w-full"
-            />
+            <video
+                id="videoPreview"
+                class="h-full w-full bg-white"
+                autoplay
+            ></video>
         </figure>
+
+        @script
+            <script>
+                const videoPreview = document.getElementById('videoPreview');
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    videoPreview.srcObject = stream;
+                    const mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.start();
+                } catch (error) {
+                    window.alert('Error starting recording:', error);
+                }
+            </script>
+        @endscript
 
         <dl>
             <dt class="mt-5 text-nowrap text-base font-semibold">
