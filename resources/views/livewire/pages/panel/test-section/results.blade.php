@@ -94,4 +94,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
             <strong class="font-semibold">58 menit</strong>
         </p>
     </article>
+
+    <article class="col-span-6">
+        
+    </article>
 </section>
