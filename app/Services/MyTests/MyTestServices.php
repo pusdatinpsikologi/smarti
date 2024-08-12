@@ -217,6 +217,14 @@ class MyTestServices
         return $subtests;
     }
 
+    public function getAllSubtestbyTestId(string $testId)
+    {
+        $selectedTest = $this->getTestById($testId);
+        $subtests = collect($selectedTest->subtests);
+
+        return $subtests->all();
+    }
+
     public function getSubtestById(string $testId, string $subtestId)
     {
         $selectedTest = $this->getTestById($testId);

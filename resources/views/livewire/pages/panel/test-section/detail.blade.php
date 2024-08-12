@@ -22,7 +22,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
-        $this->listOfSubtest = $this->test->subtests;
+        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId(
+            $this->testId,
+        );
     }
 
     public function next()

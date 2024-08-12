@@ -13,6 +13,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     public string $subtestId;
 
     private $testServices;
+    public array $allSubtest;
     public $subtest;
 
     public function boot()
@@ -24,6 +25,9 @@ new #[Layout('layouts.confirmation')] class extends Component {
     {
         $this->testId = $id;
         $this->subtestId = $subtestId;
+        $this->allSubtest = $this->testServices->getAllSubtestbyTestId(
+            $this->testId,
+        );
         $this->subtest = $this->testServices->getSubtestById(
             $id,
             $this->subtestId,
@@ -169,100 +173,38 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </dl>
 
         <ul class="mt-8">
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span class="h-2 w-2 rounded-full bg-badge-blue"></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-badge-blue">
-                        Similarities
-                    </h6>
-                    <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
-                </blockquote>
-            </li>
+            @foreach ($this->allSubtest as $item)
+                <li class="flex">
+                    <hgroup class="flex flex-col items-center">
+                        <div class="grid place-items-center p-2.5">
+                            <span
+                                @class([
+                                    'h-2 w-2 rounded-full',
+                                    'bg-badge-blue' => $this->subtestId == $item->id,
+                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $item->id,
+                                ])
+                            ></span>
+                        </div>
+                        <hr class="h-full w-0 border border-pastel-dot-sky" />
+                    </hgroup>
+                    <blockquote class="mb-3 pl-3">
+                        <h6
+                            @class([
+                                'mt-1 font-semibold',
+                                'text-badge-blue' => $this->subtestId == $item->id,
+                            ])
+                        >
+                            {{ $item->measuring_instrument }}
+                        </h6>
 
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span
-                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
-                        ></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-preline-dark">
-                        Vocabulary
-                    </h6>
-                </blockquote>
-            </li>
-
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span
-                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
-                        ></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-preline-dark">
-                        Block Design
-                    </h6>
-                </blockquote>
-            </li>
-
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span
-                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
-                        ></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-preline-dark">
-                        Matrix Reasoning
-                    </h6>
-                </blockquote>
-            </li>
-
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span
-                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
-                        ></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-preline-dark">
-                        Figure Weight
-                    </h6>
-                </blockquote>
-            </li>
-
-            <li class="flex">
-                <hgroup class="flex flex-col items-center">
-                    <div class="grid place-items-center p-2.5">
-                        <span
-                            class="h-2 w-2 rounded-full border border-pastel-dot-sky bg-white"
-                        ></span>
-                    </div>
-                    <hr class="h-full w-0 border border-pastel-dot-sky" />
-                </hgroup>
-                <blockquote class="mb-3 pl-3">
-                    <h6 class="mt-1 font-semibold text-preline-dark">
-                        Digit Span and Coding
-                    </h6>
-                </blockquote>
-            </li>
+                        @if ($this->subtestId == $item->id)
+                            <p class="mt-1 text-tertiary-gray">
+                                15 Soal - 10 menit
+                            </p>
+                        @endif
+                    </blockquote>
+                </li>
+            @endforeach
         </ul>
     </article>
 
