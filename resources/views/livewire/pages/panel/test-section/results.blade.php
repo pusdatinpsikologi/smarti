@@ -95,6 +95,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </p>
     </article>
 
+    <br class="col-span-1" />
+
     <article class="col-span-6">
         <ul class="overflow-hidden rounded-xl border">
             <li
@@ -242,4 +244,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
             Lihat Laporan
         </x-primary-button>
     </article>
+
+    <br class="col-span-1" />
 </section>
