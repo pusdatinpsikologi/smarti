@@ -473,21 +473,21 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                     'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar. ',
                 'detail' => [
                     (object) [
-                        'id' => '1',
+                        'id' => 'rgzmhbzmvtgrs4k97p3k3afg',
                         'order' => 1,
                         'description' => 'C - 8- L - 3',
                         'answer' => 'C - L - 8 - 3',
                     ],
                     (object) [
-                        'id' => '2',
+                        'id' => 'g9l8txwshgwvh035ic00y902',
                         'order' => 2,
                         'description' => 'G - 6 - S - 1',
                         'answer' => 'G - S - 6 - 1',
                     ],
                     (object) [
-                        'id' => '3',
+                        'id' => 'vr7lj3f2achuyl141inxc4cf',
                         'order' => 3,
-                        'description' => 'F - 9 - W - 7 ',
+                        'description' => 'F - 9 - W - 7',
                         'answer' => 'F - W - 9 - 7',
                     ],
                 ],
@@ -505,16 +505,16 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                         'answer' => ' R - T - K - 2 - 1 - 6',
                     ],
                     (object) [
-                        'id' => 'fry4lkt62kckcfb1lrjc1okg',
-                        'order' => 5,
-                        'description' => 'G - 6 - S - 1',
-                        'answer' => 'G - S - 6 - 1 ',
-                    ],
-                    (object) [
                         'id' => 'htc77fcjn27ht20y9hrtrv92',
-                        'order' => 6,
+                        'order' => 5,
                         'description' => '5 - L - 2 - S - 7 - K',
                         'answer' => 'L - S - K - 5 - 2 - 7',
+                    ],
+                    (object) [
+                        'id' => 'eoqcrpe2vb2nu3meuuks7d1a',
+                        'order' => 6,
+                        'description' => 'N - 1 - Q - 5 - W - 7',
+                        'answer' => 'N - Q - W - 1 - 5 - 7 ',
                     ],
                     (object) [
                         'id' => 'qqtgapk1nk69i777tapq11ks',
@@ -539,6 +539,44 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                         'order' => 10,
                         'description' => 'P - 7 - S - 2 - K - 4 - R',
                         'answer' => 'P - S - K - R - 7 - 2 - 4',
+                    ],
+                    (object) [
+                        'id' => 'veprkaptampkj4s4vo29fr6w',
+                        'order' => 11,
+                        'description' => '8 - K - 0 - J - 2 -  S - 5',
+                        'answer' => 'K - J - S - 8 - 0 - 2 - 5',
+                    ],
+                    (object) [
+                        'id' => 'csf6xd1jngmdplylxio3wx7h',
+                        'order' => 12,
+                        'description' => '7 - S - 2 - L - 5 - P - 35',
+                        'answer' => 'S - L - P - 7 - 2 - 5 - 3',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => 'hard',
+                'instructions' =>
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut berkebalikan dari urutan munculnya angka dan huruf pada layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 's5jc6gm8e26xs7g742ek5spt',
+                        'order' => 13,
+                        'description' => 'D - 6 - L - 1 - E - 7 - R - 3 - B',
+                        'answer' => 'B - R - E - L - D - 3 - 7 - 1 - 6',
+                    ],
+                    (object) [
+                        'id' => 'cbsmmiqx3k50xjrm4dcveq2x',
+                        'order' => 14,
+                        'description' => 'F - 8 - U - 3 - J - 2 - T - 5 - D',
+                        'answer' => 'D - T - J - F - 5 - 2 - 3 - 8',
+                    ],
+                    (object) [
+                        'id' => 'thz0hjkhexbf37hd8m48ixbw',
+                        'order' => 15,
+                        'description' => '1 - J - 0 - X - 4 - A - 6 - S - 9',
+                        'answer' => 'S - A - X - J - 9 - 6 - 4 - 0 - 1 ',
                     ],
                 ],
             ],
