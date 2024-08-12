@@ -144,7 +144,9 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- header --}}
     <div class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
-        <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
+        <h2 class="font-quicksand text-3xl font-bold">
+            {{ $this->subtest->measuring_instrument }}
+        </h2>
     </div>
     {{-- content --}}
     <div class="relative flex flex-1">

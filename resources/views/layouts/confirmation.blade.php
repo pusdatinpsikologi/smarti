@@ -39,9 +39,9 @@
                 @endif
 
                 <div class="flex flex-1 gap-4 pr-24">
-                    <div class="w-full">
+                    <main class="w-full min-h-screen">
                         {{ $slot }}
-                    </div>
+                    </main>
                 </div>
             </div>
         </div>

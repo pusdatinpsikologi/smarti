@@ -456,6 +456,399 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                         ],
                         'answer' => 'd',
                     ],
+                    (object) [
+                        'id' => 'j123ust891d0gmwr2y948961',
+                        'order' => 11,
+                        'description' =>
+                            '11. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'ln7685pc6v9uohrvlcjp60ln',
+                                'text' =>
+                                    'a.	Polusi udara tidak sepenuhnya berdampak pada permasalahan kesehatan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'b6wfl8mld6atpn2difhtosgv',
+                                'text' =>
+                                    'b.	Kualitas udara yang buruk mempengaruhi berbagai masalah kesehatan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'o7dq0rmepxxagmrgxowu07vk',
+                                'text' =>
+                                    'c.	Tidak semua daerah di Indonesia mengalami masalah kesehatan akibat polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'mgcnoteb9zjm5y6q7vsvnkja',
+                                'text' =>
+                                    'd.	Bayi dan lansia lebih rentan terhadap masalah kesehatan yang disebabkan oleh polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'nflouhe6q40olj3bqfwit95x',
+                                'text' =>
+                                    'e.	Permasalahan kesehatan tidak berkaitan dengan kualitas udara yang buruk.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                    (object) [
+                        'id' => 'wzp5n5r9ultqlorf5gbuexht',
+                        'order' => 12,
+                        'description' =>
+                            '12. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'frjh3r2ghh7se5i27ks3p70g',
+                                'text' =>
+                                    'a.	Di tahun 2030, jumlah pasien yang menderita penyakit pernapasan akan bertambah jika kualitas udara masih sama seperti saat ini.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'bmtbneuo205i4qr23knla46z',
+                                'text' =>
+                                    'b.	Pabrik-pabrik yang mengeluarkan asap di daerah perindustrian turut menyumbang polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'a4pm5hqjg0ssvpz09g9fym7t',
+                                'text' =>
+                                    'c.	Indonesia merupakan salah satu negara penyumbang polusi udara tertinggi di dunia.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'i7fyfuhbqa5xrvoj9udcz689',
+                                'text' =>
+                                    'd.	Permasalahan kualitas udara yang buruk di Indonesia akan berkurang dengan sendirinya seiring berjalannya waktu.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'i3wt0gp24p9199sryr91zjg4',
+                                'text' =>
+                                    'e.	Dampak dari polusi udara dapat dikurangi jika masyarakat bekerja sama melestarikan lingkungan.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 4',
+                'main_paragraph' => 'Mengapa Gajah Takut pada Lebah?
+Sengatan lebah tentu tak bisa menembus kulit gajah yang sangat tebal. Akan tetapi, jika lebah-lebah berkerumun, mereka bisa menyengat sang gergasi rimba itu di daerah paling sensitif—belalai, mulut, dan mata. Sengatan ratusan lebah itu akan membuat gajah kesakitan. Itulah yang membuat hewan bertelinga lebar ini sangat takut dengan ancaman lebah.
+Penelitian awal dilakukan di Afrika. Para peneliti menemukan bahwa gajah Afrika sangat takut dengan lebah Afrika. Barangkali karena lebah Afrika yang terkenal sangat agresif. Para peneliti di Kruger National Park Afrika Selatan menemukan bahwa gajah semak Afrika (Loxodonta africana) menghindari lebah madu yang marah. Mereka berharap dapat menggunakan sifat itu sebagai strategi untuk menjauhkan gajah dari daerah berpenduduk manusia.
+Lebah madu melepaskan zat kimia yang disebut feromon saat merasakan ancaman. Bagi lebah, sinyal alarm alami ini memberi tahu teman mereka untuk datang membantu dan bertindak defensif, yaitu menyengat, demikian menurut Nieh Lab di University of California San Diego. Manusia tampaknya kekurangan reseptor feromon, jadi kemungkinan besar mereka tidak dapat mendeteksi isyarat kimia semacam itu, tetapi gajah bisa. Para ilmuwan menyadari bahwa jika gajah dapat merasakan feromon alarm dari lebah madu, kemungkinan besar mereka akan menjaga jarak dari area tersebut. Para ilmuwan mengira gajah takut pada lebah karena mereka tidak suka disengat di jaringan lunak yang ada di dalam belalai dan di sekitar mata mereka.
+Saat gajah berevolusi, para ilmuwan menduga makhluk besar itu belajar mengidentifikasi dan menghindari feromon alarm lebah madu sebagai cara untuk menghindari sengatan yang menyakitkan. Untuk menguji teori ini, para peneliti menempatkan kaus kaki berisi matriks pelepasan lambat yang berisi campuran feromon alarm lebah madu di dekat lubang air yang sering dikunjungi gajah. Mereka menyaksikan 25 dari 29 gajah mendekati kaus kaki dan memeriksanya sebentar dari kejauhan sebelum mundur ketakutan.
+Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih dari feromon. Bahkan, beberapa gajah benar-benar mengambilnya dan yang lain bahkan mencoba memakannya. Selain itu, dalam penelitian terbaru yang dipimpin oleh Lucy King, rekan penelitian Universitas Oxford menemukan hal yang sama pada gajah Asia. Tapi berbeda dengan gajah Afrika, gajah Asia terlihat sedikit lebih berani daripada sepupunya itu. Sayangnya, masih belum jelas mengapa gajah Asia bereaksi berbeda terhadap lebah Asia. Bisa jadi hal ini karena lebah Asia kurang agresif jika dibandingkan dengan lebah Afrika.',
+                'detail' => [
+                    (object) [
+                        'id' => 'zhnu2764nolcp3z79cinv83y',
+                        'order' => 13,
+                        'description' =>
+                            '13. Ide pikiran yang menjelaskan bahwa Gajah Afrika takut kepada Lebah Afrika, karena sifat lebah yang agresif, merupakan ide pikiran pada…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'd1d7s27yh1pw6fe2xy1itkso',
+                                'text' => 'a. Paragraf 1',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'qhhf652ob18e0khgkurddlcy',
+                                'text' => 'b. Paragraf 2',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'arugk9dtud1j4fukv78x8jpw',
+                                'text' => 'c. Paragraf 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'lzqjpgabja865rf01hcqywcv',
+                                'text' => 'd. Paragraf 4',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'dons0jaava9xnvhvsqgqljgn',
+                                'text' => 'e. Paragraf 5',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'j2osxradcgqctshbf4g383q8',
+                        'order' => 14,
+                        'description' =>
+                            '14. Manakah pernyataan yang merupakan ide pokok dari bacaan diatas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'lktd427s7jngknu9gvuaiusu',
+                                'text' =>
+                                    'a. Penelitian mengenai hubungan antara gajah dan lebah',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'kevldncw3a0uc3bifbo4ieaq',
+                                'text' =>
+                                    'b. Penelitian untuk mengatasi serbuan gajah ke daerah pemukiman penduduk',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 't7mw5bxl8i3ut1jslkeea3dk',
+                                'text' =>
+                                    'c. Penelitian untuk menjelaskan ketakutan gajah pada lebah',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ys6nq98z35z216tqmms5ri48',
+                                'text' =>
+                                    'd. Perbedaan perilaku antar gajah yang berbeda lingkungan kehidupannya',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'c',
+                    ],
+                    (object) [
+                        'id' => 'cwo0f2ft2gho5tfi58azqy26',
+                        'order' => 15,
+                        'description' =>
+                            '15. Pernyataan yang paling tepat dalam menggambarkan hubungan antara paragraf 2 dan 3 adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'd1manz8r3ef8aw7hbzojx05a',
+                                'text' =>
+                                    'a.	Paragraf 2 menjelaskan mengenai penyebab gajah mengalami ketakutan pada lebah yang didukung oleh penelitian di paragraph 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'z4cd7y94pm71e58b0sx0mx6m',
+                                'text' =>
+                                    'b.	Paragraf 2 merupakan fenomena yang diteliti dan pada paragraph 3 dikemukakan penyebab terjadinya fenomena tersebut.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ov3aw05ibdmyqrrz5ym4nsyi',
+                                'text' =>
+                                    'c.	Paragraf 2 dan 3 memiliki ide yang berlawanan',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ws3zzoo99uyrtjqo1md4bort',
+                                'text' =>
+                                    'd.	Paragraf 2 mendukung yang dikemukakan di paragraph 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'gktvuwcclgl3hdkqvrz618ah',
+                                'text' =>
+                                    'e.	Tidak ada hubungan antara ide pada paragraf 2 dan 3',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'j671mo27f5l489gintdupioy',
+                        'order' => 16,
+                        'description' =>
+                            '16. Berdasarkan bacaan diatas, manakah pernyataan yang paling BENAR?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'zfcdvjwlh9c3m8t14bt2ko9t',
+                                'text' =>
+                                    'a.	Seluruh jenis gajah memiliki ketakutan pada lebah Afrika',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'jj3slkf2p2ffyvag72rcmgpc',
+                                'text' =>
+                                    'b.	Pada saat penelitian, seluruh gajah memilih menghindari kaos kaki yang berisi zat feromon lebah madu sejak awal.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ii9mj43m4btu2qxjgigaanjw',
+                                'text' =>
+                                    'c.	Gajah Asia lebih berani pada Lebah Afrika karena mereka sudah memahami perilaku Lebah Afrika, sehingga dapat mengantisipasi sengatannya.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd065eyhgyijmr53cpyrguj56',
+                                'text' =>
+                                    'd.	Gajah Asia menampilkan perilaku lebih berani daripada Gajah Afrika.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'hxnoh2a4qvcmen3f05i29wev',
+                                'text' =>
+                                    'e.	Lebah Asia menghasilkan zat feromon yang lebih sedikit daripada Lebah Afrika',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                    (object) [
+                        'id' => 'lpmxp0ek3h1kvavtdflmhqms',
+                        'order' => 17,
+                        'description' =>
+                            '17. Berdasarkan informasi pada bacaan diatas, maka jawaban yang SALAH adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'svp075orw2077c0xt4205kfk',
+                                'text' =>
+                                    'a.	Sengatan lebah meskipun tidak dapat menembus kulit gajah namun akan sangat berbahaya ketika mereka menyengat di area paling sensitif gajah.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ya2bndxm46dqkduz67626tzi',
+                                'text' =>
+                                    'b.	Ketika menghadapi ancaman, maka secara langsung lebah akan mengeluaran zat feromon, yang dapat memanggil lebah lain untuk menyengat sumber ancaman',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ikjpadam2zzeno09yw6qf0m5',
+                                'text' =>
+                                    'c.	Penelitian mengenai Gajah Afrika ini dilakukan oleh peneliti dari Amerika Serikat',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'a7ubbk4fpl648fl80g2kzhil',
+                                'text' =>
+                                    'd.	Sensitifnya Gajah terhadap zat Feromon yang dikeluarkan oleh lebah mulai berkembang saat gajah berevolusi',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'y1vioxuqovc42v8glqxb8oax',
+                                'text' =>
+                                    'e.	Dalam penelitian ini, penelitian menempatkan sejumlah makanan yang dapat memancing kehadiran gajah dan lebah',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 5',
+                'main_paragraph' => 'Sisa-Sisa Mahakarya Canggih Kekaisaran Inca yang Nyaris Terlupakan
+Kekaisaran Inca, sebagai peradaban maju yang membentang di pesisir barat Amerika Selatan, memiliki sisa peradaban yang masih bisa dijumpai di pesisir dataran rendah hingga yang terjal di Pegunungan Andes. Keterampilan masyarakat Kekaisaran Inca penuh dengan teka-teki karena arsitektur luar biasa yang terkadang sukar dinalar orang masa kini.
+Salah satu peninggalan arsitektur dari Kekaisaran Inca adalah Machu Picchu. Reruntuhan Kekaisaran Inca tampak megah dengan benteng yang masih kokoh, menjadi tempat tinggal yang muat ribuan orang, dan tempat peribadatan. Saat ditemukan kembali tahun 1912, bangunan ini disebut sebagai "kota yang hilang". Machu Pichu berdiri di gunung setinggi 2.430 meter di atas permukaan laut, dan medannya sukar. Namun, masyarakat Kekaisaran Inca bisa membangunnya dan membuatnya mampu dihidupi penduduk. Ahli sejarah memperkirakan, pembangunanya melibatkan ribuan pekerja. Mereka mengangkat granit lokal ke tempat yang rumit ini. Ada berbagai teori bagaimana pembuatannya. Salah satunya seperti pendataran bagian puncak gunung, kemudian dilanjutkan dengan peletakan fondasi awal.
+Selanjutnya, peninggalan yang penting dari Kerajaan Inca adalah Benteng Sacsayhuamán yang terletak di Cusco, Peru. Kota Cusco adalah bekas ibu kota Kekaisaran Inca yang harus difokuskan penjagaan militernya. Maka, Benteng Sacsayhuamán didirikan di sebuah kota yang menghadap kota."Situs ini diyakini dibangun oleh peradaban Inca pada abad ke-15, pada masa pemerintahan Sapa Inca Pachacuti, dan bergungsi sebagai benteng militer dan pusat keagamaan," terang Aleksa Vučković, pegiat sejarah di Ancient Origins. Pachahuti adalah kaisar terhebat di Inca, yang dikenal sebagai "Napoleon dari Andes" karena ia memperkuat militer Kekaisaran Inca dan memperluas pengaruhnya sampai ke Chili. Yang menarik dari Benteng Sacsayhuamán adalah dinding batunya yang besar. Temboknya tidak dapat ditembus karena balok batu besar dengan berat mencapai 200 ton, terpasang sangat rapat. Situs ini juga menampilkan sejumlah bangunan lain, termasuk kuil, istana, dan air mancur, yang semuanya menawan dengan kemegahannya.
+Selain fenomena tembok yang tidak bisa ditembus, masyarakat Kekaisaran Inca juga punya sistem pertahanan bagi kotanya di Ollantaytambo. Situs ini berada di Peru Selatan, sekitar 70 km dari Cusco. Diyakini situs ini berfungsi sebagai pusat militer, agama, dan pertanian. Benteng di situs ini memiliki teras batu besar, dengan dinding setinggi 18 meter. "Dan sekali lagi, sains dibingungkan oleh keterampilan dan penguasaan yang digunakan untuk membangun tembok batu ini," ungkap Vučković. Hal ini disebabkan karena beberapa bagiannya sangat berat, tetapi diletakkan dengan presisi yang pas. Benteng ini diperlukan demi mempertahankan kota dari serangan musuh dari suku tetangga, bahkan saat melawan Spanyol. Ollantaytambo juga memiliki sejumlah kuil, istana, dan struktur bangunan lainnya. Sisa-sisa di situs ini seolah memamerkan kepandaian teknik masyarakat Kekaisaran Inca yang sangat luar biasa. Di sini, seperti di Machu Picchu, ada saluran air yang canggih dan irigasi.
+Kita mungkin berpikir bahwa hanya orang Timur Tengah dan Romawi yang mengenal sistem jalan untuk transportasi darat. Namun, ribuan kilometer di benua lain, di belahan bumi selatan sana, Kekaisaran Inca juga mengenal sistem jalan. Kekaisaran Inca memanjang di pesisir Peru sampai Cili, sehingga memerlukan lalu lintas yang memadai demi distribusi berbagai barang dan akses informasi. Jaringan jalan mereka disebut Qhapaq yang membentang 32.000 kilometer di sepanjang Pegunungan Andes. Pembangunannya berlangsung selama beberapa abad, dimulai sekitar abad ke-15 M, dan dibangun terutama menggunakan batu dan kerikil.
+Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca bukan main-main. Mereka menciptakan konsep pertanian di medan yang tidak ramah dan terjal. Agar bisa beradaptasi, sistem terasering dan irigasinya unik seperti yang ada pada Teras Moray. Moray adalah kota kuno Inca dan menjadi situs arkeologi yang terletak di Lembah Suci Peru. Teras Moray sendiri bentuknya melingkar bertingkat, yang digunakan oleh masyarakat Kekaisaran Inca untuk bereksperimen untuk pertanian mereka.
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'tttdy1tk2ynah4le7axgkrnb',
+                        'order' => 18,
+                        'description' =>
+                            '18. Kaisar yang membangun Benteng Sacsayhuamán adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'les3vy40o77kck59ywc3lpra',
+                                'text' => 'a. Manchu Picu',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'umjwedoeof8dpsr86wkq4z8h',
+                                'text' => 'b. Moray',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n4d1co0mxz6ylgcls1ara3dg',
+                                'text' => 'c. Vučković',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'zr79hll0imezns8917th5tou',
+                                'text' => 'd. Saka Inca Pachacuti',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n3ib58cz9tlipg6alkixkkop',
+                                'text' => 'e. Kaisar Cusco',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'c',
+                    ],
+                    (object) [
+                        'id' => 'lm4012a2tly9dg2e01ygyyco',
+                        'order' => 19,
+                        'description' =>
+                            '19. Bukti - bukti kemampuan bangsa Inca dalam membangun arsitektur yang megah, kokoh dan proses pembangunannya belum dapat dijelaskan oleh nalar manusia dijelaskan pada paragraf…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'jg1gbvkk6h0bb82boza3ookc',
+                                'text' => 'a. Paragraf 1 dan 2',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd4z32aonz4f2jxq3c4pw51zs',
+                                'text' => 'b. Paragraf 1 dan 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ncgxmjj6cvzi2wnwwjxkbujc',
+                                'text' => 'c. Paragraf 2 dan 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n0ipy4ok91omb8p4if9v3y83',
+                                'text' => 'd. Paragraf 1',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n703gp6gruilidbz0uitajqi',
+                                'text' => 'e. Paragraf 1 dan 4',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'pn6b72njvyp32z65ylzvvqxn',
+                        'order' => 20,
+                        'description' =>
+                            '20. Berdasarkan bacaan diatas, manakah jawaban yang pasti SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'f66k3nbwz2mwbcdb4qqfihnj',
+                                'text' =>
+                                    'a. Bentuk Teras Moray adalah bertingkat dan memanjang sesuai dengan bentuk area pertanian bangsa Inca',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'mndtlceu1t37ltt89xcxe2jo',
+                                'text' =>
+                                    'b. Salah satu ciri kemegahan Bangsa Inca adalah proses pembangunannya yang memakan waktu berabad – abad karena situasi pembangunan yang sulit.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'qb0oqi9lm2afwubjh49epl82',
+                                'text' =>
+                                    'c. Proses distribusi barang bagi bangsa Inca dapat berjalan dengan lancar dengan adanya 32.000 km jalan darat yang membentang di Pegunungan Andes',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'b11lkbr5ulby2m4c2n4o6i2y',
+                                'text' =>
+                                    'd. Manchu Picu adalah area tempat tinggal dan peribadatan bangsa Inca',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'aidxp4wpbkbh5tiq7wl9wb00',
+                                'text' =>
+                                    'e. Benteng Ollantaytambo adalah benteng yang dibangun untuk melindungi diri dari serangan bangsa Spanyol.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'a',
+                    ],
                 ],
             ],
         ]);
