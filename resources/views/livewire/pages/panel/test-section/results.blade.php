@@ -223,5 +223,23 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 </span>
             </li>
         </ul>
+
+        <div class="my-7 flex items-center gap-x-16">
+            <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+            <hr class="w-full" />
+        </div>
+
+        <fieldset
+            class="rounded-xl border bg-white p-5 text-center shadow-text-input"
+        >
+            <h6 class="text-[50px] font-semibold leading-none text-blue-600">
+                100
+            </h6>
+            <p class="text-lg font-normal">Diatas rata-rata</p>
+        </fieldset>
+
+        <x-primary-button class="mt-7 px-4 py-2 text-white">
+            Lihat Laporan
+        </x-primary-button>
     </article>
 </section>
