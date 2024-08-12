@@ -259,7 +259,7 @@ new #[Layout('layouts.test')] class extends Component {
                         name="{{ $item->id }}"
                         id="{{ $item->id }}"
                         wire:model="selectedAnswer"
-                        value="{{ $item->text }}"
+                        value="{{ substr($item->text, 0, 1) }}"
                         class="hidden"
                         {{ $this->selectedAnswer == $item->text ? 'checked' : '' }}
                     />
