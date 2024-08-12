@@ -16,7 +16,6 @@ new #[Layout('layouts.test')] class extends Component {
     public $subtest;
 
     public string $answer;
-    // todo get pargraph from filter from all question && reconfig questionAt system
     public $selectedAnswer;
     public $totalQuestions;
     public $questionsLists = [];
@@ -64,8 +63,6 @@ new #[Layout('layouts.test')] class extends Component {
             ];
             $allAnswer[] = $currentAnswer;
         }
-        session(['answer' => $allAnswer]);
-        // dd(session(['answer', []]));
     }
 
     public function showResult()
@@ -74,7 +71,6 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
-        // dd($this->questionsParagraph);
         if ($this->questionAt >= $this->totalQuestions) {
             return;
         }
@@ -95,7 +91,6 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
-        // todo save jawaban ke session ,nomer pertanyaan , object jawaban
     }
     public function previous()
     {
@@ -132,12 +127,6 @@ new #[Layout('layouts.test')] class extends Component {
             }
         }
     }
-    public function seeAllData()
-    {
-        // dd(session(['answer', []]));
-        dd(Session::get('answer'));
-        dd($this->subtest);
-    }
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
@@ -173,7 +162,7 @@ new #[Layout('layouts.test')] class extends Component {
 
             <div
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
-                <x-icon-timer class="mr-[5px]" wire:click="seeAllData" />
+                <x-icon-timer class="mr-[5px]" />
                 01:20
             </div>
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
