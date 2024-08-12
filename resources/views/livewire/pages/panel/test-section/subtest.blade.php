@@ -183,6 +183,10 @@ new #[Layout('layouts.test')] class extends Component {
             }
         }
     }
+    public function getData()
+    {
+        dd(session('answer'));
+    }
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
@@ -190,7 +194,9 @@ new #[Layout('layouts.test')] class extends Component {
     <div
         class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
-        <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
+        <p class="text-sm font-semibold" wire:click="getData">
+            Tes Intelegensi (IQ)
+        </p>
         <h2 class="font-quicksand text-3xl font-bold">
             {{ $this->subtest->measuring_instrument }}
         </h2>
@@ -261,7 +267,7 @@ new #[Layout('layouts.test')] class extends Component {
                         wire:model="selectedAnswer"
                         value="{{ substr($item->text, 0, 1) }}"
                         class="hidden"
-                        {{ $this->selectedAnswer == $item->text ? 'checked' : '' }}
+                        {{ $this->selectedAnswer == substr($item->text, 0, 1) ? 'checked' : '' }}
                     />
 
                     {{ $item->text }}
