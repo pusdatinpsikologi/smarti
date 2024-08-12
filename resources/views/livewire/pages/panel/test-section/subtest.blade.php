@@ -201,9 +201,9 @@ new #[Layout('layouts.test')] class extends Component {
                     class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                 >
                     <div
-                        class="flex h-[16px] w-[16px] items-center justify-center rounded-md border bg-white group-has-[:checked]:bg-[#2563EB]"
+                        class="min-h-4 min-w-4 w-4 h-4 grid place-items-center rounded border bg-white group-has-[:checked]:border-[#2563EB]     group-has-[:checked]:bg-[#2563EB]"
                     >
-                        <x-icon-checklist class="text-white" />
+                        <x-icon-check class="text-white w-full h-full" />
                     </div>
 
                     <input
