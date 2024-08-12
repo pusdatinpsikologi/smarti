@@ -84,5 +84,14 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 Digit Span and Coding
             </li>
         </ul>
+
+        <p>
+            Jumlah Tes :
+            <strong class="font-semibold">60 Soal</strong>
+        </p>
+        <p>
+            Total Waktu :
+            <strong class="font-semibold">58 menit</strong>
+        </p>
     </article>
 </section>
