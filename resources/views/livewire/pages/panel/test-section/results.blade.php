@@ -2,13 +2,14 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-
+use Illuminate\Support\Facades\Session;
 use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     private $testServices;
     public $testId;
     public array $listOfSubtest;
+    public string $readingComprehensionScore;
 
     public function boot()
     {
@@ -21,6 +22,9 @@ new #[Layout('layouts.confirmation')] class extends Component {
         $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId(
             $this->testId,
         );
+
+        $subtestScore = (int) Session::get('subtestScore');
+        $this->readingComprehensionScore = (string) $subtestScore;
     }
 
     public function backToPreviousPage()
@@ -94,7 +98,9 @@ new #[Layout('layouts.confirmation')] class extends Component {
                     class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
                 >
                     Reading Comprehension
-                    <span class="ml-auto text-xl font-semibold">95</span>
+                    <span class="ml-auto text-xl font-semibold">
+                        {{ $readingComprehensionScore }}
+                    </span>
                 </p>
                 <span
                     class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
