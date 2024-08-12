@@ -145,7 +145,7 @@ new #[Layout('layouts.test')] class extends Component {
 
 <div class="flex h-[100vh] flex-col">
     {{-- header --}}
-    <div class="h-[100px] w-full bg-white px-[42px] py-[20px]">
+    <div class="h-[100px] w-full bg-white px-[42px] border-b border-neutral-200 py-[20px]">
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
     </div>
@@ -222,7 +222,7 @@ new #[Layout('layouts.test')] class extends Component {
     </div>
     {{-- footer --}}
     <div
-        class="flex h-[100px] w-full items-center justify-between bg-white px-[42px]"
+        class="flex h-[100px] w-full items-center justify-between bg-white border-t border-neutral-200 px-[42px]"
     >
         <button
             class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
