@@ -5,6 +5,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 use App\Services\MyTests\MyTestServices;
+use App\Services\UserService;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     #[Locked]
@@ -14,16 +15,20 @@ new #[Layout('layouts.confirmation')] class extends Component {
     public string $subtestId;
 
     private $testServices;
+    private $userService;
+    public $fullName;
     public $subtest;
 
     public function boot()
     {
+        $this->userService = new UserService();
         $this->testServices = new MyTestServices();
     }
 
     public function mount($id)
     {
         $this->testId = $id;
+        $this->fullName = $this->userService->getFullName();
 
         $this->subtest = $this->testServices->getSubtestByOrder(
             $this->testId,
@@ -188,7 +193,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
         <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
         <p class="mt-8">
-            Dengan ini, saya Emilia Regar menyatakan :
+            Dengan ini, saya {{ $fullName }} menyatakan :
             <br />
             <br />
             1. Saya mengerjakan tes secara bersungguh-sungguh dan jujur

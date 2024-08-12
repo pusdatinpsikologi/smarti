@@ -2,8 +2,21 @@
 
 use App\Livewire\Actions\Logout;
 use Livewire\Volt\Component;
+use App\Services\UserService;
 
 new class extends Component {
+    private $userService;
+    public $username;
+
+    public function boot()
+    {
+        $this->userService = new UserService();
+    }
+
+    public function mount()
+    {
+        $this->username = $this->userService->getUsername();
+    }
     /**
      * Log the current user out of the application.
      */
@@ -27,7 +40,7 @@ new class extends Component {
                     >
                         <div class="flex flex-col gap-2 text-left">
                             <div
-                                x-data="{{ json_encode(['name' => auth()->user()->name]) }}"
+                                x-data="{{ json_encode(['name' => $username]) }}"
                                 x-text="name"
                                 x-on:profile-updated.window="name = $event.detail.name"
                                 class="font-semibold"

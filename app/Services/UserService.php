@@ -38,4 +38,20 @@ class UserService
 
         return $userAge;
     }
+
+    public function getFullName()
+    {
+        $user = Auth::user();
+        $fullName = $user->name;
+
+        return $fullName;
+    }
+
+    public function getUsername()
+    {
+        $user = Auth::user();
+        $username = explode(' ', $user->name);
+
+        return $username[0];
+    }
 }
