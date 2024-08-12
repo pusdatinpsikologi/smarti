@@ -18,7 +18,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
 
-    <body class="font-inter antialiased bg-[#F7FBFF]">
+    <body class="font-inter antialiased bg-soft-blue-ui">
         <div class="px-4 py-4 dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-14">
