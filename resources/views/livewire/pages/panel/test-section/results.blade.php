@@ -7,7 +7,8 @@ use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.confirmation')] class extends Component {
     private $testServices;
-    public $subtest;
+    public $testId;
+    public array $listOfSubtest;
 
     public function boot()
     {
@@ -16,7 +17,15 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     public function mount($id)
     {
-        $this->subtestId = $id;
+        $this->testId = $id;
+        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId(
+            $this->testId,
+        );
+    }
+
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/my-test', navigate: true);
     }
 }; ?>
 
@@ -47,42 +56,16 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <h4 class="text-base font-semibold">Subtest</h4>
 
         <ul class="w-full">
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Similarities
-            </li>
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Vocabulary
-            </li>
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Block Design
-            </li>
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Matrix Reasoning
-            </li>
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Figure Weights
-            </li>
-            <li
-                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-            >
-                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                Digit Span and Coding
-            </li>
+            @foreach ($this->listOfSubtest as $item)
+                <li
+                    class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+                >
+                    <span
+                        class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"
+                    ></span>
+                    {{ $item->measuring_instrument }}
+                </li>
+            @endforeach
         </ul>
 
         <p>
