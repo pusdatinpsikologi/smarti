@@ -281,7 +281,7 @@ new #[Layout('layouts.test')] class extends Component {
     >
         <button
             class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous()"
+            wire:click="previous"
         >
             Sebelumnya
         </button>
@@ -308,7 +308,7 @@ new #[Layout('layouts.test')] class extends Component {
         </div>
         <button
             class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
-            wire:click="next()"
+            wire:click="next"
         >
             Selanjutnya
         </button>
