@@ -45,5 +45,44 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     <article class="col-span-3 flex flex-col items-start justify-start gap-4">
         <h4 class="text-base font-semibold">Subtest</h4>
+
+        <ul class="w-full">
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Similarities
+            </li>
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Vocabulary
+            </li>
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Block Design
+            </li>
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Matrix Reasoning
+            </li>
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Figure Weights
+            </li>
+            <li
+                class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
+            >
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                Digit Span and Coding
+            </li>
+        </ul>
     </article>
 </section>
