@@ -86,29 +86,26 @@ new #[Layout('layouts.test')] class extends Component {
                 'questionId' => $this->questionID,
                 'answer' => $this->answer,
             ];
-            // dd($currentAnswer);
             $allAnswer[] = $currentAnswer;
         }
         session(['answer' => $allAnswer]);
     }
 
-    public function showResult()
-    {
-        $this->testServices->getAllAnswer();
-    }
     public function next()
     {
-        // todo save selectedAnswer ke
-        if ($this->questionAt >= $this->totalQuestions) {
-            return;
-        }
         // save answer
         if (! empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
             $this->selectedAnswer = [];
+
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
         }
+
         $this->changeSelectedAnswer($this->questionAt + 1);
+
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
@@ -142,11 +139,22 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function calculateSubtestScore()
     {
-        $this->testServices->calculateSubtestScore(
+        $subtestScore = $this->testServices->calculateSubtestScore(
             $this->testId,
             $this->subtestId,
         );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true,
+        );
     }
+
     public function selectQuestion($value)
     {
         $this->questionAt = $value;
@@ -184,10 +192,6 @@ new #[Layout('layouts.test')] class extends Component {
             }
         }
     }
-    public function getData()
-    {
-        dd(session('answer'));
-    }
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
@@ -195,9 +199,7 @@ new #[Layout('layouts.test')] class extends Component {
     <div
         class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
-        <p class="text-sm font-semibold" wire:click="getData">
-            Tes Intelegensi (IQ)
-        </p>
+        <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">
             {{ $this->subtest->measuring_instrument }}
         </h2>
@@ -307,11 +309,22 @@ new #[Layout('layouts.test')] class extends Component {
                 @endforeach
             </select>
         </div>
-        <button
-            class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
-            wire:click="next"
-        >
-            Selanjutnya
-        </button>
+
+        @if ($this->questionAt === $this->totalQuestions)
+            <x-primary-button
+                type="button"
+                wire:click="calculateSubtestScore"
+                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            >
+                Selesai
+            </x-primary-button>
+        @else
+            <button
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+                wire:click="next"
+            >
+                Selanjutnya
+            </button>
+        @endif
     </div>
 </div>
