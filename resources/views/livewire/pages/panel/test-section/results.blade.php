@@ -42,4 +42,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
             Hasil Tes
         </h2>
     </blockquote>
+
+    <article class="col-span-3 flex flex-col items-start justify-start gap-4">
+        
+    </article>
 </section>
