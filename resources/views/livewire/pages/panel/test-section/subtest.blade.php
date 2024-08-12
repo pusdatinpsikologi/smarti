@@ -35,6 +35,7 @@ new #[Layout('layouts.test')] class extends Component {
             $id,
             $this->subtestId,
         );
+
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -163,7 +164,9 @@ new #[Layout('layouts.test')] class extends Component {
         class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
-        <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
+        <h2 class="font-quicksand text-3xl font-bold">
+            {{ $this->subtest->measuring_instrument }}
+        </h2>
     </div>
     {{-- content --}}
     <div class="relative flex flex-1">

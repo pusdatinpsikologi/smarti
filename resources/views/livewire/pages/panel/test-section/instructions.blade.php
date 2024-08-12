@@ -81,7 +81,8 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <p class="mt-2.5 text-center font-medium text-tertiary-gray">
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-preline-dark">
-                Tes Intelegensi (IQ) - Similarities
+                Tes Intelegensi (IQ) -
+                {{ $this->subtest->measuring_instrument }}
             </strong>
             ” ?
         </p>
