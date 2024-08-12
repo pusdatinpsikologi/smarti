@@ -20,7 +20,7 @@ new #[Layout('layouts.test')] class extends Component {
     public $totalQuestions;
     public $questionsLists = [];
     public $questionsParagraph;
-    public $questionAt = 2;
+    public $questionAt;
     public $questionID;
 
     public function boot()
@@ -33,6 +33,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
         $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
+        $this->questionAt = Session::get('questionAt') ?? 1;
 
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
@@ -72,8 +73,10 @@ new #[Layout('layouts.test')] class extends Component {
                 'questionId' => $this->questionID,
                 'answer' => $this->answer,
             ];
+            // dd($currentAnswer);
             $allAnswer[] = $currentAnswer;
         }
+        session(['answer' => $allAnswer]);
     }
 
     public function showResult()
@@ -82,18 +85,17 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
-        // todo update questionAt sesuai next , simpan selectedAnswer dengan nilai setelahnya
+        // todo save selectedAnswer ke
         if ($this->questionAt >= $this->totalQuestions) {
             return;
         }
         // save answer
         if (!empty($this->selectedAnswer)) {
-            $this->selectedAnswer = $this->selectedAnswer;
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
             $this->selectedAnswer = [];
         }
-        $this->questionAt = $this->questionAt + 1;
+        $this->changeSelectedAnswer($this->questionAt + 1);
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
@@ -108,7 +110,7 @@ new #[Layout('layouts.test')] class extends Component {
         if ($this->questionAt <= 1) {
             return;
         }
-        $this->questionAt = $this->questionAt - 1;
+        $this->changeSelectedAnswer($this->questionAt - 1);
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
@@ -126,8 +128,8 @@ new #[Layout('layouts.test')] class extends Component {
     public function selectQuestion($value)
     {
         $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
         foreach ($this->subtest->questions as $items) {
-            // todo get paragraph by id from detail
             $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
             $this->totalQuestions = count($this->questionsLists);
             foreach ($items->detail as $item) {
@@ -137,6 +139,25 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
+    }
+    public function changeSelectedAnswer($at)
+    {
+        $allAnswer = Session::get('answer');
+        $this->questionAt = $at;
+        Session::put('questionAt', $at);
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+        if (!empty($allAnswer)) {
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
+    public function seeData()
+    {
+        // dd($this->selectedAnswer);
+        dd(Session::get('answer'));
     }
 }; ?>
 
@@ -175,7 +196,7 @@ new #[Layout('layouts.test')] class extends Component {
 
             <div
                 class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
-                <x-icon-timer class="mr-[5px]" />
+                <x-icon-timer class="mr-[5px]" wire:click='seeData' />
                 01:20
             </div>
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
