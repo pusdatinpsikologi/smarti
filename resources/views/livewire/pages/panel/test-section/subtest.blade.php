@@ -4,6 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTests\MyTestServices;
 use Livewire\Attributes\Locked;
+use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.test')] class extends Component {
     #[Locked]
