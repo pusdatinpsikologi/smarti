@@ -35,4 +35,946 @@ class QuestionServices
 
         return $question;
     }
+
+    public function getReadingComprehensionQuestions(): array
+    {
+        $questions = collect([
+            (object) [
+                'name' => 'section 1',
+                'main_paragraph' => 'Tidak dapat dipungkiri jika kemajuan teknologi berperan penting dalam menunjang proses pendidikan. Dengan adanya teknologi, maka proses penyampaian dan penyebaran informasi berjalan dengan lebih cepat dan mudah. Informasi tersebut dapat digunakan sebagai media pembelajaran yang memberikan dampak positif bagi pelajar. Dengan kemudahan penyebaran informasi, baik pengajar dan pelajar bisa menambah dan mendapat informasi dengan cepat. Kemudahan ini tentunya merupakan pengaruh dari perkembangan teknologi yang memungkinkan untuk mengakses banyak situs serta materi yang berhubungan dengan pembelajaran. Dengan kemudahan bagi para pengajar  dan pelajar dalam mengakses banyak informasi melalui berbagai media dan platform, maka proses belajar dan juga mengajar akan lebih bervariasi dan menarik.
+Perkembangan teknologi juga mempengaruhi dan mempermudah proses belajar mengajar. Sebagai contoh, pada waktu situasi pandemi yang lalu, pelajar tetap dapat melaksanakan proses belajar secara daring. Dengan bantuan teknologi dalam dunia pendidikan, maka proses belajar mengajar dapat dilakukan kapan saja dan di mana saja. Dengan berkembangnya teknologi maka proses pembelajaran juga berkembang menjadi lebih bervariatif dan menarik. Para pengajar dapat memanfaatkan berbagai macam media untuk mengajar, misalnya video edukasi yang dikreasikan dengan menarik untuk dipelajari para siswanya. Hal tersebut diharapkan juga dapat membuat siswa lebih bersemangat dan tidak akan jenuh dalam melakukan proses belajar.
+Tidak hanya media pembelajaran yang menjadi bervariatif akibat perkembangan teknologi, metode pembelajaran pun menjadi berkembang selaras dengan kemajuan teknologi dan informasi. Dengan berbagai macam metode pembelajaran yang dapat dilakukan melalui teknologi saat ini, maka minat belajar siswa pun akan meningkat karena proses pembelajaran mereka tidak monoton dengan satu metode saja. Beragamnya metode pembelajaran pun berdampak pada meningkatnya pembelajaran siswa aktif.
+Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61d9800206310e5878185d02/peran-teknologi-dalam-perkembangan-dunia-pendidikan?page=2&page_images=1',
+                'detail' => [
+                    (object) [
+                        'id' => 'ue4w50s8woz2maz699sj7o2e',
+                        'order' => 1,
+                        'description' =>
+                            '1. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'x0nns3vutzznqtt156azusqy',
+                                'text' =>
+                                    'a. Teknologi haris diiringi dengan pemahaman moral untuk dapat menunjang pendidikan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'cyz8vigt0fuiwnuhxhtyg6no',
+                                'text' =>
+                                    'b.	Peran penting teknologi dalam menunjang proses pendidikan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'iom42wj23tx4gt9b8djpdmz8',
+                                'text' =>
+                                    'c.	Perkembangan teknologi menjadikan metode pembelajaran menjadi bervariatif.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'iom42wj23tx4gt9b8djpdmz8',
+                                'text' =>
+                                    'd.	Peran teknologi saat ini paling penting dibandingkan kualitas pengajar.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd1ysgafka36bi627vzee4x1o',
+                                'text' =>
+                                    'e.	Kemajuan teknologi meningkatkan kemampuan berpikir kritis pada siswa.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'mccdu5d3dhsznjyzjk8bps2x',
+                        'order' => 2,
+                        'description' =>
+                            '2. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf ketiga di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'uv7pb5cjk6vmti9ap2010l7z',
+                                'text' =>
+                                    'a.	Pembelajaran siswa aktif merupakan metode pembelajaran yang paling baik dibandingkan metode belajar lainnya.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'zynxjdrl6bbblwbeixp06vuo',
+                                'text' =>
+                                    'b.	Perkembangan teknologi membuat guru lebih kreatif dalam mengelola media pembelajaran.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'amdi8o7zzrcd73pexhdshzn9',
+                                'text' =>
+                                    'c.	Pekermbangan teknologi dan informasi meningkatkan minat belajar siswa.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'tlk7qrmx1xc1o427gxdx6ml8',
+                                'text' =>
+                                    'd.	Peran teknologi dalam proses pembelajaran perlu didukung oleh metode pembelajaran yang sesuai. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'c9zuqjzxhznurc5ur3zwzqtx',
+                                'text' =>
+                                    'e.	Perkembangan teknologi dapat meningkatkan pembelajaran siswa aktif.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                    (object) [
+                        'id' => 'e6h438m084hkxqmmcqfrucwv',
+                        'order' => 3,
+                        'description' =>
+                            '3. Manakah pernyataan berikut yang merupakan hubungan antara paragraf satu dan paragraf dua?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'uj4hpw1ok2pdmg03igvelitd',
+                                'text' =>
+                                    'a.	Paragraf kedua menjelaskan lebih lanjut mengenai kemudahan penyebaran informasi akibat kemajuan teknologi.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'whmcvy8cgdzxcgez8cnxkp9g',
+                                'text' =>
+                                    'b.	Kedua paragraf menjelaskan mengapa kemajuan teknologi mempengaruhi interaksi yang terjadi antara pengajar dan pelajar.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'nool9pvnehkk446pqdvruftr',
+                                'text' =>
+                                    'c.	Paragraf kedua menjelaskan bagaimana peran penting teknologi dalam pengembangan media dan metode pembelajaran.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd8te3lng3uye19ql6u04wr0v',
+                                'text' =>
+                                    'd.	Paragraf kedua menjelaskan bagaimana peran penting perkembangan teknologi dalam proses pendidikan, yaitu mempermudah proses belajar mengajar',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ijaaxvkm8egc9ixzezeo842n',
+                                'text' =>
+                                    'e.	Kedua paragraf menjelaskan bagaimana kemajuan teknologi memudahkan proses belajar mengajar saat pandemi terjadi. ',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                    (object) [
+                        'id' => 'isaxfz53qhuxubr7yu66x9mt',
+                        'order' => 4,
+                        'description' =>
+                            '4. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'uj4hpw1ok2pdmg03igvelitd',
+                                'text' =>
+                                    'a.	Proses belajar mengajar dipengaruhi oleh perkembangan teknologi dan informasi.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'whmcvy8cgdzxcgez8cnxkp9g',
+                                'text' =>
+                                    'b.	Perkembangan teknologi memberikan dampak positif dalam proses belajar mengajar.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'nool9pvnehkk446pqdvruftr',
+                                'text' =>
+                                    'c.	Tidak ada manfaat yang didapatkan dari kemajuan teknologi terhadap proses pendidikan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd8te3lng3uye19ql6u04wr0v',
+                                'text' =>
+                                    'd.	Ada dampak negatif dari kemajuan teknologi dalam proses pembelajaran.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ijaaxvkm8egc9ixzezeo842n',
+                                'text' =>
+                                    'e.	Kemaujuan teknologi menguntungkan baik bagi para pengajar maupun pelajar.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'c',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 2',
+                'main_paragraph' => 'Polusi limbah yang ada pada air laut di pesisir tidak boleh diremehkan. Selain berdampak pada kesehatan biota laut, ternyata polusi air laut di pesisir bisa berdampak luas, bahkan berpindah ke atmosfer dalam bentuk aerosol. Jika air pesisir berpolusi dampaknya bisa mempengaruhi pernapasan tidak hanya pada pengunjung pantai, tetapi juga masyarakat luas di daratan.
+Sayangnya, pencemaran air laut di pesisir selama ini hanya dianggap sebagai masalah yang ditularkan melalui air. Masyarakat khawatir saat berenang dan berselancar di air, namun tidak khawatir mengenai udara sekitar yang dihirup. Padahal, aerosol dapat menyebar dalam jarak jauh dan mencemari lebih banyak orang. Penelitian mengenai hal tersebut dilakukan oleh para peneliti di Scripps Institution of Oceanography di University of California (UC). Penelitian tersebut menunjukkan bahwa masyarakat pesisir terkena polusi air laut bahkan meskipun tidak memasuki perairan yang tercemar.
+Dalam penelitiannya, Prather dan tim mengidentifikasi kandungan aerosol pesisir di pantai. Identifikasi dilakukan dengan pengurutan DNA dan spektrometri massa untuk menghubungkan bakteri dan senyawa kimia dalam aerosol pesisir. Selain bakteri dan senyawa kimia, para peneliti mencoba mendeteksi virus dan patogen lain yang dapat ditularkan melalui udara sebagai studi lanjutan. Penelitian tersebut mengungkapkan bahwa sebagian besar bakteri dan virus tersebut dapat masuk ke tubuh manusia.
+Meskipun demikian, tingkat penularan, tingkat paparan, dan faktor lainnya akan menentukan risiko penyakit pada manusia, sehingga perlu penyelidikan lebih lanjut. Sebab, virus atau bakteri yang dapat menjadi penyakit, walau kini belum berbahaya, dapat bermutasi menjadi berbahaya di masa depan. Virus punya kemampuan untuk menduplikasi dirinya dengan mempelajari genetik inang. Dengan cara demikian, akan sangat mungkin virus dari polusi air pesisir menjadi penyakit berbahaya bagi manusia, khususnya masyarakat pesisir. Hasil penelitian ini menunjukkan bahwa pembersihan perairan pesisir perlu diprioritaskan.
+Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-limbah-air-pesisir-bisa-terangkat-ke-udara-dan-ancam-pernapasan?page=2',
+                'detail' => [
+                    (object) [
+                        'id' => 'mesgc98h4b5v4d6xyeykxcl0',
+                        'order' => 5,
+                        'description' =>
+                            '5. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'g5c2ojahu86x74y1er14smvb',
+                                'text' =>
+                                    'a.	Air laut di pesisir yang sudah tercemar polusi limbah dapat membahayakan masyarakat yang berenang ataupun berselancar.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'sce40o5ocsnkpk4xpagfv4jz',
+                                'text' =>
+                                    'b.	Polusi pada air laut di pesisir tidak boleh diremehkan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'xg2vkpom8smeyvyxl118vyb7',
+                                'text' =>
+                                    'c.	Polusi pada air laut di pesisir dalam bentuk aerosol  memiliki dampak yang mengkhawatirkan pada manusia.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'fhuurwh0qxk2r65a7uz06mrm',
+                                'text' =>
+                                    'd.	Air laut di pesisir yang sudah tercemar polusi limbah mengandung virus dan bakteri yang dapat menyebabkan penyakit.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'z5q9ew2w8m2uocv5l6djo0e0',
+                                'text' =>
+                                    'e.	Penelitian mengenai dampak polusi limbah air laut di pesisir terhadap kesehatan masyarakat.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'a',
+                    ],
+                    (object) [
+                        'id' => 'm3if8rlqbcy7xrxy1u74r1et',
+                        'order' => 6,
+                        'description' =>
+                            '6. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf kedua pada bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'pew4ggyipuo328x8d71sgzj6',
+                                'text' =>
+                                    'a.	Masyarakat perlu waspada terhadap pencemaran air laut di pesisir dalam bentuk aerosol.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'jcjy4d9c7x7xzmy3zyzmwm65',
+                                'text' =>
+                                    'b.	Sudah dilakukan penelitian mengenai pencemaran air laut di pesisir.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'l1uxd13xoa2inylcsrbt5sgt',
+                                'text' =>
+                                    'c.	Pencemaran air laut di pesisir dalam bentuk aerosol lebih berbahaya dibandingkan di pencemarannya di dalam air.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'xg8dz22kho00ymvsflgkca1m',
+                                'text' =>
+                                    'd.	Masyarakat tidak perlu khawatir saat berenang dan berselancar di pesisir yang air lautnya tercemar.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'y9pnj7ya8rfkr3hlxk7o8psb',
+                                'text' =>
+                                    'e.	Penelitian dari Scripps Institution of Oceanography di University of California (UC) merupakan penelitian yang terpercaya. ',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'a',
+                    ],
+                    (object) [
+                        'id' => 'heazi8mucbxvfolowst64l8t',
+                        'order' => 7,
+                        'description' =>
+                            '7. Manakah pernyataan berikut yang merupakan ide pokok dari paragraf ketiga pada bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'a2bakdlinoiecfv1yewtnrjw',
+                                'text' =>
+                                    'a.	Hasil penelitian menunjukkan bahwa kandungan aerosol di pesisir sudah tercemar oleh bakteri dan virus.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'a1yvw1i0gd87vgjwxapzimha',
+                                'text' =>
+                                    'b.	Hasil penelitian membuktikan bahwa bakteri dan virus lebih banyak ditemukan pada kandungan aerosol di pesisir dibandingkan pada kandungan air laut. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'aarrorqn665mmdvttwtywfr5',
+                                'text' =>
+                                    'c.	Menurut penelitian, bakteri dan senyawa kimia dalam kandungan aerosol di pesisir sudah melebihi ambang batas.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'alr3mgu39twfq8i5b2d866ey',
+                                'text' =>
+                                    'd.	Diperlukan penelitian lebih lanjut mengenai bahaya virus dan patogen yang ditemukan pada aerosol hasil pencemaran air laut.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'pixcliryd829lf45ntjm5en6',
+                                'text' =>
+                                    'e.	Menurut penelitian, bakteri dan virus yang ditemukan pada aerosol hasil pencemaran air laut dapat membahayakan manusia.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                    (object) [
+                        'id' => 'kumwq1byds72luy274jq7kgq',
+                        'order' => 8,
+                        'description' =>
+                            '8. Manakah pernyataan berikut yang merupakan hubungan antara paragraf satu dan paragraf dua?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'qjgti5vj64tyo0wgdnkzcnjr',
+                                'text' =>
+                                    'a.	Hasil penelitian menunjukkan bahwa kandungan aerosol di pesisir sudah tercemar oleh bakteri dan virus.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'yj0xyxtpq85xpb0zni193otp',
+                                'text' =>
+                                    'b.	Hasil penelitian membuktikan bahwa bakteri dan virus lebih banyak ditemukan pada kandungan aerosol di pesisir dibandingkan pada kandungan air laut. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'm1r4hzl4kostt9wnj1fior8m',
+                                'text' =>
+                                    'c.	Menurut penelitian, bakteri dan senyawa kimia dalam kandungan aerosol di pesisir sudah melebihi ambang batas.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'fal3lo29l2p4vwqk2vxutmd8',
+                                'text' =>
+                                    'd.	Diperlukan penelitian lebih lanjut mengenai bahaya virus dan patogen yang ditemukan pada aerosol hasil pencemaran air laut.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'fa557si56vzej8vduuiz503p',
+                                'text' =>
+                                    'e.	Menurut penelitian, bakteri dan virus yang ditemukan pada aerosol hasil pencemaran air laut dapat membahayakan manusia.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 3',
+                'main_paragraph' => 'Di Indonesia, polusi udara berada di tahap yang memprihatinkan dengan indeks kualitas udara yang masuk dalam kategori tidak sehat. Polusi udara memberikan dampak kesehatan serius, baik secara nasional dan secara global. Sejumlah penelitian menunjukkan bahwa kualitas udara yang buruk berhubungan dengan peningkatan rawat inap untuk berbagai penyakit, seperti jantung, stroke, diabetes, pneumonia, eksaserbasi penyakit paru obstruktif kronik, dan masalah kesehatan serius lainnya.
+Sebuah studi di tahun 2021 mengamati model global tingkat polusi dan penilaian risiko populasi dunia selama 14 tahun. Hasilnya menunjukkan bahwa pembakaran bahan bakar fosil berkontribusi pada hampir sembilan juta kematian dini di seluruh dunia pada tahun 2018. Sebagian besar kematian ini disebabkan oleh serangan jantung dan stroke. Polusi udara juga dapat menyebabkan kerusakan jangka panjang pada syaraf, otak, ginjal, hati, dan organ manusia lainnya. Beberapa ilmuwan menduga polutan udara menyebabkan cacat lahir. Hampir 2,5 juta orang meninggal di seluruh dunia setiap tahun akibat efek polusi udara luar atau dalam ruangan.
+Dalam jangka pendek, polusi udara bisa menyebabkan penyakit seperti pneumonia atau bronkitis. Ketidaknyamanan seperti iritasi pada hidung, tenggorokan, mata, atau kulit juga bisa muncul akibat polusi. Selain itu, seseorang yang terpapar polusi udara mungkin mengalami sakit kepala, pusing, dan mual.
+Ada beberapa hal yang dapat dilakukan ketika kualitas udara semakin buruk. Pertama, pembatasan kegiatan di luar rumah serta hindari area jalan raya dengan lalu lintas padat. Bila memungkinkan, tetap berada di dalam ruangan, terutama bagi mereka yang berisiko seperti anak kecil dan lansia. Selain itu, untuk mencegah penambahan polusi, perlu dilakukan pembatasan penggunaan kendaraan bermotor. Masyarakat juga perlu menggunakan masker untuk mengurangi paparan polusi udara. Mengutip dari laman WHO, masker N95 mampu memfilter setidaknya 95 persen partikel yang melayang di udara. Masyarakat juga dapat menggunakan pembersih udara. Meskipun tidak menghilangkan semua polutan, namun dapat meningkatkan kualitas udara dalam ruangan.
+Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-udara-mengancam-kesehatan-manusia-apa-yang-harus-dilakukan',
+                'detail' => [
+                    (object) [
+                        'id' => 'bxodj6p94lvp0714yy8szsry',
+                        'order' => 9,
+                        'description' =>
+                            '9. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'xnirsmn156o1w130ok3zwb7n',
+                                'text' =>
+                                    'a.	Kualitas udara yang buruk memberika dampak kesehatan yang serius.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'zvw03qyl22hgvedcqqzpz3l6',
+                                'text' =>
+                                    'b.	Polusi udara berhubungan dengan berbagai permasalahan kesehatan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'y82fojry6lpr5orcj3lj6fuy',
+                                'text' =>
+                                    'c.	Polusi udara di Indonesia sudah berada di tahap yang memprihatinkan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ndbgfbnb8gg27akvv6xkoq6c',
+                                'text' =>
+                                    'd.	Kualitas udara dapat menyebabkan berbagai penyakit dalam jangka pendek dan jangka panjang.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ai58t5s9pqtj8n4mmt2zqu7v',
+                                'text' =>
+                                    'e.	Masyarakat perlu melakukan berbagai kegiatan yang dapat mengurangi dampak dari polusi udara.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'a',
+                    ],
+                    (object) [
+                        'id' => 'pqr49i57ok0yrx0xm25yentq',
+                        'order' => 10,
+                        'description' =>
+                            '10. Manakah pernyataan berikut yang MEMPERLEMAH hasil studi yang disampaikan pada bacaan di atas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'xnirsmn156o1w130ok3zwb7n',
+                                'text' =>
+                                    'a.	Bayi yang lahir dengan cacat dipengaruhi oleh kualitas udara sekitar yang dihirup ibunya selama hamil.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'zvw03qyl22hgvedcqqzpz3l6',
+                                'text' =>
+                                    'b.	Kerusakan pada syaraf dan otak merupakan penyakit yang umumnya disebabkan oleh faktor genetik. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'y82fojry6lpr5orcj3lj6fuy',
+                                'text' =>
+                                    'c.	Polusi udara dapat menyebabkan munculnya berbagai masalah pencernaan. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ndbgfbnb8gg27akvv6xkoq6c',
+                                'text' =>
+                                    'd.	Pembakaran bahan bakar fosil umumnya dilakukan di negara-negara berkembang. ',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ai58t5s9pqtj8n4mmt2zqu7v',
+                                'text' =>
+                                    'e.	Berbagai penyakit disebabkan oleh buruknya kualitas udara baik di dalam ataupun di luar ruangan. ',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                    (object) [
+                        'id' => 'j123ust891d0gmwr2y948961',
+                        'order' => 11,
+                        'description' =>
+                            '11. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'ln7685pc6v9uohrvlcjp60ln',
+                                'text' =>
+                                    'a.	Polusi udara tidak sepenuhnya berdampak pada permasalahan kesehatan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'b6wfl8mld6atpn2difhtosgv',
+                                'text' =>
+                                    'b.	Kualitas udara yang buruk mempengaruhi berbagai masalah kesehatan.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'o7dq0rmepxxagmrgxowu07vk',
+                                'text' =>
+                                    'c.	Tidak semua daerah di Indonesia mengalami masalah kesehatan akibat polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'mgcnoteb9zjm5y6q7vsvnkja',
+                                'text' =>
+                                    'd.	Bayi dan lansia lebih rentan terhadap masalah kesehatan yang disebabkan oleh polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'nflouhe6q40olj3bqfwit95x',
+                                'text' =>
+                                    'e.	Permasalahan kesehatan tidak berkaitan dengan kualitas udara yang buruk.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                    (object) [
+                        'id' => 'wzp5n5r9ultqlorf5gbuexht',
+                        'order' => 12,
+                        'description' =>
+                            '12. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'frjh3r2ghh7se5i27ks3p70g',
+                                'text' =>
+                                    'a.	Di tahun 2030, jumlah pasien yang menderita penyakit pernapasan akan bertambah jika kualitas udara masih sama seperti saat ini.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'bmtbneuo205i4qr23knla46z',
+                                'text' =>
+                                    'b.	Pabrik-pabrik yang mengeluarkan asap di daerah perindustrian turut menyumbang polusi udara.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'a4pm5hqjg0ssvpz09g9fym7t',
+                                'text' =>
+                                    'c.	Indonesia merupakan salah satu negara penyumbang polusi udara tertinggi di dunia.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'i7fyfuhbqa5xrvoj9udcz689',
+                                'text' =>
+                                    'd.	Permasalahan kualitas udara yang buruk di Indonesia akan berkurang dengan sendirinya seiring berjalannya waktu.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'i3wt0gp24p9199sryr91zjg4',
+                                'text' =>
+                                    'e.	Dampak dari polusi udara dapat dikurangi jika masyarakat bekerja sama melestarikan lingkungan.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 4',
+                'main_paragraph' => 'Mengapa Gajah Takut pada Lebah?
+Sengatan lebah tentu tak bisa menembus kulit gajah yang sangat tebal. Akan tetapi, jika lebah-lebah berkerumun, mereka bisa menyengat sang gergasi rimba itu di daerah paling sensitif—belalai, mulut, dan mata. Sengatan ratusan lebah itu akan membuat gajah kesakitan. Itulah yang membuat hewan bertelinga lebar ini sangat takut dengan ancaman lebah.
+Penelitian awal dilakukan di Afrika. Para peneliti menemukan bahwa gajah Afrika sangat takut dengan lebah Afrika. Barangkali karena lebah Afrika yang terkenal sangat agresif. Para peneliti di Kruger National Park Afrika Selatan menemukan bahwa gajah semak Afrika (Loxodonta africana) menghindari lebah madu yang marah. Mereka berharap dapat menggunakan sifat itu sebagai strategi untuk menjauhkan gajah dari daerah berpenduduk manusia.
+Lebah madu melepaskan zat kimia yang disebut feromon saat merasakan ancaman. Bagi lebah, sinyal alarm alami ini memberi tahu teman mereka untuk datang membantu dan bertindak defensif, yaitu menyengat, demikian menurut Nieh Lab di University of California San Diego. Manusia tampaknya kekurangan reseptor feromon, jadi kemungkinan besar mereka tidak dapat mendeteksi isyarat kimia semacam itu, tetapi gajah bisa. Para ilmuwan menyadari bahwa jika gajah dapat merasakan feromon alarm dari lebah madu, kemungkinan besar mereka akan menjaga jarak dari area tersebut. Para ilmuwan mengira gajah takut pada lebah karena mereka tidak suka disengat di jaringan lunak yang ada di dalam belalai dan di sekitar mata mereka.
+Saat gajah berevolusi, para ilmuwan menduga makhluk besar itu belajar mengidentifikasi dan menghindari feromon alarm lebah madu sebagai cara untuk menghindari sengatan yang menyakitkan. Untuk menguji teori ini, para peneliti menempatkan kaus kaki berisi matriks pelepasan lambat yang berisi campuran feromon alarm lebah madu di dekat lubang air yang sering dikunjungi gajah. Mereka menyaksikan 25 dari 29 gajah mendekati kaus kaki dan memeriksanya sebentar dari kejauhan sebelum mundur ketakutan.
+Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih dari feromon. Bahkan, beberapa gajah benar-benar mengambilnya dan yang lain bahkan mencoba memakannya. Selain itu, dalam penelitian terbaru yang dipimpin oleh Lucy King, rekan penelitian Universitas Oxford menemukan hal yang sama pada gajah Asia. Tapi berbeda dengan gajah Afrika, gajah Asia terlihat sedikit lebih berani daripada sepupunya itu. Sayangnya, masih belum jelas mengapa gajah Asia bereaksi berbeda terhadap lebah Asia. Bisa jadi hal ini karena lebah Asia kurang agresif jika dibandingkan dengan lebah Afrika.',
+                'detail' => [
+                    (object) [
+                        'id' => 'zhnu2764nolcp3z79cinv83y',
+                        'order' => 13,
+                        'description' =>
+                            '13. Ide pikiran yang menjelaskan bahwa Gajah Afrika takut kepada Lebah Afrika, karena sifat lebah yang agresif, merupakan ide pikiran pada…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'd1d7s27yh1pw6fe2xy1itkso',
+                                'text' => 'a. Paragraf 1',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'qhhf652ob18e0khgkurddlcy',
+                                'text' => 'b. Paragraf 2',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'arugk9dtud1j4fukv78x8jpw',
+                                'text' => 'c. Paragraf 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'lzqjpgabja865rf01hcqywcv',
+                                'text' => 'd. Paragraf 4',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'dons0jaava9xnvhvsqgqljgn',
+                                'text' => 'e. Paragraf 5',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'j2osxradcgqctshbf4g383q8',
+                        'order' => 14,
+                        'description' =>
+                            '14. Manakah pernyataan yang merupakan ide pokok dari bacaan diatas?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'lktd427s7jngknu9gvuaiusu',
+                                'text' =>
+                                    'a. Penelitian mengenai hubungan antara gajah dan lebah',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'kevldncw3a0uc3bifbo4ieaq',
+                                'text' =>
+                                    'b. Penelitian untuk mengatasi serbuan gajah ke daerah pemukiman penduduk',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 't7mw5bxl8i3ut1jslkeea3dk',
+                                'text' =>
+                                    'c. Penelitian untuk menjelaskan ketakutan gajah pada lebah',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ys6nq98z35z216tqmms5ri48',
+                                'text' =>
+                                    'd. Perbedaan perilaku antar gajah yang berbeda lingkungan kehidupannya',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'c',
+                    ],
+                    (object) [
+                        'id' => 'cwo0f2ft2gho5tfi58azqy26',
+                        'order' => 15,
+                        'description' =>
+                            '15. Pernyataan yang paling tepat dalam menggambarkan hubungan antara paragraf 2 dan 3 adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'd1manz8r3ef8aw7hbzojx05a',
+                                'text' =>
+                                    'a.	Paragraf 2 menjelaskan mengenai penyebab gajah mengalami ketakutan pada lebah yang didukung oleh penelitian di paragraph 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'z4cd7y94pm71e58b0sx0mx6m',
+                                'text' =>
+                                    'b.	Paragraf 2 merupakan fenomena yang diteliti dan pada paragraph 3 dikemukakan penyebab terjadinya fenomena tersebut.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ov3aw05ibdmyqrrz5ym4nsyi',
+                                'text' =>
+                                    'c.	Paragraf 2 dan 3 memiliki ide yang berlawanan',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ws3zzoo99uyrtjqo1md4bort',
+                                'text' =>
+                                    'd.	Paragraf 2 mendukung yang dikemukakan di paragraph 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'gktvuwcclgl3hdkqvrz618ah',
+                                'text' =>
+                                    'e.	Tidak ada hubungan antara ide pada paragraf 2 dan 3',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'j671mo27f5l489gintdupioy',
+                        'order' => 16,
+                        'description' =>
+                            '16. Berdasarkan bacaan diatas, manakah pernyataan yang paling BENAR?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'zfcdvjwlh9c3m8t14bt2ko9t',
+                                'text' =>
+                                    'a.	Seluruh jenis gajah memiliki ketakutan pada lebah Afrika',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'jj3slkf2p2ffyvag72rcmgpc',
+                                'text' =>
+                                    'b.	Pada saat penelitian, seluruh gajah memilih menghindari kaos kaki yang berisi zat feromon lebah madu sejak awal.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ii9mj43m4btu2qxjgigaanjw',
+                                'text' =>
+                                    'c.	Gajah Asia lebih berani pada Lebah Afrika karena mereka sudah memahami perilaku Lebah Afrika, sehingga dapat mengantisipasi sengatannya.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd065eyhgyijmr53cpyrguj56',
+                                'text' =>
+                                    'd.	Gajah Asia menampilkan perilaku lebih berani daripada Gajah Afrika.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'hxnoh2a4qvcmen3f05i29wev',
+                                'text' =>
+                                    'e.	Lebah Asia menghasilkan zat feromon yang lebih sedikit daripada Lebah Afrika',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'd',
+                    ],
+                    (object) [
+                        'id' => 'lpmxp0ek3h1kvavtdflmhqms',
+                        'order' => 17,
+                        'description' =>
+                            '17. Berdasarkan informasi pada bacaan diatas, maka jawaban yang SALAH adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'svp075orw2077c0xt4205kfk',
+                                'text' =>
+                                    'a.	Sengatan lebah meskipun tidak dapat menembus kulit gajah namun akan sangat berbahaya ketika mereka menyengat di area paling sensitif gajah.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ya2bndxm46dqkduz67626tzi',
+                                'text' =>
+                                    'b.	Ketika menghadapi ancaman, maka secara langsung lebah akan mengeluaran zat feromon, yang dapat memanggil lebah lain untuk menyengat sumber ancaman',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ikjpadam2zzeno09yw6qf0m5',
+                                'text' =>
+                                    'c.	Penelitian mengenai Gajah Afrika ini dilakukan oleh peneliti dari Amerika Serikat',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'a7ubbk4fpl648fl80g2kzhil',
+                                'text' =>
+                                    'd.	Sensitifnya Gajah terhadap zat Feromon yang dikeluarkan oleh lebah mulai berkembang saat gajah berevolusi',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'y1vioxuqovc42v8glqxb8oax',
+                                'text' =>
+                                    'e.	Dalam penelitian ini, penelitian menempatkan sejumlah makanan yang dapat memancing kehadiran gajah dan lebah',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'e',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'section 5',
+                'main_paragraph' => 'Sisa-Sisa Mahakarya Canggih Kekaisaran Inca yang Nyaris Terlupakan
+Kekaisaran Inca, sebagai peradaban maju yang membentang di pesisir barat Amerika Selatan, memiliki sisa peradaban yang masih bisa dijumpai di pesisir dataran rendah hingga yang terjal di Pegunungan Andes. Keterampilan masyarakat Kekaisaran Inca penuh dengan teka-teki karena arsitektur luar biasa yang terkadang sukar dinalar orang masa kini.
+Salah satu peninggalan arsitektur dari Kekaisaran Inca adalah Machu Picchu. Reruntuhan Kekaisaran Inca tampak megah dengan benteng yang masih kokoh, menjadi tempat tinggal yang muat ribuan orang, dan tempat peribadatan. Saat ditemukan kembali tahun 1912, bangunan ini disebut sebagai "kota yang hilang". Machu Pichu berdiri di gunung setinggi 2.430 meter di atas permukaan laut, dan medannya sukar. Namun, masyarakat Kekaisaran Inca bisa membangunnya dan membuatnya mampu dihidupi penduduk. Ahli sejarah memperkirakan, pembangunanya melibatkan ribuan pekerja. Mereka mengangkat granit lokal ke tempat yang rumit ini. Ada berbagai teori bagaimana pembuatannya. Salah satunya seperti pendataran bagian puncak gunung, kemudian dilanjutkan dengan peletakan fondasi awal.
+Selanjutnya, peninggalan yang penting dari Kerajaan Inca adalah Benteng Sacsayhuamán yang terletak di Cusco, Peru. Kota Cusco adalah bekas ibu kota Kekaisaran Inca yang harus difokuskan penjagaan militernya. Maka, Benteng Sacsayhuamán didirikan di sebuah kota yang menghadap kota."Situs ini diyakini dibangun oleh peradaban Inca pada abad ke-15, pada masa pemerintahan Sapa Inca Pachacuti, dan bergungsi sebagai benteng militer dan pusat keagamaan," terang Aleksa Vučković, pegiat sejarah di Ancient Origins. Pachahuti adalah kaisar terhebat di Inca, yang dikenal sebagai "Napoleon dari Andes" karena ia memperkuat militer Kekaisaran Inca dan memperluas pengaruhnya sampai ke Chili. Yang menarik dari Benteng Sacsayhuamán adalah dinding batunya yang besar. Temboknya tidak dapat ditembus karena balok batu besar dengan berat mencapai 200 ton, terpasang sangat rapat. Situs ini juga menampilkan sejumlah bangunan lain, termasuk kuil, istana, dan air mancur, yang semuanya menawan dengan kemegahannya.
+Selain fenomena tembok yang tidak bisa ditembus, masyarakat Kekaisaran Inca juga punya sistem pertahanan bagi kotanya di Ollantaytambo. Situs ini berada di Peru Selatan, sekitar 70 km dari Cusco. Diyakini situs ini berfungsi sebagai pusat militer, agama, dan pertanian. Benteng di situs ini memiliki teras batu besar, dengan dinding setinggi 18 meter. "Dan sekali lagi, sains dibingungkan oleh keterampilan dan penguasaan yang digunakan untuk membangun tembok batu ini," ungkap Vučković. Hal ini disebabkan karena beberapa bagiannya sangat berat, tetapi diletakkan dengan presisi yang pas. Benteng ini diperlukan demi mempertahankan kota dari serangan musuh dari suku tetangga, bahkan saat melawan Spanyol. Ollantaytambo juga memiliki sejumlah kuil, istana, dan struktur bangunan lainnya. Sisa-sisa di situs ini seolah memamerkan kepandaian teknik masyarakat Kekaisaran Inca yang sangat luar biasa. Di sini, seperti di Machu Picchu, ada saluran air yang canggih dan irigasi.
+Kita mungkin berpikir bahwa hanya orang Timur Tengah dan Romawi yang mengenal sistem jalan untuk transportasi darat. Namun, ribuan kilometer di benua lain, di belahan bumi selatan sana, Kekaisaran Inca juga mengenal sistem jalan. Kekaisaran Inca memanjang di pesisir Peru sampai Cili, sehingga memerlukan lalu lintas yang memadai demi distribusi berbagai barang dan akses informasi. Jaringan jalan mereka disebut Qhapaq yang membentang 32.000 kilometer di sepanjang Pegunungan Andes. Pembangunannya berlangsung selama beberapa abad, dimulai sekitar abad ke-15 M, dan dibangun terutama menggunakan batu dan kerikil.
+Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca bukan main-main. Mereka menciptakan konsep pertanian di medan yang tidak ramah dan terjal. Agar bisa beradaptasi, sistem terasering dan irigasinya unik seperti yang ada pada Teras Moray. Moray adalah kota kuno Inca dan menjadi situs arkeologi yang terletak di Lembah Suci Peru. Teras Moray sendiri bentuknya melingkar bertingkat, yang digunakan oleh masyarakat Kekaisaran Inca untuk bereksperimen untuk pertanian mereka.
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'tttdy1tk2ynah4le7axgkrnb',
+                        'order' => 18,
+                        'description' =>
+                            '18. Kaisar yang membangun Benteng Sacsayhuamán adalah…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'les3vy40o77kck59ywc3lpra',
+                                'text' => 'a. Manchu Picu',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'umjwedoeof8dpsr86wkq4z8h',
+                                'text' => 'b. Moray',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n4d1co0mxz6ylgcls1ara3dg',
+                                'text' => 'c. Vučković',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'zr79hll0imezns8917th5tou',
+                                'text' => 'd. Saka Inca Pachacuti',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n3ib58cz9tlipg6alkixkkop',
+                                'text' => 'e. Kaisar Cusco',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'c',
+                    ],
+                    (object) [
+                        'id' => 'lm4012a2tly9dg2e01ygyyco',
+                        'order' => 19,
+                        'description' =>
+                            '19. Bukti - bukti kemampuan bangsa Inca dalam membangun arsitektur yang megah, kokoh dan proses pembangunannya belum dapat dijelaskan oleh nalar manusia dijelaskan pada paragraf…',
+                        'choices' => [
+                            (object) [
+                                'id' => 'jg1gbvkk6h0bb82boza3ookc',
+                                'text' => 'a. Paragraf 1 dan 2',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'd4z32aonz4f2jxq3c4pw51zs',
+                                'text' => 'b. Paragraf 1 dan 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'ncgxmjj6cvzi2wnwwjxkbujc',
+                                'text' => 'c. Paragraf 2 dan 3',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n0ipy4ok91omb8p4if9v3y83',
+                                'text' => 'd. Paragraf 1',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'n703gp6gruilidbz0uitajqi',
+                                'text' => 'e. Paragraf 1 dan 4',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'b',
+                    ],
+                    (object) [
+                        'id' => 'pn6b72njvyp32z65ylzvvqxn',
+                        'order' => 20,
+                        'description' =>
+                            '20. Berdasarkan bacaan diatas, manakah jawaban yang pasti SALAH?',
+                        'choices' => [
+                            (object) [
+                                'id' => 'f66k3nbwz2mwbcdb4qqfihnj',
+                                'text' =>
+                                    'a. Bentuk Teras Moray adalah bertingkat dan memanjang sesuai dengan bentuk area pertanian bangsa Inca',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'mndtlceu1t37ltt89xcxe2jo',
+                                'text' =>
+                                    'b. Salah satu ciri kemegahan Bangsa Inca adalah proses pembangunannya yang memakan waktu berabad – abad karena situasi pembangunan yang sulit.',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'qb0oqi9lm2afwubjh49epl82',
+                                'text' =>
+                                    'c. Proses distribusi barang bagi bangsa Inca dapat berjalan dengan lancar dengan adanya 32.000 km jalan darat yang membentang di Pegunungan Andes',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'b11lkbr5ulby2m4c2n4o6i2y',
+                                'text' =>
+                                    'd. Manchu Picu adalah area tempat tinggal dan peribadatan bangsa Inca',
+                                'image_url' => null,
+                            ],
+                            (object) [
+                                'id' => 'aidxp4wpbkbh5tiq7wl9wb00',
+                                'text' =>
+                                    'e. Benteng Ollantaytambo adalah benteng yang dibangun untuk melindungi diri dari serangan bangsa Spanyol.',
+                                'image_url' => null,
+                            ],
+                        ],
+                        'answer' => 'a',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $questions->all();
+    }
+
+    public function getWorkingMemoryQuestions(): array
+    {
+        $questions = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => 'easy',
+                'instructions' =>
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar. ',
+                'detail' => [
+                    (object) [
+                        'id' => 'rgzmhbzmvtgrs4k97p3k3afg',
+                        'order' => 1,
+                        'description' => 'C - 8- L - 3',
+                        'answer' => 'C - L - 8 - 3',
+                    ],
+                    (object) [
+                        'id' => 'g9l8txwshgwvh035ic00y902',
+                        'order' => 2,
+                        'description' => 'G - 6 - S - 1',
+                        'answer' => 'G - S - 6 - 1',
+                    ],
+                    (object) [
+                        'id' => 'vr7lj3f2achuyl141inxc4cf',
+                        'order' => 3,
+                        'description' => 'F - 9 - W - 7',
+                        'answer' => 'F - W - 9 - 7',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => 'medium',
+                'instructions' =>
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 'rbshg5ic4m51179r75ief5bb',
+                        'order' => 4,
+                        'description' => '2 - R - 1 - T - 6 - K',
+                        'answer' => ' R - T - K - 2 - 1 - 6',
+                    ],
+                    (object) [
+                        'id' => 'htc77fcjn27ht20y9hrtrv92',
+                        'order' => 5,
+                        'description' => '5 - L - 2 - S - 7 - K',
+                        'answer' => 'L - S - K - 5 - 2 - 7',
+                    ],
+                    (object) [
+                        'id' => 'eoqcrpe2vb2nu3meuuks7d1a',
+                        'order' => 6,
+                        'description' => 'N - 1 - Q - 5 - W - 7',
+                        'answer' => 'N - Q - W - 1 - 5 - 7 ',
+                    ],
+                    (object) [
+                        'id' => 'qqtgapk1nk69i777tapq11ks',
+                        'order' => 7,
+                        'description' => 'K - 3 - M - 7 - P - 2',
+                        'answer' => 'K - M - P - 3 - 7 - 2',
+                    ],
+                    (object) [
+                        'id' => 'kcwb7zfs0adp15j87lpfmfic',
+                        'order' => 8,
+                        'description' => '8 - N - 5 - K - 4 - S',
+                        'answer' => 'N - K - S - 8 - 5 - 4',
+                    ],
+                    (object) [
+                        'id' => 'sfwhsbjpa4tw47y44uid8fqs',
+                        'order' => 9,
+                        'description' => '9 - R - 5 - M - 1 - K',
+                        'answer' => 'R - M - K - 9 - 5 - 1',
+                    ],
+                    (object) [
+                        'id' => 'klbbhkd97m1aee5ola2ciwhy',
+                        'order' => 10,
+                        'description' => 'P - 7 - S - 2 - K - 4 - R',
+                        'answer' => 'P - S - K - R - 7 - 2 - 4',
+                    ],
+                    (object) [
+                        'id' => 'veprkaptampkj4s4vo29fr6w',
+                        'order' => 11,
+                        'description' => '8 - K - 0 - J - 2 -  S - 5',
+                        'answer' => 'K - J - S - 8 - 0 - 2 - 5',
+                    ],
+                    (object) [
+                        'id' => 'csf6xd1jngmdplylxio3wx7h',
+                        'order' => 12,
+                        'description' => '7 - S - 2 - L - 5 - P - 35',
+                        'answer' => 'S - L - P - 7 - 2 - 5 - 3',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => 'hard',
+                'instructions' =>
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut berkebalikan dari urutan munculnya angka dan huruf pada layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 's5jc6gm8e26xs7g742ek5spt',
+                        'order' => 13,
+                        'description' => 'D - 6 - L - 1 - E - 7 - R - 3 - B',
+                        'answer' => 'B - R - E - L - D - 3 - 7 - 1 - 6',
+                    ],
+                    (object) [
+                        'id' => 'cbsmmiqx3k50xjrm4dcveq2x',
+                        'order' => 14,
+                        'description' => 'F - 8 - U - 3 - J - 2 - T - 5 - D',
+                        'answer' => 'D - T - J - F - 5 - 2 - 3 - 8',
+                    ],
+                    (object) [
+                        'id' => 'thz0hjkhexbf37hd8m48ixbw',
+                        'order' => 15,
+                        'description' => '1 - J - 0 - X - 4 - A - 6 - S - 9',
+                        'answer' => 'S - A - X - J - 9 - 6 - 4 - 0 - 1 ',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $questions->all();
+    }
 }

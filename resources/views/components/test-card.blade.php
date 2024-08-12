@@ -58,7 +58,7 @@
             <div
                 class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1"
             >
-                <p class="text-center text-xs font-medium text-[#2563EB]">
+                <p class="text-center text-xs font-medium text-badge-blue">
                     {{ $object->shift }}
                 </p>
             </div>

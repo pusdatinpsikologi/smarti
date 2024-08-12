@@ -2,8 +2,8 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Illuminate\Support\Facades\Session;
-use App\Services\myTests\MyTestServices;
+use App\Services\MyTests\MyTestServices;
+use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.test')] class extends Component {
     #[Locked]
@@ -16,7 +16,6 @@ new #[Layout('layouts.test')] class extends Component {
     public $subtest;
 
     public string $answer;
-    // todo get pargraph from filter from all question && reconfig questionAt system
     public $selectedAnswer;
     public $totalQuestions;
     public $questionsLists = [];
@@ -56,16 +55,25 @@ new #[Layout('layouts.test')] class extends Component {
         }
     }
 
-    public function saveAnswer()
+    public function saveAnswer($questionID)
     {
+        $isUpdated = false;
         $allAnswer = session('answer', []);
-        $currentAnswer = (object) [
-            'subtestId' => $this->subtestId,
-            'questionId' => 1,
-            'answer' => $this->answer,
-        ];
-        $allAnswer[] = $currentAnswer;
-        session(['answer' => $allAnswer]);
+        foreach ($allAnswer as $index => $answer) {
+            if ($answer->questionId == $questionID) {
+                $allAnswer[$index]->answer = $this->selectedAnswer['text'];
+                $isUpdated = true;
+                break;
+            }
+        }
+        if (! $isUpdated) {
+            $currentAnswer = (object) [
+                'subtestId' => $this->subtestId,
+                'questionId' => $questionID,
+                'answer' => $this->answer,
+            ];
+            $allAnswer[] = $currentAnswer;
+        }
     }
 
     public function showResult()
@@ -74,9 +82,16 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
-        // dd($this->questionsParagraph);
         if ($this->questionAt >= $this->totalQuestions) {
             return;
+        }
+        // save answer
+        if (! empty($this->selectedAnswer)) {
+            $this->selectedAnswer = json_decode($this->selectedAnswer, true);
+            $this->answer = $this->selectedAnswer['text'];
+            $questionId = $this->questionsLists[$this->questionAt - 1]->id;
+            $this->saveAnswer($questionId);
+            $this->selectedAnswer = [];
         }
         $this->questionAt = $this->questionAt + 1;
         foreach ($this->subtest->questions as $items) {
@@ -90,7 +105,6 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
-        // todo save jawaban ke session ,nomer pertanyaan , object jawaban
     }
     public function previous()
     {
@@ -145,7 +159,9 @@ new #[Layout('layouts.test')] class extends Component {
 
 <div class="flex h-[100vh] flex-col">
     {{-- header --}}
-    <div class="h-[100px] w-full bg-white px-[42px] py-[20px]">
+    <div
+        class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
+    >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
     </div>
@@ -163,7 +179,9 @@ new #[Layout('layouts.test')] class extends Component {
                 <script>
                     const videoPreview = document.getElementById('videoPreview');
                     try {
-                        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            video: true
+                        });
                         videoPreview.srcObject = stream;
                         const mediaRecorder = new MediaRecorder(stream);
                         mediaRecorder.start();
@@ -201,9 +219,9 @@ new #[Layout('layouts.test')] class extends Component {
                     class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                 >
                     <div
-                        class="flex h-[16px] w-[16px] items-center justify-center rounded-md border bg-white group-has-[:checked]:bg-[#2563EB]"
+                        class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
                     >
-                        <x-icon-checklist class="text-white" />
+                        <x-icon-check class="h-full w-full text-white" />
                     </div>
 
                     <input
@@ -211,7 +229,7 @@ new #[Layout('layouts.test')] class extends Component {
                         name="{{ $item->id }}"
                         id="{{ $item->id }}"
                         wire:model="selectedAnswer"
-                        value="{{ $item->id }}"
+                        value="{{ json_encode(['id' => $item->id, 'text' => $item->text]) }}"
                         class="hidden"
                     />
 
@@ -222,7 +240,7 @@ new #[Layout('layouts.test')] class extends Component {
     </div>
     {{-- footer --}}
     <div
-        class="flex h-[100px] w-full items-center justify-between bg-white px-[42px]"
+        class="flex h-[100px] w-full items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
             class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"

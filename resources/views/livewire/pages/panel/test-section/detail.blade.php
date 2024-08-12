@@ -4,13 +4,14 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-use App\Services\myTests\MyTestServices;
+use App\Services\MyTests\MyTestServices;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
     private $testServices;
     public $test;
+    public array $listOfSubtest;
 
     public function boot()
     {
@@ -21,6 +22,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
+        $this->listOfSubtest = $this->test->subtests;
     }
 
     public function next()
@@ -77,42 +79,16 @@ new #[Layout('layouts.app')] class extends Component {
             <dt class="font-semibold">Subtest</dt>
 
             <ul class="flex flex-col">
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Similarities
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Vocabulary
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Block Design
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Matrix Reasoning
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Figure Weights
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Digit Span and Coding
-                </li>
+                @foreach ($this->listOfSubtest as $item)
+                    <li
+                        class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                    >
+                        <span
+                            class="h-1.5 w-1.5 rounded-full bg-gray-400"
+                        ></span>
+                        {{ $item->measuring_instrument }}
+                    </li>
+                @endforeach
             </ul>
 
             <dt class="font-semibold">Total Waktu</dt>
@@ -152,7 +128,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="ml-2">09.00 - 10.00 WIB</span>
             </p>
             <span
-                class="border-badge-outline-blue text-badge-blue rounded-full border px-4 py-2"
+                class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
             >
                 Shift 1
             </span>
@@ -163,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
             Teknis Pelaksanaan
             <hr class="w-full" />
         </h4>
-        <ol class="text-tertiary-gray ml-5 list-decimal">
+        <ol class="ml-5 list-decimal text-tertiary-gray">
             <li>
                 Mohon gunakan browser Mozilla Firefox atau Google Chrome versi
                 terbaru.
