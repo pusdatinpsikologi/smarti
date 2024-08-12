@@ -20,7 +20,8 @@ new #[Layout('layouts.test')] class extends Component {
     public $totalQuestions;
     public $questionsLists = [];
     public $questionsParagraph;
-    public $questionAt = 1;
+    public $questionAt = 2;
+    public $questionID;
 
     public function boot()
     {
@@ -32,6 +33,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
         $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
+
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
             $this->totalQuestions = count($this->questionsLists);
@@ -42,15 +44,24 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        if (!empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
     }
 
-    public function saveAnswer($questionID)
+    public function saveAnswer()
     {
         $isUpdated = false;
         $allAnswer = session('answer', []);
         foreach ($allAnswer as $index => $answer) {
-            if ($answer->questionId == $questionID) {
-                $allAnswer[$index]->answer = $this->selectedAnswer['text'];
+            if ($answer->questionId == $this->questionID) {
+                $allAnswer[$index]->answer = $this->selectedAnswer;
                 $isUpdated = true;
                 break;
             }
@@ -58,7 +69,7 @@ new #[Layout('layouts.test')] class extends Component {
         if (!$isUpdated) {
             $currentAnswer = (object) [
                 'subtestId' => $this->subtestId,
-                'questionId' => $questionID,
+                'questionId' => $this->questionID,
                 'answer' => $this->answer,
             ];
             $allAnswer[] = $currentAnswer;
@@ -71,15 +82,15 @@ new #[Layout('layouts.test')] class extends Component {
     }
     public function next()
     {
+        // todo update questionAt sesuai next , simpan selectedAnswer dengan nilai setelahnya
         if ($this->questionAt >= $this->totalQuestions) {
             return;
         }
         // save answer
         if (!empty($this->selectedAnswer)) {
-            $this->selectedAnswer = json_decode($this->selectedAnswer, true);
-            $this->answer = $this->selectedAnswer['text'];
-            $questionId = $this->questionsLists[$this->questionAt - 1]->id;
-            $this->saveAnswer($questionId);
+            $this->selectedAnswer = $this->selectedAnswer;
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
             $this->selectedAnswer = [];
         }
         $this->questionAt = $this->questionAt + 1;
@@ -186,8 +197,8 @@ new #[Layout('layouts.test')] class extends Component {
                     </div>
 
                     <input type="radio" name="{{ $item->id }}" id="{{ $item->id }}"
-                        wire:model="selectedAnswer"
-                        value="{{ json_encode(['id' => $item->id, 'text' => $item->text]) }}" class="hidden" />
+                        wire:model="selectedAnswer" value="{{ $item->text }}" class="hidden"
+                        {{ $this->selectedAnswer == $item->text ? 'checked' : '' }} />
 
                     {{ $item->text }}
                 </label>
