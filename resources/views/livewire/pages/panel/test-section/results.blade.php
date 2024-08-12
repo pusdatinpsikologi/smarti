@@ -236,3 +236,10 @@ new #[Layout('layouts.confirmation')] class extends Component {
 
     <br class="col-span-1" />
 </section>
+
+@script
+    <script>
+        const jsConfetti = new JSConfetti();
+        jsConfetti.addConfetti();
+    </script>
+@endscript
