@@ -31,12 +31,23 @@ new #[Layout('layouts.test')] class extends Component {
     {
         $this->testId = $id;
         $this->subtestId = $subtestId;
-        $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
+        $this->subtest = $this->testServices->getSubtestById(
+            $id,
+            $this->subtestId,
+        );
         foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn ($items) => $items->detail,
+                    $this->subtest->questions,
+                ),
+            );
             $this->totalQuestions = count($this->questionsLists);
             foreach ($items->detail as $item) {
-                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
                     $this->questionsParagraph = $items->main_paragraph;
                     break;
                 }
@@ -55,7 +66,7 @@ new #[Layout('layouts.test')] class extends Component {
                 break;
             }
         }
-        if (!$isUpdated) {
+        if (! $isUpdated) {
             $currentAnswer = (object) [
                 'subtestId' => $this->subtestId,
                 'questionId' => $questionID,
@@ -75,7 +86,7 @@ new #[Layout('layouts.test')] class extends Component {
             return;
         }
         // save answer
-        if (!empty($this->selectedAnswer)) {
+        if (! empty($this->selectedAnswer)) {
             $this->selectedAnswer = json_decode($this->selectedAnswer, true);
             $this->answer = $this->selectedAnswer['text'];
             $questionId = $this->questionsLists[$this->questionAt - 1]->id;
@@ -85,7 +96,10 @@ new #[Layout('layouts.test')] class extends Component {
         $this->questionAt = $this->questionAt + 1;
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
-                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
                     $this->questionsParagraph = $items->main_paragraph;
                     break;
                 }
@@ -100,7 +114,10 @@ new #[Layout('layouts.test')] class extends Component {
         $this->questionAt = $this->questionAt - 1;
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
-                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
                     $this->questionsParagraph = $items->main_paragraph;
                     break;
                 }
@@ -110,17 +127,28 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function calculateSubtestScore()
     {
-        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+        $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId,
+        );
     }
     public function selectQuestion($value)
     {
         $this->questionAt = $value;
         foreach ($this->subtest->questions as $items) {
             // todo get paragraph by id from detail
-            $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn ($items) => $items->detail,
+                    $this->subtest->questions,
+                ),
+            );
             $this->totalQuestions = count($this->questionsLists);
             foreach ($items->detail as $item) {
-                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
                     $this->questionsParagraph = $items->main_paragraph;
                     break;
                 }
@@ -131,7 +159,9 @@ new #[Layout('layouts.test')] class extends Component {
 
 <div class="flex h-[100vh] flex-col">
     {{-- header --}}
-    <div class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
+    <div
+        class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
+    >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
     </div>
@@ -140,7 +170,8 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- camera & timer --}}
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
-                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-[#E5E7EB]">
+                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-[#E5E7EB]"
+            >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </div>
 
@@ -161,14 +192,17 @@ new #[Layout('layouts.test')] class extends Component {
             @endscript
 
             <div
-                class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm">
+                class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm"
+            >
                 <x-icon-timer class="mr-[5px]" />
                 01:20
             </div>
             <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
         </div>
         {{-- question --}}
-        <div class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]">
+        <div
+            class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
+        >
             <p class="h-[300px] w-full overflow-x-hidden overflow-y-scroll">
                 {{ $this->questionsParagraph }}
             </p>
@@ -176,18 +210,28 @@ new #[Layout('layouts.test')] class extends Component {
                 {{ $this->questionsLists[$this->questionAt - 1]->description ?? '' }}
             </p>
         </div>
-        <div class="mt-[100px] flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]">
+        <div
+            class="mt-[100px] flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]"
+        >
             @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $item)
-                <label for="{{ $item->id }}"
-                    class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]">
+                <label
+                    for="{{ $item->id }}"
+                    class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                >
                     <div
-                        class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue">
+                        class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
+                    >
                         <x-icon-check class="h-full w-full text-white" />
                     </div>
 
-                    <input type="radio" name="{{ $item->id }}" id="{{ $item->id }}"
+                    <input
+                        type="radio"
+                        name="{{ $item->id }}"
+                        id="{{ $item->id }}"
                         wire:model="selectedAnswer"
-                        value="{{ json_encode(['id' => $item->id, 'text' => $item->text]) }}" class="hidden" />
+                        value="{{ json_encode(['id' => $item->id, 'text' => $item->text]) }}"
+                        class="hidden"
+                    />
 
                     {{ $item->text }}
                 </label>
@@ -195,27 +239,40 @@ new #[Layout('layouts.test')] class extends Component {
         </div>
     </div>
     {{-- footer --}}
-    <div class="flex h-[100px] w-full items-center justify-between border-t border-neutral-200 bg-white px-[42px]">
-        <button class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous()">
+    <div
+        class="flex h-[100px] w-full items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
+    >
+        <button
+            class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
+            wire:click="previous()"
+        >
             Sebelumnya
         </button>
         <div class="justify-center text-center">
             <p class="mb-[10px] text-sm font-semibold">
                 Total soal {{ $this->totalQuestions ?? '' }}
             </p>
-            <select name="" id="" wire:model="questionAt"
+            <select
+                name=""
+                id=""
+                wire:model="questionAt"
                 wire:change="selectQuestion($event.target.value)"
-                class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800">
+                class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800"
+            >
                 @foreach ($this->questionsLists as $item)
-                    <option value="{{ $item->order }}" class="block appearance-none p-2 font-bold">
+                    <option
+                        value="{{ $item->order }}"
+                        class="block appearance-none p-2 font-bold"
+                    >
                         Soal ke {{ $item->order }}
                     </option>
                 @endforeach
             </select>
         </div>
-        <button class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
-            wire:click="next()">
+        <button
+            class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
+            wire:click="next()"
+        >
             Selanjutnya
         </button>
     </div>

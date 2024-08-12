@@ -11,6 +11,7 @@ new #[Layout('layouts.app')] class extends Component {
     public string $testId;
     private $testServices;
     public $test;
+    public array $listOfSubtest;
 
     public function boot()
     {
@@ -21,6 +22,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
+        $this->listOfSubtest = $this->test->subtests;
     }
 
     public function next()
@@ -77,42 +79,16 @@ new #[Layout('layouts.app')] class extends Component {
             <dt class="font-semibold">Subtest</dt>
 
             <ul class="flex flex-col">
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Similarities
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Vocabulary
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Block Design
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Matrix Reasoning
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Figure Weights
-                </li>
-                <li
-                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    Digit Span and Coding
-                </li>
+                @foreach ($this->listOfSubtest as $item)
+                    <li
+                        class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                    >
+                        <span
+                            class="h-1.5 w-1.5 rounded-full bg-gray-400"
+                        ></span>
+                        {{ $item->measuring_instrument }}
+                    </li>
+                @endforeach
             </ul>
 
             <dt class="font-semibold">Total Waktu</dt>
