@@ -4,6 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTests\MyTestServices;
 use Livewire\Attributes\Locked;
+use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.test')] class extends Component {
     #[Locked]
@@ -20,7 +21,8 @@ new #[Layout('layouts.test')] class extends Component {
     public $totalQuestions;
     public $questionsLists = [];
     public $questionsParagraph;
-    public $questionAt = 1;
+    public $questionAt;
+    public $questionID;
 
     public function boot()
     {
@@ -35,6 +37,8 @@ new #[Layout('layouts.test')] class extends Component {
             $id,
             $this->subtestId,
         );
+        $this->questionAt = Session::get('questionAt') ?? 1;
+
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -53,15 +57,25 @@ new #[Layout('layouts.test')] class extends Component {
                 }
             }
         }
+
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        if (! empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
     }
 
-    public function saveAnswer($questionID)
+    public function saveAnswer()
     {
         $isUpdated = false;
         $allAnswer = session('answer', []);
         foreach ($allAnswer as $index => $answer) {
-            if ($answer->questionId == $questionID) {
-                $allAnswer[$index]->answer = $this->selectedAnswer['text'];
+            if ($answer->questionId == $this->questionID) {
+                $allAnswer[$index]->answer = $this->selectedAnswer;
                 $isUpdated = true;
                 break;
             }
@@ -69,31 +83,29 @@ new #[Layout('layouts.test')] class extends Component {
         if (! $isUpdated) {
             $currentAnswer = (object) [
                 'subtestId' => $this->subtestId,
-                'questionId' => $questionID,
+                'questionId' => $this->questionID,
                 'answer' => $this->answer,
             ];
             $allAnswer[] = $currentAnswer;
         }
+        session(['answer' => $allAnswer]);
     }
 
-    public function showResult()
-    {
-        $this->testServices->getAllAnswer();
-    }
     public function next()
     {
-        if ($this->questionAt >= $this->totalQuestions) {
-            return;
-        }
         // save answer
         if (! empty($this->selectedAnswer)) {
-            $this->selectedAnswer = json_decode($this->selectedAnswer, true);
-            $this->answer = $this->selectedAnswer['text'];
-            $questionId = $this->questionsLists[$this->questionAt - 1]->id;
-            $this->saveAnswer($questionId);
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
             $this->selectedAnswer = [];
+
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
         }
-        $this->questionAt = $this->questionAt + 1;
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
@@ -111,7 +123,7 @@ new #[Layout('layouts.test')] class extends Component {
         if ($this->questionAt <= 1) {
             return;
         }
-        $this->questionAt = $this->questionAt - 1;
+        $this->changeSelectedAnswer($this->questionAt - 1);
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
@@ -127,16 +139,27 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function calculateSubtestScore()
     {
-        $this->testServices->calculateSubtestScore(
+        $subtestScore = $this->testServices->calculateSubtestScore(
             $this->testId,
             $this->subtestId,
         );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true,
+        );
     }
+
     public function selectQuestion($value)
     {
         $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
         foreach ($this->subtest->questions as $items) {
-            // todo get paragraph by id from detail
             $this->questionsLists = array_merge(
                 ...array_map(
                     fn ($items) => $items->detail,
@@ -155,6 +178,20 @@ new #[Layout('layouts.test')] class extends Component {
             }
         }
     }
+    public function changeSelectedAnswer($at)
+    {
+        $allAnswer = Session::get('answer');
+        $this->questionAt = $at;
+        Session::put('questionAt', $at);
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+        if (! empty($allAnswer)) {
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
@@ -163,7 +200,9 @@ new #[Layout('layouts.test')] class extends Component {
         class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
-        <h2 class="font-quicksand text-3xl font-bold">Similarities</h2>
+        <h2 class="font-quicksand text-3xl font-bold">
+            {{ $this->subtest->measuring_instrument }}
+        </h2>
     </div>
     {{-- content --}}
     <div class="relative flex flex-1">
@@ -229,8 +268,9 @@ new #[Layout('layouts.test')] class extends Component {
                         name="{{ $item->id }}"
                         id="{{ $item->id }}"
                         wire:model="selectedAnswer"
-                        value="{{ json_encode(['id' => $item->id, 'text' => $item->text]) }}"
+                        value="{{ substr($item->text, 0, 1) }}"
                         class="hidden"
+                        {{ $this->selectedAnswer == substr($item->text, 0, 1) ? 'checked' : '' }}
                     />
 
                     {{ $item->text }}
@@ -244,7 +284,7 @@ new #[Layout('layouts.test')] class extends Component {
     >
         <button
             class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous()"
+            wire:click="previous"
         >
             Sebelumnya
         </button>
@@ -269,11 +309,22 @@ new #[Layout('layouts.test')] class extends Component {
                 @endforeach
             </select>
         </div>
-        <button
-            class="rounded-lg bg-[#1982D2] px-[16px] py-[14px] text-[15px] font-semibold text-white"
-            wire:click="next()"
-        >
-            Selanjutnya
-        </button>
+
+        @if ($this->questionAt === $this->totalQuestions)
+            <x-primary-button
+                type="button"
+                wire:click="calculateSubtestScore"
+                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            >
+                Selesai
+            </x-primary-button>
+        @else
+            <button
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+                wire:click="next"
+            >
+                Selanjutnya
+            </button>
+        @endif
     </div>
 </div>

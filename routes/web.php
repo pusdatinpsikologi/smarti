@@ -47,11 +47,8 @@ Volt::route(
     ->middleware('auth')
     ->name('my-test/{id}/subtest/{subtestId}');
 
-Volt::route(
-    'my-test/{id}/subtest/{subtestId}/results',
-    'pages.panel.test-section.results'
-)
+Volt::route('my-test/{id}/results', 'pages.panel.test-section.results')
     ->middleware('auth')
-    ->name('my-test/{id}/subtest/{subtestId}/results');
+    ->name('my-test/{id}/results');
 
 require __DIR__ . '/auth.php';
