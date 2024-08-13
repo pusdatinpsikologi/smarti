@@ -20,7 +20,7 @@ export default {
                 quicksand: ['Quicksand', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                'black-ui': '1F2937',
+                'black-ui': '#1F2937',
                 'purple-ui': '#9370db',
                 'yellow-ui': '#F3D400',
                 'soft-blue-ui': '#F7FBFF',
