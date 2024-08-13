@@ -11,7 +11,7 @@
         name="test"
         id=""
         value="daadad"
-        class="block border border-[#E5E7EB]"
+        class="block border border-gray-200"
         wire:click="test($event.target.checked)"
     />
     <label for="test" class="select-none text-sm">

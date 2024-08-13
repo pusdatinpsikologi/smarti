@@ -3,6 +3,7 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTests\MyTestServices;
+use App\Services\MyTests\Subtests;
 use Livewire\Attributes\Locked;
 use Illuminate\Support\Facades\Session;
 
@@ -209,7 +210,7 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- camera & timer --}}
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
-                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-[#E5E7EB]"
+                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
             >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </div>
@@ -231,12 +232,12 @@ new #[Layout('layouts.test')] class extends Component {
             @endscript
 
             <div
-                class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-center text-[12px] shadow-sm"
+                class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-gray-200 bg-white text-center text-[12px] shadow-sm"
             >
                 <x-icon-timer class="mr-[5px]" />
                 01:20
             </div>
-            <div class="w-[1px] flex-1 bg-[#E5E7EB]"></div>
+            <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
         {{-- question --}}
         <div
@@ -283,7 +284,7 @@ new #[Layout('layouts.test')] class extends Component {
         class="flex h-[100px] w-full items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
-            class="has-[:disabled]: rounded-lg bg-[#E5E7EB] px-[16px] py-[14px] text-[15px] font-semibold"
+            class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
             wire:click="previous"
         >
             Sebelumnya

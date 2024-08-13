@@ -63,7 +63,7 @@
                 </p>
             </div>
         </div>
-        <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+        <div class="h-[1px] w-full bg-gray-200"></div>
 
         <x-primary-button
             type="button"

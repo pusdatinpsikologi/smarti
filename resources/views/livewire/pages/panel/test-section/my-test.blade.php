@@ -62,7 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
                 />
                 <input
                     type="text"
-                    class="mr-[113px] h-[38px] w-[239px] border-[#E5E7EB] bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
+                    class="mr-[113px] h-[38px] w-[239px] border-gray-200 bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
                     placeholder="Cari Tes"
                     style="border-width: 0 0 1px"
                     wire:change="search"
