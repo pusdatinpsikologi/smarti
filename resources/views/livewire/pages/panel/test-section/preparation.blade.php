@@ -154,40 +154,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
                 Aktifkan Kamera
             </span>
         </label>
-
-        @script
-            <script>
-                const videoPreview = document.getElementById('videoPreview');
-                const startRecordingButton =
-                    document.getElementById('camera_check');
-                let mediaRecorder;
-
-                startRecordingButton.addEventListener('change', async () => {
-                    if (startRecordingButton.checked) {
-                        try {
-                            const stream =
-                                await navigator.mediaDevices.getUserMedia({
-                                    video: true,
-                                });
-
-                            videoPreview.srcObject = stream;
-                            mediaRecorder = new MediaRecorder(stream);
-
-                            mediaRecorder.start();
-                        } catch (error) {
-                            window.alert('Error starting recording:', error);
-                        }
-                    } else {
-                        if (
-                            mediaRecorder &&
-                            mediaRecorder.state === 'recording'
-                        ) {
-                            mediaRecorder.stop();
-                        }
-                    }
-                });
-            </script>
-        @endscript
     </article>
 
     <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
@@ -244,3 +210,32 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </x-primary-button>
     </article>
 </section>
+
+@script
+    <script>
+        const videoPreview = document.getElementById('videoPreview');
+        const startRecordingButton = document.getElementById('camera_check');
+        let mediaRecorder;
+
+        startRecordingButton.addEventListener('change', async () => {
+            if (startRecordingButton.checked) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: true,
+                    });
+
+                    videoPreview.srcObject = stream;
+                    mediaRecorder = new MediaRecorder(stream);
+
+                    mediaRecorder.start();
+                } catch (error) {
+                    window.alert('Error starting recording:', error);
+                }
+            } else {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+            }
+        });
+    </script>
+@endscript

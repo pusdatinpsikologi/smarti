@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Livewire\Components;
+
+use App\Services\MyTests\MyTestServices;
+use Livewire\Component;
+use Illuminate\Support\Facades\Session;
+
+class ReadingComprehensionQuestions extends Component
+{
+    public string $answer;
+    public $selectedAnswer;
+    public $totalQuestions;
+    public $questionsLists = [];
+    public $questionsParagraph;
+    public $questionAt;
+    public $questionID;
+    private $testServices;
+
+    public $subtest;
+    public string $subtestId;
+    public string $testId;
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+    }
+
+    public function mount()
+    {
+        $this->questionAt = Session::get('questionAt') ?? 1;
+
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn($items) => $items->detail,
+                    $this->subtest->questions
+                )
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
+
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        if (!empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
+
+    public function selectQuestion($value)
+    {
+        $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn($items) => $items->detail,
+                    $this->subtest->questions
+                )
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
+    }
+    public function changeSelectedAnswer($at)
+    {
+        $allAnswer = Session::get('answer');
+        $this->questionAt = $at;
+        Session::put('questionAt', $at);
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+        if (!empty($allAnswer)) {
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
+
+    public function previous()
+    {
+        if ($this->questionAt <= 1) {
+            return;
+        }
+        $this->changeSelectedAnswer($this->questionAt - 1);
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
+    }
+
+    public function next()
+    {
+        // save answer
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
+        }
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->main_paragraph;
+                    break;
+                }
+            }
+        }
+    }
+
+    public function saveAnswer()
+    {
+        $isUpdated = false;
+        $allAnswer = session('answer', []);
+        foreach ($allAnswer as $index => $answer) {
+            if ($answer->questionId == $this->questionID) {
+                $allAnswer[$index]->answer = $this->selectedAnswer;
+                $isUpdated = true;
+                break;
+            }
+        }
+        if (!$isUpdated) {
+            $currentAnswer = (object) [
+                'subtestId' => $this->subtestId,
+                'questionId' => $this->questionID,
+                'answer' => $this->answer,
+            ];
+            $allAnswer[] = $currentAnswer;
+        }
+        session(['answer' => $allAnswer]);
+    }
+
+    public function calculateSubtestScore()
+    {
+        $subtestScore = $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId
+        );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true
+        );
+    }
+
+    public function render()
+    {
+        return view('livewire.components.reading-comprehension-questions');
+    }
+}

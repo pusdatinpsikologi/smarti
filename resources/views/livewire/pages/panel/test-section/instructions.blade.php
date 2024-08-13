@@ -152,20 +152,6 @@ new #[Layout('layouts.confirmation')] class extends Component {
             ></video>
         </figure>
 
-        @script
-            <script>
-                const videoPreview = document.getElementById('videoPreview');
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                    videoPreview.srcObject = stream;
-                    const mediaRecorder = new MediaRecorder(stream);
-                    mediaRecorder.start();
-                } catch (error) {
-                    window.alert('Error starting recording:', error);
-                }
-            </script>
-        @endscript
-
         <dl>
             <dt class="mt-5 text-nowrap text-base font-semibold">
                 Total Waktu
@@ -305,3 +291,17 @@ new #[Layout('layouts.confirmation')] class extends Component {
         </x-primary-button>
     </article>
 </section>
+
+@script
+    <script>
+        const videoPreview = document.getElementById('videoPreview');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            videoPreview.srcObject = stream;
+            const mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.start();
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
+    </script>
+@endscript
