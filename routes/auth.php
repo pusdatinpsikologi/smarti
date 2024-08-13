@@ -4,62 +4,56 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::middleware("guest")->group(function () {
-    Volt::route("register", "pages.auth.register")->name("register");
+Route::middleware('guest')->group(function () {
+    Volt::route('register', 'pages.auth.register')->name('register');
 
-    Volt::route("login", "pages.auth.login")->name("login");
+    Volt::route('login', 'pages.auth.login')->name('login');
 
-    Volt::route("forgot-password", "pages.auth.forgot-password")->name(
-        "password.request"
+    Volt::route('forgot-password', 'pages.auth.forgot-password')->name(
+        'password.request'
     );
 
-    Volt::route("reset-password/{token}", "pages.auth.reset-password")->name(
-        "password.reset"
+    Volt::route('reset-password/{token}', 'pages.auth.reset-password')->name(
+        'password.reset'
     );
 
-    Volt::route("sent-email", "pages.auth.sent-email")->name(
-        "sent.email"
-    );
+    Volt::route('sent-email', 'pages.auth.sent-email')->name('sent.email');
 
-    Volt::route("register/company/user-profile", "pages.auth.register.company.user-profile")->name(
-        "register.company.user.profile"
-    );
+    Volt::route(
+        'register/company/user-profile',
+        'pages.auth.register.company.user-profile'
+    )->name('register.company.user.profile');
 
-    Volt::route("register/company/company-profile", "pages.auth.register.company.company-profile")->name(
-        "register.company.company.profile"
-    );
+    Volt::route(
+        'register/company/company-profile',
+        'pages.auth.register.company.company-profile'
+    )->name('register.company.company.profile');
 
-    
-        
-    
+    Volt::route(
+        'register/invite/user-profile',
+        'pages.auth.register.company.invite.user-profile'
+    )->name('register.invite.user.profile');
 
-    Volt::route("register/invite/user-profile", "pages.auth.register.company.invite.user-profile")->name(
-        "register.invite.user.profile"
-    );
+    Volt::route(
+        'register/personal/user-profile',
+        'pages.auth.register.personal.user-profile'
+    )->name('register.personal.user.profile');
 
-    
-        
-    
-
-    Volt::route("register/personal/user-profile", "pages.auth.register.personal.user-profile")->name(
-        "register.personal.user.profile"
-    );
-
-    Volt::route("register/verify-email", "pages.auth.verify-email")->name(
-        "register.verify.email"
+    Volt::route('register/verify-email', 'pages.auth.verify-email')->name(
+        'register.verify.email'
     );
 });
 
-Route::middleware("auth")->group(function () {
-    Volt::route("verify-email", "pages.auth.verify-email")->name(
-        "verification.notice"
+Route::middleware('auth')->group(function () {
+    Volt::route('verify-email', 'pages.auth.verify-email')->name(
+        'verification.notice'
     );
 
-    Route::get("verify-email/{id}/{hash}", VerifyEmailController::class)
-        ->middleware(["signed", "throttle:6,1"])
-        ->name("verification.verify");
+    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
 
-    Volt::route("confirm-password", "pages.auth.confirm-password")->name(
-        "password.confirm"
+    Volt::route('confirm-password', 'pages.auth.confirm-password')->name(
+        'password.confirm'
     );
 });
