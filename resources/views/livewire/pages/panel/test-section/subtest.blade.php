@@ -65,7 +65,7 @@ new #[Layout('layouts.test')] class extends Component {
             >
                 <x-icon-timer />
                 <span id="timer" class="px-1 empty:px-0">00:00</span>
-                <input type="hidden" value="{{ 20 }}" />
+                <input type="hidden" value="{{ 120 }}" />
             </div>
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
