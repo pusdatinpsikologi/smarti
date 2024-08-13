@@ -216,10 +216,10 @@ new #[Layout('layouts.test')] class extends Component {
             </div>
 
             <div
-                class="-left-[1/2] relative mt-[150px] space-x-px flex py-1.5 px-1.5 -translate-x-1/2 transform items-center justify-center rounded-lg border border-gray-200 bg-white text-center text-[12px] shadow-sm"
+                class="-left-[1/2] relative mt-[150px] flex -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] shadow-sm"
             >
                 <x-icon-timer />
-                <span id="timer" class="empty:px-0 px-1 text-gray-800"></span>
+                <span id="timer" class="px-1 text-gray-800 empty:px-0"></span>
             </div>
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
@@ -227,17 +227,26 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- camera & timer script --}}
         @script
             <script>
+                const ONE_HOUR = 3600;
                 const STARTING_TIME = 3610;
+                const Second = (initial) => initial * 1000;
+
+                let type;
+                let remainingTime = STARTING_TIME;
+
                 const timer = document.getElementById('timer');
-                let time = STARTING_TIME;
-                
+
+                const showTimer = (time, type) => {
+                    const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
+                    return type === 'minute' ? _timer(14, 5) : _timer(11, 8);
+                }
+
                 setInterval(() => {
-                    time--;
-                    timer.innerText = time < 3600 ? new Date(time * 1000).toISOString().substr(14, 5) : new Date(time * 1000).toISOString().substr(11, 8);
-                    if (time <= 0) {
-                        clearInterval(timerInterval);
-                    }
-                }, 1000);
+                    remainingTime--;
+                    type = remainingTime < ONE_HOUR ? 'minute' : 'hour';
+                    timer.innerText = showTimer(remainingTime, type)
+                    remainingTime <= 0 && clearInterval(timerInterval);
+                }, Second(1));
 
                 const videoPreview = document.getElementById('videoPreview');
                 try {
