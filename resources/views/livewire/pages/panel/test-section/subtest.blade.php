@@ -225,45 +225,6 @@ new #[Layout('layouts.test')] class extends Component {
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
 
-        {{-- camera & timer script --}}
-        @script
-            <script>
-                const ONE_HOUR = 3600;
-                const STARTING_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
-
-                const Second = (initial) => initial * 1000;
-
-                let type;
-                let remainingTime = STARTING_TIME;
-
-                const timer = document.getElementById('timer');
-
-                const showTimer = (time, type) => {
-                    const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
-                    return type === 'minute' ? _timer(14, 5) : _timer(11, 8);
-                }
-
-                setInterval(() => {
-                    remainingTime--;
-                    type = remainingTime < ONE_HOUR ? 'minute' : 'hour';
-                    timer.innerText = showTimer(remainingTime, type)
-                    remainingTime <= 0 && clearInterval(timerInterval);
-                }, Second(1));
-
-                const videoPreview = document.getElementById('videoPreview');
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
-                        video: true
-                    });
-                    videoPreview.srcObject = stream;
-                    const mediaRecorder = new MediaRecorder(stream);
-                    mediaRecorder.start();
-                } catch (error) {
-                    window.alert('Error starting recording:', error);
-                }
-            </script>
-        @endscript
-
         {{-- question --}}
         <div
             class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
@@ -354,3 +315,67 @@ new #[Layout('layouts.test')] class extends Component {
         @endif
     </div>
 </div>
+
+@script
+    {{-- camera & timer script --}}
+    <script>
+            const ONE_HOUR = 3600;
+            const STARTING_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+
+            const Second = (initial) => initial * 1000;
+
+            let type;
+            let remainingTime = STARTING_TIME;
+
+            const timer = document.getElementById('timer');
+
+            const showTimer = (time, type) => {
+                const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
+                return type === 'minute' ? _timer(14, 5) : _timer(11, 8);
+            }
+
+            setInterval(() => {
+                remainingTime--;
+                type = remainingTime < ONE_HOUR ? 'minute' : 'hour';
+                timer.innerText = showTimer(remainingTime, type)
+                remainingTime <= 0 && clearInterval(timerInterval);
+            }, Second(1));
+
+            const videoPreview = document.getElementById('videoPreview');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true
+                });
+                videoPreview.srcObject = stream;
+                const mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.start();
+            } catch (error) {
+                window.alert('Error starting recording:', error);
+            }
+
+        //sample working memory test
+            const listOfString = ['a', 'b', 'c', 'd'];
+            const displayTime = 2000; // 2 detik.
+            const fadeTime = 1000;
+
+            let currentIndex = 0;
+            const displayText = document.getElementById('workingMemoryText');
+
+            function showNextCharacter() {
+                displayText.classList.remove('opacity-100');
+                displayText.classList.add('opacity-0');
+
+                setTimeout(() => {
+                    displayText.innerText = listOfString[currentIndex];
+                    displayText.classList.remove('opacity-0');
+                    displayText.classList.add('opacity-100');
+
+                    currentIndex = (currentIndex + 1) % listOfString.length;
+                }, fadeTime);
+            }
+
+            setInterval(showNextCharacter, displayTime + fadeTime);
+
+            showNextCharacter();
+    </script>
+@endscript
