@@ -33,7 +33,6 @@ export default {
                 'chill-blue-ui': '#3F99DE',
                 'light-blue-ui': '#BBE1FE',
                 'preline-dark': '#1F2937',
-                'preline-gray': '#E5E7EB',
                 'tertiary-gray': '#6B7280',
                 'secondary-gray': '#6B7280',
             },
