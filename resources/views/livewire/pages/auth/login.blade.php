@@ -136,7 +136,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     </div>
                 </div>
                 <x-primary-button
-                    class="w-full border-preline-gray bg-white px-4 py-[14px] text-sm text-preline-dark hover:bg-gray-100"
+                    class="w-full border-gray-200 bg-white px-4 py-[14px] text-sm text-preline-dark hover:bg-gray-100"
                 >
                     <div class="flex justify-center gap-2">
                         <div>
