@@ -207,7 +207,7 @@ new #[Layout('layouts.test')] class extends Component {
     </div>
     {{-- content --}}
     <div class="relative flex flex-1">
-        {{-- camera & timer --}}
+        {{-- camera & timer ui --}}
         <div class="absolute left-1/2 flex h-full flex-col">
             <div
                 class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
@@ -215,30 +215,44 @@ new #[Layout('layouts.test')] class extends Component {
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </div>
 
-            @script
-                <script>
-                    const videoPreview = document.getElementById('videoPreview');
-                    try {
-                        const stream = await navigator.mediaDevices.getUserMedia({
-                            video: true
-                        });
-                        videoPreview.srcObject = stream;
-                        const mediaRecorder = new MediaRecorder(stream);
-                        mediaRecorder.start();
-                    } catch (error) {
-                        window.alert('Error starting recording:', error);
-                    }
-                </script>
-            @endscript
-
             <div
-                class="-left-[1/2] relative mt-[150px] flex h-[28px] w-[66px] -translate-x-1/2 transform items-center justify-center rounded-lg border border-gray-200 bg-white text-center text-[12px] shadow-sm"
+                class="-left-[1/2] relative mt-[150px] space-x-px flex py-1.5 px-1.5 -translate-x-1/2 transform items-center justify-center rounded-lg border border-gray-200 bg-white text-center text-[12px] shadow-sm"
             >
-                <x-icon-timer class="mr-[5px]" />
-                01:20
+                <x-icon-timer />
+                <span id="timer" class="empty:px-0 px-1 text-gray-800"></span>
             </div>
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
+
+        {{-- camera & timer script --}}
+        @script
+            <script>
+                const STARTING_TIME = 3610;
+                const timer = document.getElementById('timer');
+                let time = STARTING_TIME;
+                
+                setInterval(() => {
+                    time--;
+                    timer.innerText = time < 3600 ? new Date(time * 1000).toISOString().substr(14, 5) : new Date(time * 1000).toISOString().substr(11, 8);
+                    if (time <= 0) {
+                        clearInterval(timerInterval);
+                    }
+                }, 1000);
+
+                const videoPreview = document.getElementById('videoPreview');
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: true
+                    });
+                    videoPreview.srcObject = stream;
+                    const mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.start();
+                } catch (error) {
+                    window.alert('Error starting recording:', error);
+                }
+            </script>
+        @endscript
+
         {{-- question --}}
         <div
             class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
