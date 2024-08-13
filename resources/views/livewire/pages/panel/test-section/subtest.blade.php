@@ -196,6 +196,10 @@ new #[Layout('layouts.test')] class extends Component {
 }; ?>
 
 <div class="flex h-[100vh] flex-col">
+    <div
+        id="danger-overlayer"
+        class="absolute right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
+    ></div>
     {{-- header --}}
     <div
         class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
@@ -216,11 +220,12 @@ new #[Layout('layouts.test')] class extends Component {
             </div>
 
             <div
-                class="-left-[1/2] relative mt-[150px] flex -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] shadow-sm"
+                id="clock"
+                class="-left-[1/2] relative mt-[150px] flex -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
             >
                 <x-icon-timer />
-                <span id="timer" class="px-1 text-gray-800 empty:px-0"></span>
-                <input type="hidden" value="{{ 3610 }}" />
+                <span id="timer" class="px-1 empty:px-0">00:00</span>
+                <input type="hidden" value="{{ 20 }}" />
             </div>
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
@@ -319,28 +324,53 @@ new #[Layout('layouts.test')] class extends Component {
 @script
     {{-- camera & timer script --}}
     <script>
-            const ONE_HOUR = 3600;
-            const STARTING_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
-
+            const HOUR = 3600;
+            const MINUTE = 60;
+            const SECOND = 1;
+            const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
             const Second = (initial) => initial * 1000;
 
-            let type;
-            let remainingTime = STARTING_TIME;
+            let remainingTime = EXAMINATION_TIME;
 
+            const clock = document.getElementById('clock');
             const timer = document.getElementById('timer');
+            const overlayer = document.getElementById('danger-overlayer');
 
             const showTimer = (time, type) => {
                 const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
-                return type === 'minute' ? _timer(14, 5) : _timer(11, 8);
+                return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+            }
+            const stopTimer = (timerInterval) => {
+                remainingTime <= 0 && clearInterval(timerInterval);
+            }
+            const timeLeftDisplay = (currentTime) => {
+                timer.innerText = showTimer(currentTime);
             }
 
-            setInterval(() => {
+            // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+            const timerDisplayInterval = setInterval(() => {
                 remainingTime--;
-                type = remainingTime < ONE_HOUR ? 'minute' : 'hour';
-                timer.innerText = showTimer(remainingTime, type)
-                remainingTime <= 0 && clearInterval(timerInterval);
+                timeLeftDisplay(remainingTime);
+                stopTimer(timerDisplayInterval);
             }, Second(1));
 
+            // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
+            // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
+            const displayOverlayer = (currentTime, lastTime) => {
+                if (!timerDisplayInterval) return false;
+                currentTime <= lastTime && overlayer.classList.toggle('hidden');
+                currentTime <= lastTime && clock.classList.toggle('text-red-500');
+            }
+            const theLastOneMinuteInterval = setInterval(() => {
+                displayOverlayer(remainingTime, MINUTE);
+                stopTimer(theLastOneMinuteInterval);
+            }, Second(1 * SECOND));
+            const theLastTenSecondInterval = setInterval(() => {
+                displayOverlayer(remainingTime, 10 * SECOND);
+                stopTimer(theLastTenSecondInterval);
+            }, Second((1 / 10) * SECOND));
+
+            // ? SILAHKAN AKTIFKAN FITUR PEREKAM VIDEO BILA DIPERLUKAN
             const videoPreview = document.getElementById('videoPreview');
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
@@ -353,7 +383,7 @@ new #[Layout('layouts.test')] class extends Component {
                 window.alert('Error starting recording:', error);
             }
 
-        //sample working memory test
+            //sample working memory test
             const listOfString = ['a', 'b', 'c', 'd'];
             const displayTime = 2000; // 2 detik.
             const fadeTime = 1000;
