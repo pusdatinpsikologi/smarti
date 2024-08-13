@@ -32,7 +32,6 @@ export default {
                 'pastel-dot-sky': '#94CEFF',
                 'chill-blue-ui': '#3F99DE',
                 'light-blue-ui': '#BBE1FE',
-                'preline-dark': '#1F2937',
                 'tertiary-gray': '#6B7280',
                 'secondary-gray': '#6B7280',
             },
