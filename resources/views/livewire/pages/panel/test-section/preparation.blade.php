@@ -87,7 +87,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
         <figure
-            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-preline-dark"
+            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-gray-800"
         >
             <video
                 x-show="isCameraActive"

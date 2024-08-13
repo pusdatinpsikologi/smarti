@@ -76,11 +76,11 @@ new #[Layout('layouts.confirmation')] class extends Component {
             <x-icon-alert-triangle />
         </div>
 
-        <h5 class="mt-5 text-2xl font-bold text-preline-dark">Perhatian</h5>
+        <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
 
         <p class="mt-2.5 text-center font-medium text-tertiary-gray">
             Apakah Anda yakin menjalankan “
-            <strong class="font-semibold text-preline-dark">
+            <strong class="font-semibold text-gray-800">
                 Tes Intelegensi (IQ) -
                 {{ $this->subtest->measuring_instrument }}
             </strong>
@@ -143,7 +143,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
         <figure
-            class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-preline-dark"
+            class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800"
         >
             <video
                 id="videoPreview"
@@ -210,7 +210,7 @@ new #[Layout('layouts.confirmation')] class extends Component {
     </article>
 
     <article
-        class="grow basis-8/12 space-y-8 py-5 text-preline-dark"
+        class="grow basis-8/12 space-y-8 py-5 text-gray-800"
         x-data="{ isAgree: false }"
     >
         <h4 class="text-nowrap font-semibold">Petunjuk Umum</h4>

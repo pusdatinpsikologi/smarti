@@ -75,7 +75,7 @@ new #[Layout('layouts.profile')] class extends Component {
     @if ($step === 2)
         <x-forms.button-with-icon
             wire:click="decreaseStep"
-            class="h-[34px] w-[38px] border-gray-200 bg-white px-3 py-[10px] text-preline-dark hover:bg-gray-100"
+            class="h-[34px] w-[38px] border-gray-200 bg-white px-3 py-[10px] text-gray-800 hover:bg-gray-100"
         >
             <x-icon-chevron-left />
         </x-forms.button-with-icon>
