@@ -220,6 +220,7 @@ new #[Layout('layouts.test')] class extends Component {
             >
                 <x-icon-timer />
                 <span id="timer" class="px-1 text-gray-800 empty:px-0"></span>
+                <input type="hidden" value="{{ 3610 }}" />
             </div>
             <div class="w-[1px] flex-1 bg-gray-200"></div>
         </div>
@@ -228,7 +229,8 @@ new #[Layout('layouts.test')] class extends Component {
         @script
             <script>
                 const ONE_HOUR = 3600;
-                const STARTING_TIME = 3610;
+                const STARTING_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+
                 const Second = (initial) => initial * 1000;
 
                 let type;
