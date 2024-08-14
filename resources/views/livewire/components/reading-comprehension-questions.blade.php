@@ -3,40 +3,40 @@
         <div
             class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
         >
-            <p class="h-[300px] w-full overflow-x-hidden overflow-y-scroll">
+            <p class="h-[300px] w-full overflow-y-auto overflow-x-hidden">
                 {{ $questionsParagraph }}
             </p>
             <p>
                 {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
             </p>
         </div>
-        <div
-            class="flex w-1/2 flex-col items-center justify-center gap-y-5 px-[70px]"
-        >
-            @foreach ($questionsLists[$this->questionAt - 1]->choices as $item)
-                <label
-                    for="{{ $item->id }}"
-                    class="group flex w-full select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
-                >
-                    <div
-                        class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
+        <div class="flex w-1/2 items-center justify-center px-[70px]">
+            <div class="flex h-[380px] flex-col gap-y-5 overflow-y-auto">
+                @foreach ($questionsLists[$this->questionAt - 1]->choices as $item)
+                    <label
+                        for="{{ $item->id }}"
+                        class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                     >
-                        <x-icon-check class="h-full w-full text-white" />
-                    </div>
+                        <div
+                            class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
+                        >
+                            <x-icon-check class="h-full w-full text-white" />
+                        </div>
 
-                    <input
-                        type="radio"
-                        name="{{ $item->id }}"
-                        id="{{ $item->id }}"
-                        wire:model="selectedAnswer"
-                        value="{{ substr($item->text, 0, 1) }}"
-                        class="hidden"
-                        {{ $this->selectedAnswer == substr($item->text, 0, 1) ? 'checked' : '' }}
-                    />
+                        <input
+                            type="radio"
+                            name="{{ $item->id }}"
+                            id="{{ $item->id }}"
+                            wire:model="selectedAnswer"
+                            value="{{ substr($item->text, 0, 1) }}"
+                            class="hidden"
+                            {{ $this->selectedAnswer == substr($item->text, 0, 1) ? 'checked' : '' }}
+                        />
 
-                    {{ $item->text }}
-                </label>
-            @endforeach
+                        {{ $item->text }}
+                    </label>
+                @endforeach
+            </div>
         </div>
     </div>
 
