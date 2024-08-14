@@ -42,6 +42,7 @@ export default {
                 'chevron-button': '0px 1px 2px 0px #0000000D',
                 'text-input': '0px 1px 2px 0px #0000000D',
                 card: '0px 8px 5px 0px #00000014, 0px 20px 13px 0px #00000008',
+                'dropdown':'0px 4px 3px 0px #0000001A, 0px 10px 8px 0px #0000000A;'
             },
             backgroundImage: {
                 'radial-gradient':
