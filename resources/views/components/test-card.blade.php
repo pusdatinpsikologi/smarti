@@ -65,14 +65,14 @@
         </div>
         <div class="h-[1px] w-full bg-gray-200"></div>
 
-        <x-primary-button
-            type="button"
-            :disabled="false"
-            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-        >
-            <a href="/my-test/{{ $object->id }}/detail" wire:navigate>
+        <a href="/my-test/{{ $object->id }}/detail" wire:navigate>
+            <x-primary-button
+                type="button"
+                :disabled="false"
+                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+            >
                 Mulai Test
-            </a>
-        </x-primary-button>
+            </x-primary-button>
+        </a>
     </div>
 </div>
