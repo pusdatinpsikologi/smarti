@@ -60,8 +60,29 @@ class ReadingComprehensionQuestions extends Component
         }
     }
 
+    function findAnswerByQuestionId($id)
+    {
+        $answers = session('answer');
+
+        if (!empty($answers)) {
+            foreach ($answers as $answer) {
+                if ($id == $answer->questionId) {
+                    return $answer;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public function selectQuestion($value)
     {
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+        }
+
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
         foreach ($this->subtest->questions as $items) {
@@ -100,6 +121,12 @@ class ReadingComprehensionQuestions extends Component
 
     public function previous()
     {
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+        }
+
         if ($this->questionAt <= 1) {
             return;
         }
