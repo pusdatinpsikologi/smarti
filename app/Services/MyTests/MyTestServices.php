@@ -23,82 +23,6 @@ class Subtests
     }
 }
 
-class TestRequest
-{
-    public string $id;
-    public string $name;
-    public string $description;
-    public string $start_date;
-    public string $end_date;
-    public string $shift;
-    public string $status;
-    public bool $is_use_camera;
-    public bool $is_back_to_previous_question;
-    public array $subtests;
-
-    public function __construct(
-        $id,
-        $name,
-        $description,
-        $start_date,
-        $end_date,
-        $shift,
-        $status,
-        $is_use_camera,
-        $is_back_to_previous_question,
-        $subtests
-    ) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->description = $description;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->shift = $shift;
-        $this->status = $status;
-        $this->is_use_camera = $is_use_camera;
-        $this->is_back_to_previous_question = $is_back_to_previous_question;
-        $this->subtests = $subtests;
-    }
-}
-
-class TestResponse
-{
-    public string $id;
-    public string $name;
-    public string $description;
-    public string $start_date;
-    public string $end_date;
-    public string $shift;
-    public string $status;
-    public bool $is_use_camera;
-    public bool $is_back_to_previous_question;
-    public array $subtests;
-
-    public function __construct(
-        $id,
-        $name,
-        $description,
-        $start_date,
-        $end_date,
-        $shift,
-        $status,
-        $is_use_camera,
-        $is_back_to_previous_question,
-        $subtests
-    ) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->description = $description;
-        $this->start_date = $start_date;
-        $this->end_date = $end_date;
-        $this->shift = $shift;
-        $this->status = $status;
-        $this->is_use_camera = $is_use_camera;
-        $this->is_back_to_previous_question = $is_back_to_previous_question;
-        $this->subtests = $subtests;
-    }
-}
-
 class MyTestServices
 {
     public array $tests;
@@ -138,7 +62,8 @@ class MyTestServices
             'Available',
             'false',
             'false',
-            []
+            [],
+            100000
         );
         $test2 = new TestRequest(
             'suwuqlrcyb2zzje3mf6bri8b',
@@ -150,7 +75,8 @@ class MyTestServices
             'Available',
             'false',
             'false',
-            []
+            [],
+            100000
         );
         $test3 = new TestRequest(
             'pvc737v3kveaa4numga64gc4',
@@ -162,7 +88,8 @@ class MyTestServices
             'Done',
             'false',
             'false',
-            []
+            [],
+            100000
         );
 
         $this->tests = [$test1, $test2, $test3];

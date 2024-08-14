@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\MyTests\MyTestServices;
-use App\Services\MyTests\TestRequest as MyTestsTestRequest;
+use App\Services\MyTests\TestRequest;
 use Tests\TestCase;
 
 class MyTestManagementTest extends TestCase
@@ -11,7 +11,7 @@ class MyTestManagementTest extends TestCase
     public function test_create_test()
     {
         $myTestServices = new MyTestServices();
-        $testRequest = new MyTestsTestRequest(
+        $testRequest = new TestRequest(
             'gs68ga9qmmkxmzllltu32lv4',
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
@@ -21,7 +21,8 @@ class MyTestManagementTest extends TestCase
             'Available',
             'false',
             'false',
-            []
+            [],
+            100000
         );
         $createdTest = $myTestServices->createTest($testRequest);
         $this->assertNotNull($createdTest[0]->id);
