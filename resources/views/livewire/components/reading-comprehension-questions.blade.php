@@ -49,27 +49,47 @@
         >
             Sebelumnya
         </button>
-        <div class="justify-center text-center">
+        <fieldset class="text-center">
             <p class="mb-[10px] text-sm font-semibold">
                 Total soal {{ $this->totalQuestions ?? '' }}
             </p>
-            <select
-                name=""
-                id=""
-                wire:model="questionAt"
-                wire:change="selectQuestion($event.target.value)"
-                class="col-start-1 row-start-1 appearance-none bg-slate-50 dark:bg-slate-800"
+
+            <article
+                x-data="{ isDropdownOpen: false }"
+                class="relative min-w-40 cursor-pointer rounded-lg border border-gray-200 bg-none font-medium shadow-text-input"
             >
-                @foreach ($this->questionsLists as $item)
-                    <option
-                        value="{{ $item->order }}"
-                        class="block appearance-none p-2 font-bold"
-                    >
-                        Soal ke {{ $item->order }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+                <ul
+                    x-data="{ selectedQuestion: {{ $this->questionAt }} }"
+                    x-show="isDropdownOpen"
+                    class="absolute bottom-full left-0 max-h-[232px] w-[200%] -translate-y-2 overflow-x-scroll rounded-xl border border-gray-200 bg-white p-2"
+                >
+                    @foreach ($this->questionsLists as $item)
+                        <li
+                            wire:click="selectQuestion({{ $item->order }})"
+                            x-on:click="isDropdownOpen = false"
+                            class="w-full rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
+                        >
+                            <p class="text-sm font-medium tracking-[0.5%]">
+                                Soal ke {{ $item->order }}
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <button
+                    class="flex w-full items-center justify-between px-4 py-3.5"
+                    x-on:click="isDropdownOpen = !isDropdownOpen"
+                >
+                    <p class="text-base font-medium tracking-[0.5%]">
+                        Soal ke {{ $this->questionAt }}
+                    </p>
+
+                    <div class="absolute end-4 top-1/2 -translate-y-1/2">
+                        <x-icon-chevrons-up-down class="h-4 w-4" />
+                    </div>
+                </button>
+            </article>
+        </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)
             <x-primary-button
