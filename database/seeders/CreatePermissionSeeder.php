@@ -12,12 +12,13 @@ class CreatePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $permission = ['view-tests', 'view-payments'];
+        $permissions = ['view-tests', 'view-payments'];
 
-        foreach ($permission as $permission) {
-            Permission::create([
+        foreach ($permissions as $permission) {
+            $item = Permission::make([
                 'name' => $permission,
             ]);
+            $item->saveOrFail();
         }
     }
 }
