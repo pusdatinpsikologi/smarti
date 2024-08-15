@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Services\MyTests\TestRequest;
 use App\Services\MyTests\TestResponse;
+use Illuminate\Support\Facades\Auth;
 
 class PurchasedTestServices
 {
@@ -48,8 +49,10 @@ class PurchasedTestServices
 
     public function initializeTestRequest()
     {
+        $userId = Auth::user()->id;
         $testRequest = new TestRequest(
             'gs68ga9qmmkxmzllltu32lv4',
+            $userId,
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             now(),

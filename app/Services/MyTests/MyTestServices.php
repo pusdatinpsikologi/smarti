@@ -6,6 +6,7 @@ use App\Services\Norms;
 use App\Services\Subtests\SubtestServices;
 use App\Services\UserService;
 use DateTime;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use IntlDateFormatter;
 
@@ -35,7 +36,7 @@ class MyTestServices
         $this->subtestServices = new SubtestServices();
     }
 
-    public function createTest(): array
+    public function getFormattedDate()
     {
         $locale = 'id_ID';
         $timezone = 'Asia/Bangkok';
@@ -52,8 +53,17 @@ class MyTestServices
 
         $formattedDate = $formatter->format(new DateTime('now'));
 
+        return $formattedDate;
+    }
+
+    public function createTest(): array
+    {
+        $userId = Auth::user()->id;
+        $formattedDate = $this->getFormattedDate();
+
         $test1 = new TestRequest(
             'gs68ga9qmmkxmzllltu32lv4',
+            $userId,
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             $formattedDate,
@@ -67,6 +77,7 @@ class MyTestServices
         );
         $test2 = new TestRequest(
             'suwuqlrcyb2zzje3mf6bri8b',
+            $userId,
             'Tes Minat Karir',
             'Tes Minat Karir membantu menentukan kecenderungan dan minat seseorang dalam menentukan karir yang sesuai dengan kepribadian.',
             $formattedDate,
@@ -80,6 +91,7 @@ class MyTestServices
         );
         $test3 = new TestRequest(
             'pvc737v3kveaa4numga64gc4',
+            $userId,
             'Tes Kemampuan Sosial',
             'Tes Kemampuan Sosial digunakan untuk mengevaluasi kemampuan dan keterampilan sosial seseorang, seperti kemampuan berempati & komunikasi.',
             $formattedDate,
@@ -99,9 +111,13 @@ class MyTestServices
 
     public function getAllTests(): array
     {
+        $user_id = Auth::user()->id;
         $createdTest = $this->createTest();
 
         $tests = collect($createdTest)
+            ->filter(function ($tests) use ($user_id) {
+                return $tests->user_id === $user_id;
+            })
             ->map(function ($testRequest) {
                 return (object) [
                     'id' => $testRequest->id,
@@ -119,6 +135,7 @@ class MyTestServices
                 ];
             })
             ->all();
+
         return $tests;
     }
 

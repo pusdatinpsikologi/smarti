@@ -5,6 +5,7 @@ namespace App\Services\MyTests;
 class TestRequest
 {
     public string $id;
+    public int $user_id;
     public string $name;
     public string $description;
     public string $start_date;
@@ -18,6 +19,7 @@ class TestRequest
 
     public function __construct(
         $id,
+        $user_id,
         $name,
         $description,
         $start_date,
@@ -30,6 +32,7 @@ class TestRequest
         $price
     ) {
         $this->id = $id;
+        $this->user_id = $user_id;
         $this->name = $name;
         $this->description = $description;
         $this->start_date = $start_date;
