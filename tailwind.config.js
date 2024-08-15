@@ -38,7 +38,7 @@ export default {
                 'light-blue-ui': '#BBE1FE',
                 'tertiary-gray': '#6B7280',
                 'secondary-gray': '#6B7280',
-                'pg-primary': colors.sky,
+                'pg-primary': colors.blue,
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',

@@ -12,3 +12,11 @@
 #power-grid-table-container {
     margin: 0;
 }
+
+.search-box-table {
+    padding-left: 32px;
+}
+
+.footer-select-table {
+    width: 70px;
+}
