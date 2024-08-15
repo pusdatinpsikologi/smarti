@@ -1,7 +1,14 @@
+@import '../../node_modules/flatpickr/dist/flatpickr.min.css';
+@import '../../node_modules/slim-select/dist/slimselect.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 #workingMemoryText {
     @apply transition-opacity duration-1000 ease-in-out;
+}
+
+#power-grid-table-container {
+    margin: 0;
 }

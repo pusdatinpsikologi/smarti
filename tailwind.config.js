@@ -1,6 +1,8 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
+const colors = require('tailwindcss/colors');
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -11,7 +13,9 @@ export default {
         './resources/**/*.vue',
         'node_modules/preline/dist/*.js',
     ],
-
+    presets: [
+        require('./vendor/power-components/livewire-powergrid/tailwind.config.js'),
+    ],
     theme: {
         extend: {
             fontFamily: {
@@ -34,6 +38,7 @@ export default {
                 'light-blue-ui': '#BBE1FE',
                 'tertiary-gray': '#6B7280',
                 'secondary-gray': '#6B7280',
+                'pg-primary': colors.sky,
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
@@ -42,7 +47,8 @@ export default {
                 'chevron-button': '0px 1px 2px 0px #0000000D',
                 'text-input': '0px 1px 2px 0px #0000000D',
                 card: '0px 8px 5px 0px #00000014, 0px 20px 13px 0px #00000008',
-                'dropdown':'0px 4px 3px 0px #0000001A, 0px 10px 8px 0px #0000000A;'
+                dropdown:
+                    '0px 4px 3px 0px #0000001A, 0px 10px 8px 0px #0000000A;',
             },
             backgroundImage: {
                 'radial-gradient':
