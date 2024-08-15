@@ -16,9 +16,10 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @filepondScripts
     </head>
 
-    <body class="font-inter antialiased bg-soft-blue-ui">
+    <body class="bg-soft-blue-ui font-inter antialiased">
         <div class="px-4 py-4 dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-14">
