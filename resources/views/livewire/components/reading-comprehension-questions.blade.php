@@ -6,12 +6,12 @@
             <p class="h-[300px] w-full overflow-y-auto overflow-x-hidden">
                 {{ $questionsParagraph }}
             </p>
-            <p>
-                {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
-            </p>
         </div>
         <div class="flex w-1/2 items-center justify-center px-[70px]">
             <div class="flex h-[380px] w-full flex-col gap-y-5 overflow-y-auto">
+            <p>
+                {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
+            </p>
                 @foreach ($questionsLists[$this->questionAt - 1]->choices as $item)
                     <label
                         for="{{ $item->id }}"
