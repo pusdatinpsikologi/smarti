@@ -7,4 +7,6 @@ new #[Layout('layouts.app')] class extends Component {
     //
 }; ?>
 
-<div></div>
+<div>
+    <livewire:components.image-upload />
+</div>
