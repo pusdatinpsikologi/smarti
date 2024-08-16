@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\PowerGrid;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
