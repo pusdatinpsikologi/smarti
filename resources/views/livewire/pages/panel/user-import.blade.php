@@ -9,7 +9,7 @@ use Spatie\LivewireFilepond\WithFilePond;
 new #[Layout('layouts.app')] class extends Component {
     use WithFilePond;
 
-    #[Validate('file|max:1024')]
+    #[Validate('required|mimes:xlsx,xls,csv|max:2048')]
     public $file;
 
     public array $users;
@@ -24,6 +24,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function previewListOfUsers()
     {
+        $this->validate();
+
         $userCollections = (new UsersImport())->toCollection($this->file);
         $this->users = collect($userCollections[0])
             ->skip(1)
@@ -59,6 +61,10 @@ new #[Layout('layouts.app')] class extends Component {
             {{ __('Import  Data') }}
         </x-primary-button>
     </div>
+
+    @error('file')
+        <span class="error">{{ $message }}</span>
+    @enderror
 
     <div
         class="flex flex-col"
