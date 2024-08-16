@@ -43,6 +43,8 @@ Route::middleware('auth')->group(function () {
         'my-test/{id}/results',
         'pages.panel.test-section.results'
     )->name('my-test/{id}/results');
+
+    Volt::route('import', 'pages.panel.user-import')->name('import');
 });
 
 require __DIR__ . '/auth.php';

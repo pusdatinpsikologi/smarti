@@ -22,6 +22,7 @@
         "flatpickr": "^4.6.13",
         "js-confetti": "^0.12.0",
         "preline": "^2.3.0",
+        "quill": "^2.0.2",
         "slim-select": "^2.8.2"
     }
 }
