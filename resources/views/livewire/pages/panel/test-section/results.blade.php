@@ -5,7 +5,7 @@ use Livewire\Volt\Component;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTests\MyTestServices;
 
-new #[Layout('layouts.confirmation')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     private $testServices;
     public $testId;
     public array $listOfSubtest;

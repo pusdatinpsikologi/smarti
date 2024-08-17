@@ -7,7 +7,7 @@ use Livewire\Volt\Component;
 use App\Services\MyTests\MyTestServices;
 use App\Services\UserService;
 
-new #[Layout('layouts.confirmation')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]
     public string $testId;
 

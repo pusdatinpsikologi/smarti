@@ -5,7 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use App\Services\MyTests\MyTestServices;
 
-new #[Layout('layouts.confirmation')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]
     public string $testId;
 
