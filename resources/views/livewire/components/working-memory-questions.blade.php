@@ -5,8 +5,8 @@
 
 @script
     <script>
-        const listOfString = ['a', 'b', 'c', 'd'];
-        const displayTime = 2000; // 2 detik.
+        const listOfString = ['a', 'b', 'c', 'd']; // sample
+        const displayTime = 2500; // 2,5 detik.
         const fadeTime = 1000;
 
         let currentIndex = 0;
