@@ -951,7 +951,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                 'name' => 'Bagian3',
                 'level' => 'hard',
                 'instructions' =>
-                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut berkebalikan dari urutan munculnya angka dan huruf pada layar.',
                 'detail' => [
                     (object) [
                         'id' => 's5jc6gm8e26xs7g742ek5spt',
