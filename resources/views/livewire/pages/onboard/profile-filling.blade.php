@@ -1,5 +1,6 @@
 <?php
 
+use App\DTO\UserDTO;
 use App\Services\UserService;
 use App\Livewire\Forms\ProfileFilling;
 use Illuminate\View\View;
@@ -47,17 +48,19 @@ new #[Layout('layouts.profile')] class extends Component {
     {
         $appId = auth()->user()->app_id;
 
-        $this->userService->update($appId, [
-            'birthplace' => $this->form->birthplace,
-            'birthdate' => $this->form->birthdate,
-            'gender' => $this->form->gender,
-            'education' => $this->form->education,
-            'major' => $this->form->major,
-            'address' => $this->form->address,
-            'province' => $this->form->province,
-            'city' => $this->form->city,
-            'phone_number' => $this->form->phone_number,
-        ]);
+        $userDTO = new UserDTO(
+            $this->form->birthplace,
+            $this->form->birthdate,
+            $this->form->gender,
+            $this->form->education,
+            $this->form->major,
+            $this->form->address,
+            $this->form->province,
+            $this->form->city,
+            $this->form->phone_number,
+        );
+
+        $this->userService->update($appId, $userDTO);
 
         $this->updateOnboardingStatus();
     }

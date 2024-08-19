@@ -1,5 +1,6 @@
 <?php
 
+use App\DTO\UserDTO;
 use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;
@@ -22,7 +23,15 @@ new #[Layout('layouts.authentication')] class extends Component {
         $data = array_merge($this->form->validated(), [
             'verification_code' => random_int(100000, 999999),
         ]);
-        $user = $this->userService->create($data);
+
+        $userDTO = new UserDTO(
+            $data['name'],
+            $data['email'],
+            $data['password'],
+            $data['verification_code'],
+        );
+
+        $user = $this->userService->create($userDTO);
 
         $account_profile = [
             'email' => $data['email'],

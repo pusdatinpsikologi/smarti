@@ -1,5 +1,7 @@
 <?php
 
+use App\DTO\UserDTO;
+use App\DTO\CompanyDTO;
 use App\Livewire\Forms\CompanyFilling;
 use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;
@@ -24,9 +26,10 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function register()
     {
+        $account_type = session()->get('account_type');
         $account_profile = session()->get('account_profile');
         $company_profile = $this->form->validated();
-        $data = array_merge(
+        $company_data = array_merge(
             [
                 'pic_name' => $account_profile['name'],
                 'email' => $account_profile['email'],
@@ -35,12 +38,31 @@ new #[Layout('layouts.authentication')] class extends Component {
             $company_profile,
         );
 
-        $company = $this->companyService->create($data);
-        $user = $this->userService->create(
-            array_merge($account_profile, [
-                'verification_code' => random_int(100000, 999999),
-            ]),
+        $companyDTO = new CompanyDTO(
+            $company_data['name'],
+            $company_data['sector'],
+            $company_data['occupation'],
+            $company_data['pic_name'],
+            $company_data['email'],
+            $company_data['password'],
         );
+
+        $company = $this->companyService->create($companyDTO);
+
+        $user_data = array_merge($account_profile, [
+            'type' => $account_type,
+            'verification_code' => random_int(100000, 999999),
+        ]);
+
+        $userDTO = new UserDTO(
+            $user_data['name'],
+            $user_data['email'],
+            $user_data['password'],
+            $user_data['verification_code'],
+            $user_data['type'],
+        );
+
+        $user = $this->userService->create($userDTO);
 
         $user->companies()->associate($company);
         $user->save();
@@ -124,7 +146,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     />
                     <label
                         for="form.sector"
-                        class="block w-full mt-1 rounded-lg bg-white shadow-text-input"
+                        class="mt-1 block w-full rounded-lg bg-white shadow-text-input"
                     >
                         <select
                             name="form.sector"

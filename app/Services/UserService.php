@@ -2,21 +2,40 @@
 
 namespace App\Services;
 
+use App\DTO\UserDTO;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class UserService
 {
     // mass assignment
-    public function create($formData)
+    public function create(UserDTO $formData): User
     {
-        return User::query()->create($formData);
+        return User::query()->create([
+            'name' => $formData->name,
+            'email' => $formData->email,
+            'password' => $formData->password,
+            'verification_code' => $formData->verification_code,
+            'type' => $formData->type,
+        ]);
     }
 
     // mass update
     public function update($appId, $formData)
     {
-        return User::query()->where('app_id', $appId)->update($formData);
+        return User::query()
+            ->where('app_id', $appId)
+            ->update([
+                'birthplace' => $formData->birthplace,
+                'birthdate' => $formData->birthdate,
+                'gender' => $formData->gender,
+                'education' => $formData->education,
+                'major' => $formData->major,
+                'address' => $formData->address,
+                'province' => $formData->province,
+                'city' => $formData->city,
+                'phone_number' => $formData->phone_number,
+            ]);
     }
 
     // single delete
