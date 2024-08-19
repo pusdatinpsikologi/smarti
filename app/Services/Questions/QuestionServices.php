@@ -863,7 +863,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                 'name' => 'Bagian 1',
                 'level' => 'easy',
                 'instructions' =>
-                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar. ',
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
                 'detail' => [
                     (object) [
                         'id' => 'rgzmhbzmvtgrs4k97p3k3afg',
@@ -889,7 +889,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                 'name' => 'Bagian2',
                 'level' => 'medium',
                 'instructions' =>
-                    'Andaakandisajikansederetangkadanhurufsecarabergiliran.TugasAndaadalahmengingatdanmenuliskankembaliurutanangkadanhuruftersebutdenganmenuliskanhurufterlebihdahulukemudiandiikutidenganangka.Urutantersebutmengikutiurutankemunculanangkadanhurufpadalayar.',
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
                 'detail' => [
                     (object) [
                         'id' => 'rbshg5ic4m51179r75ief5bb',
@@ -951,7 +951,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                 'name' => 'Bagian3',
                 'level' => 'hard',
                 'instructions' =>
-                    'Andaakandisajikansederetangkadanhurufsecarabergiliran.TugasAndaadalahmengingatdanmenuliskankembaliurutanangkadanhuruftersebutdenganmenuliskanhurufterlebihdahulukemudiandiikutidenganangka.Urutantersebutberkebalikandariurutanmunculnyaangkadanhurufpadalayar.',
+                    'Anda akan disajikan sederet angka dan huruf secara bergiliran. Tugas Anda adalah mengingat dan menuliskan kembali urutan angka dan huruf tersebut dengan menuliskan huruf terlebih dahulu kemudian diikuti dengan angka. Urutan tersebut mengikuti urutan kemunculan angka dan huruf pada layar.',
                 'detail' => [
                     (object) [
                         'id' => 's5jc6gm8e26xs7g742ek5spt',
@@ -976,5 +976,145 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
         ]);
 
         return $questions->all();
+    }
+
+    public function getQuantitativeQuestions(): array
+    {
+        $question = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => 'easy',
+                'instructions' =>
+                    'Silahkan isi titik titik untuk melengkapi urutan angka di layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 'ggz3jo6g4r98g5egqnmcc04q',
+                        'order' => 1,
+                        'description' => '/images/quantitative/1.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'z4p52m4elxwqj2efxp9ytr6m',
+                        'order' => 2,
+                        'description' => '/images/quantitative/2.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'ic0i137xbtkyjauoo5jpti8w',
+                        'order' => 3,
+                        'description' => '/images/quantitative/3.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => 'medium',
+                'instructions' =>
+                    'Silahkan isi titik titik untuk melengkapi urutan angka di layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 'g9a19vvcphmhjos5l4bqk2ot',
+                        'order' => 4,
+                        'description' => '/images/quantitative/4.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'dlqqv0qwgf13f18m1sl8lpre',
+                        'order' => 5,
+                        'description' => '/images/quantitative/5.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'v4lms3pwaxqdlm5i9k5g7cq2',
+                        'order' => 6,
+                        'description' => '/images/quantitative/6.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'zthulpspecb84zojabrj123j',
+                        'order' => 7,
+                        'description' => '/images/quantitative/7.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'dmvw0ohoksyu75v8ugfqnvmm',
+                        'order' => 8,
+                        'description' => '/images/quantitative/8.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'u7o8h8eankq2mwcvkc8qvayt',
+                        'order' => 9,
+                        'description' => '/images/quantitative/9.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'hewrmwjql2dyxlauz3nc860x',
+                        'order' => 10,
+                        'description' => '/images/quantitative/10.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'mqb2p9ip217thtw5esaa8rs2',
+                        'order' => 11,
+                        'description' => '/images/quantitative/11.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'glodhcv8fkrxrjr65uk4tqsk',
+                        'order' => 12,
+                        'description' => '/images/quantitative/12.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => 'hard',
+                'instructions' =>
+                    'Silahkan isi titik titik untuk melengkapi urutan angka di layar.',
+                'detail' => [
+                    (object) [
+                        'id' => 'v5dp8l6s4zy8sud76jhu2n48',
+                        'order' => 13,
+                        'description' => '/images/quantitative/13.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'f8n4p6tccmp3h29tj83ddu6e',
+                        'order' => 14,
+                        'description' => '/images/quantitative/14.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'dzk3lhghh902bpxbsdnch3w7',
+                        'order' => 15,
+                        'description' => '/images/quantitative/15.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'jxgxxqzh8cx2b0xidgkropif',
+                        'order' => 16,
+                        'description' => '/images/quantitative/16.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'zjoqkx4iqdchmqfak3t2zo81',
+                        'order' => 17,
+                        'description' => '/images/quantitative/17.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'ah73ci6tangtl8tym4ster4i',
+                        'order' => 18,
+                        'description' => '/images/quantitative/18.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $question->all();
     }
 }

@@ -89,6 +89,14 @@ new #[Layout('layouts.test')] class extends Component {
                 />
 
                 @break
+            @case('Quantitative')
+                <livewire:components.quantitative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
             @default
                 <livewire:components.reading-comprehension-questions
                     :test-id="$this->testId"

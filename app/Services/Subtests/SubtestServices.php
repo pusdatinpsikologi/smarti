@@ -79,6 +79,7 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
+                'questions' => $this->questionServices->getQuantitativeQuestions(),
             ],
             (object) [
                 'id' => 'ieyd1rj5gby1kw728xlot3q3',
