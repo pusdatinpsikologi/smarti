@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\DTO\CompanyDTO;
+use App\DTO\CreateCompany;
 use App\Models\Company;
 
 class CompanyService
 {
-    public function create(CompanyDTO $formData)
+    public function create(CreateCompany $formData)
     {
         return Company::query()->create([
             'name' => $formData->name,

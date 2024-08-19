@@ -1,6 +1,6 @@
 <?php
 
-use App\DTO\UserDTO;
+use App\DTO\CreateUser;
 use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;
@@ -24,7 +24,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             'verification_code' => random_int(100000, 999999),
         ]);
 
-        $userDTO = new UserDTO(
+        $userDTO = new CreateUser(
             $data['name'],
             $data['email'],
             $data['password'],

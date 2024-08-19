@@ -2,14 +2,15 @@
 
 namespace App\Services;
 
-use App\DTO\UserDTO;
+use App\DTO\CreateUser;
+use App\DTO\UpdateUser;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class UserService
 {
     // mass assignment
-    public function create(UserDTO $formData): User
+    public function create(CreateUser $formData): User
     {
         return User::query()->create([
             'name' => $formData->name,
@@ -21,7 +22,7 @@ class UserService
     }
 
     // mass update
-    public function update($appId, $formData)
+    public function update($appId, UpdateUser $formData)
     {
         return User::query()
             ->where('app_id', $appId)

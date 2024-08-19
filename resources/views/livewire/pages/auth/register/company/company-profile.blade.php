@@ -1,7 +1,7 @@
 <?php
 
-use App\DTO\UserDTO;
-use App\DTO\CompanyDTO;
+use App\DTO\CreateUser;
+use App\DTO\CreateCompany;
 use App\Livewire\Forms\CompanyFilling;
 use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;
@@ -38,7 +38,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             $company_profile,
         );
 
-        $companyDTO = new CompanyDTO(
+        $companyDTO = new CreateCompany(
             $company_data['name'],
             $company_data['sector'],
             $company_data['occupation'],
@@ -54,7 +54,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             'verification_code' => random_int(100000, 999999),
         ]);
 
-        $userDTO = new UserDTO(
+        $userDTO = new CreateUser(
             $user_data['name'],
             $user_data['email'],
             $user_data['password'],

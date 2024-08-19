@@ -2,7 +2,7 @@
 
 namespace App\DTO;
 
-class CompanyDTO
+class CreateCompany
 {
     /**
      * Create a new class instance.

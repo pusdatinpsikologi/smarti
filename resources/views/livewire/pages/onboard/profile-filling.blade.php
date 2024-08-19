@@ -1,6 +1,6 @@
 <?php
 
-use App\DTO\UserDTO;
+use App\DTO\UpdateUser;
 use App\Services\UserService;
 use App\Livewire\Forms\ProfileFilling;
 use Illuminate\View\View;
@@ -48,7 +48,7 @@ new #[Layout('layouts.profile')] class extends Component {
     {
         $appId = auth()->user()->app_id;
 
-        $userDTO = new UserDTO(
+        $userDTO = new UpdateUser(
             $this->form->birthplace,
             $this->form->birthdate,
             $this->form->gender,
