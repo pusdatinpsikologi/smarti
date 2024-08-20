@@ -18,6 +18,20 @@ Route::middleware('auth')->group(function () {
         'profile-filling'
     );
 
+    Volt::route('available-tests', 'pages.panel.available-test.index')->name(
+        'available-tests'
+    );
+
+    Volt::route(
+        'available-test/{id}/detail',
+        'pages.panel.available-test.detail'
+    )->name('available-test/{id}/detail');
+
+    Volt::route(
+        'available-test/{id}/detail/payment',
+        'pages.panel.available-test.payment'
+    )->name('available-test/{id}/detail/payment');
+
     Volt::route('my-test', 'pages.panel.test-section.my-test')->name('my-test');
 
     Volt::route('my-test/{id}/detail', 'pages.panel.test-section.detail')->name(

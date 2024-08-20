@@ -16,21 +16,38 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testService = new MyTestServices();
     }
+
+    public function getMyTest()
+    {
+        if (Session::has('my-test')) {
+            return Session::get('my-test');
+        }
+
+        return [];
+    }
+
     public function mount()
     {
         $this->tabSelected = Session::get('tab-selected') ?? 'Available';
-        $this->myTests = $this->testService->getTestByStatus(
-            $this->tabSelected,
-        );
 
-        $this->statusCount = $this->testService->getTestByStatus('', true);
+        $this->myTests = $this->getMyTest();
+
+        $this->statusCount = $this->testService->getTestByStatus(
+            $this->myTests,
+            '',
+            true,
+        );
     }
 
     function changeTab($tab)
     {
         Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
-        $this->myTests = $this->testService->getTestByStatus($tab);
+
+        $this->myTests = $this->testService->getTestByStatus(
+            $this->getMyTest(),
+            $tab,
+        );
     }
 
     function search()

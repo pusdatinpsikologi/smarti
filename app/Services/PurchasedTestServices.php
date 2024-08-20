@@ -62,7 +62,8 @@ class PurchasedTestServices
             'false',
             'false',
             [],
-            100000
+            100000,
+            'paid'
         );
         return $testRequest;
     }
