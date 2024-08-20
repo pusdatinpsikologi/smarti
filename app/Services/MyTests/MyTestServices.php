@@ -296,7 +296,7 @@ class MyTestServices
             return $test->id === $id;
         });
 
-        $selectedTest->is_favorite = true;
+        $selectedTest->is_favorite = !$selectedTest->is_favorite;
     }
 
     public function getFavoriteTest()
