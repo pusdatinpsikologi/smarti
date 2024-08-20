@@ -17,7 +17,8 @@ class TestRequest
         public bool $is_back_to_previous_question,
         public array $subtests,
         public int $price,
-        public string $price_status
+        public string $price_status,
+        public int $quantity = 1
     ) {
     }
 }
