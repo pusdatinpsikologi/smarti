@@ -40,7 +40,7 @@
                                 <x-icon-clock-5 class="h-[16px] w-[16px]" />
 
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduleTime($test) }}
+                                    {{ $this->getScheduledTime($test) }}
                                 </p>
                             </div>
                         </div>

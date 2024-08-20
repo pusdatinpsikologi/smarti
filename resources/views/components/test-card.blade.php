@@ -2,23 +2,10 @@
     'object',
 ])
 @php
-    $start_date = $object->start_date;
-    $end_date = $object->end_date;
+    $date_service = new \App\Services\DateService();
 
-    // Memecah string berdasarkan spasi
-    $start_date_parts = explode(' ', $start_date);
-    $end_date_parts = explode(' ', $end_date);
-
-    $start_day = $start_date_parts[0];
-    $start_month = $start_date_parts[1];
-    $start_year = $start_date_parts[2];
-
-    // Mendapatkan jam dan menit dari elemen terakhir
-    $start_time = array_pop($start_date_parts);
-    $end_time = array_pop($end_date_parts);
-
-    [$start_hour, $start_minute] = explode(':', $start_time);
-    [$end_hour, $end_minute] = explode(':', $end_time);
+    $schedule_date = $date_service->getScheduledDate($object);
+    $schedule_time = $date_service->getScheduledTime($object);
 @endphp
 
 <div
@@ -44,14 +31,13 @@
                 <div class="mb-[8px] flex">
                     <x-icon-calendar-check-2 />
                     <p class="ms-[8px] text-sm font-medium">
-                        {{ $start_day }} {{ $start_month }} {{ $start_year }}
+                        {{ $schedule_date }}
                     </p>
                 </div>
                 <div class="flex">
                     <x-icon-clock-5 class="h-[16px] w-[16px]" />
                     <p class="ms-[8px] text-sm font-medium">
-                        {{ $start_hour }}.{{ $start_minute }} -
-                        {{ $end_hour }}.{{ $end_minute }}
+                        {{ $schedule_time }}
                     </p>
                 </div>
             </div>
