@@ -26,6 +26,18 @@
         </p>
         <div class="mx-auto mt-[48px] flex w-[300px] flex-wrap gap-5">
             <label
+                for="test1"
+                class="z-10 flex h-[130px] w-[130px] items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
+            >
+                <input type="radio" name="test" id="test1" class="hidden" />
+                <div
+                    class="h-1/2 w-1/2 bg-cover"
+                    style="
+                        background-image: url('/images/quantitative/quantitative-choice.png');
+                    "
+                ></div>
+            </label>
+            <label
                 for="test2"
                 class="z-10 flex h-[130px] w-[130px] items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
             >
@@ -42,33 +54,24 @@
                 class="z-10 flex h-[130px] w-[130px] items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
             >
                 <input type="radio" name="test" id="test3" class="hidden" />
-                <img
-                    src="/images/quantitative/quantitative-choice.png"
-                    alt=""
-                    class="h-1/2 bg-blend-overlay"
-                />
+                <div
+                    class="h-1/2 w-1/2 bg-cover"
+                    style="
+                        background-image: url('/images/quantitative/quantitative-choice.png');
+                    "
+                ></div>
             </label>
             <label
                 for="test4"
                 class="z-10 flex h-[130px] w-[130px] items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
             >
                 <input type="radio" name="test" id="test4" class="hidden" />
-                <img
-                    src="/images/quantitative/quantitative-choice.png"
-                    alt=""
-                    class="h-1/2 bg-blend-overlay"
-                />
-            </label>
-            <label
-                for="test5"
-                class="z-10 flex h-[130px] w-[130px] items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
-            >
-                <input type="radio" name="test" id="test5" class="hidden" />
-                <img
-                    src="/images/quantitative/quantitative-choice.png"
-                    alt=""
-                    class="h-1/2 bg-blend-overlay"
-                />
+                <div
+                    class="h-1/2 w-1/2 bg-cover"
+                    style="
+                        background-image: url('/images/quantitative/quantitative-choice.png');
+                    "
+                ></div>
             </label>
         </div>
     </article>
