@@ -6,6 +6,7 @@ use App\Livewire\Forms\CompanyFilling;
 use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;
 use App\Services\UserService;
+use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -13,15 +14,19 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.authentication')] class extends Component {
     private $companyService;
     private $userService;
+    private $userPermissionsService;
+
     public CompanyFilling $form;
     public LoginForm $hidden;
 
     public function boot(
         CompanyService $companyService,
         UserService $userService,
+        UserPermissionsService $userPermissionsService,
     ) {
         $this->companyService = $companyService;
         $this->userService = $userService;
+        $this->userPermissionsService = $userPermissionsService;
     }
 
     public function register()
@@ -64,6 +69,12 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $user = $this->userService->create($userDTO);
 
+        $roleWithPermission = $this->userPermissionsService->assignPermissionToRole(
+            'view-vouchers',
+            'Company Admin',
+        );
+
+        $user->assignRole($roleWithPermission);
         $user->companies()->associate($company);
         $user->save();
 
