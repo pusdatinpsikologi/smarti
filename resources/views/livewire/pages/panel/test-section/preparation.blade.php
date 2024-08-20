@@ -14,6 +14,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]
     public string $subtestId;
 
+    public $test;
     private $testServices;
     private $userService;
     public $fullName;
@@ -30,6 +31,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->fullName = $this->userService->getFullName();
 
+        $this->test = $this->testServices->getTestById($this->testId);
         $this->subtest = $this->testServices->getSubtestByOrder(
             $this->testId,
             1, // always get the first subtest
@@ -73,7 +75,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 </span>
             </div>
             <x-icon-chevron-right />
-            <span class="text-black-ui">Tes Intelegensi (IQ)</span>
+            <span class="text-black-ui">{{ $test->name }}</span>
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">

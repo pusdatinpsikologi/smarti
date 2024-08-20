@@ -33,6 +33,17 @@
                 <span class="text-sm font-bold text-white">Akun Anda</span>
             </div>
             <x-sidebar-link
+                :href="route('available-tests')"
+                wire:navigate
+                :class="$currentRouteName ==='available-tests' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+            >
+                <div class="flex items-center">
+                    <x-icon-list-todo-white class="h-4 w-4" />
+                </div>
+                {{ __('Test Tersedia') }}
+            </x-sidebar-link>
+
+            <x-sidebar-link
                 :href="route('my-test')"
                 wire:navigate
                 :class="$currentRouteName ==='my-test' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"

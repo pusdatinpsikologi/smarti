@@ -1,0 +1,71 @@
+<?php
+
+use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Session;
+use App\Services\MyTests\MyTestServices;
+
+new #[Layout('layouts.app')] class extends Component {
+    #[Locked]
+    public string $testId;
+
+    private $testServices;
+    public $test;
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+    }
+
+    public function mount($id)
+    {
+        $this->testId = $id;
+        $this->test = $this->testServices->getTestById($this->testId);
+    }
+
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/available-tests', navigate: true);
+    }
+
+    public function buy()
+    {
+        $this->redirectRoute(
+            'available-test/{id}/detail/payment',
+            $this->testId,
+            navigate: true,
+        );
+    }
+}; ?>
+
+<section class="grid grid-cols-12 gap-10 p-5">
+    <blockquote class="col-span-12">
+        <hgroup class="inline-flex items-center gap-x-4">
+            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
+                <x-icon-clipboard />
+                <span
+                    class="cursor-pointer text-sm font-medium"
+                    wire:click="backToPreviousPage"
+                >
+                    Tes Tersedia
+                </span>
+            </div>
+            <x-icon-chevron-right />
+            <span class="text-black-ui">Detil</span>
+        </hgroup>
+
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+            {{ $test->name }}
+        </h2>
+    </blockquote>
+
+    <div>
+        <x-primary-button
+            class="px-4 py-2 text-white"
+            type="button"
+            wire:click="buy"
+        >
+            Beli
+        </x-primary-button>
+    </div>
+</section>

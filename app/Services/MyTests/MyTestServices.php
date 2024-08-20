@@ -10,20 +10,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use IntlDateFormatter;
 
-class Subtests
-{
-    public string $id;
-    public string $name;
-    public string $description;
-
-    public function __construct($id, $name, $description)
-    {
-        $this->id = $id;
-        $this->name = $name;
-        $this->description = $description;
-    }
-}
-
 class MyTestServices
 {
     public array $tests;
@@ -73,7 +59,8 @@ class MyTestServices
             'false',
             'false',
             [],
-            100000
+            100000,
+            'paid'
         );
         $test2 = new TestRequest(
             'suwuqlrcyb2zzje3mf6bri8b',
@@ -87,7 +74,8 @@ class MyTestServices
             'false',
             'false',
             [],
-            100000
+            100000,
+            'paid'
         );
         $test3 = new TestRequest(
             'pvc737v3kveaa4numga64gc4',
@@ -97,11 +85,12 @@ class MyTestServices
             $formattedDate,
             $formattedDate,
             'Shift 3',
-            'Done',
+            'Available',
             'false',
             'false',
             [],
-            100000
+            100000,
+            'free'
         );
 
         $this->tests = [$test1, $test2, $test3];
@@ -121,6 +110,7 @@ class MyTestServices
             ->map(function ($testRequest) {
                 return (object) [
                     'id' => $testRequest->id,
+                    'user_id' => $testRequest->user_id,
                     'name' => $testRequest->name,
                     'description' => $testRequest->description,
                     'start_date' => $testRequest->start_date,
@@ -132,6 +122,8 @@ class MyTestServices
                         'is_have_time_limit' => false,
                     ],
                     'subtests' => $this->subtestServices->getAllIntelligenceSubtests(),
+                    'price' => $testRequest->price,
+                    'price_status' => $testRequest->price_status,
                 ];
             })
             ->all();
@@ -181,12 +173,14 @@ class MyTestServices
         return $subtests;
     }
 
-    public function getTestByStatus(string $status, string $dataCount = null)
-    {
-        $tests = $this->getAllTests();
+    public function getTestByStatus(
+        array $my_tests,
+        string $status,
+        string $dataCount = null
+    ) {
         if ($dataCount) {
             $counts = array_reduce(
-                $tests,
+                $my_tests,
                 function ($carry, $test) {
                     $carry[$test->status] = ($carry[$test->status] ?? 0) + 1;
                     return $carry;
@@ -198,9 +192,11 @@ class MyTestServices
                 'done' => $counts['Done'] ?? 0,
             ];
         }
-        $testStatus = array_filter($tests, function ($test) use ($status) {
+
+        $testStatus = array_filter($my_tests, function ($test) use ($status) {
             return $test->status == $status;
         });
+
         return $testStatus;
     }
 

@@ -25,7 +25,8 @@ class MyTestManagementTest extends TestCase
             'false',
             'false',
             [],
-            100000
+            100000,
+            'paid'
         );
         $createdTest = $myTestServices->createTest($testRequest);
         $this->assertNotNull($createdTest[0]->id);

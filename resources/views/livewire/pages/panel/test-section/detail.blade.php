@@ -9,6 +9,7 @@ use App\Services\MyTests\MyTestServices;
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
+
     private $testServices;
     public $test;
     public array $listOfSubtest;
@@ -59,7 +60,7 @@ new #[Layout('layouts.app')] class extends Component {
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-            Tes Intelegensi (IQ)
+            {{ $test->name }}
         </h2>
     </blockquote>
 

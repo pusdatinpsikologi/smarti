@@ -12,6 +12,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]
     public string $subtestId;
 
+    public $test;
     private $testServices;
     public array $allSubtest;
     public $subtest;
@@ -24,6 +25,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public function mount($id, $subtestId)
     {
         $this->testId = $id;
+        $this->test = $this->testServices->getTestById($this->testId);
         $this->subtestId = $subtestId;
         $this->allSubtest = $this->testServices->getAllSubtestbyTestId(
             $this->testId,
@@ -81,7 +83,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         <p class="mt-2.5 text-center font-medium text-tertiary-gray">
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-gray-800">
-                Tes Intelegensi (IQ) -
+                {{ $test->name }} -
                 {{ $this->subtest->measuring_instrument }}
             </strong>
             ” ?
@@ -131,7 +133,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 </span>
             </div>
             <x-icon-chevron-right />
-            <span class="text-black-ui">Tes Intelegensi (IQ)</span>
+            <span class="text-black-ui">{{ $test->name }}</span>
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
