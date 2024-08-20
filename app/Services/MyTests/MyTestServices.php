@@ -124,6 +124,7 @@ class MyTestServices
                     'subtests' => $this->subtestServices->getAllIntelligenceSubtests(),
                     'price' => $testRequest->price,
                     'price_status' => $testRequest->price_status,
+                    'is_favorite' => $testRequest->is_favorite,
                 ];
             })
             ->all();
@@ -283,5 +284,33 @@ class MyTestServices
         $result = $sumSubtestScore / 6;
 
         return $result;
+    }
+
+    public function setFavoriteTest(string $id)
+    {
+        if (!Session::has('my-test')) {
+            return;
+        }
+        $test_collection = collect(Session::get('my-test'));
+        $selectedTest = $test_collection->first(function ($test) use ($id) {
+            return $test->id === $id;
+        });
+
+        $selectedTest->is_favorite = true;
+    }
+
+    public function getFavoriteTest()
+    {
+        if (!Session::has('my-test')) {
+            return;
+        }
+
+        $favoriteTest = collect(Session::get('my-test'))->filter(function (
+            $test
+        ) {
+            return $test->is_favorite;
+        });
+
+        return $favoriteTest->all();
     }
 }

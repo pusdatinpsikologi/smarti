@@ -25,13 +25,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/available-tests', navigate: true);
+        $this->redirectIntended('/digital-psychotests', navigate: true);
     }
 
     public function buy()
     {
         $this->redirectRoute(
-            'available-test/{id}/detail/payment',
+            'digital-psychotest/{id}/detail/payment',
             $this->testId,
             navigate: true,
         );

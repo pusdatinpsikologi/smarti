@@ -17,7 +17,7 @@
             </x-sidebar-link>
 
             <x-sidebar-link
-                :href="route('dashboard')"
+                :href="route('digital-psychotest')"
                 wire:navigate
                 :class="$currentRouteName ==='digital-psychotest' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
             >
@@ -32,16 +32,6 @@
             <div class="px-10">
                 <span class="text-sm font-bold text-white">Akun Anda</span>
             </div>
-            <x-sidebar-link
-                :href="route('available-tests')"
-                wire:navigate
-                :class="$currentRouteName ==='available-tests' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-list-todo-white class="h-4 w-4" />
-                </div>
-                {{ __('Test Tersedia') }}
-            </x-sidebar-link>
 
             <x-sidebar-link
                 :href="route('my-test')"
@@ -55,9 +45,9 @@
             </x-sidebar-link>
 
             <x-sidebar-link
-                :href="route('dashboard')"
+                :href="route('favorites')"
                 wire:navigate
-                :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                :class="$currentRouteName ==='favorites' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
             >
                 <div class="flex items-center">
                     <x-icon-bookmark-white class="h-4 w-4" />
@@ -94,9 +84,9 @@
 
             @can('view-vouchers')
                 <x-sidebar-link
-                    :href="route('dashboard')"
+                    :href="route('vouchers')"
                     wire:navigate
-                    :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    :class="$currentRouteName ==='vouchers' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                 >
                     <div class="flex items-center">
                         <x-icon-ticket-white class="h-4 w-4" />

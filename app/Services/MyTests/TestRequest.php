@@ -18,7 +18,8 @@ class TestRequest
         public array $subtests,
         public int $price,
         public string $price_status,
-        public int $quantity = 1
+        public int $quantity = 1,
+        public bool $is_favorite = false
     ) {
     }
 }

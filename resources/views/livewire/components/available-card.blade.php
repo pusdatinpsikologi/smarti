@@ -1,0 +1,89 @@
+<div class="px-8">
+    <div
+        class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter"
+    >
+        @foreach ($availableTests as $test)
+            <div
+                class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white"
+                wire:key="{{ $test->id }}"
+            >
+                <img
+                    src="https://picsum.photos/316/200"
+                    alt=""
+                    class="w-full"
+                />
+
+                <div class="flex flex-col gap-y-[16px] p-[20px]">
+                    <h1 class="text-base font-semibold">
+                        {{ $test->name }}
+                    </h1>
+                    <p class="text-sm font-normal">
+                        {{ $test->description }}
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div
+                            class="ml-[16px] h-[1px] flex-1 bg-slate-400"
+                        ></div>
+                    </div>
+                    <div
+                        class="flex h-[48px] w-full items-center justify-between"
+                    >
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{ $this->getScheduledDate($test) }}
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{ $this->getScheduleTime($test) }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                    <div
+                        class="flex flex-col items-end justify-end gap-2 font-bold"
+                    >
+                        @if ($test->price_status === 'free')
+                            <div>
+                                <s class="text-gray-400">
+                                    @currency($test->price)
+                                </s>
+                                <span>Gratis</span>
+                            </div>
+                        @else
+                            <span>@currency($test->price)</span>
+                        @endif
+
+                        <a
+                            href="/digital-psychotest/{{ $test->id }}/detail"
+                            wire:navigate
+                        >
+                            <x-primary-button
+                                type="button"
+                                :disabled="false"
+                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                            >
+                                Pilih
+                            </x-primary-button>
+                        </a>
+                        <x-primary-button
+                            type="button"
+                            :disabled="false"
+                            wire:click="setFavoriteTest('{{ $test->id }}')"
+                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                        >
+                            Favorite
+                        </x-primary-button>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>
