@@ -92,16 +92,18 @@
                 {{ __('Pembayaran') }}
             </x-sidebar-link>
 
-            <x-sidebar-link
-                :href="route('dashboard')"
-                wire:navigate
-                :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-            >
-                <div class="flex items-center">
-                    <x-icon-ticket-white class="h-4 w-4" />
-                </div>
-                {{ __('Voucher') }}
-            </x-sidebar-link>
+            @can('view-vouchers')
+                <x-sidebar-link
+                    :href="route('dashboard')"
+                    wire:navigate
+                    :class="$currentRouteName ==='favorite' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-ticket-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Voucher') }}
+                </x-sidebar-link>
+            @endcan
         </div>
     </nav>
 </aside>
