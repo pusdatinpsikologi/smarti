@@ -17,9 +17,9 @@
         </p>
 
         <div
-            class="mx-auto mt-16 grid h-32 w-32 place-items-center rounded-[20px] border-2 bg-white text-6xl font-medium shadow-text-input"
+            class="mx-auto mt-16 grid h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white text-6xl font-medium uppercase shadow-text-input"
         >
-            B
+            <p id="workingMemoryText"></p>
         </div>
     </article>
 
@@ -118,8 +118,6 @@
             <span id="answer" class="uppercase"></span>
         </div>
     </article>
-    <!-- working memory questions -->
-    <!-- <span id="workingMemoryText"></span> -->
 </section>
 
 @script
@@ -136,24 +134,35 @@
                 input.addEventListener('input', function () {
                     const nextInput = inputs[nextInputIndex];
 
-                    const userIsTypingAnswerManually = input.value.length == 1
-                    const userIsPastedAnswerAutomatically = input.value.length > 1
+                    const userIsTypingAnswerManually = input.value.length == 1;
+                    const userIsPastedAnswerAutomatically =
+                        input.value.length > 1;
 
-                    if (userIsTypingAnswerManually && nextInputIndex < inputs.length) {
+                    if (
+                        userIsTypingAnswerManually &&
+                        nextInputIndex < inputs.length
+                    ) {
                         nextInput.focus();
                     }
 
                     if (userIsPastedAnswerAutomatically) {
                         const splittedCharacters = input.value.split('');
 
-                        for (let characterIndex = 0; characterIndex < splittedCharacters.length; characterIndex++) {
-                            const exceededInput = characterIndex >= inputs.length
+                        for (
+                            let characterIndex = 0;
+                            characterIndex < splittedCharacters.length;
+                            characterIndex++
+                        ) {
+                            const exceededInput =
+                                characterIndex >= inputs.length;
                             if (exceededInput) break;
 
-                            const currentInputIndex = characterIndex + inputIndex;
+                            const currentInputIndex =
+                                characterIndex + inputIndex;
 
                             let targetInput = inputs[currentInputIndex];
-                            targetInput.value = splittedCharacters[characterIndex];
+                            targetInput.value =
+                                splittedCharacters[characterIndex];
                         }
 
                         const focusIndex = Math.min(
@@ -173,8 +182,13 @@
                     const rightArrowKey = event.keyCode == 39;
 
                     if (backspaceKey && inputIsEmpty && !firstInputIndex) {
-                        for (let emptyInputIndex = inputIndex; emptyInputIndex < lastInputIndex; emptyInputIndex++) {
-                            inputs[emptyInputIndex].value = inputs[emptyInputIndex + 1].value;
+                        for (
+                            let emptyInputIndex = inputIndex;
+                            emptyInputIndex < lastInputIndex;
+                            emptyInputIndex++
+                        ) {
+                            inputs[emptyInputIndex].value =
+                                inputs[emptyInputIndex + 1].value;
                         }
 
                         inputs[prevInputIndex].value = '';
@@ -184,8 +198,13 @@
                     }
 
                     if (deleteKey && inputIndex != lastInputIndex) {
-                        for (let currentInputIndex = inputIndex; currentInputIndex < lastInputIndex; currentInputIndex++) {
-                            inputs[currentInputIndex].value = inputs[currentInputIndex + 1].value;
+                        for (
+                            let currentInputIndex = inputIndex;
+                            currentInputIndex < lastInputIndex;
+                            currentInputIndex++
+                        ) {
+                            inputs[currentInputIndex].value =
+                                inputs[currentInputIndex + 1].value;
                         }
 
                         inputs[lastInputIndex].value = '';
@@ -232,21 +251,20 @@
             }
         })();
 
-        const listOfString = ['a', 'b', 'c', 'd']; // sample
-        const displayTime = 2500; // 2,5 detik.
-        const fadeTime = 1000;
+        const Second = (x) => x * 1000;
+        const listOfString = ['a', 'b', 'c', 'd'];
+        const displayTime = Second(2.5);
+        const fadeTime = Second(1);
 
         let currentIndex = 0;
         const displayText = document.getElementById('workingMemoryText');
 
         function showNextCharacter() {
-            displayText.classList.toggle('opacity-100');
-            // displayText.classList.add('opacity-0');
+            displayText.classList.toggle('opacity-0');
 
             setTimeout(() => {
                 displayText.innerText = listOfString[currentIndex];
-                // displayText.classList.remove('opacity-0');
-                displayText.classList.toggle('opacity-100');
+                displayText.classList.toggle('opacity-0');
 
                 currentIndex = (currentIndex + 1) % listOfString.length;
             }, fadeTime);
