@@ -19,7 +19,7 @@
         <div
             class="mx-auto mt-16 grid h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white text-6xl font-medium uppercase shadow-text-input"
         >
-            <p id="workingMemoryText"></p>
+            <p id="workingMemoryText" class="animate-spin"></p>
         </div>
     </article>
 
