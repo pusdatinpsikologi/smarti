@@ -34,14 +34,14 @@ new #[Layout('layouts.test')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-[100vh] flex-col">
+<div class="flex h-screen max-h-screen relative flex-col">
     <div
         id="danger-overlayer"
-        class="absolute right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
+        class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
     ></div>
     {{-- header --}}
     <div
-        class="h-[100px] w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
+        class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">
@@ -49,25 +49,25 @@ new #[Layout('layouts.test')] class extends Component {
         </h2>
     </div>
     {{-- content --}}
-    <div class="relative flex flex-1">
+    <div class="max-h-screen h-screen flex flex-1">
         {{-- camera & timer ui --}}
 
-        <div class="absolute left-1/2 flex h-full flex-col">
-            <div
-                class="-left-[1/2] absolute grid h-[160px] max-h-[160px] w-[240px] -translate-x-1/2 -translate-y-1/2 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
+        <div class="fixed top-0 -translate-x-1/2 left-1/2 h-full text-center pt-5">
+            <figure
+                class="grid w-60 aspect-[3/2] transform place-items-center overflow-hidden rounded-lg bg-gray-200"
             >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
-            </div>
+            </figure>
 
             <div
                 id="clock"
-                class="-left-[1/2] relative mt-[150px] flex -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+                class="relative w-fit mt-5 mx-auto flex transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
             >
                 <x-icon-timer />
                 <span id="timer" class="px-1 empty:px-0">00:00</span>
                 <input type="hidden" value="{{ 600 }}" />
             </div>
-            <div class="w-[1px] flex-1 bg-gray-200"></div>
+            <div class="border w-0 mx-auto h-full bg-gray-200"></div>
         </div>
 
         {{-- question --}}

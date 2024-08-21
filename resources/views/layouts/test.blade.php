@@ -5,7 +5,7 @@
     <x-body>
         <div class="dark:bg-gray-900">
             <div class="relative">
-                <div class="absolute right-10">
+                <div class="fixed right-10 z-10">
                     <x-icon-fpsi-yellow-horizon class="h-[126px]" />
                 </div>
             </div>

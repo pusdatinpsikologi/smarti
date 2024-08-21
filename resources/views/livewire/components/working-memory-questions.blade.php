@@ -1,8 +1,8 @@
 <section
-    class="flex w-full flex-nowrap gap-0"
+    class="flex w-full max-h-screen overflow-hidden flex-nowrap gap-0"
     x-data="{ isDescriptionDisplayedProperly: false }"
 >
-    <article class="w-full pl-12 pr-24 pt-28">
+    <article class="w-full overflow-y-scroll scroll-m-5 scroll-p-48 pl-12 pr-24 py-44">
         <h5
             class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
         >
@@ -12,6 +12,11 @@
         <h6 class="text-base font-semibold">Instruksi</h6>
         <br />
         <p>
+            {{ $questionsParagraph }}
+            {{ $questionsParagraph }}
+            {{ $questionsParagraph }}
+            {{ $questionsParagraph }}
+            {{ $questionsParagraph }}
             {{ $questionsParagraph }}
         </p>
 
@@ -115,7 +120,7 @@
         ></div>
     </article>
 
-    <article class="w-full pl-24 pr-12 pt-28">
+    <article class="w-full pl-24 pr-12 pt-48">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
@@ -336,7 +341,5 @@
                     .join('');
             }
         })();
-
-        const windowAlertScript = () => window.alert('test');
     </script>
 @endscript
