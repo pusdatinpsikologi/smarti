@@ -129,6 +129,10 @@ class MyTestServices
             })
             ->all();
 
+        if (!Session::has('available-test')) {
+            Session::put('available-test', $tests);
+        }
+
         return $tests;
     }
 
@@ -288,10 +292,10 @@ class MyTestServices
 
     public function setFavoriteTest(string $id)
     {
-        if (!Session::has('my-test')) {
+        if (!Session::has('available-test')) {
             return;
         }
-        $test_collection = collect(Session::get('my-test'));
+        $test_collection = collect(Session::get('available-test'));
         $selectedTest = $test_collection->first(function ($test) use ($id) {
             return $test->id === $id;
         });
@@ -301,15 +305,15 @@ class MyTestServices
 
     public function getFavoriteTest()
     {
-        if (!Session::has('my-test')) {
+        if (!Session::has('available-test')) {
             return;
         }
 
-        $favoriteTest = collect(Session::get('my-test'))->filter(function (
-            $test
-        ) {
-            return $test->is_favorite;
-        });
+        $favoriteTest = collect(Session::get('available-test'))->filter(
+            function ($test) {
+                return $test->is_favorite;
+            }
+        );
 
         return $favoriteTest->all();
     }
