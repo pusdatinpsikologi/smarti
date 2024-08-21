@@ -68,7 +68,6 @@
                 </ul>
 
                 <button
-                    disabled
                     class="flex w-full items-center justify-between px-4 py-3.5"
                     x-on:click="isDropdownOpen = !isDropdownOpen"
                 >
@@ -85,7 +84,6 @@
 
         <button
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-            x-bind:disabled="!isDescriptionDisplayedProperly"
             wire:click="next"
         >
             Selanjutnya
