@@ -3,7 +3,7 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 
 new #[Layout('layouts.test-base')] class extends Component {
     private $testServices;

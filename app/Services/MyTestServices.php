@@ -1,53 +1,36 @@
 <?php
 
-namespace App\Services\MyTests;
+namespace App\Services;
 
+use App\DTO\Tests\CreatePurchasedTest;
+use App\Enums\TestStatus;
+use App\Services\DateService;
 use App\Services\Norms;
-use App\Services\Subtests\SubtestServices;
+use App\Services\SubtestServices;
 use App\Services\UserService;
-use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use IntlDateFormatter;
 
 class MyTestServices
 {
     public array $tests;
     protected $subtestServices;
+    protected $dateService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->subtestServices = new SubtestServices();
-    }
-
-    public function getFormattedDate()
-    {
-        $locale = 'id_ID';
-        $timezone = 'Asia/Bangkok';
-
-        // Create an IntlDateFormatter object for the desired format and locale
-        $formatter = new IntlDateFormatter(
-            $locale,
-            IntlDateFormatter::FULL,
-            IntlDateFormatter::FULL,
-            $timezone,
-            IntlDateFormatter::GREGORIAN,
-            'd MMMM yyyy HH:mm'
-        );
-
-        $formattedDate = $formatter->format(new DateTime('now'));
-
-        return $formattedDate;
+        $this->dateService = new DateService();
     }
 
     public function createTest(): array
     {
         $userId = Auth::user()->id;
-        $formattedDate = $this->getFormattedDate();
+        $formattedDate = $this->dateService->getFormattedDate();
 
-        $test1 = new TestRequest(
+        $test1 = new CreatePurchasedTest(
             'gs68ga9qmmkxmzllltu32lv4',
             $userId,
             'Tes Intelegensi (IQ)',
@@ -55,14 +38,15 @@ class MyTestServices
             $formattedDate,
             $formattedDate,
             'Shift 1',
-            'Available',
+            TestStatus::AVAILABLE,
             'false',
             'false',
             [],
             100000,
             'paid'
         );
-        $test2 = new TestRequest(
+
+        $test2 = new CreatePurchasedTest(
             'suwuqlrcyb2zzje3mf6bri8b',
             $userId,
             'Tes Minat Karir',
@@ -70,14 +54,15 @@ class MyTestServices
             $formattedDate,
             $formattedDate,
             'Shift 2',
-            'Available',
+            TestStatus::AVAILABLE,
             'false',
             'false',
             [],
             100000,
             'paid'
         );
-        $test3 = new TestRequest(
+
+        $test3 = new CreatePurchasedTest(
             'pvc737v3kveaa4numga64gc4',
             $userId,
             'Tes Kemampuan Sosial',
@@ -85,7 +70,7 @@ class MyTestServices
             $formattedDate,
             $formattedDate,
             'Shift 3',
-            'Available',
+            TestStatus::AVAILABLE,
             'false',
             'false',
             [],
@@ -100,7 +85,7 @@ class MyTestServices
 
     public function getAllTests(): array
     {
-        $user_id = Auth::user()->id;
+        $user_id = (string) Auth::user()->id;
         $createdTest = $this->createTest();
 
         $tests = collect($createdTest)
@@ -187,7 +172,8 @@ class MyTestServices
             $counts = array_reduce(
                 $my_tests,
                 function ($carry, $test) {
-                    $carry[$test->status] = ($carry[$test->status] ?? 0) + 1;
+                    $carry[$test->status->value] =
+                        ($carry[$test->status->value] ?? 0) + 1;
                     return $carry;
                 },
                 []
@@ -199,7 +185,7 @@ class MyTestServices
         }
 
         $testStatus = array_filter($my_tests, function ($test) use ($status) {
-            return $test->status == $status;
+            return $test->status->value == $status;
         });
 
         return $testStatus;

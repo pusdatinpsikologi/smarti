@@ -2,7 +2,7 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 use App\Services\MyTests\Subtests;
 use Livewire\Attributes\Locked;
 use Illuminate\Support\Facades\Session;
@@ -34,7 +34,7 @@ new #[Layout('layouts.test')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen max-h-screen relative flex-col">
+<div class="relative flex h-screen max-h-screen flex-col">
     <div
         id="danger-overlayer"
         class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
@@ -49,25 +49,27 @@ new #[Layout('layouts.test')] class extends Component {
         </h2>
     </div>
     {{-- content --}}
-    <div class="max-h-screen h-screen flex flex-1">
+    <div class="flex h-screen max-h-screen flex-1">
         {{-- camera & timer ui --}}
 
-        <div class="fixed top-0 -translate-x-1/2 left-1/2 h-full text-center pt-5">
+        <div
+            class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center"
+        >
             <figure
-                class="grid w-60 aspect-[3/2] transform place-items-center overflow-hidden rounded-lg bg-gray-200"
+                class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
             >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </figure>
 
             <div
                 id="clock"
-                class="relative w-fit mt-5 mx-auto flex transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
             >
                 <x-icon-timer />
                 <span id="timer" class="px-1 empty:px-0">00:00</span>
                 <input type="hidden" value="{{ 600 }}" />
             </div>
-            <div class="border w-0 mx-auto h-full bg-gray-200"></div>
+            <div class="mx-auto h-full w-0 border bg-gray-200"></div>
         </div>
 
         {{-- question --}}

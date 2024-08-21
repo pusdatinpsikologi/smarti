@@ -3,7 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 
 new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]

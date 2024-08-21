@@ -1,18 +1,23 @@
 <?php
 
-namespace App\Services\MyTests;
+namespace App\DTO\Tests;
 
-class TestRequest
+use App\Enums\TestStatus;
+
+class CreatePurchasedTest
 {
+    /**
+     * Create a new class instance.
+     */
     public function __construct(
         public string $id,
-        public int $user_id,
+        public string $user_id,
         public string $name,
         public string $description,
         public string $start_date,
         public string $end_date,
         public string $shift,
-        public string $status,
+        public TestStatus $status,
         public bool $is_use_camera,
         public bool $is_back_to_previous_question,
         public array $subtests,

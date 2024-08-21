@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Components;
 
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 use Livewire\Component;
 use Illuminate\Support\Facades\Session;
 

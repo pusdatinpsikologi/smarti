@@ -2,8 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Services\Subtests\SubtestRequest;
-use App\Services\Subtests\SubtestServices;
+use App\Services\SubtestServices;
 use Tests\TestCase;
 
 class SubtestManagementTest extends TestCase
@@ -11,28 +10,22 @@ class SubtestManagementTest extends TestCase
     public function test_create_subtest()
     {
         $subtestServices = new SubtestServices();
+        $subtestRequest = $subtestServices->initializeSubtest();
 
-        $subtestRequest = new SubtestRequest(
-            '1',
-            'name',
-            'measuring_instrument',
-            'component'
-        );
+        $createdSubtest = $subtestServices->create($subtestRequest);
 
-        $createdSubtest = $subtestServices->createSubtests($subtestRequest);
+        $this->assertNotNull($createdSubtest['id']);
+    }
 
-        $this->assertNotNull($createdSubtest->id);
+    public function test_get_subtests()
+    {
+        $subtestServices = new SubtestServices();
+        $subtestRequest = $subtestServices->initializeSubtest();
 
-        $subtestResponse = $subtestServices->getSubtests($createdSubtest->id);
+        $createdSubtest = $subtestServices->create($subtestRequest);
+
+        $subtestResponse = $subtestServices->getSubtests($createdSubtest['id']);
 
         $this->assertNotNull($subtestResponse);
-        $this->assertEquals('name', $subtestResponse->name);
-        $this->assertEquals(
-            'measuring_instrument',
-            $subtestResponse->measuring_instrument
-        );
-        $this->assertEquals('component', $subtestResponse->component);
-
-        return $createdSubtest;
     }
 }

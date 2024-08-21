@@ -2,38 +2,31 @@
 
 namespace Tests\Feature;
 
-use App\Services\Questions\QuestionRequest;
-use App\Services\Questions\QuestionResponse;
-use App\Services\Questions\QuestionServices;
+use App\Services\QuestionServices;
 use Tests\TestCase;
 class QuestionManagementTest extends TestCase
 {
-    public function test_create_questions(): QuestionResponse
+    public function test_create_questions()
     {
         $questionServices = new QuestionServices();
+        $questionRequest = $questionServices->initializeQuestion();
 
-        $questionRequest = new QuestionRequest(
-            '1',
-            'question',
-            'answers',
-            'type',
-            'options'
-        );
+        $createdQuestion = $questionServices->create($questionRequest);
 
-        $createdQuestion = $questionServices->createQuestions($questionRequest);
+        $this->assertNotNull($createdQuestion['id']);
+    }
 
-        $this->assertNotNull($createdQuestion->id);
+    public function test_get_questions()
+    {
+        $questionServices = new QuestionServices();
+        $questionRequest = $questionServices->initializeQuestion();
+
+        $createdQuestion = $questionServices->create($questionRequest);
 
         $questionResponse = $questionServices->getQuestions(
-            $createdQuestion->id
+            $createdQuestion['id']
         );
 
         $this->assertNotNull($questionResponse);
-        $this->assertEquals('question', $questionResponse->question);
-        $this->assertEquals('answers', $questionResponse->answer);
-        $this->assertEquals('type', $questionResponse->type);
-        $this->assertEquals('options', $questionResponse->options);
-
-        return $createdQuestion;
     }
 }

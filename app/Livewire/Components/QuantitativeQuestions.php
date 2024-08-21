@@ -4,7 +4,7 @@ namespace App\Livewire\Components;
 use Livewire\Component;
 
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 
 class QuantitativeQuestions extends Component
 {

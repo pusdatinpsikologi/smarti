@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use DateTime;
+use IntlDateFormatter;
+
 class DateService
 {
     public function getScheduledDate($test)
@@ -39,5 +42,25 @@ class DateService
             $end_hour .
             '.' .
             $end_minute;
+    }
+
+    public function getFormattedDate()
+    {
+        $locale = 'id_ID';
+        $timezone = 'Asia/Bangkok';
+
+        // Create an IntlDateFormatter object for the desired format and locale
+        $formatter = new IntlDateFormatter(
+            $locale,
+            IntlDateFormatter::FULL,
+            IntlDateFormatter::FULL,
+            $timezone,
+            IntlDateFormatter::GREGORIAN,
+            'd MMMM yyyy HH:mm'
+        );
+
+        $formattedDate = $formatter->format(new DateTime('now'));
+
+        return $formattedDate;
     }
 }

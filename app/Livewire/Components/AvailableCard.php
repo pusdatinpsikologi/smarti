@@ -3,7 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Services\DateService;
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 use Livewire\Component;
 
 class AvailableCard extends Component

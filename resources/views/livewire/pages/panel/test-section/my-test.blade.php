@@ -1,5 +1,5 @@
 <?php
-use App\Services\MyTests\MyTestServices;
+use App\Services\MyTestServices;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;

@@ -9,9 +9,9 @@ class VoucherService
 {
     private $randomizeService;
 
-    public function __construct(RandomizeService $randomizeService)
+    public function __construct()
     {
-        $this->randomizeService = $randomizeService;
+        $this->randomizeService = new RandomizeService();
     }
 
     public function initializeVoucher()

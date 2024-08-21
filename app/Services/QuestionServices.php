@@ -1,39 +1,43 @@
 <?php
 
-namespace App\Services\Questions;
+namespace App\Services;
+
+use App\DTO\Questions\CreateQuestion;
 
 class QuestionServices
 {
-    private array $questions;
-
-    public function __construct()
+    public function initializeQuestion()
     {
-    }
-
-    public function createQuestions(
-        QuestionRequest $questionRequest
-    ): QuestionResponse {
-        $item = new QuestionResponse();
-        $item->id = '1';
-        $item->question = $questionRequest->question;
-        $item->answer = $questionRequest->answer;
-        $item->options = $questionRequest->options;
-        $item->type = $questionRequest->type;
-
-        $this->questions[] = $item;
-
-        return $item;
-    }
-
-    public function getQuestions(string $id): QuestionResponse
-    {
-        $question = collect($this->questions)->first(function ($item) use (
-            $id
-        ) {
-            return $item->id == $id;
-        });
+        $question = new CreateQuestion(
+            'ndd7adlj5kft6qk0547vkcnj',
+            '1. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+            'b.	Peran penting teknologi dalam menunjang proses pendidikan.',
+            'multiple choice'
+        );
 
         return $question;
+    }
+
+    public function create(CreateQuestion $questionRequest)
+    {
+        $question = collect([
+            'id' => $questionRequest->id,
+            'question' => $questionRequest->question,
+            'answer' => $questionRequest->answer,
+            'type' => $questionRequest->type,
+        ]);
+
+        return $question->all();
+    }
+
+    public function getQuestions(string $id)
+    {
+        $listOfQuestion = collect([$this->initializeQuestion()]);
+        $question = $listOfQuestion->filter(function ($item) use ($id) {
+            return $item->id === $id;
+        });
+
+        return $question->all();
     }
 
     public function getReadingComprehensionQuestions(): array

@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Services\Subtests;
+namespace App\Services;
 
-use App\Services\Questions\QuestionServices;
+use App\DTO\Subtests\CreateSubtest;
+use App\DTO\Subtests\Settings;
+use App\Services\QuestionServices;
 
 class SubtestServices
 {
-    private array $subtests;
     protected $questionServices;
 
     public function __construct()
@@ -14,23 +15,37 @@ class SubtestServices
         $this->questionServices = new QuestionServices();
     }
 
-    public function createSubtests(
-        SubtestRequest $subtestRequest
-    ): SubtestResponse {
-        $item = new SubtestResponse();
-        $item->id = '1';
-        $item->name = $subtestRequest->name;
-        $item->measuring_instrument = $subtestRequest->measuring_instrument;
-        $item->component = $subtestRequest->component;
+    public function initializeSubtest()
+    {
+        $subtest = new CreateSubtest(
+            'tx025cdibmxqq8tdt0to9ssh',
+            'Sub Test 1',
+            'Reading Comprehension',
+            'Intelligence',
+            new Settings(10, true)
+        );
 
-        $this->subtests[] = $item;
-        return $item;
+        return $subtest;
     }
 
-    public function getSubtests(string $id): SubtestResponse
+    public function create(CreateSubtest $createSubtest)
     {
-        $subtest = collect($this->subtests)->first(function ($item) use ($id) {
-            return $item->id == $id;
+        $subtest = collect([
+            'id' => $createSubtest->id,
+            'name' => $createSubtest->name,
+            'measuring_instrument' => $createSubtest->measuring_instrument,
+            'component' => $createSubtest->component,
+            'settings' => $createSubtest->settings,
+        ]);
+
+        return $subtest;
+    }
+
+    public function getSubtests(string $id)
+    {
+        $listOfSubtest = collect([$this->initializeSubtest()]);
+        $subtest = $listOfSubtest->filter(function ($item) use ($id) {
+            return $item->id === $id;
         });
 
         return $subtest;

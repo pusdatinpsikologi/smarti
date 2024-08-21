@@ -2,69 +2,63 @@
 
 namespace App\Services;
 
-use App\Services\MyTests\TestRequest;
-use App\Services\MyTests\TestResponse;
-use Illuminate\Support\Facades\Auth;
+use App\DTO\Tests\CreatePurchasedTest;
+use App\Enums\TestStatus;
 
 class PurchasedTestServices
 {
-    private array $test;
-
-    public function __construct()
+    public function initializePurchasedTest()
     {
-        $this->test = [];
-    }
-
-    public function createTest(TestRequest $testRequest): TestResponse
-    {
-        $response = new TestResponse(
-            $testRequest->id,
-            $testRequest->name,
-            $testRequest->description,
-            $testRequest->start_date,
-            $testRequest->end_date,
-            $testRequest->shift,
-            $testRequest->status,
-            $testRequest->is_use_camera,
-            $testRequest->is_back_to_previous_question,
-            $testRequest->subtests,
-            $testRequest->price
-        );
-
-        $this->test[] = $response;
-
-        return $response;
-    }
-
-    public function getTest(string $id)
-    {
-        $singlePurchasedTest = collect($this->test)->first(function (
-            $test
-        ) use ($id) {
-            return $test->id === $id;
-        });
-
-        return $singlePurchasedTest;
-    }
-
-    public function initializeTestRequest()
-    {
-        $userId = Auth::user()->id;
-        $testRequest = new TestRequest(
-            'gs68ga9qmmkxmzllltu32lv4',
-            $userId,
-            'Tes Intelegensi (IQ)',
+        $purchased_test = new CreatePurchasedTest(
+            'tx025cdibmxqq8tdt0to9ssh',
+            '1',
+            'Test Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             now(),
             now(),
             'Shift 1',
-            'Available',
+            TestStatus::AVAILABLE,
             'false',
             'false',
             [],
             100000,
             'paid'
         );
-        return $testRequest;
+
+        return $purchased_test;
+    }
+
+    public function create(CreatePurchasedTest $createPurchasedTest)
+    {
+        $purchase_test = collect([
+            'id' => $createPurchasedTest->id,
+            'user_id' => $createPurchasedTest->user_id,
+            'name' => $createPurchasedTest->name,
+            'description' => $createPurchasedTest->description,
+            'start_date' => $createPurchasedTest->start_date,
+            'end_date' => $createPurchasedTest->end_date,
+            'shift' => $createPurchasedTest->shift,
+            'status' => $createPurchasedTest->status,
+            'is_use_camera' => $createPurchasedTest->is_use_camera,
+            'is_back_to_previous_question' =>
+                $createPurchasedTest->is_back_to_previous_question,
+            'subtests' => $createPurchasedTest->subtests,
+            'price' => $createPurchasedTest->price,
+            'price_status' => $createPurchasedTest->price_status,
+        ]);
+
+        return $purchase_test;
+    }
+
+    public function getAll(string $id)
+    {
+        $listOfPurchasedTest = collect([$this->initializePurchasedTest()]);
+        $purchased_test = $listOfPurchasedTest->filter(function ($item) use (
+            $id
+        ) {
+            return $item->id === $id;
+        });
+
+        return $purchased_test;
     }
 }
