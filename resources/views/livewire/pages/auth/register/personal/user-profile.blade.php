@@ -1,6 +1,6 @@
 <?php
 
-use App\DTO\CreateUser;
+use App\DTO\Users\CreateUser;
 use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;

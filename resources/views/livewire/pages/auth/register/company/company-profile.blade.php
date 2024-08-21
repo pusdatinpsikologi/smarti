@@ -1,7 +1,7 @@
 <?php
 
-use App\DTO\CreateUser;
-use App\DTO\CreateCompany;
+use App\DTO\Users\CreateUser;
+use App\DTO\Companies\CreateCompany;
 use App\Livewire\Forms\CompanyFilling;
 use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;

@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\DTO\CreateUser;
-use App\DTO\UpdateUser;
+use App\DTO\Users\CreateUser;
+use App\DTO\Users\UpdateUser;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 

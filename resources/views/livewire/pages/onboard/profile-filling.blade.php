@@ -1,6 +1,6 @@
 <?php
 
-use App\DTO\UpdateUser;
+use App\DTO\Users\UpdateUser;
 use App\Services\UserService;
 use App\Livewire\Forms\ProfileFilling;
 use Illuminate\View\View;

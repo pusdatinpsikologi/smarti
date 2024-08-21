@@ -1,19 +1,18 @@
 <?php
 
-namespace App\DTO;
+namespace App\DTO\Users;
 
-class CreateCompany
+class CreateUser
 {
     /**
      * Create a new class instance.
      */
     public function __construct(
         public string $name,
-        public string $sector,
-        public string $occupation,
-        public string $pic_name,
         public string $email,
-        public string $password
+        public string $password,
+        public string $verification_code,
+        public ?string $type = null
     ) {
     }
 }

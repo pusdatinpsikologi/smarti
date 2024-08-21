@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\DTO\CreateCompany;
+use App\DTO\Companies\CreateCompany;
 use App\Models\Company;
 
 class CompanyService
