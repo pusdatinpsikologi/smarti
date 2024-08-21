@@ -3,24 +3,29 @@
 use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;
+use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
     private $userService;
+    private $randomizeService;
     public UserFilling $form;
     public LoginForm $hidden;
 
-    public function boot(UserService $userService)
-    {
+    public function boot(
+        UserService $userService,
+        RandomizeService $randomizeService,
+    ) {
         $this->userService = $userService;
+        $this->randomizeService = $randomizeService;
     }
 
     public function register()
     {
         $data = array_merge($this->form->validated(), [
-            'verification_code' => random_int(100000, 999999),
+            'verification_code' => $this->randomizeService->setVerificationCode(),
         ]);
         $user = $this->userService->create($data);
 

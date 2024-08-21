@@ -7,6 +7,7 @@ use App\Livewire\Forms\LoginForm;
 use App\Services\CompanyService;
 use App\Services\UserService;
 use App\Services\UserPermissionsService;
+use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
@@ -14,6 +15,7 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.authentication')] class extends Component {
     private $companyService;
     private $userService;
+    private $randomizeService;
     private $userPermissionsService;
 
     public CompanyFilling $form;
@@ -23,10 +25,12 @@ new #[Layout('layouts.authentication')] class extends Component {
         CompanyService $companyService,
         UserService $userService,
         UserPermissionsService $userPermissionsService,
+        RandomizeService $randomizeService,
     ) {
         $this->companyService = $companyService;
         $this->userService = $userService;
         $this->userPermissionsService = $userPermissionsService;
+        $this->randomizeService = $randomizeService;
     }
 
     public function register()
@@ -56,7 +60,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $user_data = array_merge($account_profile, [
             'type' => $account_type,
-            'verification_code' => random_int(100000, 999999),
+            'verification_code' => $this->randomizeService->setVerificationCode(),
         ]);
 
         $userDTO = new CreateUser(
