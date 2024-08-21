@@ -52,6 +52,36 @@ class WorkingMemoryQuestions extends Component
         // }
     }
 
+    public function selectQuestion($value)
+    {
+        // if (!empty($this->selectedAnswer)) {
+        //     $this->answer = $this->selectedAnswer;
+        //     $this->saveAnswer();
+        //     $this->selectedAnswer = [];
+        // }
+
+        $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn($items) => $items->detail,
+                    $this->subtest->questions
+                )
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
+    }
+
     public function changeSelectedAnswer($at)
     {
         $allAnswer = Session::get('answer');

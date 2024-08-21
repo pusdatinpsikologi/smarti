@@ -56,6 +56,7 @@
                     let currentIndex = 0
                     const displayText = document.getElementById('workingMemoryText')
 
+                    clearInterval()
                     const displayTextInterval = setInterval(() => {
                         displayText.classList.toggle('opacity-0')
 
@@ -151,7 +152,9 @@
             Sebelumnya
         </button>
         <fieldset class="text-center">
-            <p class="mb-[10px] text-sm font-semibold"></p>
+            <p class="mb-[10px] text-sm font-semibold">
+                Total soal {{ $this->totalQuestions ?? '' }}
+            </p>
 
             <article
                 x-data="{ isDropdownOpen: false }"
@@ -164,6 +167,7 @@
                 >
                     @foreach ($this->questionsLists as $item)
                         <li
+                            wire:click="selectQuestion({{ $item->order }})"
                             x-on:click="isDropdownOpen = false"
                             class="flex w-full items-center justify-between rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
                         >
@@ -177,6 +181,7 @@
                 </ul>
 
                 <button
+                    disabled
                     class="flex w-full items-center justify-between px-4 py-3.5"
                     x-on:click="isDropdownOpen = !isDropdownOpen"
                 >
