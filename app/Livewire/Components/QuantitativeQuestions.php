@@ -1,14 +1,17 @@
 <?php
 
 namespace App\Livewire\Components;
-use App\Services\MyTests\MyTestServices;
-
 use Livewire\Component;
+
+use Illuminate\Support\Facades\Session;
+use App\Services\MyTests\MyTestServices;
 
 class QuantitativeQuestions extends Component
 {
     public $subtest;
-    public $allQuestions;
+    public $questionsLists;
+    public $totalQuestions;
+    public $questionsParagraph;
     public $questionAt;
     public $questionInfo;
     public string $testId;
@@ -18,20 +21,95 @@ class QuantitativeQuestions extends Component
     public function boot()
     {
         $this->testServices = new MyTestServices();
-        $this->questionAt = 1;
-        foreach ($this->subtest as $items) {
-            $this->allQuestions = array_merge(
+        $this->questionAt = Session::get('questionAt') ?? 1;
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
                 ...array_map(
                     fn($items) => $items->detail,
                     $this->subtest->questions
                 )
             );
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
         }
-        $this->questionInfo = $items[$this->questionAt - 1];
+        $this->totalQuestions = count($this->questionsLists);
     }
 
     public function render()
     {
         return view('livewire.components.quantitative-questions');
+    }
+    public function changeSelectedAnswer($at)
+    {
+        // $allAnswer = Session::get('answer');
+        $this->questionAt = $at;
+        Session::put('questionAt', $at);
+        // $this->questionID = $this->questionsLists[$at - 1]->id;
+        // if (!empty($allAnswer)) {
+        //     foreach ($allAnswer as $answer) {
+        //         if ($answer->questionId == $this->questionID) {
+        //             $this->selectedAnswer = $answer->answer;
+        //         }
+        //     }
+        // }
+    }
+
+    public function next()
+    {
+        // save answer
+        // if (!empty($this->selectedAnswer)) {
+        //     $this->answer = $this->selectedAnswer;
+        //     $this->saveAnswer();
+        //     $this->selectedAnswer = [];
+
+        //     if ($this->questionAt === $this->totalQuestions) {
+        //         $this->calculateSubtestScore();
+        //     }
+        // }
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
+    }
+    public function previous()
+    {
+        // if (!empty($this->selectedAnswer)) {
+        //     $this->answer = $this->selectedAnswer;
+        //     $this->saveAnswer();
+        //     $this->selectedAnswer = [];
+        // }
+
+        if ($this->questionAt <= 1) {
+            return;
+        }
+        $this->changeSelectedAnswer($this->questionAt - 1);
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
     }
 }
