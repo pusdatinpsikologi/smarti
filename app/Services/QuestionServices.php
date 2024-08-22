@@ -1121,4 +1121,211 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
 
         return $question->all();
     }
+
+    public function getInductionQuestions(): array
+    {
+        $question = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => 'easy',
+                'instructions' => 'Instruksi 1.',
+                'detail' => [
+                    (object) [
+                        'id' => 'sq6guynu2dmbqgyz1t9bu7ko',
+                        'order' => 1,
+                        'description' => '/images/induction/1.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'jbv78lircqe7melhzqr45zkc',
+                        'order' => 2,
+                        'description' => '/images/induction/2.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'xx7yfqdb4fvhuty1zjispj68',
+                        'order' => 3,
+                        'description' => '/images/induction/3.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => 'medium',
+                'instructions' => 'Instruksi 2.',
+                'detail' => [
+                    (object) [
+                        'id' => 'x2nhzvu570unmj21hex3f6hj',
+                        'order' => 4,
+                        'description' => '/images/induction/4.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'nh6qq113vo1pldlpicm71gku',
+                        'order' => 5,
+                        'description' => '/images/induction/5.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'pyx6f3c1r5x6mmvks8sx3oj0',
+                        'order' => 6,
+                        'description' => '/images/induction/6.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'nxoi4yi7l2rizsocgq6usn67',
+                        'order' => 7,
+                        'description' => '/images/induction/7.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'sonbg8fg9wrxe217bamacfq2',
+                        'order' => 8,
+                        'description' => '/images/induction/8.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'amn182fdafuqtx7lqg8sa2ag',
+                        'order' => 9,
+                        'description' => '/images/induction/9.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'cd5rtdaipnr9ic8oox9e4n92',
+                        'order' => 10,
+                        'description' => '/images/induction/10.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'xjr6nrgitlq1mmxjt630al5i',
+                        'order' => 11,
+                        'description' => '/images/induction/11.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'kpqrcqyb954cyunbtqvndu4c',
+                        'order' => 12,
+                        'description' => '/images/induction/12.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => 'hard',
+                'instructions' => 'Instruksi 3.',
+                'detail' => [
+                    (object) [
+                        'id' => 'sny0obtob8dzgiyx197jo3ef',
+                        'order' => 13,
+                        'description' => '/images/induction/13.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'jz4z3tywet59dazcn9923hvd',
+                        'order' => 14,
+                        'description' => '/images/induction/14.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'cy3qjaqzhd7le2vftjuen5oa',
+                        'order' => 15,
+                        'description' => '/images/induction/15.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'ou4nwtyjnoinqevbrevzmxuv',
+                        'order' => 16,
+                        'description' => '/images/induction/16.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'gwynwvl7jo2cpjqjcmzqqnsu',
+                        'order' => 17,
+                        'description' => '/images/induction/17.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'okoanfdugiv43768pwh5d1yh',
+                        'order' => 18,
+                        'description' => '/images/induction/18.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 's7iigtz25ozmh713aoiqq7h6',
+                        'order' => 19,
+                        'description' => '/images/induction/18.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'zre7mj5thmn4949g9t8l8n8w',
+                        'order' => 20,
+                        'description' => '/images/induction/18.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $question->all();
+    }
+
+    public function getPerceptualSpeedQuestions(): array
+    {
+        $question = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => 'easy',
+                'instructions' => 'Instruksi 1.',
+                'detail' => [
+                    (object) [
+                        'id' => 'br0dh3ahalnoi3zbxogwh6m7',
+                        'order' => 1,
+                        'description' => '/images/perseptual-speed/1.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'ulkhyh8zi5gq2dxqv2g08s6b',
+                        'order' => 2,
+                        'description' => '/images/perseptual-speed/2.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'p32hfo4q2h3wh6rrbe92z6dt',
+                        'order' => 3,
+                        'description' => '/images/perseptual-speed/3.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => 'medium',
+                'instructions' => 'Instruksi 2.',
+                'detail' => [
+                    (object) [
+                        'id' => 'rhnaak2rjtx3cymg5qzrusxd',
+                        'order' => 4,
+                        'description' => '/images/perseptual-speed/4.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'i0mfj3odnhqi99r96t3g9a8z',
+                        'order' => 5,
+                        'description' => '/images/perseptual-speed/5.png',
+                        'answer' => '',
+                    ],
+                    (object) [
+                        'id' => 'av44lvqbt7dfsnx6wsmpo578',
+                        'order' => 6,
+                        'description' => '/images/perseptual-speed/6.png',
+                        'answer' => '',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $question->all();
+    }
 }

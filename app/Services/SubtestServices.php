@@ -74,6 +74,7 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
+                'questions' => $this->questionServices->getInductionQuestions(),
             ],
             (object) [
                 'id' => 'loimslqi64fq6st2q9prmc0c',
@@ -84,6 +85,7 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
+                'questions' => $this->questionServices->getPerceptualSpeedQuestions(),
             ],
             (object) [
                 'id' => 'tpjijvwujyap0pj824ksq0o6',
