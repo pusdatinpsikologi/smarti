@@ -76,7 +76,7 @@ class VoucherService
                 new ViewPurchasedTest(
                     'gs68ga9qmmkxmzllltu32lv4',
                     'Test Intelligensi',
-                    $this->randomizeService->setUniqueCode(5),
+                    'KB0UK',
                     30,
                     $this->dateService->getFormattedDate(),
                     $this->dateService->getFormattedDate(),
@@ -88,14 +88,14 @@ class VoucherService
             ),
             new ViewVoucher(
                 'zutyd705mgj3jvma1szcs1r5',
-                'A5O516O1FV',
+                'B6O516O1FV',
                 'Voucher Test Intelligensi',
                 10,
                 VoucherStatus::NOT_REDEEMED,
                 new ViewPurchasedTest(
                     'gs68ga9qmmkxmzllltu32lv4',
                     'Test Minat karir',
-                    $this->randomizeService->setUniqueCode(5),
+                    '0WB96',
                     30,
                     $this->dateService->getFormattedDate(),
                     $this->dateService->getFormattedDate(),
@@ -127,7 +127,26 @@ class VoucherService
                 ];
             });
 
-        // dd($vouchers);
         return $vouchers;
+    }
+
+    public function searchVouchers(string $search)
+    {
+        $list_of_voucher = $this->getVouchersByCompanyId(
+            Auth::user()->company_id
+        );
+
+        $vouchers = collect($list_of_voucher)->filter(function ($voucher) use (
+            $search
+        ) {
+            $test_name =
+                stripos($voucher->purchased_test->name, $search) !== false;
+            $test_code =
+                stripos($voucher->purchased_test->code, $search) !== false;
+
+            return $test_name || $test_code;
+        });
+
+        return $vouchers->all();
     }
 }

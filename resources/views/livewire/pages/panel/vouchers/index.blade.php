@@ -13,12 +13,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $company_id;
 
-    public $vouchers;
+    public $vouchers = [];
+    public string $search = '';
 
     public function boot()
     {
         $this->voucherService = new VoucherService();
-        $this->vouchers = [];
     }
 
     public function mount()
@@ -28,6 +28,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->vouchers = $this->voucherService->getVouchersByCompanyId(
             $this->company_id,
         );
+    }
+
+    public function searchVouchers()
+    {
+        $this->vouchers = $this->voucherService->searchVouchers($this->search);
     }
 
     public function redirectToVoucherDetail($voucherId)
@@ -42,9 +47,19 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
-    <div class="flex gap-4 p-8">
-        @foreach ($this->vouchers as $voucher)
-            <x-voucher-card :voucher="$voucher" />
-        @endforeach
+    <div class="flex flex-col gap-4 p-8">
+        <input
+            type="search"
+            placeholder="{{ __('Cari Nama Tes atau Kode Tes') }}"
+            class="w-80 border-none"
+            rounded-md
+            wire:model.live="search"
+            wire:input="searchVouchers"
+        />
+        <div class="flex gap-4">
+            @foreach ($this->vouchers as $voucher)
+                <x-voucher-card :voucher="$voucher" />
+            @endforeach
+        </div>
     </div>
 </div>
