@@ -16,6 +16,8 @@ class CreatePurchasedTest
         public string $description,
         public string $start_date,
         public string $end_date,
+        public string $start_time,
+        public string $end_time,
         public string $shift,
         public TestStatus $status,
         public bool $is_use_camera,

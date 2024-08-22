@@ -4,8 +4,8 @@
 @php
     $date_service = new \App\Services\DateService();
 
-    $schedule_date = $date_service->getScheduledDate($object);
-    $schedule_time = $date_service->getScheduledTime($object);
+    $schedule_date = $date_service->getFormattedDate();
+    $schedule_time = $date_service->getFormattedTime();
 @endphp
 
 <div

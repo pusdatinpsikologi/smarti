@@ -18,14 +18,14 @@ class AvailableCard extends Component
         $this->dateService = new DateService();
     }
 
-    public function getScheduledDate($test)
+    public function getScheduledDate()
     {
-        return $this->dateService->getScheduledDate($test);
+        return $this->dateService->getFormattedDate();
     }
 
-    public function getScheduledTime($test)
+    public function getScheduledTime()
     {
-        return $this->dateService->getScheduledTime($test);
+        return $this->dateService->getFormattedTime();
     }
 
     public function setFavoriteTest(string $testId)

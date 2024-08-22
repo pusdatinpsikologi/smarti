@@ -33,14 +33,14 @@
                             <div class="mb-[8px] flex">
                                 <x-icon-calendar-check-2 />
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledDate($test) }}
+                                    {{ $this->getScheduledDate() }}
                                 </p>
                             </div>
                             <div class="flex">
                                 <x-icon-clock-5 class="h-[16px] w-[16px]" />
 
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledTime($test) }}
+                                    {{ $this->getScheduledTime() }}
                                 </p>
                             </div>
                         </div>
