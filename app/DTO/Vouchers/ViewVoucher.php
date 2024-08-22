@@ -16,7 +16,8 @@ class ViewVoucher
         public string $description,
         public int $quantity,
         public VoucherStatus $status = VoucherStatus::NOT_REDEEMED,
-        public ViewPurchasedTest $purchased_test
+        public ViewPurchasedTest $purchased_test,
+        public string $company_id
     ) {
     }
 }

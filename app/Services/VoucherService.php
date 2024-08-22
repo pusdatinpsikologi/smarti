@@ -2,16 +2,22 @@
 
 namespace App\Services;
 
+use App\DTO\Tests\ViewPurchasedTest;
 use App\DTO\Vouchers\CreateVoucher;
+use App\DTO\Vouchers\ViewVoucher;
+use App\Enums\UserStatus;
 use App\Enums\VoucherStatus;
+use Illuminate\Support\Facades\Auth;
 
 class VoucherService
 {
     private $randomizeService;
+    private $dateService;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
+        $this->dateService = new DateService();
     }
 
     public function initializeVoucher()
@@ -19,7 +25,7 @@ class VoucherService
         $voucher = new CreateVoucher(
             'jwanocrcs9ou8xhsr0pm99hg',
             'qvi0p83zm24o0piv6m13pr19',
-            $this->randomizeService->setVoucherCode(),
+            $this->randomizeService->setUniqueCode(),
             'Voucher Test Intelligensi',
             10,
             VoucherStatus::NOT_REDEEMED,
@@ -56,12 +62,72 @@ class VoucherService
 
     public function getVouchersByCompanyId(string $id)
     {
-        $listOfVoucher = collect([$this->initializeVoucher()]);
+        // buat testing
+        // $listOfVoucher = collect([$this->initializeVoucher()]);
 
-        $vouchers = $listOfVoucher->filter(function ($voucher) use ($id) {
-            return $voucher->company_id === $id;
-        });
+        // buat FE
+        $listOfVoucher = collect([
+            new ViewVoucher(
+                'zutyd705mgj3jvma1szcs1r5',
+                'A5O516O1FV',
+                'Voucher Test Intelligensi',
+                10,
+                VoucherStatus::NOT_REDEEMED,
+                new ViewPurchasedTest(
+                    'gs68ga9qmmkxmzllltu32lv4',
+                    'Test Intelligensi',
+                    $this->randomizeService->setUniqueCode(5),
+                    30,
+                    $this->dateService->getFormattedDate(),
+                    $this->dateService->getFormattedDate(),
+                    $this->dateService->getFormattedTime(),
+                    'Shift 1',
+                    UserStatus::COMPANY
+                ),
+                Auth::user()->company_id
+            ),
+            new ViewVoucher(
+                'zutyd705mgj3jvma1szcs1r5',
+                'A5O516O1FV',
+                'Voucher Test Intelligensi',
+                10,
+                VoucherStatus::NOT_REDEEMED,
+                new ViewPurchasedTest(
+                    'gs68ga9qmmkxmzllltu32lv4',
+                    'Test Minat karir',
+                    $this->randomizeService->setUniqueCode(5),
+                    30,
+                    $this->dateService->getFormattedDate(),
+                    $this->dateService->getFormattedDate(),
+                    $this->dateService->getFormattedTime(),
+                    'Shift 1',
+                    UserStatus::COMPANY
+                ),
+                Auth::user()->company_id
+            ),
+        ]);
 
-        return $vouchers->all();
+        $vouchers = $listOfVoucher
+            ->filter(function ($voucher) use ($id) {
+                return $voucher->company_id === $id;
+            })
+            ->map(function ($voucher) {
+                return (object) [
+                    'id' => $voucher->app_id,
+                    'code' => $voucher->code,
+                    'description' => $voucher->description,
+                    'quantity' => $voucher->quantity,
+                    'status' => $voucher->status->name,
+                    'purchased_test' => (object) [
+                        ...get_object_vars($voucher->purchased_test),
+                        'user_type' =>
+                            $voucher->purchased_test->user_type->name,
+                    ],
+                    'company_id' => $voucher->company_id,
+                ];
+            });
+
+        // dd($vouchers);
+        return $vouchers;
     }
 }

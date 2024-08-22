@@ -25,7 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/digital-psychotests', navigate: true);
+        $this->redirectIntended('/digital-psychotest', navigate: true);
     }
 
     public function buy()

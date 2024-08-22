@@ -3,7 +3,6 @@
 namespace App\DTO\Tests;
 
 use App\Enums\UserStatus;
-use DateTime;
 
 class ViewPurchasedTest
 {
@@ -12,9 +11,13 @@ class ViewPurchasedTest
      */
     public function __construct(
         public string $app_id,
+        public string $name,
+        public string $code,
         public int $quantity,
-        public DateTime $start_date,
-        public DateTime $end_date,
+        public string $start_date,
+        public string $end_date,
+        public string $schedule,
+        public string $shift,
         public UserStatus $user_type
     ) {
     }
