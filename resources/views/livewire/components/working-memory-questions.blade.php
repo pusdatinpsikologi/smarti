@@ -141,6 +141,7 @@
                     pattern="\d*"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                     value="{{ substr($this->selectedAnswer, $key, 1) }}"
+                    x-bind:disabled="!isDescriptionDisplayedProperly"
                 />
             @endforeach
         </div>
@@ -160,6 +161,7 @@
         <button
             class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
             wire:click="previous"
+            disabled
         >
             Sebelumnya
         </button>
@@ -212,6 +214,7 @@
         <button
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
             wire:click="next"
+            x-bind:disabled="!isDescriptionDisplayedProperly"
         >
             Selanjutnya
         </button>
