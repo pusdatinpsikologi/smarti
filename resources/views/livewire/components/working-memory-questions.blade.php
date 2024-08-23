@@ -131,7 +131,7 @@
         <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
 
         <div class="mt-12 flex select-none gap-1.5" id="answer-form">
-            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $key=>$item)
+            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $key => $item)
                 <input
                     type="text"
                     step="1"
@@ -187,7 +187,9 @@
                                 Soal ke {{ $item->order }}
                             </p>
 
-                            <x-icon-check class="text-blue-500" />
+                            @if ($this->findAnswerByQuestionId($item->id) != false)
+                                <x-icon-check class="text-blue-500" />
+                            @endif
                         </li>
                     @endforeach
                 </ul>
