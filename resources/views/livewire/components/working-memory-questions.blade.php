@@ -55,6 +55,10 @@
                         location.reload()
                     })
 
+                    window.addEventListener('show-answer', (e) => {
+                        alert(JSON.stringify(e))
+                    })
+
                     const Second = (x) => x * 1000
                     const description = document.querySelector('#description')
                     const listOfString = description.value.split('')
@@ -121,12 +125,12 @@
         ></div>
     </article>
 
-    <article class="w-full pl-24 pr-12 pt-48">
+    <form class="w-full pl-24 pr-12 pt-48">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
 
-        <form class="mt-12 flex select-none gap-1.5" id="answer-form">
+        <div class="mt-12 flex select-none gap-1.5" id="answer-form">
             @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $item)
                 <input
                     type="text"
@@ -135,25 +139,25 @@
                     max="9"
                     autocomplete="no"
                     pattern="\d*"
-                    x-bind:disabled="!isDescriptionDisplayedProperly"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                 />
             @endforeach
-        </form>
-        <input type="hidden" name="answer" />
-
-        <div class="mt-4">
-            <span>Jawaban Anda:</span>
-            <span id="answer" class="uppercase"></span>
         </div>
-    </article>
+
+        <input
+            id="selectedAnswer"
+            type="text"
+            name="selectedAnswer"
+            wire:model="selectedAnswer"
+            class="uppercase"
+        />
+    </form>
 
     <div
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
             class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            x-bind:disabled="!isDescriptionDisplayedProperly"
             wire:click="previous"
         >
             Sebelumnya
@@ -188,7 +192,6 @@
                 </ul>
 
                 <button
-                    disabled
                     class="flex w-full items-center justify-between px-4 py-3.5"
                     x-on:click="isDropdownOpen = !isDropdownOpen"
                 >
@@ -205,7 +208,6 @@
 
         <button
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            x-bind:disabled="!isDescriptionDisplayedProperly"
             wire:click="next"
         >
             Selanjutnya
@@ -336,11 +338,11 @@
                     return answer;
                 }, '');
 
-                document.querySelector('input[name=answer]').value = inputValue;
-                document.querySelector('#answer').innerText = inputValue
-                    .trim()
-                    .split('')
-                    .join('');
+                const selectedAnswer =
+                    document.querySelector('#selectedAnswer');
+
+                selectedAnswer.value = inputValue;
+                selectedAnswer.dispatchEvent(new Event('input'));
             }
         })();
     </script>
