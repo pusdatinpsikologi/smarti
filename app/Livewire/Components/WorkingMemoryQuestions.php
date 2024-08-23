@@ -153,9 +153,9 @@ class WorkingMemoryQuestions extends Component
             $this->saveAnswer();
             $this->selectedAnswer = "";
 
-            // if ($this->questionAt === $this->totalQuestions) {
-            //     $this->calculateSubtestScore();
-            // }
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
         }
 
         $this->changeSelectedAnswer($this->questionAt + 1);
@@ -193,6 +193,24 @@ class WorkingMemoryQuestions extends Component
             $allAnswer[] = $currentAnswer;
         }
         session(['answer' => $allAnswer]);
+    }
+
+    public function calculateSubtestScore()
+    {
+        $subtestScore = $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId
+        );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true
+        );
     }
 
     public function render()
