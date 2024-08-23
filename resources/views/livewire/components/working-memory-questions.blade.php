@@ -131,7 +131,7 @@
         <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
 
         <div class="mt-12 flex select-none gap-1.5" id="answer-form">
-            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $item)
+            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $key=>$item)
                 <input
                     type="text"
                     step="1"
@@ -140,13 +140,14 @@
                     autocomplete="no"
                     pattern="\d*"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
+                    value="{{ substr($this->selectedAnswer, $key, 1) }}"
                 />
             @endforeach
         </div>
 
         <input
             id="selectedAnswer"
-            type="text"
+            type="hidden"
             name="selectedAnswer"
             wire:model="selectedAnswer"
             class="uppercase"
