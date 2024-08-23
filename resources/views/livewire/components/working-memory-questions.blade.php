@@ -13,11 +13,6 @@
         <br />
         <p>
             {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
         </p>
 
         <input
