@@ -1,8 +1,10 @@
 <section
-    class="flex w-full max-h-screen overflow-hidden flex-nowrap gap-0"
+    class="flex max-h-screen w-full flex-nowrap gap-0 overflow-hidden"
     x-data="{ isDescriptionDisplayedProperly: false }"
 >
-    <article class="w-full overflow-y-scroll scroll-m-5 scroll-p-48 pl-12 pr-24 py-44">
+    <article
+        class="w-full scroll-m-5 scroll-p-48 overflow-y-scroll py-44 pl-12 pr-24"
+    >
         <h5
             class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
         >
@@ -12,11 +14,6 @@
         <h6 class="text-base font-semibold">Instruksi</h6>
         <br />
         <p>
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
-            {{ $questionsParagraph }}
             {{ $questionsParagraph }}
         </p>
 
@@ -54,6 +51,14 @@
         <div
             x-text="
                 () => {
+                    window.addEventListener('reload-browser', (e) => {
+                        location.reload()
+                    })
+
+                    window.addEventListener('show-answer', (e) => {
+                        alert(JSON.stringify(e))
+                    })
+
                     const Second = (x) => x * 1000
                     const description = document.querySelector('#description')
                     const listOfString = description.value.split('')
@@ -120,13 +125,13 @@
         ></div>
     </article>
 
-    <article class="w-full pl-24 pr-12 pt-48">
+    <form class="w-full pl-24 pr-12 pt-48">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
 
-        <form class="mt-12 flex select-none gap-1.5" id="answer-form">
-            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $item)
+        <div class="mt-12 flex select-none gap-1.5" id="answer-form">
+            @foreach (str_split($questionsLists[$this->questionAt - 1]->description) as $key => $item)
                 <input
                     type="text"
                     step="1"
@@ -134,25 +139,29 @@
                     max="9"
                     autocomplete="no"
                     pattern="\d*"
-                    x-bind:disabled="!isDescriptionDisplayedProperly"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
+                    value="{{ substr($this->selectedAnswer, $key, 1) }}"
+                    x-bind:disabled="!isDescriptionDisplayedProperly"
                 />
             @endforeach
-        </form>
-        <input type="hidden" name="answer" />
-
-        <div class="mt-4">
-            <span>Jawaban Anda:</span>
-            <span id="answer" class="uppercase"></span>
         </div>
-    </article>
+
+        <input
+            id="selectedAnswer"
+            type="hidden"
+            name="selectedAnswer"
+            wire:model="selectedAnswer"
+            class="uppercase"
+        />
+    </form>
 
     <div
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
-            class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
+            class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
             wire:click="previous"
+            disabled
         >
             Sebelumnya
         </button>
@@ -180,15 +189,17 @@
                                 Soal ke {{ $item->order }}
                             </p>
 
-                            <x-icon-check class="text-blue-500" />
+                            @if ($this->findAnswerByQuestionId($item->id) != false)
+                                <x-icon-check class="text-blue-500" />
+                            @endif
                         </li>
                     @endforeach
                 </ul>
 
                 <button
-                    disabled
                     class="flex w-full items-center justify-between px-4 py-3.5"
                     x-on:click="isDropdownOpen = !isDropdownOpen"
+                    x-bind:disabled="!isDescriptionDisplayedProperly"
                 >
                     <p class="text-base font-medium tracking-[0.5%]">
                         Soal ke {{ $this->questionAt }}
@@ -202,9 +213,9 @@
         </fieldset>
 
         <button
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-            x-bind:disabled="!isDescriptionDisplayedProperly"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
             wire:click="next"
+            x-bind:disabled="!isDescriptionDisplayedProperly"
         >
             Selanjutnya
         </button>
@@ -334,11 +345,11 @@
                     return answer;
                 }, '');
 
-                document.querySelector('input[name=answer]').value = inputValue;
-                document.querySelector('#answer').innerText = inputValue
-                    .trim()
-                    .split('')
-                    .join('');
+                const selectedAnswer =
+                    document.querySelector('#selectedAnswer');
+
+                selectedAnswer.value = inputValue;
+                selectedAnswer.dispatchEvent(new Event('input'));
             }
         })();
     </script>

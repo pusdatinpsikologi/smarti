@@ -12,6 +12,9 @@ class WorkingMemoryQuestions extends Component
     public string $testId;
     public string $subtestId;
 
+    public string $correctAnswer;
+    public $answer;
+    public $selectedAnswer;
     public array $questionsLists = [];
     public string $questionsParagraph;
     public int $totalQuestions;
@@ -40,24 +43,41 @@ class WorkingMemoryQuestions extends Component
             }
         }
 
-        // $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
-        // if (!empty(Session::get('answer'))) {
-        //     $allAnswer = Session::get('answer');
-        //     foreach ($allAnswer as $answer) {
-        //         // if ($answer->questionId == $this->questionID) {
-        //         //     $this->selectedAnswer = $answer->answer;
-        //         // }
-        //     }
-        // }
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        if (!empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
+
+    function findAnswerByQuestionId($id)
+    {
+        $answers = session('answer');
+
+        if (!empty($answers)) {
+            foreach ($answers as $answer) {
+                if ($id == $answer->questionId) {
+                    return $answer;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function selectQuestion($value)
     {
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = [];
-        // }
+        $this->dispatch('reload-browser');
+
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = "";
+        }
 
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
@@ -87,22 +107,24 @@ class WorkingMemoryQuestions extends Component
         $this->questionAt = $at;
         Session::put('questionAt', $at);
         $this->questionID = $this->questionsLists[$at - 1]->id;
-        // if (!empty($allAnswer)) {
-        //     foreach ($allAnswer as $answer) {
-        //         if ($answer->questionId == $this->questionID) {
-        //             $this->selectedAnswer = $answer->answer;
-        //         }
-        //     }
-        // }
+        if (!empty($allAnswer)) {
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
     }
 
     public function previous()
     {
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = [];
-        // }
+        $this->dispatch('reload-browser');
+
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = "";
+        }
 
         if ($this->questionAt <= 1) {
             return;
@@ -123,16 +145,18 @@ class WorkingMemoryQuestions extends Component
 
     public function next()
     {
+        $this->dispatch('reload-browser');
+        
         // save answer
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = [];
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = "";
 
-        //     if ($this->questionAt === $this->totalQuestions) {
-        //         $this->calculateSubtestScore();
-        //     }
-        // }
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
+        }
 
         $this->changeSelectedAnswer($this->questionAt + 1);
 
@@ -169,6 +193,24 @@ class WorkingMemoryQuestions extends Component
             $allAnswer[] = $currentAnswer;
         }
         session(['answer' => $allAnswer]);
+    }
+
+    public function calculateSubtestScore()
+    {
+        $subtestScore = $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId
+        );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true
+        );
     }
 
     public function render()
