@@ -19,7 +19,7 @@ class PerceptualSpeedQuestions extends Component
     private $testServices;
     public function boot()
     {
-        dd($this->subtest);
+        // dd($this->subtest);
         $this->testServices = new MyTestServices();
         $this->questionAt = Session::get('questionAt') ?? 1;
         foreach ($this->subtest->questions as $items) {
