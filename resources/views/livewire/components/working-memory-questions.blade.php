@@ -51,6 +51,10 @@
         <div
             x-text="
                 () => {
+                    window.addEventListener('reload-browser', (e) => {
+                        location.reload()
+                    })
+
                     const Second = (x) => x * 1000
                     const description = document.querySelector('#description')
                     const listOfString = description.value.split('')

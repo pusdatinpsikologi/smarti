@@ -123,6 +123,8 @@ class WorkingMemoryQuestions extends Component
 
     public function next()
     {
+        $this->dispatch('reload-browser');
+
         // save answer
         // if (!empty($this->selectedAnswer)) {
         //     $this->answer = $this->selectedAnswer;
