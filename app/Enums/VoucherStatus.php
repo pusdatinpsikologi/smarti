@@ -2,8 +2,8 @@
 
 namespace App\Enums;
 
-enum VoucherStatus
+enum VoucherStatus: string
 {
-    case REDEEMED;
-    case NOT_REDEEMED;
+    case REDEEMED = 'Reedemed';
+    case NOT_REDEEMED = 'Not Reedemed';
 }

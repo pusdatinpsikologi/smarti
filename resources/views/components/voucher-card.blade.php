@@ -3,7 +3,7 @@
 ])
 
 <div
-    class="mb-4 flex w-1/2 cursor-pointer gap-4 rounded-lg bg-white p-4 shadow-md"
+    class="mb-4 flex w-1/2 cursor-pointer gap-4 rounded-lg border bg-white p-4"
     wire:click="redirectToVoucherDetail('{{ $voucher->id }}')"
 >
     <div class="flex flex-1 flex-col gap-1">

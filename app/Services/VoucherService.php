@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\DTO\Tests\ViewPurchasedTest;
+use App\DTO\Users\ViewParticipant;
 use App\DTO\Vouchers\CreateVoucher;
 use App\DTO\Vouchers\ViewVoucher;
 use App\Enums\UserStatus;
 use App\Enums\VoucherStatus;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class VoucherService
 {
@@ -73,6 +75,7 @@ class VoucherService
                 'Voucher Test Intelligensi',
                 10,
                 VoucherStatus::NOT_REDEEMED,
+                Auth::user()->company_id,
                 new ViewPurchasedTest(
                     'gs68ga9qmmkxmzllltu32lv4',
                     'Test Intelligensi',
@@ -83,15 +86,15 @@ class VoucherService
                     $this->dateService->getFormattedTime(),
                     'Shift 1',
                     UserStatus::COMPANY
-                ),
-                Auth::user()->company_id
+                )
             ),
             new ViewVoucher(
-                'zutyd705mgj3jvma1szcs1r5',
+                'l6mvj44jgmr4zee0jmowdc2s',
                 'B6O516O1FV',
                 'Voucher Test Intelligensi',
                 10,
                 VoucherStatus::NOT_REDEEMED,
+                Auth::user()->company_id,
                 new ViewPurchasedTest(
                     'gs68ga9qmmkxmzllltu32lv4',
                     'Test Minat karir',
@@ -102,8 +105,7 @@ class VoucherService
                     $this->dateService->getFormattedTime(),
                     'Shift 1',
                     UserStatus::COMPANY
-                ),
-                Auth::user()->company_id
+                )
             ),
         ]);
 
@@ -117,7 +119,7 @@ class VoucherService
                     'code' => $voucher->code,
                     'description' => $voucher->description,
                     'quantity' => $voucher->quantity,
-                    'status' => $voucher->status->name,
+                    'status' => $voucher->status->value,
                     'purchased_test' => (object) [
                         ...get_object_vars($voucher->purchased_test),
                         'user_type' =>
@@ -148,5 +150,19 @@ class VoucherService
         });
 
         return $vouchers->all();
+    }
+
+    public function getVoucherById(string $id)
+    {
+        $list_of_voucher = $this->getVouchersByCompanyId(
+            Auth::user()->company_id
+        );
+        $voucher = collect($list_of_voucher)->first(function ($voucher) use (
+            $id
+        ) {
+            return $voucher->id === $id;
+        });
+
+        return $voucher;
     }
 }
