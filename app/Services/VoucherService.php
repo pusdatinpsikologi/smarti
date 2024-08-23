@@ -3,13 +3,11 @@
 namespace App\Services;
 
 use App\DTO\Tests\ViewPurchasedTest;
-use App\DTO\Users\ViewParticipant;
 use App\DTO\Vouchers\CreateVoucher;
 use App\DTO\Vouchers\ViewVoucher;
 use App\Enums\UserStatus;
 use App\Enums\VoucherStatus;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 
 class VoucherService
 {
@@ -62,107 +60,282 @@ class VoucherService
         return $vouchers->all();
     }
 
-    public function getVouchersByCompanyId(string $id)
+    public function initializePurchasedTestWithVoucher()
+    {
+        $vouchers = collect([
+            new ViewPurchasedTest(
+                'gs68ga9qmmkxmzllltu32lv4',
+                'Test Intelligensi',
+                'KB0UK',
+                30,
+                $this->dateService->getFormattedDate(),
+                $this->dateService->getFormattedDate(),
+                $this->dateService->getFormattedTime(),
+                'Shift 1',
+                UserStatus::COMPANY,
+                [
+                    new ViewVoucher(
+                        'jbhlqdfiz2ysq24ozv0ztj1j',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'mzagrlexnkpfq60bxp1ynylm',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'kzooi13056lxvxtyiwavtfr7',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'lxh84c4352buvpu2jcpimk8a',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'smt3gvb1jlcu6d7dm1kyc8j7',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'hop1y02bh8fytmfs9o2v9boz',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'f33dngfra5xl8td44xb4n7be',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'of44ue3yuo91kxafp4m0cmeo',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'm9o5uwb4nnv1nii7dijom3xu',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'vmpwis1f5qv6eveyg2p3zu7k',
+                        'A5O516O1FV',
+                        'Voucher Test Intelligensi',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                ],
+                Auth::user()->company_id
+            ),
+            new ViewPurchasedTest(
+                'lxf8hsmkaw6nmoea6dbjzb1k',
+                'Test Minat Karir',
+                'A405HY',
+                30,
+                $this->dateService->getFormattedDate(),
+                $this->dateService->getFormattedDate(),
+                $this->dateService->getFormattedTime(),
+                'Shift 1',
+                UserStatus::COMPANY,
+                [
+                    new ViewVoucher(
+                        'ux79soz1ioglpypxuafvk8ei',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'o9bslr7nu7ny1000to0i20sf',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'ayx7nwwzcwt1q29sbk9sxgxj',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'wj73zxwzal7xqkfmecbbq40u',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'c20ybapucavaodv9niqlzwce',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'lmc0gk7ywm53ua0m9svy6xto',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'lydnmkl32u9viy78nrjnexof',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'asmtj09uklbl7ulp0tnigung',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'rerc6czbqmyp5023fpcln95h',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                    new ViewVoucher(
+                        'wfulsgm2j4cn1myp9reki0pt',
+                        'A5O516O1TY',
+                        'Voucher Test Minat Karir',
+                        10,
+                        VoucherStatus::NOT_REDEEMED,
+                        Auth::user()->company_id
+                    ),
+                ],
+                Auth::user()->company_id
+            ),
+        ]);
+
+        return $vouchers;
+    }
+
+    public function getPurchasedTestWithVoucherByCompanyId(string $id)
     {
         // buat testing
         // $listOfVoucher = collect([$this->initializeVoucher()]);
 
         // buat FE
-        $listOfVoucher = collect([
-            new ViewVoucher(
-                'zutyd705mgj3jvma1szcs1r5',
-                'A5O516O1FV',
-                'Voucher Test Intelligensi',
-                10,
-                VoucherStatus::NOT_REDEEMED,
-                Auth::user()->company_id,
-                new ViewPurchasedTest(
-                    'gs68ga9qmmkxmzllltu32lv4',
-                    'Test Intelligensi',
-                    'KB0UK',
-                    30,
-                    $this->dateService->getFormattedDate(),
-                    $this->dateService->getFormattedDate(),
-                    $this->dateService->getFormattedTime(),
-                    'Shift 1',
-                    UserStatus::COMPANY
-                )
-            ),
-            new ViewVoucher(
-                'l6mvj44jgmr4zee0jmowdc2s',
-                'B6O516O1FV',
-                'Voucher Test Intelligensi',
-                10,
-                VoucherStatus::NOT_REDEEMED,
-                Auth::user()->company_id,
-                new ViewPurchasedTest(
-                    'gs68ga9qmmkxmzllltu32lv4',
-                    'Test Minat karir',
-                    '0WB96',
-                    30,
-                    $this->dateService->getFormattedDate(),
-                    $this->dateService->getFormattedDate(),
-                    $this->dateService->getFormattedTime(),
-                    'Shift 1',
-                    UserStatus::COMPANY
-                )
-            ),
-        ]);
+        $initial_tests = $this->initializePurchasedTestWithVoucher();
 
-        $vouchers = $listOfVoucher
-            ->filter(function ($voucher) use ($id) {
-                return $voucher->company_id === $id;
+        $list_of_test = $initial_tests
+            ->filter(function ($item) use ($id) {
+                return $item->company_id === $id;
             })
-            ->map(function ($voucher) {
+            ->map(function ($item) {
+                $transformed_vouchers = array_map(function ($voucher) {
+                    return (object) [
+                        ...get_object_vars($voucher),
+                        'status' => $voucher->status->value,
+                    ];
+                }, $item->vouchers);
+
                 return (object) [
-                    'id' => $voucher->app_id,
-                    'code' => $voucher->code,
-                    'description' => $voucher->description,
-                    'quantity' => $voucher->quantity,
-                    'status' => $voucher->status->value,
-                    'purchased_test' => (object) [
-                        ...get_object_vars($voucher->purchased_test),
-                        'user_type' =>
-                            $voucher->purchased_test->user_type->name,
-                    ],
-                    'company_id' => $voucher->company_id,
+                    'id' => $item->app_id,
+                    'code' => $item->code,
+                    'name' => $item->name,
+                    'start_date' => $item->start_date,
+                    'schedule' => $item->schedule,
+                    'shift' => $item->shift,
+                    'vouchers' => $transformed_vouchers,
+                    'company_id' => $item->company_id,
                 ];
             });
 
-        return $vouchers;
+        return $list_of_test->all();
     }
 
-    public function searchVouchers(string $search)
+    public function searchVouchers(string $query)
     {
-        $list_of_voucher = $this->getVouchersByCompanyId(
+        $list_of_purchased_test = $this->getPurchasedTestWithVoucherByCompanyId(
             Auth::user()->company_id
         );
 
-        $vouchers = collect($list_of_voucher)->filter(function ($voucher) use (
-            $search
-        ) {
-            $test_name =
-                stripos($voucher->purchased_test->name, $search) !== false;
-            $test_code =
-                stripos($voucher->purchased_test->code, $search) !== false;
+        $filtered_purchased_test = collect($list_of_purchased_test)->filter(
+            function ($item) use ($query) {
+                $test_name = stripos($item->name, $query) !== false;
 
-            return $test_name || $test_code;
-        });
+                return $test_name;
+            }
+        );
 
-        return $vouchers->all();
+        return $filtered_purchased_test->all();
     }
 
-    public function getVoucherById(string $id)
+    public function getVoucherDetailByPurchasedTest(string $id)
     {
-        $list_of_voucher = $this->getVouchersByCompanyId(
-            Auth::user()->company_id
-        );
-        $voucher = collect($list_of_voucher)->first(function ($voucher) use (
-            $id
-        ) {
-            return $voucher->id === $id;
-        });
+        $initial_tests = $this->initializePurchasedTestWithVoucher();
 
-        return $voucher;
+        $list_of_test = $initial_tests
+            ->filter(function ($item) use ($id) {
+                return $item->app_id === $id;
+            })
+            ->map(function ($item) {
+                $transformed_vouchers = array_map(function ($voucher) {
+                    return (object) [
+                        ...get_object_vars($voucher),
+                        'status' => $voucher->status->value,
+                    ];
+                }, $item->vouchers);
+
+                return (object) [
+                    'id' => $item->app_id,
+                    'code' => $item->code,
+                    'name' => $item->name,
+                    'start_date' => $item->start_date,
+                    'schedule' => $item->schedule,
+                    'shift' => $item->shift,
+                    'vouchers' => $transformed_vouchers,
+                    'company_id' => $item->company_id,
+                ];
+            });
+
+        return $list_of_test->first();
     }
 }

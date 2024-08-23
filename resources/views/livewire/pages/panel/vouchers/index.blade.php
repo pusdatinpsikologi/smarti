@@ -13,8 +13,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $company_id;
 
-    public $vouchers = [];
-    public string $search = '';
+    public $purchased_tests = [];
+    public string $query = '';
 
     public function boot()
     {
@@ -25,21 +25,23 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = Auth::user()->company_id;
 
-        $this->vouchers = $this->voucherService->getVouchersByCompanyId(
+        $this->purchased_tests = $this->voucherService->getPurchasedTestWithVoucherByCompanyId(
             $this->company_id,
         );
     }
 
     public function searchVouchers()
     {
-        $this->vouchers = $this->voucherService->searchVouchers($this->search);
+        $this->purchased_tests = $this->voucherService->searchVouchers(
+            $this->query,
+        );
     }
 
-    public function redirectToVoucherDetail($voucherId)
+    public function redirectToVoucherDetail($voucherCode)
     {
         $this->redirectRoute(
             'vouchers/{id}/detail',
-            $voucherId,
+            $voucherCode,
             navigate: true,
         );
     }
@@ -50,15 +52,15 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4 p-8">
         <input
             type="search"
-            placeholder="{{ __('Cari Nama Tes atau Kode Tes') }}"
+            placeholder="{{ __('Cari Nama Tes') }}"
             class="w-80 border-none"
             rounded-md
-            wire:model.live="search"
+            wire:model.live="query"
             wire:input="searchVouchers"
         />
         <div class="flex gap-4">
-            @foreach ($this->vouchers as $voucher)
-                <x-voucher-card :voucher="$voucher" />
+            @foreach ($this->purchased_tests as $test)
+                <x-voucher-card :purchased_test="$test" />
             @endforeach
         </div>
     </div>

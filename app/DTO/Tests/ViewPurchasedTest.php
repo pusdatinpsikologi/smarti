@@ -18,7 +18,9 @@ class ViewPurchasedTest
         public string $end_date,
         public string $schedule,
         public string $shift,
-        public UserStatus $user_type
+        public UserStatus $user_type,
+        public array $vouchers,
+        public string $company_id
     ) {
     }
 }

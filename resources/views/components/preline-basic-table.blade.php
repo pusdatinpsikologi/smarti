@@ -24,7 +24,8 @@
                             @endforeach
                         </tr>
                     </thead>
-                    @for ($i = 0; $i < $data_sources->quantity; $i++)
+
+                    @foreach ($data_sources->vouchers as $data)
                         <tbody
                             class="divide-y divide-gray-200 dark:divide-neutral-700"
                         >
@@ -32,19 +33,19 @@
                                 <td
                                     class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
                                 >
-                                    {{ $data_sources->code }}
+                                    {{ $data->code }}
                                 </td>
                                 <td
                                     @class([
                                         'text-sm',
-                                        'text-gray-600' => $data_sources->status == 'Not Reedemed',
+                                        'text-gray-600' => $data->status == 'Not Reedemed',
                                     ])
                                 >
-                                    {{ $data_sources->status }}
+                                    {{ $data->status }}
                                 </td>
                             </tr>
                         </tbody>
-                    @endfor
+                    @endforeach
                 </table>
             </div>
         </div>

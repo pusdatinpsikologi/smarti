@@ -10,16 +10,15 @@ new #[Layout('layouts.app')] class extends Component {
     private $voucherService;
 
     #[Locked]
-    public string $voucherId;
+    public string $purchased_test_id;
 
-    public $voucher = [];
+    public $purchased_test = [];
     public $header_table_name = [
         'Kode Voucher',
         'Status',
         'Email',
         'Nama Peserta',
     ];
-    public $purchased_test;
 
     public function boot()
     {
@@ -28,18 +27,17 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount($id)
     {
-        $this->voucherId = $id;
+        $this->purchased_test_id = $id;
 
-        $this->voucher = $this->voucherService->getVoucherById(
-            $this->voucherId,
+        $this->purchased_test = $this->voucherService->getVoucherDetailByPurchasedTest(
+            $this->purchased_test_id,
         );
-
-        $this->purchased_test = $this->voucher->purchased_test;
     }
 }; ?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
+
     <div class="flex flex-col gap-4 p-8">
         <div class="flex justify-between">
             <div class="flex flex-col gap-2">
@@ -64,7 +62,8 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-2">
                 <div class="text-center">
                     <span class="text-md font-semibold">
-                        {{ $this->voucher->quantity }} Voucher
+                        {{ $this->purchased_test->vouchers[0]->quantity }}
+                        Voucher
                     </span>
                 </div>
             </div>
@@ -73,7 +72,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div>
             <x-preline-basic-table
                 :header_table_name="$header_table_name"
-                :data_sources="$voucher"
+                :data_sources="$purchased_test"
             />
         </div>
     </div>
