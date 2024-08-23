@@ -54,13 +54,30 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
+    function findAnswerByQuestionId($id)
+    {
+        $answers = session('answer');
+
+        if (!empty($answers)) {
+            foreach ($answers as $answer) {
+                if ($id == $answer->questionId) {
+                    return $answer;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public function selectQuestion($value)
     {
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = "";
-        // }
+        $this->dispatch('reload-browser');
+
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = "";
+        }
 
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
@@ -101,6 +118,8 @@ class WorkingMemoryQuestions extends Component
 
     public function previous()
     {
+        $this->dispatch('reload-browser');
+
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
