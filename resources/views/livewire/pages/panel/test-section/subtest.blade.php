@@ -99,6 +99,14 @@ new #[Layout('layouts.test')] class extends Component {
                 />
 
                 @break
+            @case('Perceptual Speed')
+                <livewire:components.perceptual-speed-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
             @default
                 <livewire:components.reading-comprehension-questions
                     :test-id="$this->testId"
