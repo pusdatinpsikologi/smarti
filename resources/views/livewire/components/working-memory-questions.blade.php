@@ -199,6 +199,7 @@
                 <button
                     class="flex w-full items-center justify-between px-4 py-3.5"
                     x-on:click="isDropdownOpen = !isDropdownOpen"
+                    x-bind:disabled="!isDescriptionDisplayedProperly"
                 >
                     <p class="text-base font-medium tracking-[0.5%]">
                         Soal ke {{ $this->questionAt }}
