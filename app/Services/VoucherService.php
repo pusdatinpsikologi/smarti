@@ -321,6 +321,12 @@ class VoucherService
                     ];
                 }, $item->vouchers);
 
+                $redeemed_vouchers = collect($transformed_vouchers)
+                    ->filter(function ($voucher) {
+                        return $voucher->status === VoucherStatus::REDEEMED;
+                    })
+                    ->count();
+
                 return (object) [
                     'id' => $item->app_id,
                     'code' => $item->code,
@@ -331,6 +337,7 @@ class VoucherService
                     'vouchers' => $transformed_vouchers,
                     'company_id' => $item->company_id,
                     'total_voucher' => $vouchers->count(),
+                    'redeemed_voucher' => $redeemed_vouchers,
                 ];
             });
 
@@ -381,6 +388,12 @@ class VoucherService
                     array_keys($item->vouchers)
                 );
 
+                $redeemed_vouchers = collect($transformed_vouchers)
+                    ->filter(function ($voucher) {
+                        return $voucher->status === VoucherStatus::REDEEMED;
+                    })
+                    ->count();
+
                 return (object) [
                     'id' => $item->app_id,
                     'code' => $item->code,
@@ -392,6 +405,7 @@ class VoucherService
                     'company_id' => $item->company_id,
                     'users' => $item->users,
                     'total_voucher' => $vouchers->count(),
+                    'redeemed_voucher' => $redeemed_vouchers,
                 ];
             });
 
