@@ -60,9 +60,15 @@ Route::middleware('auth')->group(function () {
     )->name('my-test/{id}/results');
 
     Volt::route('vouchers', 'pages.panel.vouchers.index')->name('vouchers');
+
     Volt::route('vouchers/{id}/detail', 'pages.panel.vouchers.detail')->name(
         'vouchers/{id}/detail'
     );
+
+    Volt::route(
+        'vouchers/{id}/distribution',
+        'pages.panel.vouchers.distribution'
+    )->name('vouchers/{id}/distribution');
 
     Volt::route('favorites', 'pages.panel.test-section.favorites')->name(
         'favorites'

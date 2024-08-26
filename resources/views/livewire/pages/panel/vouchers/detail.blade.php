@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Session;
 
 use App\Services\VoucherService;
 
@@ -62,13 +63,14 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-2">
                 <div class="text-center">
                     <span class="text-md font-semibold">
-                        {{ $this->purchased_test->vouchers[0]->quantity }}
+                        {{ $this->purchased_test->total_voucher }}
                         Voucher
                     </span>
                 </div>
                 <div class="text-sm">
                     <a
-                        href="#"
+                        wire:navigate
+                        href="/vouchers/{{ $this->purchased_test->id }}/distribution"
                         class="text-center text-blue-500 hover:underline"
                     >
                         Distribusikan voucher
@@ -82,10 +84,54 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div>
-            <x-preline-basic-table
-                :header_table_name="$header_table_name"
-                :data_sources="$purchased_test"
-            />
+            <x-preline-basic-table>
+                <thead class="bg-gray-50 dark:bg-neutral-700">
+                    <tr>
+                        @foreach ($header_table_name as $header)
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-start text-xs font-medium uppercase text-gray-500 dark:text-neutral-400"
+                            >
+                                {{ $header }}
+                            </th>
+                        @endforeach
+                    </tr>
+                </thead>
+
+                @foreach ($purchased_test->vouchers as $data)
+                    <tbody
+                        class="divide-y divide-gray-200 dark:divide-neutral-700"
+                    >
+                        <tr>
+                            <td
+                                class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                            >
+                                {{ $data->code }}
+                            </td>
+                            <td
+                                @class([
+                                    'text-sm',
+                                    'text-gray-600' => $data->status == 'Not Reedemed',
+                                ])
+                            >
+                                {{ $data->status }}
+                            </td>
+                            @if ($data->user !== null)
+                                <td
+                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                >
+                                    {{ $data->user->name }}
+                                </td>
+                                <td
+                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                >
+                                    {{ $data->user->email }}
+                                </td>
+                            @endif
+                        </tr>
+                    </tbody>
+                @endforeach
+            </x-preline-basic-table>
         </div>
     </div>
 </div>

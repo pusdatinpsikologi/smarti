@@ -8,6 +8,7 @@ use App\DTO\Vouchers\ViewVoucher;
 use App\Enums\UserStatus;
 use App\Enums\VoucherStatus;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class VoucherService
 {
@@ -167,7 +168,27 @@ class VoucherService
                         Auth::user()->company_id
                     ),
                 ],
-                Auth::user()->company_id
+                Auth::user()->company_id,
+                [
+                    // (object) [
+                    //     'id' => 1,
+                    //     'name' => 'John Doe',
+                    //     'email' => 'johndoe@gmail.com',
+                    //     'phone' => '0812345680',
+                    // ],
+                    // (object) [
+                    //     'id' => 2,
+                    //     'name' => 'Jane Doe',
+                    //     'email' => 'janedoe@gmail.com',
+                    //     'phone' => '08123456781',
+                    // ],
+                    // (object) [
+                    //     'id' => 3,
+                    //     'name' => 'Philip Doe',
+                    //     'email' => 'philipdoe@gmail.com',
+                    //     'phone' => '08123456782',
+                    // ],
+                ]
             ),
             new ViewPurchasedTest(
                 'lxf8hsmkaw6nmoea6dbjzb1k',
@@ -271,7 +292,8 @@ class VoucherService
                         Auth::user()->company_id
                     ),
                 ],
-                Auth::user()->company_id
+                Auth::user()->company_id,
+                []
             ),
         ]);
 
@@ -291,6 +313,7 @@ class VoucherService
                 return $item->company_id === $id;
             })
             ->map(function ($item) {
+                $vouchers = collect($item->vouchers);
                 $transformed_vouchers = array_map(function ($voucher) {
                     return (object) [
                         ...get_object_vars($voucher),
@@ -307,6 +330,7 @@ class VoucherService
                     'shift' => $item->shift,
                     'vouchers' => $transformed_vouchers,
                     'company_id' => $item->company_id,
+                    'total_voucher' => $vouchers->count(),
                 ];
             });
 
@@ -339,12 +363,23 @@ class VoucherService
                 return $item->app_id === $id;
             })
             ->map(function ($item) {
-                $transformed_vouchers = array_map(function ($voucher) {
-                    return (object) [
-                        ...get_object_vars($voucher),
-                        'status' => $voucher->status->value,
-                    ];
-                }, $item->vouchers);
+                $users = collect($item->users);
+                $vouchers = collect($item->vouchers);
+
+                $transformed_vouchers = array_map(
+                    function ($voucher, $index) use ($users) {
+                        return (object) [
+                            ...get_object_vars($voucher),
+                            'status' => $voucher->status->value,
+                            'user' =>
+                                $index < $users->count()
+                                    ? $users[$index]
+                                    : null,
+                        ];
+                    },
+                    $item->vouchers,
+                    array_keys($item->vouchers)
+                );
 
                 return (object) [
                     'id' => $item->app_id,
@@ -355,8 +390,14 @@ class VoucherService
                     'shift' => $item->shift,
                     'vouchers' => $transformed_vouchers,
                     'company_id' => $item->company_id,
+                    'users' => $item->users,
+                    'total_voucher' => $vouchers->count(),
                 ];
             });
+
+        if (!Session::has('purchased_test')) {
+            Session::put('purchased_test', $list_of_test);
+        }
 
         return $list_of_test->first();
     }

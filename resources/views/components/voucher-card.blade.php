@@ -21,7 +21,7 @@
     </div>
     <div class="flex items-center justify-center">
         <span class="text-lg font-semibold">
-            {{ $purchased_test->vouchers[0]->quantity }}x
+            {{ $purchased_test->total_voucher }}x
         </span>
     </div>
 </div>

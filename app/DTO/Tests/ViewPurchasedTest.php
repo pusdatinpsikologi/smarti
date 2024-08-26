@@ -20,7 +20,8 @@ class ViewPurchasedTest
         public string $shift,
         public UserStatus $user_type,
         public array $vouchers,
-        public string $company_id
+        public string $company_id,
+        public array $users
     ) {
     }
 }
