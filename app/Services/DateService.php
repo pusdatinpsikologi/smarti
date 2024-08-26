@@ -38,4 +38,15 @@ class DateService
 
         return $start_time . ' - ' . $end_time . ' WIB';
     }
+
+    public function getFormattedDateAndTime()
+    {
+        $formattedDate = $this->formattedDate('d MMMM yyy')->format(
+            new DateTime('now')
+        );
+
+        $end_time = $this->formattedDate('HH.mm')->format(now());
+
+        return $formattedDate . ' ' . $end_time . ' WIB';
+    }
 }

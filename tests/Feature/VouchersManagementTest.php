@@ -38,7 +38,7 @@ class VouchersManagementTest extends TestCase
         $createdVoucher = $voucherService->create($voucherRequest);
         $this->assertNotNull($createdVoucher['id']);
 
-        $vouchers = $voucherService->getVouchersByCompanyId(
+        $vouchers = $voucherService->getPurchasedTestWithVoucherByCompanyId(
             $createdVoucher['company_id']
         );
         $this->assertNotNull($vouchers);

@@ -16,6 +16,7 @@ class ViewVoucher
         public string $description,
         public int $quantity,
         public VoucherStatus $status = VoucherStatus::NOT_REDEEMED,
+        public string $expired_at,
         public string $company_id
     ) {
     }

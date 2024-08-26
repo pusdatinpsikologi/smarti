@@ -66,6 +66,18 @@ new #[Layout('layouts.app')] class extends Component {
                         Voucher
                     </span>
                 </div>
+                <div class="text-sm">
+                    <a
+                        href="#"
+                        class="text-center text-blue-500 hover:underline"
+                    >
+                        Distribusikan voucher
+                    </a>
+                    <p>Berlaku sampai dengan:</p>
+                    <p>
+                        {{ $this->purchased_test->vouchers[0]->expired_at }}
+                    </p>
+                </div>
             </div>
         </div>
 

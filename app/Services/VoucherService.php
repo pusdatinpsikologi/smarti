@@ -29,6 +29,7 @@ class VoucherService
             'Voucher Test Intelligensi',
             10,
             VoucherStatus::NOT_REDEEMED,
+            now(),
             'skomz0skw9lgts2zinkokx1f'
         );
 
@@ -44,6 +45,7 @@ class VoucherService
             'description' => $formData->description,
             'quantity' => $formData->quantity,
             'status' => $formData->status,
+            'expired_at' => $formData->expired_at,
             'company_id' => $formData->company_id,
         ]);
 
@@ -80,6 +82,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -88,6 +91,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -96,6 +100,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -104,6 +109,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -112,6 +118,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -120,6 +127,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -128,6 +136,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -136,6 +145,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -144,6 +154,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -152,6 +163,7 @@ class VoucherService
                         'Voucher Test Intelligensi',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                 ],
@@ -174,6 +186,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -182,6 +195,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -190,6 +204,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -198,6 +213,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -206,6 +222,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -214,6 +231,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -222,6 +240,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -230,6 +249,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -238,6 +258,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                     new ViewVoucher(
@@ -246,6 +267,7 @@ class VoucherService
                         'Voucher Test Minat Karir',
                         10,
                         VoucherStatus::NOT_REDEEMED,
+                        $this->dateService->getFormattedDateAndTime(),
                         Auth::user()->company_id
                     ),
                 ],

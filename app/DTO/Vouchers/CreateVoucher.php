@@ -3,6 +3,7 @@
 namespace App\DTO\Vouchers;
 
 use App\Enums\VoucherStatus;
+use DateTime;
 
 class CreateVoucher
 {
@@ -16,6 +17,7 @@ class CreateVoucher
         public string $description,
         public int $quantity,
         public VoucherStatus $status = VoucherStatus::NOT_REDEEMED,
+        public DateTime $expired_at,
         public string $company_id = ''
     ) {
     }
