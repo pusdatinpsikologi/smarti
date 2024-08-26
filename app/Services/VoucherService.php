@@ -169,26 +169,7 @@ class VoucherService
                     ),
                 ],
                 Auth::user()->company_id,
-                [
-                    // (object) [
-                    //     'id' => 1,
-                    //     'name' => 'John Doe',
-                    //     'email' => 'johndoe@gmail.com',
-                    //     'phone' => '0812345680',
-                    // ],
-                    // (object) [
-                    //     'id' => 2,
-                    //     'name' => 'Jane Doe',
-                    //     'email' => 'janedoe@gmail.com',
-                    //     'phone' => '08123456781',
-                    // ],
-                    // (object) [
-                    //     'id' => 3,
-                    //     'name' => 'Philip Doe',
-                    //     'email' => 'philipdoe@gmail.com',
-                    //     'phone' => '08123456782',
-                    // ],
-                ]
+                []
             ),
             new ViewPurchasedTest(
                 'lxf8hsmkaw6nmoea6dbjzb1k',
@@ -328,7 +309,7 @@ class VoucherService
                     ->count();
 
                 return (object) [
-                    'id' => $item->app_id,
+                    'app_id' => $item->app_id,
                     'code' => $item->code,
                     'name' => $item->name,
                     'start_date' => $item->start_date,
@@ -363,21 +344,69 @@ class VoucherService
 
     public function getVoucherDetailByPurchasedTest(string $id)
     {
-        $initial_tests = $this->initializePurchasedTestWithVoucher();
+        $initial_tests = collect([Session::get('purchased_test')]);
 
-        $list_of_test = $initial_tests
-            ->filter(function ($item) use ($id) {
-                return $item->app_id === $id;
-            })
+        if (!Session::has('purchased_test')) {
+            $initial_tests = $this->initializePurchasedTestWithVoucher();
+
+            $list_of_test = $initial_tests
+                ->filter(function ($item) use ($id) {
+                    return $item->app_id === $id;
+                })
+                ->map(function ($item) {
+                    $users = collect($item->users);
+                    $vouchers = collect($item->vouchers);
+
+                    $transformed_vouchers = array_map(
+                        function ($voucher, $index) use ($users) {
+                            return (object) [
+                                ...get_object_vars($voucher),
+                                'status' => $voucher->status->value,
+                                'user' =>
+                                    $index < $users->count()
+                                        ? $users[$index]
+                                        : null,
+                            ];
+                        },
+                        $item->vouchers,
+                        array_keys($item->vouchers)
+                    );
+
+                    $redeemed_vouchers = collect($transformed_vouchers)
+                        ->filter(function ($voucher) {
+                            return $voucher->status === VoucherStatus::REDEEMED;
+                        })
+                        ->count();
+
+                    return (object) [
+                        'app_id' => $item->app_id,
+                        'code' => $item->code,
+                        'name' => $item->name,
+                        'start_date' => $item->start_date,
+                        'schedule' => $item->schedule,
+                        'shift' => $item->shift,
+                        'vouchers' => $transformed_vouchers,
+                        'company_id' => $item->company_id,
+                        'users' => $item->users,
+                        'total_voucher' => $vouchers->count(),
+                        'redeemed_voucher' => $redeemed_vouchers,
+                    ];
+                });
+
+            Session::put('purchased_test', $list_of_test->first());
+
+            return $list_of_test->first();
+        } else {
+        }
+
+        return $initial_tests
             ->map(function ($item) {
                 $users = collect($item->users);
-                $vouchers = collect($item->vouchers);
 
                 $transformed_vouchers = array_map(
                     function ($voucher, $index) use ($users) {
                         return (object) [
                             ...get_object_vars($voucher),
-                            'status' => $voucher->status->value,
                             'user' =>
                                 $index < $users->count()
                                     ? $users[$index]
@@ -388,31 +417,11 @@ class VoucherService
                     array_keys($item->vouchers)
                 );
 
-                $redeemed_vouchers = collect($transformed_vouchers)
-                    ->filter(function ($voucher) {
-                        return $voucher->status === VoucherStatus::REDEEMED;
-                    })
-                    ->count();
-
                 return (object) [
-                    'id' => $item->app_id,
-                    'code' => $item->code,
-                    'name' => $item->name,
-                    'start_date' => $item->start_date,
-                    'schedule' => $item->schedule,
-                    'shift' => $item->shift,
+                    ...get_object_vars($item),
                     'vouchers' => $transformed_vouchers,
-                    'company_id' => $item->company_id,
-                    'users' => $item->users,
-                    'total_voucher' => $vouchers->count(),
-                    'redeemed_voucher' => $redeemed_vouchers,
                 ];
-            });
-
-        if (!Session::has('purchased_test')) {
-            Session::put('purchased_test', $list_of_test);
-        }
-
-        return $list_of_test->first();
+            })
+            ->first();
     }
 }

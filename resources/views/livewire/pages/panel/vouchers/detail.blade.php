@@ -70,7 +70,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="text-sm">
                     <a
                         wire:navigate
-                        href="/vouchers/{{ $this->purchased_test->id }}/distribution"
+                        href="/vouchers/{{ $this->purchased_test->app_id }}/distribution"
                         class="text-center text-blue-500 hover:underline"
                     >
                         Distribusikan voucher
@@ -84,20 +84,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div>
-            <x-preline-basic-table>
-                <thead class="bg-gray-50 dark:bg-neutral-700">
-                    <tr>
-                        @foreach ($header_table_name as $header)
-                            <th
-                                scope="col"
-                                class="px-6 py-3 text-start text-xs font-medium uppercase text-gray-500 dark:text-neutral-400"
-                            >
-                                {{ $header }}
-                            </th>
-                        @endforeach
-                    </tr>
-                </thead>
-
+            <x-preline-basic-table :header_table_name="$header_table_name">
                 @foreach ($purchased_test->vouchers as $data)
                     <tbody
                         class="divide-y divide-gray-200 dark:divide-neutral-700"
@@ -116,6 +103,7 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 {{ $data->status }}
                             </td>
+
                             @if ($data->user !== null)
                                 <td
                                     class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"

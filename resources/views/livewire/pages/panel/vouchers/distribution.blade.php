@@ -1,8 +1,11 @@
 <?php
 
 use Livewire\Volt\Component;
+use App\Imports\UsersImport;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Spatie\LivewireFilepond\WithFilePond;
 
@@ -19,9 +22,13 @@ new #[Layout('layouts.app')] class extends Component {
     public $purchased_test = [];
     public $reedemed_voucher;
     public $total_voucher;
+    public $header_table_name = ['Email', 'Nama', 'Jenis Kelamin', 'Usia'];
 
+    #[Validate('required|mimes:xlsx,xls,csv|max:2048')]
     public $file;
+
     public $users;
+    public bool $showTable;
 
     public function boot()
     {
@@ -41,11 +48,52 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->file = null;
         $this->users = [];
+        $this->showTable = false;
     }
 
     public function downloadTemplate()
     {
         return Storage::disk('public')->download('User-Template.xlsx');
+    }
+
+    public function previewListOfUsers()
+    {
+        $this->validate();
+
+        $userCollections = (new UsersImport())->toCollection($this->file);
+        $this->users = collect($userCollections[0])
+            ->skip(1)
+            ->map(function ($item) {
+                return (object) [
+                    'email' => $item[0],
+                    'name' => $item[1],
+                    'gender' => $item[2],
+                    'age' => $item[3],
+                ];
+            })
+            ->all();
+        $this->showTable = true;
+        $this->users = array_values($this->users);
+
+        return $this->users;
+    }
+
+    public function sendVoucher()
+    {
+        if (Session::has('purchased_test')) {
+            $purchased_test = Session::get('purchased_test');
+            $purchased_test->users = array_merge(
+                $purchased_test->users,
+                $this->users,
+            );
+            Session::put(['purchased_test' => $purchased_test]);
+
+            $this->redirectRoute(
+                'vouchers/{id}/detail',
+                $this->purchased_test_id,
+                navigate: true,
+            );
+        }
     }
 }; ?>
 
@@ -100,7 +148,76 @@ new #[Layout('layouts.app')] class extends Component {
                         </x-secondary-button>
                     </div>
 
-                    <x-filepond::upload wire:model="file" multiple />
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <x-filepond::upload wire:model="file" multiple />
+
+                            @error('file')
+                                <span class="error text-sm text-red-500">
+                                    {{ $message }}
+                                </span>
+                            @enderror
+                        </div>
+
+                        <x-secondary-button
+                            class="w-full px-4 py-[14px] text-xs"
+                            wire:click="previewListOfUsers"
+                        >
+                            {{ __('Preview Data') }}
+                        </x-secondary-button>
+
+                        <div
+                            x-data="{ showTable: $wire.entangle('showTable') }"
+                        >
+                            <div
+                                x-show="showTable"
+                                class="flex flex-col gap-4"
+                            >
+                                <x-preline-basic-table
+                                    :header_table_name="$header_table_name"
+                                >
+                                    @foreach ($users as $user)
+                                        <tbody
+                                            class="divide-y divide-gray-200 dark:divide-neutral-700"
+                                        >
+                                            <tr>
+                                                <td
+                                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                                >
+                                                    {{ $user->email }}
+                                                </td>
+                                                <td
+                                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                                >
+                                                    {{ $user->name }}
+                                                </td>
+                                                <td
+                                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                                >
+                                                    {{ $user->gender }}
+                                                </td>
+                                                <td
+                                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
+                                                >
+                                                    {{ $user->age }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    @endforeach
+                                </x-preline-basic-table>
+
+                                <div class="flex items-center justify-center">
+                                    <x-primary-button
+                                        type="button"
+                                        class="px-4 py-[14px] text-white"
+                                        wire:click="sendVoucher"
+                                    >
+                                        {{ __('Kirim Voucher') }}
+                                    </x-primary-button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div
