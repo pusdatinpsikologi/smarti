@@ -7,11 +7,13 @@
                 class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white"
                 wire:key="{{ $test->id }}"
             >
-                <img
-                    src="https://picsum.photos/316/200"
-                    alt=""
-                    class="w-full"
-                />
+                <div class="h-[200px] w-full">
+                    <img
+                        src="{{ $test->thumbnail }}"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
 
                 <div class="flex flex-col gap-y-[16px] p-[20px]">
                     <h1 class="text-base font-semibold">

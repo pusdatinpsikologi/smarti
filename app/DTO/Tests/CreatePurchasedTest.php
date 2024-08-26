@@ -12,6 +12,7 @@ class CreatePurchasedTest
     public function __construct(
         public string $id,
         public string $user_id,
+        public string $thumbnail,
         public string $name,
         public string $description,
         public string $start_date,

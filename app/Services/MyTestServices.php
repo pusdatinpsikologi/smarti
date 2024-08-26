@@ -33,6 +33,7 @@ class MyTestServices
         $test1 = new CreatePurchasedTest(
             'gs68ga9qmmkxmzllltu32lv4',
             $userId,
+            '/images/test-thumbnail-test_intelegensi_(IQ).jpg',
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             $formattedDate,
@@ -51,6 +52,7 @@ class MyTestServices
         $test2 = new CreatePurchasedTest(
             'suwuqlrcyb2zzje3mf6bri8b',
             $userId,
+            '/images/minat-karir-img.jpg',
             'Tes Minat Karir',
             'Tes Minat Karir membantu menentukan kecenderungan dan minat seseorang dalam menentukan karir yang sesuai dengan kepribadian.',
             $formattedDate,
@@ -69,6 +71,7 @@ class MyTestServices
         $test3 = new CreatePurchasedTest(
             'pvc737v3kveaa4numga64gc4',
             $userId,
+            '/images/social-img.jpg',
             'Tes Kemampuan Sosial',
             'Tes Kemampuan Sosial digunakan untuk mengevaluasi kemampuan dan keterampilan sosial seseorang, seperti kemampuan berempati & komunikasi.',
             $formattedDate,
@@ -102,6 +105,7 @@ class MyTestServices
                 return (object) [
                     'id' => $testRequest->id,
                     'user_id' => $testRequest->user_id,
+                    'thumbnail' => $testRequest->thumbnail,
                     'name' => $testRequest->name,
                     'description' => $testRequest->description,
                     'start_date' => $testRequest->start_date,

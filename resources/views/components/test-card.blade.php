@@ -12,7 +12,14 @@
     class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white"
     wire:key="{{ $object->id }}"
 >
-    <img src="https://picsum.photos/316/200" alt="" class="w-full" />
+    <div class="h-[200px] w-full">
+        <img
+            src="{{ $object->thumbnail }}"
+            alt="thumbnail test"
+            class="h-full w-full object-cover"
+        />
+    </div>
+
     {{-- desc --}}
     <div class="flex flex-col gap-y-[16px] p-[20px]">
         <h1 class="text-base font-semibold">
@@ -25,6 +32,7 @@
             <p class="text-xs font-medium">Jadwal Tes</p>
             <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
         </div>
+
         <div class="flex h-[48px] w-full items-center justify-between">
             {{-- date & time --}}
             <div class="">
