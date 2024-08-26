@@ -49,4 +49,14 @@ class DateService
 
         return $formattedDate . ' ' . $end_time . ' WIB';
     }
+
+    public function getFormattedBirthdate(int $birthdate)
+    {
+        $unix_timestamp = ($birthdate - 25569) * 86400;
+        $birthdate = $this->formattedDate('d MMMM yyyy')->format(
+            $unix_timestamp
+        );
+
+        return $birthdate;
+    }
 }

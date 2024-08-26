@@ -8,6 +8,7 @@ use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Spatie\LivewireFilepond\WithFilePond;
+use APP\Services\DateService;
 
 use App\Services\VoucherService;
 
@@ -15,6 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     use WithFilePond;
 
     private $voucherService;
+    private $dateService;
 
     #[Locked]
     public string $purchased_test_id;
@@ -22,7 +24,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $purchased_test = [];
     public $reedemed_voucher;
     public $total_voucher;
-    public $header_table_name = ['Email', 'Nama', 'Jenis Kelamin', 'Usia'];
+    public $header_table_name = [
+        'Email',
+        'Nama',
+        'Jenis Kelamin',
+        'Tanggal Lahir',
+    ];
 
     #[Validate('required|mimes:xlsx,xls,csv|max:2048')]
     public $file;
@@ -33,6 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot()
     {
         $this->voucherService = new VoucherService();
+        $this->dateService = new DateService();
     }
 
     public function mount($id)
@@ -68,12 +76,21 @@ new #[Layout('layouts.app')] class extends Component {
                     'email' => $item[0],
                     'name' => $item[1],
                     'gender' => $item[2],
-                    'age' => $item[3],
+                    'birthdate' => $item[3],
                 ];
             })
             ->all();
+
         $this->showTable = true;
+
         $this->users = array_values($this->users);
+        $this->users = array_map(function ($user) {
+            $user->birthdate = $this->dateService->getFormattedBirthdate(
+                $user->birthdate,
+            );
+
+            return $user;
+        }, $this->users);
 
         return $this->users;
     }
@@ -199,7 +216,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <td
                                                     class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
                                                 >
-                                                    {{ $user->age }}
+                                                    {{ $user->birthdate }}
                                                 </td>
                                             </tr>
                                         </tbody>

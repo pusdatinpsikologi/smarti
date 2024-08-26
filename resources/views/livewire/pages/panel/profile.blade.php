@@ -284,7 +284,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 Ubah Password
                                                             </span>
                                                             <p
-                                                                class="text-secondary-gray font-medium"
+                                                                class="font-medium text-secondary-gray"
                                                             >
                                                                 Masukan password
                                                                 lama Anda
@@ -358,7 +358,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 Baru
                                                             </span>
                                                             <p
-                                                                class="text-secondary-gray font-medium"
+                                                                class="font-medium text-secondary-gray"
                                                             >
                                                                 Masukan password
                                                                 baru Anda dan
