@@ -10,10 +10,6 @@
     @apply transition-opacity duration-1000 ease-in-out;
 }
 
-#power-grid-table-container {
-    margin: 0;
-}
-
 .search-box-table {
     padding-left: 32px;
 }

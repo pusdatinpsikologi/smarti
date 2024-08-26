@@ -4,7 +4,7 @@
 
 <div
     class="mb-4 flex w-1/2 cursor-pointer gap-4 rounded-lg border bg-white p-4"
-    wire:click="redirectToVoucherDetail('{{ $purchased_test->app_id }}')"
+    wire:click="redirectToVoucherDetail('{{ $purchased_test->id }}')"
 >
     <div class="flex flex-1 flex-col gap-1">
         <p class="text-lg font-bold">

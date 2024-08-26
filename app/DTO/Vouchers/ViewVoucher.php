@@ -11,7 +11,7 @@ class ViewVoucher
      * Create a new class instance.
      */
     public function __construct(
-        public string $app_id,
+        public string $id,
         public string $code,
         public string $description,
         public int $quantity,

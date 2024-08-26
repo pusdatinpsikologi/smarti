@@ -14,12 +14,6 @@ new #[Layout('layouts.app')] class extends Component {
     public string $purchased_test_id;
 
     public $purchased_test = [];
-    public $header_table_name = [
-        'Kode Voucher',
-        'Status',
-        'Email',
-        'Nama Peserta',
-    ];
 
     public function boot()
     {
@@ -70,7 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="text-sm">
                     <a
                         wire:navigate
-                        href="/vouchers/{{ $this->purchased_test->app_id }}/distribution"
+                        href="/vouchers/{{ $this->purchased_test->id }}/distribution"
                         class="text-center text-blue-500 hover:underline"
                     >
                         Distribusikan voucher
@@ -83,43 +77,8 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
 
-        <div>
-            <x-preline-basic-table :header_table_name="$header_table_name">
-                @foreach ($purchased_test->vouchers as $data)
-                    <tbody
-                        class="divide-y divide-gray-200 dark:divide-neutral-700"
-                    >
-                        <tr>
-                            <td
-                                class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
-                            >
-                                {{ $data->code }}
-                            </td>
-                            <td
-                                @class([
-                                    'text-sm',
-                                    'text-gray-600' => $data->status == 'Not Reedemed',
-                                ])
-                            >
-                                {{ $data->status }}
-                            </td>
-
-                            @if ($data->user !== null)
-                                <td
-                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
-                                >
-                                    {{ $data->user->name }}
-                                </td>
-                                <td
-                                    class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-800 dark:text-neutral-200"
-                                >
-                                    {{ $data->user->email }}
-                                </td>
-                            @endif
-                        </tr>
-                    </tbody>
-                @endforeach
-            </x-preline-basic-table>
-        </div>
+        <livewire:preview-participant
+            purchased_test_id="{{ $this->purchased_test->id }}"
+        />
     </div>
 </div>

@@ -309,7 +309,7 @@ class VoucherService
                     ->count();
 
                 return (object) [
-                    'app_id' => $item->app_id,
+                    'id' => $item->app_id,
                     'code' => $item->code,
                     'name' => $item->name,
                     'start_date' => $item->start_date,
@@ -379,7 +379,7 @@ class VoucherService
                         ->count();
 
                     return (object) [
-                        'app_id' => $item->app_id,
+                        'id' => $item->app_id,
                         'code' => $item->code,
                         'name' => $item->name,
                         'start_date' => $item->start_date,
