@@ -91,6 +91,31 @@ class MyTestServices
 
         return $this->tests;
     }
+    public function setPurchasedTest($purchasedTest): array
+    {
+        $tests = collect($purchasedTest)
+            ->map(function ($testRequest) {
+                return (object) [
+                    'id' => $testRequest->id,
+                    'user_id' => $testRequest->user_id,
+                    'thumbnail' => $testRequest->thumbnail,
+                    'name' => $testRequest->name,
+                    'description' => $testRequest->description,
+                    'start_date' => $testRequest->start_date,
+                    'end_date' => $testRequest->end_date,
+                    'status' => $testRequest->status,
+                    'shift' => $testRequest->shift,
+                    'settings' => (object) [
+                        'number_of_questions' => 10,
+                        'is_have_time_limit' => false,
+                    ],
+                    'subtests' => $this->subtestServices->getAllIntelligenceSubtests(),
+                    'is_favorite' => $testRequest->is_favorite,
+                ];
+            })
+            ->all();
+        return $tests;
+    }
 
     public function getAllTests(): array
     {
@@ -301,15 +326,18 @@ class MyTestServices
 
     public function getFavoriteTest()
     {
-        if (!Session::has('available-test')) {
+        if (!Session::has('available-test') || !Session::has('my-test')) {
             return;
         }
 
-        $favoriteTest = collect(Session::get('available-test'))->filter(
-            function ($test) {
-                return $test->is_favorite;
-            }
+        $allFavouritesData = array_merge(
+            Session::get('available-test'),
+            Session::get('my-test')
         );
+
+        $favoriteTest = collect($allFavouritesData)->filter(function ($test) {
+            return $test->is_favorite;
+        });
 
         return $favoriteTest->all();
     }
