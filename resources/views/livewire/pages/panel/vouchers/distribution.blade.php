@@ -8,7 +8,11 @@ use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Spatie\LivewireFilepond\WithFilePond;
-use APP\Services\DateService;
+use App\Services\DateService;
+use App\Services\RandomizeService;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\TestInvitationForGuests;
+use Illuminate\Support\Facades\Log;
 
 use App\Services\VoucherService;
 
@@ -17,6 +21,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $voucherService;
     private $dateService;
+    private $randomizeService;
 
     #[Locked]
     public string $purchased_test_id;
@@ -46,6 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->voucherService = new VoucherService();
         $this->dateService = new DateService();
+        $this->randomizeService = new RandomizeService();
     }
 
     public function mount($id)
@@ -113,6 +119,41 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->users;
     }
 
+    public function sendEmailToParticipant($participants)
+    {
+        foreach ($participants as $participant) {
+            Log::info('Attempting to send email to: ' . $participant->email);
+            $token = $this->randomizeService->setUniqueCode(6);
+            $voucher_code = $this->purchased_test->vouchers[0]->code;
+
+            Notification::route('mail', $participant->email)->notify(
+                new TestInvitationForGuests(
+                    $participant->email,
+                    $participant->name,
+                    $this->purchased_test->name,
+                    $this->purchased_test->start_date,
+                    $this->purchased_test->shift,
+                    $this->purchased_test->schedule,
+                    $this->purchased_test->company_name,
+                    url(
+                        'guest/register?name=' .
+                            $participant->name .
+                            '&email=' .
+                            $participant->email .
+                            '&token=' .
+                            $token .
+                            '&test_id=' .
+                            $this->purchased_test_id .
+                            '&voucher_code=' .
+                            $voucher_code,
+                    ),
+                    $token,
+                ),
+            );
+            Log::info('Email sent to: ' . $participant->email);
+        }
+    }
+
     public function sendVoucherViaImportData()
     {
         if (Session::has('purchased_test')) {
@@ -121,6 +162,9 @@ new #[Layout('layouts.app')] class extends Component {
                 $purchased_test->users,
                 $this->users,
             );
+
+            $this->sendEmailToParticipant($this->users);
+
             Session::put(['purchased_test' => $purchased_test]);
 
             $this->redirectRoute(
@@ -163,6 +207,9 @@ new #[Layout('layouts.app')] class extends Component {
                 $purchased_test->users,
                 $this->participants,
             );
+
+            $this->sendEmailToParticipant($this->participants);
+
             Session::put(['purchased_test' => $purchased_test]);
 
             $this->redirectRoute(

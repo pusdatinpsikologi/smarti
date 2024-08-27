@@ -5,6 +5,12 @@ use Livewire\Volt\Volt;
 
 Volt::route('/', 'pages.auth.login');
 
+Route::middleware('test-participants')->group(function () {
+    Volt::route('guest/register', 'pages.guest.register')->name(
+        'guest-register'
+    );
+});
+
 Route::middleware('auth')->group(function () {
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])

@@ -3,11 +3,10 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class TestInvitation extends Notification
+class TestInvitationForRegisteredParticipants extends Notification
 {
     use Queueable;
 
@@ -34,9 +33,7 @@ class TestInvitation extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())->view('email-template.test-invitation', [
-            'name' => $notifiable->name,
-        ]);
+        return new MailMessage();
     }
 
     /**
