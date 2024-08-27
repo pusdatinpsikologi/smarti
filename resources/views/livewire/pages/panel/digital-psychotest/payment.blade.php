@@ -198,14 +198,29 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article class="flex-1">
-        <div>
-            <x-primary-button
-                class="px-4 py-2 text-white"
-                type="button"
-                wire:click="pay"
-            >
-                Bayar
-            </x-primary-button>
+        <p class="text-base font-medium">Rincian</p>
+        <ul class="my-4 divide-y overflow-hidden rounded-xl border">
+            <li class="bg-white px-4 py-3 text-base font-medium">Jumlah</li>
+            <li class="bg-white px-4 py-3 text-base font-medium">Harga</li>
+            <li class="bg-white px-4 py-3 text-base font-medium">Ppn 10%</li>
+            <li class="bg-slate-50 px-4 py-3 text-base font-bold">
+                Total Bayar
+            </li>
+        </ul>
+
+        <p class="text-base font-medium">Pilih Pembayaran</p>
+        <div
+            class="mt-4 rounded-md border bg-white px-4 py-3.5 shadow-text-input"
+        >
+            Akun Virtual - Bank BCA
         </div>
+
+        <x-primary-button
+            class="mt-7 px-6 py-3.5 block ml-auto text-white"
+            type="button"
+            wire:click="pay"
+        >
+            Bayar
+        </x-primary-button>
     </article>
 </section>
