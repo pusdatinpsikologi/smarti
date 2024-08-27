@@ -65,8 +65,8 @@
                     <div
                         class="flex flex-1 items-end justify-between gap-2 font-bold"
                     >
-                                           class="{{ $test->price         <div
-_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
+                        <div
+                            class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
                         >
                             @if ($test->price_status === 'free')
                                 <div>
