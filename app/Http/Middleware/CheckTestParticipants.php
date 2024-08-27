@@ -15,7 +15,11 @@ class CheckTestParticipants
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!request()->query('token')) {
+        if (
+            !request()->query('token') ||
+            !request()->query('test_id') ||
+            !request()->query('voucher_code')
+        ) {
             return abort(403);
         }
         return $next($request);

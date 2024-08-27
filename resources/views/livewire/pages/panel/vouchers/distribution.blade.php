@@ -11,7 +11,7 @@ use Spatie\LivewireFilepond\WithFilePond;
 use App\Services\DateService;
 use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Notification;
-use App\Notifications\TestInvitation;
+use App\Notifications\TestInvitationForGuests;
 use Illuminate\Support\Facades\Log;
 
 use App\Services\VoucherService;
@@ -124,9 +124,10 @@ new #[Layout('layouts.app')] class extends Component {
         foreach ($participants as $participant) {
             Log::info('Attempting to send email to: ' . $participant->email);
             $token = $this->randomizeService->setUniqueCode(6);
+            $voucher_code = $this->purchased_test->vouchers[0]->code;
 
             Notification::route('mail', $participant->email)->notify(
-                new TestInvitation(
+                new TestInvitationForGuests(
                     $participant->email,
                     $participant->name,
                     $this->purchased_test->name,
@@ -140,7 +141,11 @@ new #[Layout('layouts.app')] class extends Component {
                             '&email=' .
                             $participant->email .
                             '&token=' .
-                            $token,
+                            $token .
+                            '&test_id=' .
+                            $this->purchased_test_id .
+                            '&voucher_code=' .
+                            $voucher_code,
                     ),
                     $token,
                 ),

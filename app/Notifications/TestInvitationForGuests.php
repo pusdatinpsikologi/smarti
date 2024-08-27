@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class TestInvitation extends Notification
+class TestInvitationForGuests extends Notification
 {
     use Queueable;
     protected $email;
@@ -59,17 +59,20 @@ class TestInvitation extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage())->view('email-template.test-invitation', [
-            'name' => $this->name,
-            'email' => $this->email,
-            'test_type' => $this->test_type,
-            'start_date' => $this->start_date,
-            'shift' => $this->shift,
-            'schedule' => $this->schedule,
-            'company_name' => $this->company_name,
-            'test_invitation_url' => $this->test_invitation_url,
-            'exam_number' => $this->exam_number,
-        ]);
+        return (new MailMessage())->view(
+            'email-template.test-invitation-for-guests',
+            [
+                'name' => $this->name,
+                'email' => $this->email,
+                'test_type' => $this->test_type,
+                'start_date' => $this->start_date,
+                'shift' => $this->shift,
+                'schedule' => $this->schedule,
+                'company_name' => $this->company_name,
+                'test_invitation_url' => $this->test_invitation_url,
+                'exam_number' => $this->exam_number,
+            ]
+        );
     }
 
     /**
