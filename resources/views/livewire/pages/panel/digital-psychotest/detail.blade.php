@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
 use Livewire\Attributes\Locked;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat\NumberFormatter;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
@@ -166,12 +167,23 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </ol>
 
-        <x-primary-button
-            class="px-4 py-2 text-white"
-            type="button"
-            wire:click="buy"
-        >
-            Beli
-        </x-primary-button>
+        <div class="flex flex-row items-end gap-x-7">
+            <blockquote class="text-left">
+                <p class="text-xl font-semibold text-blue-ui">
+                    Rp
+                    {{ number_format($test->price, 0, ',', '.') }}
+                </p>
+                <p class="text-[9px] italic text-gray-500">
+                    Belum termasuk Ppn 10%
+                </p>
+            </blockquote>
+            <x-primary-button
+                class="px-8 py-2 text-white"
+                type="button"
+                wire:click="buy"
+            >
+                Beli
+            </x-primary-button>
+        </div>
     </article>
 </section>
