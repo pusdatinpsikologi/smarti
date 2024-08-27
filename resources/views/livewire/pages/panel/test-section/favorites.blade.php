@@ -9,6 +9,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $testService;
     public $searchInput;
     public $favoriteTests = [];
+    public $selectedTab;
 
     public function boot()
     {
@@ -18,7 +19,20 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->favoriteTests = $this->testService->getFavoriteTest();
-        // dd($this->favoriteTests);
+        $this->selectedTab = 'all';
+        // dd(Session::get('available-test'), Session::get('my-test'));
+        dd($this->favoriteTests);
+    }
+    public function changeTab($value)
+    {
+        $this->selectedTab = $value;
+    }
+    public function tabChecker($condition, $returnValue, $default = '')
+    {
+        if ($this->selectedTab == $condition) {
+            return $returnValue;
+        }
+        return $default;
     }
 }; ?>
 
@@ -28,9 +42,9 @@ new #[Layout('layouts.app')] class extends Component {
             Tes Favorite Anda
         </h2>
         {{-- header --}}
-        <div class="flex h-auto w-[90%] justify-between">
+        <div class="flex h-auto w-full">
             {{-- search --}}
-            <div class="relative">
+            <div class="relative mr-[5%]">
                 <x-icon-search
                     class="absolute bottom-[25px] left-[13px] h-[18px] w-[18px]"
                 />
@@ -43,37 +57,64 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             {{-- tab container --}}
             <div class="flex w-auto flex-col justify-end">
-                <div class="mx-3 inline-flex flex-nowrap gap-x-[30px]">
+                <div class="mx-3 inline-flex flex-nowrap">
                     <button
-                        class="flex items-center text-[14px] font-medium text-blue-ui xl:text-[16px]"
+                        wire:click="changeTab('all')"
+                        class="{{ $this->tabChecker('all', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
                     >
                         <x-icon-clipboard-signature
                             class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
                         />
                         <p>Semua Tes</p>
+
+                        <div
+                            class="{{ $this->tabChecker('all', 'bg-blue-ui') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                        ></div>
                     </button>
                     <button
-                        class="flex items-center text-[14px] font-medium xl:text-[16px]"
+                        wire:click="changeTab('available')"
+                        class="{{ $this->tabChecker('available', 'text-blue-ui', '#1982D2') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
                     >
-                        <x-icon-check-square
+                        <x-icon-clipboard-signature
                             class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
                         />
-                        <p>Tersedia</p>
+                        <p>Semua Tes</p>
+                        <span
+                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
+                        >
+                            1
+                        </span>
+                        <div
+                            class="{{ $this->tabChecker('available', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                        ></div>
                     </button>
                     <button
-                        class="flex items-center text-[14px] font-medium xl:text-[16px]"
+                        wire:click="changeTab('done')"
+                        class="{{ $this->tabChecker('done', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
                     >
-                        <x-icon-check-square
+                        <x-icon-clipboard-signature
                             class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
                         />
-                        <p>Selesai</p>
+                        <p>Semua Tes</p>
+                        <span
+                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
+                        >
+                            1
+                        </span>
+                        <div
+                            class="{{ $this->tabChecker('done', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                        ></div>
                     </button>
                 </div>
-                <div class="mt-2 flex h-[2px] justify-center bg-[#E5E7EB]">
+                {{--
                     <div
-                        class="z-30 h-full w-1/3 bg-blue-ui transition-all duration-300"
+                    class="justify-{{ ($this->selectedTab == 'all' ? 'start' : $this->selectedTab == 'available') ? 'center' : 'end' }} mt-2 flex h-[2px] bg-[#E5E7EB]"
+                    >
+                    <div
+                    class="z-30 h-full w-1/3 bg-blue-ui transition-all duration-300"
                     ></div>
-                </div>
+                    </div>
+                --}}
             </div>
         </div>
     </div>
