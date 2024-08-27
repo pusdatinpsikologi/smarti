@@ -16,6 +16,8 @@ class TestInvitation extends Notification
     protected $shift;
     protected $schedule;
     protected $company_name;
+    protected $test_invitation_url;
+    protected $exam_number;
 
     /**
      * Create a new notification instance.
@@ -27,7 +29,9 @@ class TestInvitation extends Notification
         string $start_date,
         string $shift,
         string $schedule,
-        string $company_name
+        string $company_name,
+        string $test_invitation_url,
+        string $exam_number
     ) {
         $this->email = $email;
         $this->name = $name;
@@ -36,6 +40,8 @@ class TestInvitation extends Notification
         $this->shift = $shift;
         $this->schedule = $schedule;
         $this->company_name = $company_name;
+        $this->test_invitation_url = $test_invitation_url;
+        $this->exam_number = $exam_number;
     }
 
     /**
@@ -61,6 +67,8 @@ class TestInvitation extends Notification
             'shift' => $this->shift,
             'schedule' => $this->schedule,
             'company_name' => $this->company_name,
+            'test_invitation_url' => $this->test_invitation_url,
+            'exam_number' => $this->exam_number,
         ]);
     }
 

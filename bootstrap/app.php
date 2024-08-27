@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckUserOnboard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -9,14 +10,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
-        health: '/status',
+        health: '/status'
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
         $middleware->alias([
-            'onboard' => CheckUserOnboard::class
+            'onboard' => CheckUserOnboard::class,
+            'test-participants' => CheckTestParticipants::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })
+    ->create();

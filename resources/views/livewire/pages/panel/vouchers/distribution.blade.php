@@ -8,7 +8,8 @@ use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Spatie\LivewireFilepond\WithFilePond;
-use APP\Services\DateService;
+use App\Services\DateService;
+use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\TestInvitation;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $voucherService;
     private $dateService;
+    private $randomizeService;
 
     #[Locked]
     public string $purchased_test_id;
@@ -49,6 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->voucherService = new VoucherService();
         $this->dateService = new DateService();
+        $this->randomizeService = new RandomizeService();
     }
 
     public function mount($id)
@@ -120,6 +123,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         foreach ($participants as $participant) {
             Log::info('Attempting to send email to: ' . $participant->email);
+            $token = $this->randomizeService->setUniqueCode(6);
+
             Notification::route('mail', $participant->email)->notify(
                 new TestInvitation(
                     $participant->email,
@@ -129,6 +134,15 @@ new #[Layout('layouts.app')] class extends Component {
                     $this->purchased_test->shift,
                     $this->purchased_test->schedule,
                     $this->purchased_test->company_name,
+                    url(
+                        'guest/register?name=' .
+                            $participant->name .
+                            '&email=' .
+                            $participant->email .
+                            '&token=' .
+                            $token,
+                    ),
+                    $token,
                 ),
             );
             Log::info('Email sent to: ' . $participant->email);

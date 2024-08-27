@@ -34,10 +34,26 @@
 
                 <div class="flex flex-col gap-1">
                     <p>
-                        Klik disini atau salin link berikut ini di browser
-                        xxxxxxxxxxxxxx
+                        Klik
+                        <a
+                            href="{{ $test_invitation_url }}"
+                            class="text-blue-500 hover:underline"
+                        >
+                            disini
+                        </a>
+                        atau salin link berikut ini di browser
+                        <span>
+                            <a
+                                href="{{ $test_invitation_url }}"
+                                class="text-blue-500 hover:underline"
+                            >
+                                {{ $test_invitation_url }}
+                            </a>
+                        </span>
                     </p>
-                    <p>Berikut adalah nomor ujian Anda : xxxxxxxxxxx</p>
+
+                    <p>Berikut adalah nomor ujian Anda : {{ $exam_number }}</p>
+
                     <p>
                         Anda hanya dapat mengikuti tes pada jam dan waktu yang
                         ditentukan
