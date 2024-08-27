@@ -25,9 +25,11 @@
                 @endif
 
                 <div class="flex flex-1 gap-4">
-                    <livewire:components.sidebar />
+                    <div class="fixed">
+                        <livewire:components.sidebar />
+                    </div>
                     <!-- Page Content -->
-                    <div class="w-full">
+                    <div class="ml-[210px] w-full">
                         {{ $slot }}
                     </div>
                 </div>
