@@ -66,7 +66,7 @@ new #[Layout('layouts.app')] class extends Component {
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-            {{ $test->name }}
+            Konfirmasi
         </h2>
     </blockquote>
 
