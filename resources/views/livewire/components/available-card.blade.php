@@ -65,7 +65,9 @@
                     <div
                         class="flex flex-1 items-end justify-between gap-2 font-bold"
                     >
-                        <div class="">
+                        <div
+                            class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
+                        >
                             @if ($test->price_status === 'free')
                                 <div>
                                     <s class="text-gray-400">
@@ -77,10 +79,10 @@
                                 <span class="text-[20px] text-blue-ui">
                                     @currency($test->price)
                                 </span>
+                                <i class="block text-[9px] text-[#6B7280]">
+                                    Belum termasuk Ppn 10%
+                                </i>
                             @endif
-                            <i class="block text-[9px] text-[#6B7280]">
-                                Belum termasuk Ppn 10%
-                            </i>
                         </div>
 
                         <a
