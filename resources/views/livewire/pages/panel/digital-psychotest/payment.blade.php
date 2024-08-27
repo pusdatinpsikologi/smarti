@@ -200,11 +200,33 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="flex-1">
         <p class="text-base font-medium">Rincian</p>
         <ul class="my-4 divide-y overflow-hidden rounded-xl border">
-            <li class="bg-white px-4 py-3 text-base font-medium">Jumlah</li>
-            <li class="bg-white px-4 py-3 text-base font-medium">Harga</li>
-            <li class="bg-white px-4 py-3 text-base font-medium">Ppn 10%</li>
-            <li class="bg-slate-50 px-4 py-3 text-base font-bold">
+            <li
+                class="flex justify-between bg-white px-4 py-3 text-base font-medium"
+            >
+                Jumlah
+            </li>
+            <li
+                class="flex justify-between bg-white px-4 py-3 text-base font-medium"
+            >
+                Harga
+                <span>Rp {{ number_format($test->price, 0, ',', '.') }}</span>
+            </li>
+            <li
+                class="flex justify-between bg-white px-4 py-3 text-base font-medium"
+            >
+                Ppn 10%
+                <span>
+                    Rp {{ number_format($test->price / 10, 0, ',', '.') }}
+                </span>
+            </li>
+            <li
+                class="flex justify-between bg-slate-50 px-4 py-3 text-base font-bold"
+            >
                 Total Bayar
+                <span class="text-xl text-blue-ui">
+                    Rp
+                    {{ number_format($test->price + $test->price / 10, 0, ',', '.') }}
+                </span>
             </li>
         </ul>
 
@@ -216,7 +238,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <x-primary-button
-            class="mt-7 px-6 py-3.5 block ml-auto text-white"
+            class="ml-auto mt-7 block px-6 py-3.5 text-white"
             type="button"
             wire:click="pay"
         >
