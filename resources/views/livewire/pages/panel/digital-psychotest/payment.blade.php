@@ -62,7 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </span>
             </div>
             <x-icon-chevron-right />
-            <span class="text-black-ui">Detil</span>
+            <span class="text-black-ui">Pembayaran</span>
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
