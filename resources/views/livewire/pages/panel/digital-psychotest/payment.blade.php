@@ -49,8 +49,8 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section class="grid grid-cols-12 gap-10 p-5">
-    <blockquote class="col-span-12">
+<section class="flex flex-wrap gap-x-9 gap-y-16 p-5">
+    <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
                 <x-icon-clipboard />
@@ -71,51 +71,141 @@ new #[Layout('layouts.app')] class extends Component {
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
-                <div class="w-full flex flex-row items-center">
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
                     <span
-                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-blue-ui text-white"
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-blue-ui text-white"
                     >
                         1
                     </span>
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-blue-ui" />
+                    <hr
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
+                    />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
             </li>
             <li class="group w-40 text-center">
-                <div class="w-full flex flex-row items-center">
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-blue-ui" />
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
+                    />
                     <span
-                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-gray-100 text-gray-800"
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
                     >
                         2
                     </span>
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
             </li>
             <li class="group w-40 text-center">
-                <div class="w-full flex flex-row items-center">
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
                     <span
-                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-gray-100 text-gray-800"
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
                     >
                         3
                     </span>
-                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
             </li>
         </menu>
     </blockquote>
 
-    <div>
-        <x-primary-button
-            class="px-4 py-2 text-white"
-            type="button"
-            wire:click="pay"
+    <article class="w-fit">
+        <div
+            class="flex w-80 flex-col overflow-hidden rounded-lg border bg-white"
+            wire:key="{{ $test->id }}"
         >
-            Bayar
-        </x-primary-button>
-    </div>
+            <div class="h-[200px] w-full">
+                <img
+                    src="{{ $test->thumbnail }}"
+                    alt="thumbnail test"
+                    class="h-full w-full object-cover"
+                />
+            </div>
+
+            <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                <div class="flex justify-between">
+                    <h1 class="text-base font-semibold">
+                        {{ $test->name }}
+                    </h1>
+                    <div
+                        class=""
+                        wire:click="setFavoriteTest('{{ $test->id }}')"
+                    >
+                        <x-bookmark-svg
+                            stroke="#1982D2"
+                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                            width="20px"
+                            height="20px"
+                        />
+                    </div>
+                </div>
+                <p class="text-sm font-normal">
+                    {{ $test->description }}
+                </p>
+                <div class="flex items-center">
+                    <p class="text-xs font-medium">Jadwal Tes</p>
+                    <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                </div>
+                <div class="flex h-[48px] w-full items-center justify-between">
+                    <div class="">
+                        <div class="mb-[8px] flex">
+                            <x-icon-calendar-check-2 />
+                            <p class="ms-[8px] text-sm font-medium">
+                                19 Agustus 2024
+                            </p>
+                        </div>
+                        <div class="flex">
+                            <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                            <p class="ms-[8px] text-sm font-medium">
+                                09.00 - 10.00 WIB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-[1px] w-full bg-gray-200"></div>
+
+                <div
+                    class="flex flex-1 items-end justify-between gap-2 font-bold"
+                >
+                    <a
+                        href="/digital-psychotest/{{ $test->id }}/detail"
+                        wire:navigate
+                    >
+                        <x-primary-button
+                            type="button"
+                            :disabled="false"
+                            class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                        >
+                            Detail Tes
+                        </x-primary-button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="flex-1">
+        <div>
+            <x-primary-button
+                class="px-4 py-2 text-white"
+                type="button"
+                wire:click="pay"
+            >
+                Bayar
+            </x-primary-button>
+        </div>
+    </article>
 </section>
