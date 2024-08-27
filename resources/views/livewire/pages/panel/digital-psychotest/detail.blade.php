@@ -121,7 +121,7 @@ new #[Layout('layouts.app')] class extends Component {
         <blockquote class="inline-flex gap-x-5">
             <p class="inline-flex items-center">
                 <x-icon-calendar-check class="h-4 w-4" />
-                <span class="ml-2">19 Agustus 2024</span>
+                <span class="ml-2">{{ $this->test->start_date }}</span>
             </p>
             <p class="inline-flex items-center">
                 <x-icon-clock-5 class="h-4 w-4" />
@@ -130,7 +130,7 @@ new #[Layout('layouts.app')] class extends Component {
             <span
                 class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
             >
-                Shift 1
+                {{ $this->test->shift }}
             </span>
         </blockquote>
         <h4
@@ -166,12 +166,6 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </ol>
 
-        <x-primary-button wire:click="next" class="px-4 py-2 text-white">
-            Lanjut
-        </x-primary-button>
-    </article>
-
-    <div>
         <x-primary-button
             class="px-4 py-2 text-white"
             type="button"
@@ -179,5 +173,5 @@ new #[Layout('layouts.app')] class extends Component {
         >
             Beli
         </x-primary-button>
-    </div>
+    </article>
 </section>
