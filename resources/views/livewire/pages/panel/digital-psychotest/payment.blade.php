@@ -68,6 +68,45 @@ new #[Layout('layouts.app')] class extends Component {
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             Konfirmasi
         </h2>
+
+        <menu class="flex flex-row items-center justify-center gap-0">
+            <li class="group w-40 text-center">
+                <div class="w-full flex flex-row items-center">
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                    <span
+                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-blue-ui text-white"
+                    >
+                        1
+                    </span>
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-blue-ui" />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
+            </li>
+            <li class="group w-40 text-center">
+                <div class="w-full flex flex-row items-center">
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-blue-ui" />
+                    <span
+                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-gray-100 text-gray-800"
+                    >
+                        2
+                    </span>
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
+            </li>
+            <li class="group w-40 text-center">
+                <div class="w-full flex flex-row items-center">
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                    <span
+                        class="grid min-h-7 min-w-7 mx-2 place-items-center rounded-full bg-gray-100 text-gray-800"
+                    >
+                        3
+                    </span>
+                    <hr class="w-full group-first:first:invisible group-last:last:invisible border-gray-200" />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
+            </li>
+        </menu>
     </blockquote>
 
     <div>
