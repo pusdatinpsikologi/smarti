@@ -169,6 +169,7 @@ class VoucherService
                     ),
                 ],
                 Auth::user()->company_id,
+                'Gojek',
                 []
             ),
             new ViewPurchasedTest(
@@ -274,6 +275,7 @@ class VoucherService
                     ),
                 ],
                 Auth::user()->company_id,
+                'Gojek',
                 []
             ),
         ]);
@@ -317,6 +319,7 @@ class VoucherService
                     'shift' => $item->shift,
                     'vouchers' => $transformed_vouchers,
                     'company_id' => $item->company_id,
+                    'company_name' => $item->company_name,
                     'total_voucher' => $vouchers->count(),
                     'redeemed_voucher' => $redeemed_vouchers,
                 ];
@@ -387,6 +390,7 @@ class VoucherService
                         'shift' => $item->shift,
                         'vouchers' => $transformed_vouchers,
                         'company_id' => $item->company_id,
+                        'company_name' => $item->company_name,
                         'users' => $item->users,
                         'total_voucher' => $vouchers->count(),
                         'redeemed_voucher' => $redeemed_vouchers,

@@ -3,20 +3,39 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class TestInvitation extends Notification
 {
     use Queueable;
+    protected $email;
+    protected $name;
+    protected $test_type;
+    protected $start_date;
+    protected $shift;
+    protected $schedule;
+    protected $company_name;
 
     /**
      * Create a new notification instance.
      */
-    public function __construct()
-    {
-        //
+    public function __construct(
+        string $email,
+        string $name,
+        string $test_type,
+        string $start_date,
+        string $shift,
+        string $schedule,
+        string $company_name
+    ) {
+        $this->email = $email;
+        $this->name = $name;
+        $this->test_type = $test_type;
+        $this->start_date = $start_date;
+        $this->shift = $shift;
+        $this->schedule = $schedule;
+        $this->company_name = $company_name;
     }
 
     /**
@@ -35,7 +54,13 @@ class TestInvitation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage())->view('email-template.test-invitation', [
-            'name' => $notifiable->name,
+            'name' => $this->name,
+            'email' => $this->email,
+            'test_type' => $this->test_type,
+            'start_date' => $this->start_date,
+            'shift' => $this->shift,
+            'schedule' => $this->schedule,
+            'company_name' => $this->company_name,
         ]);
     }
 

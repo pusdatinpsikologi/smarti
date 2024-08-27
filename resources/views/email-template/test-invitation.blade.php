@@ -18,17 +18,18 @@
             <div
                 class="flex w-[660px] max-w-[660px] flex-col gap-4 rounded-md bg-white p-8 text-left text-[#718096] shadow-md"
             >
-                <p>Email undangan tes untuk jenis tes IQ [Jenis Tes]</p>
+                <p>Email undangan tes untuk jenis tes IQ {{ $test_type }}</p>
                 <p class="text-black-ui">Halo {{ $name }}!,</p>
 
                 <div class="flex flex-col gap-1">
                     <p>
-                        Perusahaan PT XXXXX mengundang Anda untuk mengikuti Tes
+                        Perusahaan PT {{ $company_name }} mengundang Anda untuk
+                        mengikuti Tes
                     </p>
                     <p>IQ yang akan dilaksanakan pada:</p>
-                    <p>Tanggal: [Tanggal]</p>
-                    <p>Shift: [Shift]</p>
-                    <p>Jam: [Waktu]</p>
+                    <p>Tanggal: {{ $start_date }}</p>
+                    <p>Shift: {{ $shift }}</p>
+                    <p>Jam: {{ $schedule }}</p>
                 </div>
 
                 <div class="flex flex-col gap-1">

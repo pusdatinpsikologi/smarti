@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Spatie\LivewireFilepond\WithFilePond;
 use APP\Services\DateService;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\TestInvitation;
+use Illuminate\Support\Facades\Log;
 
 use App\Services\VoucherService;
 
@@ -113,6 +116,25 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->users;
     }
 
+    public function sendEmailToParticipant($participants)
+    {
+        foreach ($participants as $participant) {
+            Log::info('Attempting to send email to: ' . $participant->email);
+            Notification::route('mail', $participant->email)->notify(
+                new TestInvitation(
+                    $participant->email,
+                    $participant->name,
+                    $this->purchased_test->name,
+                    $this->purchased_test->start_date,
+                    $this->purchased_test->shift,
+                    $this->purchased_test->schedule,
+                    $this->purchased_test->company_name,
+                ),
+            );
+            Log::info('Email sent to: ' . $participant->email);
+        }
+    }
+
     public function sendVoucherViaImportData()
     {
         if (Session::has('purchased_test')) {
@@ -121,6 +143,9 @@ new #[Layout('layouts.app')] class extends Component {
                 $purchased_test->users,
                 $this->users,
             );
+
+            $this->sendEmailToParticipant($this->users);
+
             Session::put(['purchased_test' => $purchased_test]);
 
             $this->redirectRoute(
@@ -163,6 +188,9 @@ new #[Layout('layouts.app')] class extends Component {
                 $purchased_test->users,
                 $this->participants,
             );
+
+            $this->sendEmailToParticipant($this->participants);
+
             Session::put(['purchased_test' => $purchased_test]);
 
             $this->redirectRoute(

@@ -21,6 +21,7 @@ class ViewPurchasedTest
         public UserStatus $user_type,
         public array $vouchers,
         public string $company_id,
+        public string $company_name,
         public array $users
     ) {
     }

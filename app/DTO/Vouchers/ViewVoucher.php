@@ -2,7 +2,6 @@
 
 namespace App\DTO\Vouchers;
 
-use App\DTO\Tests\ViewPurchasedTest;
 use App\Enums\VoucherStatus;
 
 class ViewVoucher
