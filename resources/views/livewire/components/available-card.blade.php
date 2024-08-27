@@ -4,7 +4,7 @@
     >
         @foreach ($availableTests as $test)
             <div
-                class="max-w-[calc(33.333%-30px)] overflow-hidden rounded-lg border bg-white"
+                class="flex max-w-[calc(33.333%-30px)] flex-col overflow-hidden rounded-lg border bg-white"
                 wire:key="{{ $test->id }}"
             >
                 <div class="h-[200px] w-full">
@@ -15,10 +15,23 @@
                     />
                 </div>
 
-                <div class="flex flex-col gap-y-[16px] p-[20px]">
-                    <h1 class="text-base font-semibold">
-                        {{ $test->name }}
-                    </h1>
+                <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                    <div class="flex justify-between">
+                        <h1 class="text-base font-semibold">
+                            {{ $test->name }}
+                        </h1>
+                        <div
+                            class=""
+                            wire:click="setFavoriteTest('{{ $test->id }}')"
+                        >
+                            <x-bookmark-svg
+                                stroke="#1982D2"
+                                fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                                width="20px"
+                                height="20px"
+                            />
+                        </div>
+                    </div>
                     <p class="text-sm font-normal">
                         {{ $test->description }}
                     </p>
@@ -50,18 +63,27 @@
                     <div class="h-[1px] w-full bg-gray-200"></div>
 
                     <div
-                        class="flex flex-col items-end justify-end gap-2 font-bold"
+                        class="flex flex-1 items-end justify-between gap-2 font-bold"
                     >
-                        @if ($test->price_status === 'free')
-                            <div>
-                                <s class="text-gray-400">
+                        <div
+                            class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
+                        >
+                            @if ($test->price_status === 'free')
+                                <div>
+                                    <s class="text-gray-400">
+                                        @currency($test->price)
+                                    </s>
+                                    <span>Gratis</span>
+                                </div>
+                            @else
+                                <span class="text-[20px] text-blue-ui">
                                     @currency($test->price)
-                                </s>
-                                <span>Gratis</span>
-                            </div>
-                        @else
-                            <span>@currency($test->price)</span>
-                        @endif
+                                </span>
+                                <i class="block text-[9px] text-[#6B7280]">
+                                    Belum termasuk Ppn 10%
+                                </i>
+                            @endif
+                        </div>
 
                         <a
                             href="/digital-psychotest/{{ $test->id }}/detail"
@@ -72,17 +94,9 @@
                                 :disabled="false"
                                 class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                             >
-                                Pilih
+                                Detail Tes
                             </x-primary-button>
                         </a>
-                        <x-primary-button
-                            type="button"
-                            :disabled="false"
-                            wire:click="setFavoriteTest('{{ $test->id }}')"
-                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                        >
-                            Favorite
-                        </x-primary-button>
                     </div>
                 </div>
             </div>
