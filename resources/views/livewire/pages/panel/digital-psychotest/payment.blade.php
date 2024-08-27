@@ -39,6 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
             $my_test = array_merge($existingTests, $my_test);
         }
 
+        $my_test = $this->testServices->setPurchasedTest($my_test);
         Session::put('my-test', $my_test);
     }
 
