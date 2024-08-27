@@ -64,6 +64,7 @@ class SubtestServices
                     'is_have_time_limit' => true,
                 ],
                 'questions' => $this->questionServices->getReadingComprehensionQuestions(),
+                'status' => 'incomplete',
             ],
             (object) [
                 'id' => 'd75k2wmvfrfwnk0jppnyvzrt',
@@ -75,6 +76,7 @@ class SubtestServices
                     'is_have_time_limit' => true,
                 ],
                 'questions' => $this->questionServices->getInductionQuestions(),
+                'status' => 'incomplete',
             ],
             (object) [
                 'id' => 'loimslqi64fq6st2q9prmc0c',
@@ -86,6 +88,7 @@ class SubtestServices
                     'is_have_time_limit' => true,
                 ],
                 'questions' => $this->questionServices->getPerceptualSpeedQuestions(),
+                'status' => 'incomplete',
             ],
             (object) [
                 'id' => 'tpjijvwujyap0pj824ksq0o6',
@@ -97,6 +100,7 @@ class SubtestServices
                     'is_have_time_limit' => true,
                 ],
                 'questions' => $this->questionServices->getQuantitativeQuestions(),
+                'status' => 'incomplete',
             ],
             (object) [
                 'id' => 'ieyd1rj5gby1kw728xlot3q3',
@@ -107,6 +111,7 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
+                'status' => 'incomplete',
             ],
             (object) [
                 'id' => 'nw0q5m6b6j20rtfosbhu3t0y',
@@ -118,6 +123,7 @@ class SubtestServices
                     'is_have_time_limit' => true,
                 ],
                 'questions' => $this->questionServices->getWorkingMemoryQuestions(),
+                'status' => 'incomplete',
             ],
         ]);
 
