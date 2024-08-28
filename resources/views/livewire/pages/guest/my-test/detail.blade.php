@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Illuminate\Http\Request;
 
 use App\Services\MyTestForGuestService;
 
@@ -11,6 +12,12 @@ new #[Layout('layouts.guest')] class extends Component {
 
     #[Locked]
     public string $test_id;
+
+    #[Locked]
+    public string $voucher_code;
+
+    #[Locked]
+    public string $token;
 
     public $test;
     public array $listOfSubtest;
@@ -24,8 +31,24 @@ new #[Layout('layouts.guest')] class extends Component {
     {
         $this->test_id = $id;
         $this->test = $this->testServicesForGuest->getTestById($this->test_id);
+        $this->voucher_code = request()->query('voucher_code');
+        $this->token = request()->query('token');
+
         $this->listOfSubtest = $this->testServicesForGuest->getAllSubtestbyTestId(
             $this->test_id,
+        );
+    }
+
+    public function next()
+    {
+        $this->redirectRoute(
+            'guest/my-test/{id}/preparation',
+            [
+                $this->test_id,
+                'token' => $this->token,
+                'voucher_code' => $this->voucher_code,
+            ],
+            navigate: true,
         );
     }
 }; ?>

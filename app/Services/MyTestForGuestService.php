@@ -81,4 +81,33 @@ class MyTestForGuestService
 
         return $subtests->all();
     }
+
+    public function getSubtestByOrder(string $testId, int $order)
+    {
+        $selectedTest = $this->getTestById($testId);
+        $subtests = collect($selectedTest->subtests)->first(function (
+            $subtest
+        ) use ($order) {
+            return $subtest->order === $order;
+        });
+
+        return $subtests;
+    }
+
+    public function getSubtestById(string $testId, string $subtestId)
+    {
+        $selectedTest = $this->getTestById($testId);
+        $subtests = collect($selectedTest->subtests)->first(function (
+            $subtest
+        ) use ($subtestId) {
+            return $subtest->id === $subtestId;
+        });
+
+        return $subtests;
+    }
+
+    public function getFullName(string $name): string
+    {
+        return '';
+    }
 }

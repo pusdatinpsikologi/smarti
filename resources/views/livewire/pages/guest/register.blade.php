@@ -4,10 +4,10 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Http\Request;
 use Livewire\Attributes\Locked;
-use App\Services\MyTestServices;
+use App\Services\MyTestForGuestService;
 
 new #[Layout('layouts.guest')] class extends Component {
-    protected $testServices;
+    protected $testServicesForGuest;
 
     #[Locked]
     public string $test_id;
@@ -30,7 +30,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
+        $this->testServicesForGuest = new MyTestForGuestService();
     }
 
     public function mount()
@@ -39,7 +39,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->voucher_code = request()->query('voucher_code');
         $this->token = request()->query('token');
 
-        $this->test = $this->testServices->getTestById($this->test_id);
+        $this->test = $this->testServicesForGuest->getTestById($this->test_id);
     }
 
     public function rules()

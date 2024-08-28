@@ -14,6 +14,21 @@ Route::middleware('test-participants')->group(function () {
         'guest/my-test/{id}/detail',
         'pages.guest.my-test.detail'
     )->name('guest/my-test/{id}/detail');
+
+    Volt::route(
+        'guest/my-test/{id}/preparation',
+        'pages.guest.my-test.preparation'
+    )->name('guest/my-test/{id}/preparation');
+
+    Volt::route(
+        'guest/my-test/{id}/subtest/{subtestId}/instructions',
+        'pages.guest.my-test.instructions'
+    )->name('guest/my-test/{id}/subtest/{subtestId}/instructions');
+
+    Volt::route(
+        'guest/my-test/{id}/subtest/{subtestId}',
+        'pages.guest.my-test.subtest'
+    )->name('guest/my-test/{id}/subtest/{subtestId}');
 });
 
 Route::middleware('auth')->group(function () {

@@ -1,11 +1,189 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Illuminate\Http\Request;
 
-new class extends Component {
-    //
+use App\Services\MyTestForGuestService;
+
+new #[Layout('layouts.guest')] class extends Component {
+    private $testServicesForGuest;
+
+    #[Locked]
+    public string $test_id;
+
+    #[Locked]
+    public string $subtestId;
+
+    #[Locked]
+    public string $voucher_code;
+
+    #[Locked]
+    public string $token;
+
+    public string $subtestName;
+
+    public function boot()
+    {
+        $this->testServicesForGuest = new MyTestForGuestService();
+    }
+
+    public function mount($id, $subtestId)
+    {
+        $this->test_id = $id;
+        $this->subtestId = $subtestId;
+        $this->subtest = $this->testServicesForGuest->getSubtestById(
+            $id,
+            $this->subtestId,
+        );
+        $this->subtestName = $this->subtest->measuring_instrument;
+    }
 }; ?>
 
-<div>
-    //
+<div class="relative flex h-screen max-h-screen flex-col">
+    <div
+        id="danger-overlayer"
+        class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
+    ></div>
+    {{-- header --}}
+    <div
+        class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
+    >
+        <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
+        <h2 class="font-quicksand text-3xl font-bold">
+            {{ $subtestName }}
+        </h2>
+    </div>
+    {{-- content --}}
+    <div class="flex h-screen max-h-screen flex-1">
+        {{-- camera & timer ui --}}
+
+        <div
+            class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center"
+        >
+            <figure
+                class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
+            >
+                <video id="videoPreview" class="h-full w-full" autoplay></video>
+            </figure>
+
+            <div
+                id="clock"
+                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+            >
+                <x-icon-timer />
+                <span id="timer" class="px-1 empty:px-0">00:00</span>
+                <input type="hidden" value="{{ 600 }}" />
+            </div>
+            <div class="mx-auto h-full w-0 border bg-gray-200"></div>
+        </div>
+
+        {{-- question --}}
+
+        @switch($subtestName)
+            @case('Reading Comprehension')
+                <livewire:components.reading-comprehension-questions
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Working Memory')
+                <livewire:components.working-memory-questions
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Quantitative')
+                <livewire:components.quantitative-questions
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Perceptual Speed')
+                <livewire:components.perceptual-speed-questions
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @default
+                <livewire:components.reading-comprehension-questions
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+        @endswitch
+    </div>
 </div>
+
+{{-- camera & timer script --}}
+@script
+    <script>
+        const HOUR = 3600;
+        const MINUTE = 60;
+        const SECOND = 1;
+        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+        const Second = (initial) => initial * 1000;
+
+        let remainingTime = EXAMINATION_TIME;
+
+        const clock = document.getElementById('clock');
+        const timer = document.getElementById('timer');
+        const overlayer = document.getElementById('danger-overlayer');
+
+        const showTimer = (time, type) => {
+            const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
+            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+        }
+        const stopTimer = (timerInterval) => {
+            remainingTime <= 0 && clearInterval(timerInterval);
+        }
+        const timeLeftDisplay = (currentTime) => {
+            timer.innerText = showTimer(currentTime);
+        }
+
+        // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+        const timerDisplayInterval = setInterval(() => {
+            remainingTime--;
+            timeLeftDisplay(remainingTime);
+            stopTimer(timerDisplayInterval);
+        }, Second(1));
+
+        // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
+        // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
+        const displayOverlayer = (currentTime, lastTime) => {
+            if (!timerDisplayInterval) return false;
+            currentTime <= lastTime && overlayer.classList.toggle('hidden');
+            currentTime <= lastTime && clock.classList.toggle('text-red-500');
+        }
+        const theLastOneMinuteInterval = setInterval(() => {
+            displayOverlayer(remainingTime, MINUTE);
+            stopTimer(theLastOneMinuteInterval);
+        }, Second(1 * SECOND));
+        const theLastTenSecondInterval = setInterval(() => {
+            displayOverlayer(remainingTime, 10 * SECOND);
+            stopTimer(theLastTenSecondInterval);
+        }, Second((1 / 10) * SECOND));
+
+        // ? SILAHKAN AKTIFKAN FITUR PEREKAM VIDEO BILA DIPERLUKAN
+        const videoPreview = document.getElementById('videoPreview');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: true
+            });
+            videoPreview.srcObject = stream;
+            const mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.start();
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
+    </script>
+@endscript
