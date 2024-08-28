@@ -181,18 +181,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <div
                     class="flex flex-1 items-end justify-between gap-2 font-bold"
                 >
-                    <a
-                        href="/digital-psychotest/{{ $test->id }}/detail"
-                        wire:navigate
+                    <x-primary-button
+                        class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
                     >
-                        <x-primary-button
-                            type="button"
-                            :disabled="false"
-                            class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
-                        >
-                            Detail Tes
-                        </x-primary-button>
-                    </a>
+                        Detail Tes
+                    </x-primary-button>
                 </div>
             </div>
         </div>
