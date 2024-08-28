@@ -197,47 +197,87 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article
         id="detail-modal"
-        class="absolute w-[calc(100%-48px)] max-w-screen-lg rounded-[20px] bg-white px-6 py-5"
+        class="absolute left-0 top-0 backdrop-blur-md grid h-screen w-full place-items-center bg-black/30"
         x-show="isDetailModalOpen"
-        x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
     >
-        <div>
-            <h4
-                class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-            >
-                Detil Tes
-                <hr class="w-full" />
-            </h4>
-            <p class="text-gray-500">
-                Tes psikologi adalah prosedur yang digunakan untuk mengukur dan
-                mengevaluasi berbagai aspek psikologi seseorang, seperti
-                kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental
-                lainnya. Tujuan dari tes ini adalah untuk mendapatkan informasi
-                yang tidak bias tentang karakteristik dan potensi psikologis
-                seseorang sehingga mereka dapat lebih memahami diri mereka lebih
-                baik.
-            </p>
-            <h4
-                class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-            >
-                Jadwal Tes
-                <hr class="w-full" />
-            </h4>
-            <blockquote class="inline-flex gap-x-5">
-                <p class="inline-flex items-center">
-                    <x-icon-calendar-check class="h-4 w-4" />
-                    <span class="ml-2">{{ $this->test->start_date }}</span>
-                </p>
-                <p class="inline-flex items-center">
-                    <x-icon-clock-5 class="h-4 w-4" />
-                    <span class="ml-2">09.00 - 10.00 WIB</span>
-                </p>
-                <span
-                    class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
+        <div
+            class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 drop-shadow-sm rounded-[20px] bg-white px-6 py-5"
+            x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
+        >
+            <div class="col-span-4">
+                <figure class="overflow-clip rounded-xl">
+                    <picture>
+                        <source
+                            media="(width >= 0px)"
+                            srcset="{{ $this->test->thumbnail }}"
+                        />
+                        <img
+                            src="{{ $this->test->thumbnail }}"
+                            alt="Thumbnail - Test Intelegensi (IQ)"
+                        />
+                    </picture>
+                </figure>
+
+                <dl class="flex flex-col gap-y-4 p-5">
+                    <dt class="font-semibold">Subtest</dt>
+
+                    <ul class="flex flex-col">
+                        @foreach ($this->test->subtests as $key => $subtest)
+                            <li
+                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                            >
+                                <span
+                                    class="h-1.5 w-1.5 rounded-full bg-gray-400"
+                                ></span>
+                                {{ $subtest->measuring_instrument }}
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <dt class="font-semibold">Total Waktu</dt>
+
+                    <dd>± 50 menit - 1 jam</dd>
+                </dl>
+            </div>
+
+            <div class="col-span-8">
+                <h4
+                    class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
                 >
-                    {{ $this->test->shift }}
-                </span>
-            </blockquote>
+                    Detil Tes
+                    <hr class="w-full" />
+                </h4>
+                <p class="text-gray-500">
+                    Tes psikologi adalah prosedur yang digunakan untuk mengukur
+                    dan mengevaluasi berbagai aspek psikologi seseorang, seperti
+                    kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi
+                    mental lainnya. Tujuan dari tes ini adalah untuk mendapatkan
+                    informasi yang tidak bias tentang karakteristik dan potensi
+                    psikologis seseorang sehingga mereka dapat lebih memahami
+                    diri mereka lebih baik.
+                </p>
+                <h4
+                    class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
+                >
+                    Jadwal Tes
+                    <hr class="w-full" />
+                </h4>
+                <blockquote class="inline-flex gap-x-5">
+                    <p class="inline-flex items-center">
+                        <x-icon-calendar-check class="h-4 w-4" />
+                        <span class="ml-2">{{ $this->test->start_date }}</span>
+                    </p>
+                    <p class="inline-flex items-center">
+                        <x-icon-clock-5 class="h-4 w-4" />
+                        <span class="ml-2">09.00 - 10.00 WIB</span>
+                    </p>
+                    <span
+                        class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
+                    >
+                        {{ $this->test->shift }}
+                    </span>
+                </blockquote>
+            </div>
         </div>
     </article>
 
