@@ -361,12 +361,20 @@ new #[Layout('layouts.app')] class extends Component {
             Akun Virtual - Bank BCA
         </div>
 
-        <x-primary-button
-            class="ml-auto mt-7 block px-6 py-3.5 text-white"
-            type="button"
-            wire:click="pay"
-        >
-            Bayar
-        </x-primary-button>
+        <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
+            <button
+                x-on:click="history.back()"
+                class="block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
+            >
+                Batal
+            </button>
+            <x-primary-button
+                class="block px-6 py-3.5 text-white"
+                type="button"
+                wire:click="pay"
+            >
+                Bayar
+            </x-primary-button>
+        </div>
     </article>
 </section>
