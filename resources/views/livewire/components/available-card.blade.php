@@ -1,7 +1,7 @@
-<div class="px-8">
+<div class="">
     <div class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
         @foreach ($availableTests as $test)
-            <div class="flex max-w-[calc(33.333%-30px)] flex-col overflow-hidden rounded-lg border bg-white"
+            <div class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
                 wire:key="{{ $test->id }}">
                 <div class="h-[200px] w-full">
                     <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />

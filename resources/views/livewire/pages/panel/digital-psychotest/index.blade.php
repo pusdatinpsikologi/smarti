@@ -21,9 +21,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Tersedia</h2>
-    <livewire:components.available-card
-        :available-tests="$this->availableTests"
-    />
+<div class="pl-8">
+    <h2 class="py-8 font-quicksand text-3xl font-bold">Tes Tersedia</h2>
+    <livewire:components.available-card :available-tests="$this->availableTests" />
 </div>
