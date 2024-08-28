@@ -30,9 +30,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->tabSelected = Session::get('tab-selected') ?? 'Available';
 
-        $this->myTests = $this->getMyTest();
+        $this->myTests = $this->testService->getTestByStatus($this->getMyTest(), $this->tabSelected);
 
-        $this->statusCount = $this->testService->getTestByStatus($this->myTests, '', true);
+        // $this->statusCount = $this->testService->getTestByStatus($this->myTests, '', true);
         // dd($this->myTests);
     }
 
@@ -42,11 +42,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
 
         $this->myTests = $this->testService->getTestByStatus($this->getMyTest(), $tab);
+        // dd($this->myTests);
     }
 
     function search()
     {
         $filteredTests = $this->testService->getTestBySearch($this->searchInput);
+        dd($filteredTests);
         if ($filteredTests === 'empty') {
             $this->changeTab($this->tabSelected);
             $this->searchFailed = false;
@@ -57,6 +59,17 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->searchFailed = true;
         }
+    }
+    public function countArrayByStatus($value)
+    {
+        $testData = $this->getMyTest();
+        if ($testData == null) {
+            return 0;
+        }
+        $array = array_filter($testData, function ($test) use ($value) {
+            return $test->status->name == strtoupper($value);
+        });
+        return count($array);
     }
 }; ?>
 
@@ -80,7 +93,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} " />
                     Tersedia
                     <span class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
-                        {{ $this->statusCount['available'] }}
+                        {{ $this->countArrayByStatus('available') }}
                     </span>
                 </button>
 
@@ -91,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Done' ? 'text-[#1982D2]' : '' }}" />
                     Selesai
                     <span class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]">
-                        {{ $this->statusCount['done'] }}
+                        {{ $this->countArrayByStatus('done') }}
                     </span>
                 </button>
             </div>
@@ -101,6 +114,8 @@ new #[Layout('layouts.app')] class extends Component {
             {{-- card --}}
             @if ($this->searchFailed)
                 <p>Test yang anda cari tidak tersedia!</p>
+            @elseif(empty($this->myTests))
+                <p>no data blud!</p>
             @else
                 <livewire:components.available-card :available-tests="$this->myTests" />
             @endif
