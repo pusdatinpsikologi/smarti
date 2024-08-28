@@ -195,9 +195,12 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </article>
 
-    <article id="detail-modal" class="rounded-[20px] bg-white absolute px-6 py-5">
-        
-    </article>
+    <article
+        id="detail-modal"
+        class="absolute w-[calc(100%-48px)] max-w-screen-lg rounded-[20px] bg-white px-6 py-5"
+        x-show="isDetailModalOpen"
+        x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
+    ></article>
 
     <article class="flex-1">
         <p class="text-base font-medium">Rincian</p>
