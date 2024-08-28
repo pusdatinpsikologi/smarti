@@ -20,11 +20,8 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->favoriteTests = $this->testService->getFavoriteTest();
-        // dd($this->favoriteTests);
         $this->selectedTab = 'all';
-        $this->renderedTests = $this->selectedTab == 'all' ? $this->favoriteTests : [];
-        // dd(Session::get('available-test'), Session::get('my-test'));
-        // dd($this->favoriteTests);
+        $this->renderedTests = $this->selectedTab == 'all' ? Session::get('favorite-test') : [];
     }
     public function changeTab($value)
     {
