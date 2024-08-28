@@ -9,6 +9,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $testService;
     public $searchInput;
     public $favoriteTests = [];
+    public $renderedTests = [];
     public $selectedTab;
 
     public function boot()
@@ -19,13 +20,35 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->favoriteTests = $this->testService->getFavoriteTest();
+        // dd($this->favoriteTests);
         $this->selectedTab = 'all';
+        $this->renderedTests = $this->selectedTab == 'all' ? $this->favoriteTests : [];
         // dd(Session::get('available-test'), Session::get('my-test'));
-        dd($this->favoriteTests);
+        // dd($this->favoriteTests);
     }
     public function changeTab($value)
     {
         $this->selectedTab = $value;
+        if ($this->favoriteTests == null) {
+            return;
+        }
+        if ($value == 'all') {
+            $this->renderedTests = $this->favoriteTests;
+            return;
+        }
+        $this->renderedTests = array_filter($this->favoriteTests, function ($test) use ($value) {
+            return $test->status->name == strtoupper($value);
+        });
+    }
+    public function countArrayByStatus($value)
+    {
+        if ($this->favoriteTests == null) {
+            return 0;
+        }
+        $array = array_filter($this->favoriteTests, function ($test) use ($value) {
+            return $test->status->name == strtoupper($value);
+        });
+        return count($array);
     }
     public function tabChecker($condition, $returnValue, $default = '')
     {
@@ -36,7 +59,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-full w-full flex-col gap-y-10 pl-8">
+<div class="flex h-screen w-full flex-col gap-y-10 pl-8">
     <div class="">
         <h2 class="py-8 font-quicksand text-3xl font-bold">
             Tes Favorite Anda
@@ -45,65 +68,49 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex h-auto w-full">
             {{-- search --}}
             <div class="relative mr-[5%]">
-                <x-icon-search
-                    class="absolute bottom-[25px] left-[13px] h-[18px] w-[18px]"
-                />
-                <input
-                    type="text"
+                <x-icon-search class="absolute bottom-[25px] left-[13px] h-[18px] w-[18px]" />
+                <input type="text"
                     class="h-[38px] w-[239px] border-gray-200 bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
-                    placeholder="Cari Tes"
-                    style="border-width: 0 0 1px"
-                />
+                    placeholder="Cari Tes" style="border-width: 0 0 1px" />
             </div>
             {{-- tab container --}}
             <div class="flex w-auto flex-col justify-end">
                 <div class="mx-3 inline-flex flex-nowrap">
-                    <button
-                        wire:click="changeTab('all')"
-                        class="{{ $this->tabChecker('all', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
-                    >
+                    <button wire:click="changeTab('all')"
+                        class="{{ $this->tabChecker('all', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]">
                         <x-icon-clipboard-signature
-                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
-                        />
+                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
                         <p>Semua Tes</p>
 
                         <div
-                            class="{{ $this->tabChecker('all', 'bg-blue-ui') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
-                        ></div>
+                            class="{{ $this->tabChecker('all', 'bg-blue-ui') }} absolute inset-x-0 bottom-0 h-[2px] w-full">
+                        </div>
                     </button>
-                    <button
-                        wire:click="changeTab('available')"
-                        class="{{ $this->tabChecker('available', 'text-blue-ui', '#1982D2') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
-                    >
+                    <button wire:click="changeTab('available')"
+                        class="{{ $this->tabChecker('available', 'text-blue-ui', '#1982D2') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]">
                         <x-icon-clipboard-signature
-                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
-                        />
-                        <p>Semua Tes</p>
+                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
+                        <p>Available</p>
                         <span
-                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
-                        >
-                            1
+                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
+                            {{ $this->countArrayByStatus('available') }}
                         </span>
                         <div
-                            class="{{ $this->tabChecker('available', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
-                        ></div>
+                            class="{{ $this->tabChecker('available', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full">
+                        </div>
                     </button>
-                    <button
-                        wire:click="changeTab('done')"
-                        class="{{ $this->tabChecker('done', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
-                    >
+                    <button wire:click="changeTab('done')"
+                        class="{{ $this->tabChecker('done', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]">
                         <x-icon-clipboard-signature
-                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
-                        />
-                        <p>Semua Tes</p>
+                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
+                        <p>Done</p>
                         <span
-                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
-                        >
-                            1
+                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
+                            {{ $this->countArrayByStatus('done') }}
                         </span>
                         <div
-                            class="{{ $this->tabChecker('done', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
-                        ></div>
+                            class="{{ $this->tabChecker('done', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full">
+                        </div>
                     </button>
                 </div>
                 {{--
@@ -118,9 +125,20 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
-    <main class="w-full flex-1">
-        <livewire:components.available-card
-            :available-tests="$this->favoriteTests"
-        />
+    <main class="w-full h-full flex-1">
+        @if (empty($this->renderedTests))
+            <div class="w-full h-full flex flex-col items-center gap-y-[50px] py-[10px]">
+                <p class="text-xl text-[#6B7280] font-normal">Anda belum memiliki Psikotes Digital Favorit.</p>
+                <x-icon-not-found />
+                <a href="/digital-psychotest" wire:navigate>
+                    <x-primary-button type='button' :disabled="false"
+                        class="block w-[246px] py-[10px] text-[14px] text-white">
+                        Lihat Psikotes Digital Lainnya
+                    </x-primary-button>
+                </a>
+            </div>
+        @else
+            <livewire:components.available-card :available-tests="$this->renderedTests" />
+        @endif
     </main>
 </div>
