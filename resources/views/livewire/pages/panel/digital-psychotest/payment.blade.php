@@ -51,8 +51,9 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <section
-    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
     x-data="{ isDetailModalOpen: false }"
+    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
+    :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
@@ -104,7 +105,9 @@ new #[Layout('layouts.app')] class extends Component {
                         class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
                     />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Proses Bayar</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">
+                    Proses Bayar
+                </p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
