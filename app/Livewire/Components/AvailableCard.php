@@ -31,6 +31,7 @@ class AvailableCard extends Component
     public function setFavoriteTest(string $testId)
     {
         $this->testService->setFavoriteTest($testId);
+        $this->js('window.location.reload()');
     }
 
     public function render()
