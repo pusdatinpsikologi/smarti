@@ -136,11 +136,7 @@ new #[Layout('layouts.app')] class extends Component {
                     $this->purchased_test->schedule,
                     $this->purchased_test->company_name,
                     url(
-                        'guest/register?name=' .
-                            $participant->name .
-                            '&email=' .
-                            $participant->email .
-                            '&token=' .
+                        'guest/register?token=' .
                             $token .
                             '&test_id=' .
                             $this->purchased_test_id .

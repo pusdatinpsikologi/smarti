@@ -91,6 +91,7 @@ class MyTestServices
 
         return $this->tests;
     }
+
     public function setPurchasedTest($purchasedTest): array
     {
         $tests = collect($purchasedTest)

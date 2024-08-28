@@ -6,14 +6,17 @@ use Illuminate\Http\Request;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestServices;
 
-new #[Layout('layouts.guest-registration')] class extends Component {
+new #[Layout('layouts.guest')] class extends Component {
     protected $testServices;
 
     #[Locked]
-    public $test_id;
+    public string $test_id;
 
     #[Locked]
-    public $voucher_code;
+    public string $voucher_code;
+
+    #[Locked]
+    public string $token;
 
     public $test;
 
@@ -34,6 +37,7 @@ new #[Layout('layouts.guest-registration')] class extends Component {
     {
         $this->test_id = request()->query('test_id');
         $this->voucher_code = request()->query('voucher_code');
+        $this->token = request()->query('token');
 
         $this->test = $this->testServices->getTestById($this->test_id);
     }
@@ -54,6 +58,16 @@ new #[Layout('layouts.guest-registration')] class extends Component {
     public function goToTest()
     {
         $this->validate();
+
+        $this->redirectRoute(
+            'guest/my-test/{id}/detail',
+            [
+                $this->test_id,
+                'token' => $this->token,
+                'voucher_code' => $this->voucher_code,
+            ],
+            navigate: true,
+        );
     }
 }; ?>
 

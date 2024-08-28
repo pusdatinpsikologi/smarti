@@ -9,6 +9,11 @@ Route::middleware('test-participants')->group(function () {
     Volt::route('guest/register', 'pages.guest.register')->name(
         'guest-register'
     );
+
+    Volt::route(
+        'guest/my-test/{id}/detail',
+        'pages.guest.my-test.detail'
+    )->name('guest/my-test/{id}/detail');
 });
 
 Route::middleware('auth')->group(function () {
