@@ -70,7 +70,7 @@ new #[Layout('layouts.app')] class extends Component {
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-            Konfirmasi
+            Proses Bayar
         </h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
@@ -124,7 +124,7 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </menu>
     </blockquote>
-    
+
     <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
         <button
             x-on:click="history.back()"
