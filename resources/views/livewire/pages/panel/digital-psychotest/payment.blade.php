@@ -328,10 +328,31 @@ new #[Layout('layouts.app')] class extends Component {
         class="flex-1 overflow-hidden rounded-xl border bg-white px-5 shadow-text-input"
     >
         <p class="w-full text-center text-2xl font-medium">
-            <br>
+            <br />
             Mohon Lakukan Pembayaran Sebelum:
             <br />
-            <time class="font-bold text-3xl text-blue-ui" datetime="">03:02:01</time>
+            <time class="text-3xl font-bold text-blue-ui" datetime="">
+                03:02:01
+            </time>
         </p>
+
+        <dl>
+            <dt
+                class="mt-5 inline-flex w-full text-nowrap text-base font-semibold"
+            >
+                Detail Transaksi
+                <span class="ml-auto flex h-4 w-4 font-normal text-blue-ui">
+                    <i class="h-0 w-2.5 rounded-full border border-blue-ui"></i>
+                </span>
+            </dt>
+            <ul class="space-y-5 py-8">
+                <li class="mt-4 text-base font-normal">
+                    <dd class="">
+                        <p class="text-xs font-normal">Total Harga</p>
+                        <strong class="text-lg font-bold">Rp 275.000</strong>
+                    </dd>
+                </li>
+            </ul>
+        </dl>
     </article>
 </section>
