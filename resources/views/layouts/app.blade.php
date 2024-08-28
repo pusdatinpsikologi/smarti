@@ -25,7 +25,7 @@
                 @endif
 
                 <div class="flex flex-1 gap-4">
-                    <div class="fixed">
+                    <div class="fixed h-[calc(100%-32px)]">
                         <livewire:components.sidebar />
                     </div>
                     <!-- Page Content -->
