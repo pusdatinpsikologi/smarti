@@ -127,4 +127,74 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </menu>
     </blockquote>
+
+    <article class="w-fit">
+        <div
+            class="flex w-80 flex-col overflow-hidden rounded-lg border bg-white"
+            wire:key="{{ $test->id }}"
+        >
+            <div class="h-[200px] w-full">
+                <img
+                    src="{{ $test->thumbnail }}"
+                    alt="thumbnail test"
+                    class="h-full w-full object-cover"
+                />
+            </div>
+
+            <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                <div class="flex justify-between">
+                    <h1 class="text-base font-semibold">
+                        {{ $test->name }}
+                    </h1>
+                    <div
+                        class=""
+                        wire:click="setFavoriteTest('{{ $test->id }}')"
+                    >
+                        <x-bookmark-svg
+                            stroke="#1982D2"
+                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                            width="20px"
+                            height="20px"
+                        />
+                    </div>
+                </div>
+                <p class="text-sm font-normal">
+                    {{ $test->description }}
+                </p>
+                <div class="flex items-center">
+                    <p class="text-xs font-medium">Jadwal Tes</p>
+                    <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                </div>
+                <div class="flex h-[48px] w-full items-center justify-between">
+                    <div class="">
+                        <div class="mb-[8px] flex">
+                            <x-icon-calendar-check-2 />
+                            <p class="ms-[8px] text-sm font-medium">
+                                19 Agustus 2024
+                            </p>
+                        </div>
+                        <div class="flex">
+                            <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                            <p class="ms-[8px] text-sm font-medium">
+                                09.00 - 10.00 WIB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-[1px] w-full bg-gray-200"></div>
+
+                <div
+                    class="flex flex-1 items-end justify-between gap-2 font-bold"
+                >
+                    <button
+                        x-on:click="isDetailModalOpen = !isDetailModalOpen"
+                        class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                    >
+                        Detil Tes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </article>
 </section>
