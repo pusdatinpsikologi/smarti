@@ -184,11 +184,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <div
                     class="flex flex-1 items-end justify-between gap-2 font-bold"
                 >
-                    <x-primary-button
+                    <button
+                        x-on:click="isDetailModalOpen = !isDetailModalOpen"
                         class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
                     >
-                        Detail Tes
-                    </x-primary-button>
+                        Detil Tes
+                    </button>
                 </div>
             </div>
         </div>
