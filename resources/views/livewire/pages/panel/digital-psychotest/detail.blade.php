@@ -34,7 +34,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function buy()
     {
         $this->redirectRoute(
-            'digital-psychotest/{id}/detail/payment',
+            'digital-psychotest/{id}/detail/confirmation',
             $this->testId,
             navigate: true,
         );
