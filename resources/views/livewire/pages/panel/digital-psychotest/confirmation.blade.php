@@ -55,8 +55,9 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <section
-    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
     x-data="{ isDetailModalOpen: false }"
+    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
+    :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
