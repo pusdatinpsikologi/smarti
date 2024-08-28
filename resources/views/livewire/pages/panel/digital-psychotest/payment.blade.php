@@ -325,7 +325,7 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article
-        class="flex-1 overflow-hidden rounded-xl border bg-white px-5 shadow-text-input"
+        class="flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
     >
         <p class="w-full text-center text-2xl font-medium">
             <br />
@@ -336,20 +336,36 @@ new #[Layout('layouts.app')] class extends Component {
             </time>
         </p>
 
-        <dl>
+        <dl class="w-full">
             <dt
-                class="mt-5 inline-flex w-full text-nowrap text-base font-semibold"
+                class="mt-5 inline-flex w-full text-nowrap px-5 py-4 text-base font-semibold"
             >
                 Detail Transaksi
-                <span class="ml-auto flex h-4 w-4 font-normal text-blue-ui">
+                <span
+                    class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                >
                     <i class="h-0 w-2.5 rounded-full border border-blue-ui"></i>
                 </span>
             </dt>
-            <ul class="space-y-5 py-8">
-                <li class="mt-4 text-base font-normal">
-                    <dd class="">
+            <ul class="space-y-5 border-y bg-slate-50 px-5 py-8">
+                <li class="flex items-center gap-x-2.5 text-base font-normal">
+                    <dd class="min-w-40 text-gray-500">
                         <p class="text-xs font-normal">Total Harga</p>
                         <strong class="text-lg font-bold">Rp 275.000</strong>
+                    </dd>
+                    <dd class="min-w-40 text-gray-500">
+                        <p class="text-xs font-normal">Nomor Transaksi</p>
+                        <strong class="text-lg font-bold">28726CX</strong>
+                    </dd>
+                </li>
+                <li class="flex items-center gap-x-2.5 text-base font-normal">
+                    <dd class="min-w-40 text-gray-500">
+                        <p class="text-xs font-normal">Channel Pembayaran</p>
+                        <strong class="text-lg font-bold">BCA</strong>
+                    </dd>
+                    <dd class="min-w-40 text-gray-500">
+                        <p class="text-xs font-normal">Akun Virtual</p>
+                        <strong class="text-lg font-bold">1109928777</strong>
                     </dd>
                 </li>
             </ul>
