@@ -197,11 +197,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article
         id="detail-modal"
-        class="absolute left-0 top-0 backdrop-blur-md grid h-screen w-full place-items-center bg-black/30"
+        class="absolute left-0 top-0 grid h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
         x-show="isDetailModalOpen"
     >
         <div
-            class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 drop-shadow-sm rounded-[20px] bg-white px-6 py-5"
+            class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 rounded-[20px] bg-white px-6 py-5 drop-shadow-sm"
             x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
         >
             <div class="col-span-4">
@@ -241,42 +241,46 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="col-span-8">
-                <h4
-                    class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-                >
-                    Detil Tes
-                    <hr class="w-full" />
-                </h4>
-                <p class="text-gray-500">
-                    Tes psikologi adalah prosedur yang digunakan untuk mengukur
-                    dan mengevaluasi berbagai aspek psikologi seseorang, seperti
-                    kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi
-                    mental lainnya. Tujuan dari tes ini adalah untuk mendapatkan
-                    informasi yang tidak bias tentang karakteristik dan potensi
-                    psikologis seseorang sehingga mereka dapat lebih memahami
-                    diri mereka lebih baik.
-                </p>
-                <h4
-                    class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-                >
-                    Jadwal Tes
-                    <hr class="w-full" />
-                </h4>
-                <blockquote class="inline-flex gap-x-5">
-                    <p class="inline-flex items-center">
-                        <x-icon-calendar-check class="h-4 w-4" />
-                        <span class="ml-2">{{ $this->test->start_date }}</span>
-                    </p>
-                    <p class="inline-flex items-center">
-                        <x-icon-clock-5 class="h-4 w-4" />
-                        <span class="ml-2">09.00 - 10.00 WIB</span>
-                    </p>
-                    <span
-                        class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
+                <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+                    {{ $test->name }}
+                </h2>
+
+                <div class="flex flex-col gap-y-5">
+                    <h4
+                        class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
                     >
-                        {{ $this->test->shift }}
-                    </span>
-                </blockquote>
+                        Detil Tes
+                        <hr class="w-full" />
+                    </h4>
+                    <p class="text-gray-500">
+                        Tes psikologi adalah prosedur yang digunakan untuk
+                        mengukur dan mengevaluasi berbagai aspek psikologi
+                        seseorang, seperti kognisi, emosi, kepribadian, sikap,
+                        perilaku, dan fungsi mental lainnya. Tujuan dari tes ini
+                        adalah untuk mendapatkan informasi yang tidak bias
+                        tentang karakteristik dan potensi psikologis seseorang
+                        sehingga mereka dapat lebih memahami diri mereka lebih
+                        baik.
+                    </p>
+                    <h4
+                        class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
+                    >
+                        Jadwal Tes
+                        <hr class="w-full" />
+                    </h4>
+                    <blockquote class="inline-flex gap-x-5">
+                        <p class="inline-flex items-center">
+                            <x-icon-calendar-check class="h-4 w-4" />
+                            <span class="ml-2">
+                                {{ $this->test->start_date }}
+                            </span>
+                        </p>
+                        <p class="inline-flex items-center">
+                            <x-icon-clock-5 class="h-4 w-4" />
+                            <span class="ml-2">09.00 - 10.00 WIB</span>
+                        </p>
+                    </blockquote>
+                </div>
             </div>
         </div>
     </article>
