@@ -52,7 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     x-data="{ isDetailModalOpen: false }"
-    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
+    class="flex w-full flex-wrap gap-x-9 gap-y-16 p-5"
     :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
@@ -127,20 +127,4 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </menu>
     </blockquote>
-
-    <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
-        <button
-            x-on:click="history.back()"
-            class="block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
-        >
-            Batal
-        </button>
-        <x-primary-button
-            class="block px-6 py-3.5 text-white"
-            type="button"
-            wire:click="pay"
-        >
-            Bayar
-        </x-primary-button>
-    </div>
 </section>
