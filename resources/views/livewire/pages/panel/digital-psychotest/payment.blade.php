@@ -50,7 +50,10 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section class="flex flex-wrap gap-x-9 gap-y-16 p-5">
+<section
+    class="flex flex-wrap gap-x-9 gap-y-16 p-5"
+    x-data="{ isDetailModalOpen: false }"
+>
     <blockquote class="w-full">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -181,18 +184,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <div
                     class="flex flex-1 items-end justify-between gap-2 font-bold"
                 >
-                    <a
-                        href="/digital-psychotest/{{ $test->id }}/detail"
-                        wire:navigate
+                    <button
+                        x-on:click="isDetailModalOpen = !isDetailModalOpen"
+                        class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
                     >
-                        <x-primary-button
-                            type="button"
-                            :disabled="false"
-                            class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
-                        >
-                            Detail Tes
-                        </x-primary-button>
-                    </a>
+                        Detil Tes
+                    </button>
                 </div>
             </div>
         </div>
