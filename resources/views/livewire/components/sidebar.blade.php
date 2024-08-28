@@ -1,9 +1,9 @@
-<aside class="flex w-48 flex-col gap-8 rounded-3xl bg-blue-ui">
+<aside class="flex w-48 h-full flex-col gap-8 rounded-3xl bg-blue-ui">
     <div class="mx-auto">
         <x-icon-fpsi-yellow-horizon class="h-[126px]" />
     </div>
 
-    <nav class="flex min-h-screen w-48 flex-col gap-8 px-2">
+    <nav class="flex w-48 flex-col gap-8 px-2">
         <div>
             <x-sidebar-link
                 :href="route('dashboard')"
