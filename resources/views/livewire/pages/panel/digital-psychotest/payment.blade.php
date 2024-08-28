@@ -82,7 +82,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-blue-ui text-white"
                     >
-                        1
+                        <x-icon-check />
                     </span>
                     <hr
                         class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
@@ -96,20 +96,20 @@ new #[Layout('layouts.app')] class extends Component {
                         class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
                     />
                     <span
-                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-blue-ui text-white"
                     >
                         2
                     </span>
                     <hr
-                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
                     />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">Proses Bayar</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
                     <hr
-                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
                     />
                     <span
                         class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
