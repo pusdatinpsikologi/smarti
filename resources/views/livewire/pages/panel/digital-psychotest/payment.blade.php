@@ -195,6 +195,10 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </article>
 
+    <article id="detail-modal" class="rounded-[20px] bg-white absolute px-6 py-5">
+        
+    </article>
+
     <article class="flex-1">
         <p class="text-base font-medium">Rincian</p>
         <ul class="my-4 divide-y overflow-hidden rounded-xl border">
