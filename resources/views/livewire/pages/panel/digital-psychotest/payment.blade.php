@@ -323,4 +323,15 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </article>
+
+    <article
+        class="flex-1 overflow-hidden rounded-xl border bg-white px-5 shadow-text-input"
+    >
+        <p class="w-full text-center text-2xl font-medium">
+            <br>
+            Mohon Lakukan Pembayaran Sebelum:
+            <br />
+            <time class="font-bold text-3xl text-blue-ui" datetime="">03:02:01</time>
+        </p>
+    </article>
 </section>
