@@ -22,7 +22,7 @@
                 <livewire:components.sidebar />
             </div>
 
-            <div class="flex min-h-full w-full gap-4 pl-52">
+            <div class="min-h-full w-full pl-52">
                 {{ $slot }}
             </div>
         </div>
