@@ -280,6 +280,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <span class="ml-2">09.00 - 10.00 WIB</span>
                         </p>
                     </blockquote>
+
+                    <h4
+                        class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
+                    >
+                        Teknis Pelaksanaan
+                        <hr class="w-full" />
+                    </h4>
                 </div>
             </div>
         </div>
