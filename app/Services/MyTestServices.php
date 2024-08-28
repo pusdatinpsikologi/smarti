@@ -135,6 +135,8 @@ class MyTestServices
                     'description' => $testRequest->description,
                     'start_date' => $testRequest->start_date,
                     'end_date' => $testRequest->end_date,
+                    'start_time' => $testRequest->start_time,
+                    'end_time' => $testRequest->end_time,
                     'status' => $testRequest->status,
                     'shift' => $testRequest->shift,
                     'settings' => (object) [
