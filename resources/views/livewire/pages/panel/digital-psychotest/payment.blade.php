@@ -54,6 +54,77 @@ new #[Layout('layouts.app')] class extends Component {
     class="flex flex-wrap gap-x-9 gap-y-16 p-5"
     x-data="{ isDetailModalOpen: false }"
 >
+    <blockquote class="w-full">
+        <hgroup class="inline-flex items-center gap-x-4">
+            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
+                <x-icon-clipboard />
+                <span
+                    class="cursor-pointer text-sm font-medium"
+                    wire:click="backToPreviousPage"
+                >
+                    Tes Tersedia
+                </span>
+            </div>
+            <x-icon-chevron-right />
+            <span class="text-black-ui">Pembayaran</span>
+        </hgroup>
+
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+            Konfirmasi
+        </h2>
+
+        <menu class="flex flex-row items-center justify-center gap-0">
+            <li class="group w-40 text-center">
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
+                    <span
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-blue-ui text-white"
+                    >
+                        1
+                    </span>
+                    <hr
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
+                    />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
+            </li>
+            <li class="group w-40 text-center">
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible"
+                    />
+                    <span
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
+                    >
+                        2
+                    </span>
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
+            </li>
+            <li class="group w-40 text-center">
+                <div class="flex w-full flex-row items-center">
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
+                    <span
+                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-gray-100 text-gray-800"
+                    >
+                        3
+                    </span>
+                    <hr
+                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
+                    />
+                </div>
+                <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
+            </li>
+        </menu>
+    </blockquote>
+    
     <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
         <button
             x-on:click="history.back()"
