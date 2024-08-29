@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">
-                    Proses Bayar
+                    Pembayaran
                 </p>
             </li>
             <li class="group w-40 text-center">
