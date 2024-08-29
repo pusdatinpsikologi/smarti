@@ -1,18 +1,10 @@
 <div class="">
-    <div
-        class="mt-[41px] flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter"
-    >
+    <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
         @foreach ($availableTests as $test)
-            <div
-                class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
-                wire:key="{{ $test->id }}"
-            >
+            <div class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
+                wire:key="{{ $test->id }}">
                 <div class="h-[200px] w-full">
-                    <img
-                        src="{{ $test->thumbnail }}"
-                        alt="thumbnail test"
-                        class="h-full w-full object-cover"
-                    />
+                    <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />
                 </div>
 
                 <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
@@ -20,16 +12,9 @@
                         <h1 class="text-base font-semibold">
                             {{ $test->name }}
                         </h1>
-                        <div
-                            class=""
-                            wire:click="setFavoriteTest('{{ $test->id }}')"
-                        >
-                            <x-bookmark-svg
-                                stroke="#1982D2"
-                                fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
-                                width="20px"
-                                height="20px"
-                            />
+                        <div class="" wire:click="setFavoriteTest('{{ $test->id }}')">
+                            <x-bookmark-svg stroke="#1982D2" fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                                width="20px" height="20px" />
                         </div>
                     </div>
                     <p class="text-sm font-normal">
@@ -37,16 +22,12 @@
                     </p>
                     <div class="flex items-center">
                         <p class="text-xs font-medium">Jadwal Tes</p>
-                        <div
-                            class="ml-[16px] h-[1px] flex-1 bg-slate-400"
-                        ></div>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                     </div>
 
-                    @if (! isset($test->price))
+                    @if (!isset($test->price))
                         {{-- mytestcard --}}
-                        <div
-                            class="flex h-[48px] w-full items-center justify-between"
-                        >
+                        <div class="flex h-[48px] w-full items-center justify-between">
                             {{-- date & time --}}
                             <div class="">
                                 <div class="mb-[8px] flex">
@@ -62,35 +43,23 @@
                                     </p>
                                 </div>
                             </div>
-                            <div
-                                class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1"
-                            >
-                                <p
-                                    class="text-center text-xs font-medium text-badge-blue"
-                                >
+                            <div class="h-[28px] w-[63px] rounded-xl border-2 border-[#60A5FA] p-1">
+                                <p class="text-center text-xs font-medium text-badge-blue">
                                     {{ $test->shift }}
                                 </p>
                             </div>
                         </div>
                         <div class="h-[1px] w-full bg-gray-200"></div>
 
-                        <a
-                            href="/my-test/{{ $test->id }}/detail"
-                            wire:navigate
-                        >
-                            <x-primary-button
-                                type="button"
-                                :disabled="false"
-                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                            >
+                        <a href="/my-test/{{ $test->id }}/detail" wire:navigate>
+                            <x-primary-button type="button" :disabled="false"
+                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white">
                                 Mulai Test
                             </x-primary-button>
                         </a>
                     @else
                         {{-- available card --}}
-                        <div
-                            class="flex h-[48px] w-full items-center justify-between"
-                        >
+                        <div class="flex h-[48px] w-full items-center justify-between">
                             <div class="">
                                 <div class="mb-[8px] flex">
                                     <x-icon-calendar-check-2 />
@@ -110,12 +79,8 @@
                         <div class="h-[1px] w-full bg-gray-200"></div>
 
                         {{-- btootm --}}
-                        <div
-                            class="flex flex-1 items-end justify-between gap-2 font-bold"
-                        >
-                            <div
-                                class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
-                            >
+                        <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                            <div class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}">
                                 @if ($test->price_status === 'free')
                                     <div>
                                         <s class="text-gray-400">
@@ -133,15 +98,9 @@
                                 @endif
                             </div>
 
-                            <a
-                                href="/digital-psychotest/{{ $test->id }}/detail"
-                                wire:navigate
-                            >
-                                <x-primary-button
-                                    type="button"
-                                    :disabled="false"
-                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                                >
+                            <a href="/digital-psychotest/{{ $test->id }}/detail" wire:navigate>
+                                <x-primary-button type="button" :disabled="false"
+                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white">
                                     Detail Tes
                                 </x-primary-button>
                             </a>
