@@ -122,5 +122,20 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
             </li>
         </menu>
+
+        <article class="mt-12 w-full flex flex-col items-center text-center">
+            <figure class="aspect-square w-20">
+                <img src="/images/checklist_image.png" alt="" class="w-full h-full" />
+            </figure>
+
+            <blockquote class="mt-8 text-center">
+                <h5 class="text-xl">Pembayaran Berhasil</h5>
+                <h6 class="text-3xl font-semibold">Rp 275.000</h6>
+            </blockquote>
+
+            <span class="mt-6 text-center rounded-full bg-[#C9DBE5] px-5 py-1.5">
+                No Transaksi: 28726CX
+            </span>
+        </article>
     </blockquote>
 </section>
