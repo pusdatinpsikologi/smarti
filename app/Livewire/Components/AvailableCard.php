@@ -3,18 +3,18 @@
 namespace App\Livewire\Components;
 
 use App\Services\DateService;
-use App\Services\MyTestServices;
+use App\Services\FavoriteTestService;
 use Livewire\Component;
 
 class AvailableCard extends Component
 {
-    private $testService;
+    private $favorite_test_service;
     private $dateService;
     public $availableTests = [];
 
     public function boot()
     {
-        $this->testService = new MyTestServices();
+        $this->favorite_test_service = new FavoriteTestService();
         $this->dateService = new DateService();
     }
 
@@ -30,7 +30,7 @@ class AvailableCard extends Component
 
     public function setFavoriteTest(string $testId)
     {
-        $this->testService->setFavoriteTest($testId);
+        $this->favorite_test_service->setFavoriteTest($testId);
         $this->js('window.location.reload()');
     }
 
