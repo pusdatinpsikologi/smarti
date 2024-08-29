@@ -1,7 +1,7 @@
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M5.33333 3.33334H2.66667C2.29848 3.33334 2 3.63182 2 4.00001V6.66668C2 7.03487 2.29848 7.33334 2.66667 7.33334H5.33333C5.70152 7.33334 6 7.03487 6 6.66668V4.00001C6 3.63182 5.70152 3.33334 5.33333 3.33334Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2 11.3333L3.33333 12.6667L6 10" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8.66675 4H14.0001" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8.66675 8H14.0001" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8.66675 12H14.0001" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5.33333 3.33334H2.66667C2.29848 3.33334 2 3.63182 2 4.00001V6.66668C2 7.03487 2.29848 7.33334 2.66667 7.33334H5.33333C5.70152 7.33334 6 7.03487 6 6.66668V4.00001C6 3.63182 5.70152 3.33334 5.33333 3.33334Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 11.3333L3.33333 12.6667L6 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.66675 4H14.0001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.66675 8H14.0001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.66675 12H14.0001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
