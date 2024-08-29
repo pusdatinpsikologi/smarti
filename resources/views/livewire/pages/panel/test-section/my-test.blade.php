@@ -93,7 +93,9 @@ new #[Layout('layouts.app')] class extends Component {
                         Tersedia
                         <span
                             class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
-                            {{ $this->countArrayByStatus('available') }}
+                            <span class="relative -bottom-[1px]">
+                                {{ $this->countArrayByStatus('available') }}
+                            </span>
                         </span>
                     </button>
 
@@ -105,7 +107,9 @@ new #[Layout('layouts.app')] class extends Component {
                         Selesai
                         <span
                             class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]">
-                            {{ $this->countArrayByStatus('done') }}
+                            <span class="relative -bottom-[1px]">
+                                {{ $this->countArrayByStatus('done') }}
+                            </span>
                         </span>
                     </button>
                 </div>

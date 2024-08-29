@@ -97,8 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="mx-3 inline-flex flex-nowrap">
                     <button wire:click="changeTab('all')"
                         class="{{ $this->tabChecker('all', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]">
-                        <x-icon-clipboard-signature
-                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
+                        <x-icon-list-todo-white class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
                         <p>Semua Tes</p>
 
                         <div
@@ -112,7 +111,9 @@ new #[Layout('layouts.app')] class extends Component {
                         <p>Available</p>
                         <span
                             class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
-                            {{ $this->countArrayByStatus('available') }}
+                            <span class="relative -bottom-[1px]">
+                                {{ $this->countArrayByStatus('available') }}
+                            </span>
                         </span>
                         <div
                             class="{{ $this->tabChecker('available', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full">
@@ -120,12 +121,13 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
                     <button wire:click="changeTab('done')"
                         class="{{ $this->tabChecker('done', 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]">
-                        <x-icon-clipboard-signature
-                            class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
+                        <x-icon-check-square class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]" />
                         <p>Done</p>
                         <span
-                            class="ml-2 inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]">
-                            {{ $this->countArrayByStatus('done') }}
+                            class="ml-2 inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]">
+                            <span class="relative -bottom-[1px]">
+                                {{ $this->countArrayByStatus('done') }}
+                            </span>
                         </span>
                         <div
                             class="{{ $this->tabChecker('done', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full">
