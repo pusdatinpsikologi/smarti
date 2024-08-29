@@ -15,6 +15,8 @@ class AvailableCard extends Component
     #[Reactive]
     public $availableTests = [];
 
+    public $inFavourite = false;
+
     public function boot()
     {
         $this->favorite_test_service = new FavoriteTestService();
