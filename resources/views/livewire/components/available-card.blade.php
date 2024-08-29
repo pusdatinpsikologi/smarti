@@ -114,7 +114,7 @@
             <div
                 class="w-[316px] h-[543px] bg-radial-gradient-sky border p-7 rounded-xl overflow-hidden flex flex-col justify-between items-center ">
                 <x-icon-header-ui class="h-[38px] w-[118px] self-start text-[#1982D2]" />
-                <x-icon-hero-profile />
+                <x-icon-hero-profile class="w-[213px] h-[213px]" />
                 <a href="/digital-psychotest" wire:navigate>
                     <x-primary-button type="button" :disabled="false"
                         class="block w-[246px] text-[14px] py-3 min-h-10 text-white">
