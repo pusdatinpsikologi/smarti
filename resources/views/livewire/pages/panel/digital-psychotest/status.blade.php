@@ -166,6 +166,10 @@ new #[Layout('layouts.app')] class extends Component {
                     </menu>
                 </ul>
             </div>
+
+            <x-primary-button class="mt-7 px-4 py-3.5 text-white">
+                Lihat Tes Anda
+            </x-primary-button>
         </article>
     </blockquote>
 </section>
