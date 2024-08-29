@@ -46,7 +46,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function checkPayment()
     {
         $this->getPurchasedTest();
-        $this->redirectRoute('my-test', navigate: true);
+        $this->redirectRoute(
+            'digital-psychotest/{id}/detail/status',
+            $this->testId,
+            navigate: true,
+        );
     }
 }; ?>
 
