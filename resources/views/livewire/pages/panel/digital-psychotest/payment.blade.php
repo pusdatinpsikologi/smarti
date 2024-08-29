@@ -43,7 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
         Session::put('my-test', $my_test);
     }
 
-    public function checkStatus()
+    public function checkPayment()
     {
         $this->getPurchasedTest();
         $this->redirectRoute('my-test', navigate: true);
