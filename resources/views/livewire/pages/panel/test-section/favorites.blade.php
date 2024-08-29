@@ -152,7 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
         @elseif ($this->searchFailed)
             <p>Test yang anda cari tidak tersedia!</p>
         @else
-            <livewire:components.available-card :available-tests="$this->renderedTests" />
+            <livewire:components.available-card :available-tests="$this->renderedTests" :inFavourite='true' />
         @endif
     </main>
 </div>
