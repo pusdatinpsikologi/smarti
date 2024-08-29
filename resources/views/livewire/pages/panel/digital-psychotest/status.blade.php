@@ -97,15 +97,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white"
                     >
-                        2
+                        <x-icon-check />
                     </span>
                     <hr
                         class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible"
                     />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">
-                    Pembayaran
-                </p>
+                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -115,7 +113,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white"
                     >
-                        3
+                        <x-icon-check />
                     </span>
                     <hr
                         class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
