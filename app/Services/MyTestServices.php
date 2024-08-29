@@ -229,12 +229,12 @@ class MyTestServices
         return $testStatus;
     }
 
-    public function getTestBySearch($searchInput)
+    public function getTestBySearch($searchInput, $array)
     {
         if (empty($searchInput)) {
             return 'empty';
         }
-        $tests = $this->getAllTests();
+        $tests = $array;
         $searchDatas = array_filter($tests, function ($test) use (
             $searchInput
         ) {
