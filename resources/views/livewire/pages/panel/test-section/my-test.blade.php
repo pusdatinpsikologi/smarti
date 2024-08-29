@@ -56,7 +56,6 @@ new #[Layout('layouts.app')] class extends Component {
         $filteredTests = $this->testService->getTestBySearch(
             $this->searchInput,
         );
-        dd($filteredTests);
         if ($filteredTests === 'empty') {
             $this->changeTab($this->tabSelected);
             $this->searchFailed = false;

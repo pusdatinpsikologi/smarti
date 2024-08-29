@@ -5,11 +5,14 @@ namespace App\Livewire\Components;
 use App\Services\DateService;
 use App\Services\FavoriteTestService;
 use Livewire\Component;
+use Livewire\Attributes\Reactive;
 
 class AvailableCard extends Component
 {
     private $favorite_test_service;
     private $dateService;
+
+    #[Reactive]
     public $availableTests = [];
 
     public function boot()
