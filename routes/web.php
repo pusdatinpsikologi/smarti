@@ -64,6 +64,11 @@ Route::middleware('auth')->group(function () {
         'pages.panel.digital-psychotest.payment'
     )->name('digital-psychotest/{id}/detail/payment');
 
+    Volt::route(
+        'digital-psychotest/{id}/detail/status',
+        'pages.panel.digital-psychotest.status'
+    )->name('digital-psychotest/{id}/detail/status');
+
     Volt::route('my-test', 'pages.panel.test-section.my-test')->name('my-test');
 
     Volt::route('my-test/{id}/detail', 'pages.panel.test-section.detail')->name(
