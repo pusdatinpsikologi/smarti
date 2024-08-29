@@ -123,9 +123,13 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
         </menu>
 
-        <article class="mt-12 w-full flex flex-col items-center text-center">
+        <article class="mt-12 flex w-full flex-col items-center text-center">
             <figure class="aspect-square w-20">
-                <img src="/images/checklist_image.png" alt="" class="w-full h-full" />
+                <img
+                    src="/images/checklist_image.png"
+                    alt=""
+                    class="h-full w-full"
+                />
             </figure>
 
             <blockquote class="mt-8 text-center">
@@ -133,9 +137,35 @@ new #[Layout('layouts.app')] class extends Component {
                 <h6 class="text-3xl font-semibold">Rp 275.000</h6>
             </blockquote>
 
-            <span class="mt-6 text-center rounded-full bg-[#C9DBE5] px-5 py-1.5">
+            <span
+                class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center"
+            >
                 No Transaksi: 28726CX
             </span>
+
+            <div
+                class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
+            >
+                <ul>
+                    <menu>
+                        <dt
+                            class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
+                        >
+                            Cara Bayar
+                            <span
+                                class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                            >
+                                <i
+                                    class="h-0 w-2.5 rounded-full border border-blue-ui"
+                                ></i>
+                            </span>
+                        </dt>
+                        <div
+                            class="space-y-5 border-y bg-slate-50 px-5 py-8"
+                        ></div>
+                    </menu>
+                </ul>
+            </div>
         </article>
     </blockquote>
 </section>
