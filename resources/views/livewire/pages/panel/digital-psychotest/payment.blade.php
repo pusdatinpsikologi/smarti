@@ -503,7 +503,12 @@ new #[Layout('layouts.app')] class extends Component {
         </dl>
 
         <div class="p-5">
-            <x-primary-button class="px-4 py-3.5 text-white">Cek Status Pembayaran</x-primary-button>
+            <x-primary-button
+                wire:click="checkPayment"
+                class="px-4 py-3.5 text-white"
+            >
+                Cek Status Pembayaran
+            </x-primary-button>
         </div>
     </article>
 </section>
