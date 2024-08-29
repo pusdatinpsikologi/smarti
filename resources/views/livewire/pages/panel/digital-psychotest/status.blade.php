@@ -196,7 +196,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </ul>
             </div>
 
-            <x-primary-button class="mt-7 px-4 py-3.5 text-white">
+            <x-primary-button
+                wire:click="viewTest"
+                class="mt-7 px-4 py-3.5 text-white"
+            >
                 Lihat Tes Anda
             </x-primary-button>
         </article>
