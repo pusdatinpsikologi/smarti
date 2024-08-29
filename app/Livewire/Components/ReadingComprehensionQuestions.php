@@ -200,6 +200,7 @@ class ReadingComprehensionQuestions extends Component
             $this->testId,
             $this->subtestId
         );
+        $this->subtest->status = 'complete';
 
         Session::forget('answer');
         Session::forget('questionAt');
