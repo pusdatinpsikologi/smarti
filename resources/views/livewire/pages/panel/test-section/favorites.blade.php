@@ -132,15 +132,6 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </button>
                 </div>
-                {{--
-                    <div
-                    class="justify-{{ ($this->selectedTab == 'all' ? 'start' : $this->selectedTab == 'available') ? 'center' : 'end' }} mt-2 flex h-[2px] bg-[#E5E7EB]"
-                    >
-                    <div
-                    class="z-30 h-full w-1/3 bg-blue-ui transition-all duration-300"
-                    ></div>
-                    </div>
-                --}}
             </div>
         </div>
     </div>
