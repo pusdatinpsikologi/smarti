@@ -397,38 +397,108 @@ new #[Layout('layouts.app')] class extends Component {
                         ></i>
                     </span>
                 </dt>
-                <ul class="space-y-5 border-y bg-slate-50 px-5 py-8">
-                    <li
-                        class="flex items-center gap-x-2.5 text-base font-normal"
+                <div class="space-y-5 border-y bg-slate-50 px-5 py-8">
+                    <nav
+                        class="mx-auto flex w-full max-w-md flex-row justify-center gap-x-2.5 border-b-2"
                     >
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Total Harga</p>
-                            <strong class="text-lg font-bold">
-                                Rp 275.000
-                            </strong>
-                        </dd>
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Nomor Transaksi</p>
-                            <strong class="text-lg font-bold">28726CX</strong>
-                        </dd>
-                    </li>
-                    <li
-                        class="flex items-center gap-x-2.5 text-base font-normal"
-                    >
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">
-                                Channel Pembayaran
-                            </p>
-                            <strong class="text-lg font-bold">BCA</strong>
-                        </dd>
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Akun Virtual</p>
-                            <strong class="text-lg font-bold">
-                                1109928777
-                            </strong>
-                        </dd>
-                    </li>
-                </ul>
+                        <a
+                            href=""
+                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-blue-ui px-4 py-2 text-center text-sm font-medium text-blue-ui"
+                        >
+                            ATM
+                        </a>
+                        <a
+                            href=""
+                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
+                        >
+                            Mobile
+                        </a>
+                        <a
+                            href=""
+                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
+                        >
+                            KlikBCA
+                        </a>
+                        <a
+                            href=""
+                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
+                        >
+                            Setor Tunai
+                        </a>
+                    </nav>
+
+                    <ul class="text-sm text-gray-800">
+                        <br />
+                        <p class="text-gray-500">
+                            Pembayaran BCA Virtual Account dengan ATM BCA
+                        </p>
+                        <br />
+
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>
+                                Pilih menu Transaksi Lainnya > Transfer > ke
+                                Rekening BCA Virtual Account.
+                            </span>
+                            <br />
+                            <i class="text-gray-500">
+                                Select the Other Transactions > Transfer > to
+                                BCA Virtual Account menu.
+                            </i>
+                        </li>
+                        <br />
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>Masukkan nomor BCA Virtual Account</span>
+                            <br />
+                            <i class="text-gray-500">
+                                Enter the BCA Virtual Account number
+                            </i>
+                        </li>
+                        <br />
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>
+                                Di halaman konfirmasi, pastikan detail
+                                pembayaran sudah sesuai seperti No VA, Nama,
+                                Perus/Produk dan Total Tagihan.
+                            </span>
+                            <br />
+                            <i class="text-gray-500">
+                                On the confirmation page, make sure the payment
+                                details are correct such as VA Number, Name,
+                                Company/Product and Total Bill.
+                            </i>
+                        </li>
+                        <br />
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>
+                                Pastikan nama kamu dan Total Tagihannya benar.
+                            </span>
+                            <br />
+                            <i class="text-gray-500">
+                                Make sure your name and Billing Total are
+                                correct.
+                            </i>
+                        </li>
+                        <br />
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>Jika sudah benar, klik Ya.</span>
+                            <br />
+                            <i class="text-gray-500">If correct, click Yes.</i>
+                            <br />
+                        </li>
+                        <br />
+                        <li class="ml-4 list-outside list-decimal">
+                            <span>
+                                Simpan struk transaksi sebagai bukti pembayaran.
+                            </span>
+                            <br />
+                            <i class="text-gray-500">
+                                Save the transaction receipt as proof of
+                                payment.
+                            </i>
+                        </li>
+                        <br />
+                    </ul>
+                </div>
             </menu>
         </dl>
     </article>
