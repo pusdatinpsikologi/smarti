@@ -160,9 +160,22 @@ new #[Layout('layouts.app')] class extends Component {
                                 ></i>
                             </span>
                         </dt>
-                        <div
-                            class="space-y-5 border-y bg-slate-50 px-5 py-8"
-                        ></div>
+                        <ul
+                            class="space-y-5 border-y bg-slate-50 px-5 py-8 text-left"
+                        >
+                            <li
+                                class="flex items-center gap-x-2.5 text-base font-normal"
+                            >
+                                <dd class="min-w-40 text-gray-500">
+                                    <p class="text-xs font-normal">
+                                        Tanggal Pembayaran
+                                    </p>
+                                    <strong class="text-lg font-bold">
+                                        29/07/2024
+                                    </strong>
+                                </dd>
+                            </li>
+                        </ul>
                     </menu>
                 </ul>
             </div>
