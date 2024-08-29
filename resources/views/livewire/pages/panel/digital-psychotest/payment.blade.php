@@ -397,6 +397,38 @@ new #[Layout('layouts.app')] class extends Component {
                         ></i>
                     </span>
                 </dt>
+                <ul class="space-y-5 border-y bg-slate-50 px-5 py-8">
+                    <li
+                        class="flex items-center gap-x-2.5 text-base font-normal"
+                    >
+                        <dd class="min-w-40 text-gray-500">
+                            <p class="text-xs font-normal">Total Harga</p>
+                            <strong class="text-lg font-bold">
+                                Rp 275.000
+                            </strong>
+                        </dd>
+                        <dd class="min-w-40 text-gray-500">
+                            <p class="text-xs font-normal">Nomor Transaksi</p>
+                            <strong class="text-lg font-bold">28726CX</strong>
+                        </dd>
+                    </li>
+                    <li
+                        class="flex items-center gap-x-2.5 text-base font-normal"
+                    >
+                        <dd class="min-w-40 text-gray-500">
+                            <p class="text-xs font-normal">
+                                Channel Pembayaran
+                            </p>
+                            <strong class="text-lg font-bold">BCA</strong>
+                        </dd>
+                        <dd class="min-w-40 text-gray-500">
+                            <p class="text-xs font-normal">Akun Virtual</p>
+                            <strong class="text-lg font-bold">
+                                1109928777
+                            </strong>
+                        </dd>
+                    </li>
+                </ul>
             </menu>
         </dl>
     </article>
