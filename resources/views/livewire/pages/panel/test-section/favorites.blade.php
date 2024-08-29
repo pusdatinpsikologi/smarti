@@ -4,17 +4,21 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\FavoriteTestService;
+use App\Services\MyTestServices;
 
 new #[Layout('layouts.app')] class extends Component {
     private $favorite_test_service;
+    private $testService;
     public $searchInput;
     public $favoriteTests = [];
     public $renderedTests = [];
     public $selectedTab;
+    public $searchFailed = false;
 
     public function boot()
     {
         $this->favorite_test_service = new FavoriteTestService();
+        $this->testService = new MyTestServices();
     }
 
     public function mount()
@@ -49,6 +53,20 @@ new #[Layout('layouts.app')] class extends Component {
         });
         return count($array);
     }
+    function search()
+    {
+        $filteredTests = $this->testService->getTestBySearch($this->searchInput, $this->favoriteTests);
+        if ($filteredTests === 'empty') {
+            $this->changeTab($this->selectedTab);
+            $this->searchFailed = false;
+            return;
+        }
+        if ($filteredTests) {
+            $this->renderedTests = $filteredTests;
+        } else {
+            $this->searchFailed = true;
+        }
+    }
 
     public function tabChecker($condition, $returnValue, $default = '')
     {
@@ -68,10 +86,11 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex h-auto w-full">
             {{-- search --}}
             <div class="relative mr-[5%]">
-                <x-icon-search class="absolute bottom-[12px] left-[13px] h-[18px] w-[18px]" />
+                <x-icon-search class="absolute bottom-[11px] left-[13px] h-[18px] w-[18px]" />
                 <input type="text"
                     class="h-[38px] w-[239px] border-gray-200 bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
-                    placeholder="Cari Tes" style="border-width: 0 0 1px" />
+                    placeholder="Cari Tes" style="border-width: 0 0 1px" wire:change="search"
+                    wire:model.lazy="searchInput" />
             </div>
             {{-- tab container --}}
             <div class="flex w-auto flex-col justify-end">
@@ -139,6 +158,8 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-primary-button>
                 </a>
             </div>
+        @elseif ($this->searchFailed)
+            <p>Test yang anda cari tidak tersedia!</p>
         @else
             <livewire:components.available-card :available-tests="$this->renderedTests" />
         @endif
