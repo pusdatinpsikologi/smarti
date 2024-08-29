@@ -52,7 +52,9 @@
                         </a>
                     </p>
 
-                    <p>Berikut adalah nomor ujian Anda : {{ $exam_number }}</p>
+                    <p>
+                        Berikut adalah nomor ujian Anda : {{ $voucher_code }}
+                    </p>
 
                     <p>
                         Anda hanya dapat mengikuti tes pada jam dan waktu yang

@@ -14,10 +14,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public string $test_id;
 
     #[Locked]
-    public string $voucher_code;
-
-    #[Locked]
-    public string $token;
+    public string $test_code;
 
     public $test;
     public array $listOfSubtest;
@@ -31,8 +28,7 @@ new #[Layout('layouts.guest')] class extends Component {
     {
         $this->test_id = $id;
         $this->test = $this->testServicesForGuest->getTestById($this->test_id);
-        $this->voucher_code = request()->query('voucher_code');
-        $this->token = request()->query('token');
+        $this->test_code = request()->query('test_code');
 
         $this->listOfSubtest = $this->testServicesForGuest->getAllSubtestbyTestId(
             $this->test_id,
@@ -43,11 +39,7 @@ new #[Layout('layouts.guest')] class extends Component {
     {
         $this->redirectRoute(
             'guest/my-test/{id}/preparation',
-            [
-                $this->test_id,
-                'token' => $this->token,
-                'voucher_code' => $this->voucher_code,
-            ],
+            [$this->test_id, 'test_code' => $this->test_code],
             navigate: true,
         );
     }

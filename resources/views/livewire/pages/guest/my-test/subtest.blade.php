@@ -17,10 +17,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public string $subtestId;
 
     #[Locked]
-    public string $voucher_code;
-
-    #[Locked]
-    public string $token;
+    public string $test_code;
 
     public string $subtestName;
 

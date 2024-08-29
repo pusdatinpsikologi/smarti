@@ -13,10 +13,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public string $test_id;
 
     #[Locked]
-    public string $voucher_code;
-
-    #[Locked]
-    public string $token;
+    public string $test_code;
 
     public $test;
 
@@ -36,8 +33,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public function mount()
     {
         $this->test_id = request()->query('test_id');
-        $this->voucher_code = request()->query('voucher_code');
-        $this->token = request()->query('token');
+        $this->test_code = request()->query('test_code');
 
         $this->test = $this->testServicesForGuest->getTestById($this->test_id);
     }
@@ -61,11 +57,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         $this->redirectRoute(
             'guest/my-test/{id}/detail',
-            [
-                $this->test_id,
-                'token' => $this->token,
-                'voucher_code' => $this->voucher_code,
-            ],
+            [$this->test_id, 'test_code' => $this->test_code],
             navigate: true,
         );
     }
@@ -92,7 +84,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <div>
             <form class="flex flex-col gap-4" wire:submit="goToTest">
-                <p>No Voucher: {{ $voucher_code }}</p>
+                <p>Nomor Ujian: {{ $test_code }}</p>
 
                 <div>
                     <x-forms.input-label
