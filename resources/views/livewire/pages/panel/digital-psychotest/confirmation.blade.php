@@ -202,7 +202,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article
         id="detail-modal"
-        class="absolute left-0 top-0 grid h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
+        x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
         x-show="isDetailModalOpen"
     >
         <div
