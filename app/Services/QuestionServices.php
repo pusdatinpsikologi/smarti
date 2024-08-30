@@ -2010,4 +2010,751 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
 
         return $question->all();
     }
+
+    public function getVisualizationQuestions(): array
+    {
+        $question = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => 'easy',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal. Pada setiap soal, terdapat satu bangunan tiga dimensi (3D) yang dapat dirotasikan ke segala arah (sumbu X, Y, dan Z). Tugas Anda adalah menemukan bangunan yang sesuai apabila dilakukan rotasi terhadap sumbu X sesuai dengan petunjuk pada soal.',
+                'detail' => [
+                    (object) [
+                        'id' => 'zfsdsqwqkjbvbodsps97p46r',
+                        'order' => 1,
+                        'description' => '/images/visualizations/1/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'b3h08n0duqpgx934ibcf6ec7',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/1/a.png',
+                            ],
+                            (object) [
+                                'id' => 'e4qlm5uulrdmvoycbbjxlnsc',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/1/b.png',
+                            ],
+                            (object) [
+                                'id' => 'h1a9wuqpeevgi1wi7sgnoxov',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/1/c.png',
+                            ],
+                            (object) [
+                                'id' => 'mj62khm8rqell4ozfw7ec9ch',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/1/d.png',
+                            ],
+                            (object) [
+                                'id' => 'b3hdlbjm6zh3eoi2tpefygbv',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/1/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'turkli21qfc0g1lltmkzgrsg',
+                        'order' => 2,
+                        'description' => '/images/visualizations/2/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'vny1afkbbj3odmawpqym3wgo',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/2/a.png',
+                            ],
+                            (object) [
+                                'id' => 't4klg2wwusuwssvioxcsdsvl',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/2/b.png',
+                            ],
+                            (object) [
+                                'id' => 'qa8cp2evjo7afdmuxuorkdww',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/2/c.png',
+                            ],
+                            (object) [
+                                'id' => 'uo1m0t4x9pzz97st9hx3a333',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/2/d.png',
+                            ],
+                            (object) [
+                                'id' => 'bndk1dmept0qmsckfd3q7sw4',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/2/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
+                    ],
+                    (object) [
+                        'id' => 'fl3sxw9r1hm3zpk75ho55ua5',
+                        'order' => 3,
+                        'description' => '/images/visualizations/3/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'u4myjnlgh7yums21ouv4nzh3',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/3/a.png',
+                            ],
+                            (object) [
+                                'id' => 'u6m8j4jgvrxohdttzjcu3of5',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/3/b.png',
+                            ],
+                            (object) [
+                                'id' => 'jywpg133d0jag0pwdx9gberj',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/3/c.png',
+                            ],
+                            (object) [
+                                'id' => 'nkp2gr9t1g1167wx49v16opv',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/3/d.png',
+                            ],
+                            (object) [
+                                'id' => 'rt4t43xww3eav3x2cc6jo8z9',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/3/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'v77buritgjxmg9fhqhpnzhoi',
+                        'order' => 4,
+                        'description' => '/images/visualizations/4/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'mxwakdg3w0k5ja61p4zqwrsx',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/4/a.png',
+                            ],
+                            (object) [
+                                'id' => 'ihrpd9ol3fr3t9t3b28f2jts',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/4/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ai46ahb1yf9k2o735bk1mp4m',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/4/c.png',
+                            ],
+                            (object) [
+                                'id' => 'i826oq4gl2fngttdlj8vuhpc',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/4/d.png',
+                            ],
+                            (object) [
+                                'id' => 'bj0tro5cdfc35b5pk36gpb94',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/4/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
+                    ],
+                    (object) [
+                        'id' => 'bzq1l37d6iahxi7bxujw29v1',
+                        'order' => 5,
+                        'description' => '/images/visualizations/5/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'v4w2laadtnk1xn48t0tvlcer',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/5/a.png',
+                            ],
+                            (object) [
+                                'id' => 'opidx6rlyiphfn64ibl9ogsi',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/5/b.png',
+                            ],
+                            (object) [
+                                'id' => 'i4mxiginaq7y9o9c4xe59d92',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/5/c.png',
+                            ],
+                            (object) [
+                                'id' => 'ch7od42ctmjx6kzu76aqnhuc',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/5/d.png',
+                            ],
+                            (object) [
+                                'id' => 'yzxtpaex6g7zvqe2dzo408u7',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/5/e.png',
+                            ],
+                        ],
+                        'answer' => 'B',
+                    ],
+                    (object) [
+                        'id' => 'me3wnbvzure482upplld6872',
+                        'order' => 6,
+                        'description' => '/images/visualizations/6/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'wp2wvk3p7ux1scik8q50yct8',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/6/a.png',
+                            ],
+                            (object) [
+                                'id' => 'ejhpufeqxielkt9eeeqqvbk9',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/6/b.png',
+                            ],
+                            (object) [
+                                'id' => 'x8bv7aaqkb0r6rmnrz47rxig',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/6/c.png',
+                            ],
+                            (object) [
+                                'id' => 't2kuadjpsyyodzixmwlrsrve',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/6/d.png',
+                            ],
+                            (object) [
+                                'id' => 'qmp68pmd1k6zqd5rlct0m7lv',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/6/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'ytivxrau1yvhlblfsoaddvza',
+                        'order' => 7,
+                        'description' => '/images/visualizations/7/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'fi0sj6oskzsaccm7f41l5xux',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/7/a.png',
+                            ],
+                            (object) [
+                                'id' => 'm0qd449hfzunw21q0jnuqaq7',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/7/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ke8blzty4lai78ue2x4ln6kw',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/7/c.png',
+                            ],
+                            (object) [
+                                'id' => 'kqysrkbdjj8y4lf089rzakke',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/7/d.png',
+                            ],
+                            (object) [
+                                'id' => 'hdxl6kgmjfp55g02au7ib5jn',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/7/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => 'medium',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal. Pada setiap soal, terdapat satu bangunan tiga dimensi (3D) yang dapat dirotasikan ke segala arah (sumbu X, Y, dan Z). Tugas Anda adalah menemukan bangunan yang sesuai apabila dilakukan rotasi terhadap sumbu X sesuai dengan petunjuk pada soal.',
+                'detail' => [
+                    (object) [
+                        'id' => 'z2zbjj9qdc3928yw0w3sq7zr',
+                        'order' => 8,
+                        'description' => '/images/visualizations/8/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'uvhulfsf3oc0yttwiivmpw5r',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/8/a.png',
+                            ],
+                            (object) [
+                                'id' => 'ib1dvqglrfvz3yod2c4gu573',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/8/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ue2emw0ohmq27qusr8chzh9g',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/8/c.png',
+                            ],
+                            (object) [
+                                'id' => 'x9lnkxuy1pymi5y77cb7j14a',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/8/d.png',
+                            ],
+                            (object) [
+                                'id' => 'mwvudp8i0k65fxkd55n25lu5',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/8/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
+                    ],
+                    (object) [
+                        'id' => 'xeenpsnjr3p8aeoyt5us4i4j',
+                        'order' => 9,
+                        'description' => '/images/visualizations/9/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'mlqsplyvrdj3u5jcwvkrrer3',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/9/a.png',
+                            ],
+                            (object) [
+                                'id' => 'i630e23uusvf5hp7bdu0lt8t',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/9/b.png',
+                            ],
+                            (object) [
+                                'id' => 'lnhsbk0o6ogeitqq616jwy95',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/9/c.png',
+                            ],
+                            (object) [
+                                'id' => 'trh0l1ffzzi17qrna9p7n0a4',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/9/d.png',
+                            ],
+                            (object) [
+                                'id' => 'o8cyoau7qxrlqa4t7jqkpn5y',
+                                'text' => null,
+                                'image_url' => '/images/visualizations/9/e.png',
+                            ],
+                        ],
+                        'answer' => 'B',
+                    ],
+                    (object) [
+                        'id' => 'vbs18n0x4w41xb77azhkd5xx',
+                        'order' => 10,
+                        'description' => '/images/visualizations/10/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'j635v5jbb62shwjvbzrr7gat',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/10/a.png',
+                            ],
+                            (object) [
+                                'id' => 'sbdqkozj7vdz1i4u9373dvyn',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/10/b.png',
+                            ],
+                            (object) [
+                                'id' => 'g375yrrhugp1zcfiijvv2cb8',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/10/c.png',
+                            ],
+                            (object) [
+                                'id' => 'a9jvr3ivjozk5kr2j1h7t7qf',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/10/d.png',
+                            ],
+                            (object) [
+                                'id' => 'cpvplt4opsemihrd0q08rjg5',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/10/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'di958gzu0hpqnnr791w9wks0',
+                        'order' => 11,
+                        'description' => '/images/visualizations/11/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'oecxippkc7omt2byiwxvttsp',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/11/a.png',
+                            ],
+                            (object) [
+                                'id' => 'jaqj4vnvtyeha23mn3brlui3',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/11/b.png',
+                            ],
+                            (object) [
+                                'id' => 'wrf0q238lms7hag76ndlktyl',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/11/c.png',
+                            ],
+                            (object) [
+                                'id' => 'yq0seqk6rlx8qwqiqsuzai19',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/11/d.png',
+                            ],
+                            (object) [
+                                'id' => 'ctc4l37iqqz57ruuw8fdwpso',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/11/e.png',
+                            ],
+                        ],
+                        'answer' => 'B',
+                    ],
+                    (object) [
+                        'id' => 'r50tsjhidjc2a9q36rlx66o6',
+                        'order' => 12,
+                        'description' => '/images/visualizations/12/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 's1wss0f50erl7tvszhzkn5h9',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/12/a.png',
+                            ],
+                            (object) [
+                                'id' => 'bsgkfckg7u0knl5lbs8lfnmz',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/12/b.png',
+                            ],
+                            (object) [
+                                'id' => 'k5cag9060oeu5qfnm1pp6y2y',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/12/c.png',
+                            ],
+                            (object) [
+                                'id' => 'omsa4lx7psraz1zbewyi4uls',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/12/d.png',
+                            ],
+                            (object) [
+                                'id' => 'xsp0vs82vktggkrfk7inmxml',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/12/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
+                    ],
+                    (object) [
+                        'id' => 'uddiy2oikog6awc3qyail3dn',
+                        'order' => 13,
+                        'description' => '/images/visualizations/13/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'ipep39g5kewbnhqlqdz3zof1',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/13/a.png',
+                            ],
+                            (object) [
+                                'id' => 'o1ryb5t60qt5a9x6bb4r7u92',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/13/b.png',
+                            ],
+                            (object) [
+                                'id' => 'szx96mclwc7z9dd2shzo4c2i',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/13/c.png',
+                            ],
+                            (object) [
+                                'id' => 'ehiv711qgwralrgfb0z5fiyl',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/13/d.png',
+                            ],
+                            (object) [
+                                'id' => 'rq3easprn9wdchewi3o68evs',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/13/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
+                    ],
+                    (object) [
+                        'id' => 'wtmu4re916rst65ktehzi8hf',
+                        'order' => 14,
+                        'description' => '/images/visualizations/14/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'rt2kq8si7l0syaj98vnpvy24',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/14/a.png',
+                            ],
+                            (object) [
+                                'id' => 'e4n3cd579d7dj6swf94ja2i5',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/14/b.png',
+                            ],
+                            (object) [
+                                'id' => 'zamzueaec7twltdwyjnh3bpn',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/14/c.png',
+                            ],
+                            (object) [
+                                'id' => 'o7d61ja1bal0uwagdqk2v7po',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/14/d.png',
+                            ],
+                            (object) [
+                                'id' => 'ppea7k2p3taofp1i0cwxy88d',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/14/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
+                    ],
+                    (object) [
+                        'id' => 'l5d9g55s6oxer03z4uz0ged4',
+                        'order' => 15,
+                        'description' => '/images/visualizations/15/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'maib71336p674f45o7e8y4q7',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/15/a.png',
+                            ],
+                            (object) [
+                                'id' => 'gc1wem0hv859s9mtqyjbqd2c',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/15/b.png',
+                            ],
+                            (object) [
+                                'id' => 'bft31e2j8ldf57qjlusj95l9',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/15/c.png',
+                            ],
+                            (object) [
+                                'id' => 'n8rvmin7mzmmsaa8uznidftc',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/15/d.png',
+                            ],
+                            (object) [
+                                'id' => 'sbc9hugg94qpflc5e0n5jaql',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/15/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => 'hard',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal. Pada setiap soal, terdapat satu bangunan tiga dimensi (3D) yang dapat dirotasikan ke segala arah (sumbu X, Y, dan Z). Tugas Anda adalah menemukan bangunan yang sesuai apabila dilakukan rotasi terhadap sumbu X sesuai dengan petunjuk pada soal.',
+                'detail' => [
+                    (object) [
+                        'id' => 'y1q94e41vxym0ysvl45smy1y',
+                        'order' => 16,
+                        'description' => '/images/visualizations/16/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'jjvoo3u7acj4hxwb1t76zs64',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/16/a.png',
+                            ],
+                            (object) [
+                                'id' => 'rjyax1r3yx1pez8b2jt2ecew',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/16/b.png',
+                            ],
+                            (object) [
+                                'id' => 'xyyr1arflp8o8udxwzkxmoju',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/16/c.png',
+                            ],
+                            (object) [
+                                'id' => 'yv108er9cgcbco9thhzakipo',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/16/d.png',
+                            ],
+                            (object) [
+                                'id' => 'cc1phx9msc5551eqq2q07v8k',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/16/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
+                    ],
+                    (object) [
+                        'id' => 'kl5vlxo9bph3nn4wsa40fjni',
+                        'order' => 17,
+                        'description' => '/images/visualizations/17/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'oa030eemrntcwze6cep10b60',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/17/a.png',
+                            ],
+                            (object) [
+                                'id' => 'hxn0fucxsmie08pg86h7pz5x',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/17/b.png',
+                            ],
+                            (object) [
+                                'id' => 'b7i5dldouvbz573f9xsbz5ca',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/17/c.png',
+                            ],
+                            (object) [
+                                'id' => 'w8i46cicaxfqpdkldi1s5ja8',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/17/d.png',
+                            ],
+                            (object) [
+                                'id' => 'eki01ilskxgvnfo7dlw2n3qu',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/17/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'g5xgk6y0bp4gv2kpo8ic4w92',
+                        'order' => 18,
+                        'description' => '/images/visualizations/18/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'ypkz0kuzxn6qj8cdbi8xenz5',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/18/a.png',
+                            ],
+                            (object) [
+                                'id' => 'pse2fej3b1bynfp08ouixa6b',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/18/b.png',
+                            ],
+                            (object) [
+                                'id' => 'n6x2h13pwz40srjujvpicd8y',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/18/c.png',
+                            ],
+                            (object) [
+                                'id' => 'k44vqtiz8k9jk14ywp65gvyd',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/18/d.png',
+                            ],
+                            (object) [
+                                'id' => 'sib7064rqz0355hdrqeob4z6',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/18/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
+                    ],
+                    (object) [
+                        'id' => 'ay8kpwhb59a3kyosq7x66he7',
+                        'order' => 19,
+                        'description' => '/images/visualizations/19/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'rxv5oj8p1t112hz17sj6vgbx',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/19/a.png',
+                            ],
+                            (object) [
+                                'id' => 'r04x1df8vipc9eeaf46idmn1',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/19/b.png',
+                            ],
+                            (object) [
+                                'id' => 'zq68qeg8d8mouhw4zet6jkt2',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/19/c.png',
+                            ],
+                            (object) [
+                                'id' => 'knrx15mv9pt1sxs1p1bfdjjk',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/19/d.png',
+                            ],
+                            (object) [
+                                'id' => 'kuqk1xmrrx0qv395ds0irv7f',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/19/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
+                    ],
+                    (object) [
+                        'id' => 'mn9djz7a1qmjr3008vc4rzjw',
+                        'order' => 20,
+                        'description' => '/images/visualizations/20/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'echi7e5r4gk0rqc1fbnbqxt8',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/20/a.png',
+                            ],
+                            (object) [
+                                'id' => 'vvmld239ndc8fsiean77z6o3',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/20/b.png',
+                            ],
+                            (object) [
+                                'id' => 'qruh8dnypmy948x0gzvllweg',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/20/c.png',
+                            ],
+                            (object) [
+                                'id' => 'lrhn7ag6hf1drz5ft9wm0yr6',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/20/d.png',
+                            ],
+                            (object) [
+                                'id' => 'tgm571z50tcd0nrhlmuv8x8n',
+                                'text' => null,
+                                'image_url' =>
+                                    '/images/visualizations/20/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                ],
+            ],
+        ]);
+
+        return $question->all();
+    }
 }

@@ -111,6 +111,7 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
+                'questions' => $this->questionServices->getVisualizationQuestions(),
                 'status' => 'incomplete',
             ],
             (object) [
