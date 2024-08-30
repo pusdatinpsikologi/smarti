@@ -345,6 +345,17 @@ new #[Layout('layouts.app')] class extends Component {
                 x-data="{ showDetail: false }"
                 class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
+                <button
+                    class="absolute left-0 top-0 z-10 flex h-full w-full"
+                    x-on:click="
+                        showDetail = ! showDetail
+                        event.target.parentNode.style.maxHeight = showDetail
+                            ? event.target.nextElementSibling.offsetHeight +
+                              event.target.nextElementSibling.nextElementSibling.offsetHeight +
+                              'px'
+                            : event.target.nextElementSibling.offsetHeight + 'px'
+                    "
+                ></button>
                 <dt
                     class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                     x-on:click="
