@@ -329,7 +329,7 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article
-        class="flex-1 h-fit overflow-hidden rounded-xl border bg-white shadow-text-input"
+        class="h-fit flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
     >
         <p class="w-full text-center text-2xl font-medium">
             <br />
@@ -343,10 +343,10 @@ new #[Layout('layouts.app')] class extends Component {
         <dl class="mt-5 select-none">
             <menu
                 x-data="{ showDetail: false }"
-                class="relative max-h-14 overflow-y-hidden -mt-px border-y transition-[max-height] duration-700 ease-in-out"
+                class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt
-                    class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
+                    class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                     x-on:click="
                         showDetail = ! showDetail
                         event.target.parentNode.style.maxHeight = showDetail
@@ -403,24 +403,33 @@ new #[Layout('layouts.app')] class extends Component {
 
             <menu
                 x-data="{ showDetail: false }"
-                class="relative max-h-14 overflow-y-hidden -mt-px border-y transition-[max-height] duration-700 ease-in-out"
+                class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
-                <dt
-                    class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
+                <button
+                    class="absolute left-0 top-0 z-10 flex h-full w-full"
                     x-on:click="
                         showDetail = ! showDetail
                         event.target.parentNode.style.maxHeight = showDetail
-                            ? 'calc(56px + ' + event.target.nextElementSibling.offsetHeight + 'px)'
-                            : event.target.offsetHeight + 'px'
+                            ? event.target.nextElementSibling.offsetHeight +
+                              event.target.nextElementSibling.nextElementSibling.offsetHeight +
+                              'px'
+                            : event.target.nextElementSibling.offsetHeight + 'px'
                     "
+                ></button>
+                <dt
+                    class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                 >
-                    Cara Bayar
+                    <p>Cara Bayar</p>
                     <span
-                        class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                        class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                     >
-                        <i
-                            class="h-0 w-2.5 rounded-full border border-blue-ui"
-                        ></i>
+                        <span
+                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                            x-bind:class="{ 'rotate-0': showDetail }"
+                        ></span>
+                        <span
+                            class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
+                        ></span>
                     </span>
                 </dt>
                 <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
