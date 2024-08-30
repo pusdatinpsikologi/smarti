@@ -329,7 +329,7 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article
-        class="flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
+        class="flex-1 h-fit overflow-hidden rounded-xl border bg-white shadow-text-input"
     >
         <p class="w-full text-center text-2xl font-medium">
             <br />
@@ -343,7 +343,7 @@ new #[Layout('layouts.app')] class extends Component {
         <dl class="mt-5 select-none">
             <menu
                 x-data="{ showDetail: false }"
-                class="relative max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
+                class="relative max-h-14 overflow-y-hidden -mt-px border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt
                     class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
@@ -401,9 +401,18 @@ new #[Layout('layouts.app')] class extends Component {
                 </ul>
             </menu>
 
-            <menu>
+            <menu
+                x-data="{ showDetail: false }"
+                class="relative max-h-14 overflow-y-hidden -mt-px border-y transition-[max-height] duration-700 ease-in-out"
+            >
                 <dt
                     class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
+                    x-on:click="
+                        showDetail = ! showDetail
+                        event.target.parentNode.style.maxHeight = showDetail
+                            ? 'calc(56px + ' + event.target.nextElementSibling.offsetHeight + 'px)'
+                            : event.target.offsetHeight + 'px'
+                    "
                 >
                     Cara Bayar
                     <span
@@ -414,7 +423,7 @@ new #[Layout('layouts.app')] class extends Component {
                         ></i>
                     </span>
                 </dt>
-                <div class="space-y-5 border-y bg-slate-50 px-5 py-8">
+                <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
                     <nav
                         class="mx-auto flex w-full max-w-md flex-row justify-center gap-x-2.5 border-b-2"
                     >
