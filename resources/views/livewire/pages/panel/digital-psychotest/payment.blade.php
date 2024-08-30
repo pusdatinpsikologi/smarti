@@ -340,21 +340,34 @@ new #[Layout('layouts.app')] class extends Component {
             </time>
         </p>
 
-        <dl class="mt-5">
-            <menu>
+        <dl class="mt-5 select-none">
+            <menu
+                x-data="{ showDetail: false }"
+                class="relative max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
+            >
                 <dt
                     class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
+                    x-on:click="
+                        showDetail = ! showDetail
+                        event.target.parentNode.style.maxHeight = showDetail
+                            ? 'calc(56px + ' + event.target.nextElementSibling.offsetHeight + 'px)'
+                            : event.target.offsetHeight + 'px'
+                    "
                 >
                     Detail Transaksi
                     <span
-                        class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                        class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                     >
                         <i
-                            class="h-0 w-2.5 rounded-full border border-blue-ui"
+                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                            x-bind:class="{ 'rotate-0': showDetail }"
+                        ></i>
+                        <i
+                            class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
                         ></i>
                     </span>
                 </dt>
-                <ul class="space-y-5 border-y bg-slate-50 px-5 py-8">
+                <ul class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
                     <li
                         class="flex items-center gap-x-2.5 text-base font-normal"
                     >
