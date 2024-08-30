@@ -1134,141 +1134,684 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
             (object) [
                 'name' => 'Bagian 1',
                 'level' => 'easy',
-                'instructions' => 'Instruksi 1.',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal berisi sederet gambar dengan suatu pola tertentu. Tugas Anda adalah menemukan pola tersebut sehingga dapat menentukan gambar yang berikutnya.',
                 'detail' => [
                     (object) [
                         'id' => 'sq6guynu2dmbqgyz1t9bu7ko',
                         'order' => 1,
-                        'description' => '/images/induction/1.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/1/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'jzn9js3hor94nihrix4rmk8w',
+                                'text' => null,
+                                'image_url' => '/images/inductions/1/a.png',
+                            ],
+                            (object) [
+                                'id' => 'isskrrc84j477isujxngd7q3',
+                                'text' => null,
+                                'image_url' => '/images/inductions/1/b.png',
+                            ],
+                            (object) [
+                                'id' => 'h47gw25hbm7ds8lk0ab4w081',
+                                'text' => null,
+                                'image_url' => '/images/inductions/1/c.png',
+                            ],
+                            (object) [
+                                'id' => 'ypzy3tkg54v0zx9czuawj8n6',
+                                'text' => null,
+                                'image_url' => '/images/inductions/1/d.png',
+                            ],
+                            (object) [
+                                'id' => 'hy517f0z5zdyimrhunubhzcw',
+                                'text' => null,
+                                'image_url' => '/images/inductions/1/e.png',
+                            ],
+                        ],
+                        'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'jbv78lircqe7melhzqr45zkc',
                         'order' => 2,
-                        'description' => '/images/induction/2.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/2/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'vareg7olaaoykk3uatbleetz',
+                                'text' => null,
+                                'image_url' => '/images/inductions/2/a.png',
+                            ],
+                            (object) [
+                                'id' => 'yuhp3qmhf5d4otyl2pza0guy',
+                                'text' => null,
+                                'image_url' => '/images/inductions/2/b.png',
+                            ],
+                            (object) [
+                                'id' => 'b3uvb3hr4u9tcseytf385eio',
+                                'text' => null,
+                                'image_url' => '/images/inductions/2/c.png',
+                            ],
+                            (object) [
+                                'id' => 'cyh04wzi876tv8ik3imo8fbs',
+                                'text' => null,
+                                'image_url' => '/images/inductions/2/d.png',
+                            ],
+                            (object) [
+                                'id' => 'geqrhakzlrh6zk7wz6wqf333',
+                                'text' => null,
+                                'image_url' => '/images/inductions/2/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'xx7yfqdb4fvhuty1zjispj68',
                         'order' => 3,
-                        'description' => '/images/induction/3.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/3/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'w8jwgsamhgt0ppaqoxt4f14x',
+                                'text' => null,
+                                'image_url' => '/images/inductions/3/a.png',
+                            ],
+                            (object) [
+                                'id' => 'tv8b2e267gljyyz1a3tng2ox',
+                                'text' => null,
+                                'image_url' => '/images/inductions/3/b.png',
+                            ],
+                            (object) [
+                                'id' => 'kqto0nbksyagg2x855tkqsib',
+                                'text' => null,
+                                'image_url' => '/images/inductions/3/c.png',
+                            ],
+                            (object) [
+                                'id' => 'lhr8h1pdsrucdleyfwsukg9v',
+                                'text' => null,
+                                'image_url' => '/images/inductions/3/d.png',
+                            ],
+                            (object) [
+                                'id' => 'cmjyei4pqkvs5ft4ybp90rmr',
+                                'text' => null,
+                                'image_url' => '/images/inductions/3/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
+                    ],
+                    (object) [
+                        'id' => 'x2nhzvu570unmj21hex3f6hj',
+                        'order' => 4,
+                        'description' => '/images/inductions/4/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'mgymcr073m9e0eh13px5a4kf',
+                                'text' => null,
+                                'image_url' => '/images/inductions/4/a.png',
+                            ],
+                            (object) [
+                                'id' => 'j0xr8jzd1fafvzwsdjexhk3v',
+                                'text' => null,
+                                'image_url' => '/images/inductions/4/b.png',
+                            ],
+                            (object) [
+                                'id' => 's107u4k7fhfexf5t93wssctb',
+                                'text' => null,
+                                'image_url' => '/images/inductions/4/c.png',
+                            ],
+                            (object) [
+                                'id' => 'vwf0vkeldh54sfqgjvs67ysa',
+                                'text' => null,
+                                'image_url' => '/images/inductions/4/d.png',
+                            ],
+                            (object) [
+                                'id' => 'b661snhlggy65ejrrbt1zqj5',
+                                'text' => null,
+                                'image_url' => '/images/inductions/4/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'nh6qq113vo1pldlpicm71gku',
+                        'order' => 5,
+                        'description' => '/images/inductions/5/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'siujdbkrhnb16my47gel5uby',
+                                'text' => null,
+                                'image_url' => '/images/inductions/5/a.png',
+                            ],
+                            (object) [
+                                'id' => 'u5n2zlirm7ahqcip89687pji',
+                                'text' => null,
+                                'image_url' => '/images/inductions/5/b.png',
+                            ],
+                            (object) [
+                                'id' => 'f1l2h3ivimg6ssdcedvv2hi7',
+                                'text' => null,
+                                'image_url' => '/images/inductions/5/c.png',
+                            ],
+                            (object) [
+                                'id' => 'a79xqimbzkfaujjhduds9pkv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/5/d.png',
+                            ],
+                            (object) [
+                                'id' => 'tup1nsvkjw6u28d8914dum11',
+                                'text' => null,
+                                'image_url' => '/images/inductions/5/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'pyx6f3c1r5x6mmvks8sx3oj0',
+                        'order' => 6,
+                        'description' => '/images/inductions/6/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'coqu4exi70ysxpct3yslkt4x',
+                                'text' => null,
+                                'image_url' => '/images/inductions/6/a.png',
+                            ],
+                            (object) [
+                                'id' => 'cdnfey93xw279xiniu9bw0x8',
+                                'text' => null,
+                                'image_url' => '/images/inductions/6/b.png',
+                            ],
+                            (object) [
+                                'id' => 'k0xq75x8vldvinspyqpidn9m',
+                                'text' => null,
+                                'image_url' => '/images/inductions/6/c.png',
+                            ],
+                            (object) [
+                                'id' => 'naygdqu9vrwrhbdgueve49wf',
+                                'text' => null,
+                                'image_url' => '/images/inductions/6/d.png',
+                            ],
+                            (object) [
+                                'id' => 'dey3aki5kzjqst97em8jxkl6',
+                                'text' => null,
+                                'image_url' => '/images/inductions/6/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
                     ],
                 ],
             ],
             (object) [
                 'name' => 'Bagian 2',
                 'level' => 'medium',
-                'instructions' => 'Instruksi 2.',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal berisi sederet gambar dengan suatu pola tertentu. Tugas Anda adalah menemukan pola tersebut sehingga dapat menentukan gambar yang berikutnya.',
                 'detail' => [
-                    (object) [
-                        'id' => 'x2nhzvu570unmj21hex3f6hj',
-                        'order' => 4,
-                        'description' => '/images/induction/4.png',
-                        'answer' => '',
-                    ],
-                    (object) [
-                        'id' => 'nh6qq113vo1pldlpicm71gku',
-                        'order' => 5,
-                        'description' => '/images/induction/5.png',
-                        'answer' => '',
-                    ],
-                    (object) [
-                        'id' => 'pyx6f3c1r5x6mmvks8sx3oj0',
-                        'order' => 6,
-                        'description' => '/images/induction/6.png',
-                        'answer' => '',
-                    ],
                     (object) [
                         'id' => 'nxoi4yi7l2rizsocgq6usn67',
                         'order' => 7,
-                        'description' => '/images/induction/7.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/7/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 't62wfrbzm7j5ofo159ldnkdw',
+                                'text' => null,
+                                'image_url' => '/images/inductions/7/a.png',
+                            ],
+                            (object) [
+                                'id' => 'op40ahw0198d2zvc3mvs1cpf',
+                                'text' => null,
+                                'image_url' => '/images/inductions/7/b.png',
+                            ],
+                            (object) [
+                                'id' => 'v8ze1jpaiqb3di0ck96prhe0',
+                                'text' => null,
+                                'image_url' => '/images/inductions/7/c.png',
+                            ],
+                            (object) [
+                                'id' => 'rx5jww7slgfbi84yv3fm8pwt',
+                                'text' => null,
+                                'image_url' => '/images/inductions/7/d.png',
+                            ],
+                            (object) [
+                                'id' => 'lnyagi4vqfhs1nxlu3cs7hk6',
+                                'text' => null,
+                                'image_url' => '/images/inductions/7/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'sonbg8fg9wrxe217bamacfq2',
                         'order' => 8,
-                        'description' => '/images/induction/8.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/8/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'pbisxkuyx9v3whn1ndavz9zv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/8/a.png',
+                            ],
+                            (object) [
+                                'id' => 'metjka2dd5opfzdr6h1kgkpd',
+                                'text' => null,
+                                'image_url' => '/images/inductions/8/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ybv1ecxch6ljinqqtoysmxrs',
+                                'text' => null,
+                                'image_url' => '/images/inductions/8/c.png',
+                            ],
+                            (object) [
+                                'id' => 'soz1qcuw0qknb56gpvh3icw2',
+                                'text' => null,
+                                'image_url' => '/images/inductions/8/d.png',
+                            ],
+                            (object) [
+                                'id' => 'bptud8fi9p3ltlkd862izyzk',
+                                'text' => null,
+                                'image_url' => '/images/inductions/8/e.png',
+                            ],
+                        ],
+                        'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'amn182fdafuqtx7lqg8sa2ag',
                         'order' => 9,
-                        'description' => '/images/induction/9.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/9/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'q5lu5g4tfuth4yejnf8eo5wv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/9/a.png',
+                            ],
+                            (object) [
+                                'id' => 'les9d46w0y8bkykumsmkrms5',
+                                'text' => null,
+                                'image_url' => '/images/inductions/9/b.png',
+                            ],
+                            (object) [
+                                'id' => 'd564me5ms0t33pk8x9p6efbi',
+                                'text' => null,
+                                'image_url' => '/images/inductions/9/c.png',
+                            ],
+                            (object) [
+                                'id' => 'tgqtmf7e1ut55g3vyqn8hl4t',
+                                'text' => null,
+                                'image_url' => '/images/inductions/9/d.png',
+                            ],
+                            (object) [
+                                'id' => 'dk7gr3enkcc6qhp1m641ydxu',
+                                'text' => null,
+                                'image_url' => '/images/inductions/9/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
                     ],
                     (object) [
                         'id' => 'cd5rtdaipnr9ic8oox9e4n92',
                         'order' => 10,
-                        'description' => '/images/induction/10.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/10/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'aznu3qwm4lfnbkgk2nyzddcv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/10/a.png',
+                            ],
+                            (object) [
+                                'id' => 'ddgzrd70fsiu611795porysn',
+                                'text' => null,
+                                'image_url' => '/images/inductions/10/b.png',
+                            ],
+                            (object) [
+                                'id' => 'gjyk9q4a8dhw6hh3z24tswo1',
+                                'text' => null,
+                                'image_url' => '/images/inductions/10/c.png',
+                            ],
+                            (object) [
+                                'id' => 'kggn24wfceljdpiha3bpjnwr',
+                                'text' => null,
+                                'image_url' => '/images/inductions/10/d.png',
+                            ],
+                            (object) [
+                                'id' => 'cq7uwc5gi3x30vgdoonflqp2',
+                                'text' => null,
+                                'image_url' => '/images/inductions/10/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'xjr6nrgitlq1mmxjt630al5i',
                         'order' => 11,
-                        'description' => '/images/induction/11.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/11/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'aznu3qwm4lfnbkgk2nyzddcv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/11/a.png',
+                            ],
+                            (object) [
+                                'id' => 'ddgzrd70fsiu611795porysn',
+                                'text' => null,
+                                'image_url' => '/images/inductions/11/b.png',
+                            ],
+                            (object) [
+                                'id' => 'gjyk9q4a8dhw6hh3z24tswo1',
+                                'text' => null,
+                                'image_url' => '/images/inductions/11/c.png',
+                            ],
+                            (object) [
+                                'id' => 'kggn24wfceljdpiha3bpjnwr',
+                                'text' => null,
+                                'image_url' => '/images/inductions/11/d.png',
+                            ],
+                            (object) [
+                                'id' => 'cq7uwc5gi3x30vgdoonflqp2',
+                                'text' => null,
+                                'image_url' => '/images/inductions/11/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'kpqrcqyb954cyunbtqvndu4c',
                         'order' => 12,
-                        'description' => '/images/induction/12.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/12/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'x6unqop8wlwkjegrw3pb625j',
+                                'text' => null,
+                                'image_url' => '/images/inductions/12/a.png',
+                            ],
+                            (object) [
+                                'id' => 'xdtfd6elmgizpucntx33jnt2',
+                                'text' => null,
+                                'image_url' => '/images/inductions/12/b.png',
+                            ],
+                            (object) [
+                                'id' => 'b6ht98al67df23u54e22zdfp',
+                                'text' => null,
+                                'image_url' => '/images/inductions/12/c.png',
+                            ],
+                            (object) [
+                                'id' => 'sw5iugfvd50fdaxafemjr98m',
+                                'text' => null,
+                                'image_url' => '/images/inductions/12/d.png',
+                            ],
+                            (object) [
+                                'id' => 'gk8c15j202u7jo72b1dufs0k',
+                                'text' => null,
+                                'image_url' => '/images/inductions/12/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
+                    ],
+                    (object) [
+                        'id' => 'sny0obtob8dzgiyx197jo3ef',
+                        'order' => 13,
+                        'description' => '/images/inductions/13/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'jx1i7wo2a1vgya5g5nqcnitp',
+                                'text' => null,
+                                'image_url' => '/images/inductions/13/a.png',
+                            ],
+                            (object) [
+                                'id' => 'aydyn6jvrw81jymltrwti1ji',
+                                'text' => null,
+                                'image_url' => '/images/inductions/13/b.png',
+                            ],
+                            (object) [
+                                'id' => 'qdz70okvjyr115m5lu01bg9v',
+                                'text' => null,
+                                'image_url' => '/images/inductions/13/c.png',
+                            ],
+                            (object) [
+                                'id' => 'hr52mg7q7p7c5pzmb5p32uqf',
+                                'text' => null,
+                                'image_url' => '/images/inductions/13/d.png',
+                            ],
+                            (object) [
+                                'id' => 'omn9msmx268olej5pwbmuwl6',
+                                'text' => null,
+                                'image_url' => '/images/inductions/13/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
+                    ],
+                    (object) [
+                        'id' => 'jz4z3tywet59dazcn9923hvd',
+                        'order' => 14,
+                        'description' => '/images/inductions/14/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'dg3r4dv1htrxgmqv8uzslffe',
+                                'text' => null,
+                                'image_url' => '/images/inductions/14/a.png',
+                            ],
+                            (object) [
+                                'id' => 'woc4fzi51vkxs7fe5txcicki',
+                                'text' => null,
+                                'image_url' => '/images/inductions/14/b.png',
+                            ],
+                            (object) [
+                                'id' => 'mhdr2t74p26wrg5ft934ne9m',
+                                'text' => null,
+                                'image_url' => '/images/inductions/14/c.png',
+                            ],
+                            (object) [
+                                'id' => 'hnfjbxubrgvxe3b1i5yha63u',
+                                'text' => null,
+                                'image_url' => '/images/inductions/14/d.png',
+                            ],
+                            (object) [
+                                'id' => 'i0088fv1nlnhg6jla9cfwu4u',
+                                'text' => null,
+                                'image_url' => '/images/inductions/14/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
                     ],
                 ],
             ],
             (object) [
                 'name' => 'Bagian 3',
                 'level' => 'hard',
-                'instructions' => 'Instruksi 3.',
+                'instructions' =>
+                    'Anda akan disajikan 20 soal berisi sederet gambar dengan suatu pola tertentu. Tugas Anda adalah menemukan pola tersebut sehingga dapat menentukan gambar yang berikutnya.',
                 'detail' => [
-                    (object) [
-                        'id' => 'sny0obtob8dzgiyx197jo3ef',
-                        'order' => 13,
-                        'description' => '/images/induction/13.png',
-                        'answer' => '',
-                    ],
-                    (object) [
-                        'id' => 'jz4z3tywet59dazcn9923hvd',
-                        'order' => 14,
-                        'description' => '/images/induction/14.png',
-                        'answer' => '',
-                    ],
                     (object) [
                         'id' => 'cy3qjaqzhd7le2vftjuen5oa',
                         'order' => 15,
-                        'description' => '/images/induction/15.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/15/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'r8e428pri91xpqzivqp8yq00',
+                                'text' => null,
+                                'image_url' => '/images/inductions/15/a.png',
+                            ],
+                            (object) [
+                                'id' => 'tn89kcqc428noxp108sdqtu9',
+                                'text' => null,
+                                'image_url' => '/images/inductions/15/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ug5uoe78n1b27bv4saeyhlnw',
+                                'text' => null,
+                                'image_url' => '/images/inductions/15/c.png',
+                            ],
+                            (object) [
+                                'id' => 'i6g477ohy25lxb1wkvpnyxor',
+                                'text' => null,
+                                'image_url' => '/images/inductions/15/d.png',
+                            ],
+                            (object) [
+                                'id' => 'pv3fvf1gz44cbbsy9o6kvmko',
+                                'text' => null,
+                                'image_url' => '/images/inductions/15/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'ou4nwtyjnoinqevbrevzmxuv',
                         'order' => 16,
-                        'description' => '/images/induction/16.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/16/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'frtocr77l3tsnpzgz8ozn3r5',
+                                'text' => null,
+                                'image_url' => '/images/inductions/16/a.png',
+                            ],
+                            (object) [
+                                'id' => 'qk9lv2n731ekoz7imxept1y9',
+                                'text' => null,
+                                'image_url' => '/images/inductions/16/b.png',
+                            ],
+                            (object) [
+                                'id' => 'dhri9bwjh0jp8n7cy55jcu0k',
+                                'text' => null,
+                                'image_url' => '/images/inductions/16/c.png',
+                            ],
+                            (object) [
+                                'id' => 'asvsf7x5hx316e9gm4bfone9',
+                                'text' => null,
+                                'image_url' => '/images/inductions/16/d.png',
+                            ],
+                            (object) [
+                                'id' => 'sjm3r98wh3rfexpyx2q9ysml',
+                                'text' => null,
+                                'image_url' => '/images/inductions/16/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'gwynwvl7jo2cpjqjcmzqqnsu',
                         'order' => 17,
-                        'description' => '/images/induction/17.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/17/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'n2lc6ufdbmquf0tawmemmqls',
+                                'text' => null,
+                                'image_url' => '/images/inductions/17/a.png',
+                            ],
+                            (object) [
+                                'id' => 'b9rgey038kgrdv3lzzmg9eii',
+                                'text' => null,
+                                'image_url' => '/images/inductions/17/b.png',
+                            ],
+                            (object) [
+                                'id' => 'ffohk7uxesuyzn70hsnwbmr0',
+                                'text' => null,
+                                'image_url' => '/images/inductions/17/c.png',
+                            ],
+                            (object) [
+                                'id' => 'dl9q2xsdtbj11q1xetkox1nj',
+                                'text' => null,
+                                'image_url' => '/images/inductions/17/d.png',
+                            ],
+                            (object) [
+                                'id' => 'hv4lki1s5tnwlxypl6asjkia',
+                                'text' => null,
+                                'image_url' => '/images/inductions/17/e.png',
+                            ],
+                        ],
+                        'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'okoanfdugiv43768pwh5d1yh',
                         'order' => 18,
-                        'description' => '/images/induction/18.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/18/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'hrvz7ynfjskcpap7kt32tp7w',
+                                'text' => null,
+                                'image_url' => '/images/inductions/18/a.png',
+                            ],
+                            (object) [
+                                'id' => 'q3p2opgbjqk31q91e0ay8y2v',
+                                'text' => null,
+                                'image_url' => '/images/inductions/18/b.png',
+                            ],
+                            (object) [
+                                'id' => 'zdizvnhhjhm4dad75uleh9do',
+                                'text' => null,
+                                'image_url' => '/images/inductions/18/c.png',
+                            ],
+                            (object) [
+                                'id' => 'xikz37b61fkc4m77amnjs6l1',
+                                'text' => null,
+                                'image_url' => '/images/inductions/18/d.png',
+                            ],
+                            (object) [
+                                'id' => 'xpqoeps8d05ewe0w16pq3nnq',
+                                'text' => null,
+                                'image_url' => '/images/inductions/18/e.png',
+                            ],
+                        ],
+                        'answer' => 'A',
                     ],
                     (object) [
                         'id' => 's7iigtz25ozmh713aoiqq7h6',
                         'order' => 19,
-                        'description' => '/images/induction/18.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/19/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'fgjkj0mqw7c92ft9gf861voa',
+                                'text' => null,
+                                'image_url' => '/images/inductions/19/a.png',
+                            ],
+                            (object) [
+                                'id' => 'n338kdhbycsfcyi3nog8phrt',
+                                'text' => null,
+                                'image_url' => '/images/inductions/19/b.png',
+                            ],
+                            (object) [
+                                'id' => 'i97h1ouxbif3ykgswlwg9b4b',
+                                'text' => null,
+                                'image_url' => '/images/inductions/19/c.png',
+                            ],
+                            (object) [
+                                'id' => 'qeuuzwzkr7fkrbqzg95ldsua',
+                                'text' => null,
+                                'image_url' => '/images/inductions/19/d.png',
+                            ],
+                            (object) [
+                                'id' => 'vdb2xnys8vt2yflc0xai83zg',
+                                'text' => null,
+                                'image_url' => '/images/inductions/19/e.png',
+                            ],
+                        ],
+                        'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'zre7mj5thmn4949g9t8l8n8w',
                         'order' => 20,
-                        'description' => '/images/induction/18.png',
-                        'answer' => '',
+                        'description' => '/images/inductions/20/soal.png',
+                        'choices' => [
+                            (object) [
+                                'id' => 'bn9spow2cjoralkrsmqnfbsv',
+                                'text' => null,
+                                'image_url' => '/images/inductions/20/a.png',
+                            ],
+                            (object) [
+                                'id' => 'h07ipi2etunr8wmxyfn19zuh',
+                                'text' => null,
+                                'image_url' => '/images/inductions/20/b.png',
+                            ],
+                            (object) [
+                                'id' => 's8jmj5rw1h238b1nibuze031',
+                                'text' => null,
+                                'image_url' => '/images/inductions/20/c.png',
+                            ],
+                            (object) [
+                                'id' => 'nqykvv9761rfs57vuoad8id2',
+                                'text' => null,
+                                'image_url' => '/images/inductions/20/d.png',
+                            ],
+                            (object) [
+                                'id' => 'y1p8dq8ho9o1d4zrfqeq9a1f',
+                                'text' => null,
+                                'image_url' => '/images/inductions/20/e.png',
+                            ],
+                        ],
+                        'answer' => 'D',
                     ],
                 ],
             ],
