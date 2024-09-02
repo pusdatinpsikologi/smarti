@@ -148,15 +148,30 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <ul>
                     <menu>
+                        <button
+                            class="absolute left-0 top-0 z-10 flex h-full w-full"
+                            x-on:click="
+                                showDetail = ! showDetail
+                                event.target.parentNode.style.maxHeight = showDetail
+                                    ? event.target.nextElementSibling.offsetHeight +
+                                      event.target.nextElementSibling.nextElementSibling.offsetHeight +
+                                      'px'
+                                    : event.target.nextElementSibling.offsetHeight + 'px'
+                            "
+                        ></button>
                         <dt
                             class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                         >
                             Detail Transaksi
                             <span
-                                class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                                class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                             >
                                 <i
-                                    class="h-0 w-2.5 rounded-full border border-blue-ui"
+                                    class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                                    x-bind:class="{ 'hidden': showDetail }"
+                                ></i>
+                                <i
+                                    class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
                                 ></i>
                             </span>
                         </dt>
