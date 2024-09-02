@@ -151,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <dt
                             class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                         >
-                            Cara Bayar
+                            Detail Transaksi
                             <span
                                 class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                             >
