@@ -437,7 +437,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <span
                             class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
-                            x-bind:class="{ 'rotate-0': showDetail }"
+                            x-bind:class="{ 'hidden': showDetail }"
                         ></span>
                         <span
                             class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
