@@ -147,7 +147,10 @@ new #[Layout('layouts.app')] class extends Component {
                 class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
             >
                 <ul>
-                    <menu>
+                    <menu
+                        x-data="{ showDetail: false }"
+                        class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
+                    >
                         <button
                             class="absolute left-0 top-0 z-10 flex h-full w-full"
                             x-on:click="
