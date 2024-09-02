@@ -130,4 +130,24 @@ class SubtestServices
 
         return $subtestResponse->all();
     }
+
+    public function getAllInterestSubtests(): array
+    {
+        $subtestResponse = collect([
+            (object) [
+                'id' => 'diici4v3wjiig045u4mzjig6',
+                'order' => 1,
+                'name' => 'Sub Test 1',
+                'measuring_instrument' => 'Interest and Careers',
+                'settings' => (object) [
+                    'number_of_questions' => 10,
+                    'is_have_time_limit' => true,
+                ],
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions(),
+                'status' => 'incomplete',
+            ],
+        ]);
+
+        return $subtestResponse->all();
+    }
 }

@@ -2757,4 +2757,287 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
 
         return $question->all();
     }
+
+    public function getInterestAndCarrersQuestions(): array
+    {
+        $questions = collect([
+            (object) [
+                'name' => 'Bagian 1',
+                'level' => null,
+                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan aktivitas tertentu. Dari keempat aktivitas, Anda diminta untuk memilih dua aktivitas dengan ketentuan:
+-	Satu aktivitas yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
+-	Satu aktivitas yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'da1ipps4sfyhom77cvlocy7p',
+                        'order' => 1,
+                        'choices' => [
+                            (object) [
+                                'id' => 'jxyjgs7w43nidqplc4ozp7px',
+                                'item_code' => 'AM01_BV1',
+                                'description' =>
+                                    'Melayani dan menyajikan pesanan untuk tamu',
+                            ],
+                            (object) [
+                                'id' => 'muefgnk8lslfow6ccork5xi2',
+                                'item_code' => 'AM01_SS1',
+                                'description' =>
+                                    'Meracik obat sesuai resep medis dari dokter',
+                            ],
+                            (object) [
+                                'id' => 'avm071axempkj8magubb73ih',
+                                'item_code' => 'AM01_BD1',
+                                'description' =>
+                                    'Membuat akta hukum untuk proses jual beli',
+                            ],
+                            (object) [
+                                'id' => 'xvbukx91fpbln9nd83ftp4go',
+                                'item_code' => 'AM01_NO1',
+                                'description' =>
+                                    'Mengoperasikan dan menavigasikan kapal laut',
+                            ],
+                            (object) [
+                                'id' => 'zzc37ajpgljo24in19fonz64',
+                                'item_code' => 'AM01_MW1',
+                                'description' =>
+                                    'Mengelola dan menanam tanaman di lahan pertanian',
+                            ],
+                        ],
+                    ],
+                    (object) [
+                        'id' => 'amtro0fhwrzshsmf9720us6m',
+                        'order' => 2,
+                        'choices' => [
+                            (object) [
+                                'id' => 'pzx15pyu2qp8t459zjmt8tgo',
+                                'item_code' => 'AM02_SF1',
+                                'description' =>
+                                    'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
+                            ],
+                            (object) [
+                                'id' => 'qdgbqqkl49zludmkm16omn1f',
+                                'item_code' => 'AM02_HL1',
+                                'description' =>
+                                    'Melakukan terapi fisik dan rehabilitasi untuk pasien',
+                            ],
+                            (object) [
+                                'id' => 'cvhjuvhsnpw3g8rpbcz6z7mz',
+                                'item_code' => 'AM02_DP1',
+                                'description' =>
+                                    'Menganalisis data keuangan untuk meminimalkan risiko',
+                            ],
+                            (object) [
+                                'id' => 'idh758kjgd18036samx5zhuz',
+                                'item_code' => 'AM02_CR1',
+                                'description' =>
+                                    'Merakit dan memperbaiki kendaraan yang rusak',
+                            ],
+                            (object) [
+                                'id' => 'tbak3ghy0sncxvc735dwc371',
+                                'item_code' => 'AM02_IF1',
+                                'description' =>
+                                    'Mengambil keputusan atas kasus hukum di persidangan',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 2',
+                'level' => null,
+                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan pekerjaan tertentu. Dari keempat pekerjaan, Anda diminta untuk memilih dua pekerjaan dengan ketentuan:
+-	Satu pekerjaan yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
+-	Satu pekerjaan yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
+”
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'f57ft7yqeakcyxfwqgjoa1l1',
+                        'order' => 1,
+                        'choices' => [
+                            (object) [
+                                'id' => 'gm9pq4zjsb7w6z1fu6d9l6vc',
+                                'item_code' => 'PM01_BV1',
+                                'description' => 'Pramusaji',
+                            ],
+                            (object) [
+                                'id' => 's7prylfwrve5fvxhb64zx4ov',
+                                'item_code' => 'PM01_SS1',
+                                'description' => 'Apoteker',
+                            ],
+                            (object) [
+                                'id' => 'bghxd2fw0hsm1uufqgar4p4k',
+                                'item_code' => 'PM01_BD1',
+                                'description' => 'Notaris',
+                            ],
+                            (object) [
+                                'id' => 'wgxlhxw476mpdv5s6aw3oisy',
+                                'item_code' => 'PM01_NO1',
+                                'description' => 'Nakhoda',
+                            ],
+                            (object) [
+                                'id' => 'k07sjlubdk4msdhj4dzff44q',
+                                'item_code' => 'PM01_MW1',
+                                'description' => 'Petani',
+                            ],
+                        ],
+                    ],
+                    (object) [
+                        'id' => 's1odyrccuvnbur9adn4au1ib',
+                        'order' => 2,
+                        'choices' => [
+                            (object) [
+                                'id' => 'vq2tqgq370dufhahow0e3l6x',
+                                'item_code' => 'PM02_SF1',
+                                'description' => 'Penerjemah',
+                            ],
+                            (object) [
+                                'id' => 'x3c3sv2rrl8rxpk2jt93lckn',
+                                'item_code' => 'PM02_HL1',
+                                'description' => 'Fisioterapis',
+                            ],
+                            (object) [
+                                'id' => 'xntob2breyzicnc00uk3j9pd',
+                                'item_code' => 'PM02_DP1',
+                                'description' => 'Aktuaris',
+                            ],
+                            (object) [
+                                'id' => 'pv8vky15vbrtodugsb7ocg3m',
+                                'item_code' => 'PM02_CR1',
+                                'description' => 'Montir',
+                            ],
+                            (object) [
+                                'id' => 'c04he0vot2ukmzidvdbis3c7',
+                                'item_code' => 'PM02_IF1',
+                                'description' => 'Hakim',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 3',
+                'level' => null,
+                'instructions' => 'Berikut ini terdapat 90 pernyataan mengenai berbagai jenis aktivitas. Pada setiap pernyataan, berikan penilaian 1-6 untuk menunjukkan:
+-	Sejauh mana Anda menyukai aktivitas tersebut
+1 = Sangat Tidak Suka
+2 = Tidak Suka
+3 = Agak Tidak Suka
+4 = Agak Suka
+5 = Suka
+6 = Sangat Suka
+Semakin tinggi angka yang Anda berikan, artinya semakin suka Anda dengan aktivitas tersebut.
+
+-	Sejauh mana Anda meyakini bahwa Anda memiliki kemampuan atau bisa melaksanakan aktivitas tersebut.
+1 = Sangat Tidak Yakin
+2 = Tidak Yakin
+3 = Agak Tidak Yakin
+4 = Agak Yakin
+5 = Yakin
+6 = Sangat Yakin
+Semakin tinggi angka yang Anda berikan, artinya semakin Anda mampu melaksanakan aktivitas tersebut.
+”
+”
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'nvvk9k4llo96xrmvvsdlqt5j',
+                        'order' => 1,
+                        'choices' => [
+                            (object) [
+                                'id' => 'd7goad4bjb9bbnvb2r11u5ln',
+                                'item_code' => 'A01_BV1_L',
+                                'description' =>
+                                    'Melayani dan menyajikan pesanan untuk tamu',
+                            ],
+                            (object) [
+                                'id' => 'j5sm97hc7f9t7d3fjqzmifj4',
+                                'item_code' => 'A01_SS1_L',
+                                'description' =>
+                                    'Meracik obat sesuai resep medis dari dokter',
+                            ],
+                            (object) [
+                                'id' => 'k7225s8e8r2tuak554603x5l',
+                                'item_code' => 'A01_BD1_L',
+                                'description' =>
+                                    'Membuat akta hukum untuk proses jual beli',
+                            ],
+                            (object) [
+                                'id' => 'kv6f2ovhknoqz5dg5q9q2xer',
+                                'item_code' => 'A01_NO1_L',
+                                'description' =>
+                                    'Mengoperasikan dan menavigasikan kapal laut',
+                            ],
+                            (object) [
+                                'id' => 'h8a19kyd4ug37ajovon70ijv',
+                                'item_code' => 'A01_MW1_L',
+                                'description' =>
+                                    'Mengelola dan menanam tanaman di lahan pertanian',
+                            ],
+                            (object) [
+                                'id' => 'ulvei05rkuv90drhfwo59qsm',
+                                'item_code' => 'A01_SF1_L',
+                                'description' =>
+                                    'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            (object) [
+                'name' => 'Bagian 4',
+                'level' => null,
+                'instructions' => 'Berikut ini terdapat 90 pernyataan mengenai berbagai macam jenis pekerjaan. Pada setiap pernyataan, berikan penilaian 1-6 untuk menunjukkan sejauh mana Anda menyukai pekerjaan tersebut.
+1 = Sangat Tidak Suka
+2 = Tidak Suka
+3 = Agak Tidak Suka
+4 = Agak Suka
+5 = Suka
+6 = Sangat Suka
+Semakin tinggi angka yang Anda berikan, semakin Anda menyukai pekerjaan tersebut.
+',
+                'detail' => [
+                    (object) [
+                        'id' => 'd3huna91k1om93e5dx8sy1os',
+                        'order' => 1,
+                        'choices' => [
+                            (object) [
+                                'id' => 'n5yxxilnvnk5409igf8ass69',
+                                'item_code' => 'PL01_BV1',
+                                'description' => 'Pramusaji',
+                            ],
+                            (object) [
+                                'id' => 'z7uciefkq2var8523re93m4t',
+                                'item_code' => 'PL01_SS1',
+                                'description' => 'Apoteker',
+                            ],
+                            (object) [
+                                'id' => 'jprif45jxkfst0nvkvf07n0h',
+                                'item_code' => 'PL01_BD1',
+                                'description' => 'Notaris',
+                            ],
+                            (object) [
+                                'id' => 'yr7a4kj4yw47c4um8a5uq82u',
+                                'item_code' => 'PL01_NO1',
+                                'description' => 'Nakhoda',
+                            ],
+                            (object) [
+                                'id' => 'f4z07shlygwl91ma4p7zfypv',
+                                'item_code' => 'PL01_MW1',
+                                'description' => 'Petani',
+                            ],
+                            (object) [
+                                'id' => 'my4yihlnxvys5cpua5j3n97n',
+                                'item_code' => 'PL01_SF1',
+                                'description' => 'Penerjemah',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        return $questions->all();
+    }
 }
