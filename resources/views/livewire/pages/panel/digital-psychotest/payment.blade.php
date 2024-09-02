@@ -435,13 +435,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                     >
-                        <span
+                        <i
                             class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
                             x-bind:class="{ 'hidden': showDetail }"
-                        ></span>
-                        <span
+                        ></i>
+                        <i
                             class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
-                        ></span>
+                        ></i>
                     </span>
                 </dt>
                 <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
