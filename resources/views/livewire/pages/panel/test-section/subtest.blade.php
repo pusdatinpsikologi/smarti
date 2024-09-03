@@ -26,15 +26,23 @@ new #[Layout('layouts.test')] class extends Component {
     {
         $this->testId = $id;
         $this->subtestId = $subtestId;
-        $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
+        $this->subtest = $this->testServices->getSubtestById(
+            $id,
+            $this->subtestId,
+        );
         $this->subtestName = $this->subtest->measuring_instrument;
     }
 }; ?>
 
 <div class="relative flex h-screen max-h-screen flex-col">
-    <div id="danger-overlayer" class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"></div>
+    <div
+        id="danger-overlayer"
+        class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
+    ></div>
     {{-- header --}}
-    <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
+    <div
+        class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
+    >
         <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
         <h2 class="font-quicksand text-3xl font-bold">
             {{ $subtestName }}
@@ -44,19 +52,25 @@ new #[Layout('layouts.test')] class extends Component {
     <div class="flex h-screen max-h-screen flex-1">
         {{-- camera & timer ui --}}
 
-        <div class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center">
-            <figure class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
+        <div
+            class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center"
+        >
+            <figure
+                class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
+            >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </figure>
 
-            <div id="clock"
-                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm">
+            <div
+                id="clock"
+                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+            >
                 <x-icon-timer />
                 <span id="timer" class="px-1 empty:px-0">00:00</span>
                 <input type="hidden" value="{{ 600 }}" />
             </div>
             @if ($subtestName != 'Interest and Careers')
-            <div class="mx-auto h-full w-0 border bg-gray-200"></div>
+                <div class="mx-auto h-full w-0 border bg-gray-200"></div>
             @endif
         </div>
 
@@ -64,25 +78,49 @@ new #[Layout('layouts.test')] class extends Component {
 
         @switch($subtestName)
             @case('Reading Comprehension')
-                <livewire:components.reading-comprehension-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
-            @break
+                <livewire:components.reading-comprehension-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
 
+                @break
             @case('Working Memory')
-                <livewire:components.working-memory-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
-            @break
+                <livewire:components.working-memory-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
 
+                @break
             @case('Quantitative')
-                <livewire:components.quantitative-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
-            @break
+                <livewire:components.quantitative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
 
+                @break
             @case('Perceptual Speed')
-                <livewire:components.perceptual-speed-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
+                <livewire:components.perceptual-speed-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
             @case('Interest and Careers')
-                <livewire:components.interest-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
-            @break
+                <livewire:components.interest-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
 
+                @break
             @default
-                <livewire:components.reading-comprehension-questions :test-id="$this->testId" :subtest-id="$this->subtestId" :subtest="$this->subtest" />
+                <livewire:components.reading-comprehension-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
         @endswitch
     </div>
 </div>
