@@ -134,7 +134,12 @@ new #[Layout('layouts.app')] class extends Component {
 
             <blockquote class="mt-8 text-center">
                 <h5 class="text-xl">Pembayaran Berhasil</h5>
-                <h6 class="text-3xl font-semibold">Rp 275.000</h6>
+                <h6 class="text-3xl font-semibold">
+                    Rp
+                    <span>
+                        {{ number_format($test->price, 0, ',', '.') }}
+                    </span>
+                </h6>
             </blockquote>
 
             <span

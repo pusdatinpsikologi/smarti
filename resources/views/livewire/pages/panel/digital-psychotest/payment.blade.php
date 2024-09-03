@@ -386,7 +386,10 @@ new #[Layout('layouts.app')] class extends Component {
                         <dd class="min-w-40 text-gray-500">
                             <p class="text-xs font-normal">Total Harga</p>
                             <strong class="text-lg font-bold">
-                                Rp 275.000
+                                Rp
+                                <span>
+                                    {{ number_format($test->price + $test->price / 10, 0, ',', '.') }}
+                                </span>
                             </strong>
                         </dd>
                         <dd class="min-w-40 text-gray-500">
