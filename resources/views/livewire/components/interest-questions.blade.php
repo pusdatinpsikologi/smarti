@@ -1,8 +1,9 @@
 <section class="flex w-full items-center justify-center pt-24">
-    <div class="flex w-full flex-row items-center gap-x-14 px-36">
-        <blockquote class="max-w-72 flex-1 text-gray-800">
+    <div class="flex w-full flex-col items-center gap-x-14 px-36">
+        <blockquote class="w-full flex-1 text-gray-800">
             <h5 class="text-base font-semibold">Instruksi</h5>
-            <div id="instruction"></div>
+            <br>
+            <div id="instruction" class="space-y-5"></div>
             <div class="hidden">
                 {{ $questionsParagraph }}
             </div>
@@ -25,13 +26,13 @@
                         instruction.innerHTML += `<h6>${instruction_title}</h6>`
 
                         instruction_content.forEach((content) => {
-                            instruction.innerHTML += `<p>${content}</p>`
+                            instruction.innerHTML += `<p class='text-gray-800'>${content}</p>`
                         })
                     }
                 "
             ></div>
         </blockquote>
-        <menu class="flex-1 space-y-5">
+        <menu class="w-full space-y-5">
             <h6 class="w-full text-right">
                 <span class="inline-block w-1/5 text-center">Disukai</span>
                 <span class="inline-block w-1/5 text-center">
@@ -40,7 +41,7 @@
             </h6>
 
             <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
+                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
             >
                 <p class="col-span-3 px-5 py-2.5">Membaca Novel Misteri</p>
                 <label
@@ -58,7 +59,7 @@
             </li>
 
             <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
+                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
             >
                 <p class="col-span-3 px-5 py-2.5">Menonton Film</p>
                 <label
@@ -76,7 +77,7 @@
             </li>
 
             <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
+                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
             >
                 <p class="col-span-3 px-5 py-2.5">Membersihkan Rumah</p>
                 <label
@@ -94,7 +95,7 @@
             </li>
 
             <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
+                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
             >
                 <p class="col-span-3 px-5 py-2.5">Mencuci Kendaraan</p>
                 <label
@@ -112,7 +113,7 @@
             </li>
 
             <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
+                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
             >
                 <p class="col-span-3 px-5 py-2.5">Bercocok Tanam</p>
                 <label
