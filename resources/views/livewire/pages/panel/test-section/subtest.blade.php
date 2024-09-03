@@ -55,7 +55,9 @@ new #[Layout('layouts.test')] class extends Component {
                 <span id="timer" class="px-1 empty:px-0">00:00</span>
                 <input type="hidden" value="{{ 600 }}" />
             </div>
+            @if ($subtestName != 'Interest and Careers')
             <div class="mx-auto h-full w-0 border bg-gray-200"></div>
+            @endif
         </div>
 
         {{-- question --}}
