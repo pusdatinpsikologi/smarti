@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\MyTestServices;
 use Livewire\Component;
+use Illuminate\Support\Facades\Session;
 
 class InterestQuestions extends Component
 {
@@ -14,8 +15,14 @@ class InterestQuestions extends Component
 
     public function boot()
     {
-        // $this->testServices = new MyTestServices();
+        $this->testServices = new MyTestServices();
     }
+
+    public function mount()
+    {
+        
+    }
+
     public function render()
     {
         return view('livewire.components.interest-questions');
