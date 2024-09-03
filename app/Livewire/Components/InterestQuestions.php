@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Components;
 
-use Livewire\Component;
 use App\Services\MyTestServices;
+use Livewire\Component;
 
 class InterestQuestions extends Component
 {
