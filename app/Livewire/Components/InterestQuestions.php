@@ -13,6 +13,8 @@ class InterestQuestions extends Component
     public $subtest;
     private $testServices;
 
+    public $questionAt;
+
     public function boot()
     {
         $this->testServices = new MyTestServices();
