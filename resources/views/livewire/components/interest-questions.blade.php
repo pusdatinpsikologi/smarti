@@ -13,6 +13,10 @@
                 <span class="inline-block text-center w-1/5">Disukai</span>
                 <span class="inline-block text-center w-1/5">Tidak Disukai</span>
             </h6>
+
+            <li class="grid grid-cols-5">
+                <p class="col-span-3 px-5 py-2.5">Membaca Novel Misteri</p>
+            </li>
         </menu>
     </div>
 </section>
