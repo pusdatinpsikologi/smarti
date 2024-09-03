@@ -48,6 +48,16 @@ class InterestQuestions extends Component
                 }
             }
         }
+
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        if (!empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
     }
 
     public function render()
