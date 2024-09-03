@@ -134,7 +134,12 @@ new #[Layout('layouts.app')] class extends Component {
 
             <blockquote class="mt-8 text-center">
                 <h5 class="text-xl">Pembayaran Berhasil</h5>
-                <h6 class="text-3xl font-semibold">Rp 275.000</h6>
+                <h6 class="text-3xl font-semibold">
+                    Rp
+                    <span>
+                        {{ number_format($test->price, 0, ',', '.') }}
+                    </span>
+                </h6>
             </blockquote>
 
             <span
@@ -147,16 +152,34 @@ new #[Layout('layouts.app')] class extends Component {
                 class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
             >
                 <ul>
-                    <menu>
+                    <menu
+                        x-data="{ showDetail: false }"
+                        class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
+                    >
+                        <button
+                            class="absolute left-0 top-0 z-10 flex h-full w-full"
+                            x-on:click="
+                                showDetail = ! showDetail
+                                event.target.parentNode.style.maxHeight = showDetail
+                                    ? event.target.nextElementSibling.offsetHeight +
+                                      event.target.nextElementSibling.nextElementSibling.offsetHeight +
+                                      'px'
+                                    : event.target.nextElementSibling.offsetHeight + 'px'
+                            "
+                        ></button>
                         <dt
                             class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
                         >
-                            Cara Bayar
+                            Detail Transaksi
                             <span
-                                class="ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
+                                class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                             >
                                 <i
-                                    class="h-0 w-2.5 rounded-full border border-blue-ui"
+                                    class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                                    x-bind:class="{ 'hidden': showDetail }"
+                                ></i>
+                                <i
+                                    class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
                                 ></i>
                             </span>
                         </dt>

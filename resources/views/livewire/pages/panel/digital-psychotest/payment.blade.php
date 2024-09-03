@@ -386,7 +386,10 @@ new #[Layout('layouts.app')] class extends Component {
                         <dd class="min-w-40 text-gray-500">
                             <p class="text-xs font-normal">Total Harga</p>
                             <strong class="text-lg font-bold">
-                                Rp 275.000
+                                Rp
+                                <span>
+                                    {{ number_format($test->price + $test->price / 10, 0, ',', '.') }}
+                                </span>
                             </strong>
                         </dd>
                         <dd class="min-w-40 text-gray-500">
@@ -435,13 +438,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <span
                         class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
                     >
-                        <span
+                        <i
                             class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
                             x-bind:class="{ 'hidden': showDetail }"
-                        ></span>
-                        <span
+                        ></i>
+                        <i
                             class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
-                        ></span>
+                        ></i>
                     </span>
                 </dt>
                 <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
