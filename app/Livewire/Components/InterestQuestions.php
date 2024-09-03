@@ -14,6 +14,9 @@ class InterestQuestions extends Component
     private $testServices;
 
     public $questionAt;
+    public $questionsLists;
+    public $totalQuestions;
+    public $questionsParagraph;
 
     public function boot()
     {
@@ -22,7 +25,7 @@ class InterestQuestions extends Component
 
     public function mount()
     {
-        
+
     }
 
     public function render()
