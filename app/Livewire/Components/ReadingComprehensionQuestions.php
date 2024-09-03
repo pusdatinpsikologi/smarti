@@ -154,9 +154,12 @@ class ReadingComprehensionQuestions extends Component
 
             if ($this->questionAt === $this->totalQuestions) {
                 $this->calculateSubtestScore();
+                return;
             }
         }
-
+        if ($this->questionAt == count($this->questionsLists) - 1) {
+            return;
+        }
         $this->changeSelectedAnswer($this->questionAt + 1);
 
         foreach ($this->subtest->questions as $items) {
