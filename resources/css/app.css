@@ -25,3 +25,18 @@
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
   }
+  .thin-scrollbar {
+    overflow-x: auto; /* atau overflow-y: auto; jika ingin scrollbar vertikal */
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+    height: 5px; /* Scrollbar horizontal */
+    width: 5px;  /* Scrollbar vertikal */
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #888; /* Warna scrollbar */
+    border-radius: 10px; 
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Warna track scrollbar */
+}
