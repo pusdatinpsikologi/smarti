@@ -126,6 +126,18 @@ class SubtestServices
                 'questions' => $this->questionServices->getWorkingMemoryQuestions(),
                 'status' => 'incomplete',
             ],
+            (object) [
+                'id' => 'diici4v3wjiig045u4mzjig6',
+                'order' => 7,
+                'name' => 'Sub Test 7',
+                'measuring_instrument' => 'Interest and Careers',
+                'settings' => (object) [
+                    'number_of_questions' => 10,
+                    'is_have_time_limit' => true,
+                ],
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions(),
+                'status' => 'incomplete',
+            ],
         ]);
 
         return $subtestResponse->all();
@@ -136,8 +148,8 @@ class SubtestServices
         $subtestResponse = collect([
             (object) [
                 'id' => 'diici4v3wjiig045u4mzjig6',
-                'order' => 1,
-                'name' => 'Sub Test 1',
+                'order' => 7,
+                'name' => 'Sub Test 7',
                 'measuring_instrument' => 'Interest and Careers',
                 'settings' => (object) [
                     'number_of_questions' => 10,
