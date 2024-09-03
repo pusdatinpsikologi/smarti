@@ -1,6 +1,6 @@
 <section class="flex w-full items-center justify-center pt-24">
-    <div class="grid grid-cols-6 px-36">
-        <blockquote class="col-span-2 text-gray-800">
+    <div class="w-full flex flex-row items-center px-36">
+        <blockquote class="max-w-72 flex-1 text-gray-800">
             <h6 class="text-base font-semibold">Instruksi</h6>
             <br>
             <p class="font-normal text-base">
@@ -8,6 +8,6 @@
                 paling tidak disukai.
             </p>
         </blockquote>
-        <menu class="col-span-4"></menu>
+        <menu class="flex-1 grow"></menu>
     </div>
 </section>
