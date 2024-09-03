@@ -4,8 +4,7 @@
             <h6 class="text-base font-semibold">Instruksi</h6>
             <br />
             <p class="text-base font-normal">
-                Pilih Satu Aktivitas yang paling disukai dan satu aktivitas yang
-                paling tidak disukai.
+                {{ $questionsParagraph }}
             </p>
         </blockquote>
         <menu class="flex-1 space-y-5">
