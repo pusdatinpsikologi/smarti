@@ -107,6 +107,8 @@ new #[Layout('layouts.test')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                 />
+
+                @break
             @case('Interest and Careers')
                 <livewire:components.interest-questions
                     :test-id="$this->testId"
