@@ -173,4 +173,44 @@ class InterestQuestions extends Component
             }
         }
     }
+
+    public function saveAnswer()
+    {
+        $isUpdated = false;
+        $allAnswer = session('answer', []);
+        foreach ($allAnswer as $index => $answer) {
+            if ($answer->questionId == $this->questionID) {
+                $allAnswer[$index]->answer = $this->selectedAnswer;
+                $isUpdated = true;
+                break;
+            }
+        }
+        if (!$isUpdated) {
+            $currentAnswer = (object) [
+                'subtestId' => $this->subtestId,
+                'questionId' => $this->questionID,
+                'answer' => $this->answer,
+            ];
+            $allAnswer[] = $currentAnswer;
+        }
+        session(['answer' => $allAnswer]);
+    }
+
+    public function calculateSubtestScore()
+    {
+        $subtestScore = $this->testServices->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId
+        );
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+
+        $this->redirectRoute(
+            'my-test/{id}/results',
+            $this->testId,
+            navigate: true
+        );
+    }
 }
