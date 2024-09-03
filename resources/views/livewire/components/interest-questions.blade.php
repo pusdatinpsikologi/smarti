@@ -1,11 +1,35 @@
 <section class="flex w-full items-center justify-center pt-24">
     <div class="flex w-full flex-row items-center gap-x-14 px-36">
         <blockquote class="max-w-72 flex-1 text-gray-800">
-            <h6 class="text-base font-semibold">Instruksi</h6>
-            <br />
-            <p class="text-base font-normal">
+            <h5 class="text-base font-semibold">Instruksi</h5>
+            <div id="instruction"></div>
+            <div class="hidden">
                 {{ $questionsParagraph }}
-            </p>
+            </div>
+            <div
+                class="text-base font-normal"
+                x-text="
+                    () => {
+                        const instruction = document.getElementById('instruction')
+                        const instruction_text = instruction.nextElementSibling.innerText
+                        const instructionTitle = document.createElement('h6')
+
+                        const [instruction_title, ...instruction_content] = instruction_text
+                            .trim()
+                            .replace(/\n/g, '')
+                            .split('-\t')
+
+                        instructionTitle.innerText = instruction_title
+                        const container = document.createElement('div')
+
+                        instruction.innerHTML += `<h6>${instruction_title}</h6>`
+
+                        instruction_content.forEach((content) => {
+                            instruction.innerHTML += `<p>${content}</p>`
+                        })
+                    }
+                "
+            ></div>
         </blockquote>
         <menu class="flex-1 space-y-5">
             <h6 class="w-full text-right">
