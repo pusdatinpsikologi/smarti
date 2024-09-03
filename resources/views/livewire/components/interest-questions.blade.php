@@ -1,4 +1,3 @@
-<div>
-    <p>interestQuestions</p>
-    {{-- In work, do what you enjoy. --}}
-</div>
+<section class="pt-24 w-full flex items-center justify-center">
+    
+</section>
