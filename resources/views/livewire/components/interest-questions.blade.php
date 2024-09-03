@@ -1,5 +1,5 @@
 <section class="flex w-full items-center justify-center pt-24">
-    <div class="w-full flex flex-row items-center px-36">
+    <div class="w-full flex flex-row items-center gap-x-14 px-36">
         <blockquote class="max-w-72 flex-1 text-gray-800">
             <h6 class="text-base font-semibold">Instruksi</h6>
             <br>
@@ -8,6 +8,11 @@
                 paling tidak disukai.
             </p>
         </blockquote>
-        <menu class="flex-1 grow"></menu>
+        <menu class="flex-1">
+            <h6 class="w-full text-right">
+                <span class="inline-block text-center w-1/5">Disukai</span>
+                <span class="inline-block text-center w-1/5">Tidak Disukai</span>
+            </h6>
+        </menu>
     </div>
 </section>
