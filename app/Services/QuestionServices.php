@@ -2764,7 +2764,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
             (object) [
                 'name' => 'Bagian 1',
                 'level' => null,
-                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan aktivitas tertentu. Dari keempat aktivitas, Anda diminta untuk memilih dua aktivitas dengan ketentuan:
+                'instructions' => 'Berikut ini Anda diberikan 10 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan aktivitas tertentu. Dari keempat aktivitas, Anda diminta untuk memilih dua aktivitas dengan ketentuan:
 -	Satu aktivitas yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
 -	Satu aktivitas yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
 ',
@@ -2846,7 +2846,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
             (object) [
                 'name' => 'Bagian 2',
                 'level' => null,
-                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan pekerjaan tertentu. Dari keempat pekerjaan, Anda diminta untuk memilih dua pekerjaan dengan ketentuan:
+                'instructions' => 'Berikut ini Anda diberikan 10 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan pekerjaan tertentu. Dari keempat pekerjaan, Anda diminta untuk memilih dua pekerjaan dengan ketentuan:
 -	Satu pekerjaan yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
 -	Satu pekerjaan yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
 ”
