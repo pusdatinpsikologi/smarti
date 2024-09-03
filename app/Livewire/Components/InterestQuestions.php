@@ -17,6 +17,8 @@ class InterestQuestions extends Component
     public $questionsLists;
     public $totalQuestions;
     public $questionsParagraph;
+    public $answer;
+    public $selectedAnswer;
 
     public function boot()
     {
@@ -65,5 +67,62 @@ class InterestQuestions extends Component
         }
 
         return false;
+    }
+
+    public function previous()
+    {
+        $this->dispatch('reload-browser');
+
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = '';
+        }
+
+        if ($this->questionAt <= 1) {
+            return;
+        }
+        $this->changeSelectedAnswer($this->questionAt - 1);
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
+    }
+
+    public function next()
+    {
+        $this->dispatch('reload-browser');
+
+        // save answer
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = '';
+
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
+        }
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+
+        foreach ($this->subtest->questions as $items) {
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
     }
 }
