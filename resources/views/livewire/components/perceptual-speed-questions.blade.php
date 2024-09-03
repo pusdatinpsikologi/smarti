@@ -1,5 +1,5 @@
-<section class="flex w-full flex-nowrap gap-0">
-    <article class="w-full py-44 pl-12 pr-24">
+<section class="flex h-auto w-full flex-nowrap gap-0 overflow-x-auto">
+    <article class="w-1/2 py-44 pl-12 pr-24">
         <h5
             class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
         >
@@ -16,7 +16,9 @@
         </div>
     </article>
 
-    <article class="mb-10 w-full py-44 pl-24 pr-32">
+    <article
+        class="no-scrollbar mb-10 ml-[50px] w-1/2 cursor-ns-resize overflow-y-scroll py-44 pl-24 pr-32"
+    >
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>
