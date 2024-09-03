@@ -19,7 +19,6 @@ class PerceptualSpeedQuestions extends Component
     private $testServices;
     public function boot()
     {
-        // dd($this->subtest);
         $this->testServices = new MyTestServices();
         $this->questionAt = Session::get('questionAt') ?? 1;
         foreach ($this->subtest->questions as $items) {
@@ -92,6 +91,7 @@ class PerceptualSpeedQuestions extends Component
 
     public function next()
     {
+        // dd($this->questionsLists[$this->questionAt]->description);
         // save answer
         // if (!empty($this->selectedAnswer)) {
         //     $this->answer = $this->selectedAnswer;
@@ -102,7 +102,6 @@ class PerceptualSpeedQuestions extends Component
         //         $this->calculateSubtestScore();
         //     }
         // }
-        // dd(count($this->questionsLists), $this->questionAt);
         if ($this->questionAt >= count($this->questionsLists)) {
             $this->changeSelectedAnswer(0);
         }
