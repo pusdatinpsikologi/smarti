@@ -25,7 +25,26 @@ class InterestQuestions extends Component
 
     public function mount()
     {
+        $this->questionAt = Session::get('questionAt') ?? 1;
 
+        foreach ($this->subtest->questions as $items) {
+            $this->questionsLists = array_merge(
+                ...array_map(
+                    fn($items) => $items->detail,
+                    $this->subtest->questions
+                )
+            );
+            $this->totalQuestions = count($this->questionsLists);
+            foreach ($items->detail as $item) {
+                if (
+                    $item->id ===
+                    $this->questionsLists[$this->questionAt - 1]->id
+                ) {
+                    $this->questionsParagraph = $items->instructions;
+                    break;
+                }
+            }
+        }
     }
 
     public function render()
