@@ -126,18 +126,6 @@ class SubtestServices
                 'questions' => $this->questionServices->getWorkingMemoryQuestions(),
                 'status' => 'incomplete',
             ],
-            (object) [
-                'id' => 'diici4v3wjiig045u4mzjig6',
-                'order' => 7,
-                'name' => 'Sub Test 7',
-                'measuring_instrument' => 'Interest and Careers',
-                'settings' => (object) [
-                    'number_of_questions' => 10,
-                    'is_have_time_limit' => true,
-                ],
-                'questions' => $this->questionServices->getInterestAndCarrersQuestions(),
-                'status' => 'incomplete',
-            ],
         ]);
 
         return $subtestResponse->all();
@@ -155,11 +143,58 @@ class SubtestServices
                     'number_of_questions' => 10,
                     'is_have_time_limit' => true,
                 ],
-                'questions' => $this->questionServices->getInterestAndCarrersQuestions(),
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions()[0],
+                'status' => 'incomplete',
+            ],
+            (object) [
+                'id' => 'diici4v3wjiig045u4mzjig6',
+                'order' => 2,
+                'name' => 'Sub Test 2',
+                'measuring_instrument' => 'Interest and Careers',
+                'settings' => (object) [
+                    'number_of_questions' => 10,
+                    'is_have_time_limit' => true,
+                ],
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions()[1],
+                'status' => 'incomplete',
+            ],
+            (object) [
+                'id' => 'diici4v3wjiig045u4mzjig6',
+                'order' => 3,
+                'name' => 'Sub Test 3',
+                'measuring_instrument' => 'Interest and Careers',
+                'settings' => (object) [
+                    'number_of_questions' => 10,
+                    'is_have_time_limit' => true,
+                ],
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions()[2],
+                'status' => 'incomplete',
+            ],
+            (object) [
+                'id' => 'diici4v3wjiig045u4mzjig6',
+                'order' => 4,
+                'name' => 'Sub Test 4',
+                'measuring_instrument' => 'Interest and Careers',
+                'settings' => (object) [
+                    'number_of_questions' => 10,
+                    'is_have_time_limit' => true,
+                ],
+                'questions' => $this->questionServices->getInterestAndCarrersQuestions()[3],
                 'status' => 'incomplete',
             ],
         ]);
 
+        dd($subtestResponse);
+
         return $subtestResponse->all();
+    }
+
+    public function getAllSubtestByType(string $type)
+    {
+        if (str_contains($type, 'Intelegensi')) {
+            return $this->getAllIntelligenceSubtests();
+        }
+
+        return $this->getAllInterestSubtests();
     }
 }

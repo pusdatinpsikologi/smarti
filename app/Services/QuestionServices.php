@@ -2764,7 +2764,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
             (object) [
                 'name' => 'Bagian 1',
                 'level' => null,
-                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan aktivitas tertentu. Dari keempat aktivitas, Anda diminta untuk memilih dua aktivitas dengan ketentuan:
+                'instructions' => 'Berikut ini Anda diberikan 10 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan aktivitas tertentu. Dari keempat aktivitas, Anda diminta untuk memilih dua aktivitas dengan ketentuan:
 -	Satu aktivitas yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
 -	Satu aktivitas yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
 ',
@@ -2846,7 +2846,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
             (object) [
                 'name' => 'Bagian 2',
                 'level' => null,
-                'instructions' => 'Berikut ini Anda diberikan 18 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan pekerjaan tertentu. Dari keempat pekerjaan, Anda diminta untuk memilih dua pekerjaan dengan ketentuan:
+                'instructions' => 'Berikut ini Anda diberikan 10 blok pernyataan. Tiap blok terdiri dari lima pernyataan yang menggambarkan pekerjaan tertentu. Dari keempat pekerjaan, Anda diminta untuk memilih dua pekerjaan dengan ketentuan:
 -	Satu pekerjaan yang paling Anda sukai dengan mengklik pilihan di kolom “Paling disukai”
 -	Satu pekerjaan yang paling Anda tidak sukai dengan mengklik pilihan di kolom “Paling tidak disukai”
 ”
@@ -2854,7 +2854,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                 'detail' => [
                     (object) [
                         'id' => 'f57ft7yqeakcyxfwqgjoa1l1',
-                        'order' => 1,
+                        'order' => 3,
                         'choices' => [
                             (object) [
                                 'id' => 'gm9pq4zjsb7w6z1fu6d9l6vc',
@@ -2885,7 +2885,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     ],
                     (object) [
                         'id' => 's1odyrccuvnbur9adn4au1ib',
-                        'order' => 2,
+                        'order' => 4,
                         'choices' => [
                             (object) [
                                 'id' => 'vq2tqgq370dufhahow0e3l6x',
@@ -2943,7 +2943,7 @@ Semakin tinggi angka yang Anda berikan, artinya semakin Anda mampu melaksanakan 
                 'detail' => [
                     (object) [
                         'id' => 'nvvk9k4llo96xrmvvsdlqt5j',
-                        'order' => 1,
+                        'order' => 5,
                         'choices' => [
                             (object) [
                                 'id' => 'd7goad4bjb9bbnvb2r11u5ln',
@@ -3000,7 +3000,7 @@ Semakin tinggi angka yang Anda berikan, semakin Anda menyukai pekerjaan tersebut
                 'detail' => [
                     (object) [
                         'id' => 'd3huna91k1om93e5dx8sy1os',
-                        'order' => 1,
+                        'order' => 6,
                         'choices' => [
                             (object) [
                                 'id' => 'n5yxxilnvnk5409igf8ass69',
