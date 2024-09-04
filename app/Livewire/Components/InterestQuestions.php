@@ -224,9 +224,10 @@ class InterestQuestions extends Component
 
     public function scalesAnswerHandler()
     {
+        // dd($this->questionID);
         $finalAnswers = [
             '_comment' => 'jawaban bagian 1 & 2',
-            'question_id' => '13edakodadlda31',
+            'question_id' => $this->questionID,
             'answer' => [],
         ];
 
