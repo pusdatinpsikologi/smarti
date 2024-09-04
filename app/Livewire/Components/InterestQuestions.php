@@ -81,7 +81,7 @@ class InterestQuestions extends Component
     public function selectQuestion($value)
     {
         $this->dispatch('reload-browser');
-
+        $this->selectedAnswers = [];
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -224,20 +224,21 @@ class InterestQuestions extends Component
 
     public function scalesAnswerHandler()
     {
-        // dd($this->questionID);
         $finalAnswers = [
             '_comment' => 'jawaban bagian 1 & 2',
             'question_id' => $this->questionID,
             'answer' => [],
         ];
-
         foreach ($this->selectedAnswers as $itemId => $answer) {
             $finalAnswers['answer'][] = (object) [
                 'item_code' => $itemId,
-                'score' => $answer['like'],
+                'like_score' => (int) $answer['like'],
+                'confident_score' => (int) $answer['confident'],
             ];
         }
-        // dd($this->selectedAnswers);
         dd($finalAnswers);
+        $finalAnswers = [];
+        // $this->selectedAnswers = [];
+        // dd($this->selectedAnswers);
     }
 }

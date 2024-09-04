@@ -165,20 +165,20 @@
                                         value="6"wire:model='selectedAnswers.{{ $item->item_code }}.like' />
                                 </label>
 
-                                <label for="trust-{{ $item->id }}"
+                                <label for="confident-{{ $item->id }}"
                                     class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]">
-                                    <input type="radio" name="trust-{{ $item->id }}" id="1"
-                                        value="1" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
-                                    <input type="radio" name="trust-{{ $item->id }}" id="2"
-                                        value="2" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
-                                    <input type="radio" name="trust-{{ $item->id }}" id="3"
-                                        value="3" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
-                                    <input type="radio" name="trust-{{ $item->id }}" id="4"
-                                        value="4" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
-                                    <input type="radio" name="trust-{{ $item->id }}" id="5"
-                                        value="5" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
-                                    <input type="radio" name="trust-{{ $item->id }}" id="6"
-                                        value="6" wire:model='selectedAnswers.{{ $item->item_code }}.trust' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="1"
+                                        value="1" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="2"
+                                        value="2" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="3"
+                                        value="3" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="4"
+                                        value="4" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="5"
+                                        value="5" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
+                                    <input type="radio" name="confident-{{ $item->id }}" id="6"
+                                        value="6" wire:model='selectedAnswers.{{ $item->item_code }}.confident' />
                                 </label>
                             </div>
                         </div>
