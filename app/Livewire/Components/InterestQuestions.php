@@ -16,6 +16,7 @@ class InterestQuestions extends Component
     public $questionsParagraph;
     public $answer;
     public $selectedAnswer;
+    public $selectedAnswers = [];
     public $questionID;
     public function boot()
     {
@@ -153,8 +154,8 @@ class InterestQuestions extends Component
 
     public function next()
     {
+        $this->scalesAnswerHandler();
         $this->dispatch('reload-browser');
-
         // save answer
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -219,5 +220,23 @@ class InterestQuestions extends Component
             $this->testId,
             navigate: true
         );
+    }
+
+    public function scalesAnswerHandler()
+    {
+        $finalAnswers = [
+            '_comment' => 'jawaban bagian 1 & 2',
+            'question_id' => '13edakodadlda31',
+            'answer' => [],
+        ];
+
+        foreach ($this->selectedAnswers as $itemId => $answer) {
+            $finalAnswers['answer'][] = (object) [
+                'item_code' => $itemId,
+                'score' => $answer['like'],
+            ];
+        }
+        // dd($this->selectedAnswers);
+        dd($finalAnswers);
     }
 }
