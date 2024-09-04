@@ -32,7 +32,10 @@
                 "
             ></div>
         </blockquote>
-        <menu class="w-full space-y-5">
+        <menu
+            x-data="{ isLiked: false, isDisliked: false }"
+            class="w-full space-y-5"
+        >
             <h6 class="w-full text-right">
                 <span class="inline-block w-1/5 text-center">Disukai</span>
                 <span class="inline-block w-1/5 text-center">
@@ -48,29 +51,27 @@
                         {{ $choice->description }}
                     </p>
                     <label
-                        for="+{{ $choice->id }}"
+                        for="__{{ $choice->id }}"
                         class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
                     >
                         <input
-                            id="+{{ $choice->id }}"
+                            id="__{{ $choice->id }}"
                             name="like"
                             type="radio"
-                            x-ref="__{{ $choice->id }}"
-                            x-on:change="console.log($refs.{{ $choice->id }}__.checked)"
-                            x-bind:disabled="$refs.{{ $choice->id }}__.checked"
+                            x-on:change="isLiked = '{{ $choice->id }}'"
+                            x-bind:disabled="isDisliked === '{{ $choice->id }}'"
                         />
                     </label>
                     <label
-                        for="-{{ $choice->id }}"
+                        for="{{ $choice->id }}__"
                         class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
                     >
                         <input
-                            id="-{{ $choice->id }}"
+                            id="{{ $choice->id }}__"
                             name="dislike"
                             type="radio"
-                            x-ref="{{ $choice->id }}__"
-                            x-on:change="console.log($refs.__{{ $choice->id }}.checked)"
-                            x-bind:disabled="$refs.__{{ $choice->id }}.checked"
+                            x-on:change="isDisliked = '{{ $choice->id }}'"
+                            x-bind:disabled="isLiked === '{{ $choice->id }}'"
                         />
                     </label>
                 </li>
