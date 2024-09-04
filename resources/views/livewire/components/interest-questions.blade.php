@@ -1,8 +1,9 @@
 <section class="flex w-full items-center justify-center pt-24">
-    <div class="flex w-full flex-row items-center gap-x-14 px-36">
-        <blockquote class="max-w-72 flex-1 text-gray-800">
+    <div class="flex w-full flex-col items-center gap-x-14 px-36">
+        <blockquote class="w-full flex-1 text-gray-800">
             <h5 class="text-base font-semibold">Instruksi</h5>
-            <div id="instruction"></div>
+            <br />
+            <div id="instruction" class="space-y-5"></div>
             <div class="hidden">
                 {{ $questionsParagraph }}
             </div>
@@ -25,13 +26,13 @@
                         instruction.innerHTML += `<h6>${instruction_title}</h6>`
 
                         instruction_content.forEach((content) => {
-                            instruction.innerHTML += `<p>${content}</p>`
+                            instruction.innerHTML += `<p class='text-gray-800'>${content}</p>`
                         })
                     }
                 "
             ></div>
         </blockquote>
-        <menu class="flex-1 space-y-5">
+        <menu class="w-full space-y-5">
             <h6 class="w-full text-right">
                 <span class="inline-block w-1/5 text-center">Disukai</span>
                 <span class="inline-block w-1/5 text-center">
@@ -39,95 +40,41 @@
                 </span>
             </h6>
 
-            <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
-            >
-                <p class="col-span-3 px-5 py-2.5">Membaca Novel Misteri</p>
-                <label
-                    for="+1"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
+            @foreach ($questionsLists[$this->questionAt - 1]->choices as $key => $choice)
+                <li
+                    class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-800"
                 >
-                    <input id="+1" type="radio" />
-                </label>
-                <label
-                    for="-1"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
-                >
-                    <input id="-1" type="radio" />
-                </label>
-            </li>
-
-            <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
-            >
-                <p class="col-span-3 px-5 py-2.5">Menonton Film</p>
-                <label
-                    for="+2"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
-                >
-                    <input id="+2" type="radio" />
-                </label>
-                <label
-                    for="-2"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
-                >
-                    <input id="-2" type="radio" />
-                </label>
-            </li>
-
-            <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
-            >
-                <p class="col-span-3 px-5 py-2.5">Membersihkan Rumah</p>
-                <label
-                    for="+3"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
-                >
-                    <input id="+3" type="radio" />
-                </label>
-                <label
-                    for="-3"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
-                >
-                    <input id="-3" type="radio" />
-                </label>
-            </li>
-
-            <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
-            >
-                <p class="col-span-3 px-5 py-2.5">Mencuci Kendaraan</p>
-                <label
-                    for="+4"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
-                >
-                    <input id="+4" type="radio" />
-                </label>
-                <label
-                    for="-4"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
-                >
-                    <input id="-4" type="radio" />
-                </label>
-            </li>
-
-            <li
-                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-gray-500"
-            >
-                <p class="col-span-3 px-5 py-2.5">Bercocok Tanam</p>
-                <label
-                    for="+5"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
-                >
-                    <input id="+5" type="radio" />
-                </label>
-                <label
-                    for="-5"
-                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
-                >
-                    <input id="-5" type="radio" />
-                </label>
-            </li>
+                    <p class="col-span-3 px-5 py-2.5">
+                        {{ $choice->description }}
+                    </p>
+                    <label
+                        for="+{{ $choice->id }}"
+                        class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
+                    >
+                        <input
+                            id="+{{ $choice->id }}"
+                            name="like"
+                            type="radio"
+                            x-ref="__{{ $choice->id }}"
+                            x-on:change="console.log($refs.{{ $choice->id }}__.checked)"
+                            x-bind:disabled="$refs.{{ $choice->id }}__.checked"
+                        />
+                    </label>
+                    <label
+                        for="-{{ $choice->id }}"
+                        class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
+                    >
+                        <input
+                            id="-{{ $choice->id }}"
+                            name="dislike"
+                            type="radio"
+                            x-ref="{{ $choice->id }}__"
+                            x-on:change="console.log($refs.__{{ $choice->id }}.checked)"
+                            x-bind:disabled="$refs.__{{ $choice->id }}.checked"
+                        />
+                    </label>
+                </li>
+            @endforeach
         </menu>
     </div>
 
@@ -137,7 +84,6 @@
         <button
             class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
             wire:click="previous"
-            disabled
         >
             Sebelumnya
         </button>
