@@ -54,6 +54,7 @@ class InterestQuestions extends Component
                 }
             }
         }
+        // dd($this->questionsLists[$this->questionAt - 1]->order);
     }
 
     public function render()
