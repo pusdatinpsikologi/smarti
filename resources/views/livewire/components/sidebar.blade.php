@@ -1,4 +1,4 @@
-<aside class="flex w-48 h-full flex-col gap-8 rounded-3xl bg-blue-ui">
+<aside class="flex h-full w-48 flex-col gap-8 rounded-3xl bg-blue-ui">
     <div class="mx-auto">
         <x-icon-fpsi-yellow-horizon class="h-[126px]" />
     </div>
@@ -30,7 +30,9 @@
 
         <div id="test-section">
             <div class="px-10">
-                <span class="text-sm font-bold text-white">Akun Anda</span>
+                <span class="text-sm font-bold text-white">
+                    {{ __('Akun Anda') }}
+                </span>
             </div>
 
             <x-sidebar-link
@@ -69,7 +71,9 @@
 
         <div id="transaction-section">
             <div class="px-10">
-                <span class="text-sm font-bold text-white">Transaksi</span>
+                <span class="text-sm font-bold text-white">
+                    {{ __('Transaksi') }}
+                </span>
             </div>
             <x-sidebar-link
                 :href="route('dashboard')"
@@ -95,5 +99,36 @@
                 </x-sidebar-link>
             @endcan
         </div>
+
+        @can('view-management')
+            <div id="manajement-section">
+                <div class="px-10">
+                    <span class="text-sm font-bold text-white">
+                        {{ __('Manajemen') }}
+                    </span>
+                </div>
+                <x-sidebar-link
+                    :href="route('monitoring')"
+                    wire:navigate
+                    :class="$currentRouteName ==='monitoring' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-wallet-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Monitoring') }}
+                </x-sidebar-link>
+
+                <x-sidebar-link
+                    :href="route('access')"
+                    wire:navigate
+                    :class="$currentRouteName ==='access' ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-ticket-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Akses') }}
+                </x-sidebar-link>
+            </div>
+        @endcan
     </nav>
 </aside>
