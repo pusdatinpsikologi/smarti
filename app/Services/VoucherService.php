@@ -82,90 +82,90 @@ class VoucherService
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'mzagrlexnkpfq60bxp1ynylm',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'kzooi13056lxvxtyiwavtfr7',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'lxh84c4352buvpu2jcpimk8a',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'smt3gvb1jlcu6d7dm1kyc8j7',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'hop1y02bh8fytmfs9o2v9boz',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'f33dngfra5xl8td44xb4n7be',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'of44ue3yuo91kxafp4m0cmeo',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'm9o5uwb4nnv1nii7dijom3xu',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'vmpwis1f5qv6eveyg2p3zu7k',
                         'A5O516O1FV',
                         'Voucher Test Intelligensi',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                 ],
                 Auth::user()->company_id,
@@ -188,90 +188,90 @@ class VoucherService
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'o9bslr7nu7ny1000to0i20sf',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'ayx7nwwzcwt1q29sbk9sxgxj',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'wj73zxwzal7xqkfmecbbq40u',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'c20ybapucavaodv9niqlzwce',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'lmc0gk7ywm53ua0m9svy6xto',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'lydnmkl32u9viy78nrjnexof',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'asmtj09uklbl7ulp0tnigung',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'rerc6czbqmyp5023fpcln95h',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                     new ViewVoucher(
                         'wfulsgm2j4cn1myp9reki0pt',
                         'A5O516O1TY',
                         'Voucher Test Minat Karir',
                         10,
-                        VoucherStatus::NOT_REDEEMED,
                         $this->dateService->getFormattedDateAndTime(),
-                        Auth::user()->company_id
+                        Auth::user()->company_id,
+                        VoucherStatus::NOT_REDEEMED
                     ),
                 ],
                 Auth::user()->company_id,
