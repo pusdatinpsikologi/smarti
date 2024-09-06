@@ -328,13 +328,23 @@
                 </button>
             </article>
         </fieldset>
-
-        <button
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            wire:click="next"
-            disabled="$this->isNextButtonDisabled"
-        >
-            Selanjutnya
-        </button>
+        @if ($this->questionsLists[$this->questionAt - 1]->order < 5)
+            <button
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
+                wire:click="next"
+                bind:disabled="!isDescriptionDisplayedProperly"
+            >
+                Selanjutnya
+            </button>
+        @else
+            <button
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
+                wire:click="next"
+                wire:poll.2s="checkIfNextDisabled"
+                {{ $isNextButtonDisabled ? 'disabled' : '' }}
+            >
+                Selanjutnya
+            </button>
+        @endif
     </div>
 </section>

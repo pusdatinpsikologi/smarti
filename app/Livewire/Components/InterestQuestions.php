@@ -18,6 +18,7 @@ class InterestQuestions extends Component
     public $selectedAnswer;
     public $selectedAnswers = [];
     public $questionID;
+    public $isNextButtonDisabled = true;
     public function boot()
     {
         $this->testServices = new MyTestServices();
@@ -289,21 +290,12 @@ class InterestQuestions extends Component
                 }
             }
         } else {
-            // Jika question_id tidak ada, tambahkan data baru
             $sessionAnswers[] = $finalAnswers;
         }
 
-        // Kosongkan selectedAnswers setelah diproses
         $this->selectedAnswers = [];
         $finalAnswers = [];
-
-        // Simpan kembali ke session
         Session::put('answers', $sessionAnswers);
-
-        // Debug session untuk memastikan tidak ada duplikasi
-        // dd(Session::get('answers'));
-
-        // Reset jawaban yang sudah diproses
     }
 
     public function resetAnswers()
@@ -318,8 +310,17 @@ class InterestQuestions extends Component
     {
         dd($this->questionsLists[$this->questionAt - 1]);
     }
-    public function getIsNextButtonDisabledProperty()
+    public function checkIfNextDisabled()
     {
-        return count($this->selectedAnswers) < count($this->questionsLists);
+        foreach ($this->selectedAnswers as $answer) {
+            if (!isset($answer['like']) || !isset($answer['confident'])) {
+                $this->isNextButtonDisabled = true;
+                return false;
+            }
+        }
+        // Contoh logika: Cek apakah semua pertanyaan telah dijawab
+        $this->isNextButtonDisabled =
+            count($this->selectedAnswers) <
+            count($this->questionsLists[$this->questionAt - 1]->choices);
     }
 }
