@@ -109,6 +109,12 @@ Route::middleware('auth')->group(function () {
     Volt::route('favorites', 'pages.panel.test-section.favorites')->name(
         'favorites'
     );
+
+    Volt::route('monitoring', 'pages.panel.management.monitoring')->name(
+        'monitoring'
+    );
+
+    Volt::route('access', 'pages.panel.management.access')->name('access');
 });
 
 require __DIR__ . '/auth.php';

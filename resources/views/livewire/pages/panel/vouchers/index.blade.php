@@ -50,15 +50,22 @@ new #[Layout('layouts.app')] class extends Component {
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
     <div class="flex flex-col gap-4 p-8">
-        <input
-            type="search"
-            placeholder="{{ __('Cari Nama Tes') }}"
-            class="w-80 border-none"
-            rounded-md
-            wire:model.live="query"
-            wire:input="searchVouchers"
-        />
-        <div class="flex gap-4">
+        <label
+            for="search-voucher"
+            class="flex items-center max-w-60 py-2.5 px-4 w-fit gap-x-1 border-b text-gray-500 border-gray-200"
+        >
+            <x-icon-search class="w-3.5 h-3.5" />
+            <input
+                id="search-voucher"
+                type="search"
+                placeholder="{{ __('Cari Tes') }}"
+                class="w-full border-none bg-transparent focus:border-none focus:outline-none focus:ring-0 p-0"
+                rounded-md
+                wire:model.live="query"
+                wire:input="searchVouchers"
+            />
+        </label>
+        <div class="flex flex-wrap gap-x-8">
             @foreach ($this->purchased_tests as $test)
                 <x-voucher-card :purchased_test="$test" />
             @endforeach
