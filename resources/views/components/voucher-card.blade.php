@@ -49,13 +49,13 @@
         </dl>
         <hr />
         <button
-            class="w-full rounded-lg border border-blue-500 bg-transparent px-3.5 py-2.5 text-sm font-medium text-blue-500  "
+            class="w-full rounded-lg border border-blue-500 bg-transparent px-3.5 py-2.5 text-sm font-medium text-blue-500"
             x-bind:class="{
                 'border-red-500 text-red-500':
-                    {{ count($purchased_test->vouchers) }} >
+                    {{ count($purchased_test->vouchers) }} <
                     {{ $purchased_test->total_voucher / 10 }},
                 'border-blue-500 text-blue-500':
-                    {{ count($purchased_test->vouchers) }} <
+                    {{ count($purchased_test->vouchers) }} >
                     {{ $purchased_test->total_voucher / 10 }},
             }"
         >
