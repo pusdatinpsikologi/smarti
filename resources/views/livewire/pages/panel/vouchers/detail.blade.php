@@ -63,21 +63,21 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-check-2 />
-                            19 Agustus 2024
+                            {{ $this->purchased_test->start_date }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            09.00 - 10.00 WIB
+                            {{ $this->purchased_test->schedule }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
-                            Kode Tes : 987654
+                            Kode Tes : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
                     <span
-                        class="rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
+                        class="text-nowrap rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
                     >
-                        Shift 1
+                        {{ $this->purchased_test->shift }}
                     </span>
                 </div>
             </li>
