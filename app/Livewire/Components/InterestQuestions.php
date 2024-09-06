@@ -84,7 +84,6 @@ class InterestQuestions extends Component
     {
         $this->dispatch('reload-browser');
         $this->selectedAnswers = [];
-        dd(Session::get('answers'));
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -298,18 +297,6 @@ class InterestQuestions extends Component
         Session::put('answers', $sessionAnswers);
     }
 
-    public function resetAnswers()
-    {
-        Session::put('answers', []);
-    }
-    public function seeAnswers()
-    {
-        dd($this->selectedAnswers);
-    }
-    public function seeTests()
-    {
-        dd($this->questionsLists[$this->questionAt - 1]);
-    }
     public function checkIfNextDisabled()
     {
         foreach ($this->selectedAnswers as $answer) {

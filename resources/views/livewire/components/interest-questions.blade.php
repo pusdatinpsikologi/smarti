@@ -99,17 +99,13 @@
                 >
                     <p class="text-center">
                         Seberapa
-                        <b class="text-[#0369A1]" wire:click="seeAnswers">
-                            Suka
-                        </b>
+                        <b class="text-[#0369A1]">Suka</b>
                         <br />
                         Anda dengan aktivitas ini
                     </p>
                     <p class="text-center">
                         Seberapa
-                        <b class="text-[#16A34A]" wire:click="resetAnswers">
-                            Yakin
-                        </b>
+                        <b class="text-[#16A34A]">Yakin</b>
                         <br />
                         Anda dengan aktivitas ini
                     </p>
@@ -140,10 +136,7 @@
 
             <section class="flex w-full gap-x-[97px] pb-[150px]">
                 <div class="w-[150px h-10">
-                    <h3
-                        class="mb-[6px] text-base font-semibold text-[#374151]"
-                        wire:click="seeTests"
-                    >
+                    <h3 class="mb-[6px] text-base font-semibold text-[#374151]">
                         Ketentuan
                     </h3>
                     <ol class="text-[12px]">
