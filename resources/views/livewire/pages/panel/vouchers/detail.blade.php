@@ -113,12 +113,14 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex items-center justify-between">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
-                            <x-icon-calendar-check-2 />
-                            ID : {{ $this->purchased_test->company_id }}
+                            <x-icon-calendar-clock />
+                            Berlaku sampai :
+                            {{ $this->purchased_test->end_date ?? '30 Agustus 2024' }}
                         </li>
                         <li class="flex items-center gap-x-2">
-                            <x-icon-clock-5 />
-                            PT. {{ $this->purchased_test->company_name }}
+                            <x-icon-users />
+                            {{ count($this->purchased_test->vouchers) }}
+                            Peserta
                         </li>
                     </ul>
                 </div>
