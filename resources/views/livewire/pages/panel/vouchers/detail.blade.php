@@ -81,7 +81,36 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                 </div>
             </li>
-            <li class="flex-1 space-y-4"></li>
+            <li class="flex-1 space-y-4">
+                <h6
+                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
+                >
+                    Klien
+                    <hr class="ml-4 w-full" />
+                </h6>
+
+                <div class="flex items-center justify-between">
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-calendar-check-2 />
+                            {{ $this->purchased_test->start_date }}
+                        </li>
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-clock-5 />
+                            {{ $this->purchased_test->schedule }}
+                        </li>
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-file-check-2 />
+                            Kode Tes : {{ $this->purchased_test->code }}
+                        </li>
+                    </ul>
+                    <span
+                        class="text-nowrap rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
+                    >
+                        {{ $this->purchased_test->shift }}
+                    </span>
+                </div>
+            </li>
             <li class="flex-1 space-y-4"></li>
         </menu>
     </blockquote>
