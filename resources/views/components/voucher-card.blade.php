@@ -2,7 +2,7 @@
     'purchased_test',
 ])
 
-<li
+<article
     class="mb-4 flex w-1/3 min-w-80 flex-1 max-w-80 cursor-pointer gap-4 overflow-clip rounded-xl border bg-white"
     wire:click="redirectToVoucherDetail('{{ $purchased_test->id }}')"
 >
@@ -18,4 +18,14 @@
             />
         </picture>
     </figure>
-</li>
+
+    <menu>
+        <h5></h5>
+        <h6></h6>
+        <dl>
+
+        </dl>
+        <hr>
+        <button></button>
+    </menu>
+</article>
