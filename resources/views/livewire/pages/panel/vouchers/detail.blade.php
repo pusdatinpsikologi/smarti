@@ -145,5 +145,21 @@ new #[Layout('layouts.app')] class extends Component {
                 Import Data Peserta baru
             </button>
         </label>
+        <label
+            for="new-participants-data-input"
+            class="mt-20 flex h-72 w-80 flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#FBFDE1_100%)] p-8 drop-shadow-sm"
+        >
+            <input
+                id="new-participants-data-input"
+                type="file"
+                class="hidden"
+            />
+            <x-icon-new-participants-data-input />
+            <button
+                class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
+            >
+                Import Data Peserta baru
+            </button>
+        </label>
     </article>
 </section>
