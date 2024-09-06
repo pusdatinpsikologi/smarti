@@ -102,7 +102,27 @@ new #[Layout('layouts.app')] class extends Component {
                     </ul>
                 </div>
             </li>
-            <li class="flex-1 space-y-4"></li>
+            <li class="flex-1 space-y-4">
+                <h6
+                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
+                >
+                    Voucher
+                    <hr class="ml-4 w-full" />
+                </h6>
+
+                <div class="flex items-center justify-between">
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-calendar-check-2 />
+                            ID : {{ $this->purchased_test->company_id }}
+                        </li>
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-clock-5 />
+                            PT. {{ $this->purchased_test->company_name }}
+                        </li>
+                    </ul>
+                </div>
+            </li>
         </menu>
     </blockquote>
 </section>
