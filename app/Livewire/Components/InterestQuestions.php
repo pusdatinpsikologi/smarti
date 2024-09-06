@@ -55,7 +55,8 @@ class InterestQuestions extends Component
                 }
             }
         }
-        // dd($this->questionsLists[$this->questionAt - 1]->order);
+        // dd($this->questionsLists, $this->subtest);
+        // dd($this->questionsLists[$this->questionAt - 1]->order < 5);
     }
 
     public function render()
@@ -82,6 +83,7 @@ class InterestQuestions extends Component
     {
         $this->dispatch('reload-browser');
         $this->selectedAnswers = [];
+        dd(Session::get('answers'));
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -150,6 +152,7 @@ class InterestQuestions extends Component
                 }
             }
         }
+        $this->selectedAnswers = [];
     }
 
     public function next()
@@ -224,11 +227,20 @@ class InterestQuestions extends Component
 
     public function scalesAnswerHandler()
     {
+        if (count($this->selectedAnswers) == 0) {
+            return;
+        }
+        // Ambil data jawaban yang tersimpan di session
+        $sessionAnswers = Session::get('answers', []);
+
+        // Struktur untuk jawaban baru yang ingin disimpan
         $finalAnswers = [
             '_comment' => 'jawaban bagian 1 & 2',
             'question_id' => $this->questionID,
             'answer' => [],
         ];
+
+        // Buat array dari jawaban yang dipilih
         foreach ($this->selectedAnswers as $itemId => $answer) {
             $finalAnswers['answer'][] = (object) [
                 'item_code' => $itemId,
@@ -236,9 +248,78 @@ class InterestQuestions extends Component
                 'confident_score' => (int) $answer['confident'],
             ];
         }
-        dd($finalAnswers);
+
+        // Cari apakah question_id sudah ada di session
+        $key = null;
+        foreach ($sessionAnswers as $index => $answerSet) {
+            if ($answerSet['question_id'] === $this->questionID) {
+                $key = $index; // Index ditemukan
+                break;
+            }
+        }
+
+        // Jika question_id sudah ada, perbarui answer yang ada
+        if ($key !== null) {
+            // Jika question_id sudah ada, cek dan update setiap item_code
+            foreach ($this->selectedAnswers as $itemId => $answer) {
+                $found = false;
+                foreach (
+                    $sessionAnswers[$key]['answer']
+                    as $index => $existingAnswer
+                ) {
+                    if ($existingAnswer->item_code === $itemId) {
+                        // Update jika item_code ditemukan
+                        $sessionAnswers[$key]['answer'][$index]->like_score =
+                            (int) $answer['like'];
+                        $sessionAnswers[$key]['answer'][
+                            $index
+                        ]->confident_score = (int) $answer['confident'];
+                        $found = true;
+                        break;
+                    }
+                }
+
+                // Jika item_code belum ada, tambahkan ke answer tanpa duplikasi
+                if (!$found) {
+                    $sessionAnswers[$key]['answer'][] = (object) [
+                        'item_code' => $itemId,
+                        'like_score' => (int) $answer['like'],
+                        'confident_score' => (int) $answer['confident'],
+                    ];
+                }
+            }
+        } else {
+            // Jika question_id tidak ada, tambahkan data baru
+            $sessionAnswers[] = $finalAnswers;
+        }
+
+        // Kosongkan selectedAnswers setelah diproses
+        $this->selectedAnswers = [];
         $finalAnswers = [];
-        // $this->selectedAnswers = [];
-        // dd($this->selectedAnswers);
+
+        // Simpan kembali ke session
+        Session::put('answers', $sessionAnswers);
+
+        // Debug session untuk memastikan tidak ada duplikasi
+        // dd(Session::get('answers'));
+
+        // Reset jawaban yang sudah diproses
+    }
+
+    public function resetAnswers()
+    {
+        Session::put('answers', []);
+    }
+    public function seeAnswers()
+    {
+        dd($this->selectedAnswers);
+    }
+    public function seeTests()
+    {
+        dd($this->questionsLists[$this->questionAt - 1]);
+    }
+    public function getIsNextButtonDisabledProperty()
+    {
+        return count($this->selectedAnswers) < count($this->questionsLists);
     }
 }
