@@ -30,55 +30,59 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
-
-    <div class="flex flex-col gap-4 p-8">
-        <div class="flex justify-between">
-            <div class="flex flex-col gap-2">
-                <div>
-                    <span class="text-xl font-semibold">
-                        {{ $this->purchased_test->name }}
-                    </span>
-                </div>
-                <div class="flex gap-10 text-sm">
-                    <div>
-                        <p>Kode Tes: {{ $this->purchased_test->code }}</p>
-                    </div>
-                    <div>
-                        <p>
-                            Jadwal: {{ $this->purchased_test->start_date }} -
-                            {{ $this->purchased_test->schedule }}
-                        </p>
-                    </div>
-                </div>
+<section class="grid grid-cols-12 gap-10 px-8 py-2.5">
+    <blockquote class="col-span-12">
+        <hgroup class="inline-flex items-center gap-x-4">
+            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
+                <x-icon-clipboard />
+                <span
+                    class="cursor-pointer text-sm font-medium"
+                    wire:click="backToPreviousPage"
+                >
+                    Tes Anda
+                </span>
             </div>
+            <x-icon-chevron-right />
+            <span class="text-black-ui">Detil</span>
+        </hgroup>
 
-            <div class="flex flex-col gap-2">
-                <div class="text-center">
-                    <span class="text-md font-semibold">
-                        {{ $this->purchased_test->total_voucher }}
-                        Voucher
-                    </span>
-                </div>
-                <div class="text-sm">
-                    <a
-                        wire:navigate
-                        href="/vouchers/{{ $this->purchased_test->id }}/distribution"
-                        class="text-center text-blue-500 hover:underline"
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+            {{ $this->purchased_test->name }}
+        </h2>
+
+        <menu class="mt-6 flex items-start gap-x-16">
+            <li class="flex-1 space-y-4">
+                <h6
+                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
+                >
+                    Jadwal Tes
+                    <hr class="ml-4 w-full" />
+                </h6>
+
+                <div class="flex items-center justify-between">
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-calendar-check-2 />
+                            19 Agustus 2024
+                        </li>
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-clock-5 />
+                            09.00 - 10.00 WIB
+                        </li>
+                        <li class="flex items-center gap-x-2">
+                            <x-icon-file-check-2 />
+                            Kode Tes : 987654
+                        </li>
+                    </ul>
+                    <span
+                        class="rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
                     >
-                        Distribusikan voucher
-                    </a>
-                    <p>Berlaku sampai dengan:</p>
-                    <p>
-                        {{ $this->purchased_test->vouchers[0]->expired_at }}
-                    </p>
+                        Shift 1
+                    </span>
                 </div>
-            </div>
-        </div>
-
-        <livewire:preview-participant
-            purchased_test_id="{{ $this->purchased_test->id }}"
-        />
-    </div>
-</div>
+            </li>
+            <li class="flex-1 space-y-4"></li>
+            <li class="flex-1 space-y-4"></li>
+        </menu>
+    </blockquote>
+</section>
