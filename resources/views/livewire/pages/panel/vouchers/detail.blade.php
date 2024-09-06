@@ -93,22 +93,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-check-2 />
-                            {{ $this->purchased_test->start_date }}
+                            ID : {{ $this->purchased_test->company_id }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            {{ $this->purchased_test->schedule }}
-                        </li>
-                        <li class="flex items-center gap-x-2">
-                            <x-icon-file-check-2 />
-                            Kode Tes : {{ $this->purchased_test->code }}
+                            PT. {{ $this->purchased_test->company_name }}
                         </li>
                     </ul>
-                    <span
-                        class="text-nowrap rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
-                    >
-                        {{ $this->purchased_test->shift }}
-                    </span>
                 </div>
             </li>
             <li class="flex-1 space-y-4"></li>
