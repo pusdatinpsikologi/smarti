@@ -137,6 +137,7 @@ new #[Layout('layouts.app')] class extends Component {
                 id="new-participants-data-import"
                 type="file"
                 class="hidden"
+                accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
             />
             <x-icon-new-participants-data-import />
             <button
@@ -153,6 +154,7 @@ new #[Layout('layouts.app')] class extends Component {
                 id="new-participants-data-input"
                 type="file"
                 class="hidden"
+                accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
             />
             <x-icon-new-participants-data-input />
             <button
