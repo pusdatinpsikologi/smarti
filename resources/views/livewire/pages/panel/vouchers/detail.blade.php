@@ -128,7 +128,7 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <article>
+    <article class="col-span-12 flex items-center justify-center gap-x-11">
         <label
             for="new-participants-data-import"
             class="mt-20 flex h-72 w-80 flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
