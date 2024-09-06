@@ -58,10 +58,10 @@ new #[Layout('layouts.app')] class extends Component {
             wire:model.live="query"
             wire:input="searchVouchers"
         />
-        <div class="flex gap-4">
+        <ul class="flex flex-wrap gap-x-8">
             @foreach ($this->purchased_tests as $test)
                 <x-voucher-card :purchased_test="$test" />
             @endforeach
-        </div>
+        </ul>
     </div>
 </div>
