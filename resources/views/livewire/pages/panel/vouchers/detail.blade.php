@@ -140,11 +140,11 @@ new #[Layout('layouts.app')] class extends Component {
                 accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
             />
             <x-icon-new-participants-data-import />
-            <button
+            <fieldset
                 class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white"
             >
                 Import Data Peserta baru
-            </button>
+            </fieldset>
         </label>
         <label
             for="new-participants-data-input"
@@ -157,11 +157,11 @@ new #[Layout('layouts.app')] class extends Component {
                 accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
             />
             <x-icon-new-participants-data-input />
-            <button
+            <fieldset
                 class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
             >
                 Import Data Peserta baru
-            </button>
+            </fieldset>
         </label>
     </article>
 </section>
