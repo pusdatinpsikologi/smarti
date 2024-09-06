@@ -2,26 +2,20 @@
     'purchased_test',
 ])
 
-<div
-    class="mb-4 flex w-1/2 cursor-pointer gap-4 rounded-lg border bg-white p-4"
+<li
+    class="mb-4 flex w-1/3 min-w-80 flex-1 max-w-80 cursor-pointer gap-4 overflow-clip rounded-xl border bg-white"
     wire:click="redirectToVoucherDetail('{{ $purchased_test->id }}')"
 >
-    <div class="flex flex-1 flex-col gap-1">
-        <p class="text-lg font-bold">
-            {{ $purchased_test->name }}
-        </p>
-        <p>Kode Tes: {{ $purchased_test->code }}</p>
-        <section>
-            <p>Jadwal:</p>
-            <p>
-                {{ $purchased_test->start_date }},
-                {{ $purchased_test->schedule }}
-            </p>
-        </section>
-    </div>
-    <div class="flex items-center justify-center">
-        <span class="text-lg font-semibold">
-            {{ $purchased_test->total_voucher }}x
-        </span>
-    </div>
-</div>
+    <figure class="">
+        <picture>
+            <source
+                media="(width >= 0px)"
+                srcset="/images/test-thumbnail-test_intelegensi_(IQ).jpg"
+            />
+            <img
+                src="/images/test-thumbnail-test_intelegensi_(IQ).jpg"
+                alt="Thumbnail - Test Intelegensi (IQ)"
+            />
+        </picture>
+    </figure>
+</li>
