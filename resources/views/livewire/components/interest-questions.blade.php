@@ -82,7 +82,9 @@
     @else
         <section class="w-full bg-[#F7FBFF] px-16">
             <blockquote class="mt-52 max-w-[500px] flex-1 text-gray-800">
-                <h6 class="text-base font-semibold">Instruksi</h6>
+                <h6 class="text-base font-semibold" wire:click="seeAnswer">
+                    Instruksi
+                </h6>
                 <br />
                 {{-- instruction --}}
                 <p class="text-base font-normal">

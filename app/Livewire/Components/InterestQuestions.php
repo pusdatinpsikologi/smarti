@@ -83,13 +83,13 @@ class InterestQuestions extends Component
     public function selectQuestion($value)
     {
         $this->dispatch('reload-browser');
+        $this->scalesAnswerHandler();
         $this->selectedAnswers = [];
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
             $this->selectedAnswer = '';
         }
-
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
         foreach ($this->subtest->questions as $items) {
@@ -140,6 +140,7 @@ class InterestQuestions extends Component
         if ($this->questionAt <= 1) {
             return;
         }
+        $this->scalesAnswerHandler();
         $this->changeSelectedAnswer($this->questionAt - 1);
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
@@ -227,7 +228,7 @@ class InterestQuestions extends Component
 
     public function scalesAnswerHandler()
     {
-        if (count($this->selectedAnswers) == 0) {
+        if (count($this->selectedAnswers) < 6) {
             return;
         }
         // Ambil data jawaban yang tersimpan di session
@@ -296,7 +297,10 @@ class InterestQuestions extends Component
         $finalAnswers = [];
         Session::put('answers', $sessionAnswers);
     }
-
+    public function seeAnswer()
+    {
+        dd(Session::get('answers'));
+    }
     public function checkIfNextDisabled()
     {
         foreach ($this->selectedAnswers as $answer) {
