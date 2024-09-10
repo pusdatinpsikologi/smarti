@@ -45,7 +45,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function pay()
     {
-        $this->getPurchasedTest();
         $this->redirectRoute(
             'digital-psychotest/{id}/detail/payment',
             $this->testId,
