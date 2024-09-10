@@ -36,9 +36,7 @@ new #[Layout('layouts.app')] class extends Component {
         if (Session::has('my-test')) {
             $existingTests = Session::get('my-test');
 
-            if (in_array($this->test, $existingTests)) {
-                $my_test = array_merge($existingTests, $my_test);
-            }
+            $my_test = array_merge($existingTests, $my_test);
         }
 
         $my_test = $this->testServices->setPurchasedTest($my_test);
