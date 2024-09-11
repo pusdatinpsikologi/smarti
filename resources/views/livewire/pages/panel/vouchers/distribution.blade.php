@@ -7,7 +7,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
-use Spatie\LivewireFilepond\WithFilePond;
 use App\Services\DateService;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\TestInvitationForGuests;
@@ -16,8 +15,6 @@ use Illuminate\Support\Facades\Log;
 use App\Services\VoucherService;
 
 new #[Layout('layouts.app')] class extends Component {
-    use WithFilePond;
-
     private $voucherService;
     private $dateService;
 
@@ -299,21 +296,6 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex flex-col gap-4">
-                                <div>
-                                    <x-filepond::upload
-                                        wire:model="file"
-                                        multiple
-                                    />
-
-                                    @error('file')
-                                        <span
-                                            class="error text-sm text-red-500"
-                                        >
-                                            {{ $message }}
-                                        </span>
-                                    @enderror
-                                </div>
-
                                 <x-secondary-button
                                     class="w-full px-4 py-[14px] text-xs"
                                     wire:click="previewListOfUser"

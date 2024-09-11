@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <x-head>
-        @filepondScripts
-    </x-head>
+    <x-head />
 
     <x-body>
         <div class="relative flex min-h-screen px-4 py-4 dark:bg-gray-900">

@@ -4,12 +4,9 @@ use App\Imports\UsersImport;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Spatie\LivewireFilepond\WithFilePond;
 use App\Livewire\Components\TextEditor;
 
 new #[Layout('layouts.app')] class extends Component {
-    use WithFilePond;
-
     #[Validate('required|mimes:xlsx,xls,csv|max:2048')]
     public $file;
 
@@ -65,8 +62,6 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="mt-20 flex flex-col gap-12">
     <div class="border-2 border-dashed p-4">
-        <x-filepond::upload wire:model="file" multiple />
-
         <div class="flex items-center justify-center gap-2">
             <x-secondary-button type="submit" wire:click="previewListOfUsers">
                 {{ __('Preview Data') }}
