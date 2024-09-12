@@ -110,7 +110,9 @@ class MyTestServices
                         'number_of_questions' => 10,
                         'is_have_time_limit' => false,
                     ],
-                    'subtests' => $this->subtestServices->getAllIntelligenceSubtests(),
+                    'subtests' => $this->subtestServices->getAllSubtestByType(
+                        $testRequest->name
+                    ),
                     'is_favorite' => $testRequest->is_favorite,
                 ];
             })
@@ -144,7 +146,9 @@ class MyTestServices
                         'number_of_questions' => 10,
                         'is_have_time_limit' => false,
                     ],
-                    'subtests' => $this->subtestServices->getAllIntelligenceSubtests(),
+                    'subtests' => $this->subtestServices->getAllSubtestByType(
+                        $testRequest->name
+                    ),
                     'price' => $testRequest->price,
                     'price_status' => $testRequest->price_status,
                     'is_favorite' => $testRequest->is_favorite,

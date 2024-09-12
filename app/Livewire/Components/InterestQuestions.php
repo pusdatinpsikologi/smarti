@@ -19,6 +19,7 @@ class InterestQuestions extends Component
     public $selectedAnswers = [];
     public $questionID;
     public $isNextButtonDisabled = true;
+
     public function boot()
     {
         $this->testServices = new MyTestServices();
@@ -36,6 +37,7 @@ class InterestQuestions extends Component
                 )
             );
             $this->totalQuestions = count($this->questionsLists);
+
             foreach ($items->detail as $item) {
                 if (
                     $item->id ===
