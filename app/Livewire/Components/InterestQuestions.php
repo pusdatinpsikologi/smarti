@@ -56,8 +56,6 @@ class InterestQuestions extends Component
                 }
             }
         }
-        // dd($this->questionsLists, $this->subtest);
-        // dd($this->questionsLists[$this->questionAt - 1]->order < 5);
     }
 
     public function render()

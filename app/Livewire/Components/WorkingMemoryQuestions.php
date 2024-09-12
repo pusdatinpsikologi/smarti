@@ -11,6 +11,7 @@ class WorkingMemoryQuestions extends Component
     public int $questionAt;
     public string $testId;
     public string $subtestId;
+    private $intelligenceTestService;
 
     public string $correctAnswer;
     public $answer;
@@ -76,7 +77,7 @@ class WorkingMemoryQuestions extends Component
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
-            $this->selectedAnswer = "";
+            $this->selectedAnswer = '';
         }
 
         $this->questionAt = $value;
@@ -123,7 +124,7 @@ class WorkingMemoryQuestions extends Component
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
-            $this->selectedAnswer = "";
+            $this->selectedAnswer = '';
         }
 
         if ($this->questionAt <= 1) {
@@ -146,12 +147,12 @@ class WorkingMemoryQuestions extends Component
     public function next()
     {
         $this->dispatch('reload-browser');
-        
+
         // save answer
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
-            $this->selectedAnswer = "";
+            $this->selectedAnswer = '';
 
             if ($this->questionAt === $this->totalQuestions) {
                 $this->calculateSubtestScore();
@@ -197,7 +198,7 @@ class WorkingMemoryQuestions extends Component
 
     public function calculateSubtestScore()
     {
-        $subtestScore = $this->testServices->calculateSubtestScore(
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
             $this->testId,
             $this->subtestId
         );

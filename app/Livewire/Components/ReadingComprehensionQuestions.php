@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Components;
 
-use App\Services\MyTestServices;
+use App\Services\IntelligenceTestService;
 use Livewire\Component;
 use Illuminate\Support\Facades\Session;
 
@@ -15,7 +15,7 @@ class ReadingComprehensionQuestions extends Component
     public $questionsParagraph;
     public $questionAt;
     public $questionID;
-    private $testServices;
+    private $intelligenceTestService;
 
     public $subtest;
     public string $subtestId;
@@ -23,7 +23,7 @@ class ReadingComprehensionQuestions extends Component
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
+        $this->intelligenceTestService = new IntelligenceTestService();
     }
 
     public function mount()
@@ -199,7 +199,7 @@ class ReadingComprehensionQuestions extends Component
 
     public function calculateSubtestScore()
     {
-        $subtestScore = $this->testServices->calculateSubtestScore(
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
             $this->testId,
             $this->subtestId
         );

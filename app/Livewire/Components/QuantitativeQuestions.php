@@ -1,10 +1,11 @@
 <?php
 
 namespace App\Livewire\Components;
+
+use App\Services\IntelligenceTestService;
 use Livewire\Component;
 
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTestServices;
 
 class QuantitativeQuestions extends Component
 {
@@ -17,14 +18,15 @@ class QuantitativeQuestions extends Component
     public $questionInfo;
     public string $testId;
     public string $subtestId;
-    private $testServices;
+    private $intelligenceTestService;
 
     public $selectedAnswer;
     public string $questionID;
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
+        $this->intelligenceTestService = new IntelligenceTestService();
+
         $this->questionAt = Session::get('questionAt') ?? 1;
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
@@ -178,7 +180,7 @@ class QuantitativeQuestions extends Component
     }
     public function calculateSubtestScore()
     {
-        $subtestScore = $this->testServices->calculateSubtestScore(
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
             $this->testId,
             $this->subtestId
         );
