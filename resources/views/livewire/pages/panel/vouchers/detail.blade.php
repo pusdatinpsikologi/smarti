@@ -28,6 +28,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->purchased_test_id,
         );
     }
+
+    public function backToPreviousPage()
+    {
+        $this->redirectRoute('vouchers', navigate: true);
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 px-8 py-2.5">
@@ -39,11 +44,13 @@ new #[Layout('layouts.app')] class extends Component {
                     class="cursor-pointer text-sm font-medium"
                     wire:click="backToPreviousPage"
                 >
-                    Tes Anda
+                    {{ __('Voucher') }}
                 </span>
             </div>
             <x-icon-chevron-right />
-            <span class="text-black-ui">Detil</span>
+            <span class="text-sm font-semibold text-black-ui">
+                {{ __('Distribusi') }}
+            </span>
         </hgroup>
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
