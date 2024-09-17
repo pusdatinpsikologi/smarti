@@ -58,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
-        // $this->addParticipantData();
+        $this->addParticipantData();
         $this->addUserAge();
         $this->assignVoucherToUser();
 
@@ -73,14 +73,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->setItemsPerPage();
     }
 
-    // private function addParticipantData()
-    // {
-    //     $inputted_participant = $this->form->validated();
-    //     $this->participant_data = array_merge(
-    //         $this->participant_data,
-    //         $inputted_participant,
-    //     );
-    // }
+    private function addParticipantData()
+    {
+        $inputted_participant = $this->form->validated();
+        $this->participant_data = array_merge(
+            $this->participant_data,
+            $inputted_participant,
+        );
+    }
 
     public function setItemsPerPage()
     {
