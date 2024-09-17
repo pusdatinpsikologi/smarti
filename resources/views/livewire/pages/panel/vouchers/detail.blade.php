@@ -13,7 +13,9 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
 
-    public $itemsPerPage = 10;
+    public $itemsPerPage = 1;
+
+    public $rendered_users;
 
     public $purchased_test;
 
@@ -41,6 +43,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->voucherService->getVoucherDetailByPurchasedTest(
                 $this->purchased_test_id,
             );
+
+        $this->setItemsPerPage();
     }
 
     public function backToPreviousPage()
@@ -56,6 +60,15 @@ new #[Layout('layouts.app')] class extends Component {
         array_push($this->purchased_test->users, (object) $this->input_user);
 
         $this->saveAction();
+    }
+
+    public function setItemsPerPage()
+    {
+        $this->rendered_users = array_slice(
+            $this->purchased_test->users,
+            0,
+            $this->itemsPerPage,
+        );
     }
 
     private function addUserAge()
@@ -308,7 +321,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <hr class="col-span-12" />
 
-    @if ($this->purchased_test->users)
+    @if ($this->rendered_users)
         <article class="col-span-12 flex flex-col gap-y-8">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <div class="flex flex-row items-center gap-x-2.5">
@@ -352,11 +365,12 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach (array_fill(0, 5, null) as $key => $item)
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    x-on:click="itemsPerPage = {{ ($key + 1) * 10 }}"
+                                    x-on:click="itemsPerPage = {{ ($key + 1) * 1 }}"
+                                    wire:click="setItemsPerPage"
                                 >
-                                    {{ ($key + 1) * 10 }}
+                                    {{ ($key + 1) * 1 }}
                                     <x-icon-check
-                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 10 }}"
+                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}"
                                     />
                                 </li>
                             @endforeach
@@ -452,7 +466,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </tr>
                 </thead>
                 <tbody class="flex w-full flex-col">
-                    @foreach ($this->purchased_test->users as $key => $user)
+                    @foreach ($this->rendered_users as $key => $user)
+                        @if ($key === $itemsPerPage)
+                            @break
+                        @endif
+
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                         >
