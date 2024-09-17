@@ -56,6 +56,16 @@ new #[Layout('layouts.app')] class extends Component {
         array_push($this->purchased_test->users, (object) $this->input_user);
         dd($this->purchased_test);
     }
+
+    function getFirstUnusedVoucher($vouchers)
+    {
+        foreach ($vouchers as $voucher) {
+            if ($voucher->user === null) {
+                return $voucher;
+            }
+        }
+        return null;
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 px-8 py-2.5">
