@@ -174,6 +174,15 @@ new #[Layout('layouts.app')] class extends Component {
                             class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                         />
                     </label>
+                    <label for="birth_date" class="col-span-1 space-y-2.5">
+                        <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
+                        <input
+                            id="birth_date"
+                            type="date"
+                            placeholder="01/01/2000"
+                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                        />
+                    </label>
                 </menu>
                 <button
                     class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
