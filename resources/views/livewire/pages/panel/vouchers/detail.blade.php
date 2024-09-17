@@ -338,6 +338,52 @@ new #[Layout('layouts.app')] class extends Component {
                         </th>
                     </tr>
                 </thead>
+                <tbody class="flex w-full flex-col">
+                    @foreach (array_fill(0, $itemsPerPage, null) as $key)
+                        <tr
+                            class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                        >
+                            <td class="text-left">
+                                <input type="checkbox" />
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                            >
+                                Emilia Regar
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                            >
+                                emil@email.com
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                P
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                20
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                123XRT
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center"
+                            >
+                                Aktif
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center"
+                            >
+                                <x-icon-pencil-line class="mx-auto" />
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
             </table>
         </article>
     @else
