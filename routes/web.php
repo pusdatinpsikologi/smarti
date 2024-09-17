@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\ImportController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Volt::route('/', 'pages.auth.login');
+
+Route::get('/import', [ImportController::class, 'import'])->name('import');
+
+Volt::route('user-import', 'pages.panel.user-import')->name('user-import');
 
 Route::middleware('test-participants')->group(function () {
     Volt::route('guest/register', 'pages.guest.register')->name(

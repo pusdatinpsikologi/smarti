@@ -22,12 +22,11 @@ return new class extends Migration {
             $table
                 ->foreign('question_category_id')
                 ->references('id')
-                ->on('questions');
+                ->on('question_categories');
             $table->string('name', length: 255);
             $table->text('description');
-            $table->text('code')->unique();
             $table->enum('level', ['easy', 'medium', 'hard']);
-            $table->text('attachment');
+            $table->text('attachment')->nullable();
             $table->jsonb('choices');
             $table->softDeletes('deleted_at');
             $table->timestamps();
