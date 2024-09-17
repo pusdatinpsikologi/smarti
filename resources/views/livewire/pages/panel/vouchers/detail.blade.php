@@ -204,6 +204,24 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="col-span-12" />
 
     @if ($this->purchased_test->users)
+        <article class="col-span-12 flex flex-col gap-y-8">
+            <hgroup class="flex w-full flex-row items-center justify-between">
+                <div class="flex flex-row items-center gap-x-2.5">
+                    <label
+                        for="search-voucher"
+                        class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
+                    >
+                        <x-icon-search class="h-3.5 w-3.5" />
+                        <input
+                            id="search-voucher"
+                            type="search"
+                            placeholder="{{ __('Cari') }}"
+                            class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
+                        />
+                    </label>
+                </div>
+            </hgroup>
+        </article>
     @else
         <article
             x-data="{ showModalInputParticipants: false }"
