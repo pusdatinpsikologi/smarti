@@ -46,12 +46,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
-        $user_birth_date = DateTime::createFromFormat(
-            'Y-m-d',
-            $this->input_user['birth_date'],
-        );
-
-        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
+        $this->addUserAge();
 
         array_push($this->purchased_test->users, (object) $this->input_user);
         dd($this->purchased_test);
@@ -65,6 +60,16 @@ new #[Layout('layouts.app')] class extends Component {
             }
         }
         return null;
+    }
+
+    function addUserAge()
+    {
+        $user_birth_date = DateTime::createFromFormat(
+            'Y-m-d',
+            $this->input_user['birth_date'],
+        );
+
+        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
     }
 }; ?>
 
