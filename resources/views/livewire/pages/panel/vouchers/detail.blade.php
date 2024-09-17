@@ -135,7 +135,10 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <article class="col-span-12 flex items-center justify-center gap-x-11">
+    <article
+        x-data="{ showModalInputParticipants: false }"
+        class="col-span-12 flex items-center justify-center gap-x-11"
+    >
         <label
             for="new-participants-data-import"
             class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
@@ -153,22 +156,16 @@ new #[Layout('layouts.app')] class extends Component {
                 Import Data Peserta baru
             </fieldset>
         </label>
-        <label
-            for="new-participants-data-input"
+        <button
+            x-on:click="showModalInputParticipants = true"
             class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#FBFDE1_100%)] p-8 drop-shadow-sm"
         >
-            <input
-                id="new-participants-data-input"
-                type="file"
-                class="hidden"
-                accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-            />
             <x-icon-new-participants-data-input />
             <fieldset
                 class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
             >
-                Import Data Peserta baru
+                Input Data Peserta baru
             </fieldset>
-        </label>
+        </button>
     </article>
 </section>
