@@ -327,7 +327,7 @@ new #[Layout('layouts.app')] class extends Component {
                             Kode Voucher
                         </th>
                         <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
                         >
                             Status
                         </th>
@@ -349,32 +349,32 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                             >
-                                Emilia Regar
+                                {{ $user->participant_name ?? '' }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
                             >
-                                emil@email.com
+                                {{ $user->email_address ?? '' }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                P
+                                {{ substr($user->gender_type, 0, 1) ?? '' }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                20
+                                {{ $user->age ?? '' }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                123XRT
+                                {{ $user->voucher_code ?? '' }}
                             </td>
                             <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center"
+                                class="line-clamp-1 min-w-40 max-w-40 text-center"
                             >
-                                Aktif
+                                {{ $user->voucher_status ?? '' }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center"
