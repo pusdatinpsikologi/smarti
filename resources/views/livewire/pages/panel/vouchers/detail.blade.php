@@ -204,7 +204,32 @@ new #[Layout('layouts.app')] class extends Component {
                             id="gender_type"
                             type="hidden"
                             x-bind:value="genderType"
-                        />                   
+                        />
+                        <ul
+                            x-show="showList"
+                            class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
+                        >
+                            <li
+                                class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                                x-on:click="
+                                    genderType = 'Laki-laki'
+                                    showList = false
+                                    document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                                "
+                            >
+                                Laki-laki
+                            </li>
+                            <li
+                                class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                                x-on:click="
+                                    genderType = 'Perempuan'
+                                    showList = false
+                                    document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                                "
+                            >
+                                Perempuan
+                            </li>
+                        </ul>
                     </label>
                 </menu>
                 <button
