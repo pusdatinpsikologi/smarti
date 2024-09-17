@@ -4,7 +4,7 @@ namespace App\Livewire\Forms;
 
 use Livewire\Form;
 
-class CompanyFilling extends Form
+class ParticipantFilling extends Form
 {
     public string $participant_name = '';
     public string $email_address = '';
