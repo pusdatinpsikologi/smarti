@@ -15,6 +15,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $purchased_test = [];
 
+    public $users = [];
+
     public function boot()
     {
         $this->voucherService = new VoucherService();
