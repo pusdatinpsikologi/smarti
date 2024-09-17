@@ -13,6 +13,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
 
+    public $itemsPerPage = 10;
+
     public $purchased_test;
 
     public $input_user = [
@@ -93,7 +95,13 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section class="grid grid-cols-12 gap-10 px-8 py-2.5">
+<section
+    x-data="{
+        'itemsPerPage': @entangle('itemsPerPage'),
+        'showItemsPerPageDropdown': false,
+    }"
+    class="grid grid-cols-12 gap-10 px-8 py-2.5"
+>
     <blockquote class="col-span-12">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -196,11 +204,6 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="col-span-12" />
 
     @if ($this->purchased_test->users)
-        <article
-            class="col-span-12 flex items-center justify-center gap-x-11"
-        >
-        
-    </article>
     @else
         <article
             x-data="{ showModalInputParticipants: false }"
@@ -311,7 +314,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </label>
                     </menu>
                     <button
-                        class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
+                        class="w-full rounded-xl bg-blue-ui py-3.5 text-base font-semibold text-white"
                     >
                         Tambah Peserta
                     </button>
