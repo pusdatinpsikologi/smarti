@@ -219,6 +219,44 @@ new #[Layout('layouts.app')] class extends Component {
                             class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
                         />
                     </label>
+
+                    <label
+                        class="relative w-20 select-none rounded-lg border bg-white shadow-text-input"
+                    >
+                        <button
+                            class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
+                            x-on:click="showItemsPerPageDropdown = !showItemsPerPageDropdown"
+                        >
+                            <span
+                                class="textgr text-base font-medium"
+                                x-text="itemsPerPage"
+                            ></span>
+
+                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                        </button>
+
+                        <ul
+                            class="absolute left-0 top-12 z-20 w-full rounded-lg border bg-white"
+                            x-bind:class="{
+                                'hidden': !showItemsPerPageDropdown
+                                'block': showItemsPerPageDropdown
+                            }"
+                            x-on:click.away="showItemsPerPageDropdown = false"
+                            x-show="showItemsPerPageDropdown"
+                        >
+                            @foreach (array_fill(0, 5, null) as $key => $item)
+                                <li
+                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
+                                    x-on:click="itemsPerPage = {{ ($key + 1) * 10 }}"
+                                >
+                                    {{ ($key + 1) * 10 }}
+                                    <x-icon-check
+                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 10 }}"
+                                    />
+                                </li>
+                            @endforeach
+                        </ul>
+                    </label>
                 </div>
             </hgroup>
         </article>
