@@ -7,7 +7,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $isAvailable;
     public function mount()
     {
-        $this->isAvailable = true;
+        $this->isAvailable = false;
     }
 }; ?>
 
@@ -32,23 +32,101 @@ new #[Layout('layouts.app')] class extends Component {
                 />
                 <p class="text-sm text-[#1F2937]">Test Anda</p>
             </div>
-            <div
-                class="flex h-[543px] w-[316px] flex-col items-center justify-between overflow-hidden rounded-xl border bg-radial-gradient-sky p-7"
-            >
-                <x-icon-header-ui
-                    class="h-[38px] w-[118px] self-start text-[#1982D2]"
-                />
-                <x-icon-hero-profile class="h-[213px] w-[213px]" />
-                <a href="/digital-psychotest" wire:navigate>
-                    <x-primary-button
-                        type="button"
-                        :disabled="false"
-                        class="block min-h-10 w-[246px] py-3 text-[14px] text-white"
+            @if ($this->isAvailable)
+                <div
+                    class="flex h-[543px] w-[316px] flex-col overflow-hidden border"
+                >
+                    <div class="h-[200px] w-full">
+                        <img
+                            src="/images/minat-karir-img.jpg"
+                            alt="thumbnail test"
+                            class="h-full w-full object-cover"
+                        />
+                    </div>
+
+                    <div
+                        class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]"
                     >
-                        Lihat Psikotes Digital Lainnya
-                    </x-primary-button>
-                </a>
-            </div>
+                        <div class="">
+                            <h1 class="text-base font-semibold">
+                                {{-- {{ $test->name }} --}}
+                                Tes Minat Karir
+                            </h1>
+                            <p class="text-xs font-normal text-[#6B7280]">
+                                Kode Tes: 987654
+                            </p>
+                        </div>
+                        <p class="text-sm font-normal">
+                            {{-- {{ $test->description }} --}}
+                            Tes Intelegensi digunakan untuk penilaian tingkat
+                            kemampuan kognitif seseorang, yang mencakup
+                            kemampuan verbal, numerik, dan spasial.
+                        </p>
+                        <div class="flex items-center">
+                            <p class="text-xs font-medium">Jadwal Tes</p>
+                            <div
+                                class="ml-[16px] h-[1px] flex-1 bg-slate-400"
+                            ></div>
+                        </div>
+
+                        <div
+                            class="flex h-[48px] w-full items-center justify-between"
+                        >
+                            <div class="">
+                                <div class="mb-[8px] flex">
+                                    <x-icon-calendar-check-2 />
+                                    <p class="ms-[8px] text-sm font-medium">
+                                        {{-- {{ $this->getScheduledDate() }} --}}
+                                        19 Agustus 2024
+                                    </p>
+                                </div>
+                                <div class="flex">
+                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                    <p class="ms-[8px] text-sm font-medium">
+                                        {{-- {{ $this->getScheduledTime() }} --}}
+                                        09.00 - 10.00 WIB
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-[1px] w-full bg-gray-200"></div>
+
+                        {{-- btootm --}}
+                        <div
+                            class="flex flex-1 items-end justify-between gap-2 font-bold"
+                        >
+                            <a href="#">
+                                <x-primary-button
+                                    type="button"
+                                    :disabled="false"
+                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                >
+                                    Detail Tes
+                                </x-primary-button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div
+                    class="flex h-[543px] w-[316px] flex-col items-center justify-between overflow-hidden rounded-xl border bg-radial-gradient-sky p-7"
+                >
+                    <x-icon-header-ui
+                        class="h-[38px] w-[118px] self-start text-[#1982D2]"
+                    />
+                    <x-icon-hero-profile class="h-[213px] w-[213px]" />
+                    <a href="/digital-psychotest" wire:navigate>
+                        <x-primary-button
+                            type="button"
+                            :disabled="false"
+                            class="block min-h-10 w-[246px] py-3 text-[14px] text-white"
+                        >
+                            Lihat Psikotes Digital Lainnya
+                        </x-primary-button>
+                    </a>
+                </div>
+            @endif
         </div>
         {{-- right --}}
         <div class="flex w-full flex-col gap-y-[33px]">
