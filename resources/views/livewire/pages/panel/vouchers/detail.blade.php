@@ -200,6 +200,11 @@ new #[Layout('layouts.app')] class extends Component {
                             ></span>
                             <x-icon-chevron-down class="ml-auto text-black" />
                         </button>
+                        <input
+                            id="gender_type"
+                            type="hidden"
+                            x-bind:value="genderType"
+                        />                   
                     </label>
                 </menu>
                 <button
