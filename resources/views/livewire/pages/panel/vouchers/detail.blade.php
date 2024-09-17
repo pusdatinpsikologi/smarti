@@ -577,6 +577,10 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-trash-2 class="h-5 w-5" />
                 </button>
             </fieldset>
+
+            <menu class="flex flex-row">
+                <li></li>
+            </menu>
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
