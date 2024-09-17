@@ -14,6 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
     public string $purchased_test_id;
 
     public $itemsPerPage = 1;
+    public $showModalInputParticipants = false;
 
     public $rendered_users;
 
@@ -59,6 +60,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         array_push($this->purchased_test->users, (object) $this->input_user);
 
+        $this->showModalInputParticipants = false;
         $this->saveAction();
         $this->clearInputForm();
         $this->setItemsPerPage();
@@ -126,9 +128,9 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     x-data="{
+        'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
         'showDropdownItemsPerPage': false,
-        'showModalInputParticipants': false,
     }"
     class="grid grid-cols-12 gap-10 px-8 py-2.5"
 >
