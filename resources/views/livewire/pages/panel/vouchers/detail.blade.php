@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
+use App\Livewire\Forms\ParticipantFilling;
 
 use App\Services\VoucherService;
 
@@ -19,6 +20,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $rendered_users;
 
     public $purchased_test;
+
+    public ParticipantFilling $form;
 
     public $input_user = [
         'participant_name' => '',
