@@ -60,6 +60,8 @@ new #[Layout('layouts.app')] class extends Component {
         array_push($this->purchased_test->users, (object) $this->input_user);
 
         $this->saveAction();
+        $this->clearInputForm();
+        $this->setItemsPerPage();
     }
 
     public function setItemsPerPage()
@@ -67,7 +69,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->rendered_users = array_slice(
             $this->purchased_test->users,
             0,
-            $this->itemsPerPage,
+            100,
+            // $this->itemsPerPage,
         );
     }
 
@@ -105,6 +108,19 @@ new #[Layout('layouts.app')] class extends Component {
     private function saveAction()
     {
         Session::put('purchasedTest', $this->purchased_test);
+    }
+
+    private function clearInputForm()
+    {
+        $this->input_user = [
+            'participant_name' => '',
+            'email_address' => '',
+            'gender_type' => '',
+            'birth_date' => '',
+            'age' => '',
+            'voucher_code' => '',
+            'voucher_status' => '',
+        ];
     }
 }; ?>
 
