@@ -578,14 +578,38 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
             </fieldset>
 
-            <menu class="flex w-full flex-row items-center justify-center">
-                <li class="flex items-center px-3 py-2 gap-x-2">
-                    <x-icon-chevrons-left />
-                    <span>Previous</span>
+            <menu
+                x-data="{ selected: 1 }"
+                class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
+            >
+                <li class="flex items-center">
+                    <x-icon-chevrons-left class="cursor-pointer p-1" />
+                    <span
+                        class="cursor-pointer p-1"
+                        x-on:click="selected = selected > 1 ? selected - 1 : selected"
+                    >
+                        Previous
+                    </span>
                 </li>
-                <li class="flex items-center px-3 py-2 gap-x-2">
-                    <span>Next</span>
-                    <x-icon-chevrons-right />
+
+                @foreach (range(1, 5) as $number)
+                    <li
+                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                        x-on:click="selected = {{ $number }}"
+                        x-bind:class="selected === {{ $number }} ? 'bg-blue-500 text-white' : 'bg-transparent'"
+                    >
+                        {{ $number }}
+                    </li>
+                @endforeach
+
+                <li class="flex items-center">
+                    <span
+                        x-on:click="selected = selected < 5 ? selected + 1 : selected"
+                        class="cursor-pointer p-1"
+                    >
+                        Next
+                    </span>
+                    <x-icon-chevrons-right class="cursor-pointer p-1" />
                 </li>
             </menu>
         </article>
