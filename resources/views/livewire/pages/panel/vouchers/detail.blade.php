@@ -175,10 +175,10 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="Agus Syafaat"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <!-- <x-input-error
+                    <x-input-error
                         :messages="$errors->get('form.participant_name')"
                         class="mt-2"
-                    /> -->
+                    />
                 </label>
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
@@ -189,10 +189,10 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="emilia@email.com"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <!-- <x-input-error
+                    <x-input-error
                         :messages="$errors->get('form.email_address')"
                         class="mt-2"
-                    /> -->
+                    />
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
@@ -203,10 +203,10 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="01/01/2000"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <!-- <x-input-error
+                    <x-input-error
                         :messages="$errors->get('form.birth_date')"
                         class="mt-2"
-                    /> -->
+                    />
                 </label>
                 <label
                     for="gender_type"
@@ -230,10 +230,10 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:model="form.gender_type"
                         type="hidden"
                     />
-                    <!-- <x-input-error
+                    <x-input-error
                         :messages="$errors->get('form.gender_type')"
                         class="mt-2"
-                    /> -->
+                    />
                     <ul
                         x-show="showList"
                         class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
