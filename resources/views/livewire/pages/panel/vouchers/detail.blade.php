@@ -193,10 +193,14 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <hr class="col-span-12">
+    <hr class="col-span-12" />
 
     @if ($this->purchased_test->users)
-        <div>Terdapat User</div>
+        <article
+            class="col-span-12 flex items-center justify-center gap-x-11"
+        >
+        
+    </article>
     @else
         <article
             x-data="{ showModalInputParticipants: false }"
