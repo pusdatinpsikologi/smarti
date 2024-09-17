@@ -257,6 +257,24 @@ new #[Layout('layouts.app')] class extends Component {
                             @endforeach
                         </ul>
                     </label>
+
+                    <label
+                        class="select-none rounded-lg border bg-white shadow-text-input"
+                    >
+                        <button
+                            class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
+                        >
+                            <span class="textgr text-base font-medium">
+                                Semua
+                            </span>
+
+                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                        </button>
+
+                        <ul class="hidden">
+                            <li></li>
+                        </ul>
+                    </label>
                 </div>
             </hgroup>
         </article>
