@@ -565,7 +565,11 @@ new #[Layout('layouts.app')] class extends Component {
             </table>
 
             <fieldset class="flex flex-row items-center gap-x-3">
-                
+                <button
+                    class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800"
+                >
+                    Kirim Undangan tes
+                </button>
             </fieldset>
         </article>
     @else
