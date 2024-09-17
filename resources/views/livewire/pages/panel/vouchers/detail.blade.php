@@ -193,6 +193,8 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
+    <hr class="col-span-12">
+
     @if ($this->purchased_test->users)
         <div>Terdapat User</div>
     @else
