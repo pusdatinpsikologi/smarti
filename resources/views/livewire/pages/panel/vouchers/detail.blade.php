@@ -147,7 +147,12 @@ new #[Layout('layouts.app')] class extends Component {
             }"
             x-show="showModalInputParticipants"
         >
-    
+            <fieldset
+                class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
+                x-on:click.away="showModalInputParticipants = false"
+            >
+                
+            </fieldset>
         </form>
 
         <label
