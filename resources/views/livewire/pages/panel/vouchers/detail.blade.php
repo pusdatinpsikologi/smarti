@@ -165,6 +165,15 @@ new #[Layout('layouts.app')] class extends Component {
                             class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                         />
                     </label>
+                    <label for="email_address" class="col-span-2 space-y-2.5">
+                        <h6 class="text-sm font-semibold">Alamat Email</h6>
+                        <input
+                            id="email_address"
+                            type="email"
+                            placeholder="emilia@email.com"
+                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                        />
+                    </label>
                 </menu>
                 <button
                     class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
