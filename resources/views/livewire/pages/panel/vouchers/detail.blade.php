@@ -82,6 +82,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         $voucher->user = (object) $this->input_user;
     }
+
+    private function saveAction()
+    {
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 px-8 py-2.5">
