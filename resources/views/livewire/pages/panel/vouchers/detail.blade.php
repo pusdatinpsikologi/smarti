@@ -15,7 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $purchased_test;
 
-    public $inputUser = [
+    public $input_user = [
         'participant_name' => '',
         'email_address' => '',
         'gender_type' => '',
@@ -46,8 +46,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
-        array_push($this->purchased_test->users, $this->inputUser);
-        dd($this->purchased_test->users);
+        $user_birth_date = DateTime::createFromFormat(
+            'Y-m-d',
+            $this->input_user['birth_date'],
+        );
+
+        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
+
+        array_push($this->purchased_test->users, (object) $this->input_user);
+        dd($this->purchased_test);
     }
 }; ?>
 
@@ -180,7 +187,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Nama Peserta</h6>
                             <input
                                 id="participant_name"
-                                wire:model="inputUser.participant_name"
+                                wire:model="input_user.participant_name"
                                 type="text"
                                 placeholder="Agus Syafaat"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -193,7 +200,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Alamat Email</h6>
                             <input
                                 id="email_address"
-                                wire:model="inputUser.email_address"
+                                wire:model="input_user.email_address"
                                 type="email"
                                 placeholder="emilia@email.com"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -203,7 +210,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
                             <input
                                 id="birth_date"
-                                wire:model="inputUser.birth_date"
+                                wire:model="input_user.birth_date"
                                 type="date"
                                 placeholder="01/01/2000"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -230,7 +237,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </button>
                             <input
                                 id="gender_type"
-                                wire:model="inputUser.gender_type"
+                                wire:model="input_user.gender_type"
                                 type="hidden"
                             />
                             <ul
