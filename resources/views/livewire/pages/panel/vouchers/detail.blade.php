@@ -336,7 +336,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <x-icon-new-participants-data-input />
                 <fieldset
-                    class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
+                    class="mt-11 rounded-lg bg-yellow-ui px-4 py-3.5 font-semibold text-[#483E00]"
                 >
                     Input Data Peserta baru
                 </fieldset>
