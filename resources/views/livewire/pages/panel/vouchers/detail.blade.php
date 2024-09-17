@@ -292,7 +292,52 @@ new #[Layout('layouts.app')] class extends Component {
             </hgroup>
 
             <table class="flex w-full flex-col">
-                
+                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                    <tr
+                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                    >
+                        <th
+                            class="text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            <input type="checkbox" />
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Nama Peserta
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Email
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Gender
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Usia
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Kode Voucher
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Status
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Action
+                        </th>
+                    </tr>
+                </thead>
             </table>
         </article>
     @else
