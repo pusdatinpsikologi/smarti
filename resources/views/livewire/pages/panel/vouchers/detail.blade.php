@@ -22,7 +22,7 @@ new #[Layout('layouts.app')] class extends Component {
         'birth_date' => '',
         'age' => '',
         'voucher_code' => '',
-        'status' => '',
+        'voucher_status' => '',
     ];
 
     public function boot()
@@ -47,12 +47,19 @@ new #[Layout('layouts.app')] class extends Component {
     public function addUser()
     {
         $this->addUserAge();
-        $voucher = $this->getFirstUnusedVoucher(
-            $this->purchased_test->vouchers,
-        );
 
         array_push($this->purchased_test->users, (object) $this->input_user);
         dd($this->purchased_test);
+    }
+
+    function addUserAge()
+    {
+        $user_birth_date = DateTime::createFromFormat(
+            'Y-m-d',
+            $this->input_user['birth_date'],
+        );
+
+        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
     }
 
     function getFirstUnusedVoucher($vouchers)
@@ -65,14 +72,15 @@ new #[Layout('layouts.app')] class extends Component {
         return null;
     }
 
-    function addUserAge()
+    function assignVoucherToUser()
     {
-        $user_birth_date = DateTime::createFromFormat(
-            'Y-m-d',
-            $this->input_user['birth_date'],
+        $voucher = $this->getFirstUnusedVoucher(
+            $this->purchased_test->vouchers,
         );
+        $this->input_user['voucher_code'] = $voucher->code;
+        $this->input_user['voucher_status'] = $voucher->status;
 
-        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
+        $voucher->user = (object) $this->input_user;
     }
 }; ?>
 
