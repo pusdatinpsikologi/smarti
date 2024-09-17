@@ -23,7 +23,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public ParticipantFilling $form;
 
-    public $input_user = [
+    public $participant_data = [
         'participant_name' => '',
         'email_address' => '',
         'gender_type' => '',
@@ -58,10 +58,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
+        // $this->addParticipantData();
         $this->addUserAge();
         $this->assignVoucherToUser();
 
-        array_push($this->purchased_test->users, (object) $this->input_user);
+        array_push(
+            $this->purchased_test->users,
+            (object) $this->participant_data,
+        );
 
         $this->showModalInputParticipants = false;
         $this->saveAction();
@@ -69,13 +73,21 @@ new #[Layout('layouts.app')] class extends Component {
         $this->setItemsPerPage();
     }
 
+    // private function addParticipantData()
+    // {
+    //     $inputted_participant = $this->form->validated();
+    //     $this->participant_data = array_merge(
+    //         $this->participant_data,
+    //         $inputted_participant,
+    //     );
+    // }
+
     public function setItemsPerPage()
     {
         $this->rendered_users = array_slice(
             $this->purchased_test->users,
             0,
-            100,
-            // $this->itemsPerPage,
+            $this->itemsPerPage,
         );
     }
 
@@ -83,10 +95,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $user_birth_date = DateTime::createFromFormat(
             'Y-m-d',
-            $this->input_user['birth_date'],
+            $this->participant_data['birth_date'],
         );
 
-        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
+        $this->participant_data['age'] = (new DateTime())->diff(
+            $user_birth_date,
+        )->y;
     }
 
     private function getFirstUnusedVoucher($vouchers)
@@ -104,10 +118,10 @@ new #[Layout('layouts.app')] class extends Component {
         $voucher = $this->getFirstUnusedVoucher(
             $this->purchased_test->vouchers,
         );
-        $this->input_user['voucher_code'] = $voucher->code;
-        $this->input_user['voucher_status'] = $voucher->status;
+        $this->participant_data['voucher_code'] = $voucher->code;
+        $this->participant_data['voucher_status'] = $voucher->status;
 
-        $voucher->user = (object) $this->input_user;
+        $voucher->user = (object) $this->participant_data;
     }
 
     private function saveAction()
@@ -117,7 +131,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private function clearInputForm()
     {
-        $this->input_user = [
+        $this->participant_data = [
             'participant_name' => '',
             'email_address' => '',
             'gender_type' => '',
@@ -156,31 +170,43 @@ new #[Layout('layouts.app')] class extends Component {
                     <h6 class="text-sm font-semibold">Nama Peserta</h6>
                     <input
                         id="participant_name"
-                        wire:model="input_user.participant_name"
+                        wire:model="form.participant_name"
                         type="text"
                         placeholder="Agus Syafaat"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
+                    <!-- <x-input-error
+                        :messages="$errors->get('form.participant_name')"
+                        class="mt-2"
+                    /> -->
                 </label>
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
                     <input
                         id="email_address"
-                        wire:model="input_user.email_address"
+                        wire:model="form.email_address"
                         type="email"
                         placeholder="emilia@email.com"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
+                    <!-- <x-input-error
+                        :messages="$errors->get('form.email_address')"
+                        class="mt-2"
+                    /> -->
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
                     <input
                         id="birth_date"
-                        wire:model="input_user.birth_date"
+                        wire:model="form.birth_date"
                         type="date"
                         placeholder="01/01/2000"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
+                    <!-- <x-input-error
+                        :messages="$errors->get('form.birth_date')"
+                        class="mt-2"
+                    /> -->
                 </label>
                 <label
                     for="gender_type"
@@ -201,9 +227,13 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
                     <input
                         id="gender_type"
-                        wire:model="input_user.gender_type"
+                        wire:model="form.gender_type"
                         type="hidden"
                     />
+                    <!-- <x-input-error
+                        :messages="$errors->get('form.gender_type')"
+                        class="mt-2"
+                    /> -->
                     <ul
                         x-show="showList"
                         class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
