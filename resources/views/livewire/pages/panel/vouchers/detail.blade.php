@@ -34,9 +34,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->purchased_test_id = $id;
 
-        $this->purchased_test = $this->voucherService->getVoucherDetailByPurchasedTest(
-            $this->purchased_test_id,
-        );
+        $this->purchased_test =
+            Session::get('purchasedTest') ??
+            $this->voucherService->getVoucherDetailByPurchasedTest(
+                $this->purchased_test_id,
+            );
     }
 
     public function backToPreviousPage()
@@ -50,6 +52,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->assignVoucherToUser();
 
         array_push($this->purchased_test->users, (object) $this->input_user);
+
+        $this->saveAction();
     }
 
     private function addUserAge()
@@ -85,6 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private function saveAction()
     {
+        Session::put('purchasedTest', $this->purchased_test);
     }
 }; ?>
 
