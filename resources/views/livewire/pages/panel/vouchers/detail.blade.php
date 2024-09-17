@@ -47,6 +47,9 @@ new #[Layout('layouts.app')] class extends Component {
     public function addUser()
     {
         $this->addUserAge();
+        $voucher = $this->getFirstUnusedVoucher(
+            $this->purchased_test->vouchers,
+        );
 
         array_push($this->purchased_test->users, (object) $this->input_user);
         dd($this->purchased_test);
