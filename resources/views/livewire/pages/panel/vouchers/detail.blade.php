@@ -153,7 +153,18 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
                 <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
-                    
+                    <label
+                        for="participant_name"
+                        class="col-span-2 space-y-2.5"
+                    >
+                        <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                        <input
+                            id="participant_name"
+                            type="text"
+                            placeholder="Agus Syafaat"
+                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                        />
+                    </label>
                 </menu>
                 <button
                     class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
