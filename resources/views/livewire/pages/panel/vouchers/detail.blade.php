@@ -15,6 +15,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $purchased_test = [];
 
+    public $inputUser = [
+        'participant_name' => '',
+        'email_address' => '',
+        'gender_type' => '',
+        'birth_date' => '',
+        'age' => '',
+        'voucher_code' => '',
+        'status' => '',
+    ];
     public $users = [];
 
     public function boot()
@@ -34,6 +43,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function backToPreviousPage()
     {
         $this->redirectRoute('vouchers', navigate: true);
+    }
+
+    public function addUser()
+    {
+        dd($this->inputUser);
     }
 }; ?>
 
@@ -146,6 +160,7 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <form
                 class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+                wire:submit="addUser"
                 x-bind:class="{
                     'hidden': ! showModalInputParticipants,
                     'grid': showModalInputParticipants,
@@ -165,6 +180,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Nama Peserta</h6>
                             <input
                                 id="participant_name"
+                                wire:model="inputUser.participant_name"
                                 type="text"
                                 placeholder="Agus Syafaat"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -177,6 +193,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Alamat Email</h6>
                             <input
                                 id="email_address"
+                                wire:model="inputUser.email_address"
                                 type="email"
                                 placeholder="emilia@email.com"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -186,6 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
                             <input
                                 id="birth_date"
+                                wire:model="inputUser.birth_date"
                                 type="date"
                                 placeholder="01/01/2000"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
@@ -212,8 +230,8 @@ new #[Layout('layouts.app')] class extends Component {
                             </button>
                             <input
                                 id="gender_type"
+                                wire:model="inputUser.gender_type"
                                 type="hidden"
-                                x-bind:value="genderType"
                             />
                             <ul
                                 x-show="showList"
@@ -224,6 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     x-on:click="
                                         genderType = 'Laki-laki'
                                         showList = false
+                                        document.getElementById('gender_type').value = 'Laki-laki'
                                         document.getElementById('gender_type').dispatchEvent(new Event('input'))
                                     "
                                 >
@@ -234,6 +253,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     x-on:click="
                                         genderType = 'Perempuan'
                                         showList = false
+                                        document.getElementById('gender_type').value = 'Perempuan'
                                         document.getElementById('gender_type').dispatchEvent(new Event('input'))
                                     "
                                 >
