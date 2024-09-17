@@ -13,7 +13,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
 
-    public $purchased_test = [];
+    public $purchased_test;
 
     public $inputUser = [
         'participant_name' => '',
@@ -24,7 +24,6 @@ new #[Layout('layouts.app')] class extends Component {
         'voucher_code' => '',
         'status' => '',
     ];
-    public $users = [];
 
     public function boot()
     {
@@ -47,7 +46,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
-        dd($this->inputUser);
+        array_push($this->purchased_test->users, $this->inputUser);
+        dd($this->purchased_test->users);
     }
 }; ?>
 
