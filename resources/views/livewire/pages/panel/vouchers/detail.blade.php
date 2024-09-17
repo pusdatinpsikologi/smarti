@@ -290,6 +290,10 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
                 </div>
             </hgroup>
+
+            <table class="flex w-full flex-col">
+                
+            </table>
         </article>
     @else
         <article
