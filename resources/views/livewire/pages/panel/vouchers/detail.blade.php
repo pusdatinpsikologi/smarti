@@ -467,10 +467,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </thead>
                 <tbody class="flex w-full flex-col">
                     @foreach ($this->rendered_users as $key => $user)
-                        @if ($key === $itemsPerPage)
-                            @break
-                        @endif
-
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                         >
