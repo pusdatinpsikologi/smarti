@@ -135,139 +135,148 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <article
-        x-data="{ showModalInputParticipants: false }"
-        class="col-span-12 flex items-center justify-center gap-x-11"
-    >
-        <form
-            class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-            x-bind:class="{
-                'hidden': ! showModalInputParticipants,
-                'grid': showModalInputParticipants,
-            }"
-            x-show="showModalInputParticipants"
+    @if ($this->purchased_test->users)
+        <div>Terdapat User</div>
+    @else
+        <article
+            x-data="{ showModalInputParticipants: false }"
+            class="col-span-12 flex items-center justify-center gap-x-11"
         >
-            <fieldset
-                class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
-                x-on:click.away="showModalInputParticipants = false"
+            <form
+                class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+                x-bind:class="{
+                    'hidden': ! showModalInputParticipants,
+                    'grid': showModalInputParticipants,
+                }"
+                x-show="showModalInputParticipants"
             >
-                <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
-                <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
-                    <label
-                        for="participant_name"
-                        class="col-span-2 space-y-2.5"
-                    >
-                        <h6 class="text-sm font-semibold">Nama Peserta</h6>
-                        <input
-                            id="participant_name"
-                            type="text"
-                            placeholder="Agus Syafaat"
-                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                        />
-                    </label>
-                    <label for="email_address" class="col-span-2 space-y-2.5">
-                        <h6 class="text-sm font-semibold">Alamat Email</h6>
-                        <input
-                            id="email_address"
-                            type="email"
-                            placeholder="emilia@email.com"
-                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                        />
-                    </label>
-                    <label for="birth_date" class="col-span-1 space-y-2.5">
-                        <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
-                        <input
-                            id="birth_date"
-                            type="date"
-                            placeholder="01/01/2000"
-                            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                        />
-                    </label>
-                    <label
-                        for="gender_type"
-                        x-data="{ showList: false, genderType: null }"
-                        class="relative col-span-1 space-y-2.5"
-                    >
-                        <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
-                        <button
-                            type="button"
-                            x-on:click="showList = !showList"
-                            class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
-                        >
-                            <span
-                                x-text="genderType ?? 'Tanpa Kelamin'"
-                                x-bind:class="{ 'text-black': genderType }"
-                            ></span>
-                            <x-icon-chevron-down class="ml-auto text-black" />
-                        </button>
-                        <input
-                            id="gender_type"
-                            type="hidden"
-                            x-bind:value="genderType"
-                        />
-                        <ul
-                            x-show="showList"
-                            class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
-                        >
-                            <li
-                                class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                                x-on:click="
-                                    genderType = 'Laki-laki'
-                                    showList = false
-                                    document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                                "
-                            >
-                                Laki-laki
-                            </li>
-                            <li
-                                class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                                x-on:click="
-                                    genderType = 'Perempuan'
-                                    showList = false
-                                    document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                                "
-                            >
-                                Perempuan
-                            </li>
-                        </ul>
-                    </label>
-                </menu>
-                <button
-                    class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
+                <fieldset
+                    class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
+                    x-on:click.away="showModalInputParticipants = false"
                 >
-                    Tambah Peserta
-                </button>
-            </fieldset>
-        </form>
+                    <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
+                    <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
+                        <label
+                            for="participant_name"
+                            class="col-span-2 space-y-2.5"
+                        >
+                            <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                            <input
+                                id="participant_name"
+                                type="text"
+                                placeholder="Agus Syafaat"
+                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                            />
+                        </label>
+                        <label
+                            for="email_address"
+                            class="col-span-2 space-y-2.5"
+                        >
+                            <h6 class="text-sm font-semibold">Alamat Email</h6>
+                            <input
+                                id="email_address"
+                                type="email"
+                                placeholder="emilia@email.com"
+                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                            />
+                        </label>
+                        <label for="birth_date" class="col-span-1 space-y-2.5">
+                            <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
+                            <input
+                                id="birth_date"
+                                type="date"
+                                placeholder="01/01/2000"
+                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                            />
+                        </label>
+                        <label
+                            for="gender_type"
+                            x-data="{ showList: false, genderType: null }"
+                            class="relative col-span-1 space-y-2.5"
+                        >
+                            <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
+                            <button
+                                type="button"
+                                x-on:click="showList = !showList"
+                                class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
+                            >
+                                <span
+                                    x-text="genderType ?? 'Tanpa Kelamin'"
+                                    x-bind:class="{ 'text-black': genderType }"
+                                ></span>
+                                <x-icon-chevron-down
+                                    class="ml-auto text-black"
+                                />
+                            </button>
+                            <input
+                                id="gender_type"
+                                type="hidden"
+                                x-bind:value="genderType"
+                            />
+                            <ul
+                                x-show="showList"
+                                class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
+                            >
+                                <li
+                                    class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                                    x-on:click="
+                                        genderType = 'Laki-laki'
+                                        showList = false
+                                        document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                                    "
+                                >
+                                    Laki-laki
+                                </li>
+                                <li
+                                    class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                                    x-on:click="
+                                        genderType = 'Perempuan'
+                                        showList = false
+                                        document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                                    "
+                                >
+                                    Perempuan
+                                </li>
+                            </ul>
+                        </label>
+                    </menu>
+                    <button
+                        class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
+                    >
+                        Tambah Peserta
+                    </button>
+                </fieldset>
+            </form>
 
-        <label
-            for="new-participants-data-import"
-            class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
-        >
-            <input
-                id="new-participants-data-import"
-                type="file"
-                class="hidden"
-                accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-            />
-            <x-icon-new-participants-data-import />
-            <fieldset
-                class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white"
+            <label
+                for="new-participants-data-import"
+                class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
             >
-                Import Data Peserta baru
-            </fieldset>
-        </label>
+                <input
+                    id="new-participants-data-import"
+                    type="file"
+                    class="hidden"
+                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                />
+                <x-icon-new-participants-data-import />
+                <fieldset
+                    class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white"
+                >
+                    Import Data Peserta baru
+                </fieldset>
+            </label>
 
-        <button
-            x-on:click="showModalInputParticipants = true"
-            class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#FBFDE1_100%)] p-8 drop-shadow-sm"
-        >
-            <x-icon-new-participants-data-input />
-            <fieldset
-                class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
+            <button
+                x-on:click="showModalInputParticipants = true"
+                class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#FBFDE1_100%)] p-8 drop-shadow-sm"
             >
-                Input Data Peserta baru
-            </fieldset>
-        </button>
-    </article>
+                <x-icon-new-participants-data-input />
+                <fieldset
+                    class="mt-11 rounded-lg bg-[#F3D400] px-4 py-3.5 font-semibold text-[#483E00]"
+                >
+                    Input Data Peserta baru
+                </fieldset>
+            </button>
+        </article>
+    @endif
 </section>
