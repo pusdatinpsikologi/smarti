@@ -152,7 +152,9 @@ new #[Layout('layouts.app')] class extends Component {
                 x-on:click.away="showModalInputParticipants = false"
             >
                 <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
-                
+                <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
+                    
+                </menu>
                 <button
                     class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
                 >
