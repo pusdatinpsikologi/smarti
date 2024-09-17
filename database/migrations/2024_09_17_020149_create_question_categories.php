@@ -15,9 +15,9 @@ return new class extends Migration {
             $table->string('app_id', length: 15)->unique();
             $table->string('instruction_title', length: 255);
             $table->text('instruction_description');
-            $table->text('instruction_attachment');
+            $table->text('instruction_attachment')->nullable();
             $table->text('sample_question_description');
-            $table->text('sample_question_attachment');
+            $table->text('sample_question_attachment')->nullable();
             $table->enum('type', [
                 'multiple choice with text',
                 'multiple choice with image',

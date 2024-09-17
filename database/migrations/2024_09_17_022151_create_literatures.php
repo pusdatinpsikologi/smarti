@@ -13,7 +13,6 @@ return new class extends Migration {
         Schema::create('literatures', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
-            $table->string('code', length: 15)->unique();
             $table->string('title', length: 255);
             $table->text('content');
             $table->timestamps();
