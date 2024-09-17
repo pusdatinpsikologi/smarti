@@ -276,6 +276,19 @@ new #[Layout('layouts.app')] class extends Component {
                         </ul>
                     </label>
                 </div>
+
+                <div class="flex select-none flex-row items-center gap-x-2">
+                    <button
+                        class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                    >
+                        Import Data Peserta baru
+                    </button>
+                    <button
+                        class="cursor-pointer rounded-xl bg-yellow-ui px-4 py-3.5 text-base font-semibold text-[#483E00]"
+                    >
+                        Input Data Peserta baru
+                    </button>
+                </div>
             </hgroup>
         </article>
     @else
