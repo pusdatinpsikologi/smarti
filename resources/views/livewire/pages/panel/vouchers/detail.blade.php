@@ -183,6 +183,13 @@ new #[Layout('layouts.app')] class extends Component {
                             class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                         />
                     </label>
+                    <label
+                        for="gender_type"
+                        x-data="{ showList: false, genderType: null }"
+                        class="relative col-span-1 space-y-2.5"
+                    >
+                        <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
+                    </label>
                 </menu>
                 <button
                     class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
