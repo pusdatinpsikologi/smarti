@@ -570,6 +570,12 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     Kirim Undangan tes
                 </button>
+
+                <button
+                    class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
+                >
+                    <x-icon-trash-2 class="h-5 w-5" />
+                </button>
             </fieldset>
         </article>
     @else
