@@ -578,8 +578,15 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
             </fieldset>
 
-            <menu class="flex flex-row">
-                <li></li>
+            <menu class="flex w-full flex-row items-center justify-center">
+                <li class="flex items-center px-3 py-2 gap-x-2">
+                    <x-icon-chevrons-left />
+                    <span>Previous</span>
+                </li>
+                <li class="flex items-center px-3 py-2 gap-x-2">
+                    <span>Next</span>
+                    <x-icon-chevrons-right />
+                </li>
             </menu>
         </article>
     @else
