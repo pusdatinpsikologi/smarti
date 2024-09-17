@@ -563,6 +563,10 @@ new #[Layout('layouts.app')] class extends Component {
                     @endforeach
                 </tbody>
             </table>
+
+            <fieldset class="flex flex-row items-center gap-x-3">
+                
+            </fieldset>
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
