@@ -13,6 +13,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
 
+    public $itemsPerPage = 10;
+
     public $purchased_test;
 
     public $input_user = [
@@ -93,7 +95,118 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section class="grid grid-cols-12 gap-10 px-8 py-2.5">
+<section
+    x-data="{
+        'itemsPerPage': @entangle('itemsPerPage'),
+        'showDropdownItemsPerPage': false,
+        'showModalInputParticipants': false,
+    }"
+    class="grid grid-cols-12 gap-10 px-8 py-2.5"
+>
+    <form
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        wire:submit="addUser"
+        x-bind:class="{
+            'hidden': ! showModalInputParticipants,
+            'grid': showModalInputParticipants,
+        }"
+        x-show="showModalInputParticipants"
+    >
+        <fieldset
+            class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
+            x-on:click.away="showModalInputParticipants = false"
+        >
+            <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
+            <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
+                <label for="participant_name" class="col-span-2 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                    <input
+                        id="participant_name"
+                        wire:model="input_user.participant_name"
+                        type="text"
+                        placeholder="Agus Syafaat"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                    />
+                </label>
+                <label for="email_address" class="col-span-2 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Alamat Email</h6>
+                    <input
+                        id="email_address"
+                        wire:model="input_user.email_address"
+                        type="email"
+                        placeholder="emilia@email.com"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                    />
+                </label>
+                <label for="birth_date" class="col-span-1 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
+                    <input
+                        id="birth_date"
+                        wire:model="input_user.birth_date"
+                        type="date"
+                        placeholder="01/01/2000"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                    />
+                </label>
+                <label
+                    for="gender_type"
+                    x-data="{ showList: false, genderType: null }"
+                    class="relative col-span-1 space-y-2.5"
+                >
+                    <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
+                    <button
+                        type="button"
+                        x-on:click="showList = !showList"
+                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
+                    >
+                        <span
+                            x-text="genderType ?? 'Tanpa Kelamin'"
+                            x-bind:class="{ 'text-black': genderType }"
+                        ></span>
+                        <x-icon-chevron-down class="ml-auto text-black" />
+                    </button>
+                    <input
+                        id="gender_type"
+                        wire:model="input_user.gender_type"
+                        type="hidden"
+                    />
+                    <ul
+                        x-show="showList"
+                        class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
+                    >
+                        <li
+                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                            x-on:click="
+                                genderType = 'Laki-laki'
+                                showList = false
+                                document.getElementById('gender_type').value = 'Laki-laki'
+                                document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                            "
+                        >
+                            Laki-laki
+                        </li>
+                        <li
+                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                            x-on:click="
+                                genderType = 'Perempuan'
+                                showList = false
+                                document.getElementById('gender_type').value = 'Perempuan'
+                                document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                            "
+                        >
+                            Perempuan
+                        </li>
+                    </ul>
+                </label>
+            </menu>
+            <button
+                class="w-full rounded-xl bg-blue-ui py-3.5 text-base font-semibold text-white"
+            >
+                Tambah Peserta
+            </button>
+        </fieldset>
+    </form>
+
     <blockquote class="col-span-12">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -193,127 +306,194 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <hr class="col-span-12">
+    <hr class="col-span-12" />
 
     @if ($this->purchased_test->users)
-        <div>Terdapat User</div>
-    @else
-        <article
-            x-data="{ showModalInputParticipants: false }"
-            class="col-span-12 flex items-center justify-center gap-x-11"
-        >
-            <form
-                class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-                wire:submit="addUser"
-                x-bind:class="{
-                    'hidden': ! showModalInputParticipants,
-                    'grid': showModalInputParticipants,
-                }"
-                x-show="showModalInputParticipants"
-            >
-                <fieldset
-                    class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
-                    x-on:click.away="showModalInputParticipants = false"
-                >
-                    <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
-                    <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
-                        <label
-                            for="participant_name"
-                            class="col-span-2 space-y-2.5"
-                        >
-                            <h6 class="text-sm font-semibold">Nama Peserta</h6>
-                            <input
-                                id="participant_name"
-                                wire:model="input_user.participant_name"
-                                type="text"
-                                placeholder="Agus Syafaat"
-                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                            />
-                        </label>
-                        <label
-                            for="email_address"
-                            class="col-span-2 space-y-2.5"
-                        >
-                            <h6 class="text-sm font-semibold">Alamat Email</h6>
-                            <input
-                                id="email_address"
-                                wire:model="input_user.email_address"
-                                type="email"
-                                placeholder="emilia@email.com"
-                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                            />
-                        </label>
-                        <label for="birth_date" class="col-span-1 space-y-2.5">
-                            <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
-                            <input
-                                id="birth_date"
-                                wire:model="input_user.birth_date"
-                                type="date"
-                                placeholder="01/01/2000"
-                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
-                            />
-                        </label>
-                        <label
-                            for="gender_type"
-                            x-data="{ showList: false, genderType: null }"
-                            class="relative col-span-1 space-y-2.5"
-                        >
-                            <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
-                            <button
-                                type="button"
-                                x-on:click="showList = !showList"
-                                class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
-                            >
-                                <span
-                                    x-text="genderType ?? 'Tanpa Kelamin'"
-                                    x-bind:class="{ 'text-black': genderType }"
-                                ></span>
-                                <x-icon-chevron-down
-                                    class="ml-auto text-black"
-                                />
-                            </button>
-                            <input
-                                id="gender_type"
-                                wire:model="input_user.gender_type"
-                                type="hidden"
-                            />
-                            <ul
-                                x-show="showList"
-                                class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
-                            >
-                                <li
-                                    class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                                    x-on:click="
-                                        genderType = 'Laki-laki'
-                                        showList = false
-                                        document.getElementById('gender_type').value = 'Laki-laki'
-                                        document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                                    "
-                                >
-                                    Laki-laki
-                                </li>
-                                <li
-                                    class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                                    x-on:click="
-                                        genderType = 'Perempuan'
-                                        showList = false
-                                        document.getElementById('gender_type').value = 'Perempuan'
-                                        document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                                    "
-                                >
-                                    Perempuan
-                                </li>
-                            </ul>
-                        </label>
-                    </menu>
-                    <button
-                        class="w-full rounded-[14px] bg-blue-ui py-3.5 text-base font-semibold text-white"
+        <article class="col-span-12 flex flex-col gap-y-8">
+            <hgroup class="flex w-full flex-row items-center justify-between">
+                <div class="flex flex-row items-center gap-x-2.5">
+                    <label
+                        for="search-voucher"
+                        class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
                     >
-                        Tambah Peserta
-                    </button>
-                </fieldset>
-            </form>
+                        <x-icon-search class="h-3.5 w-3.5" />
+                        <input
+                            id="search-voucher"
+                            type="search"
+                            placeholder="{{ __('Cari') }}"
+                            class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
+                        />
+                    </label>
 
+                    <label
+                        class="relative w-20 select-none rounded-lg border bg-white shadow-text-input"
+                    >
+                        <button
+                            class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
+                            x-on:click="showDropdownItemsPerPage = !showDropdownItemsPerPage"
+                        >
+                            <span
+                                class="textgr text-base font-medium"
+                                x-text="itemsPerPage"
+                            ></span>
+
+                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                        </button>
+
+                        <ul
+                            class="absolute left-0 top-12 z-20 w-full rounded-lg border bg-white"
+                            x-bind:class="{
+                                'hidden': !showDropdownItemsPerPage
+                                'block': showDropdownItemsPerPage
+                            }"
+                            x-on:click.away="showDropdownItemsPerPage = false"
+                            x-show="showDropdownItemsPerPage"
+                        >
+                            @foreach (array_fill(0, 5, null) as $key => $item)
+                                <li
+                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
+                                    x-on:click="itemsPerPage = {{ ($key + 1) * 10 }}"
+                                >
+                                    {{ ($key + 1) * 10 }}
+                                    <x-icon-check
+                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 10 }}"
+                                    />
+                                </li>
+                            @endforeach
+                        </ul>
+                    </label>
+
+                    <label
+                        class="select-none rounded-lg border bg-white shadow-text-input"
+                    >
+                        <button
+                            class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
+                        >
+                            <span class="textgr text-base font-medium">
+                                Semua
+                            </span>
+
+                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                        </button>
+
+                        <ul class="hidden">
+                            <li></li>
+                        </ul>
+                    </label>
+                </div>
+
+                <div class="flex select-none flex-row items-center gap-x-2">
+                    <button
+                        class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                    >
+                        Import Data Peserta baru
+                    </button>
+                    <button
+                        x-on:click="showModalInputParticipants = true"
+                        class="cursor-pointer rounded-xl bg-yellow-ui px-4 py-3.5 text-base font-semibold text-[#483E00]"
+                    >
+                        Input Data Peserta baru
+                    </button>
+                </div>
+            </hgroup>
+
+            <table class="flex w-full flex-col">
+                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                    <tr
+                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                    >
+                        <th
+                            class="text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            <input type="checkbox" />
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Nama Peserta
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Email
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Gender
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Usia
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Kode Voucher
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Status
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="flex w-full flex-col">
+                    @foreach ($this->purchased_test->users as $key => $user)
+                        <tr
+                            class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                        >
+                            <td class="text-left">
+                                <input type="checkbox" />
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                            >
+                                {{ $user->participant_name ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                            >
+                                {{ $user->email_address ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                {{ substr($user->gender_type, 0, 1) ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                {{ $user->age ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                            >
+                                {{ $user->voucher_code ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-center"
+                            >
+                                {{ $user->voucher_status ?? '' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center"
+                            >
+                                <x-icon-pencil-line class="mx-auto" />
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </article>
+    @else
+        <article class="col-span-12 flex items-center justify-center gap-x-11">
             <label
                 for="new-participants-data-import"
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
