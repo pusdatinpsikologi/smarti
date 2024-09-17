@@ -7,11 +7,11 @@ new #[Layout('layouts.app')] class extends Component {
     public $isAvailable;
     public function mount()
     {
-        $this->isAvailable = false;
+        $this->isAvailable = true;
     }
 }; ?>
 
-<div class="ml-[30px] mt-5">
+<div class="ml-[30px] mt-5" x-data="{ transactionsDetailModal: false }">
     <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
         <x-icon-clipboard />
         <span class="cursor-pointer text-sm font-medium">Beranda</span>
@@ -154,31 +154,31 @@ new #[Layout('layouts.app')] class extends Component {
                         </h1>
                         <div class="flex w-full gap-x-[60px]">
                             <div class="shrink-0">
-                                <h3 class="text-xs font-medium text-[#6B7280]">
+                                <h3 class="text-xs font-normal text-[#6B7280]">
                                     Kode Tes
                                 </h3>
-                                <p class="text-xs font-bold text-[#1F2937]">
+                                <p class="font-mediumt- text-sm text-[#1F2937]">
                                     12346758699
                                 </p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-medium text-[#6B7280]">
+                                <h3 class="text-xs font-normal text-[#6B7280]">
                                     Perusahaan
                                 </h3>
-                                <p class="text-xs font-bold text-[#1F2937]">
+                                <p class="text-sm font-medium text-[#1F2937]">
                                     PT. Monsterdata Asia
                                 </p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-medium text-[#6B7280]">
+                                <h3 class="text-xs font-normal text-[#6B7280]">
                                     Nomor Transaksi
                                 </h3>
-                                <p class="text-xs font-bold text-[#1F2937]">
+                                <p class="text-sm font-medium text-[#1F2937]">
                                     123456789
                                 </p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-medium text-[#6B7280]">
+                                <h3 class="text-xs font-normal text-[#6B7280]">
                                     Batas Waktu Pembayaran
                                 </h3>
                                 <p class="text-xs font-bold text-[#991B1B]">
@@ -186,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                         </div>
-                        <div class="text-xs font-medium text-[#6B7280]">
+                        <div class="text-xs font-normal text-[#6B7280]">
                             <h3>Total Bayar</h3>
                             <div class="flex gap-x-5">
                                 <p class="text-lg font-bold text-blue-ui">
@@ -201,6 +201,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                         <button
+                            x-on:click="transactionsDetailModal = true"
                             class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
                         >
                             Detail Transaksi
@@ -274,24 +275,24 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="mt-[14px] flex gap-x-10">
                                         <span class="shrink-0">
                                             <h3
-                                                class="text-xs font-medium text-[#6B7280]"
+                                                class="text-xs font-normal text-[#6B7280]"
                                             >
                                                 Kode Tes
                                             </h3>
                                             <p
-                                                class="text-xs font-bold text-[#1F2937]"
+                                                class="text-sm font-medium text-[#1F2937]"
                                             >
                                                 12346758699
                                             </p>
                                         </span>
                                         <span class="shrink-0">
                                             <h3
-                                                class="text-xs font-medium text-[#6B7280]"
+                                                class="text-xs font-normal text-[#6B7280]"
                                             >
                                                 Kode Tes
                                             </h3>
                                             <p
-                                                class="text-xs font-bold text-[#1F2937]"
+                                                class="text-sm font-medium text-[#1F2937]"
                                             >
                                                 12346758699
                                             </p>
@@ -320,5 +321,206 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             </div>
         </div>
+    </div>
+    <div
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        x-bind:class="{
+            'hidden': ! transactionsDetailModal,
+            'grid': transactionsDetailModal,
+        }"
+        x-show="transactionsDetailModal"
+    >
+        <fieldset
+            class="flex h-auto w-[1024px] gap-x-5 rounded-[20px] bg-white p-5 shadow"
+            x-on:click.away="transactionsDetailModal = false"
+        >
+            <div class="flex h-[543px] w-[350px] flex-col overflow-hidden">
+                <div class="h-[200px] w-full overflow-hidden rounded-lg">
+                    <img
+                        src="/images/minat-karir-img.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+
+                <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                    <div class="">
+                        <h1 class="text-base font-semibold">
+                            {{-- {{ $test->name }} --}}
+                            Tes Minat Karir
+                        </h1>
+                        <p class="text-xs font-normal text-[#6B7280]">
+                            Kode Tes: 987654
+                        </p>
+                    </div>
+                    <p class="text-sm font-normal text-[#6B7280]">
+                        {{-- {{ $test->description }} --}}
+                        Tes Intelegensi digunakan untuk penilaian tingkat
+                        kemampuan kognitif seseorang, yang mencakup kemampuan
+                        verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div
+                            class="ml-[16px] h-[1px] flex-1 bg-slate-400"
+                        ></div>
+                    </div>
+
+                    <div
+                        class="flex h-[48px] w-full items-center justify-between"
+                    >
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{-- {{ $this->getScheduledDate() }} --}}
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{-- {{ $this->getScheduledTime() }} --}}
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                    {{-- btootm --}}
+                    <div
+                        class="flex flex-1 items-end justify-between gap-2 font-bold"
+                    >
+                        <a href="#">
+                            <x-primary-button
+                                type="button"
+                                :disabled="false"
+                                class="h-[46px] w-[102px] rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                            >
+                                Detail Tes
+                            </x-primary-button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex w-full flex-col">
+                <div class="flex w-full justify-between">
+                    <h1 class="text-2xl font-semibold text-[#1F2937]">
+                        Detail Transaksi
+                    </h1>
+                    <span
+                        class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                    >
+                        <x-icon-hourglass class="mr-[5px]" />
+                        Menunggu Pembayaran
+                    </span>
+                </div>
+                <div class="mt-5 grid w-full grid-cols-3 gap-3">
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Nama</h3>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            Dewi Ariyani
+                        </p>
+                    </div>
+                    <div class="col-span-2">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Perusahaan
+                        </h3>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            PT. Monsterdata Asia
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Nomor Transaksi
+                        </h3>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            12346758699
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Tanggal Transaksi
+                        </h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            12/08/2024
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            No Tagihan
+                        </h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            1234/TES/199827
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Channel Pembayaran
+                        </h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            Bank BCA
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Akun Virtual
+                        </h3>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            1234552678882
+                        </p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">
+                            Batas Waktu Pembayaran
+                        </h3>
+                        <p class="text-sm font-bold text-[#991B1B]">03:01:28</p>
+                    </div>
+                </div>
+                <hr class="mb-[29px] mt-4" />
+                <div class="flex h-full w-full flex-col items-end">
+                    <div class="w-full flex-1 rounded-2xl border">
+                        <div
+                            class="flex w-full justify-between px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Jumlah</p>
+                            <p>1</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Harga</p>
+                            <p>Rp 250.000</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Ppn 10%</p>
+                            <p>Rp 25.000</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Discount</p>
+                            <p>Rp 0</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t bg-[#E5E7EB] px-4 py-3 font-bold"
+                        >
+                            <p class="text-base text-[#1F2937]">Total Bayar</p>
+                            <p class="text-xl text-blue-ui">Rp 275.000</p>
+                        </div>
+                    </div>
+                    <button
+                        class="mt-7 rounded-xl bg-blue-ui px-3 py-3 text-white"
+                    >
+                        Cek Status Pembayaran
+                    </button>
+                </div>
+            </div>
+        </fieldset>
     </div>
 </div>
