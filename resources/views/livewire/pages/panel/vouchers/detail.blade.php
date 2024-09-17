@@ -383,11 +383,18 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div class="flex select-none flex-row items-center gap-x-2">
-                    <button
+                    <label
+                        for="new-participants-data-import"
                         class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
                     >
+                        <input
+                            id="new-participants-data-import"
+                            type="file"
+                            class="hidden"
+                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                        />
                         Import Data Peserta baru
-                    </button>
+                    </label>
                     <button
                         x-on:click="showModalInputParticipants = true"
                         class="cursor-pointer rounded-xl bg-yellow-ui px-4 py-3.5 text-base font-semibold text-[#483E00]"
