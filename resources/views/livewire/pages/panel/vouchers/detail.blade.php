@@ -479,7 +479,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </button>
 
                         <ul
-                            class="absolute left-0 top-12 z-20 w-full rounded-lg border bg-white"
+                            class="absolute left-0 top-12 z-20 w-fit min-w-full rounded-lg border bg-white"
                             x-bind:class="{
                                 'hidden': ! showDropdownFilterByStatus,
                                 'block': showDropdownFilterByStatus,
@@ -487,9 +487,13 @@ new #[Layout('layouts.app')] class extends Component {
                             x-on:click.away="showDropdownFilterByStatus = false"
                             x-show="showDropdownFilterByStatus"
                         >
-                            <li
-                                class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                            ></li>
+                            @foreach (['Semua', 'Active', 'Redeem', 'Not Redeem', 'Expired'] as $key => $item)
+                                <li
+                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
+                                >
+                                    {{ $item }}
+                                </li>
+                            @endforeach
                         </ul>
                     </label>
                 </div>
