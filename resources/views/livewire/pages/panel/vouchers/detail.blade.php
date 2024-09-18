@@ -550,7 +550,16 @@ new #[Layout('layouts.app')] class extends Component {
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                         >
                             <td class="text-left">
-                                <input type="checkbox" />
+                                <label
+                                    for="check-row-{{ $key }}"
+                                    class="cursor-pointer pr-1"
+                                >
+                                    <input
+                                        id="check-row-{{ $key }}"
+                                        type="checkbox"
+                                        class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                    />
+                                </label>
                             </td>
                             <td
                                 class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
