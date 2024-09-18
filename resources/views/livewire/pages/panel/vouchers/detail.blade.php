@@ -99,6 +99,11 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    public function setFilterByStatus()
+    {
+        
+    }
+
     private function addUserAge()
     {
         $user_birth_date = DateTime::createFromFormat(
