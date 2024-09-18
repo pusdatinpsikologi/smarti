@@ -470,9 +470,10 @@ new #[Layout('layouts.app')] class extends Component {
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
                             x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
                         >
-                            <span class="textgr text-base font-medium">
-                                Semua
-                            </span>
+                            <span
+                                class="textgr text-base font-medium"
+                                x-text="filterByStatus || 'Semua'"
+                            ></span>
 
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
