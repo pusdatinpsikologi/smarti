@@ -537,6 +537,16 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-icon-minus
                                     stroke-width="4"
                                     class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{
+                                        'peer-checked:hidden': !checkSome
+                                    }"
+                                />
+                                <x-icon-check
+                                    stroke-width="3"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{
+                                        'peer-checked:hidden': !checkAll
+                                    }"
                                 />
                             </label>
 
