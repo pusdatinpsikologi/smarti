@@ -677,6 +677,10 @@ new #[Layout('layouts.app')] class extends Component {
                         @endforeach
                     </tbody>
                 </table>
+            @else
+                <div class="w-full text-center">
+                    data not found with current specified filter
+                </div>
             @endif
 
             <fieldset class="flex flex-row items-center gap-x-3">
