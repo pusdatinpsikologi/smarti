@@ -72,10 +72,9 @@ new #[Layout('layouts.app')] class extends Component {
             $this->clearInputForm();
             $this->setItemsPerPage();
         } else {
-            $this->dispatch(
-                'alert-error',
-                title: 'Failed to input new participant',
-                message: 'No more voucher available',
+            $this->throwAlertError(
+                'Failed to input new participant',
+                'No more voucher available',
             );
         }
     }
@@ -155,6 +154,11 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->form->clearInputFilling();
+    }
+
+    private function throwAlertError(string $title = '', string $message = '')
+    {
+        $this->dispatch('alert-error', title: $title, message: $message);
     }
 }; ?>
 
@@ -666,7 +670,7 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         $wire.on('alert-error', (event) => {
-            window.alert(`${event.title}: ${event.message}`);
+            window.alert(`${event.title}: \n${event.message}`);
         });
     </script>
 @endscript
