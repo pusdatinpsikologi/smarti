@@ -87,7 +87,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->rendered_users = array_slice(
             $this->purchased_test->users,
             0,
-            $this->itemsPerPage,
+            100
+            // $this->itemsPerPage,
         );
     }
 
@@ -140,6 +141,8 @@ new #[Layout('layouts.app')] class extends Component {
             'voucher_code' => '',
             'voucher_status' => '',
         ];
+
+        $this->form->clearInputFilling();
     }
 }; ?>
 
