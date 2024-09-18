@@ -167,6 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
     x-data="{
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
+        'filterByStatus': @entangle('filterByStatus'),
         'showDropdownItemsPerPage': false,
         'showDropdownFilterByStatus': false,
     }"
