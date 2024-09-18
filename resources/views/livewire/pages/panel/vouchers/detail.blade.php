@@ -492,7 +492,15 @@ new #[Layout('layouts.app')] class extends Component {
             </hgroup>
 
             <table
-                x-data="{ selected: [], checkAll: false }"
+                x-data="{
+                    defaults: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                        (_, index) => false,
+                    ),
+                    selected: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                        (_, index) => false,
+                    ),
+                    checkAll: false,
+                }"
                 class="flex w-full select-none flex-col"
             >
                 <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
@@ -511,9 +519,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         checkAll = ! checkAll
                                         selected = checkAll
                                             ? Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                                                  (_, index) => index + 1,
+                                                  (_, index) => true,
                                               )
-                                            : []
+                                            : defaults
                                     "
                                 />
                             </label>
