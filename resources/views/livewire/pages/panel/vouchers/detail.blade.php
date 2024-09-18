@@ -93,8 +93,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->rendered_users = array_slice(
             $this->purchased_test->users,
             0,
-            100,
-            // $this->itemsPerPage,
+            // 100,
+            $this->itemsPerPage,
         );
     }
 
