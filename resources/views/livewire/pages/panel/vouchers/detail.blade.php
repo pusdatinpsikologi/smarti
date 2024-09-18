@@ -533,158 +533,160 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            <table
-                x-data="{
-                    checkAll: ! selected.includes(false),
-                    checkSome: selected.includes(true) && selected.includes(false),
-                }"
-                class="flex w-full select-none flex-col"
-            >
-                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                    <tr
-                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                    >
-                        <th
-                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
-                        >
-                            <label
-                                for="check-all"
-                                class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                            >
-                                <input
-                                    id="check-all"
-                                    type="checkbox"
-                                    class="peer invisible cursor-pointer appearance-none border-0"
-                                    x-on:change="
-                                        if (checkAll) {
-                                            selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                                                (_, index) => false,
-                                            )
-                                        } else {
-                                            selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                                                (_, index) => true,
-                                            )
-                                        }
-                                        checkAll = ! selected.includes(false)
-                                        checkSome = selected.includes(true) && selected.includes(false)
-                                    "
-                                    x-bind:checked="checkAll || checkSome"
-                                />
-                                <x-icon-minus
-                                    stroke-width="4"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{
-                                        'peer-checked:hidden': !checkSome
-                                    }"
-                                />
-                                <x-icon-check
-                                    stroke-width="3"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{
-                                        'peer-checked:hidden': !checkAll
-                                    }"
-                                />
-                            </label>
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
-                        >
-                            Nama Peserta
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
-                        >
-                            Email
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
-                        >
-                            Gender
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
-                        >
-                            Usia
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
-                        >
-                            Kode Voucher
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
-                        >
-                            Status
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
-                        >
-                            Action
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="flex w-full flex-col">
-                    @foreach ($this->rendered_users as $key => $user)
+            @if ($this->rendered_users)
+                <table
+                    x-data="{
+                        checkAll: ! selected.includes(false),
+                        checkSome: selected.includes(true) && selected.includes(false),
+                    }"
+                    class="flex w-full select-none flex-col"
+                >
+                    <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                         >
-                            <td class="text-left">
+                            <th
+                                class="p-0 text-left text-base font-medium capitalize text-gray-500"
+                            >
                                 <label
-                                    for="check-row-{{ $key }}"
-                                    class="cursor-pointer pr-1"
+                                    for="check-all"
+                                    class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
                                 >
                                     <input
-                                        id="check-row-{{ $key }}"
+                                        id="check-all"
                                         type="checkbox"
-                                        class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                        x-bind:checked="selected[{{ $key }}]"
+                                        class="peer invisible cursor-pointer appearance-none border-0"
                                         x-on:change="
-                                            selected[{{ $key }}] = ! selected[{{ $key }}]
+                                            if (checkAll) {
+                                                selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                    (_, index) => false,
+                                                )
+                                            } else {
+                                                selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                    (_, index) => true,
+                                                )
+                                            }
                                             checkAll = ! selected.includes(false)
                                             checkSome = selected.includes(true) && selected.includes(false)
                                         "
+                                        x-bind:checked="checkAll || checkSome"
+                                    />
+                                    <x-icon-minus
+                                        stroke-width="4"
+                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                        x-bind:class="{
+                                        'peer-checked:hidden': !checkSome
+                                    }"
+                                    />
+                                    <x-icon-check
+                                        stroke-width="3"
+                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                        x-bind:class="{
+                                        'peer-checked:hidden': !checkAll
+                                    }"
                                     />
                                 </label>
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
                             >
-                                {{ $user->participant_name ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                                Nama Peserta
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
                             >
-                                {{ $user->email_address ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                Email
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
                             >
-                                {{ substr($user->gender_type, 0, 1) ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                Gender
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
                             >
-                                {{ $user->age ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                                Usia
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
                             >
-                                {{ $user->voucher_code ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-center"
+                                Kode Voucher
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
                             >
-                                {{ $user->voucher_status ?? '' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center"
+                                Status
+                            </th>
+                            <th
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
                             >
-                                <x-icon-pencil-line class="mx-auto" />
-                            </td>
+                                Action
+                            </th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="flex w-full flex-col">
+                        @foreach ($this->rendered_users as $key => $user)
+                            <tr
+                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                            >
+                                <td class="text-left">
+                                    <label
+                                        for="check-row-{{ $key }}"
+                                        class="cursor-pointer pr-1"
+                                    >
+                                        <input
+                                            id="check-row-{{ $key }}"
+                                            type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            x-bind:checked="selected[{{ $key }}]"
+                                            x-on:change="
+                                                selected[{{ $key }}] = ! selected[{{ $key }}]
+                                                checkAll = ! selected.includes(false)
+                                                checkSome = selected.includes(true) && selected.includes(false)
+                                            "
+                                        />
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $user->participant_name ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                                >
+                                    {{ $user->email_address ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ substr($user->gender_type, 0, 1) ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $user->age ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $user->voucher_code ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center"
+                                >
+                                    {{ $user->voucher_status ?? '' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center"
+                                >
+                                    <x-icon-pencil-line class="mx-auto" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
 
             <fieldset class="flex flex-row items-center gap-x-3">
                 <button
