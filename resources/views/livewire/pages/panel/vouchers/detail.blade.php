@@ -13,6 +13,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     #[Locked]
     public string $purchased_test_id;
+    public $availableStatus = [''];
 
     public $itemsPerPage = 1;
     public $filterByStatus = '';
@@ -49,12 +50,31 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->purchased_test_id,
             );
 
+        $this->createAvailableStatus();
         $this->setRenderedItems();
     }
 
     public function backToPreviousPage()
     {
         $this->redirectRoute('vouchers', navigate: true);
+    }
+
+    public function createAvailableStatus()
+    {
+        $availableStatus = [];
+        foreach ($this->purchased_test->users as $key => $user) {
+            if (
+                $user->voucher_status &&
+                ! in_array($user->voucher_status, $availableStatus)
+            ) {
+                array_push($availableStatus, $user->voucher_status);
+            }
+        }
+
+        $this->availableStatus = array_merge(
+            $this->availableStatus,
+            $availableStatus,
+        );
     }
 
     public function addUser()
