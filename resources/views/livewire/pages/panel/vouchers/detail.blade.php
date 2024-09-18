@@ -515,11 +515,14 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="p-0 text-left text-base font-medium capitalize text-gray-500"
                         >
-                            <label for="check-all" class="cursor-pointer pr-1">
+                            <label
+                                for="check-all"
+                                class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
+                            >
                                 <input
                                     id="check-all"
                                     type="checkbox"
-                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                    class="peer invisible cursor-pointer appearance-none border-0"
                                     x-on:change="
                                         checkAll = ! checkAll
                                         selected = checkAll
@@ -530,6 +533,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         checkSome = selected.includes(true)
                                     "
                                     x-bind:checked="checkAll || checkSome"
+                                />
+                                <x-icon-minus
+                                    stroke-width="4"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
                                 />
                             </label>
 
