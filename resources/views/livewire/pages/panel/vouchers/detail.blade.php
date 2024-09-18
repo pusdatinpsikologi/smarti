@@ -478,7 +478,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
 
-                        <ul class="hidden">
+                        <ul
+                            class="absolute left-0 top-12 z-20 w-full rounded-lg border bg-white"
+                        >
                             <li></li>
                         </ul>
                     </label>
