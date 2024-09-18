@@ -487,7 +487,9 @@ new #[Layout('layouts.app')] class extends Component {
                             x-on:click.away="showDropdownFilterByStatus = false"
                             x-show="showDropdownFilterByStatus"
                         >
-                            <li></li>
+                            <li
+                                class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
+                            ></li>
                         </ul>
                     </label>
                 </div>
