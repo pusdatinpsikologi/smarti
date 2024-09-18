@@ -491,7 +491,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            <table class="flex w-full select-none flex-col">
+            <table
+                x-data="{ selected: [], checkAll: false }"
+                class="flex w-full select-none flex-col"
+            >
                 <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                     <tr
                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
@@ -504,8 +507,21 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="check-all"
                                     type="checkbox"
                                     class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                    x-on:change="
+                                        checkAll = ! checkAll
+                                        selected = checkAll
+                                            ? Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                  (_, index) => index + 1,
+                                              )
+                                            : []
+                                    "
                                 />
                             </label>
+
+                            <div
+                                class="absolute w-96 bg-white text-black"
+                                x-text="JSON.stringify(selected)"
+                            ></div>
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
@@ -558,6 +574,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="check-row-{{ $key }}"
                                         type="checkbox"
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                        x-bind:checked="checkAll"
                                     />
                                 </label>
                             </td>
