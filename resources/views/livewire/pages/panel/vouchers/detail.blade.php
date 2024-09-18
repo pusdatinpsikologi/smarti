@@ -495,14 +495,13 @@ new #[Layout('layouts.app')] class extends Component {
                             x-on:click.away="showDropdownFilterByStatus = false"
                             x-show="showDropdownFilterByStatus"
                         >
-                            @foreach (['Semua', 'Active', 'Redeem', 'Not Redeem', 'Expired'] as $key => $item)
+                            @foreach (['', 'Active', 'Redeem', 'Not Redeem', 'Expired'] as $key => $item)
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
                                     x-on:click="filterByStatus = '{{ $item }}'"
                                     wire:click="setFilterByStatus"
-                                >
-                                    {{ $item }}
-                                </li>
+                                    x-text="'{{ $item }}' || 'Semua'"
+                                ></li>
                             @endforeach
                         </ul>
                     </label>
