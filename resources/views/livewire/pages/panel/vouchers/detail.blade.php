@@ -395,7 +395,17 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="col-span-12" />
 
     @if ($this->rendered_users)
-        <article class="col-span-12 flex flex-col gap-y-8">
+        <article
+            x-data="{
+                defaults: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                    (_, index) => false,
+                ),
+                selected: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                    (_, index) => false,
+                ),
+            }"
+            class="col-span-12 flex flex-col gap-y-8"
+        >
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <div class="flex flex-row items-center gap-x-2.5">
                     <label
@@ -493,13 +503,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             <table
                 x-data="{
-                    defaults: Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                        (_, index) => false,
-                    ),
-                    selected: Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                        (_, index) => false,
-                    ),
-                    checkAll: false,
+                    checkAll: ! selected.includes(false),
+                    checkSome: selected.includes(true),
                 }"
                 class="flex w-full select-none flex-col"
             >
@@ -522,13 +527,23 @@ new #[Layout('layouts.app')] class extends Component {
                                                   (_, index) => true,
                                               )
                                             : defaults
+                                        checkSome = selected.includes(true)
                                     "
+                                    x-bind:checked="checkAll || checkSome"
                                 />
                             </label>
 
                             <div
-                                class="absolute w-96 bg-white text-black"
+                                class="absolute w-96 translate-x-10 translate-y-0 bg-white text-black"
                                 x-text="JSON.stringify(selected)"
+                            ></div>
+                            <div
+                                class="absolute w-96 translate-x-10 translate-y-20 bg-white text-black"
+                                x-text="JSON.stringify(`checkAll: ${checkAll}`)"
+                            ></div>
+                            <div
+                                class="absolute w-96 translate-x-10 translate-y-32 bg-white text-black"
+                                x-text="JSON.stringify(`checkSome: ${checkSome}`)"
                             ></div>
                         </th>
                         <th
@@ -582,7 +597,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="check-row-{{ $key }}"
                                         type="checkbox"
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                        x-bind:checked="checkAll"
+                                        x-bind:checked="selected[{{ $key }}]"
+                                        x-on:change="
+                                            selected[{{ $key }}] = ! selected[{{ $key }}]
+                                            checkAll = ! selected.includes(false)
+                                            checkSome = selected.includes(true)
+                                        "
                                     />
                                 </label>
                             </td>
