@@ -440,7 +440,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </button>
 
                         <ul
-                            class="absolute left-0 top-12 z-20 w-full rounded-lg border bg-white"
+                            class="absolute left-0 top-12 z-20 w-fit min-w-full rounded-lg border bg-white"
                             x-bind:class="{
                                 'hidden': !showDropdownItemsPerPage
                                 'block': showDropdownItemsPerPage
