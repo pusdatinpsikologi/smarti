@@ -96,7 +96,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div
                             class="flex flex-1 items-end justify-between gap-2 font-bold"
                         >
-                            <a href="#">
+                            <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
                                 <x-primary-button
                                     type="button"
                                     :disabled="false"
@@ -397,7 +397,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div
                         class="flex flex-1 items-end justify-between gap-2 font-bold"
                     >
-                        <a href="#">
+                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
                             <x-primary-button
                                 type="button"
                                 :disabled="false"
