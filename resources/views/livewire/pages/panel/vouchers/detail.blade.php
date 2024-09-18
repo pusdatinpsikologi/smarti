@@ -20,6 +20,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $rendered_users;
 
+    public $rendered_items;
+
     public $purchased_test;
 
     public ParticipantFilling $form;
@@ -87,6 +89,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_data,
             $inputted_participant,
         );
+    }
+
+    public function setRenderedItems()
+    {
+        $this->rendered_items;
     }
 
     public function setItemsPerPage()
