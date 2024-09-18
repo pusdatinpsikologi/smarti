@@ -20,8 +20,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $rendered_items;
 
-    // public $rendered_items;
-
     public $purchased_test;
 
     public ParticipantFilling $form;
@@ -103,30 +101,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->itemsPerPage,
         );
     }
-
-    // public function setItemsPerPage()
-    // {
-    //     $this->rendered_items = array_slice(
-    //         $this->purchased_test->users,
-    //         0,
-    //         // 100,
-    //         $this->itemsPerPage,
-    //     );
-    //     $this->setRenderedItems();
-    // }
-
-    // public function setFilterByStatus()
-    // {
-    //     if ($this->filterByStatus === '') {
-    //         $this->rendered_items = $this->purchased_test->users;
-    //     } else {
-    //         $this->rendered_items = array_filter(
-    //             $this->purchased_test->users,
-    //             fn ($user) => $user->voucher_status === $this->filterByStatus,
-    //         );
-    //     }
-    //     $this->setRenderedItems();
-    // }
 
     private function addUserAge()
     {
