@@ -553,19 +553,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     }"
                                 />
                             </label>
-
-                            <div
-                                class="absolute w-96 translate-x-10 translate-y-0 bg-white text-black"
-                                x-text="JSON.stringify(selected)"
-                            ></div>
-                            <div
-                                class="absolute w-96 translate-x-10 translate-y-20 bg-white text-black"
-                                x-text="JSON.stringify(`checkAll: ${checkAll}`)"
-                            ></div>
-                            <div
-                                class="absolute w-96 translate-x-10 translate-y-32 bg-white text-black"
-                                x-text="JSON.stringify(`checkSome: ${checkSome}`)"
-                            ></div>
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
