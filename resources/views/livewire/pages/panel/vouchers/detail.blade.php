@@ -167,6 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
         'showDropdownItemsPerPage': false,
+        'showDropdownFilterByStatus': false,
     }"
     class="grid grid-cols-12 gap-10 px-8 py-8"
     x-bind:class="{
