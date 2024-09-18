@@ -15,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
     public string $purchased_test_id;
 
     public $itemsPerPage = 1;
+    public $filterByStatus = '';
     public $showModalInputParticipants = false;
 
     public $rendered_users;
@@ -466,6 +467,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <button
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
+                            x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
                         >
                             <span class="textgr text-base font-medium">
                                 Semua
