@@ -101,6 +101,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setFilterByStatus()
     {
+        $this->rendered_users = array_filter(
+            $this->purchased_test->users,
+            fn ($user) => $user->voucher_status === $this->filterByStatus,
+        );
     }
 
     private function addUserAge()
@@ -401,7 +405,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <hr class="col-span-12" />
 
-    @if ($this->rendered_users)
+    @if ($this->purchased_test->users)
         <article
             x-data="{
                 defaults: Array.from({ length: {{ count($this->rendered_users) }} }).map(
