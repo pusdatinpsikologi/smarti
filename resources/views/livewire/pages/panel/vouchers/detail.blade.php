@@ -101,10 +101,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setFilterByStatus()
     {
-        $this->rendered_users = array_filter(
-            $this->purchased_test->users,
-            fn ($user) => $user->voucher_status === $this->filterByStatus,
-        );
+        if ($this->filterByStatus === '') {
+            $this->setItemsPerPage();
+        } else {
+            $this->rendered_users = array_filter(
+                $this->purchased_test->users,
+                fn ($user) => $user->voucher_status === $this->filterByStatus,
+            );
+        }
     }
 
     private function addUserAge()
