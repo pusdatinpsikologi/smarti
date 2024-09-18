@@ -169,6 +169,9 @@ new #[Layout('layouts.app')] class extends Component {
         'showDropdownItemsPerPage': false,
     }"
     class="grid grid-cols-12 gap-10 px-8 py-8"
+    x-bind:class="{
+        'max-h-screen overflow-hidden': showModalInputParticipants,
+    }"
 >
     <form
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
