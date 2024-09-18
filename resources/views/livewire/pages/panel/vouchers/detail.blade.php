@@ -87,7 +87,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->rendered_users = array_slice(
             $this->purchased_test->users,
             0,
-            100
+            100,
             // $this->itemsPerPage,
         );
     }
@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
                 <label
                     for="gender_type"
-                    x-data="{ showList: false, genderType: null }"
+                    x-data="{ showList: false, genderType: @entangle('form.gender_type') }"
                     class="relative col-span-1 space-y-2.5"
                 >
                     <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
@@ -223,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
                     >
                         <span
-                            x-text="genderType ?? 'Tanpa Kelamin'"
+                            x-text="genderType || 'Tanpa Kelamin'"
                             x-bind:class="{ 'text-black': genderType }"
                         ></span>
                         <x-icon-chevron-down class="ml-auto text-black" />
