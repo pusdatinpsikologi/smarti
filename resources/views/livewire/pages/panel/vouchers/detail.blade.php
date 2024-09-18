@@ -18,7 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $filterByStatus = '';
     public $showModalInputParticipants = false;
 
-    public $rendered_users;
+    public $filtered_items;
 
     public $rendered_items;
 
@@ -98,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setItemsPerPage()
     {
-        $this->rendered_users = array_slice(
+        $this->filtered_items = array_slice(
             $this->purchased_test->users,
             0,
             // 100,
@@ -111,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->filterByStatus === '') {
             $this->setItemsPerPage();
         } else {
-            $this->rendered_users = array_filter(
+            $this->filtered_items = array_filter(
                 $this->purchased_test->users,
                 fn ($user) => $user->voucher_status === $this->filterByStatus,
             );
@@ -419,10 +419,10 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->purchased_test->users)
         <article
             x-data="{
-                defaults: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                defaults: Array.from({ length: {{ count($this->filtered_items) }} }).map(
                     (_, index) => false,
                 ),
-                selected: Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                selected: Array.from({ length: {{ count($this->filtered_items) }} }).map(
                     (_, index) => false,
                 ),
             }"
@@ -540,7 +540,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            @if ($this->rendered_users)
+            @if ($this->filtered_items)
                 <table
                     x-data="{
                         checkAll: ! selected.includes(false),
@@ -565,11 +565,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="peer invisible cursor-pointer appearance-none border-0"
                                         x-on:change="
                                             if (checkAll) {
-                                                selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                selected = Array.from({ length: {{ count($this->filtered_items) }} }).map(
                                                     (_, index) => false,
                                                 )
                                             } else {
-                                                selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                selected = Array.from({ length: {{ count($this->filtered_items) }} }).map(
                                                     (_, index) => true,
                                                 )
                                             }
@@ -632,7 +632,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </tr>
                     </thead>
                     <tbody class="flex w-full flex-col">
-                        @foreach ($this->rendered_users as $key => $user)
+                        @foreach ($this->filtered_items as $key => $user)
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
