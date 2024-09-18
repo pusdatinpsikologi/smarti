@@ -74,8 +74,8 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->dispatch(
                 'alert-error',
-                title: 'Failed',
-                message: 'Voucher is not available',
+                title: 'Failed to input new participant',
+                message: 'No more voucher available',
             );
         }
     }
