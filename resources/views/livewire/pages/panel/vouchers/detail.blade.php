@@ -491,15 +491,21 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            <table class="flex w-full flex-col">
+            <table class="flex w-full select-none flex-col">
                 <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                     <tr
                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                     >
                         <th
-                            class="text-left text-base font-medium capitalize text-gray-500"
+                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
                         >
-                            <input type="checkbox" />
+                            <label for="check-all" class="cursor-pointer pr-1">
+                                <input
+                                    id="check-all"
+                                    type="checkbox"
+                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                />
+                            </label>
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
