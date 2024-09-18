@@ -60,6 +60,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->addParticipantData();
         $this->addUserAge();
+        $this->showModalInputParticipants = false;
 
         if ($this->assignVoucherToUser()) {
             array_push(
@@ -67,7 +68,6 @@ new #[Layout('layouts.app')] class extends Component {
                 (object) $this->participant_data,
             );
 
-            $this->showModalInputParticipants = false;
             $this->saveAction();
             $this->clearInputForm();
             $this->setItemsPerPage();
