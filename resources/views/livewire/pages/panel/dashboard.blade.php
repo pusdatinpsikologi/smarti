@@ -181,9 +181,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 <h3 class="text-xs font-normal text-[#6B7280]">
                                     Batas Waktu Pembayaran
                                 </h3>
-                                <p class="text-xs font-bold text-[#991B1B]">
+                                <p
+                                    class="text-xs font-bold text-[#991B1B]"
+                                    id="timer"
+                                >
                                     03:02:23
                                 </p>
+                                <input type="hidden" value="{{ 7200 }}" />
                             </div>
                         </div>
                         <div class="text-xs font-normal text-[#6B7280]">
@@ -477,7 +481,12 @@ new #[Layout('layouts.app')] class extends Component {
                         <h3 class="text-xs font-normal text-[#6B7280]">
                             Batas Waktu Pembayaran
                         </h3>
-                        <p class="text-sm font-bold text-[#991B1B]">03:01:28</p>
+                        <p
+                            class="text-sm font-bold text-[#991B1B]"
+                            id="timer-modal"
+                        >
+                            03:01:28
+                        </p>
                     </div>
                 </div>
                 <hr class="mb-[29px] mt-4" />
@@ -524,3 +533,40 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </div>
 </div>
+
+@script
+    <script>
+        const HOUR = 3600;
+        const MINUTE = 60;
+        const SECOND = 1;
+        const EXAMINATION_TIME = Number(
+            document.querySelector('#timer+input[type="hidden"]').value,
+        );
+        const Second = (initial) => initial * 1000;
+
+        let remainingTime = EXAMINATION_TIME;
+
+        const timer = document.getElementById('timer');
+        const timerModal = document.getElementById('timer-modal');
+
+        const showTimer = (time, type) => {
+            const _timer = (x, y) =>
+                new Date(Second(time)).toISOString().substr(x, y);
+            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+        };
+        const stopTimer = (timerInterval) => {
+            remainingTime <= 0 && clearInterval(timerInterval);
+        };
+        const timeLeftDisplay = (currentTime) => {
+            timer.innerText = showTimer(currentTime);
+            timerModal.innerText = showTimer(currentTime);
+        };
+
+        // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+        const timerDisplayInterval = setInterval(() => {
+            remainingTime--;
+            timeLeftDisplay(remainingTime);
+            stopTimer(timerDisplayInterval);
+        }, Second(1));
+    </script>
+@endscript
