@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
+use App\Livewire\Forms\ParticipantFilling;
 
 use App\Services\VoucherService;
 
@@ -13,11 +14,16 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
 
-    public $itemsPerPage = 10;
+    public $itemsPerPage = 1;
+    public $showModalInputParticipants = false;
+
+    public $rendered_users;
 
     public $purchased_test;
 
-    public $input_user = [
+    public ParticipantFilling $form;
+
+    public $participant_data = [
         'participant_name' => '',
         'email_address' => '',
         'gender_type' => '',
@@ -41,6 +47,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->voucherService->getVoucherDetailByPurchasedTest(
                 $this->purchased_test_id,
             );
+
+        $this->setItemsPerPage();
     }
 
     public function backToPreviousPage()
@@ -50,22 +58,56 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addUser()
     {
+        $this->addParticipantData();
         $this->addUserAge();
-        $this->assignVoucherToUser();
+        $this->showModalInputParticipants = false;
 
-        array_push($this->purchased_test->users, (object) $this->input_user);
+        if ($this->assignVoucherToUser()) {
+            array_push(
+                $this->purchased_test->users,
+                (object) $this->participant_data,
+            );
 
-        $this->saveAction();
+            $this->saveAction();
+            $this->clearInputForm();
+            $this->setItemsPerPage();
+        } else {
+            $this->throwAlertError(
+                'Failed to input new participant',
+                'No more voucher available',
+            );
+        }
+    }
+
+    private function addParticipantData()
+    {
+        $inputted_participant = $this->form->validated();
+        $this->participant_data = array_merge(
+            $this->participant_data,
+            $inputted_participant,
+        );
+    }
+
+    public function setItemsPerPage()
+    {
+        $this->rendered_users = array_slice(
+            $this->purchased_test->users,
+            0,
+            100,
+            // $this->itemsPerPage,
+        );
     }
 
     private function addUserAge()
     {
         $user_birth_date = DateTime::createFromFormat(
             'Y-m-d',
-            $this->input_user['birth_date'],
+            $this->participant_data['birth_date'],
         );
 
-        $this->input_user['age'] = (new DateTime())->diff($user_birth_date)->y;
+        $this->participant_data['age'] = (new DateTime())->diff(
+            $user_birth_date,
+        )->y;
     }
 
     private function getFirstUnusedVoucher($vouchers)
@@ -83,25 +125,53 @@ new #[Layout('layouts.app')] class extends Component {
         $voucher = $this->getFirstUnusedVoucher(
             $this->purchased_test->vouchers,
         );
-        $this->input_user['voucher_code'] = $voucher->code;
-        $this->input_user['voucher_status'] = $voucher->status;
 
-        $voucher->user = (object) $this->input_user;
+        if ($voucher) {
+            $this->participant_data['voucher_code'] = $voucher->code;
+            $this->participant_data['voucher_status'] = $voucher->status;
+
+            $voucher->user = (object) $this->participant_data;
+
+            return true;
+        }
     }
 
     private function saveAction()
     {
         Session::put('purchasedTest', $this->purchased_test);
     }
+
+    private function clearInputForm()
+    {
+        $this->participant_data = [
+            'participant_name' => '',
+            'email_address' => '',
+            'gender_type' => '',
+            'birth_date' => '',
+            'age' => '',
+            'voucher_code' => '',
+            'voucher_status' => '',
+        ];
+
+        $this->form->clearInputFilling();
+    }
+
+    private function throwAlertError(string $title = '', string $message = '')
+    {
+        $this->dispatch('alert-error', title: $title, message: $message);
+    }
 }; ?>
 
 <section
     x-data="{
+        'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
         'showDropdownItemsPerPage': false,
-        'showModalInputParticipants': false,
     }"
-    class="grid grid-cols-12 gap-10 px-8 py-2.5"
+    class="grid grid-cols-12 gap-10 px-8 py-8"
+    x-bind:class="{
+        'max-h-screen overflow-hidden': showModalInputParticipants,
+    }"
 >
     <form
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
@@ -122,35 +192,47 @@ new #[Layout('layouts.app')] class extends Component {
                     <h6 class="text-sm font-semibold">Nama Peserta</h6>
                     <input
                         id="participant_name"
-                        wire:model="input_user.participant_name"
+                        wire:model="form.participant_name"
                         type="text"
                         placeholder="Agus Syafaat"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                    />
+                    <x-input-error
+                        :messages="$errors->get('form.participant_name')"
+                        class="mt-2"
                     />
                 </label>
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
                     <input
                         id="email_address"
-                        wire:model="input_user.email_address"
+                        wire:model="form.email_address"
                         type="email"
                         placeholder="emilia@email.com"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
+                    />
+                    <x-input-error
+                        :messages="$errors->get('form.email_address')"
+                        class="mt-2"
                     />
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
                     <input
                         id="birth_date"
-                        wire:model="input_user.birth_date"
+                        wire:model="form.birth_date"
                         type="date"
                         placeholder="01/01/2000"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
+                    <x-input-error
+                        :messages="$errors->get('form.birth_date')"
+                        class="mt-2"
+                    />
                 </label>
                 <label
                     for="gender_type"
-                    x-data="{ showList: false, genderType: null }"
+                    x-data="{ showList: false, genderType: @entangle('form.gender_type') }"
                     class="relative col-span-1 space-y-2.5"
                 >
                     <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
@@ -160,15 +242,19 @@ new #[Layout('layouts.app')] class extends Component {
                         class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-gray-500 shadow-text-input"
                     >
                         <span
-                            x-text="genderType ?? 'Tanpa Kelamin'"
+                            x-text="genderType || 'Tanpa Kelamin'"
                             x-bind:class="{ 'text-black': genderType }"
                         ></span>
                         <x-icon-chevron-down class="ml-auto text-black" />
                     </button>
                     <input
                         id="gender_type"
-                        wire:model="input_user.gender_type"
+                        wire:model="form.gender_type"
                         type="hidden"
+                    />
+                    <x-input-error
+                        :messages="$errors->get('form.gender_type')"
+                        class="mt-2"
                     />
                     <ul
                         x-show="showList"
@@ -308,7 +394,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <hr class="col-span-12" />
 
-    @if ($this->purchased_test->users)
+    @if ($this->rendered_users)
         <article class="col-span-12 flex flex-col gap-y-8">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <div class="flex flex-row items-center gap-x-2.5">
@@ -352,11 +438,12 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach (array_fill(0, 5, null) as $key => $item)
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    x-on:click="itemsPerPage = {{ ($key + 1) * 10 }}"
+                                    x-on:click="itemsPerPage = {{ ($key + 1) * 1 }}"
+                                    wire:click="setItemsPerPage"
                                 >
-                                    {{ ($key + 1) * 10 }}
+                                    {{ ($key + 1) * 1 }}
                                     <x-icon-check
-                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 10 }}"
+                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}"
                                     />
                                 </li>
                             @endforeach
@@ -383,11 +470,18 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div class="flex select-none flex-row items-center gap-x-2">
-                    <button
+                    <label
+                        for="new-participants-data-import"
                         class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
                     >
+                        <input
+                            id="new-participants-data-import"
+                            type="file"
+                            class="hidden"
+                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                        />
                         Import Data Peserta baru
-                    </button>
+                    </label>
                     <button
                         x-on:click="showModalInputParticipants = true"
                         class="cursor-pointer rounded-xl bg-yellow-ui px-4 py-3.5 text-base font-semibold text-[#483E00]"
@@ -445,7 +539,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </tr>
                 </thead>
                 <tbody class="flex w-full flex-col">
-                    @foreach ($this->purchased_test->users as $key => $user)
+                    @foreach ($this->rendered_users as $key => $user)
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                         >
@@ -491,6 +585,55 @@ new #[Layout('layouts.app')] class extends Component {
                     @endforeach
                 </tbody>
             </table>
+
+            <fieldset class="flex flex-row items-center gap-x-3">
+                <button
+                    class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800"
+                >
+                    Kirim Undangan tes
+                </button>
+
+                <button
+                    class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
+                >
+                    <x-icon-trash-2 class="h-5 w-5" />
+                </button>
+            </fieldset>
+
+            <menu
+                x-data="{ selected: 1 }"
+                class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
+            >
+                <li class="flex items-center">
+                    <x-icon-chevrons-left class="cursor-pointer p-1" />
+                    <span
+                        class="cursor-pointer p-1"
+                        x-on:click="selected = selected > 1 ? selected - 1 : selected"
+                    >
+                        Previous
+                    </span>
+                </li>
+
+                @foreach (range(1, 5) as $number)
+                    <li
+                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                        x-on:click="selected = {{ $number }}"
+                        x-bind:class="selected === {{ $number }} ? 'bg-blue-500 text-white' : 'bg-transparent'"
+                    >
+                        {{ $number }}
+                    </li>
+                @endforeach
+
+                <li class="flex items-center">
+                    <span
+                        x-on:click="selected = selected < 5 ? selected + 1 : selected"
+                        class="cursor-pointer p-1"
+                    >
+                        Next
+                    </span>
+                    <x-icon-chevrons-right class="cursor-pointer p-1" />
+                </li>
+            </menu>
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
@@ -526,3 +669,11 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @endif
 </section>
+
+@script
+    <script>
+        $wire.on('alert-error', (event) => {
+            window.alert(`${event.title}: \n${event.message}`);
+        });
+    </script>
+@endscript
