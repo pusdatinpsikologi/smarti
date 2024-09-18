@@ -20,4 +20,12 @@ class ParticipantFilling extends Form
             'birth_date' => ['required', 'string', 'max:255'],
         ]);
     }
+
+    public function clearInputFilling()
+    {
+        $this->participant_name = '';
+        $this->email_address = '';
+        $this->gender_type = '';
+        $this->birth_date = '';
+    }
 }
