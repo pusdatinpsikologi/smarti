@@ -443,10 +443,10 @@ new #[Layout('layouts.app')] class extends Component {
                         </button>
 
                         <ul
-                            class="absolute left-0 top-12 z-20 w-fit min-w-full rounded-lg border bg-white"
+                            class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white"
                             x-bind:class="{
-                                'hidden': !showDropdownItemsPerPage
-                                'block': showDropdownItemsPerPage
+                                'hidden': ! showDropdownItemsPerPage,
+                                'block': showDropdownItemsPerPage,
                             }"
                             x-on:click.away="showDropdownItemsPerPage = false"
                             x-show="showDropdownItemsPerPage"
@@ -482,7 +482,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </button>
 
                         <ul
-                            class="absolute left-0 top-12 z-20 w-fit min-w-full rounded-lg border bg-white"
+                            class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white"
                             x-bind:class="{
                                 'hidden': ! showDropdownFilterByStatus,
                                 'block': showDropdownFilterByStatus,
