@@ -484,6 +484,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 'hidden': ! showDropdownFilterByStatus,
                                 'block': showDropdownFilterByStatus,
                             }"
+                            x-on:click.away="showDropdownFilterByStatus = false"
+                            x-show="showDropdownFilterByStatus"
                         >
                             <li></li>
                         </ul>
