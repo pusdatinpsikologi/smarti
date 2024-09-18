@@ -23,7 +23,6 @@ return new class extends Migration {
                 ->foreign('question_category_id')
                 ->references('id')
                 ->on('question_categories');
-            $table->string('name', length: 255);
             $table->text('description');
             $table->enum('level', ['easy', 'medium', 'hard']);
             $table->text('attachment')->nullable();

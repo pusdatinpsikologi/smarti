@@ -17,9 +17,9 @@ class Questions extends Model
     }
 
     protected $fillable = [
-        'name',
         'description',
         'level',
+        'attachment',
         'choices',
         'literature_id',
         'question_category_id',
