@@ -504,7 +504,7 @@ new #[Layout('layouts.app')] class extends Component {
             <table
                 x-data="{
                     checkAll: ! selected.includes(false),
-                    checkSome: selected.includes(true),
+                    checkSome: selected.includes(true) && selected.includes(false),
                 }"
                 class="flex w-full select-none flex-col"
             >
@@ -524,13 +524,17 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="checkbox"
                                     class="peer invisible cursor-pointer appearance-none border-0"
                                     x-on:change="
-                                        checkAll = ! checkAll
-                                        selected = checkAll
-                                            ? Array.from({ length: {{ count($this->rendered_users) }} }).map(
-                                                  (_, index) => true,
-                                              )
-                                            : defaults
-                                        checkSome = selected.includes(true)
+                                        if (checkAll) {
+                                            selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                (_, index) => false,
+                                            )
+                                        } else {
+                                            selected = Array.from({ length: {{ count($this->rendered_users) }} }).map(
+                                                (_, index) => true,
+                                            )
+                                        }
+                                        checkAll = ! selected.includes(false)
+                                        checkSome = selected.includes(true) && selected.includes(false)
                                     "
                                     x-bind:checked="checkAll || checkSome"
                                 />
@@ -618,7 +622,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         x-on:change="
                                             selected[{{ $key }}] = ! selected[{{ $key }}]
                                             checkAll = ! selected.includes(false)
-                                            checkSome = selected.includes(true)
+                                            checkSome = selected.includes(true) && selected.includes(false)
                                         "
                                     />
                                 </label>
