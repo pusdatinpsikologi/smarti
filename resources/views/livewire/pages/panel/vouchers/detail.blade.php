@@ -464,7 +464,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
 
                     <label
-                        class="select-none rounded-lg border bg-white shadow-text-input"
+                        class="relative select-none rounded-lg border bg-white shadow-text-input"
                     >
                         <button
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
