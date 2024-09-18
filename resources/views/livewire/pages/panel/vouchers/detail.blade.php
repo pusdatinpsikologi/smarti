@@ -18,9 +18,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $filterByStatus = '';
     public $showModalInputParticipants = false;
 
-    public $filtered_items;
-
     public $rendered_items;
+
+    // public $rendered_items;
 
     public $purchased_test;
 
@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->purchased_test_id,
             );
 
-        $this->setItemsPerPage();
+        $this->setRenderedItems();
     }
 
     public function backToPreviousPage()
@@ -73,7 +73,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->saveAction();
             $this->clearInputForm();
-            $this->setItemsPerPage();
+            $this->setRenderedItems();
         } else {
             $this->throwAlertError(
                 'Failed to input new participant',
@@ -93,30 +93,40 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setRenderedItems()
     {
-        $this->rendered_items;
-    }
-
-    public function setItemsPerPage()
-    {
-        $this->filtered_items = array_slice(
-            $this->purchased_test->users,
+        $this->rendered_items = array_slice(
+            $this->filterByStatus === ''
+                ? $this->purchased_test->users
+                : array_filter($this->purchased_test->users, function ($user) {
+                    return $user->voucher_status === $this->filterByStatus;
+                }),
             0,
-            // 100,
             $this->itemsPerPage,
         );
     }
 
-    public function setFilterByStatus()
-    {
-        if ($this->filterByStatus === '') {
-            $this->setItemsPerPage();
-        } else {
-            $this->filtered_items = array_filter(
-                $this->purchased_test->users,
-                fn ($user) => $user->voucher_status === $this->filterByStatus,
-            );
-        }
-    }
+    // public function setItemsPerPage()
+    // {
+    //     $this->rendered_items = array_slice(
+    //         $this->purchased_test->users,
+    //         0,
+    //         // 100,
+    //         $this->itemsPerPage,
+    //     );
+    //     $this->setRenderedItems();
+    // }
+
+    // public function setFilterByStatus()
+    // {
+    //     if ($this->filterByStatus === '') {
+    //         $this->rendered_items = $this->purchased_test->users;
+    //     } else {
+    //         $this->rendered_items = array_filter(
+    //             $this->purchased_test->users,
+    //             fn ($user) => $user->voucher_status === $this->filterByStatus,
+    //         );
+    //     }
+    //     $this->setRenderedItems();
+    // }
 
     private function addUserAge()
     {
@@ -419,10 +429,10 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->purchased_test->users)
         <article
             x-data="{
-                defaults: Array.from({ length: {{ count($this->filtered_items) }} }).map(
+                defaults: Array.from({ length: {{ count($this->rendered_items) }} }).map(
                     (_, index) => false,
                 ),
-                selected: Array.from({ length: {{ count($this->filtered_items) }} }).map(
+                selected: Array.from({ length: {{ count($this->rendered_items) }} }).map(
                     (_, index) => false,
                 ),
             }"
@@ -471,7 +481,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
                                     x-on:click="itemsPerPage = {{ ($key + 1) * 1 }}"
-                                    wire:click="setItemsPerPage"
+                                    wire:click="setRenderedItems"
                                 >
                                     {{ ($key + 1) * 1 }}
                                     <x-icon-check
@@ -510,7 +520,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
                                     x-on:click="filterByStatus = '{{ $item }}'"
-                                    wire:click="setFilterByStatus"
+                                    wire:click="setRenderedItems"
                                     x-text="'{{ $item }}' || 'Semua'"
                                 ></li>
                             @endforeach
@@ -540,7 +550,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            @if ($this->filtered_items)
+            @if ($this->rendered_items)
                 <table
                     x-data="{
                         checkAll: ! selected.includes(false),
@@ -565,11 +575,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="peer invisible cursor-pointer appearance-none border-0"
                                         x-on:change="
                                             if (checkAll) {
-                                                selected = Array.from({ length: {{ count($this->filtered_items) }} }).map(
+                                                selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
                                                     (_, index) => false,
                                                 )
                                             } else {
-                                                selected = Array.from({ length: {{ count($this->filtered_items) }} }).map(
+                                                selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
                                                     (_, index) => true,
                                                 )
                                             }
@@ -632,7 +642,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </tr>
                     </thead>
                     <tbody class="flex w-full flex-col">
-                        @foreach ($this->filtered_items as $key => $user)
+                        @foreach ($this->rendered_items as $key => $user)
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
