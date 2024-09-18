@@ -60,17 +60,24 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->addParticipantData();
         $this->addUserAge();
-        $this->assignVoucherToUser();
 
-        array_push(
-            $this->purchased_test->users,
-            (object) $this->participant_data,
-        );
+        if ($this->assignVoucherToUser()) {
+            array_push(
+                $this->purchased_test->users,
+                (object) $this->participant_data,
+            );
 
-        $this->showModalInputParticipants = false;
-        $this->saveAction();
-        $this->clearInputForm();
-        $this->setItemsPerPage();
+            $this->showModalInputParticipants = false;
+            $this->saveAction();
+            $this->clearInputForm();
+            $this->setItemsPerPage();
+        } else {
+            $this->dispatch(
+                'alert-error',
+                title: 'Failed',
+                message: 'Voucher is not available',
+            );
+        }
     }
 
     private function addParticipantData()
@@ -119,10 +126,15 @@ new #[Layout('layouts.app')] class extends Component {
         $voucher = $this->getFirstUnusedVoucher(
             $this->purchased_test->vouchers,
         );
-        $this->participant_data['voucher_code'] = $voucher->code;
-        $this->participant_data['voucher_status'] = $voucher->status;
 
-        $voucher->user = (object) $this->participant_data;
+        if ($voucher) {
+            $this->participant_data['voucher_code'] = $voucher->code;
+            $this->participant_data['voucher_status'] = $voucher->status;
+
+            $voucher->user = (object) $this->participant_data;
+
+            return true;
+        }
     }
 
     private function saveAction()
@@ -152,7 +164,7 @@ new #[Layout('layouts.app')] class extends Component {
         'itemsPerPage': @entangle('itemsPerPage'),
         'showDropdownItemsPerPage': false,
     }"
-    class="grid grid-cols-12 gap-10 px-8 py-2.5"
+    class="grid grid-cols-12 gap-10 px-8 py-8"
 >
     <form
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
@@ -650,3 +662,11 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @endif
 </section>
+
+@script
+    <script>
+        $wire.on('alert-error', (event) => {
+            window.alert(`${event.title}: ${event.message}`);
+        });
+    </script>
+@endscript
