@@ -24,7 +24,7 @@ return new class extends Migration {
                 ->references('id')
                 ->on('question_categories');
             $table->text('description');
-            $table->enum('level', ['easy', 'medium', 'hard']);
+            $table->enum('level', ['easy', 'medium', 'hard'])->nullable();
             $table->text('attachment')->nullable();
             $table->jsonb('choices');
             $table->softDeletes('deleted_at');
