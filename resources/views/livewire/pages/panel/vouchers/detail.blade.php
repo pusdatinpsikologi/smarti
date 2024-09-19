@@ -118,8 +118,8 @@ new #[Layout('layouts.app')] class extends Component {
                 $matching_status =
                     $user->voucher_status === $this->filterByStatus;
                 $matching_search = str_contains(
-                    $user->participant_name,
-                    $this->searchQuery,
+                    strtolower($user->participant_name),
+                    strtolower($this->searchQuery),
                 );
 
                 if ($should_filter) {
