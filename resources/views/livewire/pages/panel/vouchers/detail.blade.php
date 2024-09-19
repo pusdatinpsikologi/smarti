@@ -15,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
     public string $purchased_test_id;
     public $availableStatus = [''];
 
+    public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
     public $showModalInputParticipants = false;
@@ -112,11 +113,21 @@ new #[Layout('layouts.app')] class extends Component {
     public function setRenderedItems()
     {
         $this->rendered_items = array_slice(
-            $this->filterByStatus === ''
-                ? $this->purchased_test->users
-                : array_filter($this->purchased_test->users, function ($user) {
-                    return $user->voucher_status === $this->filterByStatus;
-                }),
+            array_filter($this->purchased_test->users, function ($user) {
+                $should_filter = $this->filterByStatus === '';
+                $matching_status =
+                    $user->voucher_status === $this->filterByStatus;
+                $matching_search = str_contains(
+                    $user->participant_name,
+                    $this->searchQuery,
+                );
+
+                if ($should_filter) {
+                    return $matching_status && $matching_search;
+                } else {
+                    return $matching_search;
+                }
+            }),
             0,
             $this->itemsPerPage,
         );
@@ -435,15 +446,17 @@ new #[Layout('layouts.app')] class extends Component {
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <div class="flex flex-row items-center gap-x-2.5">
                     <label
-                        for="search-voucher"
+                        for="search-items"
                         class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
                     >
                         <x-icon-search class="h-3.5 w-3.5" />
                         <input
-                            id="search-voucher"
+                            id="search-items"
                             type="search"
                             placeholder="{{ __('Cari') }}"
                             class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
+                            wire:model.live="searchQuery"
+                            wire:input="setRenderedItems"
                         />
                     </label>
 
@@ -659,7 +672,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </label>
                                 </td>
                                 <td
-                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                    class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                                 >
                                     {{ $user->participant_name ?? '' }}
                                 </td>
