@@ -62,12 +62,12 @@ new #[Layout('layouts.app')] class extends Component {
     public function createAvailableStatus()
     {
         $availableStatus = [];
-        foreach ($this->purchased_test->users as $key => $user) {
+        foreach ($this->purchased_test->vouchers as $key => $voucher) {
             if (
-                $user->voucher_status &&
-                ! in_array($user->voucher_status, $availableStatus)
+                $voucher->status &&
+                ! in_array($voucher->status, $availableStatus)
             ) {
-                array_push($availableStatus, $user->voucher_status);
+                array_push($availableStatus, $voucher->status);
             }
         }
 
