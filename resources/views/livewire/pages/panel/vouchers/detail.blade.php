@@ -114,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->rendered_items = array_slice(
             array_filter($this->purchased_test->users, function ($user) {
-                $should_filter = $this->filterByStatus === '';
+                $should_filter = $this->filterByStatus !== '';
                 $matching_status =
                     $user->voucher_status === $this->filterByStatus;
                 $matching_search = str_contains(
