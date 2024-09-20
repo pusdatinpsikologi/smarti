@@ -3,8 +3,8 @@
     <x-head />
 
     <x-body>
-        <div class="relative flex min-h-screen px-4 py-4 dark:bg-gray-900">
-            <div class="absolute right-14">
+        <div class="relative flex min-h-screen dark:bg-gray-900">
+            <div class="absolute top-7 right-14">
                 <livewire:layout.navigation />
             </div>
 
@@ -16,11 +16,11 @@
                 </header>
             @endif
 
-            <div class="fixed h-[calc(100%-32px)]">
+            <div class="fixed h-full p-4">
                 <livewire:components.sidebar />
             </div>
 
-            <div class="min-h-full w-full pl-52">
+            <div class="min-h-full overflow-hidden w-full pl-52">
                 {{ $slot }}
             </div>
         </div>
