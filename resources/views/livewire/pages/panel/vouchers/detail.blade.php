@@ -135,7 +135,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->rendered_items = array_slice(
             $this->filtered_items,
-            $this->currentPage - 1,
+            ($this->currentPage - 1) * $this->itemsPerPage,
             $this->itemsPerPage,
         );
     }
