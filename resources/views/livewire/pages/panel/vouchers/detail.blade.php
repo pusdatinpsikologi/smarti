@@ -208,6 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
     x-data="{
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
+        'searchQuery': @entangle('searchQuery'),
         'filterByStatus': @entangle('filterByStatus'),
         'currentPage': @entangle('currentPage'),
         'showDropdownItemsPerPage': false,
@@ -465,6 +466,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
                             wire:model.live="searchQuery"
                             wire:input="setRenderedItems"
+                            x-on:input="currentPage = 1"
                         />
                     </label>
 
@@ -502,7 +504,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 ? {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
                                                 : currentPage
                                     "
-                                    wire:click="setRenderedItems"
+                                    wire:click.debounce.1="setRenderedItems"
                                 >
                                     {{ ($key + 1) * 1 }}
                                     <x-icon-check
