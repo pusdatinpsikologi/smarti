@@ -770,16 +770,115 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
                 </li>
 
-                @foreach (range(1, ceil(count($this->filtered_items) / $this->itemsPerPage)) as $number)
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="currentPage = 1"
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'bg-blue-500 text-white': currentPage === 1,
+                    }"
+                >
+                    1
+                </li>
+
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="
+                        () => {
+                            if (currentPage <= 2) {
+                                currentPage = 2
+                            }
+                        }
+                    "
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'bg-blue-500 text-white': currentPage === 2,
+                    }"
+                >
+                    <span x-text="currentPage > 2 ? '•••' : '2'"></span>
+                </li>
+
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="currentPage = 3"
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'hidden': currentPage > 2,
+                    }"
+                >
+                    3
+                </li>
+
+                @foreach (range(1, ceil(count($this->filtered_items) / $this->itemsPerPage)) as $key => $number)
                     <li
                         class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
                         x-on:click="currentPage = {{ $number }}"
                         wire:click="setRenderedItems"
-                        x-bind:class="{ 'bg-blue-500 text-white': currentPage === {{ $number }} }"
+                        x-bind:class="{
+                            'bg-blue-500 text-white': currentPage === {{ $number }},
+                            'hidden':
+                                {{ $number }} > currentPage ||
+                                {{ $number }} < currentPage ||
+                                currentPage < 3 ||
+                                currentPage >
+                                    {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }},
+                        }"
                     >
                         {{ $number }}
                     </li>
                 @endforeach
+
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="
+                        currentPage =
+                            {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
+                    "
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'hidden':
+                            currentPage <
+                            {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }},
+                    }"
+                >
+                    {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
+                </li>
+
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="
+                        () => {
+                            if (
+                                currentPage >=
+                                {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
+                            ) {
+                                currentPage =
+                                    {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }}
+                            }
+                        }
+                    "
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'bg-blue-500 text-white':
+                            currentPage ===
+                            {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }},
+                    }"
+                >
+                    {{ $this->currentPage < ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 ? '•••' : ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }}
+                </li>
+
+                <li
+                    class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
+                    x-on:click="currentPage = {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
+                    wire:click="setRenderedItems"
+                    x-bind:class="{
+                        'bg-blue-500 text-white':
+                            currentPage ===
+                            {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }},
+                    }"
+                >
+                    {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}
+                </li>
 
                 <li class="flex items-center">
                     <button
