@@ -744,14 +744,17 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <li class="flex items-center">
                     <x-icon-chevrons-left class="cursor-pointer p-1" />
-                    <span
-                        class="cursor-pointer p-1 hover:underline"
-                        x-on:click="selected = selected > 1 ? selected - 1 : selected; currentPage > 1 && currentPage--"
+                    <button
+                        class="cursor-pointer p-1 hover:underline disabled:opacity-50"
+                        x-on:click="
+                            selected-- 
+                            currentPage--
+                        "
                         x-bind:disabled="currentPage <= 1"
                         wire:click="setRenderedItems"
                     >
                         Previous
-                    </span>
+                    </button>
                 </li>
 
                 @foreach (range(1, count($this->filtered_items) / $this->itemsPerPage) as $number)
@@ -766,11 +769,11 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <li class="flex items-center">
                     <button
+                        class="cursor-pointer p-1 hover:underline disabled:opacity-50"
                         x-on:click="
                             selected++
                             currentPage++
                         "
-                        class="cursor-pointer p-1 hover:underline disabled:opacity-50"
                         x-bind:disabled="itemsPerPage * currentPage >= {{ count($this->filtered_items) }}"
                         wire:click="setRenderedItems"
                     >
