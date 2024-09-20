@@ -495,7 +495,10 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach (array_fill(0, 5, null) as $key => $item)
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    x-on:click="itemsPerPage = {{ ($key + 1) * 1 }}"
+                                    x-on:click="
+                                        itemsPerPage = {{ ($key + 1) * 1 }}
+                                        currentPage = 1
+                                    "
                                     wire:click="setRenderedItems"
                                 >
                                     {{ ($key + 1) * 1 }}
@@ -739,7 +742,6 @@ new #[Layout('layouts.app')] class extends Component {
             </fieldset>
 
             <menu
-                x-data="{ selected: 1 }"
                 class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
             >
                 <li class="flex items-center">
@@ -747,7 +749,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <button
                         class="cursor-pointer p-1 hover:underline disabled:opacity-50"
                         x-on:click="
-                            selected-- 
                             currentPage--
                         "
                         x-bind:disabled="currentPage <= 1"
@@ -760,8 +761,8 @@ new #[Layout('layouts.app')] class extends Component {
                 @foreach (range(1, count($this->filtered_items) / $this->itemsPerPage) as $number)
                     <li
                         class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="selected = {{ $number }}"
-                        x-bind:class="selected === {{ $number }} ? 'bg-blue-500 text-white' : 'bg-transparent'"
+                        x-on:click="currentPage = {{ $number }}"
+                        x-bind:class="{ 'bg-blue-500 text-white': currentPage === {{ $number }} }"
                     >
                         {{ $number }}
                     </li>
@@ -771,7 +772,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <button
                         class="cursor-pointer p-1 hover:underline disabled:opacity-50"
                         x-on:click="
-                            selected++
                             currentPage++
                         "
                         x-bind:disabled="itemsPerPage * currentPage >= {{ count($this->filtered_items) }}"
