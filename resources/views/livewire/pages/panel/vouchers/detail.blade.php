@@ -248,6 +248,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="mt-2"
                     />
                 </label>
+                
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
                     <input
