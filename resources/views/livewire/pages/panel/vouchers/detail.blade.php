@@ -14,12 +14,14 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $purchased_test_id;
     public $availableStatus = [''];
+    public $currentPage = 1;
 
     public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
     public $showModalInputParticipants = false;
 
+    public $filtered_items;
     public $rendered_items;
 
     public $purchased_test;
@@ -112,8 +114,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setRenderedItems()
     {
-        $this->rendered_items = array_slice(
-            array_filter($this->purchased_test->users, function ($user) {
+        $this->filtered_items = array_filter(
+            $this->purchased_test->users,
+            function ($user) {
                 $should_filter = $this->filterByStatus !== '';
                 $matching_status =
                     $user->voucher_status === $this->filterByStatus;
@@ -127,8 +130,12 @@ new #[Layout('layouts.app')] class extends Component {
                 } else {
                     return $matching_search;
                 }
-            }),
-            0,
+            },
+        );
+
+        $this->rendered_items = array_slice(
+            $this->filtered_items,
+            $this->currentPage - 1,
             $this->itemsPerPage,
         );
     }
@@ -202,6 +209,7 @@ new #[Layout('layouts.app')] class extends Component {
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
         'filterByStatus': @entangle('filterByStatus'),
+        'currentPage': @entangle('currentPage'),
         'showDropdownItemsPerPage': false,
         'showDropdownFilterByStatus': false,
     }"
@@ -738,13 +746,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-chevrons-left class="cursor-pointer p-1" />
                     <span
                         class="cursor-pointer p-1"
-                        x-on:click="selected = selected > 1 ? selected - 1 : selected"
+                        x-on:click="selected = selected > 1 ? selected - 1 : selected; currentPage > 1 && currentPage--"
+                        x-bind:disabled="currentPage <= 1"
+                        wire:click="setRenderedItems"
                     >
                         Previous
                     </span>
                 </li>
 
-                @foreach (range(1, 5) as $number)
+                @foreach (range(1, count($this->filtered_items) / $this->itemsPerPage) as $number)
                     <li
                         class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
                         x-on:click="selected = {{ $number }}"
@@ -756,8 +766,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <li class="flex items-center">
                     <span
-                        x-on:click="selected = selected < 5 ? selected + 1 : selected"
+                        x-on:click="
+                            selected = selected < 5 ? selected + 1 : selected
+                            currentPage < 5 && currentPage++
+                        "
                         class="cursor-pointer p-1"
+                        x-bind:disabled="currentPage >= 5"
+                        wire:click="setRenderedItems"
                     >
                         Next
                     </span>
