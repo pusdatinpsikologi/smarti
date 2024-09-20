@@ -750,7 +750,14 @@ new #[Layout('layouts.app')] class extends Component {
                 class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
             >
                 <li class="flex items-center">
-                    <x-icon-chevrons-left class="cursor-pointer p-1" />
+                    <button
+                        class="cursor-pointer p-1 disabled:opacity-50"
+                        x-on:click="currentPage = 1"
+                        x-bind:disabled="currentPage <= 1"
+                        wire:click.debounce.1="setRenderedItems"
+                    >
+                        <x-icon-chevrons-left />
+                    </button>
                     <button
                         class="cursor-pointer p-1 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
                         x-on:click="
@@ -785,7 +792,14 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         Next
                     </button>
-                    <x-icon-chevrons-right class="cursor-pointer p-1" />
+                    <button
+                        class="cursor-pointer p-1 disabled:opacity-50"
+                        x-on:click="currentPage = {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
+                        x-bind:disabled="currentPage >= {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
+                        wire:click.debounce.1="setRenderedItems"
+                    >
+                        <x-icon-chevrons-right />
+                    </button>
                 </li>
             </menu>
         </article>
