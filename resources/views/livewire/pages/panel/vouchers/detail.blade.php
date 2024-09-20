@@ -745,7 +745,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <li class="flex items-center">
                     <x-icon-chevrons-left class="cursor-pointer p-1" />
                     <span
-                        class="cursor-pointer p-1"
+                        class="cursor-pointer p-1 hover:underline"
                         x-on:click="selected = selected > 1 ? selected - 1 : selected; currentPage > 1 && currentPage--"
                         x-bind:disabled="currentPage <= 1"
                         wire:click="setRenderedItems"
@@ -770,7 +770,7 @@ new #[Layout('layouts.app')] class extends Component {
                             selected = selected < 5 ? selected + 1 : selected
                             currentPage < 5 && currentPage++
                         "
-                        class="cursor-pointer p-1"
+                        class="cursor-pointer p-1 hover:underline"
                         x-bind:disabled="currentPage >= 5"
                         wire:click="setRenderedItems"
                     >
