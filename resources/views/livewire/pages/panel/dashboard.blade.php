@@ -326,6 +326,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
+    {{-- modal --}}
     <div
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         x-bind:class="{
