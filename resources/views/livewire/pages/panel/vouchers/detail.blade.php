@@ -747,10 +747,10 @@ new #[Layout('layouts.app')] class extends Component {
             <menu
                 class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
             >
-                <li class="flex items-center has-[:disabled]:opacity-50">
+                <li class="flex items-center">
                     <x-icon-chevrons-left class="cursor-pointer p-1" />
                     <button
-                        class="cursor-pointer p-1 hover:underline disabled:opacity-50"
+                        class="cursor-pointer p-1 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
                         x-on:click="
                             currentPage--
                         "
@@ -771,9 +771,9 @@ new #[Layout('layouts.app')] class extends Component {
                     </li>
                 @endforeach
 
-                <li class="flex items-center has-[:disabled]:opacity-50">
+                <li class="flex items-center">
                     <button
-                        class="cursor-pointer p-1 hover:underline"
+                        class="cursor-pointer p-1 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
                         x-on:click="
                             currentPage++
                         "
