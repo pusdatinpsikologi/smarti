@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 pl-8">
+<div class="flex h-screen w-full flex-col gap-y-10 pl-8 overflow-y-auto">
     <div class="">
         <h2 class="py-8 font-quicksand text-3xl font-bold">
             Tes Favorite Anda
