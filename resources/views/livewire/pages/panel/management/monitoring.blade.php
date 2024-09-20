@@ -164,7 +164,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function handleSearchUpdate($searchResult)
     {
-        $this->selectCompany($searchResult);
+        $this->changeArray($searchResult);
     }
     public function mount()
     {
@@ -172,9 +172,15 @@ new #[Layout('layouts.app')] class extends Component {
     public function selectCompany($company)
     {
         $this->selectedCompany = $company;
+        $this->changeArray($company);
+    }
+    public function changeArray($value)
+    {
         $matchingCompanies = [];
         foreach ($this->companyDummyData as $item) {
-            if ($item['company']['name'] == $company) {
+            if (stripos($item['company']['name'], $value) !== false) {
+                $matchingCompanies[] = $item;
+            } elseif (stripos($item['test'], $value) !== false) {
                 $matchingCompanies[] = $item;
             }
         }
@@ -183,8 +189,6 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
         $this->companyData = $matchingCompanies;
-        // dd($matchingCompanies);
-        // dd($this->selectedCompany);
     }
     public function show()
     {
@@ -219,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <div class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4">
         @foreach ($this->companyData as $object)
-            <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
+            <div class="flex min-h-[543px] max-h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                 <div class="h-[200px] w-full">
                     <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
                 </div>
