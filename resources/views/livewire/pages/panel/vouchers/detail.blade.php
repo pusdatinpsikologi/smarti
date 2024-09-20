@@ -498,8 +498,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     x-on:click="
                                         itemsPerPage = {{ ($key + 1) * 1 }}
                                         currentPage =
-                                            currentPage > {{ count($this->filtered_items) / (($key + 1) * 1) }}
-                                                ? {{ count($this->filtered_items) / (($key + 1) * 1) }}
+                                            currentPage > {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
+                                                ? {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
                                                 : currentPage
                                     "
                                     wire:click="setRenderedItems"
@@ -761,10 +761,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
                 </li>
 
-                @foreach (range(1, count($this->filtered_items) / $this->itemsPerPage) as $number)
+                @foreach (range(1, ceil(count($this->filtered_items) / $this->itemsPerPage)) as $number)
                     <li
                         class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
                         x-on:click="currentPage = {{ $number }}"
+                        wire:click="setRenderedItems"
                         x-bind:class="{ 'bg-blue-500 text-white': currentPage === {{ $number }} }"
                     >
                         {{ $number }}
