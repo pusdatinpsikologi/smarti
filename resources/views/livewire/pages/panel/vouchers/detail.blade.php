@@ -497,7 +497,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
                                     x-on:click="
                                         itemsPerPage = {{ ($key + 1) * 1 }}
-                                        currentPage = 1
+                                        currentPage =
+                                            currentPage > {{ count($this->filtered_items) / (($key + 1) * 1) }}
+                                                ? {{ count($this->filtered_items) / (($key + 1) * 1) }}
+                                                : currentPage
                                     "
                                     wire:click="setRenderedItems"
                                 >
