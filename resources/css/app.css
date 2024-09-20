@@ -10,6 +10,9 @@
     @apply transition-opacity duration-1000 ease-in-out;
 }
 
+.transition-300 {
+    @apply transition-all duration-300 
+}
 .search-box-table {
     padding-left: 32px;
 }
@@ -38,5 +41,21 @@
     border-radius: 10px; 
 }
 .thin-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Warna track scrollbar */
+}
+
+.medium-scrollbar {
+    overflow-x: auto; /* atau overflow-y: auto; jika ingin scrollbar vertikal */
+}
+
+.medium-scrollbar::-webkit-scrollbar {
+    height: 5px; /* Scrollbar horizontal */
+    width: 8px;  /* Scrollbar vertikal */
+}
+.medium-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #888; /* Warna scrollbar */
+    border-radius: 10px; 
+}
+.medium-scrollbar::-webkit-scrollbar-track {
     background: #f1f1f1; /* Warna track scrollbar */
 }
