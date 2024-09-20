@@ -765,17 +765,17 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
 
                 <li class="flex items-center">
-                    <span
+                    <button
                         x-on:click="
-                            selected = selected < 5 ? selected + 1 : selected
-                            currentPage < 5 && currentPage++
+                            selected++
+                            currentPage++
                         "
-                        class="cursor-pointer p-1 hover:underline"
-                        x-bind:disabled="currentPage >= 5"
+                        class="cursor-pointer p-1 hover:underline disabled:opacity-50"
+                        x-bind:disabled="itemsPerPage * currentPage >= {{ count($this->filtered_items) }}"
                         wire:click="setRenderedItems"
                     >
                         Next
-                    </span>
+                    </button>
                     <x-icon-chevrons-right class="cursor-pointer p-1" />
                 </li>
             </menu>
