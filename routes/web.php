@@ -115,11 +115,25 @@ Route::middleware('auth')->group(function () {
         'favorites'
     );
 
-    Volt::route('monitoring', 'pages.panel.management.monitoring')->name(
+    Volt::route('monitoring', 'pages.panel.monitoring.index')->name(
         'monitoring'
     );
+    Volt::route('monitoring/detail', 'pages.panel.monitoring.detail')->name(
+        'monitoring/detail'
+    );
 
-    Volt::route('access', 'pages.panel.management.access')->name('access');
+    Volt::route('invoices', 'pages.panel.invoices.index')->name('invoices');
+    Volt::route('invoices/create', 'pages.panel.invoices.create')->name(
+        'invoices/create'
+    );
+
+    Volt::route(
+        'question-bank',
+        'pages.panel.management.question-bank.index'
+    )->name('question-bank');
+    Volt::route('access', 'pages.panel.management.access.index')->name(
+        'access'
+    );
 });
 
 require __DIR__ . '/auth.php';
