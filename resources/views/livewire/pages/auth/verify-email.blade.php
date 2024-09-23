@@ -28,7 +28,6 @@ new #[Layout('layouts.authentication')] class extends Component {
     public function sendVerificationCode()
     {
         $user = session()->get('user-data');
-        // dd($user);
         $expiresAt = Session::get('verification_code_expires_at');
 
         if ($expiresAt && now()->lessThan($expiresAt)) {
