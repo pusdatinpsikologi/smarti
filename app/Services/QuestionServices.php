@@ -69,7 +69,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                                 'image_url' => null,
                             ],
                             (object) [
-                                'id' => 'iom42wj23tx4gt9b8djpdmz8',
+                                'id' => 'in16xuhb6c3b0ueo63qyuc51',
                                 'text' =>
                                     'c.	Perkembangan teknologi menjadikan metode pembelajaran menjadi bervariatif.',
                                 'image_url' => null,
