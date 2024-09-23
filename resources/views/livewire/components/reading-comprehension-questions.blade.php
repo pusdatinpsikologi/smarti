@@ -9,13 +9,13 @@
         </div>
         <div class="flex w-1/2 items-center justify-center px-[70px]">
             <div class="flex h-[380px] w-full flex-col gap-y-5 overflow-y-auto">
-            <p>
-                {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
-            </p>
+                <p>
+                    {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
+                </p>
                 @foreach ($questionsLists[$this->questionAt - 1]->choices as $item)
                     <label
                         for="{{ $item->id }}"
-                        class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                        class="group z-40 flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                     >
                         <div
                             class="grid h-4 min-h-4 w-4 min-w-4 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
@@ -41,7 +41,7 @@
     </div>
 
     <div
-        class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
+        class="fixed bottom-0 z-50 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
             class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
@@ -61,13 +61,13 @@
                 <ul
                     x-data="{ selectedQuestion: {{ $this->questionAt }} }"
                     x-show="isDropdownOpen"
-                    class="absolute bottom-full left-0 z-20 shadow-dropdown max-h-[232px] w-[200%] -translate-y-2 overflow-x-scroll rounded-xl border border-gray-200 bg-white p-2"
+                    class="absolute bottom-full left-0 z-50 max-h-[232px] w-[200%] -translate-y-2 overflow-x-scroll rounded-xl border border-gray-200 bg-white p-2 shadow-dropdown"
                 >
                     @foreach ($this->questionsLists as $item)
                         <li
                             wire:click="selectQuestion({{ $item->order }})"
                             x-on:click="isDropdownOpen = false"
-                            class="w-full flex items-center justify-between rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
+                            class="flex w-full items-center justify-between rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
                         >
                             <p class="text-sm font-medium tracking-[0.5%]">
                                 Soal ke {{ $item->order }}

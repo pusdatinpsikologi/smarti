@@ -157,7 +157,7 @@ class ReadingComprehensionQuestions extends Component
                 return;
             }
         }
-        if ($this->questionAt == count($this->questionsLists) - 1) {
+        if ($this->questionAt == count($this->questionsLists)) {
             return;
         }
         $this->changeSelectedAnswer($this->questionAt + 1);
