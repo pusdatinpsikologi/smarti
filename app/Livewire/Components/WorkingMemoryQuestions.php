@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class WorkingMemoryQuestions extends Component
@@ -55,21 +56,7 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
-    function findAnswerByQuestionId($id)
-    {
-        $answers = session('answer');
-
-        if (!empty($answers)) {
-            foreach ($answers as $answer) {
-                if ($id == $answer->questionId) {
-                    return $answer;
-                }
-            }
-        }
-
-        return false;
-    }
-
+    #[On('select question')]
     public function selectQuestion($value)
     {
         $this->dispatch('reload-browser');

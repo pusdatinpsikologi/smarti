@@ -50,7 +50,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         $userDTO = new UpdateUser(
             $this->form->birthplace,
-            $this->form->birthdate,
+            new DateTime($this->form->birthdate),
             $this->form->gender,
             $this->form->education,
             $this->form->major,

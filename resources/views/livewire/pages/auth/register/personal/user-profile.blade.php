@@ -20,6 +20,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         RandomizeService $randomizeService,
     ) {
         $this->userService = $userService;
+        $this->randomizeService = $randomizeService;
     }
 
     public function register()
@@ -33,6 +34,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             $data['email'],
             $data['password'],
             $data['verification_code'],
+            'individual',
         );
 
         $user = $this->userService->create($userDTO);

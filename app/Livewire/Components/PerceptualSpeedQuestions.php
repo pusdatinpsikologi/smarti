@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use App\Services\MyTestServices;
+use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 
 class PerceptualSpeedQuestions extends Component
@@ -59,6 +60,8 @@ class PerceptualSpeedQuestions extends Component
         //     }
         // }
     }
+
+    #[On('select question')]
     public function selectQuestion($value)
     {
         // if (!empty($this->selectedAnswer)) {
