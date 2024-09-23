@@ -8,6 +8,6 @@
         placeholder="{{ $placeholder }}"
         style="border-width: 0 0 1px"
         wire:model.live="query"
-        wire:input="search"
+        wire:input.debounce.300ms="search"
     />
 </div>
