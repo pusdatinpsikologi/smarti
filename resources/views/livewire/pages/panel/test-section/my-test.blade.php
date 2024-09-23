@@ -1,13 +1,13 @@
 <?php
 use App\Services\MyTestServices;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
     public $myTests;
     private $testService;
-    public $searchInput;
     public $tabSelected;
 
     public $searchFailed = false;
@@ -49,10 +49,11 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
-    function search()
+    #[On('search something')]
+    function search(string $query)
     {
         $filteredTests = $this->testService->getTestBySearch(
-            $this->searchInput,
+            $query,
             $this->myTests,
         );
         if ($filteredTests === 'empty') {
@@ -86,19 +87,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex flex-col gap-[30px]">
             <div class="flex font-inter">
-                <div class="relative">
-                    <x-icon-search
-                        class="absolute bottom-[10px] left-[13px] h-[18px] w-[18px]"
-                    />
-                    <input
-                        type="text"
-                        class="mr-[113px] h-[38px] w-[239px] border-gray-200 bg-transparent pl-[35px] text-[15px] font-medium outline-0 focus:ring-0"
-                        placeholder="Cari Tes"
-                        style="border-width: 0 0 1px"
-                        wire:change="search"
-                        wire:model.lazy="searchInput"
-                    />
-                </div>
+                <livewire:components.search
+                    placeholder="{{ __('Cari Tes') }}"
+                />
+
                 <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
                     <button
                         class="{{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"

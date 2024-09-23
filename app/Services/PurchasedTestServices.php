@@ -12,8 +12,11 @@ class PurchasedTestServices
         $purchased_test = new CreatePurchasedTest(
             'tx025cdibmxqq8tdt0to9ssh',
             '1',
+            '/images/test-thumbnail-test_intelegensi_(IQ).jpg',
             'Test Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
+            now(),
+            now(),
             now(),
             now(),
             'Shift 1',

@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\VoucherService;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Auth;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -14,7 +15,6 @@ new #[Layout('layouts.app')] class extends Component {
     public string $company_id;
 
     public $purchased_tests = [];
-    public string $query = '';
 
     public function boot()
     {
@@ -30,11 +30,10 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
-    public function searchVouchers()
+    #[On('search something')]
+    public function searchVouchers(string $query)
     {
-        $this->purchased_tests = $this->voucherService->searchVouchers(
-            $this->query,
-        );
+        $this->purchased_tests = $this->voucherService->searchVouchers($query);
     }
 
     public function redirectToVoucherDetail($voucherCode)
@@ -50,21 +49,8 @@ new #[Layout('layouts.app')] class extends Component {
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
     <div class="flex flex-col gap-[30px] px-8">
-        <label
-            for="search-voucher"
-            class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
-        >
-            <x-icon-search class="h-3.5 w-3.5" />
-            <input
-                id="search-voucher"
-                type="search"
-                placeholder="{{ __('Cari Tes') }}"
-                class="w-full border-none bg-transparent p-0 focus:border-none focus:outline-none focus:ring-0"
-                rounded-md
-                wire:model.live="query"
-                wire:input="searchVouchers"
-            />
-        </label>
+        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+
         <div class="flex flex-wrap gap-x-8">
             @foreach ($this->purchased_tests as $test)
                 <x-voucher-card :purchased_test="$test" />

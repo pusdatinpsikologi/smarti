@@ -6,11 +6,14 @@ use Livewire\Component;
 
 class Search extends Component
 {
-    public $searchInput;
+    public $query = '';
+    public $placeholder = '';
+
     function search()
     {
-        $this->dispatch('searchUpdates', $this->searchInput);
+        $this->dispatch('search something', $this->query);
     }
+
     public function render()
     {
         return view('livewire.components.search');

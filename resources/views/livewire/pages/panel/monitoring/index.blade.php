@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 // use Livewire\Attributes\Reactive;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Reactive]
@@ -14,8 +15,6 @@ new #[Layout('layouts.app')] class extends Component {
     public array $companyData;
 
     #[Reactive]
-    protected $listeners = ['searchUpdates' => 'handleSearchUpdate'];
-
     public function boot()
     {
         $this->companyDummyData = [
@@ -162,6 +161,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->companyData = $this->companyDummyData;
     }
+
+    #[On('search something')]
     public function handleSearchUpdate($searchResult)
     {
         $this->changeArray($searchResult);
@@ -201,7 +202,8 @@ new #[Layout('layouts.app')] class extends Component {
         Monitoring
     </h2>
     <div x-data="{ isDropdownOpen: false }" class="mt-[25px] flex">
-        <livewire:components.search />
+        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+
         <div
             x-on:click="isDropdownOpen = !isDropdownOpen"
             class="relative flex h-[38px] cursor-pointer items-center rounded-lg border bg-white px-4 text-[15px] font-medium text-[#6B7280]"

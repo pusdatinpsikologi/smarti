@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
@@ -19,9 +20,22 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->availableTests = $this->testService->getAllTests();
     }
+
+    #[On('search something')]
+    public function search(string $query)
+    {
+    }
 }; ?>
 
-<div class="pl-8">
-    <h2 class="py-8 font-quicksand text-3xl font-bold">Tes Tersedia</h2>
-    <livewire:components.available-card :available-tests="$this->availableTests" />
+<div>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">
+        {{ __('Psikotes Digital') }}
+    </h2>
+    <div class="flex flex-col gap-[30px] px-8">
+        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+
+        <livewire:components.available-card
+            :available-tests="$this->availableTests"
+        />
+    </div>
 </div>
