@@ -302,7 +302,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     {{-- btootm --}}
                     <div class="font-bold">
-                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
+                        <a href="/monitoring/detail">
                             <x-primary-button
                                 type="button"
                                 :disabled="false"
