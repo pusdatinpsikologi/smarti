@@ -6,6 +6,7 @@ use App\Services\IntelligenceTestService;
 use Livewire\Component;
 
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
 
 class QuantitativeQuestions extends Component
 {
@@ -61,6 +62,7 @@ class QuantitativeQuestions extends Component
     {
         return view('livewire.components.quantitative-questions');
     }
+
     public function saveAnswer()
     {
         $isUpdated = false;
@@ -82,6 +84,7 @@ class QuantitativeQuestions extends Component
         }
         session(['answer' => $allAnswer]);
     }
+
     public function changeSelectedAnswer($at)
     {
         $allAnswer = Session::get('answer');
@@ -96,6 +99,8 @@ class QuantitativeQuestions extends Component
             }
         }
     }
+
+    #[On('select question')]
     public function selectQuestion($value)
     {
         if (!empty($this->selectedAnswer)) {

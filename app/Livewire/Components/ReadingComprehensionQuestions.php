@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\IntelligenceTestService;
 use Livewire\Component;
+use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 
 class ReadingComprehensionQuestions extends Component
@@ -60,21 +61,7 @@ class ReadingComprehensionQuestions extends Component
         }
     }
 
-    function findAnswerByQuestionId($id)
-    {
-        $answers = session('answer');
-
-        if (!empty($answers)) {
-            foreach ($answers as $answer) {
-                if ($id == $answer->questionId) {
-                    return $answer;
-                }
-            }
-        }
-
-        return false;
-    }
-
+    #[On('select question')]
     public function selectQuestion($value)
     {
         if (!empty($this->selectedAnswer)) {
