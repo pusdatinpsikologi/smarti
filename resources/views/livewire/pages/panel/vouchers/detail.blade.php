@@ -16,6 +16,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $availableStatus = [''];
     public $currentPage = 1;
 
+    public $selectedItems = [];
+    public $checkedAll = false;
+    public $checkedSome = false;
     public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
@@ -29,11 +32,13 @@ new #[Layout('layouts.app')] class extends Component {
     public ParticipantFilling $form;
 
     public $participant_data = [
-        'participant_name' => '',
+        'id' => '',
+        'full_name' => '',
         'email_address' => '',
         'gender_type' => '',
         'birth_date' => '',
         'age' => '',
+        'voucher_id' => '',
         'voucher_code' => '',
         'voucher_status' => '',
     ];
@@ -80,6 +85,58 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    public function updateSelected($id)
+    {
+        $this->selectedItems[$id] = ! $this->selectedItems[$id];
+        $this->checkedAll = ! in_array(false, $this->selectedItems);
+        $this->checkedSome =
+            in_array(true, $this->selectedItems) &&
+            in_array(false, $this->selectedItems);
+    }
+
+    public function findObjectById($array, $id)
+    {
+        $filteredArray = array_filter($array, function ($object) use ($id) {
+            if ($object->user) {
+                return $object->user->id === $id;
+            }
+        });
+
+        return ! empty($filteredArray) ? array_shift($filteredArray) : null;
+    }
+
+    public function deleteUser($list)
+    {
+        $deletedId = [];
+        foreach ($list as $item) {
+            if ($item[1]) {
+                array_push($deletedId, $item[0]);
+            }
+        }
+        foreach ($deletedId as $id) {
+            $selected_voucher = $this->findObjectById(
+                $this->purchased_test->vouchers,
+                $id,
+            );
+            if ($selected_voucher) {
+                $this->findObjectById(
+                    $this->purchased_test->vouchers,
+                    $id,
+                )->user = null;
+                $this->saveAction();
+            }
+            $this->purchased_test->users = array_filter(
+                $this->purchased_test->users,
+                function ($user) use ($id) {
+                    return $user->id !== $id;
+                },
+            );
+        }
+
+        $this->createAvailableStatus();
+        $this->setRenderedItems();
+    }
+
     public function addUser()
     {
         $this->addParticipantData();
@@ -121,7 +178,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $matching_status =
                     $user->voucher_status === $this->filterByStatus;
                 $matching_search = str_contains(
-                    strtolower($user->participant_name),
+                    strtolower($user->full_name),
                     strtolower($this->searchQuery),
                 );
 
@@ -138,6 +195,19 @@ new #[Layout('layouts.app')] class extends Component {
             ($this->currentPage - 1) * $this->itemsPerPage,
             $this->itemsPerPage,
         );
+
+        $this->setSelectedItems();
+    }
+
+    private function setSelectedItems()
+    {
+        $this->selectedItems = array_fill(
+            0,
+            count($this->rendered_items),
+            false,
+        );
+        $this->checkedAll = false;
+        $this->checkedSome = false;
     }
 
     private function addUserAge()
@@ -169,6 +239,8 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         if ($voucher) {
+            $this->participant_data['id'] = uniqid();
+            $this->participant_data['voucher_id'] = $voucher->id;
             $this->participant_data['voucher_code'] = $voucher->code;
             $this->participant_data['voucher_status'] = $voucher->status;
 
@@ -186,11 +258,13 @@ new #[Layout('layouts.app')] class extends Component {
     private function clearInputForm()
     {
         $this->participant_data = [
-            'participant_name' => '',
+            'id' => '',
+            'full_name' => '',
             'email_address' => '',
             'gender_type' => '',
             'birth_date' => '',
             'age' => '',
+            'voucher_id' => '',
             'voucher_code' => '',
             'voucher_status' => '',
         ];
@@ -234,17 +308,17 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <h4 class="text-3xl font-bold">Data Peserta Baru</h4>
             <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
-                <label for="participant_name" class="col-span-2 space-y-2.5">
+                <label for="full_name" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Nama Peserta</h6>
                     <input
-                        id="participant_name"
-                        wire:model="form.participant_name"
+                        id="full_name"
+                        wire:model="form.full_name"
                         type="text"
                         placeholder="Agus Syafaat"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
                     <x-input-error
-                        :messages="$errors->get('form.participant_name')"
+                        :messages="$errors->get('form.full_name')"
                         class="mt-2"
                     />
                 </label>
@@ -447,9 +521,10 @@ new #[Layout('layouts.app')] class extends Component {
                 defaults: Array.from({ length: {{ count($this->rendered_items) }} }).map(
                     (_, index) => false,
                 ),
-                selected: Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                    (_, index) => false,
-                ),
+                selected: @entangle('selectedItems'),
+                // selected: Array.from({ length: {{ count($this->rendered_items) }} }).map(
+                //     (_, index) => false,
+                // ),
             }"
             class="col-span-12 flex flex-col gap-y-8"
         >
@@ -577,8 +652,8 @@ new #[Layout('layouts.app')] class extends Component {
             @if ($this->rendered_items)
                 <table
                     x-data="{
-                        checkAll: ! selected.includes(false),
-                        checkSome: selected.includes(true) && selected.includes(false),
+                        checkAll: @entangle('checkedAll'),
+                        checkSome: @entangle('checkedSome'),
                     }"
                     class="flex w-full select-none flex-col"
                 >
@@ -681,17 +756,18 @@ new #[Layout('layouts.app')] class extends Component {
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                             x-bind:checked="selected[{{ $key }}]"
                                             x-on:change="
-                                                selected[{{ $key }}] = ! selected[{{ $key }}]
-                                                checkAll = ! selected.includes(false)
-                                                checkSome = selected.includes(true) && selected.includes(false)
+                                                // selected[{{ $key }}] = ! selected[{{ $key }}]
+                                                // checkAll = ! selected.includes(false)
+                                                // checkSome = selected.includes(true) && selected.includes(false)
                                             "
+                                            wire:change="updateSelected({{ $key }})"
                                         />
                                     </label>
                                 </td>
                                 <td
                                     class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $user->participant_name ?? '' }}
+                                    {{ $user->full_name ?? '' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
@@ -733,6 +809,8 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
 
+            <div>{{ json_encode($this->rendered_items) }}</div>
+
             <fieldset class="flex flex-row items-center gap-x-3">
                 <button
                     class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800"
@@ -742,6 +820,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <button
                     class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
+                    wire:click="deleteUser({{ json_encode(array_map(null, array_map(fn ($item) => $item->id, $this->rendered_items), $this->selectedItems)) }})"
                 >
                     <x-icon-trash-2 class="h-5 w-5" />
                 </button>
