@@ -4,13 +4,13 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use Livewire\Attributes\On;
-use Illuminate\Support\Str;
 
 class MonitoringPagination extends Component
 {
     public $itemsPerPage = 5; // Jumlah item per halaman
     public $currentPage = 1; // Halaman yang sedang aktif
     public $allItems = []; // Semua data (dummy)
+    public $dataRefernce;
 
     public function mount()
     {
@@ -31,22 +31,36 @@ class MonitoringPagination extends Component
                 ];
             })
             ->toArray();
+        $this->dataRefernce = $this->allItems;
     }
     #[On('search something')]
     public function handleSearchUpdate($searchResult)
     {
-        dd($searchResult);
+        $this->changeArray($searchResult);
     }
-
-    public function checkStatus($status)
+    public function changeArray($value)
     {
-        if ($status === 'Aktif') {
-            return 'text-[#14B8A6]';
-        } elseif (Str::lower($status) === 'selesai') {
-            return 'text-[#1982D2]';
-        } else {
-            return 'text-[#EF4444]';
+        $mathcingResult = [];
+        foreach ($this->allItems as $item) {
+            if (stripos($item['nama_peserta'], $value) !== false) {
+                $mathcingResult[] = $item;
+            } elseif (stripos($item['email'], $value) !== false) {
+                $mathcingResult[] = $item;
+            } elseif (stripos($item['no_ujian'], $value) !== false) {
+                $mathcingResult[] = $item;
+            }
         }
+        if (count($mathcingResult) == 0) {
+            $this->dataRefernce = $this->allItems;
+            return;
+        }
+        $this->currentPage = 1;
+        $this->dataRefernce = $mathcingResult;
+    }
+    public function selectItemPerPage($value)
+    {
+        $this->currentPage = 1;
+        $this->itemsPerPage = $value;
     }
 
     // function pagination
@@ -63,14 +77,14 @@ class MonitoringPagination extends Component
     public function totalPages()
     {
         // Menghitung total halaman
-        return ceil(count($this->allItems) / $this->itemsPerPage);
+        return ceil(count($this->dataRefernce) / $this->itemsPerPage);
     }
 
     public function getRenderedItemsProperty()
     {
         // Mengambil data yang sudah difilter sesuai halaman
         $start = ($this->currentPage - 1) * $this->itemsPerPage;
-        return array_slice($this->allItems, $start, $this->itemsPerPage);
+        return array_slice($this->dataRefernce, $start, $this->itemsPerPage);
     }
 
     public function render()

@@ -1,52 +1,44 @@
-<div class="col-span-12">
+<div class="col-span-12" x-data="{ isDropdownOpen: false }">
     <hgroup class="mb-[27px] flex w-full flex-row items-center justify-between">
         <div class="flex flex-row items-center gap-x-2.5">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.search placeholder="{{ __('Cari') }}" />
             <label
                 class="relative w-20 select-none rounded-lg border bg-white shadow-text-input"
             >
                 <button
                     class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
-                    x-on:click="showDropdownItemsPerPage = !showDropdownItemsPerPage"
+                    x-on:click="isDropdownOpen = !isDropdownOpen"
                 >
-                    <span
-                        class="textgr text-base font-medium"
-                        x-text="itemsPerPage"
-                    ></span>
+                    <span class="text text-base font-medium">
+                        {{ $this->itemsPerPage }}
+                    </span>
 
                     <x-icon-chevrons-up-down class="h-4 w-4" />
                 </button>
 
                 <ul
-                    class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white"
-                    x-bind:class="{
-                        'hidden': ! showDropdownItemsPerPage,
-                        'block': showDropdownItemsPerPage,
-                    }"
-                    x-on:click.away="showDropdownItemsPerPage = false"
-                    x-show="showDropdownItemsPerPage"
+                    class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                    x-data="{ itemsPerPage: 1 }"
+                    x-show="isDropdownOpen"
                 >
-                    <li>30</li>
-                    {{--
-                        @foreach (array_fill(0, 5, null) as $key => $item)
-                        <li
-                        class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                        x-on:click="
-                        itemsPerPage = {{ ($key + 1) * 1 }}
-                        currentPage =
-                        currentPage > {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
-                        ? {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
-                        : currentPage
-                        "
-                        wire:click.debounce.1="setRenderedItems"
-                        >
-                        {{ ($key + 1) * 1 }}
-                        <x-icon-check
-                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}"
-                        />
-                        </li>
-                        @endforeach
-                    --}}
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(5)"
+                    >
+                        5
+                    </li>
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(30)"
+                    >
+                        30
+                    </li>
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(50)"
+                    >
+                        50
+                    </li>
                 </ul>
             </label>
         </div>
