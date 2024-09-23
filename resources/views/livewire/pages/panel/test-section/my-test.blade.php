@@ -32,10 +32,14 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->tabSelected = Session::get('tab-selected') ?? 'Available';
 
-        $this->myTests = $this->testService->getTestByStatus(
+        $testUnfiltered = $this->testService->getTestByStatus(
             $this->getMyTest(),
             $this->tabSelected,
         );
+        $this->myTests = collect($testUnfiltered)
+            ->unique('id')
+            ->values()
+            ->all();
     }
 
     function changeTab($tab)
@@ -43,23 +47,31 @@ new #[Layout('layouts.app')] class extends Component {
         Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
 
-        $this->myTests = $this->testService->getTestByStatus(
+        $testUnfiltered = $this->testService->getTestByStatus(
             $this->getMyTest(),
-            $tab,
+            $this->tabSelected,
         );
+        $this->myTests = collect($testUnfiltered)
+            ->unique('id')
+            ->values()
+            ->all();
     }
 
     function search()
     {
-        $filteredTests = $this->testService->getTestBySearch(
+        $testUnfiltered = $this->testService->getTestBySearch(
             $this->searchInput,
             $this->myTests,
         );
-        if ($filteredTests === 'empty') {
+        if ($testUnfiltered === 'empty') {
             $this->changeTab($this->tabSelected);
             $this->searchFailed = false;
             return;
         }
+        $filteredTests = collect($testUnfiltered)
+            ->unique('id')
+            ->values()
+            ->all();
         if ($filteredTests) {
             $this->myTests = $filteredTests;
         } else {
@@ -68,7 +80,11 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function countArrayByStatus($value)
     {
-        $testData = $this->getMyTest();
+        $testUnfiltered = $this->getMyTest();
+        $testData = collect($testUnfiltered)
+            ->unique('id')
+            ->values()
+            ->all();
         if ($testData == null) {
             return 0;
         }
@@ -77,10 +93,16 @@ new #[Layout('layouts.app')] class extends Component {
         });
         return count($array);
     }
+    public function debug()
+    {
+        dd(Session::get('my-test'));
+    }
 }; ?>
 
 <div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold" wire:click="debug">
+        Tes Anda
+    </h2>
     <div class="px-8">
         {{-- tab --}}
 
