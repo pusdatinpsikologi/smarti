@@ -49,17 +49,17 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
-    <div class="flex flex-col gap-4 p-8">
+    <div class="flex flex-col gap-[30px] px-8">
         <label
             for="search-voucher"
-            class="flex items-center max-w-60 py-2.5 px-4 w-fit gap-x-1 border-b text-gray-500 border-gray-200"
+            class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
         >
-            <x-icon-search class="w-3.5 h-3.5" />
+            <x-icon-search class="h-3.5 w-3.5" />
             <input
                 id="search-voucher"
                 type="search"
                 placeholder="{{ __('Cari Tes') }}"
-                class="w-full border-none bg-transparent focus:border-none focus:outline-none focus:ring-0 p-0"
+                class="w-full border-none bg-transparent p-0 focus:border-none focus:outline-none focus:ring-0"
                 rounded-md
                 wire:model.live="query"
                 wire:input="searchVouchers"

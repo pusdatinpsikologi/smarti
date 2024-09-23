@@ -202,33 +202,54 @@ new #[Layout('layouts.app')] class extends Component {
     </h2>
     <div x-data="{ isDropdownOpen: false }" class="mt-[25px] flex">
         <livewire:components.search />
-        <div x-on:click="isDropdownOpen = !isDropdownOpen"
-            class="relative flex h-[38px] cursor-pointer items-center rounded-lg border bg-white px-4 text-[15px] font-medium text-[#6B7280]">
+        <div
+            x-on:click="isDropdownOpen = !isDropdownOpen"
+            class="relative flex h-[38px] cursor-pointer items-center rounded-lg border bg-white px-4 text-[15px] font-medium text-[#6B7280]"
+        >
             <p class="mr-5">{{ $this->selectedCompany }}</p>
             <x-icon-chevrons-up-down class="h-4 w-4" />
-            <ul class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                x-data="{ selectedCompany: 1 }" x-show="isDropdownOpen">
-                <li class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                    wire:model="selectedCompany" wire:click="selectCompany('Semua Klien')">
+            <ul
+                class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                x-data="{ selectedCompany: 1 }"
+                x-show="isDropdownOpen"
+            >
+                <li
+                    class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                    wire:model="selectedCompany"
+                    wire:click="selectCompany('Semua Klien')"
+                >
                     Semua Klien
                 </li>
                 @foreach ($this->companyDummyData as $object)
-                    <li class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                        wire:model="selectedCompany" wire:click="selectCompany('{{ $object['company']['name'] }}')">
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:model="selectedCompany"
+                        wire:click="selectCompany('{{ $object['company']['name'] }}')"
+                    >
                         {{ $object['company']['name'] }}
                     </li>
                 @endforeach
             </ul>
         </div>
     </div>
-    <div class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4">
+    <div
+        class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4"
+    >
         @foreach ($this->companyData as $object)
-            <div class="flex min-h-[543px] max-h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
+            <div
+                class="flex max-h-fit min-h-[543px] w-[316px] flex-col overflow-hidden rounded-xl border bg-white"
+            >
                 <div class="h-[200px] w-full">
-                    <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
+                    <img
+                        src="/images/minat-karir-img.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
                 </div>
 
-                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
+                <div
+                    class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]"
+                >
                     <div class="">
                         <h1 class="text-base font-semibold">
                             {{-- {{ $test->name }} --}}
@@ -250,10 +271,14 @@ new #[Layout('layouts.app')] class extends Component {
                     </p>
                     <div class="flex items-center">
                         <p class="text-xs font-medium">Jadwal Tes</p>
-                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                        <div
+                            class="ml-[16px] h-[1px] flex-1 bg-slate-400"
+                        ></div>
                     </div>
 
-                    <div class="flex h-[48px] w-full items-center justify-between">
+                    <div
+                        class="flex h-[48px] w-full items-center justify-between"
+                    >
                         <div class="">
                             <div class="mb-[8px] flex">
                                 <x-icon-calendar-check-2 />
@@ -276,8 +301,11 @@ new #[Layout('layouts.app')] class extends Component {
                     {{-- btootm --}}
                     <div class="font-bold">
                         <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
-                            <x-primary-button type="button" :disabled="false"
-                                class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent">
+                            <x-primary-button
+                                type="button"
+                                :disabled="false"
+                                class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent"
+                            >
                                 20 Peserta
                             </x-primary-button>
                         </a>
