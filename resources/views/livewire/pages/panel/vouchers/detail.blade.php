@@ -769,32 +769,32 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $user->full_name ?? '' }}
+                                    {{ $user->full_name ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
                                 >
-                                    {{ $user->email_address ?? '' }}
+                                    {{ $user->email_address ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ substr($user->gender_type, 0, 1) ?? '' }}
+                                    {{ substr($user->gender_type, 0, 1) ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $user->age ?? '' }}
+                                    {{ $user->age ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $user->voucher_code ?? '' }}
+                                    {{ $user->voucher_code ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-center"
                                 >
-                                    {{ $user->voucher_status ?? '' }}
+                                    {{ $user->voucher_status ?: 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-24 max-w-24 text-center"
