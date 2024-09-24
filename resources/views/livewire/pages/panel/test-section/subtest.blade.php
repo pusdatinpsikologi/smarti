@@ -52,26 +52,25 @@ new #[Layout('layouts.test')] class extends Component {
     <div class="flex h-screen max-h-screen flex-1">
         {{-- camera & timer ui --}}
 
-        <div
-            class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center"
-        >
+        <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-5 text-center">
             <figure
                 class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
             >
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </figure>
-
-            <div
-                id="clock"
-                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
-            >
-                <x-icon-timer />
-                <span id="timer" class="px-1 empty:px-0">00:00</span>
-                <input type="hidden" value="{{ 600 }}" />
+            <div class="relative mt-5">
+                <div
+                    id="clock"
+                    class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+                >
+                    <x-icon-timer />
+                    <span id="timer" class="px-1 empty:px-0">00:00</span>
+                    <input type="hidden" value="{{ 600 }}" />
+                </div>
+                @if ($subtestName != 'Interest and Careers')
+                    <div class="absolute left-1/2 -z-10 h-screen border"></div>
+                @endif
             </div>
-            @if ($subtestName != 'Interest and Careers')
-                <div class="mx-auto h-full w-0 border bg-gray-200"></div>
-            @endif
         </div>
 
         {{-- question --}}
