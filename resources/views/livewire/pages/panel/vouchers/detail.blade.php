@@ -762,7 +762,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2 text-blue-ui">
                             <x-icon-users />
-                            {{ count($this->rendered_items) }}/{{ count($this->purchased_test->vouchers) }}
+                            {{ count($this->purchased_test->users) }}/{{ count($this->purchased_test->vouchers) }}
                             Peserta
                         </li>
                     </ul>
