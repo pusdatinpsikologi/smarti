@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\Models\IntelligenceNorms;
+use App\Models\IntelligenceTest\ReadingComprehensionNorm;
 use Maatwebsite\Excel\Concerns\ToModel;
 
 class InterestAndCareerImportSample implements ToModel
@@ -14,7 +14,7 @@ class InterestAndCareerImportSample implements ToModel
      */
     public function model(array $row)
     {
-        return new IntelligenceNorms([
+        return new ReadingComprehensionNorm([
             'age' => $row[0],
             'raw' => $row[1],
             'measure' => $row[2],

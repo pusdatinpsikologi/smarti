@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\InterestAndCareerTest;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Parables\Cuid\GeneratesCuid;
 
-class InterestAndCarrerNorms extends Model
+class InfluenceNorm extends Model
 {
     use HasFactory, GeneratesCuid;
 
