@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\IntelligenceTest;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Parables\Cuid\GeneratesCuid;
 
-class IntelligenceNorms extends Model
+class PerceptualSpeedNorm extends Model
 {
     use HasFactory, GeneratesCuid;
 
