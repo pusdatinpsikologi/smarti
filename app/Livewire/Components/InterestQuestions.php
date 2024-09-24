@@ -3,6 +3,8 @@ namespace App\Livewire\Components;
 use App\Services\MyTestServices;
 use Livewire\Component;
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
+
 class InterestQuestions extends Component
 {
     public string $testId;
@@ -65,21 +67,7 @@ class InterestQuestions extends Component
         return view('livewire.components.interest-questions');
     }
 
-    function findAnswerByQuestionId($id)
-    {
-        $answers = session('answer');
-
-        if (!empty($answers)) {
-            foreach ($answers as $answer) {
-                if ($id == $answer->questionId) {
-                    return $answer;
-                }
-            }
-        }
-
-        return false;
-    }
-
+    #[On('select question')]
     public function selectQuestion($value)
     {
         $this->dispatch('reload-browser');
