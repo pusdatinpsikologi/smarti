@@ -26,6 +26,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
+    public $showModalImportParticipants = false;
     public $showModalInputParticipants = false;
 
     public $filtered_items;
@@ -366,6 +367,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     x-data="{
+        'showModalImportParticipants': @entangle('showModalImportParticipants'),
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'itemsPerPage': @entangle('itemsPerPage'),
         'searchQuery': @entangle('searchQuery'),
@@ -1100,7 +1102,21 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
-            <button wire:click="extractData">Click Me!</button>
+            <form
+                class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+                wire:submit=""
+                x-bind:class="{
+                    'hidden': ! showModalImportParticipants,
+                    'grid': showModalImportParticipants,
+                }"
+                x-show="showModalImportParticipants"
+            >
+                <fieldset
+                    class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
+                    x-on:click.away="showModalImportParticipants = false"
+                ></fieldset>
+            </form>
+            <!-- <button wire:click="extractData">Click Me!</button> -->
             <label
                 for="new-participants-data-import"
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
@@ -1111,6 +1127,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="hidden"
                     accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                     wire:model="imported_data"
+                    x-on:change="showModalImportParticipants = true"
                 />
                 <x-icon-new-participants-data-import />
                 <fieldset
