@@ -5,7 +5,7 @@ namespace App\Imports;
 use App\Models\ArtisticNorms;
 use Maatwebsite\Excel\Concerns\ToModel;
 
-class ARImport implements ToModel
+class InterestAndCareerImportSample implements ToModel
 {
     /**
      * @param array $row

@@ -2,10 +2,10 @@
 
 namespace App\Imports;
 
-use App\Models\QuantitativeNorms;
+use App\Models\PerceptualSpeedNorms;
 use Maatwebsite\Excel\Concerns\ToModel;
 
-class QTImport implements ToModel
+class InterestAndCareerImportSample implements ToModel
 {
     /**
      * @param array $row
@@ -14,7 +14,7 @@ class QTImport implements ToModel
      */
     public function model(array $row)
     {
-        return new QuantitativeNorms([
+        return new PerceptualSpeedNorms([
             'age' => $row[0],
             'raw' => $row[1],
             'measure' => $row[2],
