@@ -384,24 +384,24 @@ new #[Layout('layouts.app')] class extends Component {
                         <li
                             class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
                             x-on:click="
-                                genderType = 'Laki-laki'
+                                genderType = 'Pria'
                                 showList = false
-                                document.getElementById('gender_type').value = 'Laki-laki'
+                                document.getElementById('gender_type').value = 'Pria'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
                             "
                         >
-                            Laki-laki
+                            Pria
                         </li>
                         <li
                             class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
                             x-on:click="
-                                genderType = 'Perempuan'
+                                genderType = 'Wanita'
                                 showList = false
-                                document.getElementById('gender_type').value = 'Perempuan'
+                                document.getElementById('gender_type').value = 'Wanita'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
                             "
                         >
-                            Perempuan
+                            Wanita
                         </li>
                     </ul>
                 </label>
