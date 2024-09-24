@@ -776,13 +776,13 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->purchased_test->users)
         <article
             x-data="{
-                defaults: Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                    (_, index) => false,
-                ),
+                checkingAll: Array.from({
+                    length: {{ count($this->rendered_items) }},
+                }).map((_, index) => true),
+                uncheckingAll: Array.from({
+                    length: {{ count($this->rendered_items) }},
+                }).map((_, index) => false),
                 selected: @entangle('selectedItems'),
-                // selected: Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                //     (_, index) => false,
-                // ),
             }"
             class="col-span-12 flex flex-col gap-y-8"
         >
@@ -928,39 +928,35 @@ new #[Layout('layouts.app')] class extends Component {
                                 <label
                                     for="check-all"
                                     class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
+                                    x-on:click="
+                                        if (checkAll) {
+                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
+                                                (_, index) => false,
+                                            )
+                                        } else {
+                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
+                                                (_, index) => true,
+                                            )
+                                        }
+                                        checkAll = ! selected.includes(false)
+                                        checkSome = selected.includes(true) && selected.includes(false)
+                                    "
                                 >
                                     <input
                                         id="check-all"
                                         type="checkbox"
-                                        class="peer invisible cursor-pointer appearance-none border-0"
-                                        x-on:change="
-                                            if (checkAll) {
-                                                selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                    (_, index) => false,
-                                                )
-                                            } else {
-                                                selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                    (_, index) => true,
-                                                )
-                                            }
-                                            checkAll = ! selected.includes(false)
-                                            checkSome = selected.includes(true) && selected.includes(false)
-                                        "
+                                        class="peer cursor-pointer appearance-none border-0"
                                         x-bind:checked="checkAll || checkSome"
                                     />
                                     <x-icon-minus
                                         stroke-width="4"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{
-                                        'peer-checked:hidden': !checkSome
-                                    }"
+                                        x-bind:class="{ 'peer-checked:hidden': !checkSome }"
                                     />
                                     <x-icon-check
                                         stroke-width="3"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{
-                                        'peer-checked:hidden': !checkAll
-                                    }"
+                                        x-bind:class="{ 'peer-checked:hidden': !checkAll }"
                                     />
                                 </label>
                             </th>
@@ -1016,11 +1012,6 @@ new #[Layout('layouts.app')] class extends Component {
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                             x-bind:checked="selected[{{ $key }}]"
-                                            x-on:change="
-                                                // selected[{{ $key }}] = ! selected[{{ $key }}]
-                                                // checkAll = ! selected.includes(false)
-                                                // checkSome = selected.includes(true) && selected.includes(false)
-                                            "
                                             wire:change="updateSelected({{ $key }})"
                                         />
                                     </label>
