@@ -16,8 +16,8 @@ class ParticipantFilling extends Form
         return $this->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email_address' => ['required', 'string', 'max:255'],
-            'gender_type' => ['required', 'string', 'max:255'],
-            'birth_date' => ['required', 'string', 'max:255'],
+            'gender_type' => ['string', 'max:255'],
+            'birth_date' => ['string', 'max:255'],
         ]);
     }
 

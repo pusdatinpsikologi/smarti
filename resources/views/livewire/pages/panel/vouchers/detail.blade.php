@@ -212,14 +212,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     private function addUserAge()
     {
-        $user_birth_date = DateTime::createFromFormat(
-            'Y-m-d',
-            $this->participant_data['birth_date'],
-        );
+        if ($this->participant_data['birth_date'] !== '') {
+            $user_birth_date = DateTime::createFromFormat(
+                'Y-m-d',
+                $this->participant_data['birth_date'],
+            );
 
-        $this->participant_data['age'] = (new DateTime())->diff(
-            $user_birth_date,
-        )->y;
+            $this->participant_data['age'] = (new DateTime())->diff(
+                $user_birth_date,
+            )->y;
+        }
     }
 
     private function getFirstUnusedVoucher($vouchers)
