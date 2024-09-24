@@ -76,11 +76,24 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('vouchers', navigate: true);
     }
 
-    public function extractData()
+    public function removeCurrentUpdatedDataHandler()
+    {
+        $this->imported_data = null;
+        dd($this->imported_data);
+    }
+
+    public function uploadXlsxDataHandler()
     {
         $this->imported_data = ExcelTo::json(
             $this->imported_data->getRealPath(),
         );
+    }
+
+    public function extractData()
+    {
+        $this->extracted_data = [];
+
+        $this->uploadXlsxDataHandler();
 
         // $inputted_participant = $this->form->validated();
         // $this->participant_data = array_merge(
@@ -130,22 +143,23 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->addUserAge('d-m-Y');
 
-            if ($this->assignVoucherToUser()) {
-                // array_push(
-                //     $this->purchased_test->users,
-                //     (object) $this->participant_data,
-                // );
+            array_push($this->extracted_data, $this->participant_data);
 
-                array_push($this->extracted_data, $this->participant_data);
-                // $this->saveAction();
-                $this->clearInputForm();
-                // $this->setRenderedItems();
-            } else {
-                $this->throwAlertError(
-                    'Failed to input new participant',
-                    'No more voucher available',
-                );
-            }
+            // if ($this->assignVoucherToUser()) {
+            //     array_push(
+            //         $this->purchased_test->users,
+            //         (object) $this->participant_data,
+            //     );
+
+            //     $this->saveAction();
+            //     $this->clearInputForm();
+            //     $this->setRenderedItems();
+            // } else {
+            //     $this->throwAlertError(
+            //         'Failed to input new participant',
+            //         'No more voucher available',
+            //     );
+            // }
 
             // $key === 2 && dd($this->participant_data);
         }
@@ -1113,7 +1127,8 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <fieldset
                     class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
-                    x-on:click.away="showModalImportParticipants = false"
+                    x-on:click.away.debounce.1="showModalImportParticipants = false"
+                    wire:click.away="removeCurrentUpdatedDataHandler"
                 >
                     <hgroup
                         class="flex w-full flex-row items-center justify-between"
