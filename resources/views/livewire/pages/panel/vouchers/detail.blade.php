@@ -50,6 +50,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $imported_data = null;
 
+    public $extracted_data = [];
+
     public function boot()
     {
         $this->voucherService = new VoucherService();
@@ -129,16 +131,15 @@ new #[Layout('layouts.app')] class extends Component {
             $this->addUserAge('d-m-Y');
 
             if ($this->assignVoucherToUser()) {
-                array_push(
-                    $this->purchased_test->users,
-                    (object) $this->participant_data,
-                );
+                // array_push(
+                //     $this->purchased_test->users,
+                //     (object) $this->participant_data,
+                // );
 
-                // dd($this->purchased_test);
-
+                array_push($this->extracted_data, $this->participant_data);
                 // $this->saveAction();
                 $this->clearInputForm();
-                $this->setRenderedItems();
+                // $this->setRenderedItems();
             } else {
                 $this->throwAlertError(
                     'Failed to input new participant',
@@ -1178,44 +1179,77 @@ new #[Layout('layouts.app')] class extends Component {
                             </tr>
                         </thead>
                         <tbody class="flex w-full flex-col">
-                            @foreach (range(1, 5) as $key => $item)
-                                <tr
-                                    class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                                >
-                                    <td class="text-left">
-                                        <label
-                                            for="check-row-{{ $key }}"
-                                            class="cursor-pointer pr-1"
+                            @if ($this->extracted_data)
+                                @foreach ($this->extracted_data as $key => $item)
+                                    <tr
+                                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                                    >
+                                        <td class="text-left">
+                                            <label
+                                                for="check-row-{{ $key }}"
+                                                class="cursor-pointer pr-1"
+                                            >
+                                                <input
+                                                    id="check-row-{{ $key }}"
+                                                    type="checkbox"
+                                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                                />
+                                            </label>
+                                        </td>
+                                        <td
+                                            class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                                         >
-                                            <input
-                                                id="check-row-{{ $key }}"
-                                                type="checkbox"
-                                                class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                            />
-                                        </label>
-                                    </td>
-                                    <td
-                                        class="line-clamp-2 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                            {{ $item['full_name'] }}
+                                        </td>
+                                        <td
+                                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                                        >
+                                            {{ $item['email_address'] }}
+                                        </td>
+                                        <td
+                                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                        >
+                                            {{ $item['gender_type'] }}
+                                        </td>
+                                        <td
+                                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                                        >
+                                            {{ $item['birth_date'] }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @else
+                                @foreach (range(1, 5) as $key => $item)
+                                    <tr
+                                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                                     >
-                                         
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
-                                    >
-                                         
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
-                                    >
-                                         
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
-                                    >
-                                         
-                                    </td>
-                                </tr>
-                            @endforeach
+                                        <td class="text-left">
+                                            <label
+                                                for="check-row-{{ $key }}"
+                                                class="cursor-pointer pr-1"
+                                            >
+                                                <input
+                                                    id="check-row-{{ $key }}"
+                                                    type="checkbox"
+                                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                                />
+                                            </label>
+                                        </td>
+                                        <td
+                                            class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800"
+                                        ></td>
+                                        <td
+                                            class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800"
+                                        ></td>
+                                        <td
+                                            class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
+                                        ></td>
+                                        <td
+                                            class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
+                                        ></td>
+                                    </tr>
+                                @endforeach
+                            @endif
                         </tbody>
                     </table>
 
@@ -1245,6 +1279,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="hidden"
                     accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                     wire:model="imported_data"
+                    wire:change.debounce.750="extractData"
                     x-on:change="showModalImportParticipants = true"
                 />
                 <x-icon-new-participants-data-import />
