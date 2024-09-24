@@ -592,8 +592,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2 text-blue-ui">
                             <x-icon-users />
-                            {{ count($this->rendered_items) }} /
-                            {{ count($this->purchased_test->vouchers) }}
+                            {{ count($this->rendered_items) }}/{{ count($this->purchased_test->vouchers) }}
                             Peserta
                         </li>
                     </ul>
@@ -1112,9 +1111,128 @@ new #[Layout('layouts.app')] class extends Component {
                 x-show="showModalImportParticipants"
             >
                 <fieldset
-                    class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow"
+                    class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
                     x-on:click.away="showModalImportParticipants = false"
-                ></fieldset>
+                >
+                    <hgroup
+                        class="flex w-full flex-row items-center justify-between"
+                    >
+                        <h3 class="text-nowrap text-3xl font-bold">
+                            Import Data Peserta Baru
+                        </h3>
+                        <p
+                            class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
+                        >
+                            Jumlah Peserta:
+                            0/{{ count($this->purchased_test->vouchers) }}
+                        </p>
+                    </hgroup>
+
+                    <table class="flex w-full select-none flex-col">
+                        <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                            <tr
+                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                            >
+                                <th
+                                    class="p-0 text-left text-base font-medium capitalize text-gray-500"
+                                >
+                                    <label
+                                        for="check-all"
+                                        class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
+                                    >
+                                        <input
+                                            id="check-all"
+                                            type="checkbox"
+                                            class="peer invisible cursor-pointer appearance-none border-0"
+                                        />
+                                        <x-icon-minus
+                                            stroke-width="4"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                        />
+                                        <x-icon-check
+                                            stroke-width="3"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                        />
+                                    </label>
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                                >
+                                    Nama Peserta
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                                >
+                                    Email
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                                >
+                                    Gender
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                                >
+                                    Tanggal Lahir
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="flex w-full flex-col">
+                            @foreach (range(1, 5) as $key => $item)
+                                <tr
+                                    class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                                >
+                                    <td class="text-left">
+                                        <label
+                                            for="check-row-{{ $key }}"
+                                            class="cursor-pointer pr-1"
+                                        >
+                                            <input
+                                                id="check-row-{{ $key }}"
+                                                type="checkbox"
+                                                class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            />
+                                        </label>
+                                    </td>
+                                    <td
+                                        class="line-clamp-2 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                    >
+                                         
+                                    </td>
+                                    <td
+                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                                    >
+                                         
+                                    </td>
+                                    <td
+                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                    >
+                                         
+                                    </td>
+                                    <td
+                                        class="line-clamp-1 rounded-full py-2.5 bg-slate-200 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                                    >
+                                         
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                    <menu class="space-x-5">
+                        <button
+                            class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                        >
+                            Tambah Data Peserta
+                        </button>
+
+                        <button
+                            class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
+                        >
+                            Batal
+                        </button>
+                    </menu>
+                </fieldset>
             </form>
             <!-- <button wire:click="extractData">Click Me!</button> -->
             <label
