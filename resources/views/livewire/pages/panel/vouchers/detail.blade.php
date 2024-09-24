@@ -276,6 +276,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->addParticipantData();
         $this->addUserAge();
+        $this->showModalImportParticipants = false;
         $this->showModalInputParticipants = false;
 
         dd($this->participant_data);
@@ -554,6 +555,174 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </form>
 
+    <form
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        wire:submit=""
+        x-bind:class="{
+            'hidden': ! showModalImportParticipants,
+            'grid': showModalImportParticipants,
+        }"
+        x-show="showModalImportParticipants"
+    >
+        <fieldset
+            class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
+            x-on:click.away.debounce.1="showModalImportParticipants = false"
+            wire:click.away="removeCurrentUpdatedDataHandler"
+        >
+            <hgroup class="flex w-full flex-row items-center justify-between">
+                <h3 class="text-nowrap text-3xl font-bold">
+                    Import Data Peserta Baru
+                </h3>
+                <p
+                    class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
+                >
+                    Jumlah Peserta:
+                    0/{{ count($this->purchased_test->vouchers) }}
+                </p>
+            </hgroup>
+
+            <table class="flex w-full select-none flex-col">
+                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                    <tr
+                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                    >
+                        <th
+                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            <label
+                                for="check-all"
+                                class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
+                            >
+                                <input
+                                    id="check-all"
+                                    type="checkbox"
+                                    class="peer invisible cursor-pointer appearance-none border-0"
+                                />
+                                <x-icon-minus
+                                    stroke-width="4"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                />
+                                <x-icon-check
+                                    stroke-width="3"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                />
+                            </label>
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Nama Peserta
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Email
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Gender
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Tanggal Lahir
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="flex w-full flex-col">
+                    @if ($this->extracted_data)
+                        @foreach ($this->extracted_data as $key => $item)
+                            <tr
+                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                            >
+                                <td class="text-left">
+                                    <label
+                                        for="check-row-{{ $key }}"
+                                        class="cursor-pointer pr-1"
+                                    >
+                                        <input
+                                            id="check-row-{{ $key }}"
+                                            type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                        />
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $item['full_name'] }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
+                                >
+                                    {{ $item['email_address'] }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $item['gender_type'] }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
+                                >
+                                    {{ $item['birth_date'] }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    @else
+                        @foreach (range(1, 4) as $key => $item)
+                            <tr
+                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
+                            >
+                                <td class="text-left">
+                                    <label
+                                        for="check-row-{{ $key }}"
+                                        class="cursor-pointer pr-1"
+                                    >
+                                        <input
+                                            id="check-row-{{ $key }}"
+                                            type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                        />
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800"
+                                ></td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800"
+                                ></td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
+                                ></td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
+                                ></td>
+                            </tr>
+                        @endforeach
+                    @endif
+                </tbody>
+            </table>
+
+            <menu class="space-x-5">
+                <button
+                    wire:click.debounce.1="postDataHandler"
+                    x-on:click="showModalImportParticipants = false"
+                    class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                >
+                    Tambah Data Peserta
+                </button>
+
+                <button
+                    class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
+                >
+                    Batal
+                </button>
+            </menu>
+        </fieldset>
+    </form>
+
     <blockquote class="col-span-12">
         <hgroup class="inline-flex items-center gap-x-4">
             <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
@@ -778,7 +947,8 @@ new #[Layout('layouts.app')] class extends Component {
                             class="hidden"
                             accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                             wire:model="imported_data"
-                            x-ref="foo"
+                            wire:change.debounce.750="extractData"
+                            x-on:change="showModalImportParticipants = true"
                         />
                         Import Data Peserta baru
                     </label>
@@ -788,20 +958,6 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         Input Data Peserta baru
                     </button>
-                </div>
-
-                <div>
-                    <button
-                        wire:click="extractData"
-                        x-on:click="
-                            () => {
-                                document.getElementById('data').innerHTML = $refs.foo.value
-                            }
-                        "
-                    >
-                        Click Me!
-                    </button>
-                    <div id="data"></div>
                 </div>
             </hgroup>
 
@@ -1307,7 +1463,8 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <menu class="space-x-5">
                         <button
-                            wire:click="postDataHandler"
+                            wire:click.debounce.1="postDataHandler"
+                            x-on:click="showModalImportParticipants = false"
                             class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
                         >
                             Tambah Data Peserta
