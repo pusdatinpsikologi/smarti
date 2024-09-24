@@ -79,7 +79,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function removeCurrentUpdatedDataHandler()
     {
         $this->imported_data = null;
-        dd($this->imported_data);
     }
 
     public function uploadXlsxDataHandler()
@@ -93,7 +92,20 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->extracted_data = [];
 
-        $this->uploadXlsxDataHandler();
+        switch (
+            pathinfo($this->imported_data->getRealPath(), PATHINFO_EXTENSION)
+        ) {
+            case 'xlsx':
+                $this->uploadXlsxDataHandler();
+                break;
+            default:
+                $this->throwAlertError(
+                    'Failed to import data:',
+                    'File type not allowed. Allowed File Type: xlsx',
+                );
+                $this->showModalImportParticipants = false;
+                return;
+        }
 
         // $inputted_participant = $this->form->validated();
         // $this->participant_data = array_merge(
