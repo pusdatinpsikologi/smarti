@@ -79,6 +79,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function removeCurrentUpdatedDataHandler()
     {
         $this->imported_data = null;
+        $this->participant_data = null;
     }
 
     public function uploadXlsxDataHandler()
@@ -86,6 +87,30 @@ new #[Layout('layouts.app')] class extends Component {
         $this->imported_data = ExcelTo::json(
             $this->imported_data->getRealPath(),
         );
+    }
+
+    public function postDataHandler()
+    {
+        foreach ($this->extracted_data as $data) {
+            $this->participant_data = array_merge(
+                $this->participant_data,
+                $data,
+            );
+
+            if ($this->assignVoucherToUser()) {
+                $data = array_merge($data, $this->participant_data);
+                array_push($this->purchased_test->users, (object) $data);
+
+                // $this->saveAction();
+                $this->clearInputForm();
+                $this->setRenderedItems();
+            } else {
+                $this->throwAlertError(
+                    'Failed to input new participant',
+                    'No more voucher available',
+                );
+            }
+        }
     }
 
     public function extractData()
@@ -1246,7 +1271,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </tr>
                                 @endforeach
                             @else
-                                @foreach (range(1, 5) as $key => $item)
+                                @foreach (range(1, 4) as $key => $item)
                                     <tr
                                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                                     >
@@ -1282,6 +1307,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <menu class="space-x-5">
                         <button
+                            wire:click="postDataHandler"
                             class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
                         >
                             Tambah Data Peserta
