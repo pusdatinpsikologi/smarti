@@ -16,6 +16,7 @@ new #[Layout('layouts.test')] class extends Component {
 
     private $testServices;
     public string $subtestName;
+    public $testName;
 
     public function boot()
     {
@@ -26,10 +27,13 @@ new #[Layout('layouts.test')] class extends Component {
     {
         $this->testId = $id;
         $this->subtestId = $subtestId;
+
+        $this->testName = $this->testServices->getTestById($id)->name;
         $this->subtest = $this->testServices->getSubtestById(
             $id,
             $this->subtestId,
         );
+
         $this->subtestName = $this->subtest->measuring_instrument;
     }
 }; ?>
@@ -43,7 +47,7 @@ new #[Layout('layouts.test')] class extends Component {
     <div
         class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
     >
-        <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
+        <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
         <h2 class="font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
