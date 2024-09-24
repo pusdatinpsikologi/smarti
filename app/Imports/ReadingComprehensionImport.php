@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\Models\Questions;
+use App\Models\Question;
 use Maatwebsite\Excel\Concerns\ToModel;
 
 class ReadingComprehensionImport implements ToModel
@@ -14,7 +14,7 @@ class ReadingComprehensionImport implements ToModel
      */
     public function model(array $row)
     {
-        return new Questions([
+        return new Question([
             'description' => $row[0],
             'level' => $row[1],
             'attachment' => $row[2],

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Parables\Cuid\GeneratesCuid;
 
-class Questions extends Model
+class Question extends Model
 {
     use HasFactory, GeneratesCuid;
 

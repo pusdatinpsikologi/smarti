@@ -27,6 +27,6 @@ class QuestionCategory extends Model
 
     public function questions(): HasMany
     {
-        return $this->hasMany(Questions::class);
+        return $this->hasMany(Question::class);
     }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Parables\Cuid\GeneratesCuid;
 
-class InductionNorms extends Model
+class IntelligenceNorms extends Model
 {
     use HasFactory, GeneratesCuid;
 

@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\Models\ArtisticNorms;
+use App\Models\InterestAndCarrerNorms;
 use Maatwebsite\Excel\Concerns\ToModel;
 
 class InterestAndCareerImportSample implements ToModel
@@ -14,7 +14,7 @@ class InterestAndCareerImportSample implements ToModel
      */
     public function model(array $row)
     {
-        return new ArtisticNorms([
+        return new InterestAndCarrerNorms([
             'gender' => $row[0],
             'ap_raw' => $row[1],
             'ap_percentile' => $row[2],

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Parables\Cuid\GeneratesCuid;
 
-class ManualWorkNorms extends Model
+class InterestAndCarrerNorms extends Model
 {
     use HasFactory, GeneratesCuid;
 

@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\Models\PerceptualSpeedNorms;
+use App\Models\IntelligenceNorms;
 use Maatwebsite\Excel\Concerns\ToModel;
 
 class InterestAndCareerImportSample implements ToModel
@@ -14,7 +14,7 @@ class InterestAndCareerImportSample implements ToModel
      */
     public function model(array $row)
     {
-        return new PerceptualSpeedNorms([
+        return new IntelligenceNorms([
             'age' => $row[0],
             'raw' => $row[1],
             'measure' => $row[2],
