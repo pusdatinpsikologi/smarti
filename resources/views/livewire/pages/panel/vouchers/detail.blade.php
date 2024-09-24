@@ -811,8 +811,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
 
-            <div>{{ json_encode($this->rendered_items) }}</div>
-
             <fieldset class="flex flex-row items-center gap-x-3">
                 <button
                     class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800"
