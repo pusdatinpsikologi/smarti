@@ -7,8 +7,12 @@ use Illuminate\Support\Facades\Session;
 use App\Livewire\Forms\ParticipantFilling;
 
 use App\Services\VoucherService;
+use Knackline\ExcelTo\ExcelTo;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
+    use WithFileUploads;
+
     private $voucherService;
 
     #[Locked]
@@ -43,6 +47,8 @@ new #[Layout('layouts.app')] class extends Component {
         'voucher_status' => '',
     ];
 
+    public $imported_data = null;
+
     public function boot()
     {
         $this->voucherService = new VoucherService();
@@ -65,6 +71,82 @@ new #[Layout('layouts.app')] class extends Component {
     public function backToPreviousPage()
     {
         $this->redirectRoute('vouchers', navigate: true);
+    }
+
+    public function extractData()
+    {
+        $this->imported_data = ExcelTo::json(
+            $this->imported_data->getRealPath(),
+        );
+
+        // $inputted_participant = $this->form->validated();
+        // $this->participant_data = array_merge(
+        // $this->participant_data,
+        // $inputted_participant,
+        // );
+
+        // if ($this->participant_data['birth_date'] !== '') {
+        //     $user_birth_date = DateTime::createFromFormat(
+        //         'Y-m-d',
+        //         $this->participant_data['birth_date'],
+        //     );
+
+        //     $this->participant_data['age'] = (new DateTime())->diff(
+        //         $user_birth_date,
+        //     )->y;
+        // }
+
+        // if ($this->assignVoucherToUser()) {
+        //     array_push(
+        //         $this->purchased_test->users,
+        //         (object) $this->participant_data,
+        //     );
+
+        //     $this->saveAction();
+        //     $this->clearInputForm();
+        //     $this->setRenderedItems();
+        // } else {
+        //     $this->throwAlertError(
+        //         'Failed to input new participant',
+        //         'No more voucher available',
+        //     );
+        // }
+
+        foreach (json_decode($this->imported_data) as $key => $data) {
+            $data = (array) $data;
+            $data = array_values($data);
+
+            $this->participant_data['full_name'] = $data[0];
+            $this->participant_data['email_address'] = $data[1];
+            $this->participant_data['gender_type'] = $data[2];
+            $this->participant_data['birth_date'] = str_replace(
+                '/',
+                '-',
+                $data[3],
+            );
+
+            $this->addUserAge('d-m-Y');
+
+            if ($this->assignVoucherToUser()) {
+                array_push(
+                    $this->purchased_test->users,
+                    (object) $this->participant_data,
+                );
+
+                // dd($this->purchased_test);
+
+                // $this->saveAction();
+                $this->clearInputForm();
+                $this->setRenderedItems();
+            } else {
+                $this->throwAlertError(
+                    'Failed to input new participant',
+                    'No more voucher available',
+                );
+            }
+
+            // $key === 2 && dd($this->participant_data);
+        }
     }
 
     public function createAvailableStatus()
@@ -143,6 +225,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->addUserAge();
         $this->showModalInputParticipants = false;
 
+        dd($this->participant_data);
+
         if ($this->assignVoucherToUser()) {
             array_push(
                 $this->purchased_test->users,
@@ -210,11 +294,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->checkedSome = false;
     }
 
-    private function addUserAge()
+    private function addUserAge(string $format = 'Y-m-d')
     {
         if ($this->participant_data['birth_date'] !== '') {
             $user_birth_date = DateTime::createFromFormat(
-                'Y-m-d',
+                $format,
                 $this->participant_data['birth_date'],
             );
 
@@ -640,6 +724,8 @@ new #[Layout('layouts.app')] class extends Component {
                             type="file"
                             class="hidden"
                             accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                            wire:model="imported_data"
+                            x-ref="foo"
                         />
                         Import Data Peserta baru
                     </label>
@@ -649,6 +735,20 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         Input Data Peserta baru
                     </button>
+                </div>
+
+                <div>
+                    <button
+                        wire:click="extractData"
+                        x-on:click="
+                            () => {
+                                document.getElementById('data').innerHTML = $refs.foo.value
+                            }
+                        "
+                    >
+                        Click Me!
+                    </button>
+                    <div id="data"></div>
                 </div>
             </hgroup>
 
@@ -1000,6 +1100,7 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
+            <button wire:click="extractData">Click Me!</button>
             <label
                 for="new-participants-data-import"
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
@@ -1009,6 +1110,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="file"
                     class="hidden"
                     accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                    wire:model="imported_data"
                 />
                 <x-icon-new-participants-data-import />
                 <fieldset
