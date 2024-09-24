@@ -504,8 +504,9 @@ new #[Layout('layouts.app')] class extends Component {
                             Berlaku sampai :
                             {{ $this->purchased_test->end_date ?? '30 Agustus 2024' }}
                         </li>
-                        <li class="flex items-center gap-x-2">
+                        <li class="flex items-center gap-x-2 text-blue-ui">
                             <x-icon-users />
+                            {{ count($this->rendered_items) }} /
                             {{ count($this->purchased_test->vouchers) }}
                             Peserta
                         </li>
