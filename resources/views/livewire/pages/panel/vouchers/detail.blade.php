@@ -132,39 +132,6 @@ new #[Layout('layouts.app')] class extends Component {
                 return;
         }
 
-        // $inputted_participant = $this->form->validated();
-        // $this->participant_data = array_merge(
-        // $this->participant_data,
-        // $inputted_participant,
-        // );
-
-        // if ($this->participant_data['birth_date'] !== '') {
-        //     $user_birth_date = DateTime::createFromFormat(
-        //         'Y-m-d',
-        //         $this->participant_data['birth_date'],
-        //     );
-
-        //     $this->participant_data['age'] = (new DateTime())->diff(
-        //         $user_birth_date,
-        //     )->y;
-        // }
-
-        // if ($this->assignVoucherToUser()) {
-        //     array_push(
-        //         $this->purchased_test->users,
-        //         (object) $this->participant_data,
-        //     );
-
-        //     $this->saveAction();
-        //     $this->clearInputForm();
-        //     $this->setRenderedItems();
-        // } else {
-        //     $this->throwAlertError(
-        //         'Failed to input new participant',
-        //         'No more voucher available',
-        //     );
-        // }
-
         foreach (json_decode($this->imported_data) as $key => $data) {
             $data = (array) $data;
             $data = array_values($data);
@@ -181,24 +148,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->addUserAge('d-m-Y');
 
             array_push($this->extracted_data, $this->participant_data);
-
-            // if ($this->assignVoucherToUser()) {
-            //     array_push(
-            //         $this->purchased_test->users,
-            //         (object) $this->participant_data,
-            //     );
-
-            //     $this->saveAction();
-            //     $this->clearInputForm();
-            //     $this->setRenderedItems();
-            // } else {
-            //     $this->throwAlertError(
-            //         'Failed to input new participant',
-            //         'No more voucher available',
-            //     );
-            // }
-
-            // $key === 2 && dd($this->participant_data);
         }
     }
 
@@ -1478,7 +1427,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </menu>
                 </fieldset>
             </form>
-            <!-- <button wire:click="extractData">Click Me!</button> -->
+
             <label
                 for="new-participants-data-import"
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
