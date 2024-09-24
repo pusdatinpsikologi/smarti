@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $data = array_merge($data, $this->participant_data);
                 array_push($this->purchased_test->users, (object) $data);
 
-                // $this->saveAction();
+                $this->saveAction();
                 $this->clearInputForm();
                 $this->setRenderedItems();
             } else {
