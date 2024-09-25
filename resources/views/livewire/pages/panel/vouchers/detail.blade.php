@@ -114,7 +114,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function postDataHandler()
     {
-        foreach ($this->extracted_data as $data) {
+        $selected_data = [];
+
+        foreach ($this->extracted_data as $key => $data) {
+            if ($this->selectedImport[$key]) {
+                array_push($selected_data, $data);
+            }
+        }
+
+        foreach ($selected_data as $data) {
             $this->participant_data = array_merge(
                 $this->participant_data,
                 $data,
@@ -596,9 +604,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="checkbox"
                                     class="peer cursor-pointer appearance-none border-0"
                                     x-bind:disabled="{{ count($this->extracted_data) }} === 0"
-                                    x-bind:checked="{{ count($this->extracted_data) }} ?
-                                        ! selectedImport.includes(false) ||
-                                        (selectedImport.includes(true) && selectedImport.includes(false)) : false
+                                    x-bind:checked="
+                                        {{ count($this->extracted_data) }}
+                                            ? ! selectedImport.includes(false) ||
+                                              (selectedImport.includes(true) && selectedImport.includes(false))
+                                            : false
                                     "
                                     wire:input="updateImportedAll"
                                 />
