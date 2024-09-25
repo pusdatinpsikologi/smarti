@@ -21,11 +21,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPage = 1;
 
     public $selectedImport = [];
-    public $importAll = false;
-    public $importSome = false;
     public $selectedItems = [];
-    public $checkedAll = false;
-    public $checkedSome = false;
     public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
@@ -87,22 +83,26 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function updateImportedAll()
     {
-        $this->selectedImport = $this->importAll
-            ? array_fill(0, count($this->extracted_data), true)
-            : array_fill(0, count($this->extracted_data), false);
-        $this->importAll = ! in_array(false, $this->selectedImport);
-        $this->importSome =
-            in_array(true, $this->selectedImport) &&
-            in_array(false, $this->selectedImport);
+        $importedAll = ! in_array(false, $this->selectedImport);
+
+        if ($importedAll) {
+            $this->selectedImport = array_fill(
+                0,
+                count($this->extracted_data),
+                false,
+            );
+        } else {
+            $this->selectedImport = array_fill(
+                0,
+                count($this->extracted_data),
+                true,
+            );
+        }
     }
 
     public function updateImported($id)
     {
         $this->selectedImport[$id] = ! $this->selectedImport[$id];
-        $this->importAll = ! in_array(false, $this->selectedImport);
-        $this->importSome =
-            in_array(true, $this->selectedImport) &&
-            in_array(false, $this->selectedImport);
     }
 
     public function uploadXlsxDataHandler()
@@ -202,22 +202,26 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function updateSelectedAll()
     {
-        $this->selectedItems = $this->checkedAll
-            ? array_fill(0, count($this->rendered_items), true)
-            : array_fill(0, count($this->rendered_items), false);
-        $this->checkedAll = ! in_array(false, $this->selectedItems);
-        $this->checkedSome =
-            in_array(true, $this->selectedItems) &&
-            in_array(false, $this->selectedItems);
+        $checkedAll = ! in_array(false, $this->selectedItems);
+
+        if ($checkedAll) {
+            $this->selectedItems = array_fill(
+                0,
+                count($this->rendered_items),
+                false,
+            );
+        } else {
+            $this->selectedItems = array_fill(
+                0,
+                count($this->rendered_items),
+                true,
+            );
+        }
     }
 
     public function updateSelected($id)
     {
         $this->selectedItems[$id] = ! $this->selectedItems[$id];
-        $this->checkedAll = ! in_array(false, $this->selectedItems);
-        $this->checkedSome =
-            in_array(true, $this->selectedItems) &&
-            in_array(false, $this->selectedItems);
     }
 
     public function findObjectById($array, $id)
@@ -549,8 +553,6 @@ new #[Layout('layouts.app')] class extends Component {
     <form
         x-data="{
             selectedImport: @entangle('selectedImport'),
-            importAll: @entangle('importAll'),
-            importSome: @entangle('importSome'),
         }"
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         wire:submit="postDataHandler"
@@ -565,15 +567,6 @@ new #[Layout('layouts.app')] class extends Component {
             x-on:click.away.debounce.1="showModalImportParticipants = false"
             wire:click.away="removeCurrentUpdatedDataHandler"
         >
-            <div class="bg-blue-ui p-5">
-                {{ json_encode($this->selectedImport) }}
-            </div>
-
-            <div
-                class="bg-blue-ui p-5"
-                x-text="JSON.stringify({{ json_encode($this->selectedImport) }})"
-            ></div>
-
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap text-3xl font-bold">
                     Import Data Peserta Baru
@@ -597,37 +590,27 @@ new #[Layout('layouts.app')] class extends Component {
                             <label
                                 for="import-all"
                                 class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                x-on:click="
-                                    if (importAll) {
-                                        selectedImport = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                            (_, index) => false,
-                                        )
-                                    } else {
-                                        selectedImport = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                            (_, index) => true,
-                                        )
-                                    }   
-
-                                    importAll = ! selectedImport.includes(false)
-                                    importSome = selectedImport.includes(true) && selectedImport.includes(false)
-                                "
-                                wire:click.debounce.1="updateImportedAll"
                             >
                                 <input
                                     id="import-all"
                                     type="checkbox"
                                     class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="importAll || importSome"
+                                    x-bind:disabled="{{ count($this->extracted_data) }} === 0"
+                                    x-bind:checked="{{ count($this->extracted_data) }} ?
+                                        ! selectedImport.includes(false) ||
+                                        (selectedImport.includes(true) && selectedImport.includes(false)) : false
+                                    "
+                                    wire:input="updateImportedAll"
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
                                     class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': !importSome }"
+                                    x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
                                     class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': !importAll }"
+                                    x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
                         </th>
@@ -668,6 +651,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            x-bind:checked="selectedImport[{{ $key }}]"
                                             wire:change="updateImported({{ $key }})"
                                         />
                                     </label>
@@ -708,6 +692,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            disabled
                                         />
                                     </label>
                                 </td>
@@ -855,13 +840,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->purchased_test->users)
         <article
             x-data="{
-                checkingAll: Array.from({
-                    length: {{ count($this->rendered_items) }},
-                }).map((_, index) => true),
-                uncheckingAll: Array.from({
-                    length: {{ count($this->rendered_items) }},
-                }).map((_, index) => false),
-                selected: @entangle('selectedItems'),
+                selectedItems: @entangle('selectedItems'),
             }"
             class="col-span-12 flex flex-col gap-y-8"
         >
@@ -990,13 +969,7 @@ new #[Layout('layouts.app')] class extends Component {
             </hgroup>
 
             @if ($this->rendered_items)
-                <table
-                    x-data="{
-                        checkAll: @entangle('checkedAll'),
-                        checkSome: @entangle('checkedSome'),
-                    }"
-                    class="flex w-full select-none flex-col"
-                >
+                <table class="flex w-full select-none flex-col">
                     <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
@@ -1007,36 +980,26 @@ new #[Layout('layouts.app')] class extends Component {
                                 <label
                                     for="check-all"
                                     class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                    x-on:click="
-                                        if (checkAll) {
-                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                (_, index) => false,
-                                            )
-                                        } else {
-                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                (_, index) => true,
-                                            )
-                                        }
-                                        checkAll = ! selected.includes(false)
-                                        checkSome = selected.includes(true) && selected.includes(false)
-                                    "
-                                    wire:click.debounce.1="updateSelectedAll"
                                 >
                                     <input
                                         id="check-all"
                                         type="checkbox"
                                         class="peer cursor-pointer appearance-none border-0"
-                                        x-bind:checked="checkAll || checkSome"
+                                        x-bind:checked="
+                                            ! selectedItems.includes(false) ||
+                                                (selectedItems.includes(true) && selectedItems.includes(false))
+                                        "
+                                        wire:input="updateSelectedAll"
                                     />
                                     <x-icon-minus
                                         stroke-width="4"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !checkSome }"
+                                        x-bind:class="{ 'peer-checked:hidden': !selectedItems.includes(true) && selectedItems.includes(false) }"
                                     />
                                     <x-icon-check
                                         stroke-width="3"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !checkAll }"
+                                        x-bind:class="{ 'peer-checked:hidden': selectedItems.includes(false) }"
                                     />
                                 </label>
                             </th>
@@ -1077,6 +1040,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </th>
                         </tr>
                     </thead>
+
                     <tbody class="flex w-full flex-col">
                         @foreach ($this->rendered_items as $key => $user)
                             <tr
@@ -1091,7 +1055,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                            x-bind:checked="selected[{{ $key }}]"
+                                            x-bind:checked="selectedItems[{{ $key }}]"
                                             wire:change="updateSelected({{ $key }})"
                                         />
                                     </label>
