@@ -134,6 +134,15 @@ new #[Layout('layouts.test')] class extends Component {
                 />
 
                 @break
+            @case('Visualization')
+                <livewire:components.visualization-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
+                />
+
+                @break
             @default
                 <livewire:components.reading-comprehension-questions
                     :test-id="$this->testId"
