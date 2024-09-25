@@ -20,9 +20,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $availableStatus = [''];
     public $currentPage = 1;
 
+    public $selectedImport = [];
     public $selectedItems = [];
-    public $checkedAll = false;
-    public $checkedSome = false;
     public $searchQuery = '';
     public $itemsPerPage = 1;
     public $filterByStatus = '';
@@ -82,6 +81,30 @@ new #[Layout('layouts.app')] class extends Component {
         $this->participant_data = null;
     }
 
+    public function updateImportedAll()
+    {
+        $importedAll = ! in_array(false, $this->selectedImport);
+
+        if ($importedAll) {
+            $this->selectedImport = array_fill(
+                0,
+                count($this->extracted_data),
+                false,
+            );
+        } else {
+            $this->selectedImport = array_fill(
+                0,
+                count($this->extracted_data),
+                true,
+            );
+        }
+    }
+
+    public function updateImported($id)
+    {
+        $this->selectedImport[$id] = ! $this->selectedImport[$id];
+    }
+
     public function uploadXlsxDataHandler()
     {
         $this->imported_data = ExcelTo::json(
@@ -91,7 +114,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function postDataHandler()
     {
-        foreach ($this->extracted_data as $data) {
+        $selected_data = [];
+
+        foreach ($this->extracted_data as $key => $data) {
+            if ($this->selectedImport[$key]) {
+                array_push($selected_data, $data);
+            }
+        }
+
+        foreach ($selected_data as $data) {
             $this->participant_data = array_merge(
                 $this->participant_data,
                 $data,
@@ -111,6 +142,8 @@ new #[Layout('layouts.app')] class extends Component {
                 );
             }
         }
+
+        $this->showModalImportParticipants = false;
     }
 
     public function extractData()
@@ -149,6 +182,12 @@ new #[Layout('layouts.app')] class extends Component {
 
             array_push($this->extracted_data, $this->participant_data);
         }
+
+        $this->selectedImport = array_fill(
+            0,
+            count($this->extracted_data),
+            false,
+        );
     }
 
     public function createAvailableStatus()
@@ -169,13 +208,28 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    public function updateSelectedAll()
+    {
+        $checkedAll = ! in_array(false, $this->selectedItems);
+
+        if ($checkedAll) {
+            $this->selectedItems = array_fill(
+                0,
+                count($this->rendered_items),
+                false,
+            );
+        } else {
+            $this->selectedItems = array_fill(
+                0,
+                count($this->rendered_items),
+                true,
+            );
+        }
+    }
+
     public function updateSelected($id)
     {
         $this->selectedItems[$id] = ! $this->selectedItems[$id];
-        $this->checkedAll = ! in_array(false, $this->selectedItems);
-        $this->checkedSome =
-            in_array(true, $this->selectedItems) &&
-            in_array(false, $this->selectedItems);
     }
 
     public function findObjectById($array, $id)
@@ -505,8 +559,11 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     <form
+        x-data="{
+            selectedImport: @entangle('selectedImport'),
+        }"
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-        wire:submit=""
+        wire:submit="postDataHandler"
         x-bind:class="{
             'hidden': ! showModalImportParticipants,
             'grid': showModalImportParticipants,
@@ -536,24 +593,34 @@ new #[Layout('layouts.app')] class extends Component {
                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                     >
                         <th
-                            class="hidden p-0 text-left text-base font-medium capitalize text-gray-500"
+                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
                         >
                             <label
-                                for="check-all"
+                                for="import-all"
                                 class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
                             >
                                 <input
-                                    id="check-all"
+                                    id="import-all"
                                     type="checkbox"
-                                    class="peer invisible cursor-pointer appearance-none border-0"
+                                    class="peer cursor-pointer appearance-none border-0"
+                                    x-bind:disabled="{{ count($this->extracted_data) }} === 0"
+                                    x-bind:checked="
+                                        {{ count($this->extracted_data) }}
+                                            ? ! selectedImport.includes(false) ||
+                                              (selectedImport.includes(true) && selectedImport.includes(false))
+                                            : false
+                                    "
+                                    wire:input="updateImportedAll"
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
                                     class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
                                     class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
                         </th>
@@ -585,7 +652,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
-                                <td class="hidden text-left">
+                                <td class="text-left">
                                     <label
                                         for="check-row-{{ $key }}"
                                         class="cursor-pointer pr-1"
@@ -594,6 +661,8 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            x-bind:checked="selectedImport[{{ $key }}]"
+                                            wire:change="updateImported({{ $key }})"
                                         />
                                     </label>
                                 </td>
@@ -624,7 +693,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
-                                <td class="hidden text-left">
+                                <td class="text-left">
                                     <label
                                         for="check-row-{{ $key }}"
                                         class="cursor-pointer pr-1"
@@ -633,6 +702,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            disabled
                                         />
                                     </label>
                                 </td>
@@ -656,15 +726,19 @@ new #[Layout('layouts.app')] class extends Component {
 
             <menu class="space-x-5">
                 <button
-                    wire:click.debounce.1="postDataHandler"
-                    x-on:click="showModalImportParticipants = false"
-                    class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                    class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white disabled:opacity-50"
+                    type="submit"
+                    x-bind:disabled="{{ ! count($this->extracted_data) }}"
+                    wire:loading.attr="disabled"
+                    wire:target="postDataHandler"
                 >
                     Tambah Data Peserta
                 </button>
 
                 <button
                     class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
+                    type="button"
+                    x-on:click="showModalImportParticipants = false"
                 >
                     Batal
                 </button>
@@ -776,13 +850,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->purchased_test->users)
         <article
             x-data="{
-                checkingAll: Array.from({
-                    length: {{ count($this->rendered_items) }},
-                }).map((_, index) => true),
-                uncheckingAll: Array.from({
-                    length: {{ count($this->rendered_items) }},
-                }).map((_, index) => false),
-                selected: @entangle('selectedItems'),
+                selectedItems: @entangle('selectedItems'),
             }"
             class="col-span-12 flex flex-col gap-y-8"
         >
@@ -911,13 +979,7 @@ new #[Layout('layouts.app')] class extends Component {
             </hgroup>
 
             @if ($this->rendered_items)
-                <table
-                    x-data="{
-                        checkAll: @entangle('checkedAll'),
-                        checkSome: @entangle('checkedSome'),
-                    }"
-                    class="flex w-full select-none flex-col"
-                >
+                <table class="flex w-full select-none flex-col">
                     <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                         <tr
                             class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
@@ -928,35 +990,26 @@ new #[Layout('layouts.app')] class extends Component {
                                 <label
                                     for="check-all"
                                     class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                    x-on:click="
-                                        if (checkAll) {
-                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                (_, index) => false,
-                                            )
-                                        } else {
-                                            selected = Array.from({ length: {{ count($this->rendered_items) }} }).map(
-                                                (_, index) => true,
-                                            )
-                                        }
-                                        checkAll = ! selected.includes(false)
-                                        checkSome = selected.includes(true) && selected.includes(false)
-                                    "
                                 >
                                     <input
                                         id="check-all"
                                         type="checkbox"
                                         class="peer cursor-pointer appearance-none border-0"
-                                        x-bind:checked="checkAll || checkSome"
+                                        x-bind:checked="
+                                            ! selectedItems.includes(false) ||
+                                                (selectedItems.includes(true) && selectedItems.includes(false))
+                                        "
+                                        wire:input="updateSelectedAll"
                                     />
                                     <x-icon-minus
                                         stroke-width="4"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !checkSome }"
+                                        x-bind:class="{ 'peer-checked:hidden': !selectedItems.includes(true) && selectedItems.includes(false) }"
                                     />
                                     <x-icon-check
                                         stroke-width="3"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !checkAll }"
+                                        x-bind:class="{ 'peer-checked:hidden': selectedItems.includes(false) }"
                                     />
                                 </label>
                             </th>
@@ -997,6 +1050,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </th>
                         </tr>
                     </thead>
+
                     <tbody class="flex w-full flex-col">
                         @foreach ($this->rendered_items as $key => $user)
                             <tr
@@ -1011,7 +1065,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                            x-bind:checked="selected[{{ $key }}]"
+                                            x-bind:checked="selectedItems[{{ $key }}]"
                                             wire:change="updateSelected({{ $key }})"
                                         />
                                     </label>
@@ -1249,176 +1303,6 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
-            <form
-                class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-                wire:submit=""
-                x-bind:class="{
-                    'hidden': ! showModalImportParticipants,
-                    'grid': showModalImportParticipants,
-                }"
-                x-show="showModalImportParticipants"
-            >
-                <fieldset
-                    class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
-                    x-on:click.away.debounce.1="showModalImportParticipants = false"
-                    wire:click.away="removeCurrentUpdatedDataHandler"
-                >
-                    <hgroup
-                        class="flex w-full flex-row items-center justify-between"
-                    >
-                        <h3 class="text-nowrap text-3xl font-bold">
-                            Import Data Peserta Baru
-                        </h3>
-                        <p
-                            class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
-                        >
-                            Jumlah Peserta:
-                            0/{{ count($this->purchased_test->vouchers) }}
-                        </p>
-                    </hgroup>
-
-                    <table class="flex w-full select-none flex-col">
-                        <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                            <tr
-                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                            >
-                                <th
-                                    class="hidden p-0 text-left text-base font-medium capitalize text-gray-500"
-                                >
-                                    <label
-                                        for="check-all"
-                                        class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                    >
-                                        <input
-                                            id="check-all"
-                                            type="checkbox"
-                                            class="peer invisible cursor-pointer appearance-none border-0"
-                                        />
-                                        <x-icon-minus
-                                            stroke-width="4"
-                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        />
-                                        <x-icon-check
-                                            stroke-width="3"
-                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        />
-                                    </label>
-                                </th>
-                                <th
-                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
-                                >
-                                    Nama Peserta
-                                </th>
-                                <th
-                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
-                                >
-                                    Email
-                                </th>
-                                <th
-                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
-                                >
-                                    Gender
-                                </th>
-                                <th
-                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
-                                >
-                                    Tanggal Lahir
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="flex w-full flex-col">
-                            @if ($this->extracted_data)
-                                @foreach ($this->extracted_data as $key => $item)
-                                    <tr
-                                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                                    >
-                                        <td class="hidden text-left">
-                                            <label
-                                                for="check-row-{{ $key }}"
-                                                class="cursor-pointer pr-1"
-                                            >
-                                                <input
-                                                    id="check-row-{{ $key }}"
-                                                    type="checkbox"
-                                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                                />
-                                            </label>
-                                        </td>
-                                        <td
-                                            class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
-                                        >
-                                            {{ $item['full_name'] }}
-                                        </td>
-                                        <td
-                                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
-                                        >
-                                            {{ $item['email_address'] }}
-                                        </td>
-                                        <td
-                                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
-                                        >
-                                            {{ $item['gender_type'] }}
-                                        </td>
-                                        <td
-                                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
-                                        >
-                                            {{ $item['birth_date'] }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                @foreach (range(1, 4) as $key => $item)
-                                    <tr
-                                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                                    >
-                                        <td class="hidden text-left">
-                                            <label
-                                                for="check-row-{{ $key }}"
-                                                class="cursor-pointer pr-1"
-                                            >
-                                                <input
-                                                    id="check-row-{{ $key }}"
-                                                    type="checkbox"
-                                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                                />
-                                            </label>
-                                        </td>
-                                        <td
-                                            class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800"
-                                        ></td>
-                                        <td
-                                            class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800"
-                                        ></td>
-                                        <td
-                                            class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                        ></td>
-                                        <td
-                                            class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                        ></td>
-                                    </tr>
-                                @endforeach
-                            @endif
-                        </tbody>
-                    </table>
-
-                    <menu class="space-x-5">
-                        <button
-                            wire:click.debounce.1="postDataHandler"
-                            x-on:click="showModalImportParticipants = false"
-                            class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
-                        >
-                            Tambah Data Peserta
-                        </button>
-
-                        <button
-                            class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
-                        >
-                            Batal
-                        </button>
-                    </menu>
-                </fieldset>
-            </form>
-
             <label
                 for="new-participants-data-import"
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
