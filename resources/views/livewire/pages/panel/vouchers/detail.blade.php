@@ -547,7 +547,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                     >
                         <th
-                            class="hidden p-0 text-left text-base font-medium capitalize text-gray-500"
+                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
                         >
                             <label
                                 for="check-all"
@@ -596,7 +596,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
-                                <td class="hidden text-left">
+                                <td class="text-left">
                                     <label
                                         for="check-row-{{ $key }}"
                                         class="cursor-pointer pr-1"
@@ -635,7 +635,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <tr
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
-                                <td class="hidden text-left">
+                                <td class="text-left">
                                     <label
                                         for="check-row-{{ $key }}"
                                         class="cursor-pointer pr-1"
@@ -1263,8 +1263,7 @@ new #[Layout('layouts.app')] class extends Component {
     @else
         <article class="col-span-12 flex items-center justify-center gap-x-11">
             <form
-                class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-                wire:submit=""
+                class="absolute left-0 top-0 z-20 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
                 x-bind:class="{
                     'hidden': ! showModalImportParticipants,
                     'grid': showModalImportParticipants,
@@ -1296,7 +1295,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                             >
                                 <th
-                                    class="hidden p-0 text-left text-base font-medium capitalize text-gray-500"
+                                    class="p-0 text-left text-base font-medium capitalize text-gray-500"
                                 >
                                     <label
                                         for="check-all"
@@ -1345,7 +1344,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <tr
                                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                                     >
-                                        <td class="hidden text-left">
+                                        <td class="text-left">
                                             <label
                                                 for="check-row-{{ $key }}"
                                                 class="cursor-pointer pr-1"
@@ -1384,7 +1383,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <tr
                                         class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
                                     >
-                                        <td class="hidden text-left">
+                                        <td class="text-left">
                                             <label
                                                 for="check-row-{{ $key }}"
                                                 class="cursor-pointer pr-1"
