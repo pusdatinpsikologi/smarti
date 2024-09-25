@@ -111,6 +111,8 @@ new #[Layout('layouts.app')] class extends Component {
                 );
             }
         }
+
+        $this->showModalImportParticipants = false;
     }
 
     public function extractData()
@@ -517,7 +519,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <form
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-        wire:submit=""
+        wire:submit="postDataHandler"
         x-bind:class="{
             'hidden': ! showModalImportParticipants,
             'grid': showModalImportParticipants,
@@ -667,15 +669,19 @@ new #[Layout('layouts.app')] class extends Component {
 
             <menu class="space-x-5">
                 <button
-                    wire:click.debounce.1="postDataHandler"
-                    x-on:click="showModalImportParticipants = false"
-                    class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                    class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white disabled:opacity-50"
+                    type="submit"
+                    x-bind:disabled="{{ !count($this->extracted_data) }}"
+                    wire:loading.attr="disabled"
+                    wire:target="postDataHandler"
                 >
                     Tambah Data Peserta
                 </button>
 
                 <button
                     class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
+                    type="button"
+                    x-on:click="showModalImportParticipants = false"
                 >
                     Batal
                 </button>
@@ -798,7 +804,6 @@ new #[Layout('layouts.app')] class extends Component {
             class="col-span-12 flex flex-col gap-y-8"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
-                <div x-text="JSON.stringify(selected)"></div>
                 <div class="flex flex-row items-center gap-x-2.5">
                     <label
                         for="search-items"
