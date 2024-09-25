@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Imports\LiteratureImport;
-use App\Imports\QuestionCategoryImport;
 use App\Imports\QuestionImport;
-use App\Models\Questio;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ImportController extends Controller
