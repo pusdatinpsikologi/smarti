@@ -63,7 +63,7 @@ class MonitoringPagination extends Component
         $this->itemsPerPage = $value;
     }
 
-    // function pagination
+    // Function Pagination
     public function setPage($page)
     {
         // Mengubah halaman saat ini

@@ -29,6 +29,24 @@
                     </li>
                     <li
                         class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(10)"
+                    >
+                        10
+                    </li>
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(15)"
+                    >
+                        15
+                    </li>
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                        wire:click="selectItemPerPage(20)"
+                    >
+                        20
+                    </li>
+                    <li
+                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
                         wire:click="selectItemPerPage(30)"
                     >
                         30
