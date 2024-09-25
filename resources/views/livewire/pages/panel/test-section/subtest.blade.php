@@ -14,6 +14,9 @@ new #[Layout('layouts.test')] class extends Component {
     #[Locked]
     public string $subtestId;
 
+    #[Locked]
+    public int $subtestOrder;
+
     private $testServices;
     public string $subtestName;
     public $testName;
@@ -34,6 +37,7 @@ new #[Layout('layouts.test')] class extends Component {
             $this->subtestId,
         );
 
+        $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->measuring_instrument;
     }
 }; ?>
@@ -85,6 +89,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break

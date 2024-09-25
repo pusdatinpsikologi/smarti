@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Services\IntelligenceTestService;
+use App\Services\MyTestServices;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
@@ -16,14 +17,17 @@ class ReadingComprehensionQuestions extends Component
     public $questionsParagraph;
     public $questionAt;
     public $questionID;
+    private $testServices;
     private $intelligenceTestService;
 
     public $subtest;
     public string $subtestId;
     public string $testId;
+    public int $subtestOrder;
 
     public function boot()
     {
+        $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
     }
 
@@ -184,6 +188,22 @@ class ReadingComprehensionQuestions extends Component
         session(['answer' => $allAnswer]);
     }
 
+    public function getNextSubtestOrder()
+    {
+        return $this->subtestOrder + 1;
+    }
+
+    public function getNextSubtestId()
+    {
+        $order = $this->getNextSubtestOrder();
+        $next_subtest_id = $this->testServices->getSubtestByOrder(
+            $this->testId,
+            $order
+        );
+
+        return $next_subtest_id->id;
+    }
+
     public function calculateSubtestScore()
     {
         $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
@@ -195,10 +215,16 @@ class ReadingComprehensionQuestions extends Component
         Session::forget('answer');
         Session::forget('questionAt');
         Session::put('subtestScore', $subtestScore);
+    }
+
+    public function submit()
+    {
+        $this->calculateSubtestScore();
+        $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(
-            'my-test/{id}/results',
-            $this->testId,
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $next_subtest_id],
             navigate: true
         );
     }

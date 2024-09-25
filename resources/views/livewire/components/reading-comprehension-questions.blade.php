@@ -63,10 +63,10 @@
         @if ($this->questionAt === $this->totalQuestions)
             <x-primary-button
                 type="button"
-                wire:click="calculateSubtestScore"
+                wire:click="submit"
                 class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
             >
-                Selesai
+                Submit
             </x-primary-button>
         @else
             <button
