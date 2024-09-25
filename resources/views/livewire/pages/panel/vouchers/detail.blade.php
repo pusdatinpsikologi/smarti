@@ -20,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $availableStatus = [''];
     public $currentPage = 1;
 
+    public $selectedImport = [];
     public $selectedItems = [];
     public $checkedAll = false;
     public $checkedSome = false;
@@ -80,6 +81,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->imported_data = null;
         $this->participant_data = null;
+    }
+
+    public function updateSelectedImport($id)
+    {
+        $this->selectedImport[$id] = !$this->selectedImport[$id];
     }
 
     public function uploadXlsxDataHandler()
@@ -151,6 +157,12 @@ new #[Layout('layouts.app')] class extends Component {
 
             array_push($this->extracted_data, $this->participant_data);
         }
+
+        $this->selectedImport = array_fill(
+            0,
+            count($this->extracted_data),
+            false,
+        );
     }
 
     public function createAvailableStatus()
@@ -518,6 +530,7 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     <form
+        x-data="{ selectedImport: @entangle('selectedImport') }"
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         wire:submit="postDataHandler"
         x-bind:class="{
@@ -607,11 +620,13 @@ new #[Layout('layouts.app')] class extends Component {
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            wire:change="updateSelectedImport({{ $key }})"
                                         />
                                     </label>
                                 </td>
                                 <td
                                     class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
+                                    x-text="selectedImport[{{ $key }}]"
                                 >
                                     {{ $item['full_name'] }}
                                 </td>
@@ -671,7 +686,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white disabled:opacity-50"
                     type="submit"
-                    x-bind:disabled="{{ !count($this->extracted_data) }}"
+                    x-bind:disabled="{{ ! count($this->extracted_data) }}"
                     wire:loading.attr="disabled"
                     wire:target="postDataHandler"
                 >
