@@ -169,6 +169,17 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    public function updateSelectedAll()
+    {
+        $this->selectedItems = $this->checkedAll
+            ? array_fill(0, count($this->rendered_items), true)
+            : array_fill(0, count($this->rendered_items), false);
+        $this->checkedAll = ! in_array(false, $this->selectedItems);
+        $this->checkedSome =
+            in_array(true, $this->selectedItems) &&
+            in_array(false, $this->selectedItems);
+    }
+
     public function updateSelected($id)
     {
         $this->selectedItems[$id] = ! $this->selectedItems[$id];
@@ -787,6 +798,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="col-span-12 flex flex-col gap-y-8"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
+                <div x-text="JSON.stringify(selected)"></div>
                 <div class="flex flex-row items-center gap-x-2.5">
                     <label
                         for="search-items"
@@ -941,6 +953,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         checkAll = ! selected.includes(false)
                                         checkSome = selected.includes(true) && selected.includes(false)
                                     "
+                                    wire:click.debounce.1="updateSelectedAll"
                                 >
                                     <input
                                         id="check-all"
