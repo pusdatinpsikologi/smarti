@@ -66,7 +66,7 @@ class ReadingComprehensionQuestions extends Component
     }
 
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -95,7 +95,8 @@ class ReadingComprehensionQuestions extends Component
             }
         }
     }
-    public function changeSelectedAnswer($at)
+
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;

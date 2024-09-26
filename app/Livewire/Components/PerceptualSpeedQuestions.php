@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\Services\IntelligenceTestService;
 use Livewire\Component;
 use App\Services\MyTestServices;
 use Livewire\Attributes\On;
@@ -16,11 +17,16 @@ class PerceptualSpeedQuestions extends Component
     public $totalQuestions;
     public $questionsParagraph;
     public $questionAt;
+    public int $subtestOrder;
 
     private $testServices;
+    private $intelligenceTestService;
+
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->intelligenceTestService = new IntelligenceTestService();
+
         $this->questionAt = Session::get('questionAt') ?? 1;
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
@@ -46,7 +52,7 @@ class PerceptualSpeedQuestions extends Component
         return view('livewire.components.perceptual-speed-questions');
     }
 
-    public function changeSelectedAnswer($at)
+    public function changeSelectedAnswer(int $at)
     {
         // $allAnswer = Session::get('answer');
         $this->questionAt = $at;
@@ -62,7 +68,7 @@ class PerceptualSpeedQuestions extends Component
     }
 
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         // if (!empty($this->selectedAnswer)) {
         //     $this->answer = $this->selectedAnswer;
@@ -145,5 +151,46 @@ class PerceptualSpeedQuestions extends Component
                 }
             }
         }
+    }
+
+    public function getNextSubtestOrder()
+    {
+        return $this->subtestOrder + 1;
+    }
+
+    public function getNextSubtestId()
+    {
+        $order = $this->getNextSubtestOrder();
+        $next_subtest_id = $this->testServices->getSubtestByOrder(
+            $this->testId,
+            $order
+        );
+
+        return $next_subtest_id->id;
+    }
+
+    public function calculateSubtestScore()
+    {
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
+            $this->testId,
+            $this->subtestId
+        );
+        $this->subtest->status = 'complete';
+
+        Session::forget('answer');
+        Session::forget('questionAt');
+        Session::put('subtestScore', $subtestScore);
+    }
+
+    public function submit()
+    {
+        $this->calculateSubtestScore();
+        $next_subtest_id = $this->getNextSubtestId();
+
+        $this->redirectRoute(
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $next_subtest_id],
+            navigate: true
+        );
     }
 }

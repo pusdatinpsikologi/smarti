@@ -25,12 +25,13 @@ class VisualizationQuestions extends Component
     public array $allAnswer;
     private $testServices;
     private $intelligenceTestService;
+
     public function boot()
     {
-        // dd($this->subtest->questions[0]->detail);
         $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
     }
+
     public function mount()
     {
         $this->questionAt = Session::get('questionAt') ?? 1;
@@ -62,10 +63,10 @@ class VisualizationQuestions extends Component
                 }
             }
         }
-        // dd($this->questionsLists, $this->questionsParagraph);
     }
+
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -94,7 +95,8 @@ class VisualizationQuestions extends Component
             }
         }
     }
-    public function changeSelectedAnswer($at)
+
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;

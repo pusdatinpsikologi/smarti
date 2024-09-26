@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Services\IntelligenceTestService;
+use App\Services\MyTestServices;
 use Livewire\Component;
 
 use Illuminate\Support\Facades\Session;
@@ -19,6 +20,9 @@ class QuantitativeQuestions extends Component
     public $questionInfo;
     public string $testId;
     public string $subtestId;
+    public int $subtestOrder;
+
+    private $testServices;
     private $intelligenceTestService;
 
     public $selectedAnswer;
@@ -26,9 +30,11 @@ class QuantitativeQuestions extends Component
 
     public function boot()
     {
+        $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
 
         $this->questionAt = Session::get('questionAt') ?? 1;
+
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -46,7 +52,9 @@ class QuantitativeQuestions extends Component
                 }
             }
         }
+
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+
         $this->totalQuestions = count($this->questionsLists);
         if (!empty(Session::get('answer'))) {
             $allAnswer = Session::get('answer');
@@ -85,7 +93,7 @@ class QuantitativeQuestions extends Component
         session(['answer' => $allAnswer]);
     }
 
-    public function changeSelectedAnswer($at)
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;
@@ -101,7 +109,7 @@ class QuantitativeQuestions extends Component
     }
 
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -133,7 +141,6 @@ class QuantitativeQuestions extends Component
 
     public function next()
     {
-        // dd($this->selectedAnswer);
         // save answer
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -183,6 +190,23 @@ class QuantitativeQuestions extends Component
             }
         }
     }
+
+    public function getNextSubtestOrder()
+    {
+        return $this->subtestOrder + 1;
+    }
+
+    public function getNextSubtestId()
+    {
+        $order = $this->getNextSubtestOrder();
+        $next_subtest_id = $this->testServices->getSubtestByOrder(
+            $this->testId,
+            $order
+        );
+
+        return $next_subtest_id->id;
+    }
+
     public function calculateSubtestScore()
     {
         $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
@@ -194,10 +218,16 @@ class QuantitativeQuestions extends Component
         Session::forget('answer');
         Session::forget('questionAt');
         Session::put('subtestScore', $subtestScore);
+    }
+
+    public function submit()
+    {
+        $this->calculateSubtestScore();
+        $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(
-            'my-test/{id}/results',
-            $this->testId,
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $next_subtest_id],
             navigate: true
         );
     }

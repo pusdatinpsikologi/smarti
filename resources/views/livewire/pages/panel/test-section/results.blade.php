@@ -86,133 +86,30 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     <article class="col-span-6">
         <ul class="overflow-hidden rounded-xl border">
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
+            @foreach ($this->listOfSubtest as $item)
+                <li
+                    class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50"
                 >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Reading Comprehension
-                    <span class="ml-auto text-xl font-semibold">
-                        {{ $readingComprehensionScore }}
+                    <span
+                        class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
+                    >
+                        <x-icon-check class="h-4 w-4 text-teal-800" />
                     </span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Diatas Rata-rata
-                </span>
-            </li>
-
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Induction
-                    <span class="ml-auto text-xl font-semibold">110</span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Superior
-                </span>
-            </li>
-
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-100"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Working Memory
-                    <span class="ml-auto text-xl font-semibold">110</span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Diatas Rata-rata
-                </span>
-            </li>
-
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-100"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Quantitative
-                    <span class="ml-auto text-xl font-semibold">110</span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Diatas Rata-rata
-                </span>
-            </li>
-
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-100"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Visualisasi
-                    <span class="ml-auto text-xl font-semibold">110</span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Diatas Rata-rata
-                </span>
-            </li>
-
-            <li
-                class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-100"
-            >
-                <span
-                    class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                >
-                    <x-icon-check class="h-4 w-4 text-teal-800" />
-                </span>
-                <p
-                    class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                >
-                    Perceptual Speed
-                    <span class="ml-auto text-xl font-semibold">110</span>
-                </p>
-                <span
-                    class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                >
-                    Diatas Rata-rata
-                </span>
-            </li>
+                    <p
+                        class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
+                    >
+                        {{ $item->measuring_instrument }}
+                        <span class="ml-auto text-xl font-semibold">
+                            {{ $readingComprehensionScore }}
+                        </span>
+                    </p>
+                    <span
+                        class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
+                    >
+                        Diatas Rata-rata
+                    </span>
+                </li>
+            @endforeach
         </ul>
 
         <div class="my-7 flex items-center gap-x-16">

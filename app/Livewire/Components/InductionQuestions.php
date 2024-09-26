@@ -24,9 +24,9 @@ class InductionQuestions extends Component
     public array $allAnswer;
     private $testServices;
     private $intelligenceTestService;
+
     public function boot()
     {
-        // dd($this->subtest->questions[0]->detail);
         $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
     }
@@ -64,7 +64,7 @@ class InductionQuestions extends Component
         // dd($this->questionsLists, $this->questionsParagraph);
     }
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -93,7 +93,7 @@ class InductionQuestions extends Component
             }
         }
     }
-    public function changeSelectedAnswer($at)
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;
@@ -190,6 +190,7 @@ class InductionQuestions extends Component
         }
         session(['answer' => $allAnswer]);
     }
+
     public function getNextSubtestOrder()
     {
         return $this->subtestOrder + 1;

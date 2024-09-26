@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\Services\IntelligenceTestService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -16,11 +17,17 @@ class WorkingMemoryQuestions extends Component
 
     public string $correctAnswer;
     public $answer;
+    public int $subtestOrder;
     public $selectedAnswer;
     public array $questionsLists = [];
     public string $questionsParagraph;
     public int $totalQuestions;
     public string $questionID;
+
+    public function boot()
+    {
+        $this->intelligenceTestService = new IntelligenceTestService();
+    }
 
     public function mount()
     {
@@ -57,7 +64,7 @@ class WorkingMemoryQuestions extends Component
     }
 
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         $this->dispatch('reload-browser');
 
@@ -89,7 +96,7 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
-    public function changeSelectedAnswer($at)
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;

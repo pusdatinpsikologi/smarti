@@ -176,13 +176,22 @@
             />
         </fieldset>
 
-        <button
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            wire:click="next"
-            x-bind:disabled="!isDescriptionDisplayedProperly"
-        >
-            Selanjutnya
-        </button>
+        @if ($this->questionAt === $this->totalQuestions)
+            <x-primary-button
+                type="button"
+                wire:click="calculateSubtestScore"
+                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            >
+                Selesai
+            </x-primary-button>
+        @else
+            <button
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+                wire:click="next"
+            >
+                Selanjutnya
+            </button>
+        @endif
     </div>
 </section>
 

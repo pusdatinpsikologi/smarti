@@ -68,7 +68,7 @@ class InterestQuestions extends Component
     }
 
     #[On('select question')]
-    public function selectQuestion($value)
+    public function selectQuestion(int $value)
     {
         $this->dispatch('reload-browser');
         $this->scalesAnswerHandler();
@@ -100,7 +100,7 @@ class InterestQuestions extends Component
         }
     }
 
-    public function changeSelectedAnswer($at)
+    public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
         $this->questionAt = $at;

@@ -12,16 +12,7 @@
                 style="
                     background-image: url('{{ $this->questionsLists[$this->questionAt - 1]->description }}');
                 "
-            >
-                {{--
-                    <img
-                    /images/quantitative/quantitative-choice.png
-                    src="/images/inductions/1/soal.png"
-                    alt=""
-                    class="h-full max-w-[375px]"
-                    />
-                --}}
-            </div>
+            ></div>
         </div>
     </article>
     <article class="mb-[100px] h-fit w-full pb-10 pl-24 pr-32 pt-44">
@@ -76,7 +67,7 @@
             />
         </fieldset>
 
-        @if ($this->questionAt == $this->totalQuestions)
+        @if ($this->questionAt === $this->totalQuestions)
             <x-primary-button
                 type="button"
                 wire:click="submit"

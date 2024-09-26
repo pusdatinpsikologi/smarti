@@ -76,7 +76,7 @@
             />
         </fieldset>
 
-        @if ($this->questionAt == $this->totalQuestions)
+        @if ($this->questionAt === $this->totalQuestions)
             <x-primary-button
                 type="button"
                 wire:click="submit"

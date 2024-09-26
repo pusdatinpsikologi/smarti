@@ -98,6 +98,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
@@ -106,6 +107,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
@@ -114,6 +116,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
