@@ -1,13 +1,17 @@
-<div class="flex">
-    <div class="flex">
-        <div
-            class="flex h-full w-1/2 flex-col items-center justify-center gap-y-5 px-[100px]"
-        >
-            <p class="h-[300px] w-full overflow-y-auto overflow-x-hidden">
+<div>
+    <div class="flex h-full items-center justify-center">
+        <div class="flex w-1/2 flex-col gap-y-5 px-14">
+            <x-badge
+                name="Reading Comprehension"
+                class="w-fit px-3.5 py-2.5 text-xs"
+            />
+
+            <p class="h-[380px] w-full overflow-y-auto overflow-x-hidden">
                 {{ $questionsParagraph }}
             </p>
         </div>
-        <div class="flex w-1/2 items-center justify-center px-[70px]">
+
+        <div class="mt-12 flex w-1/2 px-[70px]">
             <div class="flex h-[380px] w-full flex-col gap-y-5 overflow-y-auto">
                 <p>
                     {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}

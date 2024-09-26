@@ -56,7 +56,6 @@ new #[Layout('layouts.test-base')] class extends Component {
     class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
     :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
-    <!-- max-h-screen overflow-hidden -->
     <div
         class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md"
         x-show="isEnsure"
@@ -218,11 +217,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         >
             <p class="mt-0 text-sm text-tertiary-gray">
                 Bagaimana kemarahan dan kegembiraan serupa?
-                <span
-                    class="absolute right-5 rounded-full border border-badge-outline-blue px-4 py-2 text-badge-outline-blue"
-                >
-                    1 Poin
-                </span>
+                <x-badge name="1 Poin" class="absolute right-5 px-3 py-1" />
             </p>
             <label
                 for="answer_1"

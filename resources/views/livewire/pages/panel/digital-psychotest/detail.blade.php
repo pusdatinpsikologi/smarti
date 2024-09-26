@@ -128,11 +128,8 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-icon-clock-5 class="h-4 w-4" />
                 <span class="ml-2">09.00 - 10.00 WIB</span>
             </p>
-            <span
-                class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue"
-            >
-                {{ $this->test->shift }}
-            </span>
+
+            <x-badge name="Shift 1" class="px-3 py-1" />
         </blockquote>
         <h4
             class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"

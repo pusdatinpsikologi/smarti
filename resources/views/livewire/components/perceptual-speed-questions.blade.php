@@ -1,10 +1,6 @@
 <section class="flex h-auto w-full flex-nowrap gap-0 overflow-x-auto">
     <article class="w-1/2 py-44 pl-12 pr-24">
-        <h5
-            class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
-        >
-            Perceptual Speed
-        </h5>
+        <x-badge name="Perceptual Speed" class="w-fit px-3.5 py-2.5 text-xs" />
         <br />
         <div class="ml-10 mt-[42px] h-[375px] w-full">
             <div

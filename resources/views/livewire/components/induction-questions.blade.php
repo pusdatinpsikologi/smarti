@@ -1,27 +1,14 @@
 <section class="flex w-full flex-nowrap gap-0 overflow-auto">
     <article class="w-full pl-12 pr-24 pt-44">
-        <h5
-            class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
-        >
-            Induction
-        </h5>
-        <br />
+        <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
+
         <div class="ml-10 mt-[42px] h-[375px] w-full">
             <div
                 class="h-full max-w-[375px] bg-contain bg-top bg-no-repeat"
                 style="
                     background-image: url('{{ $this->questionsLists[$this->questionAt - 1]->description }}');
                 "
-            >
-                {{--
-                    <img
-                    /images/quantitative/quantitative-choice.png
-                    src="/images/inductions/1/soal.png"
-                    alt=""
-                    class="h-full max-w-[375px]"
-                    />
-                --}}
-            </div>
+            ></div>
         </div>
     </article>
     <article class="mb-[100px] h-fit w-full pb-10 pl-24 pr-32 pt-44">

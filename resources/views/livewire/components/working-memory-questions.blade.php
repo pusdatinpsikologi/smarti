@@ -5,11 +5,12 @@
     <article
         class="w-full scroll-m-5 scroll-p-48 overflow-y-scroll py-44 pl-12 pr-24"
     >
-        <h5
-            class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
-        >
-            Working Memory Capacity
-        </h5>
+        <div>
+            <x-badge
+                name="Working Memory"
+                class="w-fit px-3.5 py-2.5 text-xs"
+            />
+        </div>
         <br />
         <h6 class="text-base font-semibold">Instruksi</h6>
         <br />

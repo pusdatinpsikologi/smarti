@@ -1,10 +1,6 @@
 <section class="flex w-full flex-nowrap gap-0">
     <article class="w-full py-44 pl-12 pr-24">
-        <h5
-            class="w-fit rounded-full border border-badge-blue px-3.5 py-2.5 text-xs text-badge-blue"
-        >
-            Quantitative
-        </h5>
+        <x-badge name="Quantitative" class="w-fit px-3.5 py-2.5 text-xs" />
         <br />
         <div class="ml-10 mt-[42px] h-[375px] w-full">
             <div
