@@ -82,9 +82,7 @@
     @else
         <section class="w-full bg-[#F7FBFF] px-16">
             <blockquote class="mt-52 max-w-[500px] flex-1 text-gray-800">
-                <h6 class="text-base font-semibold" wire:click="seeAnswer">
-                    Instruksi
-                </h6>
+                <h6 class="text-base font-semibold">Instruksi</h6>
                 <br />
                 {{-- instruction --}}
                 <p class="text-base font-normal">
@@ -209,10 +207,7 @@
             Sebelumnya
         </button>
         <fieldset class="text-center">
-            <p
-                class="mb-[10px] text-sm font-semibold"
-                {{-- wire:click="$this->isNextButtonDisabled" --}}
-            >
+            <p class="mb-[10px] text-sm font-semibold">
                 Total soal {{ $this->totalQuestions ?? '' }}
             </p>
 
@@ -221,23 +216,11 @@
                 :question-at="$questionAt"
             />
         </fieldset>
-        @if ($this->questionsLists[$this->questionAt - 1]->order < 5)
-            <button
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-                wire:click="next"
-                {{-- bind:disabled="!isDescriptionDisplayedProperly" --}}
-            >
-                Selanjutnya
-            </button>
-        @else
-            <button
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-                wire:click="next"
-                {{-- wire:poll.2s="checkIfNextDisabled" --}}
-                {{-- {{ $isNextButtonDisabled ? 'disabled' : '' }} --}}
-            >
-                Selanjutnya
-            </button>
-        @endif
+        <button
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
+            wire:click="next"
+        >
+            Selanjutnya
+        </button>
     </div>
 </section>

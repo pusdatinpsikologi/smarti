@@ -64,13 +64,7 @@ class InterestQuestions extends Component
         }
 
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
-        // dd(Session::get('answer'));
         $this->renderPreviousAnswer();
-    }
-    public function debug()
-    {
-        Session::put('answers', []);
-        // dd($this->selectedAnswers, $this->questionID);
     }
 
     public function render()
@@ -318,25 +312,5 @@ class InterestQuestions extends Component
             $this->{'like' . $index + 1} = $answer->like;
             $this->{'confident' . $index + 1} = $answer->confident;
         }
-    }
-    public function seeAnswer()
-    {
-        dd(Session::get('answers'));
-        // dd($this->questionsLists);
-        dd(
-            $this->like1,
-            $this->like2,
-            $this->like3,
-            $this->like4,
-            $this->like5,
-            $this->like6,
-            $this->confident1,
-            $this->confident2,
-            $this->confident3,
-            $this->confident4,
-            $this->confident5,
-            $this->confident6
-        );
-        dd(Session::get('answers'));
     }
 }
