@@ -791,11 +791,11 @@ new #[Layout('layouts.app')] class extends Component {
                             Kode Tes : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
-                    <span
-                        class="text-nowrap rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
-                    >
-                        {{ $this->purchased_test->shift }}
-                    </span>
+
+                    <x-badge
+                        name="{{ $this->purchased_test->shift }}"
+                        class="text-nowrap px-2.5 py-1.5 text-xs"
+                    />
                 </div>
             </li>
             <li class="flex-1 space-y-4">
