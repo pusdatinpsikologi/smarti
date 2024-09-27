@@ -17,7 +17,7 @@
         </h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
-            {{ $this->questionsParagraph }}
+            {{ $this->questionInstruction }}
         </p>
         <div class="mx-auto mt-[48px] flex h-fit w-[300px] flex-wrap gap-5">
             @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $choice)
@@ -48,7 +48,7 @@
     >
         <button
             class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous"
+            wire:click="moveToPreviousQuestion"
         >
             Sebelumnya
         </button>
@@ -74,7 +74,7 @@
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="next"
+                wire:click="moveToNextQuestion"
             >
                 Selanjutnya
             </button>
