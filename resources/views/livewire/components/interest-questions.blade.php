@@ -166,96 +166,30 @@
                                     for="like-{{ $item->id }}"
                                     class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
                                 >
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-1"
-                                        value="1"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-2"
-                                        value="2"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-3"
-                                        value="3"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-4"
-                                        value="4"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-5"
-                                        value="5"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="like-{{ $item->id }}"
-                                        id="like-{{ $item->id }}-6"
-                                        value="6"
-                                        wire:model="like{{ $index + 1 }}"
-                                    />
+                                    @for ($i = 0; $i < 6; $i++)
+                                        <input
+                                            type="radio"
+                                            name="like-{{ $item->id }}"
+                                            id="like-{{ $item->id }}-{{ $i }}"
+                                            value="{{ $i + 1 }}"
+                                            wire:model="like{{ $index + 1 }}"
+                                        />
+                                    @endfor
                                 </label>
 
                                 <label
                                     for="confident-{{ $item->id }}"
                                     class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
                                 >
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-1"
-                                        value="1"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-2"
-                                        value="2"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-3"
-                                        value="3"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-4"
-                                        value="4"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-5"
-                                        value="5"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
-                                    <input
-                                        type="radio"
-                                        name="confident-{{ $item->id }}"
-                                        id="confident-{{ $item->id }}-6"
-                                        value="6"
-                                        wire:model="interest{{ $index + 1 }}"
-                                    />
+                                    @for ($i = 0; $i < 6; $i++)
+                                        <input
+                                            type="radio"
+                                            name="confident-{{ $item->id }}"
+                                            id="confident-{{ $item->id }}-{{ $i }}"
+                                            value="{{ $i + 1 }}"
+                                            wire:model="confident{{ $index + 1 }}"
+                                        />
+                                    @endfor
                                 </label>
                             </div>
                         </div>

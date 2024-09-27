@@ -25,12 +25,12 @@ class InterestQuestions extends Component
     public $like4;
     public $like5;
     public $like6;
-    public $interest1;
-    public $interest2;
-    public $interest3;
-    public $interest4;
-    public $interest5;
-    public $interest6;
+    public $confident1;
+    public $confident2;
+    public $confident3;
+    public $confident4;
+    public $confident5;
+    public $confident6;
     public $questionID;
     public $isNextButtonDisabled = true;
 
@@ -82,10 +82,9 @@ class InterestQuestions extends Component
     {
         if (!empty(Session::get('answers'))) {
             $allAnswer = Session::get('answers');
-            // dd($allAnswer[0]['question_id']);k
             foreach ($allAnswer as $answer) {
                 if ($answer['question_id'] == $this->questionID) {
-                    $this->selectPreviousAnswer($answer['answer']);
+                    $this->selectPreviousScalesAnswers($answer['answer']);
                 }
             }
         }
@@ -95,7 +94,7 @@ class InterestQuestions extends Component
     public function selectQuestion(int $value)
     {
         $this->dispatch('reload-browser');
-        // $this->scalesAnswerHandler();
+        $this->scalesAnswerHandler();
         $this->selectedAnswers = [];
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -170,7 +169,6 @@ class InterestQuestions extends Component
 
     public function next()
     {
-        $this->scalesAnswerHandler();
         $this->dispatch('reload-browser');
         // save answer
         if (!empty($this->selectedAnswer)) {
@@ -183,6 +181,7 @@ class InterestQuestions extends Component
             }
         }
 
+        $this->scalesAnswerHandler();
         $this->changeSelectedAnswer($this->questionAt + 1);
 
         foreach ($this->subtest->questions as $items) {
@@ -239,6 +238,11 @@ class InterestQuestions extends Component
     }
     public function scalesAnswerHandler()
     {
+        $isAllValid = $this->checkIfAllScalesAnswerValid();
+        if (!$isAllValid) {
+            $this->resetScalesAnswer();
+            return;
+        }
         $sessionAnswers = Session::get('answers', []);
         $finalAnswers = [
             '_comment' => 'jawaban bagian 1 & 2',
@@ -252,14 +256,28 @@ class InterestQuestions extends Component
             $finalAnswers['answer'][] = (object) [
                 'item_code' => $item->item_code,
                 'like' => $this->{'like' . $index + 1},
-                'interest' => $this->{'interest' . $index + 1},
+                'confident' => $this->{'confident' . $index + 1},
             ];
         }
-        $sessionAnswers[] = $finalAnswers;
+        $isUpdated = false;
+        $allAnswers = Session::get('answers');
+        if (!empty($allAnswers)) {
+            foreach ($allAnswers as &$answer) {
+                if ($answer['question_id'] == $this->questionID) {
+                    $answer = $finalAnswers;
+                    $isUpdated = true;
+                }
+            }
+        }
+        if ($isUpdated) {
+            $sessionAnswers = $allAnswers;
+        } else {
+            $sessionAnswers[] = $finalAnswers;
+        }
         Session::put('answers', $sessionAnswers);
-        $this->resetAnswer();
+        $this->resetScalesAnswer();
     }
-    public function resetAnswer()
+    public function resetScalesAnswer()
     {
         $this->like1 = '';
         $this->like2 = '';
@@ -267,96 +285,43 @@ class InterestQuestions extends Component
         $this->like4 = '';
         $this->like5 = '';
         $this->like6 = '';
-        $this->interest1 = '';
-        $this->interest2 = '';
-        $this->interest3 = '';
-        $this->interest4 = '';
-        $this->interest5 = '';
-        $this->interest6 = '';
+        $this->confident1 = '';
+        $this->confident2 = '';
+        $this->confident3 = '';
+        $this->confident4 = '';
+        $this->confident5 = '';
+        $this->confident6 = '';
     }
-    public function selectPreviousAnswer(array $prevArray)
+    public function checkIfAllScalesAnswerValid()
+    {
+        if (
+            $this->like1 &&
+            $this->like2 &&
+            $this->like3 &&
+            $this->like4 &&
+            $this->like5 &&
+            $this->like6 &&
+            $this->confident1 &&
+            $this->confident2 &&
+            $this->confident3 &&
+            $this->confident4 &&
+            $this->confident5 &&
+            $this->confident6
+        ) {
+            return true;
+        }
+        return false;
+    }
+    public function selectPreviousScalesAnswers(array $prevArray)
     {
         foreach ($prevArray as $index => $answer) {
-            // dd($answer);
             $this->{'like' . $index + 1} = $answer->like;
-            $this->{'interest' . $index + 1} = $answer->interest;
+            $this->{'confident' . $index + 1} = $answer->confident;
         }
     }
-
-    // public function scalesAnswerHandler()
-    // {
-    //     if (count($this->selectedAnswers) < 6) {
-    //         return;
-    //     }
-    //     // Ambil data jawaban yang tersimpan di session
-    //     $sessionAnswers = Session::get('answers', []);
-
-    //     // Struktur untuk jawaban baru yang ingin disimpan
-    //     $finalAnswers = [
-    //         '_comment' => 'jawaban bagian 1 & 2',
-    //         'question_id' => $this->questionID,
-    //         'answer' => [],
-    //     ];
-
-    //     // Buat array dari jawaban yang dipilih
-    //     foreach ($this->selectedAnswers as $itemId => $answer) {
-    //         $finalAnswers['answer'][] = (object) [
-    //             'item_code' => $itemId,
-    //             'like_score' => (int) $answer['like'],
-    //             'confident_score' => (int) $answer['confident'],
-    //         ];
-    //     }
-
-    //     // Cari apakah question_id sudah ada di session
-    //     $key = null;
-    //     foreach ($sessionAnswers as $index => $answerSet) {
-    //         if ($answerSet['question_id'] === $this->questionID) {
-    //             $key = $index; // Index ditemukan
-    //             break;
-    //         }
-    //     }
-
-    //     // Jika question_id sudah ada, perbarui answer yang ada
-    //     if ($key !== null) {
-    //         // Jika question_id sudah ada, cek dan update setiap item_code
-    //         foreach ($this->selectedAnswers as $itemId => $answer) {
-    //             $found = false;
-    //             foreach (
-    //                 $sessionAnswers[$key]['answer']
-    //                 as $index => $existingAnswer
-    //             ) {
-    //                 if ($existingAnswer->item_code === $itemId) {
-    //                     // Update jika item_code ditemukan
-    //                     $sessionAnswers[$key]['answer'][$index]->like_score =
-    //                         (int) $answer['like'];
-    //                     $sessionAnswers[$key]['answer'][
-    //                         $index
-    //                     ]->confident_score = (int) $answer['confident'];
-    //                     $found = true;
-    //                     break;
-    //                 }
-    //             }
-
-    //             // Jika item_code belum ada, tambahkan ke answer tanpa duplikasi
-    //             if (!$found) {
-    //                 $sessionAnswers[$key]['answer'][] = (object) [
-    //                     'item_code' => $itemId,
-    //                     'like_score' => (int) $answer['like'],
-    //                     'confident_score' => (int) $answer['confident'],
-    //                 ];
-    //             }
-    //         }
-    //     } else {
-    //         $sessionAnswers[] = $finalAnswers;
-    //     }
-
-    //     $this->selectedAnswers = [];
-    //     $finalAnswers = [];
-    //     Session::put('answers', $sessionAnswers);
-    // }
     public function seeAnswer()
     {
-        // dd(Session::get('answers'));
+        dd(Session::get('answers'));
         // dd($this->questionsLists);
         dd(
             $this->like1,
@@ -365,26 +330,13 @@ class InterestQuestions extends Component
             $this->like4,
             $this->like5,
             $this->like6,
-            $this->interest1,
-            $this->interest2,
-            $this->interest3,
-            $this->interest4,
-            $this->interest5,
-            $this->interest6
+            $this->confident1,
+            $this->confident2,
+            $this->confident3,
+            $this->confident4,
+            $this->confident5,
+            $this->confident6
         );
         dd(Session::get('answers'));
     }
-    // public function checkIfNextDisabled()
-    // {
-    //     foreach ($this->selectedAnswers as $answer) {
-    //         if (!isset($answer['like']) || !isset($answer['confident'])) {
-    //             $this->isNextButtonDisabled = true;
-    //             return false;
-    //         }
-    //     }
-    //     // Contoh logika: Cek apakah semua pertanyaan telah dijawab
-    //     $this->isNextButtonDisabled =
-    //         count($this->selectedAnswers) <
-    //         count($this->questionsLists[$this->questionAt - 1]->choices);
-    // }
 }
