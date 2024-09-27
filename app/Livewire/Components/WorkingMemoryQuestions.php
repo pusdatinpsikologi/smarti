@@ -20,7 +20,7 @@ class WorkingMemoryQuestions extends Component
     public int $subtestOrder;
     public $selectedAnswer;
     public array $questionsLists = [];
-    public string $questionsParagraph;
+    public string $questionInstruction;
     public int $totalQuestions;
     public string $questionID;
 
@@ -33,6 +33,16 @@ class WorkingMemoryQuestions extends Component
     {
         $this->questionAt = Session::get('questionAt') ?? 1;
 
+        $this->questionsLists = $this->getQuestionLists();
+        $this->questionInstruction = $this->getQuestionInstruction();
+        $this->totalQuestions = count($this->questionsLists);
+
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        $this->getSelectedAnswer();
+    }
+
+    public function getQuestionLists()
+    {
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -40,19 +50,30 @@ class WorkingMemoryQuestions extends Component
                     $this->subtest->questions
                 )
             );
-            $this->totalQuestions = count($this->questionsLists);
+        }
+        return $this->questionsLists;
+    }
+
+    public function getQuestionInstruction()
+    {
+        $this->questionsLists = $this->getQuestionLists();
+
+        foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
                     $item->id ===
                     $this->questionsLists[$this->questionAt - 1]->id
                 ) {
-                    $this->questionsParagraph = $items->instructions;
+                    $this->questionInstruction = $items->instructions;
                     break;
                 }
             }
         }
+        return $this->questionInstruction;
+    }
 
-        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+    public function getSelectedAnswer()
+    {
         if (!empty(Session::get('answer'))) {
             $allAnswer = Session::get('answer');
             foreach ($allAnswer as $answer) {
@@ -76,32 +97,17 @@ class WorkingMemoryQuestions extends Component
 
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-            $this->totalQuestions = count($this->questionsLists);
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
+        $this->getQuestionInstruction();
     }
 
     public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+
         $this->questionAt = $at;
         Session::put('questionAt', $at);
-        $this->questionID = $this->questionsLists[$at - 1]->id;
+
         if (!empty($allAnswer)) {
             foreach ($allAnswer as $answer) {
                 if ($answer->questionId == $this->questionID) {
@@ -111,7 +117,7 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
-    public function previous()
+    public function moveToPreviousQuestion()
     {
         $this->dispatch('reload-browser');
 
@@ -124,25 +130,15 @@ class WorkingMemoryQuestions extends Component
         if ($this->questionAt <= 1) {
             return;
         }
+
         $this->changeSelectedAnswer($this->questionAt - 1);
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
+        $this->getQuestionInstruction();
     }
 
-    public function next()
+    public function moveToNextQuestion()
     {
         $this->dispatch('reload-browser');
 
-        // save answer
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -154,18 +150,7 @@ class WorkingMemoryQuestions extends Component
         }
 
         $this->changeSelectedAnswer($this->questionAt + 1);
-
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
+        $this->getQuestionInstruction();
     }
 
     public function saveAnswer()

@@ -20,7 +20,7 @@ class VisualizationQuestions extends Component
     public $questionAt;
     public $questionID;
     public int $subtestOrder;
-    public $questionsParagraph;
+    public $questionInstruction;
     public $selectedAnswer;
     public array $allAnswer;
     private $testServices;
@@ -35,6 +35,16 @@ class VisualizationQuestions extends Component
     public function mount()
     {
         $this->questionAt = Session::get('questionAt') ?? 1;
+        $this->questionsLists = $this->getQuestionLists();
+        $this->questionInstruction = $this->getQuestionInstruction();
+        $this->totalQuestions = count($this->questionsLists);
+
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        $this->getSelectedAnswer();
+    }
+
+    public function getQuestionLists()
+    {
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -42,19 +52,30 @@ class VisualizationQuestions extends Component
                     $this->subtest->questions
                 )
             );
-            $this->totalQuestions = count($this->questionsLists);
+        }
+        return $this->questionsLists;
+    }
+
+    public function getQuestionInstruction()
+    {
+        $this->questionsLists = $this->getQuestionLists();
+
+        foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
-                // dd($this->questionsLists[$this->questionAt - 1]->id);
                 if (
                     $item->id ===
                     $this->questionsLists[$this->questionAt - 1]->id
                 ) {
-                    $this->questionsParagraph = $items->instructions;
+                    $this->questionInstruction = $items->instructions;
                     break;
                 }
             }
         }
-        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        return $this->questionInstruction;
+    }
+
+    public function getSelectedAnswer()
+    {
         if (!empty(Session::get('answer'))) {
             $allAnswer = Session::get('answer');
             foreach ($allAnswer as $answer) {
@@ -76,32 +97,17 @@ class VisualizationQuestions extends Component
 
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-            $this->totalQuestions = count($this->questionsLists);
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
+        $this->getQuestionInstruction();
     }
 
     public function changeSelectedAnswer(int $at)
     {
         $allAnswer = Session::get('answer');
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+
         $this->questionAt = $at;
         Session::put('questionAt', $at);
-        $this->questionID = $this->questionsLists[$at - 1]->id;
+
         if (!empty($allAnswer)) {
             foreach ($allAnswer as $answer) {
                 if ($answer->questionId == $this->questionID) {
@@ -111,7 +117,7 @@ class VisualizationQuestions extends Component
         }
     }
 
-    public function previous()
+    public function moveToPreviousQuestion()
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -123,22 +129,11 @@ class VisualizationQuestions extends Component
             return;
         }
         $this->changeSelectedAnswer($this->questionAt - 1);
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
+        $this->getQuestionInstruction();
     }
 
-    public function next()
+    public function moveToNextQuestion()
     {
-        // save answer
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -149,27 +144,13 @@ class VisualizationQuestions extends Component
                 return;
             }
         }
+
         if ($this->questionAt == count($this->questionsLists)) {
             return;
         }
-        $this->changeSelectedAnswer($this->questionAt + 1);
 
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
-    }
-    public function debug()
-    {
-        dd($this->questionAt, $this->totalQuestions);
-        dd(Session::get('answer'), $this->selectedAnswer);
+        $this->changeSelectedAnswer($this->questionAt + 1);
+        $this->getQuestionInstruction();
     }
 
     public function saveAnswer()
@@ -193,6 +174,7 @@ class VisualizationQuestions extends Component
         }
         session(['answer' => $allAnswer]);
     }
+
     public function getNextSubtestOrder()
     {
         return $this->subtestOrder + 1;
@@ -232,5 +214,10 @@ class VisualizationQuestions extends Component
             [$this->testId, $next_subtest_id],
             navigate: true
         );
+    }
+
+    public function render()
+    {
+        return view('livewire.components.visualization-questions');
     }
 }

@@ -15,7 +15,7 @@
         <h6 class="text-base font-semibold">Instruksi</h6>
         <br />
         <p>
-            {{ $questionsParagraph }}
+            {{ $questionInstruction }}
         </p>
 
         <input
@@ -188,7 +188,7 @@
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="next"
+                wire:click="moveToNextQuestion"
             >
                 Selanjutnya
             </button>
