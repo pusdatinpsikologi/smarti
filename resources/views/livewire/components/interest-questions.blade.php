@@ -141,7 +141,7 @@
                     <h3 class="mb-[6px] text-base font-semibold text-[#374151]">
                         Ketentuan
                     </h3>
-                    <ol class="text-[12px]">
+                    <ol class="text-[12px]" wire:click="debug">
                         <li>1 = Sangat Tidak Suka/Yakin</li>
                         <li>2 = Tidak Suka / Yakin</li>
                         <li>3 = Agak Tidak Suka / Yakin</li>
@@ -152,7 +152,7 @@
                 </div>
                 {{-- choice container --}}
                 <div class="min-w-0 flex-1">
-                    @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $item)
+                    @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $index => $item)
                         <div
                             class="mb-2 flex overflow-hidden rounded-xl border"
                         >
@@ -171,42 +171,42 @@
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-1"
                                         value="1"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-2"
                                         value="2"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-3"
                                         value="3"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-4"
                                         value="4"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-5"
                                         value="5"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="like-{{ $item->id }}"
                                         id="like-{{ $item->id }}-6"
                                         value="6"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.like"
+                                        wire:model="like{{ $index + 1 }}"
                                     />
                                 </label>
 
@@ -219,42 +219,42 @@
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-1"
                                         value="1"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-2"
                                         value="2"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-3"
                                         value="3"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-4"
                                         value="4"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-5"
                                         value="5"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                     <input
                                         type="radio"
                                         name="confident-{{ $item->id }}"
                                         id="confident-{{ $item->id }}-6"
                                         value="6"
-                                        wire:model="selectedAnswers.{{ $item->item_code }}.confident"
+                                        wire:model="interest{{ $index + 1 }}"
                                     />
                                 </label>
                             </div>
@@ -277,7 +277,7 @@
         <fieldset class="text-center">
             <p
                 class="mb-[10px] text-sm font-semibold"
-                wire:click="$this->isNextButtonDisabled"
+                {{-- wire:click="$this->isNextButtonDisabled" --}}
             >
                 Total soal {{ $this->totalQuestions ?? '' }}
             </p>
@@ -291,7 +291,7 @@
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
                 wire:click="next"
-                bind:disabled="!isDescriptionDisplayedProperly"
+                {{-- bind:disabled="!isDescriptionDisplayedProperly" --}}
             >
                 Selanjutnya
             </button>
@@ -299,8 +299,8 @@
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
                 wire:click="next"
-                wire:poll.2s="checkIfNextDisabled"
-                {{ $isNextButtonDisabled ? 'disabled' : '' }}
+                {{-- wire:poll.2s="checkIfNextDisabled" --}}
+                {{-- {{ $isNextButtonDisabled ? 'disabled' : '' }} --}}
             >
                 Selanjutnya
             </button>
