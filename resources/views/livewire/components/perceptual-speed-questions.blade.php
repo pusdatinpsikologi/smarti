@@ -18,7 +18,7 @@
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>
-            {{ $this->questionsParagraph }}
+            {{ $this->questionInstruction }}
         </p>
         <div class="mx-auto mt-[48px] flex w-[300px] flex-wrap gap-5">
             <label
@@ -77,7 +77,7 @@
     >
         <button
             class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous"
+            wire:click="moveToPreviousQuestion"
         >
             Sebelumnya
         </button>
@@ -103,7 +103,7 @@
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="next"
+                wire:click="moveToNextQuestion"
             >
                 Selanjutnya
             </button>

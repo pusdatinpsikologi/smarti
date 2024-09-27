@@ -15,7 +15,7 @@ class QuantitativeQuestions extends Component
     public string $answer;
     public $questionsLists;
     public $totalQuestions;
-    public $questionsParagraph;
+    public $questionInstruction;
     public $questionAt;
     public $questionInfo;
     public string $testId;
@@ -32,9 +32,21 @@ class QuantitativeQuestions extends Component
     {
         $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
+    }
 
+    public function mount()
+    {
         $this->questionAt = Session::get('questionAt') ?? 1;
+        $this->questionsLists = $this->getQuestionLists();
+        $this->questionInstruction = $this->getQuestionInstruction();
+        $this->totalQuestions = count($this->questionsLists);
 
+        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        $this->getSelectedAnswer();
+    }
+
+    public function getQuestionLists()
+    {
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -42,20 +54,30 @@ class QuantitativeQuestions extends Component
                     $this->subtest->questions
                 )
             );
+        }
+        return $this->questionsLists;
+    }
+
+    public function getQuestionInstruction()
+    {
+        $this->questionsLists = $this->getQuestionLists();
+
+        foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
                     $item->id ===
                     $this->questionsLists[$this->questionAt - 1]->id
                 ) {
-                    $this->questionsParagraph = $items->instructions;
+                    $this->questionInstruction = $items->instructions;
                     break;
                 }
             }
         }
+        return $this->questionInstruction;
+    }
 
-        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
-
-        $this->totalQuestions = count($this->questionsLists);
+    public function getSelectedAnswer()
+    {
         if (!empty(Session::get('answer'))) {
             $allAnswer = Session::get('answer');
             foreach ($allAnswer as $answer) {
@@ -66,9 +88,66 @@ class QuantitativeQuestions extends Component
         }
     }
 
-    public function render()
+    #[On('select question')]
+    public function selectQuestion(int $value)
     {
-        return view('livewire.components.quantitative-questions');
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+        }
+
+        $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
+        $this->getQuestionInstruction();
+    }
+
+    public function changeSelectedAnswer(int $at)
+    {
+        $allAnswer = Session::get('answer');
+        $this->questionID = $this->questionsLists[$at - 1]->id;
+
+        $this->questionAt = $at;
+        Session::put('questionAt', $at);
+
+        if (!empty($allAnswer)) {
+            foreach ($allAnswer as $answer) {
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectedAnswer = $answer->answer;
+                }
+            }
+        }
+    }
+
+    public function moveToPreviousQuestion()
+    {
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+        }
+
+        if ($this->questionAt <= 1) {
+            return;
+        }
+        $this->changeSelectedAnswer($this->questionAt - 1);
+        $this->getQuestionInstruction();
+    }
+
+    public function moveToNextQuestion()
+    {
+        if (!empty($this->selectedAnswer)) {
+            $this->answer = $this->selectedAnswer;
+            $this->saveAnswer();
+            $this->selectedAnswer = [];
+
+            if ($this->questionAt === $this->totalQuestions) {
+                $this->calculateSubtestScore();
+            }
+        }
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+        $this->getQuestionInstruction();
     }
 
     public function saveAnswer()
@@ -91,104 +170,6 @@ class QuantitativeQuestions extends Component
             $allAnswer[] = $currentAnswer;
         }
         session(['answer' => $allAnswer]);
-    }
-
-    public function changeSelectedAnswer(int $at)
-    {
-        $allAnswer = Session::get('answer');
-        $this->questionAt = $at;
-        Session::put('questionAt', $at);
-        $this->questionID = $this->questionsLists[$at - 1]->id;
-        if (!empty($allAnswer)) {
-            foreach ($allAnswer as $answer) {
-                if ($answer->questionId == $this->questionID) {
-                    $this->selectedAnswer = $answer->answer;
-                }
-            }
-        }
-    }
-
-    #[On('select question')]
-    public function selectQuestion(int $value)
-    {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-        }
-
-        $this->questionAt = $value;
-        $this->changeSelectedAnswer($value);
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-            $this->totalQuestions = count($this->questionsLists);
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
-    }
-
-    public function next()
-    {
-        // save answer
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-
-            if ($this->questionAt === $this->totalQuestions) {
-                $this->calculateSubtestScore();
-            }
-        }
-
-        $this->changeSelectedAnswer($this->questionAt + 1);
-
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
-    }
-    public function previous()
-    {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-        }
-
-        if ($this->questionAt <= 1) {
-            return;
-        }
-        $this->changeSelectedAnswer($this->questionAt - 1);
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
     }
 
     public function getNextSubtestOrder()
@@ -230,5 +211,10 @@ class QuantitativeQuestions extends Component
             [$this->testId, $next_subtest_id],
             navigate: true
         );
+    }
+
+    public function render()
+    {
+        return view('livewire.components.quantitative-questions');
     }
 }

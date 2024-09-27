@@ -15,7 +15,7 @@ class PerceptualSpeedQuestions extends Component
     public string $subtestId;
     public $questionsLists;
     public $totalQuestions;
-    public $questionsParagraph;
+    public $questionInstruction;
     public $questionAt;
     public int $subtestOrder;
 
@@ -26,8 +26,18 @@ class PerceptualSpeedQuestions extends Component
     {
         $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
+    }
 
+    public function mount()
+    {
         $this->questionAt = Session::get('questionAt') ?? 1;
+        $this->questionsLists = $this->getQuestionLists();
+        $this->questionInstruction = $this->getQuestionInstruction();
+        $this->totalQuestions = count($this->questionsLists);
+    }
+
+    public function getQuestionLists()
+    {
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -35,21 +45,40 @@ class PerceptualSpeedQuestions extends Component
                     $this->subtest->questions
                 )
             );
+        }
+        return $this->questionsLists;
+    }
+
+    public function getQuestionInstruction()
+    {
+        $this->questionsLists = $this->getQuestionLists();
+
+        foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
                 if (
                     $item->id ===
                     $this->questionsLists[$this->questionAt - 1]->id
                 ) {
-                    $this->questionsParagraph = $items->instructions;
+                    $this->questionInstruction = $items->instructions;
                     break;
                 }
             }
         }
-        $this->totalQuestions = count($this->questionsLists);
+        return $this->questionInstruction;
     }
-    public function render()
+
+    #[On('select question')]
+    public function selectQuestion(int $value)
     {
-        return view('livewire.components.perceptual-speed-questions');
+        // if (!empty($this->selectedAnswer)) {
+        //     $this->answer = $this->selectedAnswer;
+        //     $this->saveAnswer();
+        //     $this->selectedAnswer = [];
+        // }
+
+        $this->questionAt = $value;
+        $this->changeSelectedAnswer($value);
+        $this->getQuestionInstruction();
     }
 
     public function changeSelectedAnswer(int $at)
@@ -67,68 +96,7 @@ class PerceptualSpeedQuestions extends Component
         // }
     }
 
-    #[On('select question')]
-    public function selectQuestion(int $value)
-    {
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = [];
-        // }
-
-        $this->questionAt = $value;
-        $this->changeSelectedAnswer($value);
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-            $this->totalQuestions = count($this->questionsLists);
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
-    }
-
-    public function next()
-    {
-        // dd($this->questionsLists[$this->questionAt]->description);
-        // save answer
-        // if (!empty($this->selectedAnswer)) {
-        //     $this->answer = $this->selectedAnswer;
-        //     $this->saveAnswer();
-        //     $this->selectedAnswer = [];
-
-        //     if ($this->questionAt === $this->totalQuestions) {
-        //         $this->calculateSubtestScore();
-        //     }
-        // }
-        if ($this->questionAt >= count($this->questionsLists)) {
-            $this->changeSelectedAnswer(0);
-        }
-        $this->changeSelectedAnswer($this->questionAt + 1);
-
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
-        }
-    }
-    public function previous()
+    public function moveToPreviousQuestion()
     {
         // if (!empty($this->selectedAnswer)) {
         //     $this->answer = $this->selectedAnswer;
@@ -139,18 +107,29 @@ class PerceptualSpeedQuestions extends Component
         if ($this->questionAt <= 1) {
             return;
         }
+
         $this->changeSelectedAnswer($this->questionAt - 1);
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->instructions;
-                    break;
-                }
-            }
+        $this->getQuestionInstruction();
+    }
+
+    public function moveToNextQuestion()
+    {
+        // if (!empty($this->selectedAnswer)) {
+        //     $this->answer = $this->selectedAnswer;
+        //     $this->saveAnswer();
+        //     $this->selectedAnswer = [];
+
+        //     if ($this->questionAt === $this->totalQuestions) {
+        //         $this->calculateSubtestScore();
+        //     }
+        // }
+
+        if ($this->questionAt >= count($this->questionsLists)) {
+            $this->changeSelectedAnswer(0);
         }
+
+        $this->changeSelectedAnswer($this->questionAt + 1);
+        $this->getQuestionInstruction();
     }
 
     public function getNextSubtestOrder()
@@ -192,5 +171,10 @@ class PerceptualSpeedQuestions extends Component
             [$this->testId, $next_subtest_id],
             navigate: true
         );
+    }
+
+    public function render()
+    {
+        return view('livewire.components.perceptual-speed-questions');
     }
 }
