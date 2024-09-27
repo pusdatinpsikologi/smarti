@@ -49,7 +49,7 @@
     >
         <button
             class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
-            wire:click="previous"
+            wire:click="moveToPreviousQuestion"
         >
             Sebelumnya
         </button>
@@ -75,7 +75,7 @@
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="next"
+                wire:click="moveToNextQuestion"
             >
                 Selanjutnya
             </button>
