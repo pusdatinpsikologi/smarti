@@ -7,6 +7,7 @@ use Livewire\Component;
 class FilterPage extends Component
 {
     public $itemsPerPage;
+    public $filter_number;
 
     public function selectItemPerPage($value)
     {

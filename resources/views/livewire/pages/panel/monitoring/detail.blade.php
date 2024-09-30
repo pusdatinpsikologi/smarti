@@ -8,6 +8,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $itemsPerPage = 5; // Jumlah item per halaman
     public $currentPage = 1; // Halaman yang sedang aktif
     public $allItems = []; // Semua data (dummy)
+    public $filter_number = [5, 10, 15, 20, 30, 50];
 
     public $dataReference;
 
@@ -211,6 +212,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
                 <livewire:components.filter-page
                     :items-per-page="$this->itemsPerPage"
+                    :filter_number="$this->filter_number"
                 />
             </div>
         </hgroup>
