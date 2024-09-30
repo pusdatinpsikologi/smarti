@@ -45,6 +45,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->changeArray($searchResult);
     }
 
+    #[On('change page')]
     public function selectItemPerPage($value)
     {
         $this->currentPage = 1;
@@ -151,13 +152,10 @@ new #[Layout('layouts.app')] class extends Component {
                             09.00 - 10.00 WIB
                         </li>
                     </ul>
-                    <span
-                        class="text-nowrap rounded-full border border-badge-outline-blue px-2.5 py-1.5 text-xs font-medium text-badge-blue"
-                    >
-                        Shift 1
-                    </span>
+                    <x-badge class="px-2.5 py-1.5 text-xs" name="Shift 1" />
                 </div>
             </li>
+
             <li class="flex-1 space-y-4">
                 <h6
                     class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
@@ -211,63 +209,9 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <div class="flex flex-row items-center gap-x-2.5">
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
-                <label
-                    class="relative w-20 select-none rounded-lg border bg-white shadow-text-input"
-                >
-                    <button
-                        class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
-                        x-on:click="isDropdownOpen = !isDropdownOpen"
-                    >
-                        <span class="text text-base font-medium">
-                            {{ $this->itemsPerPage }}
-                        </span>
-
-                        <x-icon-chevrons-up-down class="h-4 w-4" />
-                    </button>
-
-                    <ul
-                        class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                        x-data="{ itemsPerPage: 1 }"
-                        x-show="isDropdownOpen"
-                    >
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(5)"
-                        >
-                            5
-                        </li>
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(10)"
-                        >
-                            10
-                        </li>
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(15)"
-                        >
-                            15
-                        </li>
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(20)"
-                        >
-                            20
-                        </li>
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(30)"
-                        >
-                            30
-                        </li>
-                        <li
-                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                            wire:click="selectItemPerPage(50)"
-                        >
-                            50
-                        </li>
-                    </ul>
-                </label>
+                <livewire:components.filter-page
+                    :items-per-page="$this->itemsPerPage"
+                />
             </div>
         </hgroup>
 
