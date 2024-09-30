@@ -5,6 +5,7 @@ use App\Http\Middleware\CheckUserOnboard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,10 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/status'
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
         $middleware->alias([
             'onboard' => CheckUserOnboard::class,
             'test-participants' => CheckTestParticipants::class,
+            'permission' => PermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

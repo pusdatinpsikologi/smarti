@@ -100,11 +100,13 @@ Route::middleware('auth')->group(function () {
         'pages.panel.test-section.results'
     )->name('my-test/{id}/results');
 
-    Volt::route('vouchers', 'pages.panel.vouchers.index')->name('vouchers');
+    Volt::route('vouchers', 'pages.panel.vouchers.index')
+        ->name('vouchers')
+        ->middleware('permission:view-vouchers');
 
-    Volt::route('vouchers/{id}/detail', 'pages.panel.vouchers.detail')->name(
-        'vouchers/{id}/detail'
-    );
+    Volt::route('vouchers/{id}/detail', 'pages.panel.vouchers.detail')
+        ->name('vouchers/{id}/detail')
+        ->middleware('permission:view-vouchers');
 
     Volt::route(
         'vouchers/{id}/distribution',
