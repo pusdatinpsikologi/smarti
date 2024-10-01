@@ -43,19 +43,27 @@ class UserPermissionsService
 
     public function getListOfUserRoles()
     {
-        $user_with_their_roles_query = User::with('roles')->get();
+        $user_with_their_roles_query = User::with('roles')->paginate(10);
 
-        $user_with_their_roles = $user_with_their_roles_query
-            ->map(function ($user) {
-                return (object) [
+        $user_metadata = collect($user_with_their_roles_query->items())
+            ->transform(
+                fn($user) => (object) [
                     'id' => $user->app_id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'occupation' => $user->companies()->value('occupation'),
                     'role' => $user->roles->pluck('name')->first(),
-                ];
-            })
+                ]
+            )
             ->all();
+
+        $user_with_their_roles = (object) [
+            'users' => $user_metadata,
+            'item_per_page' => $user_with_their_roles_query->perPage(),
+            'current_page' => $user_with_their_roles_query->currentPage(),
+            'last_page' => $user_with_their_roles_query->lastPage(),
+            'total_user' => $user_with_their_roles_query->total(),
+        ];
 
         return $user_with_their_roles;
     }

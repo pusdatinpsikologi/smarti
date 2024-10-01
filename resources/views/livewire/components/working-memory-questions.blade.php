@@ -120,7 +120,7 @@
 
                             currentIndex = ++currentIndex
                         }, Second(1))
-                    }, Second(3.5))
+                    }, Second(2.5))
                 }
             "
         ></div>
