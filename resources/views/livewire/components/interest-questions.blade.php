@@ -53,7 +53,7 @@
                         </p>
                         <label
                             for="__{{ $choice->id }}"
-                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-blue-100"
+                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:checked]:bg-blue-100"
                         >
                             <input
                                 id="__{{ $choice->id }}"
@@ -65,7 +65,7 @@
                         </label>
                         <label
                             for="{{ $choice->id }}__"
-                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:checked]:bg-red-100"
+                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:checked]:bg-red-100"
                         >
                             <input
                                 id="{{ $choice->id }}__"
