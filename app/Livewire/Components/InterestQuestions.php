@@ -19,6 +19,8 @@ class InterestQuestions extends Component
     public $answer;
     public $selectedAnswer;
     public $selectedAnswers = [];
+    public $isLiked = [];
+    public $isDisliked = [];
     public $like1;
     public $like2;
     public $like3;
@@ -42,6 +44,8 @@ class InterestQuestions extends Component
     public function mount()
     {
         $this->questionAt = Session::get('questionAt') ?? 1;
+
+        // dd($this->subtest);
 
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
