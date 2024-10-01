@@ -133,6 +133,7 @@ Route::middleware('auth')->group(function () {
         'question-bank',
         'pages.panel.management.question-bank.index'
     )->name('question-bank');
+
     Volt::route('access', 'pages.panel.management.access.index')->name(
         'access'
     );
