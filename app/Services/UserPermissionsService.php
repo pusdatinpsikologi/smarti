@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\DTO\Users\CreateUserRole;
+use App\Models\Company;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -41,7 +43,7 @@ class UserPermissionsService
         return $role;
     }
 
-    public function getListOfUserRoles()
+    public function getListOfStaffRoles()
     {
         $user_with_their_roles_query = User::with('roles')->paginate(10);
 
@@ -51,7 +53,7 @@ class UserPermissionsService
                     'id' => $user->app_id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'occupation' => $user->companies()->value('occupation'),
+                    'occupation' => $user->occupation,
                     'role' => $user->roles->pluck('name')->first(),
                 ]
             )
@@ -66,5 +68,52 @@ class UserPermissionsService
         ];
 
         return $user_with_their_roles;
+    }
+
+    public function setRoleToSingleStaff(CreateUserRole $formData): User
+    {
+        $new_staff = User::query()->create([
+            'name' => $formData->name,
+            'email' => $formData->email,
+            'occupation' => $formData->occupation,
+            'password' => bcrypt('12345678'),
+            'type' => 'company',
+            'birthdate' => $formData->birthdate,
+            'birthplace' => $formData->birthplace,
+            'gender' => $formData->gender,
+        ]);
+
+        $company_id = Company::find(1);
+        $new_staff->assignRole($formData->role);
+
+        $new_staff->companies()->associate($company_id);
+        $new_staff->save();
+
+        return $new_staff;
+    }
+
+    /**
+     *
+     * @param CreateUserRole[] $formData
+     */
+
+    public function setRoleToManyStaff(array $formData): void
+    {
+        foreach ($formData as $item) {
+            $this->setRoleToSingleStaff($item);
+        }
+    }
+
+    public function deleteSingleStaff(string $appId): User
+    {
+        $user_with_id = User::find($appId);
+        return $user_with_id->delete();
+    }
+
+    public function deleteManyStaff(array $appIds): void
+    {
+        foreach ($appIds as $appId) {
+            $this->deleteSingleStaff($appId);
+        }
     }
 }

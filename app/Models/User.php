@@ -7,6 +7,7 @@ use App\Notifications\ResetPassword;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Parables\Cuid\GeneratesCuid;
@@ -14,7 +15,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, GeneratesCuid, HasRoles;
+    use HasFactory, Notifiable, GeneratesCuid, HasRoles, SoftDeletes;
 
     public static function cuidColumn(): string
     {
@@ -46,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'education',
         'major',
         'phone_number',
+        'occupation',
     ];
 
     /**
