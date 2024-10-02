@@ -6,27 +6,12 @@ use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class UserPermissionsService
 {
-    public function createSinglePermission(string $permissionName): Permission
-    {
-        return Permission::create(['name' => $permissionName]);
-    }
-
-    public function createMultiplePermissions(array $permissionNames): array
-    {
-        $permissions = [];
-
-        foreach ($permissionNames as $permissionName) {
-            $permissions = Permission::make(['name' => $permissionName]);
-            $permissions->saveOrFail();
-        }
-        return $permissions;
-    }
-
     public function createSingleRole(string $roleName): Role
     {
         return Role::create(['name' => $roleName]);
@@ -44,9 +29,13 @@ class UserPermissionsService
         return $role;
     }
 
-    public function getListOfStaffRoles()
+    public function getListOfStaffInCompany(string $app_id)
     {
-        $user_with_their_roles_query = User::with('roles')->paginate(10);
+        $user_with_their_roles_query = Company::whereCuid($app_id)
+            ->firstOrFail()
+            ->users()
+            ->with('roles')
+            ->paginate(10);
 
         $user_metadata = collect($user_with_their_roles_query->items())
             ->transform(
@@ -56,11 +45,14 @@ class UserPermissionsService
                     'email' => $user->email,
                     'occupation' => $user->occupation,
                     'role' => $user->roles->pluck('name')->first(),
+                    'gender' => $user->gender,
+                    'birthdate' => $user->birthdate,
+                    'birthplace' => $user->birthplace,
                 ]
             )
             ->all();
 
-        $user_with_their_roles = (object) [
+        $list_of_staff = (object) [
             'users' => $user_metadata,
             'item_per_page' => $user_with_their_roles_query->perPage(),
             'current_page' => $user_with_their_roles_query->currentPage(),
@@ -68,23 +60,34 @@ class UserPermissionsService
             'total_user' => $user_with_their_roles_query->total(),
         ];
 
-        return $user_with_their_roles;
+        return $list_of_staff;
     }
 
-    public function setRoleToSingleStaff(CreateUserRole $formData): User
-    {
+    public function setRoleToSingleStaff(
+        string $company_id,
+        CreateUserRole $formData
+    ): User {
+        $administrator = Auth::user();
+
         $new_staff = User::query()->create([
             'name' => $formData->name,
             'email' => $formData->email,
             'occupation' => $formData->occupation,
             'password' => bcrypt('12345678'),
+            'is_onboard' => true,
             'type' => 'company',
             'birthdate' => $formData->birthdate,
             'birthplace' => $formData->birthplace,
             'gender' => $formData->gender,
+            'education' => $formData->education,
+            'major' => $formData->major,
+            'province' => $formData->province,
+            'city' => $formData->city,
+            'address' => $formData->address,
+            'created_by' => $administrator->email,
         ]);
 
-        $company_id = Company::find(1);
+        $company_id = Company::whereCuid($company_id)->firstOrFail();
         $new_staff->assignRole($formData->role);
 
         $new_staff->companies()->associate($company_id);
@@ -98,10 +101,12 @@ class UserPermissionsService
      * @param CreateUserRole[] $formData
      */
 
-    public function setRoleToManyStaff(array $formData): void
-    {
+    public function setRoleToManyStaff(
+        string $company_id,
+        array $formData
+    ): void {
         foreach ($formData as $item) {
-            $this->setRoleToSingleStaff($item);
+            $this->setRoleToSingleStaff($company_id, $item);
         }
     }
 
@@ -135,5 +140,24 @@ class UserPermissionsService
         $staff->save();
 
         return $staff;
+    }
+
+    public function getAllRegisteredCompanies()
+    {
+        $list_of_companies = Company::all();
+
+        return $list_of_companies
+            ->transform(
+                fn($company) => (object) [
+                    'app_id' => $company->app_id,
+                    'name' => $company->name,
+                    'sector' => $company->sector,
+                    'pic_name' => $company->pic_name,
+                    'email' => $company->email,
+                    'occupation' => $company->occupation,
+                    'total_staff' => $company->users()->count(),
+                ]
+            )
+            ->all();
     }
 }

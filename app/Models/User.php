@@ -48,6 +48,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'major',
         'phone_number',
         'occupation',
+        'created_by',
+        'is_onboard',
     ];
 
     /**

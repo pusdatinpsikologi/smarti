@@ -8,6 +8,7 @@ use App\DTO\Users\UpdateUserRole;
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
     public $list_of_user_roles;
+    public $list_of_companies;
 
     public function boot(UserPermissionsService $userPermissionsService)
     {
@@ -16,7 +17,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->list_of_user_roles = $this->userPermissionsService->getListOfStaffRoles();
+        // perusahaan: Psikologi UI
+        $this->list_of_user_roles = $this->userPermissionsService->getListOfStaffInCompany(
+            'zgbckyfrrcl58n9', // fixed ID
+        );
+
+        // daftar perusahaan(B2B) yang terdaftar di SMARTI
+        $this->list_of_companies = $this->userPermissionsService->getAllRegisteredCompanies();
     }
 
     public function updateSingleStaff(string $appId)

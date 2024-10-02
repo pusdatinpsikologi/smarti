@@ -16,7 +16,12 @@ class UpdateUserRole
         public string $role,
         public string $gender,
         public DateTime $birthdate,
-        public string $birthplace
+        public string $birthplace,
+        public ?string $education = null,
+        public ?string $major = null,
+        public ?string $address = null,
+        public ?string $province = null,
+        public ?string $city = null
     ) {
     }
 }
