@@ -3,13 +3,14 @@
     'height',
     'fill',
     'stroke',
+    'cursor',
 ])
 <svg
     width="{{ $width }}"
     height="{{ $height }}"
     viewBox="0 0 16 16"
     fill="{{ $fill }}"
-    class="cursor-pointer"
+    class="{{ $cursor ?? 'cursor-pointer' }}"
     xmlns="http://www.w3.org/2000/svg"
 >
     <path
