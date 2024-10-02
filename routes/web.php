@@ -133,9 +133,26 @@ Route::middleware('auth')->group(function () {
         'question-bank',
         'pages.panel.management.question-bank.index'
     )->name('question-bank');
+
     Volt::route('access', 'pages.panel.management.access.index')->name(
         'access'
     );
+    Volt::route(
+        'access/psychology-ui/add-staff',
+        'pages.panel.management.access.psychology-ui.add-staff'
+    )->name('access/psychology-ui/add-staff');
+    Volt::route(
+        'access/company/add',
+        'pages.panel.management.access.company.add'
+    )->name('access/company/add');
+    Volt::route(
+        'access/company/add-staff',
+        'pages.panel.management.access.company.add-staff'
+    )->name('access/company/add-staff');
+    Volt::route(
+        'access/company/staff-list',
+        'pages.panel.management.access.company.staff-list'
+    )->name('access/company/staff-list');
 });
 
 require __DIR__ . '/auth.php';

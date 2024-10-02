@@ -282,8 +282,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showModalImportParticipants = false;
         $this->showModalInputParticipants = false;
 
-        dd($this->participant_data);
-
         if ($this->assignVoucherToUser()) {
             array_push(
                 $this->purchased_test->users,
