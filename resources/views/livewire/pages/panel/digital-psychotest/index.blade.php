@@ -18,7 +18,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->availableTests = $this->testService->getAllTests();
+        $this->availableTests =
+            Session::get('available-test') ?? $this->testService->getAllTests();
     }
 
     #[On('search something')]
