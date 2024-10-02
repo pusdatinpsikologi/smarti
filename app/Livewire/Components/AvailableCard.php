@@ -16,6 +16,7 @@ class AvailableCard extends Component
     public $availableTests = [];
 
     public $inFavourite = false;
+    public $disableFavourite = false;
 
     public function boot()
     {

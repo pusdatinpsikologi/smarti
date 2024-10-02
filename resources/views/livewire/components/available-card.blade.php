@@ -18,8 +18,8 @@
                         <h1 class="text-base font-semibold">
                             {{ $test->name }}
                         </h1>
-                        <div
-                            class=""
+                        <button
+                            {{ $this->disableFavourite ? 'disabled' : '' }}
                             wire:click="setFavoriteTest('{{ $test->id }}')"
                         >
                             <x-bookmark-svg
@@ -27,8 +27,9 @@
                                 fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
                                 width="20px"
                                 height="20px"
+                                cursor="default"
                             />
-                        </div>
+                        </button>
                     </div>
                     <p class="text-sm font-normal">
                         {{ $test->description }}
