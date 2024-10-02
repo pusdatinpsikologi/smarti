@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Users\CreateUserRole;
+use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
@@ -104,7 +105,7 @@ class UserPermissionsService
         }
     }
 
-    public function deleteSingleStaff(string $appId): User
+    public function deleteSingleStaff(string $appId): bool
     {
         $user_with_id = User::find($appId);
         return $user_with_id->delete();
@@ -115,5 +116,24 @@ class UserPermissionsService
         foreach ($appIds as $appId) {
             $this->deleteSingleStaff($appId);
         }
+    }
+
+    public function updateSingleStaff(
+        string $appId,
+        UpdateUserRole $formData
+    ): User {
+        $staff = User::find($appId);
+
+        $staff->name = $formData->name;
+        $staff->email = $formData->email;
+        $staff->occupation = $formData->occupation;
+        $staff->birthdate = $formData->birthdate;
+        $staff->birthplace = $formData->birthplace;
+        $staff->gender = $formData->gender;
+        $staff->syncRoles($formData->role);
+
+        $staff->save();
+
+        return $staff;
     }
 }
