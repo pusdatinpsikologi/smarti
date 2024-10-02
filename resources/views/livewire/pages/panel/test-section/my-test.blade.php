@@ -94,16 +94,10 @@ new #[Layout('layouts.app')] class extends Component {
         });
         return count($array);
     }
-    public function debug()
-    {
-        dd(Session::get('my-test'));
-    }
 }; ?>
 
 <div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold" wire:click="debug">
-        Tes Anda
-    </h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
     <div class="px-8">
         {{-- tab --}}
 
@@ -176,6 +170,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @else
                     <livewire:components.available-card
                         :available-tests="$this->myTests"
+                        :disableFavourite="true"
                     />
                 @endif
             </div>
