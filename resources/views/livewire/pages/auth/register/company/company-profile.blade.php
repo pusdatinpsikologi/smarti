@@ -75,7 +75,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $roleWithPermission = $this->userPermissionsService->assignPermissionToRole(
             'view-vouchers',
-            $company_data['name'] . ' Company Admin',
+            'Super Admin',
         );
 
         $user->assignRole($roleWithPermission);

@@ -12,16 +12,11 @@ use Spatie\Permission\Models\Role;
 
 class UserPermissionsService
 {
-    public function createSingleRole(string $roleName): Role
-    {
-        return Role::create(['name' => $roleName]);
-    }
-
     public function assignPermissionToRole(
         string $permissionName,
         string $roleName
     ): Role {
-        $role = $this->createSingleRole($roleName);
+        $role = Role::findByName($roleName);
         $permission = Permission::findByName($permissionName);
 
         $role->givePermissionTo($permission);
