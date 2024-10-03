@@ -4,9 +4,6 @@ import JSConfetti from 'js-confetti';
 import SlimSelect from 'slim-select';
 import Quill from 'quill';
 
-import './../../vendor/power-components/livewire-powergrid/dist/powergrid';
-import './../../vendor/power-components/livewire-powergrid/dist/tailwind.css';
-
 document.addEventListener('livewire:navigating', () => {
     HSStaticMethods.autoInit();
 });

@@ -13,14 +13,19 @@ use Spatie\Permission\Models\Role;
 
 class UserPermissionsService
 {
-    public function assignPermissionToRole(
-        string $permissionName,
+    /**
+     * @param string[] $permissionName
+     */
+    public function assignManyPermissionToRole(
+        array $permissionName,
         string $roleName
     ): Role {
         $role = Role::findByName($roleName);
-        $permission = Permission::findByName($permissionName);
 
-        $role->givePermissionTo($permission);
+        foreach ($permissionName as $permission) {
+            $permission = Permission::findByName($permission);
+            $role->givePermissionTo($permission);
+        }
 
         return $role;
     }
