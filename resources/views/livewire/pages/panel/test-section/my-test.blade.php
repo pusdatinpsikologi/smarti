@@ -98,21 +98,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->searchFailed = true;
         }
     }
-    public function countArrayByStatus($value)
-    {
-        $testUnfiltered = $this->getMyTest();
-        $testData = collect($testUnfiltered)
-            ->unique('id')
-            ->values()
-            ->all();
-        if ($testData == null) {
-            return 0;
-        }
-        $array = array_filter($testData, function ($test) use ($value) {
-            return $test->status->name == strtoupper($value);
-        });
-        return count($array);
-    }
 }; ?>
 
 <div>
@@ -131,43 +116,6 @@ new #[Layout('layouts.app')] class extends Component {
                     :tabSelected="$tabSelected"
                     :arrayTabToCount="$this->getMyTest()"
                 />
-                {{--
-                    <div class="flex h-[38px] w-[272px] gap-x-[10px] border-b">
-                    <button
-                    class="{{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('Available')"
-                    >
-                    <x-icon-clipboard-signature
-                    class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Available' ? 'text-[#1982D2]' : '' }} "
-                    />
-                    Tersedia
-                    <span
-                    class="inline-block rounded-full bg-[#DBEAFE] px-[8px] py-[2px] text-[12px] text-[#1E40AF]"
-                    >
-                    <span class="relative -bottom-[1px]">
-                    {{ $this->countArrayByStatus('available') }}
-                    </span>
-                    </span>
-                    </button>
-                    
-                    <button
-                    class="{{ $this->tabSelected === 'Done' ? 'text-[#1982D2]' : '' }} flex-1 text-[16px] font-medium"
-                    wire:click="changeTab('Done')"
-                    >
-                    <x-icon-check-square
-                    class="inline-block h-[20px] w-[20px] {{ $this->tabSelected === 'Done' ? 'text-[#1982D2]' : '' }}"
-                    />
-                    Selesai
-                    <span
-                    class="inline-block rounded-full bg-[#CCFBF1] px-[8px] py-[2px] text-[12px] text-[#115E59]"
-                    >
-                    <span class="relative -bottom-[1px]">
-                    {{ $this->countArrayByStatus('done') }}
-                    </span>
-                    </span>
-                    </button>
-                    </div>
-                --}}
             </div>
 
             <div
