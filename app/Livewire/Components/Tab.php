@@ -33,7 +33,7 @@ class Tab extends Component
     }
     public function countArrayByStatus($status)
     {
-        if ($this->arrayTabToCount) {
+        if (!$this->arrayTabToCount) {
             return 0;
         }
         $array = array_filter($this->arrayTabToCount, function ($test) use (
