@@ -170,6 +170,8 @@ Route::middleware('auth')->group(function () {
         'projects/{id}/detail',
         'pages.panel.management.projects.detail'
     )->name('projects/{id}/detail');
+
+    Volt::route('tests', 'pages.panel.management.tests.index')->name('tests');
 });
 
 require __DIR__ . '/auth.php';

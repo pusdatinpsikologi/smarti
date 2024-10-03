@@ -40,9 +40,12 @@ class CreateUIPsychologySuperAdmin extends Seeder
         $role = Role::findByName('Super Admin');
 
         $permissions = [
-            Permission::findByName('view-payments'),
-            Permission::findByName('view-vouchers'),
-            Permission::findByName('view-management'),
+            Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-question-bank'),
+            Permission::findByName('view-tests'),
+            Permission::findByName('view-projects'),
+            Permission::findByName('view-access'),
         ];
 
         foreach ($permissions as $permission) {

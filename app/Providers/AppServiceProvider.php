@@ -24,10 +24,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict();
 
-        Gate::before(function ($user, $ability) {
-            return $user->hasRole('Super Admin') ? true : null;
-        });
-
         Blade::directive('currency', function ($expression) {
             return "<?php echo 'Rp' . number_format($expression); ?>";
         });

@@ -13,10 +13,17 @@ class CreatePermissionSeeder extends Seeder
     public function run(): void
     {
         $permissions = [
-            'view-tests',
+            'view-digital-psychotest',
+            'view-my-test',
+            'view-favorite-tests',
+            'view-monitoring-test',
             'view-payments',
             'view-vouchers',
-            'view-management',
+            'view-invoices',
+            'view-question-bank',
+            'view-tests',
+            'view-projects',
+            'view-access',
         ];
 
         foreach ($permissions as $permission) {
