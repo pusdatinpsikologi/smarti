@@ -225,7 +225,7 @@ class MyTestServices
         }
 
         $testStatus = array_filter($my_tests, function ($test) use ($status) {
-            return $test->status->value == $status;
+            return $test->status->name == strtoupper($status);
         });
 
         return $testStatus;
