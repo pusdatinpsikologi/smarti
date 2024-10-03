@@ -85,10 +85,6 @@
                                 const clock = document.getElementById('working_memory_clock')
                                 clock.classList.remove('hidden')
 
-                                const timerTime = document.getElementById(
-                                    'working_memory_timer',
-                                )
-
                                 const HOUR = 3600
                                 const MINUTE = 60
                                 const SECOND = 1
@@ -110,11 +106,17 @@
                                 const timeLeftDisplay = (currentTime) => {
                                     timer.innerText = showTimer(currentTime)
                                 }
+                                const freezeForm = () => {
+                                    isDescriptionDisplayedProperly = remainingTime
+                                        ? true
+                                        : false
+                                }
 
                                 const timerDisplayInterval = setInterval(() => {
                                     remainingTime--
                                     timeLeftDisplay(remainingTime)
                                     stopTimer(timerDisplayInterval)
+                                    freezeForm()
                                 }, Second(1))
                             }
 
