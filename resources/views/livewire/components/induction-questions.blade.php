@@ -17,7 +17,7 @@
         <p class="select-none font-[400] text-[#1F2937]">
             {{ $this->questionInstruction }}
         </p>
-        <div class="mx-auto mt-[48px] flex h-fit w-[300px] flex-wrap gap-5">
+        <div class="mx-auto mt-[48px] flex h-fit w-[450px] flex-wrap gap-5">
             @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $choice)
                 <label
                     for="test{{ $choice->id }}"
