@@ -29,12 +29,16 @@ new #[Layout('layouts.app')] class extends Component {
                 'label' => 'Aktif',
                 'icon' => 'clipboard-signature',
                 'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
             ],
             (object) [
                 'key' => 'done',
                 'label' => 'Selesai',
                 'icon' => 'check-square',
                 'counter' => true,
+                'counterColor' => '#CCFBF1',
+                'textCounterColor' => '#115E59',
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;
