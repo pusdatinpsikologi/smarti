@@ -13,7 +13,14 @@ class CreateRoles extends Seeder
      */
     public function run(): void
     {
-        $roles = ['Super Admin', 'Admin', 'Staff'];
+        $roles = [
+            'Super Admin',
+            'Admin',
+            'Staff',
+            'B2C',
+            'B2B User',
+            'B2B Admin',
+        ];
 
         foreach ($roles as $role) {
             $item = Role::make([
