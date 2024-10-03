@@ -19,10 +19,11 @@
             {{ $this->questionInstruction }}
         </p>
         <input
-            type="number"
+            type="text"
             name="answer"
             id="answer"
-            class="mt-5 w-full rounded-lg border-black/25"
+            onkeypress="return /[0-9]/i.test(event.key)"
+            class="no-spinner mt-5 w-full rounded-lg border-black/25"
             wire:model="selectedAnswer"
         />
     </article>
