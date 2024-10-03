@@ -13,7 +13,8 @@ class CreateCompany
         public string $occupation,
         public string $pic_name,
         public string $email,
-        public string $password
+        public string $password,
+        public ?string $thumbnail = null
     ) {
     }
 }

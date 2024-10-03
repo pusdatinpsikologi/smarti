@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTO\Companies\CreateCompany;
 use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
@@ -95,7 +96,6 @@ class UserPermissionsService
      *
      * @param CreateUserRole[] $formData
      */
-
     public function setRoleToManyStaff(
         string $company_id,
         array $formData
@@ -111,6 +111,9 @@ class UserPermissionsService
         return $user_with_id->delete();
     }
 
+    /**
+     * @param string[] $appIds
+     */
     public function deleteManyStaff(array $appIds): void
     {
         foreach ($appIds as $appId) {
@@ -154,5 +157,36 @@ class UserPermissionsService
                 ]
             )
             ->all();
+    }
+
+    public function addNewCompany(CreateCompany $formData)
+    {
+        $administrator = Auth::user();
+
+        $new_company = Company::query()->create([
+            'name' => $formData->name,
+            'sector' => $formData->sector,
+            'pic_name' => $formData->pic_name,
+            'email' => $formData->email,
+            'occupation' => $formData->occupation,
+            'password' => bcrypt('12345678'),
+            'thumbnail' => $formData->thumbnail,
+            'created_by' => $administrator->email,
+        ]);
+
+        $company_staff = User::query()->create([
+            'name' => $new_company->pic_name,
+            'email' => $new_company->email,
+            'password' => bcrypt('12345678'),
+            'is_onboard' => true,
+            'type' => 'company',
+            'occupation' => $new_company->occupation,
+            'created_by' => $administrator->email,
+        ]);
+
+        $company_staff->companies()->associate($new_company);
+        $company_staff->save();
+
+        return $new_company;
     }
 }

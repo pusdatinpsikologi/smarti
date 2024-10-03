@@ -23,6 +23,7 @@ class Company extends Model
         'name',
         'sector',
         'occupation',
+        'created_by',
     ];
 
     protected $hidden = ['password'];
