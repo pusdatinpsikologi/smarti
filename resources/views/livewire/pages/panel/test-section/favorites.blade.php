@@ -111,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p>Semua Tes</p>
 
                         <div
-                            class="{{ $this->tabChecker('all', 'bg-blue-ui') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                            class="{{ $this->tabChecker('all', 'bg-blue-ui', 'bg-[#E5E7EB]') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
                         ></div>
                     </button>
                     <button
@@ -130,7 +130,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </span>
                         </span>
                         <div
-                            class="{{ $this->tabChecker('available', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                            class="{{ $this->tabChecker('available', 'bg-blue-ui', 'bg-[#E5E7EB]') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
                         ></div>
                     </button>
                     <button
@@ -149,7 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </span>
                         </span>
                         <div
-                            class="{{ $this->tabChecker('done', 'bg-blue-ui', '#1982D2') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
+                            class="{{ $this->tabChecker('done', 'bg-blue-ui', 'bg-[#E5E7EB]') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
                         ></div>
                     </button>
                 </div>
