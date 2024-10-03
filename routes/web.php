@@ -157,6 +157,19 @@ Route::middleware('auth')->group(function () {
         'access/company/{id}/staff-list',
         'pages.panel.management.access.company.staff-list'
     )->name('access/company/{id}/staff-list');
+
+    Volt::route('projects', 'pages.panel.management.projects.index')->name(
+        'projects'
+    );
+
+    Volt::route('projects/add', 'pages.panel.management.projects.add')->name(
+        'projects/add'
+    );
+
+    Volt::route(
+        'projects/{id}/detail',
+        'pages.panel.management.projects.detail'
+    )->name('projects/{id}/detail');
 });
 
 require __DIR__ . '/auth.php';

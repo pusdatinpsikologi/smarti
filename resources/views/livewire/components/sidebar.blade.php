@@ -142,6 +142,17 @@
                 </x-sidebar-link>
 
                 <x-sidebar-link
+                    :href="route('projects')"
+                    wire:navigate
+                    :class="str_contains($currentRouteName, 'projects') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                >
+                    <div class="flex items-center">
+                        <x-icon-ticket-white class="h-4 w-4" />
+                    </div>
+                    {{ __('Proyek') }}
+                </x-sidebar-link>
+
+                <x-sidebar-link
                     :href="route('access')"
                     wire:navigate
                     :class="str_contains($currentRouteName, 'access') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
