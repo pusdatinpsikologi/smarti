@@ -4,7 +4,7 @@
 
         <div class="ml-10 mt-[42px] h-[375px] w-full">
             <div
-                class="h-full max-w-[375px] bg-contain bg-top bg-no-repeat"
+                class="mt-[130px] h-full max-w-[375px] bg-contain bg-top bg-no-repeat"
                 style="
                     background-image: url('{{ $this->questionsLists[$this->questionAt - 1]->description }}');
                 "
@@ -12,9 +12,7 @@
         </div>
     </article>
     <article class="mb-[100px] h-fit w-full pb-10 pl-24 pr-32 pt-44">
-        <h6 class="mt-14 text-base font-semibold" wire:click="debug">
-            Penyelesaian
-        </h6>
+        <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
             {{ $this->questionInstruction }}
