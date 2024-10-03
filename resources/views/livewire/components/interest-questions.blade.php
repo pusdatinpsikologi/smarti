@@ -34,7 +34,11 @@
                 ></div>
             </blockquote>
             <menu
-                x-data="{ isLiked: false, isDisliked: false }"
+                x-data="{
+                    isLiked: false,
+                    isDisliked: false,
+                    likedAndDisliked: @entangle('likedAndDisliked'),
+                }"
                 class="w-full space-y-5"
             >
                 <h6 class="w-full text-right">
@@ -51,28 +55,37 @@
                         <p class="col-span-3 px-5 py-2.5">
                             {{ $choice->description }}
                         </p>
+                        <!-- <div x-text="JSON.stringify(likedAndDisliked)"></div> -->
+
+                        <!-- <div x-text="JSON.stringify({{ json_encode($choice) }})">test</div> -->
                         <label
                             for="__{{ $choice->id }}"
-                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:checked]:bg-blue-100"
+                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-blue-100 has-[:disabled]:opacity-50"
                         >
                             <input
                                 id="__{{ $choice->id }}"
+                                wire:change="selectLikeAndDislike"
+                                wire:model="selectedLike"
                                 name="like"
                                 type="radio"
                                 x-on:change="isLiked = '{{ $choice->id }}'"
                                 x-bind:disabled="isDisliked === '{{ $choice->id }}'"
+                                value="{{ json_encode($choice) }}"
                             />
                         </label>
                         <label
                             for="{{ $choice->id }}__"
-                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:checked]:bg-red-100"
+                            class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-red-100 has-[:disabled]:opacity-50"
                         >
                             <input
                                 id="{{ $choice->id }}__"
+                                wire:change="selectLikeAndDislike"
+                                wire:model="selectedDislike"
                                 name="dislike"
                                 type="radio"
                                 x-on:change="isDisliked = '{{ $choice->id }}'"
                                 x-bind:disabled="isLiked === '{{ $choice->id }}'"
+                                value="{{ json_encode($choice) }}"
                             />
                         </label>
                     </li>

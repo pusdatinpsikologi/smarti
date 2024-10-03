@@ -19,8 +19,9 @@ class InterestQuestions extends Component
     public $answer;
     public $selectedAnswer;
     public $selectedAnswers = [];
-    public $isLiked = [];
-    public $isDisliked = [];
+    public $selectedLike;
+    public $selectedDislike;
+    public $likedAndDisliked;
     public $like1;
     public $like2;
     public $like3;
@@ -45,8 +46,6 @@ class InterestQuestions extends Component
     {
         $this->questionAt = Session::get('questionAt') ?? 1;
 
-        // dd($this->subtest);
-
         foreach ($this->subtest->questions as $items) {
             $this->questionsLists = array_merge(
                 ...array_map(
@@ -67,8 +66,11 @@ class InterestQuestions extends Component
             }
         }
 
+        // dd($this->questionsLists);
+
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
         $this->renderPreviousAnswer();
+        $this->renderPreviousLikeAndDislike();
     }
 
     public function render()
@@ -78,13 +80,69 @@ class InterestQuestions extends Component
     }
     public function renderPreviousAnswer()
     {
-        if (!empty(Session::get('answers'))) {
-            $allAnswer = Session::get('answers');
+        if (!empty(Session::get('answer'))) {
+            $allAnswer = Session::get('answer');
             foreach ($allAnswer as $answer) {
-                if ($answer['question_id'] == $this->questionID) {
-                    $this->selectPreviousScalesAnswers($answer['answer']);
+                if ($answer->questionId == $this->questionID) {
+                    $this->selectPreviousScalesAnswers($answer->answer);
                 }
             }
+        }
+    }
+
+    public function renderPreviousLikeAndDislike()
+    {
+        if (!empty(Session::get('likeAndDislikeAnswers'))) {
+            if ($this->questionAt < 4) {
+                $this->likedAndDisliked = Session::get('likeAndDislikeAnswers');
+
+                $this->selectedLike = json_encode(
+                    $this->likedAndDisliked->isLiked[$this->questionAt - 1]
+                        ->selected_choice
+                );
+                $this->selectedDislike = json_encode(
+                    $this->likedAndDisliked->isDisliked[$this->questionAt - 1]
+                        ->selected_choice
+                );
+            }
+        } else {
+            // TODO: Perlu diganti ketika type sudah diatambahkan
+            $isLiked = [];
+            $isDisliked = [];
+
+            foreach (array_fill(0, 4, null) as $key => $item) {
+                $isLiked[$key] = (object) [
+                    'questionId' => $this->questionsLists[$key]->id,
+                    'question_order' => $this->questionsLists[$key]->order,
+                    'selected_choice' => (object) [
+                        'id' => null,
+                        'item_code' => null,
+                        'description' => null,
+                    ],
+                ];
+                $isDisliked[$key] = (object) [
+                    'questionId' => $this->questionsLists[$key]->id,
+                    'question_order' => $this->questionsLists[$key]->order,
+                    'selected_choice' => (object) [
+                        'id' => null,
+                        'item_code' => null,
+                        'description' => null,
+                    ],
+                ];
+            }
+
+            Session::put(
+                'likeAndDislikeAnswers',
+                (object) [
+                    'isLiked' => $isLiked,
+                    'isDisliked' => $isDisliked,
+                ]
+            );
+
+            $this->likedAndDisliked = (object) [
+                'isLiked' => $isLiked,
+                'isDisliked' => $isDisliked,
+            ];
         }
     }
 
@@ -163,6 +221,22 @@ class InterestQuestions extends Component
             }
         }
         $this->selectedAnswers = [];
+
+        if ($this->questionAt < 4) {
+            if (!empty(Session::get('likeAndDislikeAnswers'))) {
+                $this->likedAndDisliked = Session::get('likeAndDislikeAnswers');
+
+                $this->selectedLike = json_encode(
+                    $this->likedAndDisliked->isLiked[$this->questionAt - 1]
+                        ->selected_choice
+                );
+
+                $this->selectedDislike = json_encode(
+                    $this->likedAndDisliked->isDisliked[$this->questionAt - 1]
+                        ->selected_choice
+                );
+            }
+        }
     }
 
     public function next()
@@ -179,7 +253,29 @@ class InterestQuestions extends Component
             }
         }
 
-        $this->scalesAnswerHandler();
+        if ($this->questionsLists[$this->questionAt - 1]->order < 5) {
+            Session::put('likeAndDislikeAnswers', $this->likedAndDisliked);
+
+            if ($this->questionAt < 4) {
+                if (!empty(Session::get('likeAndDislikeAnswers'))) {
+                    $this->likedAndDisliked = Session::get(
+                        'likeAndDislikeAnswers'
+                    );
+
+                    $this->selectedLike = json_encode(
+                        $this->likedAndDisliked->isLiked[$this->questionAt]
+                            ->selected_choice
+                    );
+                    $this->selectedDislike = json_encode(
+                        $this->likedAndDisliked->isDisliked[$this->questionAt]
+                            ->selected_choice
+                    );
+                }
+            }
+        } else {
+            $this->scalesAnswerHandler();
+        }
+
         $this->changeSelectedAnswer($this->questionAt + 1);
 
         foreach ($this->subtest->questions as $items) {
@@ -241,27 +337,27 @@ class InterestQuestions extends Component
             $this->resetScalesAnswer();
             return;
         }
-        $sessionAnswers = Session::get('answers', []);
-        $finalAnswers = [
+        $sessionAnswers = Session::get('answer', []);
+        $finalAnswers = (object) [
             '_comment' => 'jawaban bagian 1 & 2',
-            'question_id' => $this->questionID,
+            'questionId' => $this->questionID,
             'answer' => [],
         ];
         foreach (
             $this->questionsLists[$this->questionAt - 1]->choices
             as $index => $item
         ) {
-            $finalAnswers['answer'][] = (object) [
+            $finalAnswers->answer[] = (object) [
                 'item_code' => $item->item_code,
                 'like' => $this->{'like' . $index + 1},
                 'confident' => $this->{'confident' . $index + 1},
             ];
         }
         $isUpdated = false;
-        $allAnswers = Session::get('answers');
+        $allAnswers = Session::get('answer');
         if (!empty($allAnswers)) {
             foreach ($allAnswers as &$answer) {
-                if ($answer['question_id'] == $this->questionID) {
+                if ($answer->questionId == $this->questionID) {
                     $answer = $finalAnswers;
                     $isUpdated = true;
                 }
@@ -272,7 +368,7 @@ class InterestQuestions extends Component
         } else {
             $sessionAnswers[] = $finalAnswers;
         }
-        Session::put('answers', $sessionAnswers);
+        Session::put('answer', $sessionAnswers);
         $this->resetScalesAnswer();
     }
     public function resetScalesAnswer()
@@ -316,5 +412,19 @@ class InterestQuestions extends Component
             $this->{'like' . $index + 1} = $answer->like;
             $this->{'confident' . $index + 1} = $answer->confident;
         }
+    }
+
+    public function selectLikeAndDislike()
+    {
+        $like = json_decode($this->selectedLike);
+        $dislike = json_decode($this->selectedDislike);
+
+        $this->likedAndDisliked->isLiked[
+            $this->questionAt - 1
+        ]->selected_choice = $like;
+
+        $this->likedAndDisliked->isDisliked[
+            $this->questionAt - 1
+        ]->selected_choice = $dislike;
     }
 }
