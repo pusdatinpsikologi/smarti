@@ -141,9 +141,11 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <x-icon-open-box />
                 <div class="flex flex-1 items-end">
-                    <x-primary-button class="px-4 py-3 text-white">
-                        Buat Proyek Baru
-                    </x-primary-button>
+                    <a href="/projects/add">
+                        <x-primary-button class="px-4 py-3 text-white">
+                            Buat Proyek Baru
+                        </x-primary-button>
+                    </a>
                 </div>
             </div>
         </div>
