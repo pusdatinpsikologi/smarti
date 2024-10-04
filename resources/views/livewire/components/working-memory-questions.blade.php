@@ -184,6 +184,7 @@
                 type="button"
                 wire:click="calculateSubtestScore"
                 class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+                x-bind:disabled="!isDescriptionDisplayedProperly"
             >
                 Selesai
             </x-primary-button>
@@ -191,6 +192,7 @@
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
                 wire:click="moveToNextQuestion"
+                x-bind:disabled="!isDescriptionDisplayedProperly"
             >
                 Selanjutnya
             </button>
