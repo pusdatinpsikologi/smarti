@@ -1,6 +1,6 @@
 <section
     class="flex max-h-screen w-full flex-nowrap gap-0 overflow-hidden"
-    x-data="{ isDescriptionDisplayedProperly: false }"
+    x-data="{ isDescriptionDisplayedProperly: false, timeIsLeft: false }"
 >
     <article
         class="w-full scroll-m-5 scroll-p-48 overflow-y-scroll py-44 pl-12 pr-24"
@@ -107,9 +107,12 @@
                                     timer.innerText = showTimer(currentTime)
                                 }
                                 const freezeForm = () => {
-                                    isDescriptionDisplayedProperly = remainingTime
-                                        ? true
-                                        : false
+                                    if (remainingTime) {
+                                        timeIsLeft = false
+                                    } else {
+                                        isDescriptionDisplayedProperly = false
+                                        timeIsLeft = true
+                                    }
                                 }
 
                                 const timerDisplayInterval = setInterval(() => {
@@ -144,7 +147,7 @@
                     pattern="\d*"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                     value="{{ substr($this->selectedAnswer, $key, 1) }}"
-                    x-bind:disabled="!isDescriptionDisplayedProperly"
+                    x-bind:disabled="timeIsLeft"
                 />
             @endforeach
         </div>
@@ -184,7 +187,7 @@
                 type="button"
                 wire:click="calculateSubtestScore"
                 class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
-                x-bind:disabled="!isDescriptionDisplayedProperly"
+                x-bind:disabled="timeIsLeft"
             >
                 Selesai
             </x-primary-button>
@@ -192,7 +195,7 @@
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
                 wire:click="moveToNextQuestion"
-                x-bind:disabled="!isDescriptionDisplayedProperly"
+                x-bind:disabled="timeIsLeft"
             >
                 Selanjutnya
             </button>
