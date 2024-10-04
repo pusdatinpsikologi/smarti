@@ -165,7 +165,7 @@
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
-            class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
+            class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current disabled:cursor-not-allowed"
             wire:click="previous"
             disabled
         >
@@ -186,16 +186,16 @@
             <x-primary-button
                 type="button"
                 wire:click="calculateSubtestScore"
-                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
-                x-bind:disabled="timeIsLeft"
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current disabled:cursor-not-allowed"
+                x-bind:disabled="!timeIsLeft"
             >
                 Selesai
             </x-primary-button>
         @else
             <button
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current disabled:cursor-not-allowed"
                 wire:click="moveToNextQuestion"
-                x-bind:disabled="timeIsLeft"
+                x-bind:disabled="!timeIsLeft"
             >
                 Selanjutnya
             </button>
