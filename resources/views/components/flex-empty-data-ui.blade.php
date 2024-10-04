@@ -1,0 +1,22 @@
+@props([
+    'message',
+    'icon',
+    'btnMsg',
+    'btnLink',
+])
+
+<div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
+    <p class="text-xl font-normal text-[#6B7280]">
+        {{ $message }}
+    </p>
+    <x-dynamic-component :component="'icon-' . $icon" />
+    <a href="{{ $btnLink }}" wire:navigate>
+        <x-primary-button
+            type="button"
+            :disabled="false"
+            class="block w-[246px] py-[10px] text-[14px] text-white"
+        >
+            {{ $btnMsg }}
+        </x-primary-button>
+    </a>
+</div>
