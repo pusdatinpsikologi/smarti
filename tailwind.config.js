@@ -13,9 +13,6 @@ export default {
         './resources/**/*.vue',
         'node_modules/preline/dist/*.js',
     ],
-    presets: [
-        require('./vendor/power-components/livewire-powergrid/tailwind.config.js'),
-    ],
     theme: {
         extend: {
             fontFamily: {
