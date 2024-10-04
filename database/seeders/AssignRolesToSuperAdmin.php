@@ -28,6 +28,7 @@ class AssignRolesToSuperAdmin extends Seeder
         $permissions = [
             Permission::findByName('view-monitoring-test'),
             Permission::findByName('view-invoices'),
+            Permission::findByName('view-vouchers'),
             Permission::findByName('view-question-bank'),
             Permission::findByName('view-tests'),
             Permission::findByName('view-projects'),
