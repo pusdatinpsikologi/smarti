@@ -9,7 +9,7 @@
                     :component="'icon-' . $item->icon"
                     class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
                 />
-                <p>{{ $item->label }}</p>
+                <p class="whitespace-nowrap">{{ $item->label }}</p>
 
                 @if ($item->counter)
                     <span

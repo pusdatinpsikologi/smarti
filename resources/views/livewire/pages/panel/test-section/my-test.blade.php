@@ -23,7 +23,10 @@ new #[Layout('layouts.app')] class extends Component {
     public function getMyTest()
     {
         if (Session::has('my-test')) {
-            return Session::get('my-test');
+            return collect(Session::get('my-test'))
+                ->unique('id')
+                ->values()
+                ->all();
         }
 
         return [];
@@ -51,14 +54,10 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->tabSelected = $this->tab[0]->key;
 
-        $testUnfiltered = $this->testService->getTestByStatus(
+        $this->myTests = $this->testService->getTestByStatus(
             $this->getMyTest(),
             $this->tabSelected,
         );
-        $this->myTests = collect($testUnfiltered)
-            ->unique('id')
-            ->values()
-            ->all();
     }
 
     #[On('changeTab')]
