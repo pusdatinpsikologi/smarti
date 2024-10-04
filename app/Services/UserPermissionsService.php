@@ -30,6 +30,26 @@ class UserPermissionsService
         return $role;
     }
 
+    public function assignRoleToB2C(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('B2C');
+
+        $permissions = [
+            Permission::findByName('view-payments'),
+            Permission::findByName('view-digital-psychotest'),
+            Permission::findByName('view-my-test'),
+            Permission::findByName('view-favorite-tests'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
     public function getListOfStaffInCompany(string $app_id)
     {
         $user_with_their_roles_query = Company::whereCuid($app_id)
