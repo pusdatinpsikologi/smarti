@@ -1,18 +1,16 @@
 <section class="flex w-full flex-nowrap gap-0">
-    <article class="w-full py-44 pl-12 pr-24">
-        <x-badge name="Quantitative" class="w-fit px-3.5 py-2.5 text-xs" />
-        <br />
-        <div class="ml-10 mt-[42px] h-[375px] w-full">
-            <div
-                class="h-full w-full bg-contain bg-center bg-no-repeat"
-                style="
-                    background-image: url({{ $this->questionsLists[$this->questionAt - 1]->description }});
-                "
-            ></div>
+    <div class="m-auto w-full">
+        <div class="relative bottom-28 left-10">
+            <x-badge name="Quantitative" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-    </article>
+        <img
+            src="{{ $questionsLists[$this->questionAt - 1]->description }}"
+            alt="Quantitative question image"
+            class="m-auto w-3/4"
+        />
+    </div>
 
-    <article class="mb-10 w-full py-44 pl-24 pr-32">
+    <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>
@@ -26,7 +24,7 @@
             class="no-spinner mt-5 w-full rounded-lg border-black/25"
             wire:model="selectedAnswer"
         />
-    </article>
+    </div>
     <div
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >

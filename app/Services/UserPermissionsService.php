@@ -26,6 +26,7 @@ class UserPermissionsService
             Permission::findByName('view-digital-psychotest'),
             Permission::findByName('view-favorite-tests'),
             Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-access'),
         ];
 
         foreach ($permissions as $permission) {
@@ -46,6 +47,91 @@ class UserPermissionsService
             Permission::findByName('view-digital-psychotest'),
             Permission::findByName('view-my-test'),
             Permission::findByName('view-favorite-tests'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
+    public function assignRoleToB2BUser(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('B2B User');
+
+        $permissions = [
+            Permission::findByName('view-payments'),
+            Permission::findByName('view-digital-psychotest'),
+            Permission::findByName('view-my-test'),
+            Permission::findByName('view-favorite-tests'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
+    public function assignRoleToSuperAdminUI(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('Super Admin');
+
+        $permissions = [
+            Permission::findByName('view-question-bank'),
+            Permission::findByName('view-tests'),
+            Permission::findByName('view-projects'),
+            Permission::findByName('view-access'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-monitoring-test'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
+    public function assignRoleToAdminUI(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('Super Admin');
+
+        $permissions = [
+            Permission::findByName('view-question-bank'),
+            Permission::findByName('view-tests'),
+            Permission::findByName('view-projects'),
+            Permission::findByName('view-access'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-monitoring-test'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
+    public function assignRoleToStaffUI(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('Super Admin');
+
+        $permissions = [
+            Permission::findByName('view-question-bank'),
+            Permission::findByName('view-tests'),
+            Permission::findByName('view-projects'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-monitoring-test'),
         ];
 
         foreach ($permissions as $permission) {

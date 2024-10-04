@@ -1,17 +1,15 @@
-<section class="flex w-full flex-nowrap gap-0 overflow-auto">
-    <article class="w-full pl-12 pr-24 pt-44">
-        <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
-
-        <div class="ml-10 mt-[42px] h-[375px] w-full">
-            <div
-                class="mt-[130px] h-full max-w-[375px] bg-contain bg-top bg-no-repeat"
-                style="
-                    background-image: url('{{ $this->questionsLists[$this->questionAt - 1]->description }}');
-                "
-            ></div>
+<section class="flex w-full flex-nowrap gap-0">
+    <div class="m-auto w-full">
+        <div class="relative bottom-28 left-10">
+            <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-    </article>
-    <article class="mb-[100px] h-fit w-full pb-10 pl-24 pr-32 pt-44">
+        <img
+            src="{{ $questionsLists[$this->questionAt - 1]->description }}"
+            alt="Induction question image"
+            class="m-auto w-3/4"
+        />
+    </div>
+    <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
@@ -39,7 +37,7 @@
                 </label>
             @endforeach
         </div>
-    </article>
+    </div>
 
     <div
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
