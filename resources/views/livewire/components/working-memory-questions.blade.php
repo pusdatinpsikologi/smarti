@@ -52,9 +52,11 @@
         <div
             x-text="
                 () => {
+                    ;{{--
                     window.addEventListener('reload-browser', (e) => {
-                        location.reload()
+                    location.reload()
                     })
+                --}}
 
                     window.addEventListener('show-answer', (e) => {
                         alert(JSON.stringify(e))
