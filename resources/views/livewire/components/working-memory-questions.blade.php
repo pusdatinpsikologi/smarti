@@ -147,7 +147,7 @@
                     pattern="\d*"
                     class="h-12 w-12 rounded-lg border-none text-center capitalize shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                     value="{{ substr($this->selectedAnswer, $key, 1) }}"
-                    x-bind:disabled="timeIsLeft"
+                    x-bind:disabled="!isDescriptionDisplayedProperly || timeIsLeft"
                 />
             @endforeach
         </div>
