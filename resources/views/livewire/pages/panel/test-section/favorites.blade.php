@@ -114,23 +114,12 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <main class="h-full w-full flex-1">
         @if (empty($this->renderedTests))
-            <div
-                class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]"
-            >
-                <p class="text-xl font-normal text-[#6B7280]">
-                    Anda belum memiliki Psikotes Digital Favorit.
-                </p>
-                <x-icon-not-found />
-                <a href="/digital-psychotest" wire:navigate>
-                    <x-primary-button
-                        type="button"
-                        :disabled="false"
-                        class="block w-[246px] py-[10px] text-[14px] text-white"
-                    >
-                        Lihat Psikotes Digital Lainnya
-                    </x-primary-button>
-                </a>
-            </div>
+            <x-flex-empty-data-ui
+                :message="'Anda belum memiliki Psikotes Digital Favorit.'"
+                :icon="'not-found'"
+                :btnMsg="'Lihat Psikotes Digital Lainnya'"
+                :btnLink="'/digital-psychotest'"
+            />
         @elseif ($this->searchFailed)
             <p>Test yang anda cari tidak tersedia!</p>
         @else

@@ -109,4 +109,11 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </div>
     </div>
+
+    <x-flex-empty-data-ui
+        :message="'Anda belum memiliki Paket Tes Psikologi'"
+        :icon="'frown-box'"
+        :btnMsg="'Buat Paket Tes Baru'"
+        :btnLink="'/projects/add'"
+    />
 </div>
