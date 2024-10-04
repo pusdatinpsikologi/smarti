@@ -135,64 +135,66 @@
             @endcan
         </div>
 
-        <div id="manajement-section">
-            <div class="px-10">
-                <span class="text-sm font-bold text-white">
-                    {{ __('Manajemen') }}
-                </span>
+        @canany(['view-question-bank', 'view-tests', 'view-projects', 'view-access'])
+            <div id="manajement-section">
+                <div class="px-10">
+                    <span class="text-sm font-bold text-white">
+                        {{ __('Manajemen') }}
+                    </span>
+                </div>
+
+                @can('view-question-bank')
+                    <x-sidebar-link
+                        :href="route('question-bank')"
+                        wire:navigate
+                        :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    >
+                        <div class="flex items-center">
+                            <x-icon-ticket-white class="h-4 w-4" />
+                        </div>
+                        {{ __('Bank Soal') }}
+                    </x-sidebar-link>
+                @endcan
+
+                @can('view-tests')
+                    <x-sidebar-link
+                        :href="route('tests')"
+                        wire:navigate
+                        :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    >
+                        <div class="flex items-center">
+                            <x-icon-ticket-white class="h-4 w-4" />
+                        </div>
+                        {{ __('Tes') }}
+                    </x-sidebar-link>
+                @endcan
+
+                @can('view-projects')
+                    <x-sidebar-link
+                        :href="route('projects')"
+                        wire:navigate
+                        :class="str_contains($currentRouteName, 'projects') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    >
+                        <div class="flex items-center">
+                            <x-icon-ticket-white class="h-4 w-4" />
+                        </div>
+                        {{ __('Proyek') }}
+                    </x-sidebar-link>
+                @endcan
+
+                @can('view-access')
+                    <x-sidebar-link
+                        :href="route('access')"
+                        wire:navigate
+                        :class="str_contains($currentRouteName, 'access') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    >
+                        <div class="flex items-center">
+                            <x-icon-ticket-white class="h-4 w-4" />
+                        </div>
+                        {{ __('Akses') }}
+                    </x-sidebar-link>
+                @endcan
             </div>
-
-            @can('view-question-bank')
-                <x-sidebar-link
-                    :href="route('question-bank')"
-                    wire:navigate
-                    :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-                >
-                    <div class="flex items-center">
-                        <x-icon-ticket-white class="h-4 w-4" />
-                    </div>
-                    {{ __('Bank Soal') }}
-                </x-sidebar-link>
-            @endcan
-
-            @can('view-tests')
-                <x-sidebar-link
-                    :href="route('tests')"
-                    wire:navigate
-                    :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-                >
-                    <div class="flex items-center">
-                        <x-icon-ticket-white class="h-4 w-4" />
-                    </div>
-                    {{ __('Tes') }}
-                </x-sidebar-link>
-            @endcan
-
-            @can('view-projects')
-                <x-sidebar-link
-                    :href="route('projects')"
-                    wire:navigate
-                    :class="str_contains($currentRouteName, 'projects') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-                >
-                    <div class="flex items-center">
-                        <x-icon-ticket-white class="h-4 w-4" />
-                    </div>
-                    {{ __('Proyek') }}
-                </x-sidebar-link>
-            @endcan
-
-            @can('view-access')
-                <x-sidebar-link
-                    :href="route('access')"
-                    wire:navigate
-                    :class="str_contains($currentRouteName, 'access') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
-                >
-                    <div class="flex items-center">
-                        <x-icon-ticket-white class="h-4 w-4" />
-                    </div>
-                    {{ __('Akses') }}
-                </x-sidebar-link>
-            @endcan
-        </div>
+        @endcanany
     </nav>
 </aside>
