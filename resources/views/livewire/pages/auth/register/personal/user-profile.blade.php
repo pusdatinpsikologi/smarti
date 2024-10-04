@@ -4,6 +4,7 @@ use App\DTO\Users\CreateUser;
 use App\Livewire\Forms\LoginForm;
 use App\Livewire\Forms\UserFilling;
 use App\Services\UserService;
+use App\Services\UserPermissionsService;
 use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
@@ -12,15 +13,19 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.authentication')] class extends Component {
     private $userService;
     private $randomizeService;
+    private $userPermissionService;
+
     public UserFilling $form;
     public LoginForm $hidden;
 
     public function boot(
         UserService $userService,
         RandomizeService $randomizeService,
+        UserPermissionsService $userPermissionService,
     ) {
         $this->userService = $userService;
         $this->randomizeService = $randomizeService;
+        $this->userPermissionService = $userPermissionService;
     }
 
     public function register()
@@ -38,6 +43,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         );
 
         $user = $this->userService->create($userDTO);
+        $this->userPermissionService->assignRoleToB2C($user->app_id);
 
         $account_profile = [
             'email' => $data['email'],
