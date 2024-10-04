@@ -13,21 +13,26 @@ use Spatie\Permission\Models\Role;
 
 class UserPermissionsService
 {
-    /**
-     * @param string[] $permissionName
-     */
-    public function assignManyPermissionToRole(
-        array $permissionName,
-        string $roleName
-    ): Role {
-        $role = Role::findByName($roleName);
+    public function assignRoleToB2BAdmin(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
 
-        foreach ($permissionName as $permission) {
-            $permission = Permission::findByName($permission);
+        $role = Role::findByName('B2B Admin');
+
+        $permissions = [
+            Permission::findByName('view-payments'),
+            Permission::findByName('view-vouchers'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-digital-psychotest'),
+            Permission::findByName('view-favorite-tests'),
+            Permission::findByName('view-monitoring-test'),
+        ];
+
+        foreach ($permissions as $permission) {
             $role->givePermissionTo($permission);
         }
 
-        return $role;
+        $user->assignRole($role);
     }
 
     public function assignRoleToB2C(string $app_id)

@@ -73,19 +73,8 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $user = $this->userService->create($userDTO);
 
-        $roleWithPermission = $this->userPermissionsService->assignManyPermissionToRole(
-            [
-                'view-monitoring-test',
-                'view-invoices',
-                'view-question-bank',
-                'view-tests',
-                'view-projects',
-                'view-access',
-            ],
-            'Super Admin',
-        );
+        $this->userPermissionsService->assignRoleToB2BAdmin($user->app_id);
 
-        $user->assignRole($roleWithPermission);
         $user->companies()->associate($company);
         $user->save();
 
