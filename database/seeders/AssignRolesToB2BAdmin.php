@@ -17,7 +17,7 @@ class AssignRolesToB2BAdmin extends Seeder
     {
         $user = User::find(1);
 
-        $role = Role::findByName('Super Admin');
+        $role = Role::findByName('B2B Admin');
 
         $permissions = [
             Permission::findByName('view-payments'),
