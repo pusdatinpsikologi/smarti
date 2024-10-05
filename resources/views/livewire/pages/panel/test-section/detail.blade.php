@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -13,6 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $testServices;
     public $test;
     public array $listOfSubtest;
+    public array $breadcrumbs = [];
 
     public function boot()
     {
@@ -26,6 +28,19 @@ new #[Layout('layouts.app')] class extends Component {
         $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId(
             $this->testId,
         );
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Tes Anda',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detil',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
     public function next()
@@ -37,6 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectIntended('/my-test', navigate: true);
@@ -45,19 +61,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section class="grid grid-cols-12 gap-10 p-5">
     <blockquote class="col-span-12">
-        <hgroup class="inline-flex items-center gap-x-4">
-            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
-                <x-icon-clipboard />
-                <span
-                    class="cursor-pointer text-sm font-medium"
-                    wire:click="backToPreviousPage"
-                >
-                    Tes Anda
-                </span>
-            </div>
-            <x-icon-chevron-right />
-            <span class="text-black-ui">Detil</span>
-        </hgroup>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             {{ $test->name }}

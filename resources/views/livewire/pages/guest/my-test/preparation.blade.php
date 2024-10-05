@@ -1,5 +1,6 @@
 <?php
 
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 
@@ -19,6 +20,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public $test;
     public $subtest;
+    public $breadcrumbs = [];
 
     public function boot()
     {
@@ -38,6 +40,19 @@ new #[Layout('layouts.guest')] class extends Component {
         );
 
         $this->subtestId = $this->subtest->id;
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Tes Anda',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => $this->test->name,
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
     public function startTest()
@@ -49,6 +64,7 @@ new #[Layout('layouts.guest')] class extends Component {
         );
     }
 
+    #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectRoute(
@@ -64,19 +80,7 @@ new #[Layout('layouts.guest')] class extends Component {
     x-data="{ isCameraActive: false }"
 >
     <blockquote class="w-full">
-        <hgroup class="inline-flex items-center gap-x-4">
-            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
-                <x-icon-clipboard />
-                <span
-                    class="cursor-pointer text-sm font-medium"
-                    wire:click="backToPreviousPage"
-                >
-                    Tes Anda
-                </span>
-            </div>
-            <x-icon-chevron-right />
-            <span class="text-black-ui">{{ $test->name }}</span>
-        </hgroup>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             Persiapan Tes

@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
@@ -35,6 +36,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public ParticipantFilling $form;
 
+    public $breadcrumbs = [];
+
     public $participant_data = [
         'id' => '',
         'full_name' => '',
@@ -60,6 +63,19 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->purchased_test_id = $id;
 
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Voucher',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Distribusi',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
         $this->purchased_test =
             Session::get('purchasedTest') ??
             $this->voucherService->getVoucherDetailByPurchasedTest(
@@ -70,6 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->setRenderedItems();
     }
 
+    #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectRoute('vouchers', navigate: true);
@@ -745,21 +762,7 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     <blockquote class="col-span-12">
-        <hgroup class="inline-flex items-center gap-x-4">
-            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
-                <x-icon-clipboard />
-                <span
-                    class="cursor-pointer text-sm font-medium"
-                    wire:click="backToPreviousPage"
-                >
-                    {{ __('Voucher') }}
-                </span>
-            </div>
-            <x-icon-chevron-right />
-            <span class="text-sm font-semibold text-black-ui">
-                {{ __('Distribusi') }}
-            </span>
-        </hgroup>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             {{ $this->purchased_test->name }}

@@ -9,6 +9,7 @@ use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.authentication')] class extends Component {
     private $userService;
@@ -18,6 +19,8 @@ new #[Layout('layouts.authentication')] class extends Component {
     public UserFilling $form;
     public LoginForm $hidden;
 
+    public $breadcrumbs = [];
+
     public function boot(
         UserService $userService,
         RandomizeService $randomizeService,
@@ -26,6 +29,22 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->userService = $userService;
         $this->randomizeService = $randomizeService;
         $this->userPermissionService = $userPermissionService;
+    }
+
+    public function mount()
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akun Personal',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'User',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
     public function register()
@@ -69,6 +88,12 @@ new #[Layout('layouts.authentication')] class extends Component {
             navigate: true,
         );
     }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/register', navigate: true);
+    }
 };
 ?>
 
@@ -85,14 +110,9 @@ new #[Layout('layouts.authentication')] class extends Component {
         </a>
 
         <div>
-            <hgroup class="flex items-center gap-x-4">
-                <p class="inline-flex items-center space-x-[10px] text-blue-ui">
-                    <x-icon-user class="h-4 w-4" />
-                    <span>Akun Personal</span>
-                </p>
-                <x-icon-chevron-right class="h-3 w-3" />
-                <p class="font-semibold text-black-ui">User</p>
-            </hgroup>
+            <livewire:components.breadcrumbs
+                :breadcrumbs="$this->breadcrumbs"
+            />
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 

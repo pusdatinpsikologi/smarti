@@ -18,10 +18,25 @@ new #[Layout('layouts.app')] class extends Component {
         'IBM',
     ];
     public $projectData;
+    public $breadcrumbs = [];
+
     public function mount()
     {
         $this->projectData = (object) [];
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Proyek',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detail',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
+
     #[On('changeItem')]
     public function selectItemCheckBox($item, $group, $item_name)
     {
@@ -34,11 +49,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         // Debugging untuk melihat struktur dinamis
     }
+
     public function selectBoxInit($id)
     {
         $projectId = 'project-' . $id;
         return $this->projectData->target->$projectId ?? $this->companies[0];
     }
+
     public function debug()
     {
         dd($this->projectData);
@@ -48,21 +65,8 @@ new #[Layout('layouts.app')] class extends Component {
 <div
     class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px]"
 >
-    <hgroup class="inline-flex items-center gap-x-4 py-8">
-        <div class="inline-flex items-center gap-x-2.5">
-            <x-icon-briefcase wire:click="debug" />
-            <span
-                class="cursor-pointer text-sm font-medium text-black-ui"
-                {{-- wire:click="backToPreviousPage" --}}
-            >
-                {{ __('Proyek') }}
-            </span>
-        </div>
-        <x-icon-chevron-right />
-        <span class="text-sm font-semibold text-blue-ui">
-            {{ __('Detail') }}
-        </span>
-    </hgroup>
+    <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
     <div class="w-full">
         <p class="mb-[10px]">Nama Proyek</p>
         <input

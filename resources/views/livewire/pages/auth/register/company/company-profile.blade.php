@@ -11,6 +11,7 @@ use App\Services\RandomizeService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.authentication')] class extends Component {
     private $companyService;
@@ -20,6 +21,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public CompanyFilling $form;
     public LoginForm $hidden;
+    public $breadcrumbs = [];
 
     public function boot(
         CompanyService $companyService,
@@ -31,6 +33,27 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->userService = $userService;
         $this->userPermissionsService = $userPermissionsService;
         $this->randomizeService = $randomizeService;
+    }
+
+    public function mount()
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akun Perusahaan',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'User',
+                'icon' => null,
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Perusahaan',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
     public function register()
@@ -97,6 +120,12 @@ new #[Layout('layouts.authentication')] class extends Component {
             navigate: true,
         );
     }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/register', navigate: true);
+    }
 }; ?>
 
 <div class="grid h-full place-items-center">
@@ -112,16 +141,9 @@ new #[Layout('layouts.authentication')] class extends Component {
         </a>
 
         <div>
-            <hgroup class="flex items-center gap-x-4">
-                <p class="inline-flex items-center space-x-[10px] text-blue-ui">
-                    <x-icon-user class="h-4 w-4" />
-                    <span>Akun Perusahaan</span>
-                </p>
-                <x-icon-chevron-right class="h-3 w-3" />
-                <p class="text-blue-ui">User</p>
-                <x-icon-chevron-right class="h-3 w-3" />
-                <p class="font-semibold text-black-ui">Perusahaan</p>
-            </hgroup>
+            <livewire:components.breadcrumbs
+                :breadcrumbs="$this->breadcrumbs"
+            />
             <h1 class="mt-3 text-3xl font-bold">Perusahaan</h1>
         </div>
 

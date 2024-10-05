@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.authentication')] class extends Component {
@@ -10,6 +11,23 @@ new #[Layout('layouts.authentication')] class extends Component {
     public $email = '';
     public $password = '';
     public $password_confirmation = '';
+    public array $breadcrumbs = [];
+
+    public function mount()
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akun Perusahaan',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'User',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+    }
 
     public function register()
     {
@@ -35,6 +53,12 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $this->redirect('/register/company/company-profile', navigate: true);
     }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/register', navigate: true);
+    }
 };
 ?>
 
@@ -51,14 +75,9 @@ new #[Layout('layouts.authentication')] class extends Component {
         </a>
 
         <div>
-            <hgroup class="flex items-center gap-x-4">
-                <p class="inline-flex items-center space-x-[10px] text-blue-ui">
-                    <x-icon-user class="h-4 w-4" />
-                    <span>Akun Perusahaan</span>
-                </p>
-                <x-icon-chevron-right class="h-3 w-3" />
-                <p class="font-semibold text-black-ui">User</p>
-            </hgroup>
+            <livewire:components.breadcrumbs
+                :breadcrumbs="$this->breadcrumbs"
+            />
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
@@ -80,10 +99,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('name')"
-                    class="mt-2"
-                />
+                <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
             <div>

@@ -13,6 +13,7 @@ new #[Layout('layouts.authentication')] class extends Component {
     private $randomizeService;
     public UserFilling $form;
     public LoginForm $hidden;
+    public $breadcrumbs = [];
 
     public function boot(
         UserService $userService,
@@ -20,6 +21,22 @@ new #[Layout('layouts.authentication')] class extends Component {
     ) {
         $this->userService = $userService;
         $this->randomizeService = $randomizeService;
+    }
+
+    public function mount()
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akun Perusahaan',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'User',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
     public function register()
@@ -61,14 +78,9 @@ new #[Layout('layouts.authentication')] class extends Component {
         class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
     >
         <div>
-            <hgroup class="flex items-center gap-x-4">
-                <p class="inline-flex items-center space-x-[10px] text-blue-ui">
-                    <x-icon-user class="h-4 w-4" />
-                    <span>Akun Perusahaan</span>
-                </p>
-                <x-icon-chevron-right class="h-3 w-3" />
-                <p class="font-semibold text-black-ui">User</p>
-            </hgroup>
+            <livewire:components.breadcrumbs
+                :breadcrumbs="$this->breadcrumbs"
+            />
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 

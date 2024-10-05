@@ -9,6 +9,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPage = 1; // Halaman yang sedang aktif
     public $allItems = []; // Semua data (dummy)
     public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $breadcrumbs = [];
 
     public $dataReference;
 
@@ -37,6 +38,19 @@ new #[Layout('layouts.app')] class extends Component {
                 ];
             })
             ->toArray();
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Monitoring Tes',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detail',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
 
         $this->dataReference = $this->allItems;
     }
@@ -92,6 +106,12 @@ new #[Layout('layouts.app')] class extends Component {
         // Menghitung total halaman
         return ceil(count($this->dataReference) / $this->itemsPerPage);
     }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/monitoring', navigate: true);
+    }
 }; ?>
 
 <section
@@ -114,21 +134,7 @@ new #[Layout('layouts.app')] class extends Component {
 --}}
 >
     <blockquote class="col-span-12">
-        <hgroup class="inline-flex items-center gap-x-4">
-            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
-                <x-icon-clipboard />
-                <span
-                    class="cursor-pointer text-sm font-medium"
-                    {{-- wire:click="backToPreviousPage" --}}
-                >
-                    {{ __('Monitoring Tes') }}
-                </span>
-            </div>
-            <x-icon-chevron-right />
-            <span class="text-sm font-semibold text-black-ui">
-                {{ __('Detail') }}
-            </span>
-        </hgroup>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             Tes Intelegensi (IQ)

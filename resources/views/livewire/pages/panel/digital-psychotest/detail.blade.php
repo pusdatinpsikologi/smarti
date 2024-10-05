@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
@@ -13,6 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $testServices;
     public $test;
+    public $breadcrumbs = [];
 
     public function boot()
     {
@@ -23,9 +25,21 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
-        // dd($this->test);
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Tes Tersedia',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detil',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
+    #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectIntended('/digital-psychotest', navigate: true);
@@ -43,19 +57,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section class="grid grid-cols-12 gap-10 p-5">
     <blockquote class="col-span-12">
-        <hgroup class="inline-flex items-center gap-x-4">
-            <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
-                <x-icon-clipboard />
-                <span
-                    class="cursor-pointer text-sm font-medium"
-                    wire:click="backToPreviousPage"
-                >
-                    Tes Tersedia
-                </span>
-            </div>
-            <x-icon-chevron-right />
-            <span class="text-black-ui">Detil</span>
-        </hgroup>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             {{ $test->name }}
