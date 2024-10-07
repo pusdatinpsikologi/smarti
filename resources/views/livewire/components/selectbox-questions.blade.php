@@ -11,7 +11,7 @@
                 wire:click="selectQuestion({{ $item->order }})"
                 x-on:click="isDropdownOpen = false"
                 class="flex w-full items-center justify-between rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
-                x-bind:disabled="disableSelectButton"
+                x-bind:disabled="$refs.trigger-button.disabled"
             >
                 <p class="text-sm font-medium tracking-[0.5%]">Soal ke {{ $item->order }}</p>
 
@@ -23,9 +23,11 @@
     </ul>
 
     <button
+        id="question-select-button"
+        type="button"
         class="flex w-full items-center justify-between px-4 py-3.5 disabled:cursor-not-allowed disabled:opacity-50"
         x-on:click="isDropdownOpen = !isDropdownOpen"
-        x-bind:disabled="disableSelectButton"
+        x-ref="trigger-button"
     >
         <p class="text-base font-medium tracking-[0.5%]">Soal ke {{ $this->questionAt }}</p>
 
