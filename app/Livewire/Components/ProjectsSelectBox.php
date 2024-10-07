@@ -9,19 +9,21 @@ class ProjectsSelectBox extends Component
     public $array_selections;
     public $group_name;
     public $item_name;
+    public $mode = null; // Set default null
 
     public function mount()
     {
-        // $this->itemSelected =
-        //     $data_reference->$this->group_name->$this->item_name ??
-        //     $this->array_selections[0];
+        // Set default mode ke 'object' jika tidak diberikan
+        if (is_null($this->mode)) {
+            $this->mode = 'object';
+        }
     }
 
-    public function selectItem($value, $group, $item_name)
+    public function selectItem($value, $group, $item_name, $mode)
     {
         // Dispatch event to parent
         $this->itemSelected = $value;
-        $this->dispatch('changeItem', $value, $group, $item_name);
+        $this->dispatch('changeItem', $value, $group, $item_name, $mode);
     }
     public function render()
     {
