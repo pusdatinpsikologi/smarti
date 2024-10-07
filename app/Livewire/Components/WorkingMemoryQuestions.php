@@ -125,8 +125,6 @@ class WorkingMemoryQuestions extends Component
 
     public function moveToPreviousQuestion()
     {
-        $this->dispatchStopQuestion();
-
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -139,12 +137,10 @@ class WorkingMemoryQuestions extends Component
 
         $this->changeSelectedAnswer($this->questionAt - 1);
         $this->getQuestionInstruction();
-        $this->dispatchStartQuestion();
     }
 
     public function moveToNextQuestion()
     {
-        $this->dispatchStopQuestion();
         $this->dispatch('reload-browser');
 
         if (!empty($this->selectedAnswer)) {
@@ -159,7 +155,6 @@ class WorkingMemoryQuestions extends Component
 
         $this->changeSelectedAnswer($this->questionAt + 1);
         $this->getQuestionInstruction();
-        $this->dispatchStartQuestion();
     }
 
     public function saveAnswer()
