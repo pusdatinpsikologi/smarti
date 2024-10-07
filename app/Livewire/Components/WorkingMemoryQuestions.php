@@ -15,6 +15,7 @@ class WorkingMemoryQuestions extends Component
     public string $subtestId;
     private $intelligenceTestService;
 
+    public string $description;
     public string $correctAnswer;
     public $answer;
     public int $subtestOrder;
@@ -31,6 +32,7 @@ class WorkingMemoryQuestions extends Component
 
     public function mount()
     {
+        $this->dispatchStopQuestion();
         $this->questionAt = Session::get('questionAt') ?? 1;
 
         $this->questionsLists = $this->getQuestionLists();
@@ -39,17 +41,13 @@ class WorkingMemoryQuestions extends Component
 
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
         $this->getSelectedAnswer();
+        $this->dispatchStartQuestion();
     }
 
     public function getQuestionLists()
     {
         foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
+            $this->questionsLists = array_merge(...array_map(fn($items) => $items->detail, $this->subtest->questions));
         }
         return $this->questionsLists;
     }
@@ -60,10 +58,7 @@ class WorkingMemoryQuestions extends Component
 
         foreach ($this->subtest->questions as $items) {
             foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
+                if ($item->id === $this->questionsLists[$this->questionAt - 1]->id) {
                     $this->questionInstruction = $items->instructions;
                     break;
                 }
@@ -84,11 +79,20 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
+    public function dispatchStartQuestion()
+    {
+        $this->description = $this->questionsLists[$this->questionAt - 1]->description;
+        $this->dispatch('start-question', description: $this->description);
+    }
+
+    public function dispatchStopQuestion()
+    {
+        $this->dispatch('stop-question');
+    }
+
     #[On('select question')]
     public function selectQuestion(int $value)
     {
-        $this->dispatch('reload-browser');
-
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
             $this->saveAnswer();
@@ -102,6 +106,7 @@ class WorkingMemoryQuestions extends Component
 
     public function changeSelectedAnswer(int $at)
     {
+        $this->dispatchStopQuestion();
         $allAnswer = Session::get('answer');
         $this->questionID = $this->questionsLists[$at - 1]->id;
 
@@ -115,11 +120,12 @@ class WorkingMemoryQuestions extends Component
                 }
             }
         }
+        $this->dispatchStartQuestion();
     }
 
     public function moveToPreviousQuestion()
     {
-        $this->dispatch('reload-browser');
+        $this->dispatchStopQuestion();
 
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
@@ -133,10 +139,12 @@ class WorkingMemoryQuestions extends Component
 
         $this->changeSelectedAnswer($this->questionAt - 1);
         $this->getQuestionInstruction();
+        $this->dispatchStartQuestion();
     }
 
     public function moveToNextQuestion()
     {
+        $this->dispatchStopQuestion();
         $this->dispatch('reload-browser');
 
         if (!empty($this->selectedAnswer)) {
@@ -151,6 +159,7 @@ class WorkingMemoryQuestions extends Component
 
         $this->changeSelectedAnswer($this->questionAt + 1);
         $this->getQuestionInstruction();
+        $this->dispatchStartQuestion();
     }
 
     public function saveAnswer()
@@ -177,20 +186,13 @@ class WorkingMemoryQuestions extends Component
 
     public function calculateSubtestScore()
     {
-        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
-            $this->testId,
-            $this->subtestId
-        );
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
 
         Session::forget('answer');
         Session::forget('questionAt');
         Session::put('subtestScore', $subtestScore);
 
-        $this->redirectRoute(
-            'my-test/{id}/results',
-            $this->testId,
-            navigate: true
-        );
+        $this->redirectRoute('my-test/{id}/results', $this->testId, navigate: true);
     }
 
     public function render()
