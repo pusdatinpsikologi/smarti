@@ -13,14 +13,14 @@
     </button>
 
     <ul
-        class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+        class="medium-scrollbar absolute left-0 top-[45px] z-50 flex max-h-[250px] min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
         x-show="isDropdownOpen"
     >
         @foreach ($array_selections as $item)
             <li
                 key="{{ $item }}t"
                 class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                wire:click="selectItem('{{ $item }}', '{{ $this->group_name }}' , '{{ $this->item_name }}')"
+                wire:click="selectItem('{{ $item }}', '{{ $this->group_name }}' , '{{ $this->item_name }}', '{{ $this->mode }}')"
                 x-on:click="isDropdownOpen = !isDropdownOpen"
             >
                 {{ $item }}
