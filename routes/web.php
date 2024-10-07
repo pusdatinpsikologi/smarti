@@ -201,6 +201,20 @@ Route::middleware('auth')->group(function () {
         Volt::route('tests', 'pages.panel.management.tests.index')->name(
             'tests'
         );
+
+        Volt::route('tests/add', 'pages.panel.management.tests.add')->name(
+            'tests/add'
+        );
+
+        Volt::route(
+            'tests/components/add',
+            'pages.panel.management.tests.components.add'
+        )->name('tests/components/add');
+
+        Volt::route(
+            'tests/{id}/detail',
+            'pages.panel.management.tests.detail'
+        )->name('tests/{id}/detail');
     });
 });
 
