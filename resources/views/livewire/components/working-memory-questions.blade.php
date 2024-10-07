@@ -53,7 +53,14 @@
             @endforeach
         </div>
 
-        <input id="selectedAnswer" name="selectedAnswer" wire:model="selectedAnswer" class="uppercase" />
+        <input
+            id="selectedAnswer"
+            name="selectedAnswer"
+            wire:model="selectedAnswer"
+            hidden
+            type="hidden"
+            class="hidden"
+        />
     </form>
 
     <div
