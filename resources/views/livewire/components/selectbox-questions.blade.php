@@ -11,10 +11,9 @@
                 wire:click="selectQuestion({{ $item->order }})"
                 x-on:click="isDropdownOpen = false"
                 class="flex w-full items-center justify-between rounded-lg p-2 px-3 py-2 text-left hover:bg-gray-100"
+                x-bind:disabled="disableSelectButton"
             >
-                <p class="text-sm font-medium tracking-[0.5%]">
-                    Soal ke {{ $item->order }}
-                </p>
+                <p class="text-sm font-medium tracking-[0.5%]">Soal ke {{ $item->order }}</p>
 
                 @if ($this->questionHasBeenAnswered($item->id))
                     <x-icon-check class="text-blue-500" />
@@ -24,13 +23,11 @@
     </ul>
 
     <button
-        class="flex w-full items-center justify-between px-4 py-3.5"
+        class="flex w-full items-center justify-between px-4 py-3.5 disabled:cursor-not-allowed disabled:opacity-50"
         x-on:click="isDropdownOpen = !isDropdownOpen"
-        x-bind:disabled="!isDescriptionDisplayedProperly"
+        x-bind:disabled="disableSelectButton"
     >
-        <p class="text-base font-medium tracking-[0.5%]">
-            Soal ke {{ $this->questionAt }}
-        </p>
+        <p class="text-base font-medium tracking-[0.5%]">Soal ke {{ $this->questionAt }}</p>
 
         <div class="absolute end-4 top-1/2 -translate-y-1/2">
             <x-icon-chevrons-up-down class="h-4 w-4" />
