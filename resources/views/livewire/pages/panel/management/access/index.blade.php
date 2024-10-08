@@ -40,10 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
             'Banjarnegara',
         );
 
-        $this->userPermissionsService->updateSingleStaff(
-            $appId,
-            $updated_staff,
-        );
+        $this->userPermissionsService->updateSingleStaff($appId, $updated_staff);
     }
 
     public function deleteSingleStaff(string $appId)
@@ -57,6 +54,52 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
+<div class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
+    <hgroup class="relative w-full">
+        <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
+        <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
+            <ul class="flex items-center gap-2.5 border-b-2">
+                <li
+                    id="first-nav"
+                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
+                    x-on:click="navigation = 'first-nav'"
+                    x-bind:class="{
+                        'border-blue-ui text-blue-ui': navigation === 'first-nav',
+                        'border-transparent text-gray-800': navigation !== 'first-nav',
+                    }"
+                >
+                    <x-icon-building stroke-width="1.5" class="w-4" />
+                    Psikologi UI
+                </li>
+                <li
+                    id="second-nav"
+                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-blue-ui px-3 py-2 text-sm font-medium text-blue-ui"
+                    x-on:click="navigation = 'second-nav'"
+                    x-bind:class="{
+                        'border-blue-ui text-blue-ui': navigation === 'second-nav',
+                        'border-transparent text-gray-800': navigation !== 'second-nav',
+                    }"
+                >
+                    <x-icon-building-2 stroke-width="1.5" class="w-4" />
+                    Perusahaan
+                    <p class="rounded-full bg-[#DBEAFE] px-1.5 text-[10px] font-medium text-blue-ui">10</p>
+                </li>
+            </ul>
+        </nav>
+    </hgroup>
+
+    <div class="grid w-full flex-1 place-items-center">
+        <div class="flex flex-col items-center gap-12">
+            <figure class="aspect-square w-[354px]">
+                <img
+                    src="/images/illustration/social.png"
+                    alt="social-illustration"
+                    class="aspect-square h-full w-full object-cover object-center"
+                />
+            </figure>
+            <button class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110">
+                Tambah Perusahaan
+            </button>
+        </div>
+    </div>
 </div>
