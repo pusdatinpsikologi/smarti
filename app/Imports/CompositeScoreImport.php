@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\Models\CompositeScore;
+use App\Models\InterestAndCareerTest\CompositeScore;
 use Maatwebsite\Excel\Concerns\ToModel;
 
 class CompositeScoreImport implements ToModel
