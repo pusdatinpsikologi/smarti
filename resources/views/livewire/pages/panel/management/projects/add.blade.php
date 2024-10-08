@@ -37,6 +37,11 @@ new #[Layout('layouts.app')] class extends Component {
             'icon' => true,
         ];
     }
+    #[On('delete')]
+    function delete(string $title)
+    {
+        dd($title);
+    }
     #[On('search something')]
     function search(string $query)
     {
@@ -106,12 +111,12 @@ new #[Layout('layouts.app')] class extends Component {
     public function debug()
     {
         // dd($this->coverPhoto);
-        // dd($this->staffLists);
+        dd($this->staffLists, $this->projectData);
         dd($this->projectData);
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10" x-data="{ isTestDropdownOpen: false }">
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10" x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     {{-- project name --}}
@@ -392,7 +397,8 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </label>
     </div>
-    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button>
+    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold"
+        x-on:click="isWarningDropdownOpen = !isWarningDropdownOpen">Simpan Proyek</button>
 
     {{-- test modal --}}
     <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center"
@@ -443,4 +449,6 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
+    {{-- Warning Modal --}}
+    <livewire:components.delete-modal :title="'Staff'" :message="'Aris Darmawan'" />
 </div>
