@@ -1,9 +1,13 @@
-<svg width="37" height="38" viewBox="0 0 37 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M9.29712 34.7742V7.11923C9.29712 6.30428 9.62086 5.52271 10.1971 4.94645C10.7734 4.3702 11.5549 4.04646 12.3699 4.04646H24.661C25.4759 4.04646 26.2575 4.3702 26.8338 4.94645C27.41 5.52271 27.7337 6.30428 27.7337 7.11923V34.7742H9.29712Z" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M9.29715 19.4103H6.22438C5.40943 19.4103 4.62786 19.7341 4.05161 20.3103C3.47535 20.8866 3.15161 21.6681 3.15161 22.4831V31.7014C3.15161 32.5164 3.47535 33.2979 4.05161 33.8742C4.62786 34.4504 5.40943 34.7742 6.22438 34.7742H9.29715" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M27.7339 14.8012H30.8067C31.6216 14.8012 32.4032 15.1249 32.9794 15.7012C33.5557 16.2774 33.8794 17.059 33.8794 17.8739V31.7014C33.8794 32.5164 33.5557 33.2979 32.9794 33.8742C32.4032 34.4504 31.6216 34.7742 30.8067 34.7742H27.7339" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15.4426 10.192H21.5882" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15.4426 16.3375H21.5882" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15.4426 22.4831H21.5882" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15.4426 28.6286H21.5882" stroke="currentColor" stroke-width="1.53639" stroke-linecap="round" stroke-linejoin="round"/>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V4C20 2.89543 19.1046 2 18 2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 22V18H15V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 6H8.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 6H16.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 6H12.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 10H12.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 14H12.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 10H16.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 14H16.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 10H8.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 14H8.01" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

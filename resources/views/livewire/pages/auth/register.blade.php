@@ -16,15 +16,9 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         switch ($this->account_type) {
             case 'company':
-                return $this->redirect(
-                    '/register/company/user-profile',
-                    navigate: true,
-                );
+                return $this->redirect('/register/company/user-profile', navigate: true);
             case 'personal':
-                return $this->redirect(
-                    'register/personal/user-profile',
-                    navigate: true,
-                );
+                return $this->redirect('register/personal/user-profile', navigate: true);
             case 'practitioner':
                 break;
             default:
@@ -38,7 +32,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <h2 class="text-2xl font-medium">Buat Akun</h2>
         <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
         <div>
-            <div class="mt-10 flex gap-x-[10px]">
+            <div class="mt-10 flex items-center justify-center gap-x-8">
                 <label
                     for="compnay"
                     class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
@@ -69,28 +63,28 @@ new #[Layout('layouts.authentication')] class extends Component {
                     <x-icon-user class="h-6 w-6" />
                     Personal
                 </label>
-                <label
+                {{-- hidden temporarily --}}
+                {{--
+                    <label
                     for="practitioners"
                     class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
-                >
+                    >
                     <input
-                        type="radio"
-                        id="practitioners"
-                        name="account_type"
-                        wire:model="account_type"
-                        class="hidden"
-                        value="practitioner"
+                    type="radio"
+                    id="practitioners"
+                    name="account_type"
+                    wire:model="account_type"
+                    class="hidden"
+                    value="practitioner"
                     />
                     <x-icon-stethoscope class="h-6 w-6" />
                     Praktisi
-                </label>
+                    </label>
+                --}}
             </div>
 
             <div class="mt-10 flex items-center justify-end">
-                <x-primary-button
-                    wire:click="register"
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-primary-button wire:click="register" class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Lanjutkan') }}
                 </x-primary-button>
             </div>
@@ -100,9 +94,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>
                 Udah punya akun?
-                <a href="/login" wire:navigate class="font-bold text-blue-600">
-                    Login disini
-                </a>
+                <a href="/login" wire:navigate class="font-bold text-blue-600">Login disini</a>
             </span>
         </div>
         <div class="fixed bottom-5 right-10">
