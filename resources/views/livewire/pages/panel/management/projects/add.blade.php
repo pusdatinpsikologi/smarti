@@ -37,6 +37,11 @@ new #[Layout('layouts.app')] class extends Component {
             'icon' => true,
         ];
     }
+    #[On('search something')]
+    function search(string $query)
+    {
+        dd($query);
+    }
 
     #[On('changeItem')]
     public function selectItemCheckBox($item, $group, $item_name, $mode)
@@ -106,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10" x-data="{ isTestDropdownOpen: false }">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     {{-- project name --}}
@@ -189,7 +194,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                     <div
                                         class="flex items-center justify-center rounded-3xl bg-blue-ui px-[6px] py-[1px] text-center text-[10px] font-medium text-white">
-                                        {{ $item->peran }}
+                                        {{ $item->akses }}
                                     </div>
                                     <div class="flex flex-1 items-center justify-end">
                                         <div
@@ -214,7 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p>Anda harus memilih tes terlebih dahulu</p>
                 <button
                     class="rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
-                    wire:click='selectTest'>
+                    x-on:click="isTestDropdownOpen = !isTestDropdownOpen">
                     Pilih Tes
                 </button>
             </div>
@@ -270,7 +275,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <p class="text-[14px] mb-[10px] text-[#1F2937] font-semibold">Harga</p>
                     <input type="text" name="price" id="price" onkeypress="return /[0-9]/i.test(event.key)"
                         {{ $this->testDisable ? 'disabled' : '' }} placeholder="Rp 0"
-                        class="w-full select-none rounded-lg border  text-[#D1D5DB]  px-4 py-2.5 border-gray-200 texts-gray-500 shadow-text-input {{ $this->testDisable ? 'bg-[#F3F4F6]' : 'bg-white' }}"
+                        class="w-full select-none rounded-lg border  px-4 py-2.5 border-gray-200 texts-gray-500 shadow-text-input {{ $this->testDisable ? 'bg-[#F3F4F6] text-[#D1D5DB]' : 'bg-white text-gray-500' }}"
                         wire:model='projectsData.test.price'>
                 </label>
             </div>
@@ -388,4 +393,54 @@ new #[Layout('layouts.app')] class extends Component {
         </label>
     </div>
     <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button>
+
+    {{-- test modal --}}
+    <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center"
+        x-show="isTestDropdownOpen" x-on:click="isTestDropdownOpen = !isTestDropdownOpen">
+        <div class="bg-white w-[1024px] h-[620px] rounded-3xl flex flex-col" x-on:click.stop>
+            <div class="w-full flex justify-between p-[30px]">
+                <p class="text-[#1F2937] font-semibold text-2xl">Pilih Tes</p>
+                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            </div>
+            <div class="p-[30px] flex-1 bg-white overflow-y-auto thin-scrollbar flex flex-col gap-y-[30px]">
+                {{-- card --}}
+                @for ($i = 0; $i < 4; $i++)
+                    <div class="w-full h-fit flex gap-x-5 pb-[30px] border-b">
+                        {{-- img --}}
+                        <div class="w-[340px] h-[200px]  bg-cover bg-center rounded-lg overflow-hidden"
+                            style="
+                    background-image: url('/images/minat-karir-img.jpg')"></div>
+                        {{-- desc --}}
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div class="w-full">
+                                <h1 class="tex-[#1F2937] font-semibold text-[20px] font-quicksand">Tes Intelligence
+                                    (IQ)
+                                </h1>
+                                <p class="text-[#6B7280] text-sm">Tes Intelegensi digunakan untuk penilaian tingkat
+                                    kemampuan
+                                    kognitif seseorang, yang
+                                    mencakup
+                                    kemampuan verbal, numerik, dan spasial.</p>
+                            </div>
+                            <div class="flex w-[287px] justify-between">
+                                <div class="">
+                                    <p class="text-xs text-[#6B7280]">Total Soal</p>
+                                    <p class="text-[#1F2937] text-[14px] font-medium">20</p>
+                                </div>
+                                <div class="">
+                                    <p class="text-xs text-[#6B7280]">Durasi</p>
+                                    <p class="text-[#1F2937] text-[14px] font-medium">120 Menit</p>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- btn --}}
+                        <div class="flex items-center">
+                            <button
+                                class=" rounded-lg border text-blue-ui text-[15px] border-blue-ui px-[16px] py-[14px] text-sm font-semibold">Pilih</button>
+                        </div>
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </div>
 </div>
