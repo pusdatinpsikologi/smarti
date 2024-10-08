@@ -9,10 +9,12 @@ new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
     public $companies = ['Google', 'Apple', 'Microsoft', 'Amazon', 'Facebook', 'Tesla', 'Netflix', 'Samsung', 'Intel', 'IBM'];
     public $projectData;
+    public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
     public $staffLists = [];
     public $test;
     public $coverPhoto;
+    public $testDisable = true;
 
     public function mount()
     {
@@ -28,6 +30,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'icon' => null,
                 'is_current_page' => true,
             ],
+        ];
+        $this->selectBoxPhoneConfig = (object) [
+            'border' => 'right',
+            'rounded' => false,
+            'icon' => true,
         ];
     }
 
@@ -87,9 +94,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         dd($this->coverPhoto);
     }
+    public function selectTest()
+    {
+        $this->testDisable = !$this->testDisable;
+    }
     public function debug()
     {
-        dd($this->coverPhoto);
+        // dd($this->coverPhoto);
         // dd($this->staffLists);
         dd($this->projectData);
     }
@@ -108,19 +119,31 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- Target --}}
     <x-project-group-card :title="'Target'" :description="'Masukan detil perusahaan atau klien untuk proyek ini.'">
         <div class="flex w-full gap-x-5">
-            @for ($i = 0; $i < 3; $i++)
-                <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                    <p class="mb-[10px]">Perusahaan</p>
+            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
+                <p class="mb-[10px]">Perusahaan</p>
+                <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit(0)" :array_selections="$this->companies" :group_name="'target'"
+                    :item_name="'perusahaan'" :key="'target-select-box-0'" />
+            </div>
+            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
+                <p class="mb-[10px]">PIC</p>
+                <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit(0)" :array_selections="$this->companies" :group_name="'target'"
+                    :item_name="'pic'" :key="'target-select-box-1'" />
+            </div>
+            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
+                <p class="mb-[10px]">Nomer Kontak</p>
+                <div class="w-full flex ">
+                    <!-- Rounded pada sisi kiri -->
+                    <div class="rounded-l-lg">
+                        <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit(0)" :array_selections="$this->companies"
+                            :group_name="'target'" :item_name="'phone'" :key="'target-select-box-3'" :config="$this->selectBoxPhoneConfig" />
+                    </div>
 
-                    @php
-                        $targetProperty = 'perusahaan' . $i;
-                        $itemInit = $this->projectData->target->$targetProperty ?? $this->companies[0];
-                    @endphp
-
-                    <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit('{{ $i }}')" :array_selections="$this->companies" :group_name="'target'"
-                        :item_name="'perusahaan-' . $i" :key="'target-select-box-' . $i" />
+                    <!-- Rounded pada sisi kanan -->
+                    <input type="text" name="phone" id="phone" onkeypress="return /[0-9]/i.test(event.key)"
+                        class="w-full select-none bg-white px-4 py-2.5 border border-l-[0px] border-gray-200 text-gray-500 shadow-text-input focus:border-gray-200 outline-none focus:outline-none ring-0 focus:ring-0 rounded-r-lg">
                 </div>
-            @endfor
+
+            </div>
         </div>
     </x-project-group-card>
     {{-- Staff --}}
@@ -186,11 +209,12 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- test --}}
     <x-project-group-card :title="'Buat Paket'">
         <p>Pilih Tes</p>
-        <div class="mt-[15px] w-full rounded-lg border bg-white p-6 overflow-x-auto">
+        <div class="mt-[15px] w-full rounded-lg border bg-white p-6  overflow-y-visible">
             <div class="flex w-full justify-between">
                 <p>Anda harus memilih tes terlebih dahulu</p>
                 <button
-                    class="rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui">
+                    class="rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
+                    wire:click='selectTest'>
                     Pilih Tes
                 </button>
             </div>
@@ -199,52 +223,61 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="w-full flex gap-x-5">
                     {{-- 1 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Peran</p>
-                        <input type="date" name="date" id="date"
-                            class="w-full flex-1 select-none rounded-lg border bg-white px-4 py-2.5 text-gray-500 shadow-text-input"
+                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Tanggal</p>
+                        <input type="date" name="date" id="date" {{ $this->testDisable ? 'disabled' : '' }}
+                            class="w-full flex-1 select-none rounded-lg px-4 py-2.5 border-gray-200 border outline-none ring-0 text-gray-500 shadow-text-input {{ $this->testDisable ? 'bg-[#F3F4F6]' : 'bg-white' }}"
                             style="{color:gray}" wire:model="projectData.test.date" />
                     </div>
                     {{-- 2 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Peran</p>
+                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Jam Mulai</p>
                         <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit('0')" :array_selections="$this->companies"
-                            :group_name="'test'" :item_name="'date'" :key="'test-select-box-0'" />
+                            :group_name="'test'" :item_name="'startHour'" :key="'test-select-box-0'" :disabled="$this->testDisable" />
                     </div>
                     {{-- 3 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Peran</p>
+                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Jam Selesai</p>
                         <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit('0')" :array_selections="$this->companies"
-                            :group_name="'test'" :item_name="'date'" :key="'test-select-box-0'" />
+                            :group_name="'test'" :item_name="'endHour'" :key="'test-select-box-1'" :disabled="$this->testDisable" />
                     </div>
                     {{-- 4 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Peran</p>
+                        <p class="mb-[10px] text-[14px] text-[#1F2937] font-semibold">Shift</p>
                         <livewire:components.projects-select-box :itemSelected="$this->selectBoxInit('0')" :array_selections="$this->companies"
-                            :group_name="'test'" :item_name="'date'" :key="'test-select-box-0'" />
+                            :group_name="'test'" :item_name="'shift'" :key="'test-select-box-2'" :disabled="$this->testDisable" />
                     </div>
                 </div>
                 </label>
             </div>
-            {{-- 5 --}}
+            {{-- radio & text input --}}
             <div class="w-full flex gap-x-[100px] mt-[30px]">
-                <div class="w-fit inline-block mt-[7.5px]">
+                <div class="w-fit inline-block mt-[7.5px]  relative {{ $this->testDisable ? 'opacity-20' : '' }}">
+                    @if ($this->testDisable)
+                        <div class="w-full h-full bg-transparent absolute top-0"></div>
+                    @endif
                     <label for="free" class="flex items-center gap-x-4">
-                        <input type="radio" name="type" id="free" />
+                        <input type="radio" name="type" id="free" value="free"
+                            wire:model='projectData.test.type' />
                         <p>Gratis</p>
                     </label>
                     <label for="paid" class="flex items-center gap-x-4 mt-[10px]">
-                        <input type="radio" name="type" id="paid" />
+                        <input type="radio" name="type" id="paid" value="paid"
+                            wire:model='projectData.test.type' />
                         <p>Berbayar</p>
                     </label>
                 </div>
                 <label for="price" class="flex-1">
                     <p class="text-[14px] mb-[10px] text-[#1F2937] font-semibold">Harga</p>
                     <input type="text" name="price" id="price" onkeypress="return /[0-9]/i.test(event.key)"
-                        class="w-full select-none rounded-lg border bg-white px-4 py-2.5 text-gray-500 shadow-text-input">
+                        {{ $this->testDisable ? 'disabled' : '' }} placeholder="Rp 0"
+                        class="w-full select-none rounded-lg border  text-[#D1D5DB]  px-4 py-2.5 border-gray-200 texts-gray-500 shadow-text-input {{ $this->testDisable ? 'bg-[#F3F4F6]' : 'bg-white' }}"
+                        wire:model='projectsData.test.price'>
                 </label>
             </div>
             <hr class="mt-5 mb-[30px]">
-            <button class="bg-yellow-ui px-3 py-3 rounded-lg text-[#483E00] text-[15px] font-semibold">Tambah
+            <button
+                class="px-3 py-3 rounded-lg  text-[15px] font-semibold {{ $this->testDisable ? 'bg-slate-400/10 text-[#D1D5DB]' : 'bg-yellow-ui text-[#483E00]' }}"
+                disabled>Tambah
                 Tes</button>
         </div>
         {{-- border --}}
@@ -334,7 +367,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex-1">
                 <p>Harga Paket</p>
                 <input type="text" name="price" id="price" onkeypress="return /[0-9]/i.test(event.key)"
-                    class="w-full select-none rounded-lg border bg-white px-4 py-2.5 text-gray-500 shadow-text-input">
+                    class="w-full select-none rounded-lg border bg-white px-4 py-2.5 border-gray-200 text-gray-500 shadow-text-input">
             </div>
         </div>
     </x-project-group-card>
