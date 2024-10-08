@@ -52,6 +52,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->userPermissionsService->deleteManyStaff($appId);
     }
+
+    public function redirectToAddPage()
+    {
+        return $this->redirectRoute('access/company/add');
+    }
 }; ?>
 
 <div class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
@@ -97,7 +102,10 @@ new #[Layout('layouts.app')] class extends Component {
                     class="aspect-square h-full w-full object-cover object-center"
                 />
             </figure>
-            <button class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110">
+            <button
+                wire:click="redirectToAddPage"
+                class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+            >
                 Tambah Perusahaan
             </button>
         </div>
