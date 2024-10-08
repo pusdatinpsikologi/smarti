@@ -27,8 +27,8 @@
         type="button"
         class="flex w-full items-center justify-between px-4 py-3.5 disabled:cursor-not-allowed disabled:opacity-50"
         x-on:click="isDropdownOpen = !isDropdownOpen"
-        disabled
         x-ref="trigger-button"
+        {{ $this->isDisabled ? 'disabled' : '' }}
     >
         <p class="text-base font-medium tracking-[0.5%]">Soal ke {{ $this->questionAt }}</p>
 
