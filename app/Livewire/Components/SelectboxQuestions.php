@@ -13,6 +13,8 @@ class SelectBoxQuestions extends Component
 
     public $questions;
 
+    public $isDisabled;
+
     function selectQuestion(string $order_id)
     {
         $this->dispatch('select question', $order_id);
@@ -23,9 +25,7 @@ class SelectBoxQuestions extends Component
         $answers = Session::get('answer');
 
         if (!empty($answers)) {
-            $answered_question = array_filter($answers, function ($item) use (
-                $id
-            ) {
+            $answered_question = array_filter($answers, function ($item) use ($id) {
                 return $item->questionId == $id;
             });
 
