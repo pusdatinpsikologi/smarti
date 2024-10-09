@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\DTO\Companies\CreateCompany;
 use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
@@ -143,11 +142,7 @@ class UserPermissionsService
 
     public function getListOfStaffInCompany(string $app_id)
     {
-        $user_with_their_roles_query = Company::whereCuid($app_id)
-            ->firstOrFail()
-            ->users()
-            ->with('roles')
-            ->paginate(10);
+        $user_with_their_roles_query = Company::whereCuid($app_id)->firstOrFail()->users()->with('roles')->paginate(10);
 
         $user_metadata = collect($user_with_their_roles_query->items())
             ->transform(
@@ -175,10 +170,8 @@ class UserPermissionsService
         return $list_of_staff;
     }
 
-    public function setRoleToSingleStaff(
-        string $company_id,
-        CreateUserRole $formData
-    ): User {
+    public function setRoleToSingleStaff(string $company_id, CreateUserRole $formData): User
+    {
         $administrator = Auth::user();
 
         $new_staff = User::query()->create([
@@ -212,10 +205,8 @@ class UserPermissionsService
      *
      * @param CreateUserRole[] $formData
      */
-    public function setRoleToManyStaff(
-        string $company_id,
-        array $formData
-    ): void {
+    public function setRoleToManyStaff(string $company_id, array $formData): void
+    {
         foreach ($formData as $item) {
             $this->setRoleToSingleStaff($company_id, $item);
         }
@@ -237,10 +228,8 @@ class UserPermissionsService
         }
     }
 
-    public function updateSingleStaff(
-        string $appId,
-        UpdateUserRole $formData
-    ): User {
+    public function updateSingleStaff(string $appId, UpdateUserRole $formData): User
+    {
         $staff = User::find($appId);
 
         $staff->name = $formData->name;
@@ -256,53 +245,22 @@ class UserPermissionsService
         return $staff;
     }
 
-    public function getAllRegisteredCompanies()
+    public function getAllStaffUI()
     {
-        $list_of_companies = Company::all();
+        $list_of_staff = User::whereHas('companies', function ($query) {
+            $query->where('app_id', 'zgbckyfrrcl58n9');
+        })
+            ->with('roles')
+            ->get()
+            ->map(function ($user) {
+                return (object) [
+                    'id' => $user->app_id,
+                    'name' => $user->name,
+                    'role' => $user->roles->pluck('name')->first(),
+                ];
+            })
+            ->toArray();
 
-        return $list_of_companies
-            ->transform(
-                fn($company) => (object) [
-                    'app_id' => $company->app_id,
-                    'name' => $company->name,
-                    'sector' => $company->sector,
-                    'pic_name' => $company->pic_name,
-                    'email' => $company->email,
-                    'occupation' => $company->occupation,
-                    'total_staff' => $company->users()->count(),
-                ]
-            )
-            ->all();
-    }
-
-    public function addNewCompany(CreateCompany $formData)
-    {
-        $administrator = Auth::user();
-
-        $new_company = Company::query()->create([
-            'name' => $formData->name,
-            'sector' => $formData->sector,
-            'pic_name' => $formData->pic_name,
-            'email' => $formData->email,
-            'occupation' => $formData->occupation,
-            'password' => bcrypt('12345678'),
-            'thumbnail' => $formData->thumbnail,
-            'created_by' => $administrator->email,
-        ]);
-
-        $company_staff = User::query()->create([
-            'name' => $new_company->pic_name,
-            'email' => $new_company->email,
-            'password' => bcrypt('12345678'),
-            'is_onboard' => true,
-            'type' => 'company',
-            'occupation' => $new_company->occupation,
-            'created_by' => $administrator->email,
-        ]);
-
-        $company_staff->companies()->associate($new_company);
-        $company_staff->save();
-
-        return $new_company;
+        return $list_of_staff;
     }
 }

@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use App\Services\UserPermissionsService;
+use App\Services\CompanyService;
 use App\DTO\Users\UpdateUserRole;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -10,9 +11,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_user_roles;
     public $list_of_companies;
 
-    public function boot(UserPermissionsService $userPermissionsService)
+    public function boot(UserPermissionsService $userPermissionsService, CompanyService $companyService)
     {
         $this->userPermissionsService = $userPermissionsService;
+        $this->companyService = $companyService;
     }
 
     public function mount()
@@ -23,7 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
-        $this->list_of_companies = $this->userPermissionsService->getAllRegisteredCompanies();
+        $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
     }
 
     public function updateSingleStaff(string $appId)
