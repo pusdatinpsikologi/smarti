@@ -14,11 +14,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $isSettingGroup;
     public $coverPhoto;
+    public $DropdownData;
+    public $isModalDataOpen = false;
 
     // staff data
     public $staffLists = [];
-    public $isStaffDropdownOpen = false;
-    public $staffDropdownData;
 
     // test data
     public $selectedTest = null;
@@ -91,23 +91,23 @@ new #[Layout('layouts.app')] class extends Component {
             'price' => '100000',
         ];
     }
-    public function showDeleteStaffModal($data)
+    public function deleteModalHandler($data, $title)
     {
-        $item = json_decode($data, true);
+        $item = json_decode($data);
         // dd($item['nama']);
-        $this->staffDropdownData = (object) [
-            'title' => 'Staff',
-            'message' => $item['nama'],
+        $this->DropdownData = (object) [
+            'title' => $title,
+            'message' => $item->nama ?? $item->title,
             'data' => $item,
         ];
-        $this->isStaffDropdownOpen = true;
+        $this->isModalDataOpen = true;
     }
     #[On('delete')]
-    function delete(string $title, $data, bool $close = false)
+    function delete(string $title, $data = null, bool $close = false)
     {
         // dd($data, $this->staffLists);
         if ($close) {
-            $this->isStaffDropdownOpen = false;
+            $this->isModalDataOpen = false;
             return;
         }
         if ($title == 'Staff') {
@@ -121,8 +121,10 @@ new #[Layout('layouts.app')] class extends Component {
             }
             $this->staffLists['staff'][$data['peran']] = $newData;
             // dd($newData, $this->staffLists['staff'][$data['peran']]);
+        } elseif ($title === 'Tes') {
+            $this->deleteTest($data['title']);
         }
-        $this->isStaffDropdownOpen = false;
+        $this->isModalDataOpen = false;
     }
     #[On('search something')]
     function search(string $query)
@@ -254,6 +256,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->availableTest[] = $testData;
         $this->resetTestCard();
     }
+    public function deleteTest($test)
+    {
+        $newData = array_filter($this->availableTest, function ($item) use ($test) {
+            return $item->title != $test;
+        });
+        $this->availableTest = $newData;
+    }
     public function resetTestCard()
     {
         $price = $this->projectData->test = (object) [];
@@ -354,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         {{ $item->akses }}
                                     </div>
                                     <div class="flex flex-1 items-center justify-end">
-                                        <div wire:click="showDeleteStaffModal('{{ json_encode($item) }}')"
+                                        <div wire:click="deleteModalHandler('{{ json_encode($item) }} ',  'Staff')"
                                             class="cursor-pointer h-5 w-5 border border-[#991B1B] text-[#991B1B] text-xs flex justify-center items-center rounded-full bg-white">
                                             -
                                         </div>
@@ -475,7 +484,8 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="w-[305px] h-[370px] bg-white  shrink-0 p-5 flex flex-col gap-y-4 rounded-xl border">
                         <div class="w-full flex justify-between">
                             <p class="text-[16px] font-semibold text-[#1F2937]">{{ $item->title }}</p>
-                            <x-icon-trash-2 class="text-[#EF4444]" />
+                            <x-icon-trash-2 class="text-[#EF4444] cursor-pointer"
+                                wire:click="deleteModalHandler('{{ json_encode($item) }} ' , 'Tes')" />
                         </div>
                         <p class="text-[#6B7280] text-sm">{{ $item->desc }}</p>
                         <div class="w-full flex gap-x-[30px]">
@@ -626,7 +636,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
     {{-- Warning Modal --}}
-    @if ($this->isStaffDropdownOpen)
-        <livewire:components.delete-modal :title="$staffDropdownData->title" :data="$staffDropdownData->data" :message="$staffDropdownData->message" />
+    @if ($this->isModalDataOpen)
+        <livewire:components.delete-modal :title="$DropdownData->title" :data="$DropdownData->data" :message="$DropdownData->message" />
     @endif
 </div>
