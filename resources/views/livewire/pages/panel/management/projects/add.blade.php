@@ -25,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedTest = null;
     public $testDisable = true;
     public $isTestDropdownOpen = false;
+    public $testModalData;
 
     public function mount()
     {
@@ -62,6 +63,21 @@ new #[Layout('layouts.app')] class extends Component {
                 ],
             ],
         ];
+        $this->testModalData = [
+            (object)[
+                "title" => 'Tes Intelligence (IQ)',
+                "desc" => 'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
+                "totalQuestion" => '20',
+                "duration" => '120'
+            ],
+            (object)[
+                "title" => 'Tes Bakat Karir',
+                "desc" => 'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
+                "totalQuestion" => '20',
+                "duration" => '120'
+            ],
+    ];
+    // dd($this->testModalData);
         // dd($this->staffLists);
     }
     public function showDeleteStaffModal($data)
@@ -168,8 +184,13 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function selectTest($test)
     {
-        $this->selectedTest = $test;
-        $this->testDisable = !$this->testDisable;
+        if(!$test){
+            $this->testModalHandler(true);
+            return;
+        }
+        $data = json_decode($test);
+        $this->selectedTest = $data;
+        $this->testDisable = false;
         $this->testModalHandler(true);
     }
     public function debug()
@@ -288,7 +309,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (is_null($this->selectedTest))
                 <p>Anda harus memilih tes terlebih dahulu</p>
                 @else
-                <p>{{ $this->selectedTest }}</p>
+                <p>{{ $this->selectedTest->title }}</p>
                 @endif
                 <button
                     class="rounded-lg border border-blue-ui shrink-0 bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
@@ -299,15 +320,15 @@ new #[Layout('layouts.app')] class extends Component {
             @if (!is_null($this->selectedTest))
             <div class="flex w-full">
                 <div class="w-[410px] mr-[60px] text-[#6B7280] text-sm">
-                    <p>Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.</p>
+                    <p>{{ $this->selectedTest->desc }}</p>
                 </div>
                 <div class="mr-[100px] text-[#6B7280] text-sm">
                     <p>Jumlah Soal</p>
-                    <p class="text-[#1F2937] font-medium">50</p>
+                    <p class="text-[#1F2937] font-medium">{{ $this->selectedTest->totalQuestion }}</p>
                 </div>
                 <div class="text-[#6B7280] text-sm">
-                    <p>Jumlah Soal</p>
-                    <p class="text-[#1F2937] font-medium">50</p>
+                    <p>Durasi</p>
+                    <p class="text-[#1F2937] font-medium">{{ $this->selectedTest->duration }}</p>
                 </div>
             </div>
             @endif
@@ -490,42 +511,37 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             <div class="p-[30px] flex-1 bg-white overflow-y-auto thin-scrollbar flex flex-col gap-y-[30px]">
                 {{-- card --}}
-                @for ($i = 0; $i < 4; $i++)
-                    <div class="w-full h-fit flex gap-x-5 pb-[30px] border-b">
-                        {{-- img --}}
-                        <div class="w-[340px] h-[200px]  bg-cover bg-center rounded-lg overflow-hidden"
-                            style="
-                    background-image: url('/images/minat-karir-img.jpg')"></div>
-                        {{-- desc --}}
-                        <div class="flex-1 flex flex-col justify-between">
-                            <div class="w-full">
-                                <h1 class="tex-[#1F2937] font-semibold text-[20px] font-quicksand">Tes Intelligence
-                                    (IQ)
-                                </h1>
-                                <p class="text-[#6B7280] text-sm">Tes Intelegensi digunakan untuk penilaian tingkat
-                                    kemampuan
-                                    kognitif seseorang, yang
-                                    mencakup
-                                    kemampuan verbal, numerik, dan spasial.</p>
-                            </div>
-                            <div class="flex w-[287px] justify-between">
-                                <div class="">
-                                    <p class="text-xs text-[#6B7280]">Total Soal</p>
-                                    <p class="text-[#1F2937] text-[14px] font-medium">20</p>
-                                </div>
-                                <div class="">
-                                    <p class="text-xs text-[#6B7280]">Durasi</p>
-                                    <p class="text-[#1F2937] text-[14px] font-medium">120 Menit</p>
-                                </div>
-                            </div>
+                @foreach ($this->testModalData as $item)
+                <div class="w-full h-fit flex gap-x-5 pb-[30px] border-b">
+                    {{-- img --}}
+                    <div class="w-[340px] h-[200px]  bg-cover bg-center rounded-lg overflow-hidden"
+                        style="
+                background-image: url('/images/minat-karir-img.jpg')"></div>
+                    {{-- desc --}}
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div class="w-full">
+                            <h1 class="tex-[#1F2937] font-semibold text-[20px] font-quicksand">{{ $item->title }}
+                            </h1>
+                            <p class="text-[#6B7280] text-sm">{{ $item->desc }}</p>
                         </div>
-                        {{-- btn --}}
-                        <div class="flex items-center">
-                            <button
-                                class=" rounded-lg border text-blue-ui text-[15px] border-blue-ui px-[16px] py-[14px] text-sm font-semibold"  wire:click="selectTest('Tes Intelligence &#40;IQ&#41;')" >Pilih</button>
+                        <div class="flex w-[287px] justify-between">
+                            <div class="">
+                                <p class="text-xs text-[#6B7280]">Total Soal</p>
+                                <p class="text-[#1F2937] text-[14px] font-medium">{{ $item->totalQuestion }}</p>
+                            </div>
+                            <div class="">
+                                <p class="text-xs text-[#6B7280]">Durasi</p>
+                                <p class="text-[#1F2937] text-[14px] font-medium">{{ $item->duration }} Menit</p>
+                            </div>
                         </div>
                     </div>
-                @endfor
+                    {{-- btn --}}
+                    <div class="flex items-center">
+                        <button
+                            class=" rounded-lg border text-blue-ui text-[15px] border-blue-ui px-[16px] py-[14px] text-sm font-semibold"  wire:click="selectTest('{{ json_encode($item)}}')" >Pilih</button>
+                    </div>
+                </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -535,3 +551,4 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.delete-modal :title="$staffDropdownData->title" :data="$staffDropdownData->data" :message="$staffDropdownData->message" />
     @endif
 </div>
+
