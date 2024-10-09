@@ -78,7 +78,11 @@
         <fieldset class="text-center">
             <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
+            <livewire:components.selectbox-questions
+                :isDisabled="true"
+                :questions="$questionsLists"
+                :question-at="$questionAt"
+            />
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)
@@ -120,7 +124,11 @@
                     const nextInputIndex = inputIndex + 1;
                     const prevInputIndex = inputIndex - 1;
 
-                    input.value = selectedAnswer.charAt(inputIndex);
+                    if (selectedAnswer && selectedAnswer.charAt(inputIndex)) {
+                        input.value = selectedAnswer.charAt(inputIndex);
+                    } else {
+                        input.value = '';
+                    }
 
                     input.addEventListener('input', function () {
                         const nextInput = inputs[nextInputIndex];
