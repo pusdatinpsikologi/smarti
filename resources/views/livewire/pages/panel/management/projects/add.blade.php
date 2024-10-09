@@ -25,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedTest = null;
     public $testDisable = true;
     public $isTestDropdownOpen = false;
+    public $modalDataReference;
     public $testModalData;
 
     public function mount()
@@ -63,7 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
                 ],
             ],
         ];
-        $this->testModalData = [
+        $this->modalDataReference = [
             (object)[
                 "title" => 'Tes Intelligence (IQ)',
                 "desc" => 'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
@@ -76,9 +77,8 @@ new #[Layout('layouts.app')] class extends Component {
                 "totalQuestion" => '20',
                 "duration" => '120'
             ],
-    ];
-    // dd($this->testModalData);
-        // dd($this->staffLists);
+        ];
+        $this->testModalData = $this->modalDataReference;
     }
     public function showDeleteStaffModal($data)
     {
@@ -116,7 +116,13 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        dd($query);
+        $filteredQuery = strtoupper(str_replace(' ', '', $query));
+        $matchingData = array_filter($this->modalDataReference , function($item) use($filteredQuery) {
+            $filteredData = strtoupper(str_replace(' ', '', $item->title));
+            return strpos($filteredData, $filteredQuery) !== false;
+        });
+        $this->testModalData = $matchingData;
+        // dd($this->testModalData);
     }
 
     #[On('changeItem')]
@@ -365,6 +371,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             {{-- radio & text input --}}
             <div class="w-full flex gap-x-[100px] mt-[30px]">
+                {{-- radio --}}
                 <div class="w-fit inline-block mt-[7.5px]  relative {{ $this->testDisable ? 'opacity-20' : '' }}">
                     @if ($this->testDisable)
                         <div class="w-full h-full bg-transparent absolute top-0"></div>
@@ -479,7 +486,9 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex-1">
                 <p>Harga Paket</p>
                 <input type="text" name="price" id="price" onkeypress="return /[0-9]/i.test(event.key)"
-                    class="w-full select-none rounded-lg border bg-white px-4 py-2.5 border-gray-200 text-gray-500 shadow-text-input">
+                placeholder="Rp 0,00"
+                {{ !$this->isSettingGroup ? 'disabled' : '' }}
+                    class="w-full select-none rounded-lg border  px-4 py-2.5 border-gray-200  shadow-text-input {{ !$this->isSettingGroup ? 'bg-[#F3F4F6] text-[#D1D5DB]' : 'bg-white text-gray-500' }}">
             </div>
         </div>
     </x-project-group-card>
@@ -509,6 +518,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-[#1F2937] font-semibold text-2xl">Pilih Tes</p>
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
             </div>
+            @if ($this->testModalData)
             <div class="p-[30px] flex-1 bg-white overflow-y-auto thin-scrollbar flex flex-col gap-y-[30px]">
                 {{-- card --}}
                 @foreach ($this->testModalData as $item)
@@ -543,6 +553,9 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 @endforeach
             </div>
+            @else
+            <p class="pl-[30px]">Tidak ada tes</p>
+            @endif
         </div>
     </div>
     @endif
