@@ -348,7 +348,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="w-[305px] h-[370px] bg-white  shrink-0 p-5 flex flex-col gap-y-4 rounded-xl border">
                     <div class="w-full flex justify-between">
                         <p class="text-[16px] font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</p>
-                        <x-icon-trash-2 />
+                        <x-icon-trash-2 class="text-[#EF4444]"/>
                     </div>
                     <p class="text-[#6B7280] text-sm">Tes Intelegensi digunakan untuk penilaian tingkat kemampuan
                         kognitif
@@ -442,7 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </label>
     </div>
-    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button>
+    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button> 
 
     {{-- test modal --}}
     <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center"
