@@ -11,10 +11,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $projectData;
     public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
-    public $staffLists = [];
     public $test;
     public $coverPhoto;
+    public $staffLists = [];
     public $testDisable = true;
+    public $isStaffDropdownOpen = false;
+    public $staffDropdownData;
 
     public function mount()
     {
@@ -36,11 +38,56 @@ new #[Layout('layouts.app')] class extends Component {
             'rounded' => false,
             'icon' => true,
         ];
+        $this->staffLists = [
+            'staff' => [
+                'Microsoft' => [
+                    (object) [
+                        'peran' => 'Microsoft',
+                        'akses' => 'Samsung',
+                        'nama' => 'Apple',
+                    ],
+                    (object) [
+                        'peran' => 'Microsoft',
+                        'akses' => 'Samsung',
+                        'nama' => 'Joko',
+                    ],
+                ],
+            ],
+        ];
+        // dd($this->staffLists);
+    }
+    public function showDeleteStaffModal($data)
+    {
+        $item = json_decode($data, true);
+        // dd($item['nama']);
+        $this->staffDropdownData = (object) [
+            'title' => 'Staff',
+            'message' => $item['nama'],
+            'data' => $item,
+        ];
+        $this->isStaffDropdownOpen = true;
     }
     #[On('delete')]
-    function delete(string $title)
+    function delete(string $title, $data, bool $close = false)
     {
-        dd($title);
+        // dd($data, $this->staffLists);
+        if ($close) {
+            $this->isStaffDropdownOpen = false;
+            return;
+        }
+        if ($title == 'Staff') {
+            // dd($this->staffLists['staff'][$data['peran']], $data);
+            $newData = [];
+            foreach ($this->staffLists['staff'][$data['peran']] as $key => $item) {
+                if ($item->nama == $data['nama']) {
+                    continue;
+                }
+                $newData[] = $item;
+            }
+            $this->staffLists['staff'][$data['peran']] = $newData;
+            // dd($newData, $this->staffLists['staff'][$data['peran']]);
+        }
+        $this->isStaffDropdownOpen = false;
     }
     #[On('search something')]
     function search(string $query)
@@ -110,8 +157,8 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function debug()
     {
-        // dd($this->coverPhoto);
-        dd($this->staffLists, $this->projectData);
+        // dd($this->test);
+        // dd($this->staffLists, $this->projectData);
         dd($this->projectData);
     }
 }; ?>
@@ -202,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         {{ $item->akses }}
                                     </div>
                                     <div class="flex flex-1 items-center justify-end">
-                                        <div
+                                        <div wire:click="showDeleteStaffModal('{{ json_encode($item) }}')"
                                             class="cursor-pointer h-5 w-5 border border-[#991B1B] text-[#991B1B] text-xs flex justify-center items-center rounded-full bg-white">
                                             -
                                         </div>
@@ -301,7 +348,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="w-[305px] h-[370px] bg-white  shrink-0 p-5 flex flex-col gap-y-4 rounded-xl border">
                     <div class="w-full flex justify-between">
                         <p class="text-[16px] font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</p>
-                        <x-icon-trash-2 />
+                        <x-icon-trash-2 class="text-[#EF4444]"/>
                     </div>
                     <p class="text-[#6B7280] text-sm">Tes Intelegensi digunakan untuk penilaian tingkat kemampuan
                         kognitif
@@ -356,18 +403,16 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="">
                 <h1 class="text-[#1F2937] text-sm font-semibold">Kelompokan Tes menjadi Paket Tes </h1>
                 <p class="text-[#1F2937] text-xs mb-4">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
-                <div class=""></div>
                 <label for="group_test"
                     class="w-[50px] cursor-pointer h-[28px] bg-[#F3F4F6] transition-300 has-[:checked]:bg-[#2563EB] flex items-center p-[4px] rounded-3xl relative">
                     <label for="group_test"
                         class="w-1/2 h-[100%] cursor-pointer bg-white rounded-full transition-300  has-[:checked]:translate-x-full">
-                        <input type="checkbox" class="hidden" name="group_test" id="group_test" value="true"
-                            wire:model='test'>
+                        <input type="checkbox" class="hidden" name="group_test" id="group_test"
+                            wire:model.live='test'>
                     </label>
                 </label>
-                {{ $this->test }}
             </div>
-            @if (!$this->test)
+            @if ($this->test)
                 <div class="mr-16">
                     <h1 class="text-[#1F2937] text-sm font-semibold">Total Harga Awal</h1>
                     <p class="text-blue-ui text-[20px] font-semibold">Rp 1.050.000</p>
@@ -397,8 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </label>
     </div>
-    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold"
-        x-on:click="isWarningDropdownOpen = !isWarningDropdownOpen">Simpan Proyek</button>
+    <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button> 
 
     {{-- test modal --}}
     <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center"
@@ -450,5 +494,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
     {{-- Warning Modal --}}
-    <livewire:components.delete-modal :title="'Staff'" :message="'Aris Darmawan'" />
+    @if ($this->isStaffDropdownOpen)
+        <livewire:components.delete-modal :title="$staffDropdownData->title" :data="$staffDropdownData->data" :message="$staffDropdownData->message" />
+    @endif
 </div>

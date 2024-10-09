@@ -78,9 +78,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->purchased_test =
             Session::get('purchasedTest') ??
-            $this->voucherService->getVoucherDetailByPurchasedTest(
-                $this->purchased_test_id,
-            );
+            $this->voucherService->getVoucherDetailByPurchasedTest($this->purchased_test_id);
 
         $this->createAvailableStatus();
         $this->setRenderedItems();
@@ -103,17 +101,9 @@ new #[Layout('layouts.app')] class extends Component {
         $importedAll = ! in_array(false, $this->selectedImport);
 
         if ($importedAll) {
-            $this->selectedImport = array_fill(
-                0,
-                count($this->extracted_data),
-                false,
-            );
+            $this->selectedImport = array_fill(0, count($this->extracted_data), false);
         } else {
-            $this->selectedImport = array_fill(
-                0,
-                count($this->extracted_data),
-                true,
-            );
+            $this->selectedImport = array_fill(0, count($this->extracted_data), true);
         }
     }
 
@@ -124,9 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function uploadXlsxDataHandler()
     {
-        $this->imported_data = ExcelTo::json(
-            $this->imported_data->getRealPath(),
-        );
+        $this->imported_data = ExcelTo::json($this->imported_data->getRealPath());
     }
 
     public function postDataHandler()
@@ -140,10 +128,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         foreach ($selected_data as $data) {
-            $this->participant_data = array_merge(
-                $this->participant_data,
-                $data,
-            );
+            $this->participant_data = array_merge($this->participant_data, $data);
 
             if ($this->assignVoucherToUser()) {
                 $data = array_merge($data, $this->participant_data);
@@ -153,10 +138,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->clearInputForm();
                 $this->setRenderedItems();
             } else {
-                $this->throwAlertError(
-                    'Failed to input new participant',
-                    'No more voucher available',
-                );
+                $this->throwAlertError('Failed to input new participant', 'No more voucher available');
             }
         }
 
@@ -167,17 +149,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->extracted_data = [];
 
-        switch (
-            pathinfo($this->imported_data->getRealPath(), PATHINFO_EXTENSION)
-        ) {
+        switch (pathinfo($this->imported_data->getRealPath(), PATHINFO_EXTENSION)) {
             case 'xlsx':
                 $this->uploadXlsxDataHandler();
                 break;
             default:
-                $this->throwAlertError(
-                    'Failed to import data:',
-                    'File type not allowed. Allowed File Type: xlsx',
-                );
+                $this->throwAlertError('Failed to import data:', 'File type not allowed. Allowed File Type: xlsx');
                 $this->showModalImportParticipants = false;
                 return;
         }
@@ -189,40 +166,26 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_data['full_name'] = $data[0];
             $this->participant_data['email_address'] = $data[1];
             $this->participant_data['gender_type'] = $data[2];
-            $this->participant_data['birth_date'] = str_replace(
-                '/',
-                '-',
-                $data[3],
-            );
+            $this->participant_data['birth_date'] = str_replace('/', '-', $data[3]);
 
             $this->addUserAge('d-m-Y');
 
             array_push($this->extracted_data, $this->participant_data);
         }
 
-        $this->selectedImport = array_fill(
-            0,
-            count($this->extracted_data),
-            false,
-        );
+        $this->selectedImport = array_fill(0, count($this->extracted_data), false);
     }
 
     public function createAvailableStatus()
     {
         $availableStatus = [];
         foreach ($this->purchased_test->vouchers as $key => $voucher) {
-            if (
-                $voucher->status &&
-                ! in_array($voucher->status, $availableStatus)
-            ) {
+            if ($voucher->status && ! in_array($voucher->status, $availableStatus)) {
                 array_push($availableStatus, $voucher->status);
             }
         }
 
-        $this->availableStatus = array_merge(
-            $this->availableStatus,
-            $availableStatus,
-        );
+        $this->availableStatus = array_merge($this->availableStatus, $availableStatus);
     }
 
     public function updateSelectedAll()
@@ -230,17 +193,9 @@ new #[Layout('layouts.app')] class extends Component {
         $checkedAll = ! in_array(false, $this->selectedItems);
 
         if ($checkedAll) {
-            $this->selectedItems = array_fill(
-                0,
-                count($this->rendered_items),
-                false,
-            );
+            $this->selectedItems = array_fill(0, count($this->rendered_items), false);
         } else {
-            $this->selectedItems = array_fill(
-                0,
-                count($this->rendered_items),
-                true,
-            );
+            $this->selectedItems = array_fill(0, count($this->rendered_items), true);
         }
     }
 
@@ -269,23 +224,14 @@ new #[Layout('layouts.app')] class extends Component {
             }
         }
         foreach ($deletedId as $id) {
-            $selected_voucher = $this->findObjectById(
-                $this->purchased_test->vouchers,
-                $id,
-            );
+            $selected_voucher = $this->findObjectById($this->purchased_test->vouchers, $id);
             if ($selected_voucher) {
-                $this->findObjectById(
-                    $this->purchased_test->vouchers,
-                    $id,
-                )->user = null;
+                $this->findObjectById($this->purchased_test->vouchers, $id)->user = null;
                 $this->saveAction();
             }
-            $this->purchased_test->users = array_filter(
-                $this->purchased_test->users,
-                function ($user) use ($id) {
-                    return $user->id !== $id;
-                },
-            );
+            $this->purchased_test->users = array_filter($this->purchased_test->users, function ($user) use ($id) {
+                return $user->id !== $id;
+            });
         }
 
         $this->createAvailableStatus();
@@ -300,51 +246,35 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showModalInputParticipants = false;
 
         if ($this->assignVoucherToUser()) {
-            array_push(
-                $this->purchased_test->users,
-                (object) $this->participant_data,
-            );
+            array_push($this->purchased_test->users, (object) $this->participant_data);
 
             $this->saveAction();
             $this->clearInputForm();
             $this->setRenderedItems();
         } else {
-            $this->throwAlertError(
-                'Failed to input new participant',
-                'No more voucher available',
-            );
+            $this->throwAlertError('Failed to input new participant', 'No more voucher available');
         }
     }
 
     private function addParticipantData()
     {
         $inputted_participant = $this->form->validated();
-        $this->participant_data = array_merge(
-            $this->participant_data,
-            $inputted_participant,
-        );
+        $this->participant_data = array_merge($this->participant_data, $inputted_participant);
     }
 
     public function setRenderedItems()
     {
-        $this->filtered_items = array_filter(
-            $this->purchased_test->users,
-            function ($user) {
-                $should_filter = $this->filterByStatus !== '';
-                $matching_status =
-                    $user->voucher_status === $this->filterByStatus;
-                $matching_search = str_contains(
-                    strtolower($user->full_name),
-                    strtolower($this->searchQuery),
-                );
+        $this->filtered_items = array_filter($this->purchased_test->users, function ($user) {
+            $should_filter = $this->filterByStatus !== '';
+            $matching_status = $user->voucher_status === $this->filterByStatus;
+            $matching_search = str_contains(strtolower($user->full_name), strtolower($this->searchQuery));
 
-                if ($should_filter) {
-                    return $matching_status && $matching_search;
-                } else {
-                    return $matching_search;
-                }
-            },
-        );
+            if ($should_filter) {
+                return $matching_status && $matching_search;
+            } else {
+                return $matching_search;
+            }
+        });
 
         $this->rendered_items = array_slice(
             $this->filtered_items,
@@ -357,11 +287,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private function setSelectedItems()
     {
-        $this->selectedItems = array_fill(
-            0,
-            count($this->rendered_items),
-            false,
-        );
+        $this->selectedItems = array_fill(0, count($this->rendered_items), false);
         $this->checkedAll = false;
         $this->checkedSome = false;
     }
@@ -369,14 +295,9 @@ new #[Layout('layouts.app')] class extends Component {
     private function addUserAge(string $format = 'Y-m-d')
     {
         if ($this->participant_data['birth_date'] !== '') {
-            $user_birth_date = DateTime::createFromFormat(
-                $format,
-                $this->participant_data['birth_date'],
-            );
+            $user_birth_date = DateTime::createFromFormat($format, $this->participant_data['birth_date']);
 
-            $this->participant_data['age'] = (new DateTime())->diff(
-                $user_birth_date,
-            )->y;
+            $this->participant_data['age'] = (new DateTime())->diff($user_birth_date)->y;
         }
     }
 
@@ -392,9 +313,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     private function assignVoucherToUser()
     {
-        $voucher = $this->getFirstUnusedVoucher(
-            $this->purchased_test->vouchers,
-        );
+        $voucher = $this->getFirstUnusedVoucher($this->purchased_test->vouchers);
 
         if ($voucher) {
             $this->participant_data['id'] = uniqid();
@@ -476,10 +395,7 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="Agus Syafaat"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <x-input-error
-                        :messages="$errors->get('form.full_name')"
-                        class="mt-2"
-                    />
+                    <x-input-error :messages="$errors->get('form.full_name')" class="mt-2" />
                 </label>
 
                 <label for="email_address" class="col-span-2 space-y-2.5">
@@ -491,10 +407,7 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="emilia@email.com"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <x-input-error
-                        :messages="$errors->get('form.email_address')"
-                        class="mt-2"
-                    />
+                    <x-input-error :messages="$errors->get('form.email_address')" class="mt-2" />
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
@@ -505,10 +418,7 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="01/01/2000"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3.5 shadow-text-input"
                     />
-                    <x-input-error
-                        :messages="$errors->get('form.birth_date')"
-                        class="mt-2"
-                    />
+                    <x-input-error :messages="$errors->get('form.birth_date')" class="mt-2" />
                 </label>
                 <label
                     for="gender_type"
@@ -527,15 +437,8 @@ new #[Layout('layouts.app')] class extends Component {
                         ></span>
                         <x-icon-chevron-down class="ml-auto text-black" />
                     </button>
-                    <input
-                        id="gender_type"
-                        wire:model="form.gender_type"
-                        type="hidden"
-                    />
-                    <x-input-error
-                        :messages="$errors->get('form.gender_type')"
-                        class="mt-2"
-                    />
+                    <input id="gender_type" wire:model="form.gender_type" type="hidden" />
+                    <x-input-error :messages="$errors->get('form.gender_type')" class="mt-2" />
                     <ul
                         x-show="showList"
                         class="absolute top-20 z-20 w-full rounded-lg border bg-white shadow-text-input"
@@ -565,9 +468,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </ul>
                 </label>
             </menu>
-            <button
-                class="w-full rounded-xl bg-blue-ui py-3.5 text-base font-semibold text-white"
-            >
+            <button class="w-full rounded-xl bg-blue-ui py-3.5 text-base font-semibold text-white">
                 Tambah Peserta
             </button>
         </fieldset>
@@ -591,25 +492,18 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click.away="removeCurrentUpdatedDataHandler"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
-                <h3 class="text-nowrap text-3xl font-bold">
-                    Import Data Peserta Baru
-                </h3>
+                <h3 class="text-nowrap text-3xl font-bold">Import Data Peserta Baru</h3>
                 <p
                     class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
                 >
-                    Jumlah Peserta:
-                    0/{{ count($this->purchased_test->vouchers) }}
+                    Jumlah Peserta: 0/{{ count($this->purchased_test->vouchers) }}
                 </p>
             </hgroup>
 
             <table class="flex w-full select-none flex-col">
                 <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                    <tr
-                        class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                    >
-                        <th
-                            class="p-0 text-left text-base font-medium capitalize text-gray-500"
-                        >
+                    <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                        <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
                             <label
                                 for="import-all"
                                 class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
@@ -664,14 +558,9 @@ new #[Layout('layouts.app')] class extends Component {
                 <tbody class="flex w-full flex-col">
                     @if ($this->extracted_data)
                         @foreach ($this->extracted_data as $key => $item)
-                            <tr
-                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                            >
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                                 <td class="text-left">
-                                    <label
-                                        for="check-row-{{ $key }}"
-                                        class="cursor-pointer pr-1"
-                                    >
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                         <input
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
@@ -705,14 +594,9 @@ new #[Layout('layouts.app')] class extends Component {
                         @endforeach
                     @else
                         @foreach (range(1, 4) as $key => $item)
-                            <tr
-                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                            >
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                                 <td class="text-left">
-                                    <label
-                                        for="check-row-{{ $key }}"
-                                        class="cursor-pointer pr-1"
-                                    >
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                         <input
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
@@ -770,9 +654,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Jadwal Tes
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -793,16 +675,11 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                     </ul>
 
-                    <x-badge
-                        name="{{ $this->purchased_test->shift }}"
-                        class="text-nowrap px-2.5 py-1.5 text-xs"
-                    />
+                    <x-badge name="{{ $this->purchased_test->shift }}" class="text-nowrap px-2.5 py-1.5 text-xs" />
                 </div>
             </li>
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Klien
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -821,9 +698,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </li>
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Voucher
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -873,17 +748,12 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </label>
 
-                    <label
-                        class="relative w-20 select-none rounded-lg border bg-white shadow-text-input"
-                    >
+                    <label class="relative w-20 select-none rounded-lg border bg-white shadow-text-input">
                         <button
                             class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
                             x-on:click="showDropdownItemsPerPage = !showDropdownItemsPerPage"
                         >
-                            <span
-                                class="textgr text-base font-medium"
-                                x-text="itemsPerPage"
-                            ></span>
+                            <span class="textgr text-base font-medium" x-text="itemsPerPage"></span>
 
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
@@ -910,25 +780,18 @@ new #[Layout('layouts.app')] class extends Component {
                                     wire:click.debounce.1="setRenderedItems"
                                 >
                                     {{ ($key + 1) * 1 }}
-                                    <x-icon-check
-                                        x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}"
-                                    />
+                                    <x-icon-check x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}" />
                                 </li>
                             @endforeach
                         </ul>
                     </label>
 
-                    <label
-                        class="relative select-none rounded-lg border bg-white shadow-text-input"
-                    >
+                    <label class="relative select-none rounded-lg border bg-white shadow-text-input">
                         <button
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
                             x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
                         >
-                            <span
-                                class="textgr text-base font-medium"
-                                x-text="filterByStatus || 'Semua'"
-                            ></span>
+                            <span class="textgr text-base font-medium" x-text="filterByStatus || 'Semua'"></span>
 
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
@@ -982,12 +845,8 @@ new #[Layout('layouts.app')] class extends Component {
             @if ($this->rendered_items)
                 <table class="flex w-full select-none flex-col">
                     <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                        <tr
-                            class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                        >
-                            <th
-                                class="p-0 text-left text-base font-medium capitalize text-gray-500"
-                            >
+                        <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                            <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
                                 <label
                                     for="check-all"
                                     class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
@@ -1054,14 +913,9 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <tbody class="flex w-full flex-col">
                         @foreach ($this->rendered_items as $key => $user)
-                            <tr
-                                class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white"
-                            >
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                                 <td class="text-left">
-                                    <label
-                                        for="check-row-{{ $key }}"
-                                        class="cursor-pointer pr-1"
-                                    >
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                         <input
                                             id="check-row-{{ $key }}"
                                             type="checkbox"
@@ -1096,14 +950,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 >
                                     {{ $user->voucher_code ?: 'N/A' }}
                                 </td>
-                                <td
-                                    class="line-clamp-1 min-w-40 max-w-40 text-center"
-                                >
+                                <td class="line-clamp-1 min-w-40 max-w-40 text-center">
                                     {{ $user->voucher_status ?: 'N/A' }}
                                 </td>
-                                <td
-                                    class="line-clamp-1 min-w-24 max-w-24 text-center"
-                                >
+                                <td class="line-clamp-1 min-w-24 max-w-24 text-center">
                                     <x-icon-pencil-line class="mx-auto" />
                                 </td>
                             </tr>
@@ -1111,15 +961,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </tbody>
                 </table>
             @else
-                <div class="w-full text-center">
-                    data not found with current specified filter
-                </div>
+                <div class="w-full text-center">data not found with current specified filter</div>
             @endif
 
             <fieldset class="flex flex-row items-center gap-x-3">
-                <button
-                    class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800"
-                >
+                <button class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800">
                     Kirim Undangan tes
                 </button>
 
@@ -1127,13 +973,11 @@ new #[Layout('layouts.app')] class extends Component {
                     class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
                     wire:click="deleteUser({{ json_encode(array_map(null, array_map(fn ($item) => $item->id, $this->rendered_items), $this->selectedItems)) }})"
                 >
-                    <x-icon-trash-2 class="h-5 w-5" />
+                    <x-icon-trash-2 class="h-5 w-5 text-[#EF4444]" />
                 </button>
             </fieldset>
 
-            <menu
-                class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium"
-            >
+            <menu class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium">
                 <li class="flex items-center">
                     <button
                         class="cursor-pointer p-1 disabled:opacity-50"
@@ -1318,9 +1162,7 @@ new #[Layout('layouts.app')] class extends Component {
                     x-on:change="showModalImportParticipants = true"
                 />
                 <x-icon-new-participants-data-import />
-                <fieldset
-                    class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white"
-                >
+                <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
                     Import Data Peserta baru
                 </fieldset>
             </label>
@@ -1330,9 +1172,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="mt-20 flex h-72 w-80 cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#FBFDE1_100%)] p-8 drop-shadow-sm"
             >
                 <x-icon-new-participants-data-input />
-                <fieldset
-                    class="mt-11 rounded-lg bg-yellow-ui px-4 py-3.5 font-semibold text-[#483E00]"
-                >
+                <fieldset class="mt-11 rounded-lg bg-yellow-ui px-4 py-3.5 font-semibold text-[#483E00]">
                     Input Data Peserta baru
                 </fieldset>
             </button>

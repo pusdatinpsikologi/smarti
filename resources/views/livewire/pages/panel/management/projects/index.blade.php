@@ -77,35 +77,27 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8">
     <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
-    @if (! $this->pageData)
+    @if (!$this->pageData)
         <div class="">
             {{-- header --}}
             <div class="flex h-auto">
                 {{-- search --}}
-                <livewire:components.search
-                    placeholder="{{ __('Cari Tes') }}"
-                />
+                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
                 {{-- tab container --}}
-                <livewire:components.tab
-                    :tab="$tab"
-                    :tabSelected="$tabSelected"
-                />
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
             </div>
         </div>
         <div class="flex flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
             {{-- card --}}
             @for ($i = 0; $i < 10; $i++)
-                <div
-                    class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white"
-                >
+                <div class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white">
                     {{-- img container --}}
-                    <div
-                        class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
+                    <div class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
                         style="
                             background-image: url('/images/minat-karir-img.jpg');
-                        "
-                    ></div>
+                        ">
+                    </div>
                     {{-- body --}}
                     <div class="flex flex-1 flex-col px-5 py-3">
                         <div class="text-xs font-normal text-[#6B7280]">
@@ -118,18 +110,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 Unilever Indonesia
                             </p>
                         </div>
-                        <div
-                            class="mt-[16px] flex h-[46px] gap-x-[10px] text-blue-ui"
-                        >
-                            <button
-                                class="flex-1 rounded-lg border border-blue-ui px-3 py-2 text-sm font-semibold"
-                            >
+                        <div class="mt-[16px] flex h-[46px] gap-x-[10px] text-blue-ui">
+                            <a href="/projects/1/detail"
+                                class="flex-1 rounded-lg border text-[15px] border-blue-ui px-3 py-2 text-sm font-semibold flex justify-center items-center">
                                 Detil Proyek
-                            </button>
+                            </a>
                             <button
-                                class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]"
-                            >
-                                . . .
+                                class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]">
+                                <x-icon-option />
                             </button>
                         </div>
                     </div>
@@ -137,8 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
             @endfor
 
             <div
-                class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
-            >
+                class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5">
                 <x-icon-open-box />
                 <div class="flex flex-1 items-end">
                     <a href="/projects/add">
@@ -150,11 +137,6 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     @else
-        <x-flex-empty-data-ui
-            :message="'Anda belum memiliki Paket Tes Psikologi'"
-            :icon="'frown-box'"
-            :btnMsg="'Buat Paket Tes Baru'"
-            :btnLink="'/projects/add'"
-        />
+        <x-flex-empty-data-ui :message="'Anda belum memiliki Paket Tes Psikologi'" :icon="'frown-box'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/projects/add'" />
     @endif
 </div>
