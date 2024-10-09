@@ -11,12 +11,20 @@ new #[Layout('layouts.app')] class extends Component {
     public $projectData;
     public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
-    public $test;
+
+
+    public $isSettingGroup;
     public $coverPhoto;
+
+    // staff data
     public $staffLists = [];
-    public $testDisable = true;
     public $isStaffDropdownOpen = false;
     public $staffDropdownData;
+
+    // test data
+    public $selectedTest = null;
+    public $testDisable = true;
+    public $isTestDropdownOpen = false;
 
     public function mount()
     {
@@ -151,9 +159,18 @@ new #[Layout('layouts.app')] class extends Component {
 
         dd($this->coverPhoto);
     }
-    public function selectTest()
+    public function testModalHandler($close = false){
+        if($close == true){
+            $this->isTestDropdownOpen = false;
+            return;
+        }
+        $this->isTestDropdownOpen = true;
+    }
+    public function selectTest($test)
     {
+        $this->selectedTest = $test;
         $this->testDisable = !$this->testDisable;
+        $this->testModalHandler(true);
     }
     public function debug()
     {
@@ -163,7 +180,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10" x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }">
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10" >
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     {{-- project name --}}
@@ -268,13 +285,32 @@ new #[Layout('layouts.app')] class extends Component {
         <p>Pilih Tes</p>
         <div class="mt-[15px] w-full rounded-lg border bg-white p-6  overflow-y-visible">
             <div class="flex w-full justify-between">
+                @if (is_null($this->selectedTest))
                 <p>Anda harus memilih tes terlebih dahulu</p>
+                @else
+                <p>{{ $this->selectedTest }}</p>
+                @endif
                 <button
-                    class="rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
-                    x-on:click="isTestDropdownOpen = !isTestDropdownOpen">
+                    class="rounded-lg border border-blue-ui shrink-0 bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
+                    wire:click='testModalHandler'>
                     Pilih Tes
                 </button>
             </div>
+            @if (!is_null($this->selectedTest))
+            <div class="flex w-full">
+                <div class="w-[410px] mr-[60px] text-[#6B7280] text-sm">
+                    <p>Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.</p>
+                </div>
+                <div class="mr-[100px] text-[#6B7280] text-sm">
+                    <p>Jumlah Soal</p>
+                    <p class="text-[#1F2937] font-medium">50</p>
+                </div>
+                <div class="text-[#6B7280] text-sm">
+                    <p>Jumlah Soal</p>
+                    <p class="text-[#1F2937] font-medium">50</p>
+                </div>
+            </div>
+            @endif
             <hr class="mb-[30px] mt-5" />
             <div class="flex w-full flex-wrap gap-x-5">
                 <div class="w-full flex gap-x-5">
@@ -408,11 +444,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="group_test"
                         class="w-1/2 h-[100%] cursor-pointer bg-white rounded-full transition-300  has-[:checked]:translate-x-full">
                         <input type="checkbox" class="hidden" name="group_test" id="group_test"
-                            wire:model.live='test'>
+                            wire:model.live='isSettingGroup'>
                     </label>
                 </label>
             </div>
-            @if ($this->test)
+            @if ($this->isSettingGroup)
                 <div class="mr-16">
                     <h1 class="text-[#1F2937] text-sm font-semibold">Total Harga Awal</h1>
                     <p class="text-blue-ui text-[20px] font-semibold">Rp 1.050.000</p>
@@ -445,9 +481,9 @@ new #[Layout('layouts.app')] class extends Component {
     <button class="bg-blue-ui px-3 py-3 rounded-lg text-white w-fit text-[15px] font-semibold">Simpan Proyek</button> 
 
     {{-- test modal --}}
-    <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center"
-        x-show="isTestDropdownOpen" x-on:click="isTestDropdownOpen = !isTestDropdownOpen">
-        <div class="bg-white w-[1024px] h-[620px] rounded-3xl flex flex-col" x-on:click.stop>
+    @if ($this->isTestDropdownOpen)
+    <div class="w-full h-full bg-black/30 backdrop-blur-md fixed top-0 left-0 z-50 flex justify-center items-center" wire:click='testModalHandler(true)'>
+        <div class="bg-white w-[1024px] h-[620px] rounded-3xl flex flex-col" onclick="event.stopPropagation()">
             <div class="w-full flex justify-between p-[30px]">
                 <p class="text-[#1F2937] font-semibold text-2xl">Pilih Tes</p>
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
@@ -486,13 +522,14 @@ new #[Layout('layouts.app')] class extends Component {
                         {{-- btn --}}
                         <div class="flex items-center">
                             <button
-                                class=" rounded-lg border text-blue-ui text-[15px] border-blue-ui px-[16px] py-[14px] text-sm font-semibold">Pilih</button>
+                                class=" rounded-lg border text-blue-ui text-[15px] border-blue-ui px-[16px] py-[14px] text-sm font-semibold"  wire:click="selectTest('Tes Intelligence &#40;IQ&#41;')" >Pilih</button>
                         </div>
                     </div>
                 @endfor
             </div>
         </div>
     </div>
+    @endif
     {{-- Warning Modal --}}
     @if ($this->isStaffDropdownOpen)
         <livewire:components.delete-modal :title="$staffDropdownData->title" :data="$staffDropdownData->data" :message="$staffDropdownData->message" />
