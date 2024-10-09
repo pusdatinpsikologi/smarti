@@ -11,9 +11,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $projectData;
     public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
-    public $staffLists = [];
     public $test;
     public $coverPhoto;
+    public $staffLists = [];
     public $testDisable = true;
     public $isStaffDropdownOpen = false;
     public $staffDropdownData;
@@ -56,7 +56,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         // dd($this->staffLists);
     }
-    public function showDeleteStaff($data)
+    public function showDeleteStaffModal($data)
     {
         $item = json_decode($data, true);
         // dd($item['nama']);
@@ -157,8 +157,8 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function debug()
     {
-        // dd($this->coverPhoto);
-        dd($this->staffLists, $this->projectData);
+        // dd($this->test);
+        // dd($this->staffLists, $this->projectData);
         dd($this->projectData);
     }
 }; ?>
@@ -249,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         {{ $item->akses }}
                                     </div>
                                     <div class="flex flex-1 items-center justify-end">
-                                        <div wire:click="showDeleteStaff('{{ json_encode($item) }}')"
+                                        <div wire:click="showDeleteStaffModal('{{ json_encode($item) }}')"
                                             class="cursor-pointer h-5 w-5 border border-[#991B1B] text-[#991B1B] text-xs flex justify-center items-center rounded-full bg-white">
                                             -
                                         </div>
@@ -403,18 +403,16 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="">
                 <h1 class="text-[#1F2937] text-sm font-semibold">Kelompokan Tes menjadi Paket Tes </h1>
                 <p class="text-[#1F2937] text-xs mb-4">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
-                <div class=""></div>
                 <label for="group_test"
                     class="w-[50px] cursor-pointer h-[28px] bg-[#F3F4F6] transition-300 has-[:checked]:bg-[#2563EB] flex items-center p-[4px] rounded-3xl relative">
                     <label for="group_test"
                         class="w-1/2 h-[100%] cursor-pointer bg-white rounded-full transition-300  has-[:checked]:translate-x-full">
-                        <input type="checkbox" class="hidden" name="group_test" id="group_test" value="true"
-                            wire:model='test'>
+                        <input type="checkbox" class="hidden" name="group_test" id="group_test"
+                            wire:model.live='test'>
                     </label>
                 </label>
-                {{ $this->test }}
             </div>
-            @if (!$this->test)
+            @if ($this->test)
                 <div class="mr-16">
                     <h1 class="text-[#1F2937] text-sm font-semibold">Total Harga Awal</h1>
                     <p class="text-blue-ui text-[20px] font-semibold">Rp 1.050.000</p>
