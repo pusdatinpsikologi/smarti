@@ -9,7 +9,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
     <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
-        <menu class="flex items-center gap-4">
+        <menu class="flex items-center gap-4 font-medium">
             <li class="group flex items-center">
                 <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
                 <x-icon-chevron-right class="mr-4 block group-first:hidden" />
@@ -120,11 +120,14 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
             </fieldset>
 
-            <fieldset>
-                <button class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white">
+            <fieldset class="!mt-8">
+                <button
+                    type="submit"
+                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                >
                     Simpan Perusahaan Baru
                 </button>
-                <button class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
+                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
             </fieldset>
         </form>
     </article>

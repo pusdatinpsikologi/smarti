@@ -78,7 +78,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
+<main class="flex h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
     <hgroup class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
@@ -139,4 +139,4 @@ new #[Layout('layouts.app')] class extends Component {
             </button>
         </div>
     </div>
-</div>
+</main>
