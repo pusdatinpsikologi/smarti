@@ -116,4 +116,129 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
         </nav>
     </hgroup>
+
+    <article class="flex w-full flex-col px-12 py-8">
+        <form action="" class="space-y-4">
+            <fieldset class="flex w-full justify-between gap-x-5">
+                <label for="name" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="name" :value="__('Nama')" />
+                    <x-forms.text-input
+                        placeholder="Masukan Nama Lengkap"
+                        id="name"
+                        class="mt-1 block w-full"
+                        name="name"
+                        required
+                        autofocus
+                        wire:model="form.name"
+                    />
+                </label>
+
+                <label for="email" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="email" :value="__('Email')" />
+                    <x-forms.text-input
+                        placeholder="alamat@email.com"
+                        id="email"
+                        class="mt-1 block w-full"
+                        name="email"
+                        required
+                        autofocus
+                        wire:model="form.email"
+                    />
+                </label>
+            </fieldset>
+
+            <fieldset class="flex w-full justify-between gap-x-5">
+                <label for="position" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="position" :value="__('Jabatan')" />
+                    <x-forms.text-input
+                        placeholder="Pilih Jabatan"
+                        id="position"
+                        class="mt-1 block w-full"
+                        name="position"
+                        required
+                        autofocus
+                        wire:model="form.position"
+                    />
+                </label>
+
+                <label for="role" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="role" :value="__('Peran')" />
+                    <x-forms.text-input
+                        placeholder="Pilih Peran"
+                        id="role"
+                        class="mt-1 block w-full"
+                        name="role"
+                        required
+                        autofocus
+                        wire:model="form.role"
+                    />
+                </label>
+
+                <label for="access" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="access" :value="__('Akses')" />
+                    <x-forms.text-input
+                        placeholder="Pilih Akses"
+                        id="access"
+                        class="mt-1 block w-full"
+                        name="access"
+                        required
+                        autofocus
+                        wire:model="form.access"
+                    />
+                </label>
+            </fieldset>
+
+            <fieldset class="flex w-full justify-between gap-x-5">
+                <label for="position" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="position" :value="__('Jenis Kelamin')" />
+                    <x-forms.text-input
+                        placeholder="Pilih Jenis Kelamin"
+                        id="position"
+                        class="mt-1 block w-full"
+                        name="position"
+                        required
+                        autofocus
+                        wire:model="form.position"
+                    />
+                </label>
+
+                <label for="role" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="role" :value="__('Tanggal Lahir')" />
+                    <x-forms.text-input
+                        placeholder="10/10/2024"
+                        id="role"
+                        class="mt-1 block w-full"
+                        name="role"
+                        required
+                        autofocus
+                        wire:model="form.role"
+                    />
+                </label>
+
+                <label for="access" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="access" :value="__('Tempat Lahir')" />
+                    <x-forms.text-input
+                        placeholder="Masukan Tempat Lahir"  
+                        id="access"
+                        class="mt-1 block w-full"
+                        name="access"
+                        required
+                        autofocus
+                        wire:model="form.access"
+                    />
+                </label>
+            </fieldset>
+
+            <fieldset class="!mt-8">
+                <button
+                    type="submit"
+                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                    disabled
+                >
+                    Simpan Staff Baru
+                </button>
+                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
+            </fieldset>
+        </form>
+    </article>
 </main>
