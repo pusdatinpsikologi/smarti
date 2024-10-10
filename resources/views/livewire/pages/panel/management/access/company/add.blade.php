@@ -45,12 +45,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-forms.input-label for="industry" :value="__('Industri')" class="font-semibold" />
                     <label for="form.industry" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
                         <select
-                            name="form.industry"
                             id="form.industry"
+                            name="form.industry"
+                            required
+                            autofocus
                             wire:model="form.industry"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                         >
                             <option value="" disabled selected class="text-neutral-400">Consumer Goods</option>
+                            <option value="Consumer Goods">Consumer Goods</option>
                             <option value="Telekomunikasi">Telekomunikasi</option>
                             <option value="Transportasi">Transportasi</option>
                             <option value="Logistik">Logistik</option>
@@ -86,7 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <label for="email" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="email" :value="__('Email')" />
                     <x-forms.text-input
-                        placeholder="Consumer Goods"
+                        placeholder="emilia@email.com"
                         id="email"
                         class="mt-1 block w-full"
                         name="email"
@@ -97,16 +100,30 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
 
                 <label for="position" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="position" :value="__('Jabatan')" />
-                    <x-forms.text-input
-                        placeholder="Consumer Goods"
-                        id="position"
-                        class="mt-1 block w-full"
-                        name="position"
-                        required
-                        autofocus
-                        wire:model="form.position"
-                    />
+                    <x-forms.input-label for="position" :value="__('Jabatan')" class="font-semibold" />
+                    <label for="form.position" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
+                        <select
+                            id="form.position"
+                            name="form.position"
+                            required
+                            autofocus
+                            wire:model="form.position"
+                            class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                        >
+                            <option value="" disabled selected class="text-neutral-400">Project Manager</option>
+                            <option value="Telekomunikasi">Project Manager</option>
+                            <option value="Transportasi">Data Analyst</option>
+                            <option value="Logistik">Software Developer</option>
+                            <option value="Pertambangan">Digital Marketing Specialist</option>
+                            <option value="Energi">Systems Engineer</option>
+                            <option value="Properti">UI/UX Designer</option>
+                            <option value="Konstruksi">Accountant</option>
+                            <option value="Kesehatan">Human Resources Manager</option>
+                            <option value="Asuransi">Cybersecurity Expert</option>
+                            <option value="Pendidikan">Business Consultant</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </label>
                 </label>
             </fieldset>
 
