@@ -115,17 +115,25 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="grid w-full flex-1 place-items-center">
         <div class="flex flex-col items-center gap-12">
             <figure class="aspect-square w-[354px]">
-                <img
-                    src="/images/illustration/social.png"
-                    alt="social-illustration"
-                    class="aspect-square h-full w-full object-cover object-center"
-                />
+                @if ($this->navigation === 'first-nav')
+                    <img
+                        src="/images/illustration/social-person.png"
+                        alt="social-illustration"
+                        class="aspect-square h-full w-full object-cover object-center"
+                    />
+                @else
+                    <img
+                        src="/images/illustration/social-hand.png"
+                        alt="social-illustration"
+                        class="aspect-square h-full w-full object-cover object-center"
+                    />
+                @endif
             </figure>
             <button
                 wire:click="redirectToAddPage"
                 class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
             >
-                Tambah Perusahaan
+                Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
             </button>
         </div>
     </div>
