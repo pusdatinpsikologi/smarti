@@ -66,7 +66,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function redirectToAddPage()
     {
-        return $this->redirectRoute('access/company/add');
+        $id = $this->navigation === 'first-nav' && 1;
+        $navigation = $this->navigation === 'first-nav' ? 'psychology-ui/{id}/add-staff' : 'company/add';
+        return $this->redirectRoute("access/{$navigation}", $id);
     }
 
     public function changeNavigation(string $navigation)
