@@ -36,10 +36,7 @@ new #[Layout('layouts.app')] class extends Component {
             'Jakarta',
         );
 
-        $this->userPermissionsService->setRoleToSingleStaff(
-            $this->company_id,
-            $payload,
-        );
+        $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
     }
 
     public function addManyStaff()
@@ -67,11 +64,24 @@ new #[Layout('layouts.app')] class extends Component {
             ),
         ];
 
-        $this->userPermissionsService->setRoleToManyStaff(
-            $this->company_id,
-            $payload,
-        );
+        $this->userPermissionsService->setRoleToManyStaff($this->company_id, $payload);
     }
 }; ?>
 
-<div>//</div>
+<main class="flex h-screen flex-col items-center">
+    <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
+        <menu class="flex items-center gap-4 font-medium">
+            <li class="group flex items-center">
+                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
+                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
+                <h3 class="text-gray-800">Akses</h3>
+            </li>
+            <li class="group flex items-center">
+                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
+                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
+                <h3 class="text-blue-ui">Psikologi UI</h3>
+            </li>
+        </menu>
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
+    </hgroup>
+</main>
