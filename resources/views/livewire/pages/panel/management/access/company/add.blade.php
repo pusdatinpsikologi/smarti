@@ -41,16 +41,31 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
 
                 <label for="industry" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="industry" :value="__('Industri')" />
-                    <x-forms.text-input
-                        placeholder="Consumer Goods"
-                        id="industry"
-                        class="mt-1 block w-full"
-                        name="industry"
-                        required
-                        autofocus
-                        wire:model="form.industry"
-                    />
+                    <!-- <x-forms.text-input placeholder="Consumer Goods" id="industry" class="mt-1 block w-full" name="industry" required autofocus wire:model="form.industry"  /> -->
+                    <x-forms.input-label for="industry" :value="__('Industri')" class="font-semibold" />
+                    <label for="form.industry" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
+                        <select
+                            name="form.industry"
+                            id="form.industry"
+                            wire:model="form.industry"
+                            class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                        >
+                            <option value="" disabled selected class="text-neutral-400">Consumer Goods</option>
+                            <option value="Telekomunikasi">Telekomunikasi</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Logistik">Logistik</option>
+                            <option value="Pertambangan">Pertambangan</option>
+                            <option value="Energi">Energi</option>
+                            <option value="Properti">Properti</option>
+                            <option value="Konstruksi">Konstruksi</option>
+                            <option value="Kesehatan">Kesehatan</option>
+                            <option value="Asuransi">Asuransi</option>
+                            <option value="Pendidikan">Pendidikan</option>
+                            <option value="Hukum">Hukum</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </label>
+                    <x-input-error :messages="$errors->get('form.industry')" class="mt-2" />
                 </label>
             </fieldset>
 
