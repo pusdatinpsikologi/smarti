@@ -121,10 +121,13 @@ new #[Layout('layouts.app')] class extends Component {
             </fieldset>
 
             <fieldset class="!mt-8">
-                <button class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white">
+                <button
+                    type="submit"
+                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                >
                     Simpan Perusahaan Baru
                 </button>
-                <button class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
+                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
             </fieldset>
         </form>
     </article>
