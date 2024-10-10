@@ -5,11 +5,14 @@ use Livewire\Attributes\Layout;
 use App\Services\UserPermissionsService;
 use App\Services\CompanyService;
 use App\DTO\Users\UpdateUserRole;
+use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
     public $list_of_user_roles;
     public $list_of_companies;
+
+    public string $navigation = 'first-nav';
 
     public function boot(UserPermissionsService $userPermissionsService, CompanyService $companyService)
     {
@@ -26,6 +29,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
+
+        if (Session::get('navigation')) {
+            $this->navigation = Session::get('navigation');
+        } else {
+            Session::put('navigation', 'first-nav');
+        }
     }
 
     public function updateSingleStaff(string $appId)
@@ -59,9 +68,15 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->redirectRoute('access/company/add');
     }
+
+    public function changeNavigation(string $navigation)
+    {
+        $this->navigation = $navigation;
+        Session::put('navigation', $this->navigation);
+    }
 }; ?>
 
-<div class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
+<div class="flex h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
     <hgroup class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
@@ -74,18 +89,20 @@ new #[Layout('layouts.app')] class extends Component {
                         'border-blue-ui text-blue-ui': navigation === 'first-nav',
                         'border-transparent text-gray-800': navigation !== 'first-nav',
                     }"
+                    wire:click="changeNavigation('first-nav')"
                 >
                     <x-icon-building stroke-width="1.5" class="w-4" />
                     Psikologi UI
                 </li>
                 <li
                     id="second-nav"
-                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-blue-ui px-3 py-2 text-sm font-medium text-blue-ui"
+                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
                     x-on:click="navigation = 'second-nav'"
                     x-bind:class="{
                         'border-blue-ui text-blue-ui': navigation === 'second-nav',
                         'border-transparent text-gray-800': navigation !== 'second-nav',
                     }"
+                    wire:click="changeNavigation('second-nav')"
                 >
                     <x-icon-building-2 stroke-width="1.5" class="w-4" />
                     Perusahaan
