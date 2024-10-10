@@ -120,7 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
             </fieldset>
 
-            <fieldset>
+            <fieldset class="!mt-8">
                 <button class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white">
                     Simpan Perusahaan Baru
                 </button>
