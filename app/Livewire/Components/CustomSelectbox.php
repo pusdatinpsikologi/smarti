@@ -11,10 +11,11 @@ class CustomSelectbox extends Component
     public $selectedOption;
 
     public $options;
+    public $info = null;
 
     public function selectItemPerPage($value)
     {
-        $this->dispatch('changeSelectedOption', $value);
+        $this->dispatch('changeSelectedOption', $value, $this->info);
     }
 
     public function render()

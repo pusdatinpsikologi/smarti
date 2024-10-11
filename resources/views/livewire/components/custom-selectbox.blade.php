@@ -1,4 +1,4 @@
-<label class="relative w-20 select-none rounded-lg border bg-white shadow-text-input">
+<label class="relative block min-w-20 max-w-full select-none rounded-lg border bg-white shadow-text-input">
     <button
         class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
         x-on:click="isDropdownOpen = !isDropdownOpen"
@@ -11,7 +11,7 @@
     </button>
 
     <ul
-        class="medium-scrollbar absolute left-0 top-[45px] flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+        class="medium-scrollbar absolute left-0 top-[45px] z-50 flex max-h-[250px] min-h-fit min-w-[300px] max-w-fit flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
         x-show="isDropdownOpen"
     >
         @foreach ($options as $item)
