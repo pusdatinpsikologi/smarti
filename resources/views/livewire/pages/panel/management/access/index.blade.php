@@ -78,8 +78,8 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<main class="flex h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
-    <hgroup class="relative w-full">
+<main class="flex h-full max-h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
+    <hgroup x-ref="header_main" class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
             <ul class="flex items-center gap-2.5 border-b-2">
@@ -114,29 +114,105 @@ new #[Layout('layouts.app')] class extends Component {
         </nav>
     </hgroup>
 
-    <div class="grid w-full flex-1 place-items-center">
-        <div class="flex flex-col items-center gap-12">
-            <figure class="aspect-square w-[354px]">
-                @if ($this->navigation === 'first-nav')
-                    <img
-                        src="/images/illustration/social-person.png"
-                        alt="social-illustration"
-                        class="aspect-square h-full w-full object-cover object-center"
-                    />
-                @else
-                    <img
-                        src="/images/illustration/social-hand.png"
-                        alt="social-illustration"
-                        class="aspect-square h-full w-full object-cover object-center"
-                    />
-                @endif
-            </figure>
-            <button
-                wire:click="redirectToAddPage"
-                class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
-            >
-                Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
-            </button>
-        </div>
-    </div>
+    <section
+        :style="`max-height: calc(100% - ${$refs.header_main.offsetHeight}px);`"
+        class="grid h-full w-full place-items-center"
+        x-ref="section_main"
+    >
+        <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
+            @if (false)
+                <figure class="aspect-square w-[354px]">
+                    @if ($this->navigation === 'first-nav')
+                        <img
+                            src="/images/illustration/social-person.png"
+                            alt="social-illustration"
+                            class="aspect-square h-full w-full object-cover object-center"
+                        />
+                    @else
+                        <img
+                            src="/images/illustration/social-hand.png"
+                            alt="social-illustration"
+                            class="aspect-square h-full w-full object-cover object-center"
+                        />
+                    @endif
+                </figure>
+                <button
+                    wire:click="redirectToAddPage"
+                    class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+                >
+                    Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
+                </button>
+            @else
+                <hgroup
+                    x-ref="header_article"
+                    class="fixed left-0 top-0 flex w-full flex-row items-center bg-soft-blue-ui px-8 py-4"
+                >
+                    <label
+                        for="search-items"
+                        class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
+                    >
+                        <x-icon-search class="h-3.5 w-3.5" />
+                        <input
+                            id="search-items"
+                            type="search"
+                            placeholder="{{ __('Cari') }}"
+                            class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
+                        />
+                    </label>
+
+                    <label class="relative ml-2.5 w-20 select-none rounded-lg border bg-white shadow-text-input">
+                        <button class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500">
+                            <span class="textgr text-base font-medium" x-text="itemsPerPage"></span>
+
+                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                        </button>
+
+                        <ul class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white">
+                            @foreach (array_fill(0, 5, null) as $key => $item)
+                                <li
+                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
+                                >
+                                    {{ ($key + 1) * 1 }}
+                                    <x-icon-check />
+                                </li>
+                            @endforeach
+                        </ul>
+                    </label>
+
+                    <button
+                        class="ml-auto rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                    >
+                        Tambah Perusahaan
+                    </button>
+                </hgroup>
+
+                <ul class="grid max-h-full grid-cols-12 gap-5 overflow-y-scroll pt-16">
+                    @foreach (array_fill(0, 10, null) as $key => $item)
+                        <li
+                            class="col-span-12 flex cursor-pointer flex-col gap-y-0 overflow-hidden rounded-xl bg-white sm:col-span-6 lg:col-span-4 xl:col-span-3"
+                        >
+                            <figure class="grid aspect-video w-full place-items-center bg-white">
+                                <img
+                                    src="http://localhost:9000/psychoo-app/logo-{{ $key % 4 }}.jpg"
+                                    alt="logo-{{ $key % 4 }}"
+                                    class="grid h-full w-full place-items-center object-cover object-center before:object-center"
+                                />
+                            </figure>
+                            <div class="space-y-2.5 p-5">
+                                <h5 class="line-clamp-1 text-lg font-semibold">PT. Unilever Indonesia</h5>
+                                <h6 class="line-clamp-1">50 Pengguna | 3 Proyek</h6>
+                                <p class="break-all">
+                                    Emilia Regar
+                                    <br />
+                                    Project Manager
+                                    <br />
+                                    emil@email.com
+                                </p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </article>
+    </section>
 </main>
