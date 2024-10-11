@@ -44,7 +44,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->test[$i + 1] = 'default value ' . ($i + 1);
         }
         foreach ($this->testCatgoryFake as $i => $value) {
-            $this->testModalStatus[$i + 1] = false;
+            $this->testModalStatus[$i + 1] = true;
         }
         $this->selectedOption = $this->selectboxOption[0];
     }
@@ -151,9 +151,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                             </div>
                         </div>
-                        <div class="w-full p-[30px] bg-white {{ $this->testModalStatus[$index + 1] ? '' : 'hidden' }}">
+                        <div
+                            class="w-full p-[30px] bg-white rounded-xl {{ $this->testModalStatus[$index + 1] ? '' : 'hidden' }}">
                             <div
-                                class="bg-[#D9ECFB] border border-[#ADDBFF] h-fit w-full rounded-xl px-[30px] pt-[15px]">
+                                class="bg-[#D9ECFB] border  border-[#ADDBFF] h-fit w-full rounded-xl px-[30px] pt-[15px]">
                                 {{-- test list --}}
                                 @for ($j = 1; $j <= 6; $j++)
                                     <div class="w-full h-[46px] items-center flex gap-x-5">
