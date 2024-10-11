@@ -339,7 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
             <button
                 class="h-[46px] w-[149px] shrink-0 rounded-lg border flex items-center gap-x-[10px] bg-[#E9F5FF] text-blue-ui text-[15px] border-blue-ui px-3 py-2 text-sm font-semibold"
                 wire:click="addStaff">
-                <x-icon-plus /> Tambah Staff
+                <x-icon-plus class="text-[1982D2]" /> Tambah Staff
             </button>
         </div>
         {{-- result --}}
