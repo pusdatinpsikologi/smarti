@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use App\DTO\Users\CreateUserRole;
 use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
@@ -13,7 +14,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $company_id;
 
-    public string $navigation = 'first-nav';
+    public $tab;
+    public $tabSelected;
 
     public function boot(UserPermissionsService $userPermissionsService)
     {
@@ -24,10 +26,31 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = $id;
 
-        if (Session::get('navigation')) {
-            $this->navigation = Session::get('navigation');
+        $this->initTab();
+    }
+
+    private function initTab()
+    {
+        $this->tab = [
+            (object) [
+                'key' => 'input',
+                'label' => 'Isi Data',
+                'icon' => 'form-input',
+                'counter' => false,
+            ],
+            (object) [
+                'key' => 'import',
+                'label' => 'Import Data',
+                'icon' => 'import',
+                'counter' => false,
+            ],
+        ];
+
+        if (Session::get('add-staff-tab-selected')) {
+            $this->tabSelected = Session::get('add-staff-tab-selected');
         } else {
-            Session::put('navigation', 'first-nav');
+            Session::put('add-staff-tab-selected');
+            $this->tabSelected = $this->tab[0]->key;
         }
     }
 
@@ -76,10 +99,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->userPermissionsService->setRoleToManyStaff($this->company_id, $payload);
     }
 
-    public function changeNavigation(string $navigation)
+    #[On('changeTab')]
+    function changeTab($tab)
     {
-        $this->navigation = $navigation;
-        Session::put('navigation', $this->navigation);
+        $this->tabSelected = $tab;
+        Session::put('add-staff-tab-selected', $tab);
     }
 }; ?>
 
@@ -101,40 +125,13 @@ new #[Layout('layouts.app')] class extends Component {
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
 
         <nav class="mx-auto mt-8">
-            <ul class="flex items-center gap-2.5 border-b-2">
-                <li
-                    id="first-nav"
-                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
-                    x-on:click="navigation = 'first-nav'"
-                    x-bind:class="{
-                        'border-blue-ui text-blue-ui': navigation === 'first-nav',
-                        'border-transparent text-gray-800': navigation !== 'first-nav',
-                    }"
-                    wire:click="changeNavigation('first-nav')"
-                >
-                    <x-icon-form-input stroke-width="1.5" class="w-4" />
-                    Isi Data
-                </li>
-                <li
-                    id="second-nav"
-                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
-                    x-on:click="navigation = 'second-nav'"
-                    x-bind:class="{
-                        'border-blue-ui text-blue-ui': navigation === 'second-nav',
-                        'border-transparent text-gray-800': navigation !== 'second-nav',
-                    }"
-                    wire:click="changeNavigation('second-nav')"
-                >
-                    <x-icon-import stroke-width="1.5" class="w-4" />
-                    Import Data
-                </li>
-            </ul>
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </nav>
     </hgroup>
 
     <article class="flex w-full flex-col px-12 py-8">
         <form action="" class="space-y-4">
-            @if ($this->navigation === 'first-nav')
+            @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="name" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="name" :value="__('Nama')" />
