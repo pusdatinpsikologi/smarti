@@ -28,10 +28,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(
-            default: route('dashboard', absolute: false),
-            navigate: true,
-        );
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -45,11 +42,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit="login" class="flex flex-col gap-4">
             <!-- Email Address -->
             <div>
-                <x-forms.input-label
-                    for="email"
-                    :value="__('Email')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.email"
                     placeholder="nama@email.com"
@@ -61,19 +54,12 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('form.email')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
 
             <!-- Password -->
             <div class="mt-4">
-                <x-forms.input-label
-                    for="password"
-                    :value="__('Password')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
 
                 <x-forms.text-input-toggle-password
                     wire:model="form.password"
@@ -88,19 +74,10 @@ new #[Layout('layouts.authentication')] class extends Component {
                 />
 
                 <div class="float-right mt-2">
-                    <a
-                        href="/forgot-password"
-                        class="text-sm font-medium text-blue-ui"
-                        wire:navigate
-                    >
-                        Lupa Password
-                    </a>
+                    <a href="/forgot-password" class="text-sm font-medium text-blue-ui" wire:navigate>Lupa Password</a>
                 </div>
 
-                <x-input-error
-                    :messages="$errors->get('form.password')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('form.password')" class="mt-2" />
             </div>
 
             <!-- Remember Me -->
@@ -126,16 +103,14 @@ new #[Layout('layouts.authentication')] class extends Component {
                 --}}
 
                 <div>
-                    <x-primary-button
-                        class="w-full px-4 py-[14px] text-sm text-white"
-                    >
+                    <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                         {{ __('Login') }}
-                    </x-primary-button>
+                    </x-buttons.primary-button>
                     <div class="pt-2">
                         <p class="text-center">atau Login dengan</p>
                     </div>
                 </div>
-                <x-primary-button
+                <x-buttons.primary-button
                     class="w-full border-gray-200 bg-white px-4 py-[14px] text-sm text-gray-800 hover:bg-gray-100"
                 >
                     <div class="flex justify-center gap-2">
@@ -147,7 +122,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                             <x-icon-chevron-right />
                         </div>
                     </div>
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>
@@ -155,13 +130,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>
                 Belum punya akun?
-                <a
-                    href="/register"
-                    wire:navigate
-                    class="font-bold text-blue-600"
-                >
-                    Daftar
-                </a>
+                <a href="/register" wire:navigate class="font-bold text-blue-600">Daftar</a>
             </span>
         </div>
         <div class="fixed bottom-5 right-10">

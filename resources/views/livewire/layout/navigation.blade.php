@@ -57,9 +57,9 @@ new class extends Component {
                 <x-slot name="content">
                     <!-- Authentication -->
                     <button wire:click="logout" class="w-full text-start">
-                        <x-dropdown-link>
+                        <x-navigations.dropdown-link>
                             {{ __('Log Out') }}
-                        </x-dropdown-link>
+                        </x-navigations.dropdown-link>
                     </button>
                 </x-slot>
             </x-dropdown>
@@ -71,12 +71,7 @@ new class extends Component {
                 @click="open = ! open"
                 class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none dark:text-gray-500 dark:hover:bg-gray-900 dark:hover:text-gray-400 dark:focus:bg-gray-900 dark:focus:text-gray-400"
             >
-                <svg
-                    class="h-6 w-6"
-                    stroke="currentColor"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                >
+                <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                     <path
                         :class="{'hidden': open, 'inline-flex': ! open }"
                         class="inline-flex"
@@ -101,13 +96,13 @@ new class extends Component {
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="space-y-1 pb-3 pt-2">
-            <x-responsive-nav-link
+            <x-navigations.responsive-nav-link
                 :href="route('dashboard')"
                 :active="request()->routeIs('dashboard')"
                 wire:navigate
             >
                 {{ __('Dashboard') }}
-            </x-responsive-nav-link>
+            </x-navigations.responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
@@ -125,15 +120,15 @@ new class extends Component {
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile')" wire:navigate>
+                <x-navigations.responsive-nav-link :href="route('profile')" wire:navigate>
                     {{ __('Profile') }}
-                </x-responsive-nav-link>
+                </x-navigations.responsive-nav-link>
 
                 <!-- Authentication -->
                 <button wire:click="logout" class="w-full text-start">
-                    <x-responsive-nav-link>
+                    <x-navigations.responsive-nav-link>
                         {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    </x-navigations.responsive-nav-link>
                 </button>
             </div>
         </div>

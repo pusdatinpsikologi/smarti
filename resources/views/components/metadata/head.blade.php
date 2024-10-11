@@ -1,7 +1,7 @@
 <head>
-    <x-meta />
+    <x-metadata.meta />
 
-    <x-styles />
+    <x-metadata.styles />
 
     <title>{{ config('app.name', 'SMARTI UI') }}</title>
 

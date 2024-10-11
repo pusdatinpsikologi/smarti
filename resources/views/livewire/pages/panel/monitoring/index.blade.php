@@ -198,9 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="flex h-screen flex-col overflow-y-auto p-8">
-    <h2 class="font-quicksand text-3xl font-bold" wire:click="show">
-        Monitoring
-    </h2>
+    <h2 class="font-quicksand text-3xl font-bold" wire:click="show">Monitoring</h2>
     <div x-data="{ isDropdownOpen: false }" class="mt-[25px] flex">
         <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
@@ -234,32 +232,20 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
         </div>
     </div>
-    <div
-        class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4"
-    >
+    <div class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4">
         @foreach ($this->companyData as $object)
-            <div
-                class="flex max-h-fit min-h-[543px] w-[316px] flex-col overflow-hidden rounded-xl border bg-white"
-            >
+            <div class="flex max-h-fit min-h-[543px] w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                 <div class="h-[200px] w-full">
-                    <img
-                        src="/images/minat-karir-img.jpg"
-                        alt="thumbnail test"
-                        class="h-full w-full object-cover"
-                    />
+                    <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
                 </div>
 
-                <div
-                    class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]"
-                >
+                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
                     <div class="">
                         <h1 class="text-base font-semibold">
                             {{-- {{ $test->name }} --}}
                             {{ $object['test'] }}
                         </h1>
-                        <p class="text-xs font-normal text-[#6B7280]">
-                            Kode Tes: 987654
-                        </p>
+                        <p class="text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
                         <p class="text-xs font-normal text-[#6B7280]">
                             {{ $object['company']['code'] }} -
                             {{ $object['company']['name'] }}
@@ -267,20 +253,15 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <p class="text-sm font-normal">
                         {{-- {{ $test->description }} --}}
-                        Tes Intelegensi digunakan untuk penilaian tingkat
-                        kemampuan kognitif seseorang, yang mencakup kemampuan
-                        verbal, numerik, dan spasial.
+                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
+                        kemampuan verbal, numerik, dan spasial.
                     </p>
                     <div class="flex items-center">
                         <p class="text-xs font-medium">Jadwal Tes</p>
-                        <div
-                            class="ml-[16px] h-[1px] flex-1 bg-slate-400"
-                        ></div>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                     </div>
 
-                    <div
-                        class="flex h-[48px] w-full items-center justify-between"
-                    >
+                    <div class="flex h-[48px] w-full items-center justify-between">
                         <div class="">
                             <div class="mb-[8px] flex">
                                 <x-icon-calendar-check-2 />
@@ -303,13 +284,13 @@ new #[Layout('layouts.app')] class extends Component {
                     {{-- btootm --}}
                     <div class="font-bold">
                         <a href="/monitoring/detail">
-                            <x-primary-button
+                            <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
                                 class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent"
                             >
                                 20 Peserta
-                            </x-primary-button>
+                            </x-buttons.primary-button>
                         </a>
                     </div>
                 </div>

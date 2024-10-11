@@ -28,27 +28,19 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->validate([
             'token' => ['required'],
             'email' => ['required', 'string', 'email'],
-            'password' => [
-                'required',
-                'string',
-                'confirmed',
-                Rules\Password::defaults(),
-            ],
+            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $status = Password::reset(
-            $this->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user) {
-                $user
-                    ->forceFill([
-                        'password' => Hash::make($this->password),
-                        'remember_token' => Str::random(60),
-                    ])
-                    ->save();
+        $status = Password::reset($this->only('email', 'password', 'password_confirmation', 'token'), function ($user) {
+            $user
+                ->forceFill([
+                    'password' => Hash::make($this->password),
+                    'remember_token' => Str::random(60),
+                ])
+                ->save();
 
-                event(new PasswordReset($user));
-            },
-        );
+            event(new PasswordReset($user));
+        });
 
         if ($status != Password::PASSWORD_RESET) {
             $this->addError('email', __($status));
@@ -68,11 +60,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         <form wire:submit="resetPassword">
             <div class="mt-4">
-                <x-forms.input-label
-                    for="password"
-                    :value="__('Password')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
 
                 <x-forms.text-input-toggle-password
                     wire:model="password"
@@ -104,18 +92,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="new-password"
                 />
 
-                <x-input-error
-                    :messages="$errors->get('password')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
             <div class="mt-4 flex items-center justify-end">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Reset Password') }}
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>

@@ -32,10 +32,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->profile->phone_number = $user->phone_number ?? '';
         $this->profile->gender = $user->gender ?? '';
         $this->profile->birthplace = $user->birthplace ?? '';
-        $this->profile->birthdate =
-            $user->birthdate === null
-                ? date('Y-m-d')
-                : $user->birthdate->format('Y-m-d');
+        $this->profile->birthdate = $user->birthdate === null ? date('Y-m-d') : $user->birthdate->format('Y-m-d');
         $this->profile->education = $user->education ?? '';
         $this->profile->major = $user->major ?? '';
         $this->profile->address = $user->address ?? '';
@@ -75,9 +72,7 @@ new #[Layout('layouts.app')] class extends Component {
         $user = Auth::user();
 
         if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(
-                default: route('dashboard', absolute: false),
-            );
+            $this->redirectIntended(default: route('dashboard', absolute: false));
 
             return;
         }
@@ -91,11 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         try {
             $validated = $this->validate([
-                'current_password' => [
-                    'required',
-                    'string',
-                    'current_password',
-                ],
+                'current_password' => ['required', 'string', 'current_password'],
             ]);
             $this->showModal = false;
             $this->showNewPasswordModal = true;
@@ -124,12 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         try {
             $validated = $this->validate([
-                'password' => [
-                    'required',
-                    'string',
-                    Password::defaults(),
-                    'confirmed',
-                ],
+                'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             ]);
             $this->showNewPasswordModal = false;
         } catch (ValidationException $e) {
@@ -155,9 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="mx-auto flex flex-col gap-[60px]">
                 <section class="flex flex-col gap-4">
                     <div>
-                        <h2
-                            class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100"
-                        >
+                        <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
                             {{ __('Akun Anda') }}
                         </h2>
                         <livewire:components.divider />
@@ -165,11 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-1">
-                            <x-forms.input-label
-                                for="name"
-                                :value="__('Nama Lengkap')"
-                                class="font-semibold"
-                            />
+                            <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
                             <x-forms.text-input
                                 wire:model="profile.name"
                                 id="name"
@@ -180,19 +160,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 autofocus
                                 autocomplete="name"
                             />
-                            <x-input-error
-                                class="mt-2"
-                                :messages="$errors->get('profile.name')"
-                            />
+                            <x-forms.input-error class="mt-2" :messages="$errors->get('profile.name')" />
                         </div>
 
                         <div class="flex gap-5">
                             <div class="flex flex-1 flex-col gap-1">
-                                <x-forms.input-label
-                                    for="email"
-                                    :value="__('Email')"
-                                    class="font-semibold"
-                                />
+                                <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
 
                                 <x-forms.text-input
                                     wire:model="profile.email"
@@ -203,16 +176,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     required
                                     autocomplete="username"
                                 />
-                                <x-input-error
-                                    class="mt-2"
-                                    :messages="$errors->get('profile.email')"
-                                />
+                                <x-forms.input-error class="mt-2" :messages="$errors->get('profile.email')" />
 
                                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
                                     <div>
-                                        <p
-                                            class="mt-2 text-sm text-gray-800 dark:text-gray-200"
-                                        >
+                                        <p class="mt-2 text-sm text-gray-800 dark:text-gray-200">
                                             {{ __('Your email address is unverified.') }}
 
                                             <button
@@ -224,9 +192,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         </p>
 
                                         @if (session('status') === 'verification-link-sent')
-                                            <p
-                                                class="mt-2 text-sm font-medium text-green-600 dark:text-green-400"
-                                            >
+                                            <p class="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
                                                 {{ __('A new verification link has been sent to your email address.') }}
                                             </p>
                                         @endif
@@ -235,11 +201,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex flex-1 flex-col gap-1">
-                                <x-forms.input-label
-                                    for="email"
-                                    :value="__('Password')"
-                                    class="font-semibold"
-                                />
+                                <x-forms.input-label for="email" :value="__('Password')" class="font-semibold" />
 
                                 <div class="relative">
                                     <x-forms.text-input
@@ -251,45 +213,24 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     {{-- confirm password modal --}}
                                     <div wire:key="{{ rand() }}">
-                                        <div
-                                            x-data="{ modalOpen: $wire.entangle('showModal') }"
-                                        >
-                                            <x-primary-button
+                                        <div x-data="{ modalOpen: $wire.entangle('showModal') }">
+                                            <x-buttons.primary-button
                                                 type="button"
                                                 wire:click="showPasswordModal"
                                                 class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
                                             >
                                                 Ubah Password
-                                            </x-primary-button>
-                                            <x-forms.modal
-                                                modalOpen="modalOpen"
-                                            >
-                                                <form
-                                                    wire:submit="confirmCurrentPassword"
-                                                >
-                                                    <div
-                                                        class="mt-4 flex flex-col gap-4"
-                                                    >
-                                                        <div
-                                                            class="flex items-center justify-center"
-                                                        >
+                                            </x-buttons.primary-button>
+                                            <x-forms.modal modalOpen="modalOpen">
+                                                <form wire:submit="confirmCurrentPassword">
+                                                    <div class="mt-4 flex flex-col gap-4">
+                                                        <div class="flex items-center justify-center">
                                                             <x-icon-pass-key />
                                                         </div>
-                                                        <div
-                                                            class="flex flex-col gap-2 text-center"
-                                                        >
-                                                            <span
-                                                                class="text-2xl font-bold"
-                                                            >
-                                                                Ubah Password
-                                                            </span>
-                                                            <p
-                                                                class="font-medium text-secondary-gray"
-                                                            >
-                                                                Masukan password
-                                                                lama Anda
-                                                                sebelum ubah
-                                                                password
+                                                        <div class="flex flex-col gap-2 text-center">
+                                                            <span class="text-2xl font-bold">Ubah Password</span>
+                                                            <p class="font-medium text-secondary-gray">
+                                                                Masukan password lama Anda sebelum ubah password
                                                             </p>
                                                         </div>
 
@@ -301,26 +242,24 @@ new #[Layout('layouts.app')] class extends Component {
                                                             type="password"
                                                             class="flex w-full flex-1"
                                                         />
-                                                        <x-input-error
+                                                        <x-forms.input-error
                                                             class="mt-2"
                                                             :messages="$errors->get('current_password')"
                                                         />
-                                                        <div
-                                                            class="flex items-center justify-center gap-4"
-                                                        >
-                                                            <x-secondary-button
+                                                        <div class="flex items-center justify-center gap-4">
+                                                            <x-buttons.secondary-button
                                                                 type="submit"
                                                                 class="h-[38px] text-sm font-semibold"
                                                             >
                                                                 {{ __('Konfirmasi') }}
-                                                            </x-secondary-button>
-                                                            <x-primary-button
+                                                            </x-buttons.secondary-button>
+                                                            <x-buttons.primary-button
                                                                 type="button"
                                                                 class="h-[38px] w-[75px] text-white"
                                                                 wire:click="cancelChangePassword"
                                                             >
                                                                 {{ __('Cancel') }}
-                                                            </x-primary-button>
+                                                            </x-buttons.primary-button>
                                                         </div>
                                                     </div>
                                                 </form>
@@ -330,46 +269,22 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     {{-- create new password modal --}}
                                     <div wire:key="{{ rand() }}">
-                                        <div
-                                            x-data="{ modalOpen: $wire.entangle('showNewPasswordModal') }"
-                                        >
-                                            <x-forms.modal
-                                                modalOpen="modalOpen"
-                                            >
-                                                <form
-                                                    wire:submit="updatePassword"
-                                                >
-                                                    <div
-                                                        class="mt-4 flex flex-col gap-4"
-                                                    >
-                                                        <div
-                                                            class="flex items-center justify-center"
-                                                        >
+                                        <div x-data="{ modalOpen: $wire.entangle('showNewPasswordModal') }">
+                                            <x-forms.modal modalOpen="modalOpen">
+                                                <form wire:submit="updatePassword">
+                                                    <div class="mt-4 flex flex-col gap-4">
+                                                        <div class="flex items-center justify-center">
                                                             <x-icon-pass-key />
                                                         </div>
 
-                                                        <div
-                                                            class="flex flex-col gap-2 text-center"
-                                                        >
-                                                            <span
-                                                                class="text-2xl font-bold"
-                                                            >
-                                                                Buat Password
-                                                                Baru
-                                                            </span>
-                                                            <p
-                                                                class="font-medium text-secondary-gray"
-                                                            >
-                                                                Masukan password
-                                                                baru Anda dan
-                                                                konfirmasi
-                                                                password
+                                                        <div class="flex flex-col gap-2 text-center">
+                                                            <span class="text-2xl font-bold">Buat Password Baru</span>
+                                                            <p class="font-medium text-secondary-gray">
+                                                                Masukan password baru Anda dan konfirmasi password
                                                             </p>
                                                         </div>
 
-                                                        <div
-                                                            class="flex flex-col gap-2"
-                                                        >
+                                                        <div class="flex flex-col gap-2">
                                                             <x-forms.input-label
                                                                 for="password"
                                                                 :value="__('Password Baru')"
@@ -383,7 +298,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 type="password"
                                                                 class="flex w-full flex-1"
                                                             />
-                                                            <x-input-error
+                                                            <x-forms.input-error
                                                                 class="mt-2"
                                                                 :messages="$errors->get('password')"
                                                             />
@@ -401,28 +316,26 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 type="password"
                                                                 class="flex w-full flex-1"
                                                             />
-                                                            <x-input-error
+                                                            <x-forms.input-error
                                                                 class="mt-2"
                                                                 :messages="$errors->get('password_confirmation')"
                                                             />
                                                         </div>
 
-                                                        <div
-                                                            class="flex items-center justify-center gap-4"
-                                                        >
-                                                            <x-secondary-button
+                                                        <div class="flex items-center justify-center gap-4">
+                                                            <x-buttons.secondary-button
                                                                 type="submit"
                                                                 class="h-[38px] text-sm font-semibold"
                                                             >
                                                                 {{ __('Ubah Password') }}
-                                                            </x-secondary-button>
-                                                            <x-primary-button
+                                                            </x-buttons.secondary-button>
+                                                            <x-buttons.primary-button
                                                                 type="button"
                                                                 class="h-[38px] w-[75px] text-white"
                                                                 wire:click="cancelChangePassword"
                                                             >
                                                                 {{ __('Cancel') }}
-                                                            </x-primary-button>
+                                                            </x-buttons.primary-button>
                                                         </div>
                                                     </div>
                                                 </form>
@@ -437,9 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <section class="flex flex-col gap-4">
                     <div>
-                        <h2
-                            class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100"
-                        >
+                        <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
                             {{ __('Data Anda') }}
                         </h2>
                         <livewire:components.divider />
@@ -465,14 +376,8 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex flex-1 flex-col gap-2">
-                                <x-forms.input-label
-                                    for="gender"
-                                    :value="__('Jenis Kelamin')"
-                                    class="font-semibold"
-                                />
-                                <x-forms.select-box
-                                    wire:model.fill="profile.gender"
-                                >
+                                <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
+                                <x-forms.select-box wire:model.fill="profile.gender">
                                     <option value="pria">Pria</option>
                                     <option value="wanita">Wanita</option>
                                 </x-forms.select-box>
@@ -512,10 +417,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
 
-                        <div
-                            class="flex gap-5"
-                            x-data="{ education: @entangle('profile.education') }"
-                        >
+                        <div class="flex gap-5" x-data="{ education: @entangle('profile.education') }">
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label
                                     for="education"
@@ -523,10 +425,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.select-box
-                                    wire:model="profile.education"
-                                    x-model="education"
-                                >
+                                <x-forms.select-box wire:model="profile.education" x-model="education">
                                     <option value="SD">SD</option>
                                     <option value="SMP">SMP</option>
                                     <option value="SMA">SMA</option>
@@ -541,11 +440,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex flex-1 flex-col gap-1">
-                                <x-forms.input-label
-                                    for="major"
-                                    :value="__('Jurusan')"
-                                    class="font-semibold"
-                                />
+                                <x-forms.input-label for="major" :value="__('Jurusan')" class="font-semibold" />
                                 <x-forms.text-input
                                     wire:model="profile.major"
                                     id="major"
@@ -574,15 +469,9 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <div class="flex gap-5">
                             <div class="flex flex-1 flex-col gap-2">
-                                <x-forms.input-label
-                                    for="province"
-                                    :value="__('Provinsi')"
-                                    class="font-semibold"
-                                />
+                                <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
 
-                                <x-forms.select-box
-                                    wire:model="profile.province"
-                                >
+                                <x-forms.select-box wire:model="profile.province">
                                     <option value="jakarta">Jakarta</option>
                                     <option value="jabar">Jawa Barat</option>
                                     <option value="jatim">Jawa Timur</option>
@@ -590,11 +479,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex flex-1 flex-col gap-1">
-                                <x-forms.input-label
-                                    for="city"
-                                    :value="__('Kota')"
-                                    class="font-semibold"
-                                />
+                                <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
                                 <x-forms.select-box wire:model="profile.city">
                                     <option value="depok">Depok</option>
                                     <option value="jakarta">Jakarta</option>
@@ -606,9 +491,9 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <x-primary-button class="px-4 py-[14px] text-sm text-white">
+                <x-buttons.primary-button class="px-4 py-[14px] text-sm text-white">
                     {{ __('Perbaharui Data') }}
-                </x-primary-button>
+                </x-buttons.primary-button>
 
                 <x-action-message class="me-3" on="profile-updated">
                     {{ __('Berhasil perbaharui data anda.') }}
@@ -621,9 +506,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div wire:key="{{ rand() }}">
             <div x-data="{ toastOpen: false }">
-                <x-toast toastOpen="toastOpen">
-                    Berhasil perbaharui data anda.
-                </x-toast>
+                <x-toast toastOpen="toastOpen">Berhasil perbaharui data anda.</x-toast>
             </div>
         </div>
     </div>

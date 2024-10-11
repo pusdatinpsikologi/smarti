@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <x-head />
+    <x-metadata.head />
 
-    <x-body>
+    <x-metadata.body>
         <div class="relative flex min-h-screen dark:bg-gray-900">
-            <div class="absolute top-7 right-14">
+            <div class="absolute right-14 top-7">
                 <livewire:layout.navigation />
             </div>
 
@@ -20,9 +20,9 @@
                 <livewire:components.sidebar />
             </div>
 
-            <div class="min-h-full overflow-hidden w-full pl-52">
+            <div class="min-h-full w-full overflow-hidden pl-52">
                 {{ $slot }}
             </div>
         </div>
-    </x-body>
+    </x-metadata.body>
 </html>

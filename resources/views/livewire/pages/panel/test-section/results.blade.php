@@ -21,9 +21,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public function mount($id)
     {
         $this->testId = $id;
-        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId(
-            $this->testId,
-        );
+        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId($this->testId);
 
         $subtestScore = (int) Session::get('subtestScore');
         $this->readingComprehensionScore = (string) $subtestScore;
@@ -53,9 +51,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     <blockquote class="col-span-12 mb-0.5">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-px text-3xl font-bold text-black-ui">
-            Hasil Tes
-        </h2>
+        <h2 class="leading mt-px text-3xl font-bold text-black-ui">Hasil Tes</h2>
     </blockquote>
 
     <article class="col-span-3 flex flex-col items-start justify-start gap-4">
@@ -63,12 +59,8 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <ul class="w-full">
             @foreach ($this->listOfSubtest as $item)
-                <li
-                    class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium"
-                >
-                    <span
-                        class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"
-                    ></span>
+                <li class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium">
+                    <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                     {{ $item->measuring_instrument }}
                 </li>
             @endforeach
@@ -89,17 +81,11 @@ new #[Layout('layouts.test-base')] class extends Component {
     <article class="col-span-6">
         <ul class="overflow-hidden rounded-xl border">
             @foreach ($this->listOfSubtest as $item)
-                <li
-                    class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50"
-                >
-                    <span
-                        class="grid place-items-center rounded-full bg-teal-100 p-[5px]"
-                    >
+                <li class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
+                    <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
                         <x-icon-check class="h-4 w-4 text-teal-800" />
                     </span>
-                    <p
-                        class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui"
-                    >
+                    <p class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui">
                         {{ $item->measuring_instrument }}
                         <span class="ml-auto text-xl font-semibold">
                             {{ $readingComprehensionScore }}
@@ -119,18 +105,12 @@ new #[Layout('layouts.test-base')] class extends Component {
             <hr class="w-full" />
         </div>
 
-        <fieldset
-            class="rounded-xl border bg-white p-5 text-center shadow-text-input"
-        >
-            <h6 class="text-[50px] font-semibold leading-none text-blue-600">
-                100
-            </h6>
+        <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+            <h6 class="text-[50px] font-semibold leading-none text-blue-600">100</h6>
             <p class="text-lg font-normal">Diatas rata-rata</p>
         </fieldset>
 
-        <x-primary-button class="mt-7 px-4 py-2 text-white">
-            Lihat Laporan
-        </x-primary-button>
+        <x-buttons.primary-button class="mt-7 px-4 py-2 text-white">Lihat Laporan</x-buttons.primary-button>
     </article>
 
     <br class="col-span-1" />

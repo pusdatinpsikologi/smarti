@@ -11,9 +11,7 @@
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
-        <h6 class="mt-14 text-base font-semibold" wire:click="debug">
-            Penyelesaian
-        </h6>
+        <h6 class="mt-14 text-base font-semibold" wire:click="debug">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
             {{ $this->questionInstruction }}
@@ -52,24 +50,19 @@
             Sebelumnya
         </button>
         <fieldset class="text-center">
-            <p class="mb-[10px] text-sm font-semibold">
-                Total soal {{ $this->totalQuestions ?? '' }}
-            </p>
+            <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions
-                :questions="$questionsLists"
-                :question-at="$questionAt"
-            />
+            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)
-            <x-primary-button
+            <x-buttons.primary-button
                 type="button"
                 wire:click="submit"
                 class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
             >
                 Selesai
-            </x-primary-button>
+            </x-buttons.primary-button>
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"

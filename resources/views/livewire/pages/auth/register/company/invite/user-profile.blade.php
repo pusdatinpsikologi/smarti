@@ -15,10 +15,8 @@ new #[Layout('layouts.authentication')] class extends Component {
     public LoginForm $hidden;
     public $breadcrumbs = [];
 
-    public function boot(
-        UserService $userService,
-        RandomizeService $randomizeService,
-    ) {
+    public function boot(UserService $userService, RandomizeService $randomizeService)
+    {
         $this->userService = $userService;
         $this->randomizeService = $randomizeService;
     }
@@ -65,32 +63,21 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->hidden->authenticate();
 
         Session::regenerate();
-        $this->redirectIntended(
-            default: route('dashboard', absolute: false),
-            navigate: true,
-        );
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 };
 ?>
 
 <div class="grid h-full place-items-center">
-    <div
-        class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
-    >
+    <div class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10">
         <div>
-            <livewire:components.breadcrumbs
-                :breadcrumbs="$this->breadcrumbs"
-            />
+            <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
         <form wire:submit="login" class="flex flex-col gap-[30px]">
             <div>
-                <x-forms.input-label
-                    for="form.name"
-                    :value="__('Name')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="form.name" :value="__('Name')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.name"
                     placeholder="Emilia"
@@ -102,18 +89,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('form.name')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
             </div>
 
             <div>
-                <x-forms.input-label
-                    for="form.email"
-                    :value="__('Email')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="form.email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.email"
                     placeholder="me@emailia.com"
@@ -125,18 +105,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('form.email')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
 
             <div class="mt-4">
-                <x-forms.input-label
-                    for="form.password"
-                    :value="__('Password')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="form.password" :value="__('Password')" class="font-semibold" />
 
                 <x-forms.text-input-toggle-password
                     wire:model="form.password"
@@ -162,18 +135,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="current-password"
                 />
 
-                <x-input-error
-                    :messages="$errors->get('form.password')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('form.password')" class="mt-2" />
             </div>
 
             <div class="mt-10">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     Lanjut
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>

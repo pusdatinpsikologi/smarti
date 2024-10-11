@@ -15,10 +15,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $user = session()->get('user-data');
         $this->emailAddress = $user->email;
         if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(
-                default: route('dashboard', absolute: false),
-                navigate: true,
-            );
+            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
 
             return;
         }
@@ -71,10 +68,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $rCooldown = Session::get('resend_cooldown');
 
         if ($rCooldown && now()->lessThanOrEqualTo($rCooldown)) {
-            session()->flash(
-                'error',
-                'Tunggu sebentar untuk mengirim ulang code.',
-            );
+            session()->flash('error', 'Tunggu sebentar untuk mengirim ulang code.');
             return;
         }
         Session::put('resend_cooldown', now()->addSeconds(10));
@@ -103,34 +97,25 @@ new #[Layout('layouts.authentication')] class extends Component {
 <div class="flex h-full place-items-center">
     <div class="mx-auto my-28 flex w-[400px] flex-col">
         <h2 class="text-2xl font-medium">Verifikasi</h2>
-        <p
-            class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400"
-        >
+        <p class="mb-[40px] text-sm font-semibold text-gray-600 dark:text-gray-400">
             {{ __('Kode verifikasi sudah dikirimkan ke email Anda ' . $emailAddress) }}
         </p>
 
         @if (session('message'))
-            <div
-                class="mb-10 text-sm font-medium text-green-600 dark:text-green-400"
-            >
+            <div class="mb-10 text-sm font-medium text-green-600 dark:text-green-400">
                 {{ session('message') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div
-                class="mb-10 text-sm font-medium text-red-600 dark:text-red-400"
-            >
+            <div class="mb-10 text-sm font-medium text-red-600 dark:text-red-400">
                 {{ session('error') }}
             </div>
         @endif
 
         <form wire:submit.prevent="verifyCode">
             <div>
-                <x-forms.input-label
-                    for="verify"
-                    :value="__('Kode Verifikasi')"
-                />
+                <x-forms.input-label for="verify" :value="__('Kode Verifikasi')" />
                 <x-forms.text-input
                     wire:model="inputCode"
                     id="verify"
@@ -141,18 +126,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     required
                     autofocus
                 />
-                <x-input-error
-                    :messages="$errors->get('verify')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('verify')" class="mt-2" />
             </div>
 
             <div class="mt-10 flex items-center justify-between">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Verifikasi') }}
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>

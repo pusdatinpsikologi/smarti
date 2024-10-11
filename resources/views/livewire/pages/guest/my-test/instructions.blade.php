@@ -34,13 +34,8 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->test_code = request()->query('test_code');
 
         $this->subtestId = $subtestId;
-        $this->allSubtest = $this->testServicesForGuest->getAllSubtestbyTestId(
-            $this->testId,
-        );
-        $this->subtest = $this->testServicesForGuest->getSubtestById(
-            $id,
-            $this->subtestId,
-        );
+        $this->allSubtest = $this->testServicesForGuest->getAllSubtestbyTestId($this->testId);
+        $this->subtest = $this->testServicesForGuest->getSubtestById($id, $this->subtestId);
 
         $this->breadcrumbs = [
             (object) [
@@ -81,18 +76,12 @@ new #[Layout('layouts.guest')] class extends Component {
     class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
     :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
-    <div
-        class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md"
-        x-show="isEnsure"
-    ></div>
+    <div class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md" x-show="isEnsure"></div>
     <article
         class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
         x-show="isEnsure"
     >
-        <button
-            class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]"
-            x-on:click="isEnsure = false"
-        >
+        <button class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]" x-on:click="isEnsure = false">
             <x-icon-x class="h-4 w-4" />
         </button>
 
@@ -129,47 +118,31 @@ new #[Layout('layouts.guest')] class extends Component {
         </dl>
 
         <div class="mt-5">
-            <button
-                class="rounded-lg border px-4 py-2 shadow-text-input"
-                x-on:click="isEnsure = false"
-            >
+            <button class="rounded-lg border px-4 py-2 shadow-text-input" x-on:click="isEnsure = false">
                 Batal
             </button>
 
-            <x-primary-button
-                class="rounded-lg px-4 py-2 text-white shadow-text-input"
-                wire:click="startTest"
-            >
+            <x-buttons.primary-button class="rounded-lg px-4 py-2 text-white shadow-text-input" wire:click="startTest">
                 Ya, Mulai
-            </x-primary-button>
+            </x-buttons.primary-button>
         </div>
     </article>
 
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-            Persiapan Tes
-        </h2>
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Persiapan Tes</h2>
     </blockquote>
 
     <article
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
-        <figure
-            class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800"
-        >
-            <video
-                id="videoPreview"
-                class="h-full w-full bg-white"
-                autoplay
-            ></video>
+        <figure class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800">
+            <video id="videoPreview" class="h-full w-full bg-white" autoplay></video>
         </figure>
 
         <dl>
-            <dt class="mt-5 text-nowrap text-base font-semibold">
-                Total Waktu
-            </dt>
+            <dt class="mt-5 text-nowrap text-base font-semibold">Total Waktu</dt>
             <dd class="mt-4 text-base font-normal">± 50 menit - 1 jam</dd>
         </dl>
 
@@ -199,9 +172,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         </h6>
 
                         @if ($this->subtestId == $item->id)
-                            <p class="mt-1 text-tertiary-gray">
-                                15 Soal - 10 menit
-                            </p>
+                            <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
                         @endif
                     </blockquote>
                 </li>
@@ -209,25 +180,19 @@ new #[Layout('layouts.guest')] class extends Component {
         </ul>
     </article>
 
-    <article
-        class="grow basis-8/12 space-y-8 py-5 text-gray-800"
-        x-data="{ isAgree: false }"
-    >
+    <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
         <h4 class="text-nowrap font-semibold">Petunjuk Umum</h4>
         <p class="mt-8 w-10/12 text-sm">
-            Kesamaan mengukur pemikiran logis, pembentukan konsep verbal dan
-            penalaran abstrak verbal. Dua objek atau konsep yang serupa tetapi
-            berbeda disajikan, dan siswa diminta untuk menceritakan persamaan
-            atau perbedaannya.
+            Kesamaan mengukur pemikiran logis, pembentukan konsep verbal dan penalaran abstrak verbal. Dua objek atau
+            konsep yang serupa tetapi berbeda disajikan, dan siswa diminta untuk menceritakan persamaan atau
+            perbedaannya.
             <br />
             <br />
             Kesamaan adalah sub-tes inti Pemahaman Verbal tanpa batas waktu.
         </p>
 
         <h5 class="text-nowrap font-semibold">Contoh</h5>
-        <blockquote
-            class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input"
-        >
+        <blockquote class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input">
             <p class="mt-0 text-sm text-tertiary-gray">
                 Bagaimana kemarahan dan kegembiraan serupa?
                 <span
@@ -247,9 +212,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     disabled="disabled"
                     checked="checked"
                 />
-                <span class="select-none font-medium">
-                    Situasi eksternal tidak pernah mempengaruhi emosi
-                </span>
+                <span class="select-none font-medium">Situasi eksternal tidak pernah mempengaruhi emosi</span>
             </label>
             <label
                 for="answer_1"
@@ -276,8 +239,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     disabled="disabled"
                 />
                 <span class="select-none font-medium">
-                    Hubungan interpersonal tidak berkontribusi pada munculnya
-                    emosi
+                    Hubungan interpersonal tidak berkontribusi pada munculnya emosi
                 </span>
             </label>
             <label
@@ -290,19 +252,17 @@ new #[Layout('layouts.guest')] class extends Component {
                     class="cursor-pointer rounded accent-badge-blue disabled:cursor-not-allowed"
                     disabled="disabled"
                 />
-                <span class="select-none font-medium">
-                    Tuntutan dan harapan dapat menjadi penyebabemosi
-                </span>
+                <span class="select-none font-medium">Tuntutan dan harapan dapat menjadi penyebabemosi</span>
             </label>
         </blockquote>
 
-        <x-primary-button
+        <x-buttons.primary-button
             type="button"
             class="select-none px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test
-        </x-primary-button>
+        </x-buttons.primary-button>
     </article>
 </section>
 

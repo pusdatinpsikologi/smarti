@@ -47,11 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function buy()
     {
-        $this->redirectRoute(
-            'digital-psychotest/{id}/detail/confirmation',
-            $this->testId,
-            navigate: true,
-        );
+        $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
     }
 }; ?>
 
@@ -67,14 +63,8 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source
-                    media="(width >= 0px)"
-                    srcset="{{ $this->test->thumbnail }}"
-                />
-                <img
-                    src="{{ $this->test->thumbnail }}"
-                    alt="Thumbnail - Test Intelegensi (IQ)"
-                />
+                <source media="(width >= 0px)" srcset="{{ $this->test->thumbnail }}" />
+                <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - Test Intelegensi (IQ)" />
             </picture>
         </figure>
 
@@ -83,12 +73,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             <ul class="flex flex-col">
                 @foreach ($this->test->subtests as $key => $subtest)
-                    <li
-                        class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                    >
-                        <span
-                            class="h-1.5 w-1.5 rounded-full bg-gray-400"
-                        ></span>
+                    <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                         {{ $subtest->measuring_instrument }}
                     </li>
                 @endforeach
@@ -101,23 +87,17 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article class="col-span-8 space-y-7">
-        <h4
-            class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-        >
+        <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Detil Tes
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">
-            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan
-            mengevaluasi berbagai aspek psikologi seseorang, seperti kognisi,
-            emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya.
-            Tujuan dari tes ini adalah untuk mendapatkan informasi yang tidak
-            bias tentang karakteristik dan potensi psikologis seseorang sehingga
-            mereka dapat lebih memahami diri mereka lebih baik.
+            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan mengevaluasi berbagai aspek psikologi
+            seseorang, seperti kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya. Tujuan dari tes
+            ini adalah untuk mendapatkan informasi yang tidak bias tentang karakteristik dan potensi psikologis
+            seseorang sehingga mereka dapat lebih memahami diri mereka lebih baik.
         </p>
-        <h4
-            class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-        >
+        <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Jadwal Tes
             <hr class="w-full" />
         </h4>
@@ -133,17 +113,12 @@ new #[Layout('layouts.app')] class extends Component {
 
             <x-badge name="Shift 1" class="px-3 py-1" />
         </blockquote>
-        <h4
-            class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium"
-        >
+        <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Teknis Pelaksanaan
             <hr class="w-full" />
         </h4>
         <ol class="ml-5 list-decimal text-tertiary-gray">
-            <li>
-                Mohon gunakan browser Mozilla Firefox atau Google Chrome versi
-                terbaru.
-            </li>
+            <li>Mohon gunakan browser Mozilla Firefox atau Google Chrome versi terbaru.</li>
             <li>
                 Spesifikasi minimum Laptop/PC
                 <ul class="ml-4 list-disc">
@@ -152,17 +127,11 @@ new #[Layout('layouts.app')] class extends Component {
                 </ul>
             </li>
             <li>Mohon tutup tab lain pada browser yang aktif.</li>
+            <li>Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe, zoom.</li>
+            <li>Pastikan koneksi internet dan jaringan dalam kondisi stabil.</li>
             <li>
-                Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe,
-                zoom.
-            </li>
-            <li>
-                Pastikan koneksi internet dan jaringan dalam kondisi stabil.
-            </li>
-            <li>
-                Tiap Subtes memiliki batasan waktu. Jawaban akan auto submit dan
-                berlanjut pada subtes berikutnya, jika waktu pengerjaan Subtes
-                melewati batas waktu yang ditentukan.
+                Tiap Subtes memiliki batasan waktu. Jawaban akan auto submit dan berlanjut pada subtes berikutnya, jika
+                waktu pengerjaan Subtes melewati batas waktu yang ditentukan.
             </li>
         </ol>
 
@@ -172,17 +141,11 @@ new #[Layout('layouts.app')] class extends Component {
                     Rp
                     {{ number_format($test->price, 0, ',', '.') }}
                 </p>
-                <p class="text-[9px] italic text-gray-500">
-                    Belum termasuk Ppn 10%
-                </p>
+                <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
             </blockquote>
-            <x-primary-button
-                class="px-8 py-2 text-white"
-                type="button"
-                wire:click="buy"
-            >
+            <x-buttons.primary-button class="px-8 py-2 text-white" type="button" wire:click="buy">
                 Beli
-            </x-primary-button>
+            </x-buttons.primary-button>
         </div>
     </article>
 </section>

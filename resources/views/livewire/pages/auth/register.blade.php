@@ -84,9 +84,9 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-10 flex items-center justify-end">
-                <x-primary-button wire:click="register" class="w-full px-4 py-[14px] text-sm text-white">
+                <x-buttons.primary-button wire:click="register" class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Lanjutkan') }}
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </div>
     </div>

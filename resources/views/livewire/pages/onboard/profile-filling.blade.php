@@ -87,10 +87,7 @@ new #[Layout('layouts.profile')] class extends Component {
     <form class="flex flex-col gap-4">
         @if ($step === 1)
             <div class="flex flex-col gap-1">
-                <x-forms.input-label
-                    for="birthplace"
-                    :value="__('Tempat Lahir')"
-                />
+                <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                 <x-forms.text-input
                     placeholder="Jakarta"
                     id="birthplace"
@@ -104,21 +101,11 @@ new #[Layout('layouts.profile')] class extends Component {
 
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="birthdate"
-                        :value="__('Tanggal Lahir')"
-                    />
-                    <x-forms.text-input
-                        type="date"
-                        name="birthdate"
-                        wire:model="form.birthdate"
-                    />
+                    <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
+                    <x-forms.text-input type="date" name="birthdate" wire:model="form.birthdate" />
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="gender"
-                        :value="__('Jenis Kelamin')"
-                    />
+                    <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
                     <x-forms.select-box wire:model="form.gender">
                         <option value="pria">Pria</option>
                         <option value="wanita">Wanita</option>
@@ -145,10 +132,7 @@ new #[Layout('layouts.profile')] class extends Component {
                 }"
             >
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="education"
-                        :value="__('Pendidikan Terakhir')"
-                    />
+                    <x-forms.input-label for="education" :value="__('Pendidikan Terakhir')" />
                     <x-forms.select-box
                         wire:model="form.education"
                         x-model="selectedValue"
@@ -179,10 +163,7 @@ new #[Layout('layouts.profile')] class extends Component {
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label
-                        for="province"
-                        :value="__('Provinsi')"
-                    />
+                    <x-forms.input-label for="province" :value="__('Provinsi')" />
                     <x-forms.select-box wire:model="form.province">
                         <option value="jabar">Jawa Barat</option>
                         <option value="jatim">Jawa Timur</option>
@@ -200,10 +181,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 2)
             <div class="flex flex-col gap-1">
-                <x-forms.input-label
-                    for="phone_number"
-                    :value="__('Nomor Ponsel')"
-                />
+                <x-forms.input-label for="phone_number" :value="__('Nomor Ponsel')" />
                 <x-forms.text-input
                     placeholder="08xxxxxxxxxx"
                     id="phone_number"
@@ -217,33 +195,30 @@ new #[Layout('layouts.profile')] class extends Component {
         @endif
 
         @if ($step === 1)
-            <x-primary-button
+            <x-buttons.primary-button
                 class="w-[127px] px-4 py-[14px] text-[15px] text-sm text-white"
                 type="button"
                 wire:click="increaseStep"
             >
                 Lanjut
-            </x-primary-button>
+            </x-buttons.primary-button>
         @endif
 
         @if ($step === 2)
-            <x-primary-button
+            <x-buttons.primary-button
                 class="w-[127px] px-4 py-[14px] text-[15px] text-sm text-white"
                 type="button"
                 wire:click="save"
             >
                 Selesai
-            </x-primary-button>
+            </x-buttons.primary-button>
         @endif
     </form>
 
     <div class="fixed bottom-8 right-10">
         <div>
             <span>
-                <a
-                    wire:click="updateOnboardingStatus"
-                    class="cursor-pointer text-[18px] font-bold text-blue-ui"
-                >
+                <a wire:click="updateOnboardingStatus" class="cursor-pointer text-[18px] font-bold text-blue-ui">
                     Lewati
                 </a>
             </span>

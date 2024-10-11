@@ -30,10 +30,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         session(['auth.password_confirmed_at' => time()]);
 
-        $this->redirectIntended(
-            default: route('dashboard', absolute: false),
-            navigate: true,
-        );
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -57,13 +54,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                 autocomplete="current-password"
             />
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-forms.input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <div class="mt-4 flex justify-end">
-            <x-primary-button class="w-full px-4 py-[14px] text-sm">
+            <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm">
                 {{ __('Confirm') }}
-            </x-primary-button>
+            </x-buttons.primary-button>
         </div>
     </form>
 </div>

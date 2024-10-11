@@ -216,16 +216,16 @@ new #[Layout('layouts.app')] class extends Component {
         </hgroup>
 
         <table class="min-w-full text-[15px] font-medium">
-            <x-table-header>
+            <x-tables.table-header>
                 <th class="min-w-[110px] py-4 pl-5 text-start">No Ujian</th>
                 <th class="min-w-[283px] max-w-fit pl-4 text-start">Nama Peserta</th>
                 <th class="min-w-[250px] pl-4 text-start">Email</th>
                 <th class="min-w-[100px] pl-4 text-start">Status Tes</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Mulai</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Selesai</th>
-            </x-table-header>
+            </x-tables.table-header>
 
-            <x-table-body>
+            <x-tables.table-body>
                 @foreach ($this->rendered_items as $item)
                     <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                         <td class="px-4 py-4">{{ $item['no_ujian'] }}</td>
@@ -245,7 +245,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
                     </tr>
                 @endforeach
-            </x-table-body>
+            </x-tables.table-body>
         </table>
 
         <livewire:components.pagination

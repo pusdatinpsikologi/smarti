@@ -86,7 +86,7 @@
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)
-            <x-primary-button
+            <x-buttons.primary-button
                 id="finish-button"
                 type="button"
                 wire:click="calculateSubtestScore"
@@ -94,7 +94,7 @@
                 disabled
             >
                 Selesai
-            </x-primary-button>
+            </x-buttons.primary-button>
         @else
             <button
                 id="next-button"

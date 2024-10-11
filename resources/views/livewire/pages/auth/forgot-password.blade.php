@@ -45,18 +45,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     required
                     autofocus
                 />
-                <x-input-error
-                    :messages="$errors->get('email')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             <div class="mt-10 flex items-center justify-end">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     Reset Passsword
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>
@@ -65,13 +60,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         <div>
             <span>
                 Belum punya akun?
-                <a
-                    href="/register"
-                    wire:navigate
-                    class="font-bold text-blue-600"
-                >
-                    Daftar
-                </a>
+                <a href="/register" wire:navigate class="font-bold text-blue-600">Daftar</a>
             </span>
         </div>
         <div class="fixed bottom-5 right-10">
