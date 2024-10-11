@@ -160,7 +160,7 @@
                     <x-sidebar-link
                         :href="route('tests')"
                         wire:navigate
-                        :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                        :class="str_contains($currentRouteName, 'tests') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
                             <x-icon-ticket-white class="h-4 w-4" />
