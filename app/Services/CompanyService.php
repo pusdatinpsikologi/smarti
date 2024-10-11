@@ -9,6 +9,25 @@ use Illuminate\Support\Facades\Auth;
 
 class CompanyService
 {
+    public function getRegisteredCompanyById($id)
+    {
+        $companies = Company::all();
+
+        return $companies
+        ->transform(
+            fn($company) => (object) [
+                'app_id' => $company->app_id,
+                'name' => $company->name,
+                'sector' => $company->sector,
+                'pic_name' => $company->pic_name,
+                'email' => $company->email,
+                'occupation' => $company->occupation,
+                'total_staff' => $company->users()->count(),
+                'pic_phone_number' => $company->users()->pluck('phone_number')->first(),
+            ]
+        )->where('app_id', $id)->first();
+    }
+
     public function create(CreateCompany $formData)
     {
         return Company::query()->create([
