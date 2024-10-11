@@ -5,12 +5,12 @@ namespace App\Livewire\Components;
 use Livewire\Attributes\Reactive;
 use Livewire\Component;
 
-class FilterPage extends Component
+class CustomSelectbox extends Component
 {
     #[Reactive]
-    public $itemsPerPage;
+    public $selectedOption;
 
-    public $filter_number;
+    public $options;
 
     public function selectItemPerPage($value)
     {
@@ -19,6 +19,6 @@ class FilterPage extends Component
 
     public function render()
     {
-        return view('livewire.components.filter-page');
+        return view('livewire.components.custom-selectbox');
     }
 }
