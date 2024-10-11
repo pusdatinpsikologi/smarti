@@ -108,6 +108,11 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->redirectRoute("access/{$tabSelected}", $id);
     }
 
+    public function redirectToDetailCompanyPage(string $id)
+    {
+        return $this->redirectRoute('access/company/{id}/staff-list', $id);
+    }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
@@ -120,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
     <hgroup x-ref="header_main" class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" :arrayTabToCount="$list_of_companies" />
         </nav>
     </hgroup>
 
@@ -189,6 +194,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @foreach ($list_of_companies as $key => $item)
                             <li
                                 class="col-span-12 cursor-pointer overflow-hidden rounded-xl border bg-white shadow-text-input sm:col-span-6 lg:col-span-4 xl:col-span-3"
+                                wire:click="redirectToDetailCompanyPage('{{ $item->app_id }}')"
                             >
                                 <figure class="grid aspect-video w-full place-items-center bg-white">
                                     <img
