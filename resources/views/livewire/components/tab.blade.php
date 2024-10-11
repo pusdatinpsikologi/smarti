@@ -15,9 +15,7 @@
                     <span
                         class="{{ 'bg-[' . $item->counterColor . '] text-[' . $item->textCounterColor . ']' }} ml-2 inline-block rounded-full px-[8px] py-[2px] text-[12px]"
                     >
-                        <span class="relative -bottom-[1px]">
-                            {{ $this->countArrayByStatus($item->key) }}
-                        </span>
+                        {{ $this->countArrayByStatus($item->key) }}
                     </span>
                 @endif
 
