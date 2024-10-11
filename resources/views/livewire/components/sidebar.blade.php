@@ -97,9 +97,9 @@
 
             @can('view-payments')
                 <x-navigations.sidebar-link
-                    :href="route('dashboard')"
+                    :href="route('payments')"
                     wire:navigate
-                    :class="str_contains($currentRouteName, 'your-account') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    :class="str_contains($currentRouteName, 'payments') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                 >
                     <div class="flex items-center">
                         <x-icon-wallet-white class="h-4 w-4" />
