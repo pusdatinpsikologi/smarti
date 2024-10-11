@@ -6,13 +6,17 @@ use App\Services\UserPermissionsService;
 use App\Services\CompanyService;
 use App\DTO\Users\UpdateUserRole;
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
     public $list_of_user_roles;
     public $list_of_companies;
 
-    public string $navigation = 'first-nav';
+    public string $navigation;
+
+    public $tab;
+    public $tabSelected;
 
     public function boot(UserPermissionsService $userPermissionsService, CompanyService $companyService)
     {
@@ -22,6 +26,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
+        $this->initSession();
+        $this->initTab();
+
         // perusahaan: Psikologi UI
         $this->list_of_user_roles = $this->userPermissionsService->getListOfStaffInCompany(
             'zgbckyfrrcl58n9', // fixed ID
@@ -29,12 +36,36 @@ new #[Layout('layouts.app')] class extends Component {
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
+    }
 
-        if (Session::get('navigation')) {
-            $this->navigation = Session::get('navigation');
+    private function initSession()
+    {
+        if (Session::get('tab-selected')) {
+            $this->tabSelected = Session::get('tab-selected');
         } else {
-            Session::put('navigation', 'first-nav');
+            Session::put('tab-selected');
         }
+    }
+
+    private function initTab()
+    {
+        $this->tab = [
+            (object) [
+                'key' => 'internal',
+                'label' => 'Psikologi UI',
+                'icon' => 'building',
+                'counter' => false,
+            ],
+            (object) [
+                'key' => 'external',
+                'label' => 'Perusahaan',
+                'icon' => 'building-2',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1982D2',
+            ],
+        ];
+        $this->tabSelected = Session::get('tab-selected') ?? $this->tab[0]->key;
     }
 
     public function updateSingleStaff(string $appId)
@@ -66,51 +97,24 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function redirectToAddPage()
     {
-        $id = $this->navigation === 'first-nav' && 1;
-        $navigation = $this->navigation === 'first-nav' ? 'psychology-ui/{id}/add-staff' : 'company/add';
-        return $this->redirectRoute("access/{$navigation}", $id);
+        $id = $this->tabSelected === 'internal' && 1;
+        $tabSelected = $this->tabSelected === 'internal' ? 'psychology-ui/{id}/add-staff' : 'company/add';
+        return $this->redirectRoute("access/{$tabSelected}", $id);
     }
 
-    public function changeNavigation(string $navigation)
+    #[On('changeTab')]
+    function changeTab($tab)
     {
-        $this->navigation = $navigation;
-        Session::put('navigation', $this->navigation);
+        $this->tabSelected = $tab;
+        Session::put('tab-selected', $tab);
     }
 }; ?>
 
-<main class="flex h-full max-h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
+<main class="flex h-full max-h-screen flex-col items-center" x-data="{ navigation: @entangle('tab-selected') }">
     <hgroup x-ref="header_main" class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
-            <ul class="flex items-center gap-2.5 border-b-2">
-                <li
-                    id="first-nav"
-                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
-                    x-on:click="navigation = 'first-nav'"
-                    x-bind:class="{
-                        'border-blue-ui text-blue-ui': navigation === 'first-nav',
-                        'border-transparent text-gray-800': navigation !== 'first-nav',
-                    }"
-                    wire:click="changeNavigation('first-nav')"
-                >
-                    <x-icon-building stroke-width="1.5" class="w-4" />
-                    Psikologi UI
-                </li>
-                <li
-                    id="second-nav"
-                    class="-mb-0.5 flex cursor-pointer select-none items-center gap-x-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-gray-800"
-                    x-on:click="navigation = 'second-nav'"
-                    x-bind:class="{
-                        'border-blue-ui text-blue-ui': navigation === 'second-nav',
-                        'border-transparent text-gray-800': navigation !== 'second-nav',
-                    }"
-                    wire:click="changeNavigation('second-nav')"
-                >
-                    <x-icon-building-2 stroke-width="1.5" class="w-4" />
-                    Perusahaan
-                    <p class="rounded-full bg-[#DBEAFE] px-1.5 text-[10px] font-medium text-blue-ui">10</p>
-                </li>
-            </ul>
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </nav>
     </hgroup>
 
@@ -120,10 +124,10 @@ new #[Layout('layouts.app')] class extends Component {
         x-ref="section_main"
     >
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
-            @if ($this->navigation === 'first-nav')
+            @if ($this->tabSelected === 'internal' || true)
                 <article class="grid h-full w-full place-items-center">
                     <figure class="aspect-square w-[354px]">
-                        @if ($this->navigation === 'first-nav')
+                        @if ($this->tabSelected === 'internal')
                             <img
                                 src="/images/illustration/social-person.png"
                                 alt="social-illustration"
@@ -141,7 +145,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="redirectToAddPage"
                         class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
                     >
-                        Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
+                        Tambah {{ $this->tabSelected === 'internal' ? 'Staff' : 'Perusahaan' }}
                     </button>
                 </article>
             @else
