@@ -44,7 +44,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->test[$i + 1] = 'default value ' . ($i + 1);
         }
         foreach ($this->testCatgoryFake as $i => $value) {
-            $this->testModalStatus[$i + 1] = true;
+            $this->testModalStatus[$i + 1] = false;
         }
         $this->selectedOption = $this->selectboxOption[0];
     }
@@ -146,7 +146,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="">
                                     </div>
                                     <x-icon-chevron-right height='17'
-                                        class="text-[#1F2937] h-[35px] w-[35px] transition-300 curs {{ $this->testModalStatus[$index + 1] ? 'rotate-90' : '' }}"
+                                        class="text-[#1F2937] h-[35px] w-[35px] transition-300 cursor-pointer {{ $this->testModalStatus[$index + 1] ? 'rotate-90' : '' }}"
                                         wire:click="openAccordion('{{ $index + 1 }}')" />
                                 </div>
                             </div>
@@ -174,7 +174,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             :info="'test[' . $index + 1 . ']'" :key="'test[' . $index + 1 . ']'" />
                                     </div>
                                     <x-icon-eye class="text-[#1F2937]" />
-                                    <x-icon-trash-2 class="text-[#DC2626]" />
+                                    <x-icon-plus class="w-6 h-6 text-[#14B8A6]" />
                                 </div>
                             </div>
                         </div>
@@ -182,7 +182,34 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </div>
         @else
-            <div class="">test anda</div>
+            <div class="w-full h-fit flex gap-[30px] flex-wrap">
+                @for ($i = 0; $i < 20; $i++)
+                    <div
+                        class="shrink-0 w-[320px] min-h-[430px] max-h-fit bg-white rounded-lg overflow-hidden border flex flex-col">
+                        <div class="h-[225px] w-full">
+                            <img src="/images/minat-karir-img.jpg" alt="thumbnail test"
+                                class="h-full w-full object-cover" />
+                        </div>
+                        <div class="w-full flex-1 p-5 flex flex-col gap-y-4">
+                            <p class="text-base font-semibold">Tes Intelegensi (IQ)</p>
+                            <p class="text-sm font-normal">
+                                Tes
+                            </p>
+                            <div class="flex-1  w-full flex items-end">
+                                <div class="w-full h-[1px] bg-[#E5E7EB]"></div>
+                            </div>
+                            <div class="flex items-end gap-x-[10px]">
+                                <button
+                                    class="px-3 py-2 rounded-lg bg-[#DBEAFE] text-blue-ui text-[15px] font-medium">Detil
+                                    Tes</button>
+                                <button
+                                    class="px-3 py-2 rounded-lg bg-[#FEE2E2] text-[#991B1B] text-[15px] font-medium">Detil
+                                    Tes</button>
+                            </div>
+                        </div>
+                    </div>
+                @endfor
+            </div>
         @endif
     @endif
 </div>
