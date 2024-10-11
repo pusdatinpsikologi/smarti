@@ -1,10 +1,19 @@
 <?php
 
+use App\Livewire\Forms\Access\CompanyFilling;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
-    //
+    use WithFileUploads;
+
+    public CompanyFilling $form;
+
+    public function addCompany()
+    {
+        dd($this->form);
+    }
 }; ?>
 
 <section class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
@@ -25,7 +34,7 @@ new #[Layout('layouts.app')] class extends Component {
     </hgroup>
 
     <article class="flex w-full flex-col px-12 py-8">
-        <form action="" class="space-y-4">
+        <form wire:submit="addCompany" class="space-y-4">
             <fieldset class="flex w-full justify-between gap-x-5">
                 <label for="company" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="company" :value="__('Nama Perusahaan')" />
@@ -36,20 +45,20 @@ new #[Layout('layouts.app')] class extends Component {
                         name="company"
                         required
                         autofocus
-                        wire:model="form.company"
+                        wire:model="form.name"
                     />
+                    <x-input-error :messages="$errors->get('form.name')" class="mt-2" />
                 </label>
 
-                <label for="industry" class="flex flex-1 flex-col gap-1">
-                    <!-- <x-forms.text-input placeholder="Consumer Goods" id="industry" class="mt-1 block w-full" name="industry" required autofocus wire:model="form.industry"  /> -->
-                    <x-forms.input-label for="industry" :value="__('Industri')" class="font-semibold" />
-                    <label for="form.industry" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
+                <label for="form.sector" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="form.sector" :value="__('Industri')" class="font-semibold" />
+                    <label for="form.sector" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
                         <select
-                            id="form.industry"
-                            name="form.industry"
+                            id="form.sector"
+                            name="form.sector"
                             required
                             autofocus
-                            wire:model="form.industry"
+                            wire:model="form.sector"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                         >
                             <option value="" disabled selected class="text-neutral-400">Consumer Goods</option>
@@ -68,22 +77,23 @@ new #[Layout('layouts.app')] class extends Component {
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </label>
-                    <x-input-error :messages="$errors->get('form.industry')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('form.sector')" class="mt-2" />
                 </label>
             </fieldset>
 
             <fieldset class="flex w-full justify-between gap-x-5">
-                <label for="pic" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="pic" :value="__('Nama PIC')" />
+                <label for="form.pic_name" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="form.pic_name" :value="__('Nama PIC')" />
                     <x-forms.text-input
                         placeholder="PT. Unilever Indonesia"
-                        id="pic"
+                        id="form.pic_name"
                         class="mt-1 block w-full"
-                        name="pic"
+                        name="form.pic_name"
                         required
                         autofocus
-                        wire:model="form.pic"
+                        wire:model="form.pic_name"
                     />
+                    <x-input-error :messages="$errors->get('form.pic_name')" class="mt-2" />
                 </label>
 
                 <label for="email" class="flex flex-1 flex-col gap-1">
@@ -97,17 +107,18 @@ new #[Layout('layouts.app')] class extends Component {
                         autofocus
                         wire:model="form.email"
                     />
+                    <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
                 </label>
 
-                <label for="position" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="position" :value="__('Jabatan')" class="font-semibold" />
-                    <label for="form.position" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
+                <label for="form.occupation" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="form.occupation" :value="__('Jabatan')" class="font-semibold" />
+                    <label for="form.occupation" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
                         <select
-                            id="form.position"
-                            name="form.position"
+                            id="form.occupation"
+                            name="form.occupation"
                             required
                             autofocus
-                            wire:model="form.position"
+                            wire:model="form.occupation"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                         >
                             <option value="" disabled selected class="text-neutral-400">Project Manager</option>
@@ -124,13 +135,21 @@ new #[Layout('layouts.app')] class extends Component {
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </label>
+                    <x-input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                 </label>
             </fieldset>
 
             <fieldset class="flex w-full flex-col justify-between gap-x-5">
                 <label for="logo" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="logo" :value="__('Logo Perusahaan')" />
-                    <input id="logo" type="file" hidden class="hidden" />
+                    <input
+                        id="logo"
+                        type="file"
+                        hidden
+                        class="hidden"
+                        accept="image/jpg, image/jpeg, image/png"
+                        wire:model="form.logo"
+                    />
                     <div
                         class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer"
                     >
