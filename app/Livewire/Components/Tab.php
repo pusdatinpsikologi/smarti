@@ -31,16 +31,4 @@ class Tab extends Component
     {
         $this->dispatch('changeTab', $tab);
     }
-    public function countArrayByStatus($status)
-    {
-        if (!$this->arrayTabToCount) {
-            return 0;
-        }
-        $array = array_filter($this->arrayTabToCount, function ($test) use (
-            $status
-        ) {
-            return $test->status->name == strtoupper($status);
-        });
-        return count($array);
-    }
 }

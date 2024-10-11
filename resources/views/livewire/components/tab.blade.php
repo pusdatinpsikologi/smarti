@@ -1,11 +1,12 @@
 <div class="flex w-auto flex-col justify-end">
-    <div class="mx-3 inline-flex flex-nowrap">
+    <div class="mx-3 inline-flex flex-nowrap items-center gap-2.5 border-b-2">
         @foreach ($this->tab as $item)
             <button
                 wire:click="changeTab('{{ $item->key }}')"
-                class="{{ $this->tabChecker($item->key, 'text-blue-ui') }} relative flex items-center px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
+                class="{{ $this->tabChecker($item->key, 'text-blue-ui border-blue-ui') }} relative -mb-0.5 flex items-center border-b-2 px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
             >
                 <x-dynamic-component
+                    :stroke-width="1.5"
                     :component="'icon-' . $item->icon"
                     class="mr-2 inline-block h-[16px] w-[16px] xl:h-[20px] xl:w-[20px]"
                 />
@@ -15,15 +16,9 @@
                     <span
                         class="{{ 'bg-[' . $item->counterColor . '] text-[' . $item->textCounterColor . ']' }} ml-2 inline-block rounded-full px-[8px] py-[2px] text-[12px]"
                     >
-                        <span class="relative -bottom-[1px]">
-                            {{ $this->countArrayByStatus($item->key) }}
-                        </span>
+                        {{ count($arrayTabToCount ?? []) }}
                     </span>
                 @endif
-
-                <div
-                    class="{{ $this->tabChecker($item->key, 'bg-blue-ui', 'bg-[#E5E7EB]') }} absolute inset-x-0 bottom-0 h-[2px] w-full"
-                ></div>
             </button>
         @endforeach
     </div>
