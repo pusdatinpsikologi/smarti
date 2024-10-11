@@ -1,18 +1,51 @@
 <?php
 
-use App\Livewire\Forms\Access\CompanyFilling;
+use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
-use Livewire\WithFileUploads;
+use Livewire\Attributes\Validate;
 
 new #[Layout('layouts.app')] class extends Component {
-    use WithFileUploads;
+    public $list_of_companies;
 
-    public CompanyFilling $form;
+    #[Validate('required|string|max:255')]
+    public $form = [
+        'name' => '',
+        'sector' => '',
+        'pic_name' => '',
+        'email' => '',
+        'occupation' => '',
+        'logo' => '',
+    ];
+
+    public function boot()
+    {
+        if (! Session::get('external-companies')) {
+            $this->redirectRoute('access');
+        }
+    }
 
     public function addCompany()
     {
-        dd($this->form);
+        $prevCompanies = Session::get('external-companies');
+        $company = json_decode(json_encode($this->form));
+
+        Session::put('external-companies', array_merge($prevCompanies, [$company]));
+
+        $this->clearForm();
+        $this->redirectRoute('access');
+    }
+
+    private function clearForm()
+    {
+        $this->form = [
+            'name' => '',
+            'sector' => '',
+            'pic_name' => '',
+            'email' => '',
+            'occupation' => '',
+            'logo' => '',
+        ];
     }
 }; ?>
 
@@ -36,13 +69,13 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="flex w-full flex-col px-12 py-8">
         <form wire:submit="addCompany" class="space-y-4">
             <fieldset class="flex w-full justify-between gap-x-5">
-                <label for="company" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="company" :value="__('Nama Perusahaan')" />
+                <label for="name" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="name" :value="__('Nama Perusahaan')" />
                     <x-forms.text-input
                         placeholder="PT. Unilever Indonesia"
-                        id="company"
+                        id="name"
                         class="mt-1 block w-full"
-                        name="company"
+                        name="name"
                         required
                         autofocus
                         wire:model="form.name"
@@ -85,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <label for="form.pic_name" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="form.pic_name" :value="__('Nama PIC')" />
                     <x-forms.text-input
-                        placeholder="PT. Unilever Indonesia"
+                        placeholder="Emilia Regar"
                         id="form.pic_name"
                         class="mt-1 block w-full"
                         name="form.pic_name"
@@ -140,10 +173,11 @@ new #[Layout('layouts.app')] class extends Component {
             </fieldset>
 
             <fieldset class="flex w-full flex-col justify-between gap-x-5">
-                <label for="logo" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="logo" :value="__('Logo Perusahaan')" />
+                <label for="form.logo" class="flex flex-1 flex-col gap-1">
+                    <x-forms.input-label for="form.logo" :value="__('Logo Perusahaan')" />
                     <input
-                        id="logo"
+                        id="form.logo"
+                        name="form.logo"
                         type="file"
                         hidden
                         class="hidden"
