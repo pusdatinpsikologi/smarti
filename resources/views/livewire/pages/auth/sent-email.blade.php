@@ -12,16 +12,12 @@ new #[Layout('layouts.authentication')] class extends Component {
     <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
         <h1 class="text-3xl font-bold">Email Terkirim</h1>
         <p>
-            Tautan untuk mereset kata sandi telah dikirim ke email Anda. Silakan
-            cek email Anda untuk instruksi lebih lanjut.
+            Tautan untuk mereset kata sandi telah dikirim ke email Anda. Silakan cek email Anda untuk instruksi lebih
+            lanjut.
         </p>
-        <x-primary-button
-            class="w-full px-4 py-[14px] text-sm text-white"
-            href="/login"
-            wire:navigate
-        >
+        <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white" href="/login" wire:navigate>
             {{ __('Kembali ke Login') }}
-        </x-primary-button>
+        </x-buttons.primary-button>
     </div>
     <div class="fixed bottom-8 flex">
         <div class="fixed bottom-5 right-10">

@@ -288,7 +288,7 @@ new #[Layout('layouts.app')] class extends Component {
             placeholder="Project Name..." />
     </div>
     {{-- Target --}}
-    <x-project-group-card :title="'Target'" :description="'Masukan detil perusahaan atau klien untuk proyek ini.'">
+    <x-cards.project-group-card :title="'Target'" :description="'Masukan detil perusahaan atau klien untuk proyek ini.'">
         <div class="flex w-full gap-x-5">
             <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                 <p class="mb-[10px]">Perusahaan</p>
@@ -316,9 +316,9 @@ new #[Layout('layouts.app')] class extends Component {
 
             </div>
         </div>
-    </x-project-group-card>
+    </x-cards.project-group-card>
     {{-- Staff --}}
-    <x-project-group-card :title="'Staff Bertugas'" :description="'Pilih staff yang akan bertugas pada proyek ini.'">
+    <x-cards.project-group-card :title="'Staff Bertugas'" :description="'Pilih staff yang akan bertugas pada proyek ini.'">
         {{-- select box --}}
         <div class="flex w-full items-end gap-x-5">
             <div class="shrink-0 grow" x-data="{ isDropdownOpen: false }">
@@ -375,10 +375,10 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </div>
         @endif
-    </x-project-group-card>
+    </x-cards.project-group-card>
 
     {{-- test --}}
-    <x-project-group-card :title="'Buat Paket'">
+    <x-cards.project-group-card :title="'Buat Paket'">
         <p>Pilih Tes</p>
         <div class="mt-[15px] w-full rounded-lg border bg-white p-6  overflow-y-visible">
             <div class="flex w-full justify-between">
@@ -531,9 +531,9 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </div>
         @endif
-    </x-project-group-card>
+    </x-cards.project-group-card>
     {{-- settings --}}
-    <x-project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
+    <x-cards.project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
         <div class="w-full flex gap-x-[40px]">
             <div class="">
                 <h1 class="text-[#1F2937] text-sm font-semibold">Kelompokan Tes menjadi Paket Tes </h1>
@@ -561,7 +561,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="w-full select-none rounded-lg border  px-4 py-2.5 border-gray-200  shadow-text-input {{ !$this->isSettingGroup ? 'bg-[#F3F4F6] text-[#D1D5DB]' : 'bg-white text-gray-500' }}">
             </div>
         </div>
-    </x-project-group-card>
+    </x-cards.project-group-card>
     {{-- upload cover img  --}}
     <div class="">
         <p class="text-lg font-semibold mb-[30px]">Upload Cover Photo</p>

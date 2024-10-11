@@ -1,10 +1,7 @@
 <div>
     <div class="flex h-full items-center justify-center">
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
-            <x-badge
-                name="Reading Comprehension"
-                class="w-fit px-3.5 py-2.5 text-xs"
-            />
+            <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
 
             <p class="h-[380px] w-full overflow-y-auto overflow-x-hidden">
                 {{ $questionsParagraph }}
@@ -54,24 +51,19 @@
             Sebelumnya
         </button>
         <fieldset class="text-center">
-            <p class="mb-[10px] text-sm font-semibold">
-                Total soal {{ $this->totalQuestions ?? '' }}
-            </p>
+            <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions
-                :questions="$questionsLists"
-                :question-at="$questionAt"
-            />
+            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)
-            <x-primary-button
+            <x-buttons.primary-button
                 type="button"
                 wire:click="submit"
                 class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
             >
                 Submit
-            </x-primary-button>
+            </x-buttons.primary-button>
         @else
             <button
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"

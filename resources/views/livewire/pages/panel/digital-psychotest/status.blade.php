@@ -78,49 +78,31 @@ new #[Layout('layouts.app')] class extends Component {
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
-                    <hr
-                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
-                    />
-                    <span
-                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white"
-                    >
+                    <hr class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible" />
+                    <span class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white">
                         <x-icon-check />
                     </span>
-                    <hr
-                        class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible"
-                    />
+                    <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
-                    <hr
-                        class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible"
-                    />
-                    <span
-                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white"
-                    >
+                    <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
+                    <span class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white">
                         <x-icon-check />
                     </span>
-                    <hr
-                        class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible"
-                    />
+                    <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
-                    <hr
-                        class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible"
-                    />
-                    <span
-                        class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white"
-                    >
+                    <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
+                    <span class="mx-2 grid min-h-7 min-w-7 place-items-center rounded-full bg-teal-500 text-white">
                         <x-icon-check />
                     </span>
-                    <hr
-                        class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible"
-                    />
+                    <hr class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible" />
                 </div>
                 <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
             </li>
@@ -128,11 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <article class="mt-12 flex w-full flex-col items-center text-center">
             <figure class="aspect-square w-20">
-                <img
-                    src="/images/checklist_image.png"
-                    alt=""
-                    class="h-full w-full"
-                />
+                <img src="/images/checklist_image.png" alt="" class="h-full w-full" />
             </figure>
 
             <blockquote class="mt-8 text-center">
@@ -145,15 +123,9 @@ new #[Layout('layouts.app')] class extends Component {
                 </h6>
             </blockquote>
 
-            <span
-                class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center"
-            >
-                No Transaksi: 28726CX
-            </span>
+            <span class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center">No Transaksi: 28726CX</span>
 
-            <div
-                class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input"
-            >
+            <div class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input">
                 <ul>
                     <menu
                         x-data="{ showDetail: false }"
@@ -170,51 +142,29 @@ new #[Layout('layouts.app')] class extends Component {
                                     : event.target.nextElementSibling.offsetHeight + 'px'
                             "
                         ></button>
-                        <dt
-                            class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
-                        >
+                        <dt class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
                             Detail Transaksi
-                            <span
-                                class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui"
-                            >
+                            <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
                                 <i
                                     class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
                                     x-bind:class="{ 'hidden': showDetail }"
                                 ></i>
-                                <i
-                                    class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"
-                                ></i>
+                                <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
                             </span>
                         </dt>
-                        <ul
-                            class="space-y-5 border-y bg-slate-50 px-5 py-8 text-left"
-                        >
-                            <li
-                                class="flex items-center gap-x-2.5 text-base font-normal"
-                            >
+                        <ul class="space-y-5 border-y bg-slate-50 px-5 py-8 text-left">
+                            <li class="flex items-center gap-x-2.5 text-base font-normal">
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">
-                                        Tanggal Pembayaran
-                                    </p>
-                                    <strong class="text-lg font-bold">
-                                        29/07/2024
-                                    </strong>
+                                    <p class="text-xs font-normal">Tanggal Pembayaran</p>
+                                    <strong class="text-lg font-bold">29/07/2024</strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">
-                                        Waktu Transaksi
-                                    </p>
-                                    <strong class="text-lg font-bold">
-                                        09:44:06
-                                    </strong>
+                                    <p class="text-xs font-normal">Waktu Transaksi</p>
+                                    <strong class="text-lg font-bold">09:44:06</strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">
-                                        Channel Pembayaran
-                                    </p>
-                                    <strong class="text-lg font-bold">
-                                        BCA
-                                    </strong>
+                                    <p class="text-xs font-normal">Channel Pembayaran</p>
+                                    <strong class="text-lg font-bold">BCA</strong>
                                 </dd>
                             </li>
                         </ul>
@@ -222,12 +172,9 @@ new #[Layout('layouts.app')] class extends Component {
                 </ul>
             </div>
 
-            <x-primary-button
-                wire:click="viewTest"
-                class="mt-7 px-4 py-3.5 text-white"
-            >
+            <x-buttons.primary-button wire:click="viewTest" class="mt-7 px-4 py-3.5 text-white">
                 Lihat Tes Anda
-            </x-primary-button>
+            </x-buttons.primary-button>
         </article>
     </blockquote>
 </section>

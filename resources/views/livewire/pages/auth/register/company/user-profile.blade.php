@@ -33,20 +33,8 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                'unique:' . User::class,
-            ],
-            'password' => [
-                'required',
-                'string',
-                'confirmed',
-                Password::defaults(),
-            ],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         session()->put('account_profile', $validated);
@@ -63,31 +51,19 @@ new #[Layout('layouts.authentication')] class extends Component {
 ?>
 
 <div class="grid h-full place-items-center">
-    <div
-        class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10"
-    >
-        <a
-            href="/register"
-            wire:navigate
-            class="w-fit rounded bg-white p-4 shadow-chevron-button"
-        >
+    <div class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10">
+        <a href="/register" wire:navigate class="w-fit rounded bg-white p-4 shadow-chevron-button">
             <x-icon-chevron-left />
         </a>
 
         <div>
-            <livewire:components.breadcrumbs
-                :breadcrumbs="$this->breadcrumbs"
-            />
+            <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
             <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
         </div>
 
         <form wire:submit="register" class="flex flex-col gap-[30px]">
             <div>
-                <x-forms.input-label
-                    for="name"
-                    :value="__('Nama Lengkap')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="name"
                     placeholder="Emilia"
@@ -99,15 +75,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                <x-forms.input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
             <div>
-                <x-forms.input-label
-                    for="email"
-                    :value="__('Email')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="email"
                     placeholder="me@emilia.com"
@@ -119,18 +91,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autofocus
                     autocomplete="username"
                 />
-                <x-input-error
-                    :messages="$errors->get('email')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             <div class="mt-4">
-                <x-forms.input-label
-                    for="password"
-                    :value="__('Password')"
-                    class="font-semibold"
-                />
+                <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
 
                 <x-forms.text-input-toggle-password
                     wire:model="password"
@@ -156,18 +121,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                     autocomplete="current-password"
                 />
 
-                <x-input-error
-                    :messages="$errors->get('password')"
-                    class="mt-2"
-                />
+                <x-forms.input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
             <div class="mt-10">
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     Lanjut
-                </x-primary-button>
+                </x-buttons.primary-button>
             </div>
         </form>
     </div>

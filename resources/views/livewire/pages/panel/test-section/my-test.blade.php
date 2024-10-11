@@ -54,10 +54,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->tabSelected = $this->tab[0]->key;
 
-        $this->myTests = $this->testService->getTestByStatus(
-            $this->getMyTest(),
-            $this->tabSelected,
-        );
+        $this->myTests = $this->testService->getTestByStatus($this->getMyTest(), $this->tabSelected);
     }
 
     #[On('changeTab')]
@@ -65,10 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->tabSelected = $tab;
 
-        $testUnfiltered = $this->testService->getTestByStatus(
-            $this->getMyTest(),
-            $this->tabSelected,
-        );
+        $testUnfiltered = $this->testService->getTestByStatus($this->getMyTest(), $this->tabSelected);
         $this->myTests = collect($testUnfiltered)
             ->unique('id')
             ->values()
@@ -78,10 +72,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        $testUnfiltered = $this->testService->getTestBySearch(
-            $query,
-            $this->myTests,
-        );
+        $testUnfiltered = $this->testService->getTestBySearch($query, $this->myTests);
         if ($testUnfiltered === 'empty') {
             $this->changeTab($this->tabSelected);
             $this->searchFailed = false;
@@ -106,9 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex flex-col gap-[30px]">
             <div class="flex font-inter">
-                <livewire:components.search
-                    placeholder="{{ __('Cari Tes') }}"
-                />
+                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
                 <livewire:components.tab
                     :tab="$tab"
@@ -117,34 +106,25 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </div>
 
-            <div
-                class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter"
-            >
+            <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
                 @if ($this->searchFailed)
                     <p>Test yang anda cari tidak tersedia!</p>
                 @elseif (empty($this->myTests))
-                    <div
-                        class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]"
-                    >
-                        <p class="text-xl font-normal text-[#6B7280]">
-                            Anda belum memiliki Test.
-                        </p>
+                    <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
+                        <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Test.</p>
                         <x-icon-not-found />
                         <a href="/digital-psychotest" wire:navigate>
-                            <x-primary-button
+                            <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
                                 class="block w-[246px] py-[10px] text-[14px] text-white"
                             >
                                 Lihat Test Lainnya
-                            </x-primary-button>
+                            </x-buttons.primary-button>
                         </a>
                     </div>
                 @else
-                    <livewire:components.available-card
-                        :available-tests="$this->myTests"
-                        :disableFavourite="true"
-                    />
+                    <livewire:components.available-card :available-tests="$this->myTests" :disableFavourite="true" />
                 @endif
             </div>
         </div>

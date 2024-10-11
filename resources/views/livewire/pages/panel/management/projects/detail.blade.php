@@ -94,15 +94,15 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
     <table class="mt-[30px] min-w-full text-[15px] font-medium">
-        <x-table-header>
+        <x-tables.table-header>
             <th class="min-w-[110px] py-4 pl-5 text-start text-[#6B7280]">Kode Tes</th>
             <th class="min-w-[283px] max-w-fit pl-4 text-start text-[#6B7280]">Nama Tes</th>
             <th class="min-w-[140px] pl-4 text-start text-[#6B7280]">Harga</th>
             <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Shift</th>
             <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Jadwal Tes</th>
-        </x-table-header>
+        </x-tables.table-header>
 
-        <x-table-body class="">
+        <x-tables.table-body class="">
             @for ($i = 0; $i < 4; $i++)
                 <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                     <td class="px-4 py-4">0123222</td>
@@ -113,6 +113,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <td class="px-4 py-2">19/08/2024 10.30 - 11.30</td>
                 </tr>
             @endfor
-        </x-table-body>
+        </x-tables.table-body>
     </table>
 </div>

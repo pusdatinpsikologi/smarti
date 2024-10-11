@@ -68,11 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        $this->photo->storeAs(
-            'img',
-            $this->photo->getClientOriginalName(),
-            'minio',
-        );
+        $this->photo->storeAs('img', $this->photo->getClientOriginalName(), 'minio');
 
         $this->url = Storage::disk('minio')->temporaryUrl(
             'img/' . $this->photo->getClientOriginalName(),
@@ -100,22 +96,22 @@ new #[Layout('layouts.app')] class extends Component {
     {{--
         <div class="border-2 border-dashed p-4">
         <div class="flex items-center justify-center gap-2">
-        <x-secondary-button type="submit" wire:click="previewListOfUsers">
+        <x-buttons.secondary-button type="submit" wire:click="previewListOfUsers">
         {{ __('Preview Data') }}
-        </x-secondary-button>
-        
-        <x-primary-button
+        </x-buttons.secondary-button>
+
+        <x-buttons.primary-button
         class="px-4 py-[14px] text-white"
         wire:click="importUsers"
         >
         {{ __('Import  Data') }}
-        </x-primary-button>
+        </x-buttons.primary-button>
         </div>
-        
+
         @error('file')
         <span class="error text-red-500">{{ $message }}</span>
         @enderror
-        
+
         <div
         class="flex flex-col"
         x-data="{ showTable: $wire.entangle('showTable') }"
@@ -173,11 +169,8 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4">
         <livewire:components.text-editor :value="$content" />
 
-        <x-primary-button
-            class="px-4 py-[14px] text-white"
-            wire:click="checkContent"
-        >
+        <x-buttons.primary-button class="px-4 py-[14px] text-white" wire:click="checkContent">
             {{ __('Check Content') }}
-        </x-primary-button>
+        </x-buttons.primary-button>
     </div>
 </div>

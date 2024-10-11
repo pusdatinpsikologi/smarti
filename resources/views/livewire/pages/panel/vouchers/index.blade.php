@@ -25,9 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = Auth::user()->company_id;
 
-        $this->purchased_tests = $this->voucherService->getPurchasedTestWithVoucherByCompanyId(
-            $this->company_id,
-        );
+        $this->purchased_tests = $this->voucherService->getPurchasedTestWithVoucherByCompanyId($this->company_id);
     }
 
     #[On('search something')]
@@ -38,11 +36,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function redirectToVoucherDetail($voucherCode)
     {
-        $this->redirectRoute(
-            'vouchers/{id}/detail',
-            $voucherCode,
-            navigate: true,
-        );
+        $this->redirectRoute('vouchers/{id}/detail', $voucherCode, navigate: true);
     }
 }; ?>
 
@@ -53,7 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex flex-wrap gap-x-8">
             @foreach ($this->purchased_tests as $test)
-                <x-voucher-card :purchased_test="$test" />
+                <x-cards.voucher-card :purchased_test="$test" />
             @endforeach
         </div>
     </div>

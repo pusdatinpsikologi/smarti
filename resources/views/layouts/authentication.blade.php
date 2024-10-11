@@ -1,18 +1,14 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <x-head />
+    <x-metadata.head />
 
-    <x-body>
-        <div
-            class="flex gap-4 bg-soft-blue-ui p-5 pt-6 sm:pt-0 md:h-[100vh] dark:bg-gray-900"
-        >
+    <x-metadata.body>
+        <div class="flex gap-4 bg-soft-blue-ui p-5 pt-6 sm:pt-0 md:h-[100vh] dark:bg-gray-900">
             <div class="fixed right-20">
                 <x-icon-fpsi-yellow-horizon class="h-[126px]" />
             </div>
 
-            <div
-                class="mt-5 flex w-full flex-1 overflow-hidden rounded-2xl bg-blue-ui px-6 py-6 text-white"
-            >
+            <div class="mt-5 flex w-full flex-1 overflow-hidden rounded-2xl bg-blue-ui px-6 py-6 text-white">
                 <div class="flex flex-col gap-20">
                     <x-icon-header-ui class="h-[38px] w-[118px]" />
                     <div class="flex flex-col gap-6 px-10">
@@ -38,11 +34,9 @@
                     </div>
                 </div>
             </div>
-            <div
-                class="mt-5 flex w-full flex-1 flex-col gap-2 overflow-x-hidden overflow-y-scroll px-6 py-4"
-            >
+            <div class="mt-5 flex w-full flex-1 flex-col gap-2 overflow-x-hidden overflow-y-scroll px-6 py-4">
                 {{ $slot }}
             </div>
         </div>
-    </x-body>
+    </x-metadata.body>
 </html>

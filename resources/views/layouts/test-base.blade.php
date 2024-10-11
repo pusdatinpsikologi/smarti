@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <x-head />
+    <x-metadata.head />
 
-    <x-body>
+    <x-metadata.body>
         <div class="dark:bg-gray-900">
             <div class="relative">
                 <div class="absolute right-10">
@@ -16,5 +16,5 @@
                 </main>
             </div>
         </div>
-    </x-body>
+    </x-metadata.body>
 </html>

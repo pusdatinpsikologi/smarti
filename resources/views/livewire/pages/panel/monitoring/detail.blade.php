@@ -136,14 +136,10 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-            Tes Intelegensi (IQ)
-        </h2>
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Tes Intelegensi (IQ)</h2>
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Jadwal Tes
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -164,9 +160,7 @@ new #[Layout('layouts.app')] class extends Component {
             </li>
 
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Klien
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -185,9 +179,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </li>
             <li class="flex-1 space-y-4">
-                <h6
-                    class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800"
-                >
+                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Detail Tes
                     <hr class="ml-4 w-full" />
                 </h6>
@@ -224,22 +216,18 @@ new #[Layout('layouts.app')] class extends Component {
         </hgroup>
 
         <table class="min-w-full text-[15px] font-medium">
-            <x-table-header>
+            <x-tables.table-header>
                 <th class="min-w-[110px] py-4 pl-5 text-start">No Ujian</th>
-                <th class="min-w-[283px] max-w-fit pl-4 text-start">
-                    Nama Peserta
-                </th>
+                <th class="min-w-[283px] max-w-fit pl-4 text-start">Nama Peserta</th>
                 <th class="min-w-[250px] pl-4 text-start">Email</th>
                 <th class="min-w-[100px] pl-4 text-start">Status Tes</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Mulai</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Selesai</th>
-            </x-table-header>
+            </x-tables.table-header>
 
-            <x-table-body>
+            <x-tables.table-body>
                 @foreach ($this->rendered_items as $item)
-                    <tr
-                        class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
-                    >
+                    <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                         <td class="px-4 py-4">{{ $item['no_ujian'] }}</td>
                         <td class="px-4 py-2">
                             {{ $item['nama_peserta'] }}
@@ -257,7 +245,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
                     </tr>
                 @endforeach
-            </x-table-body>
+            </x-tables.table-body>
         </table>
 
         <livewire:components.pagination

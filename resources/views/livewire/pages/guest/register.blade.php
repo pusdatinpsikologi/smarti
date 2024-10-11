@@ -66,11 +66,7 @@ new #[Layout('layouts.guest')] class extends Component {
 <div class="m-auto w-[650px] max-w-[650px]">
     <div class="flex flex-col gap-6">
         <div class="flex flex-col items-center justify-center gap-2">
-            <img
-                src="{{ $test->thumbnail }}"
-                alt="thumbnail test"
-                class="h-[200px]"
-            />
+            <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-[200px]" />
             <div>
                 <p class="text-center text-xl font-bold">{{ $test->name }}</p>
                 <p>{{ $test->description }}</p>
@@ -87,11 +83,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 <p>Nomor Ujian: {{ $test_code }}</p>
 
                 <div>
-                    <x-forms.input-label
-                        for="name"
-                        :value="__('Nama Lengkap')"
-                        class="font-semibold"
-                    />
+                    <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
                     <x-forms.text-input
                         wire:model="name"
                         id="name"
@@ -102,17 +94,10 @@ new #[Layout('layouts.guest')] class extends Component {
                         autofocus
                         autocomplete="name"
                     />
-                    <x-input-error
-                        class="mt-2"
-                        :messages="$errors->get('name')"
-                    />
+                    <x-forms.input-error class="mt-2" :messages="$errors->get('name')" />
                 </div>
                 <div>
-                    <x-forms.input-label
-                        for="name"
-                        :value="__('Email')"
-                        class="font-semibold"
-                    />
+                    <x-forms.input-label for="name" :value="__('Email')" class="font-semibold" />
                     <x-forms.text-input
                         wire:model="email"
                         id="email"
@@ -123,17 +108,10 @@ new #[Layout('layouts.guest')] class extends Component {
                         autofocus
                         autocomplete="email"
                     />
-                    <x-input-error
-                        class="mt-2"
-                        :messages="$errors->get('email')"
-                    />
+                    <x-forms.input-error class="mt-2" :messages="$errors->get('email')" />
                 </div>
                 <div>
-                    <x-forms.input-label
-                        for="birthplace"
-                        :value="__('Tempat Lahir')"
-                        class="font-semibold"
-                    />
+                    <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" class="font-semibold" />
 
                     <x-forms.text-input
                         wire:model="birthplace"
@@ -142,17 +120,10 @@ new #[Layout('layouts.guest')] class extends Component {
                         class="mt-1 block w-full"
                         required
                     />
-                    <x-input-error
-                        class="mt-2"
-                        :messages="$errors->get('birthplace')"
-                    />
+                    <x-forms.input-error class="mt-2" :messages="$errors->get('birthplace')" />
                 </div>
                 <div>
-                    <x-forms.input-label
-                        for="birthdate"
-                        :value="__('Tanggal Lahir')"
-                        class="font-semibold"
-                    />
+                    <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" class="font-semibold" />
                     <x-forms.text-input
                         wire:model="birthdate"
                         type="date"
@@ -160,22 +131,12 @@ new #[Layout('layouts.guest')] class extends Component {
                         name="birthdate"
                         class="mt-1 block w-full"
                     />
-                    <x-input-error
-                        class="mt-2"
-                        :messages="$errors->get('birthdate')"
-                    />
+                    <x-forms.input-error class="mt-2" :messages="$errors->get('birthdate')" />
                 </div>
 
                 <div>
-                    <x-forms.input-label
-                        for="gender"
-                        :value="__('Jenis Kelamin')"
-                        class="font-semibold"
-                    />
-                    <x-forms.select-box
-                        wire:model.fill="gender"
-                        class="bg-white"
-                    >
+                    <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
+                    <x-forms.select-box wire:model.fill="gender" class="bg-white">
                         <option value="pria">Pria</option>
                         <option value="wanita">Wanita</option>
                     </x-forms.select-box>
@@ -220,11 +181,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     </div>
 
                     <div class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label
-                            for="major"
-                            :value="__('Jurusan')"
-                            class="font-semibold"
-                        />
+                        <x-forms.input-label for="major" :value="__('Jurusan')" class="font-semibold" />
                         <x-forms.text-input
                             x-bind:disabled="disabled"
                             wire:model="major"
@@ -232,18 +189,13 @@ new #[Layout('layouts.guest')] class extends Component {
                             name="major"
                             class="mt-1 block w-full"
                         />
-                        <x-input-error
-                            class="mt-2"
-                            :messages="$errors->get('major')"
-                        />
+                        <x-forms.input-error class="mt-2" :messages="$errors->get('major')" />
                     </div>
                 </div>
 
-                <x-primary-button
-                    class="w-full px-4 py-[14px] text-sm text-white"
-                >
+                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
                     {{ __('Kerjakan Tes') }}
-                </x-primary-button>
+                </x-buttons.primary-button>
             </form>
         </div>
     </div>

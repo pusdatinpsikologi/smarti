@@ -11,12 +11,12 @@
     </p>
     <x-dynamic-component :component="'icon-' . $icon" />
     <a href="{{ $btnLink }}" wire:navigate>
-        <x-primary-button
+        <x-buttons.primary-button
             type="button"
             :disabled="false"
             class="block w-[246px] py-[10px] text-[14px] text-white"
         >
             {{ $btnMsg }}
-        </x-primary-button>
+        </x-buttons.primary-button>
     </a>
 </div>
