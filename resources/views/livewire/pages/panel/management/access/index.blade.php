@@ -36,6 +36,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
+
+        $this->initListOfCompanies();
+    }
+
+    private function initListOfCompanies()
+    {
+        if (Session::get('external-companies')) {
+            $this->list_of_companies = Session::get('external-companies');
+        } else {
+            Session::put('external-companies', $this->list_of_companies);
+        }
     }
 
     private function initSession()
