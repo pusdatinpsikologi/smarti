@@ -120,28 +120,30 @@ new #[Layout('layouts.app')] class extends Component {
         x-ref="section_main"
     >
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
-            @if (false)
-                <figure class="aspect-square w-[354px]">
-                    @if ($this->navigation === 'first-nav')
-                        <img
-                            src="/images/illustration/social-person.png"
-                            alt="social-illustration"
-                            class="aspect-square h-full w-full object-cover object-center"
-                        />
-                    @else
-                        <img
-                            src="/images/illustration/social-hand.png"
-                            alt="social-illustration"
-                            class="aspect-square h-full w-full object-cover object-center"
-                        />
-                    @endif
-                </figure>
-                <button
-                    wire:click="redirectToAddPage"
-                    class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
-                >
-                    Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
-                </button>
+            @if ($this->navigation === 'first-nav')
+                <article class="grid h-full w-full place-items-center">
+                    <figure class="aspect-square w-[354px]">
+                        @if ($this->navigation === 'first-nav')
+                            <img
+                                src="/images/illustration/social-person.png"
+                                alt="social-illustration"
+                                class="aspect-square h-full w-full object-cover object-center"
+                            />
+                        @else
+                            <img
+                                src="/images/illustration/social-hand.png"
+                                alt="social-illustration"
+                                class="aspect-square h-full w-full object-cover object-center"
+                            />
+                        @endif
+                    </figure>
+                    <button
+                        wire:click="redirectToAddPage"
+                        class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+                    >
+                        Tambah {{ $this->navigation === 'first-nav' ? 'Staff' : 'Perusahaan' }}
+                    </button>
+                </article>
             @else
                 <hgroup
                     x-ref="header_article"
