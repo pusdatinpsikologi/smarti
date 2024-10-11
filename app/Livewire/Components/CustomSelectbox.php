@@ -14,7 +14,7 @@ class CustomSelectbox extends Component
 
     public function selectItemPerPage($value)
     {
-        $this->dispatch('change page', $value);
+        $this->dispatch('changeSelectedOption', $value);
     }
 
     public function render()
