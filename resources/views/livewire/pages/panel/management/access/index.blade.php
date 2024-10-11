@@ -13,8 +13,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_user_roles;
     public $list_of_companies;
 
-    public string $navigation;
-
     public $tab;
     public $tabSelected;
 
@@ -66,10 +64,10 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        if (Session::get('tab-selected')) {
-            $this->tabSelected = Session::get('tab-selected');
+        if (Session::get('access-page-tab-selected')) {
+            $this->tabSelected = Session::get('access-page-tab-selected');
         } else {
-            Session::put('tab-selected');
+            Session::put('access-page-tab-selected');
             $this->tabSelected = $this->tab[0]->key;
         }
     }
@@ -117,11 +115,11 @@ new #[Layout('layouts.app')] class extends Component {
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-        Session::put('tab-selected', $tab);
+        Session::put('access-page-tab-selected', $tab);
     }
 }; ?>
 
-<main class="flex h-full max-h-screen flex-col items-center" x-data="{ navigation: @entangle('tab-selected') }">
+<main class="flex h-full max-h-screen flex-col items-center">
     <hgroup x-ref="header_main" class="relative w-full">
         <h2 class="p-8 font-quicksand text-3xl font-bold">Akses</h2>
         <nav class="absolute right-1/2 top-1/2 -translate-y-1/2 translate-x-1/2">
@@ -136,11 +134,11 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
             @switch(true)
-                @case($this->tabSelected === 'internal' && $list_of_user_roles)
+                @case($this->tabSelected === 'internal' && $list_of_user_roles && false)
                     <div>{{ json_encode($list_of_user_roles) }}</div>
 
                     @break
-                @case($this->tabSelected === 'external' && $list_of_companies)
+                @case($this->tabSelected === 'external' && $list_of_companies && false)
                     <hgroup
                         x-ref="header_article"
                         class="fixed left-0 top-0 flex w-full flex-row items-center bg-soft-blue-ui p-8"
