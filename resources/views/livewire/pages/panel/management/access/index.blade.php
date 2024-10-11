@@ -134,11 +134,11 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
             @switch(true)
-                @case($this->tabSelected === 'internal' && $list_of_user_roles && false)
+                @case($this->tabSelected === 'internal' && $list_of_user_roles)
                     <div>{{ json_encode($list_of_user_roles) }}</div>
 
                     @break
-                @case($this->tabSelected === 'external' && $list_of_companies && false)
+                @case($this->tabSelected === 'external' && $list_of_companies)
                     <hgroup
                         x-ref="header_article"
                         class="fixed left-0 top-0 flex w-full flex-row items-center bg-soft-blue-ui p-8"
