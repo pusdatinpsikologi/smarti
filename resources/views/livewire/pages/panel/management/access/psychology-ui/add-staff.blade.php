@@ -107,7 +107,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<main class="flex h-screen flex-col items-center" x-data="{ navigation: @entangle('navigation') }">
+<main class="flex h-screen flex-col items-center">
     <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
         <menu class="flex items-center gap-4 font-medium">
             <li class="group flex items-center">
