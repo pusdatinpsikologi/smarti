@@ -7,4 +7,4 @@ new #[Layout('layouts.app')] class extends Component {
     //
 }; ?>
 
-<div>//</div>
+<div>categories</div>

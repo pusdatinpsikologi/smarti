@@ -79,17 +79,25 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('changeSelectedOption')]
     public function changeSelectedOption($option, $info)
     {
+        // info adalah format test dengan string 'test[1]'
         if ($info) {
             // Memisahkan string 'test[1]' menjadi bagian yang dapat diakses
             preg_match('/test\[(\d+)\]/', $info, $matches);
             if (isset($matches[1])) {
                 $index = (int) $matches[1]; // Mengambil index sebagai integer
                 // Mengakses nilai dari array test
-                $value = $this->test[$index] ?? null; // Menggunakan null coalescing untuk menghindari error
                 $this->test[$index] = $option; // Menampilkan nilai
             }
         } else {
             $this->selectedOption = $option;
+        }
+    }
+    public function redirectToAddHandler()
+    {
+        if ($this->tabSelected == 'test-category') {
+            redirect('/tests/components/add');
+        } else {
+            redirect('/tests/add');
         }
     }
     // category
@@ -112,9 +120,9 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     {{-- body --}}
     @if (!$this->data && $this->tabSelected == 'test')
-        <x-flex-empty-data-ui :message="'Anda belum memiliki Tes Psikologi'" :icon="'clipboard-colorfull'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/projects/add'" class="mt-9" />
+        <x-flex-empty-data-ui :message="'Anda belum memiliki Tes Psikologi'" :icon="'clipboard-colorfull'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/tests/add'" class="mt-9" />
     @elseif(!$this->data && $this->tabSelected == 'test-category')
-        <x-flex-empty-data-ui :message="'Anda belum memiliki Kategor Tes'" :icon="'multiple-questions-card'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/projects/add'" class="mt-9" />/>
+        <x-flex-empty-data-ui :message="'Anda belum memiliki Kategor Tes'" :icon="'multiple-questions-card'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/test/components/add'" class="mt-9" />/>
     @else
         {{-- header --}}
         <div class="w-full flex h-fit justify-between ">
@@ -124,8 +132,8 @@ new #[Layout('layouts.app')] class extends Component {
                     <livewire:components.custom-selectbox :selectedOption="$this->selectedOption" :options="$this->selectboxOption" :key="'filterByNumber'" />
                 </div>
             </div>
-            <button
-                class="shrink-0 px-4 py-2 bg-blue-ui text-white rounded-lg font-medium">{{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}</button>
+            <button class="shrink-0 px-4 py-2 bg-blue-ui text-white rounded-lg font-medium"
+                wire:click='redirectToAddHandler'>{{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}</button>
         </div>
         @if ($this->tabSelected == 'test-category')
             {{-- content --}}
