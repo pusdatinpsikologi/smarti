@@ -26,6 +26,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
     }
+
+    public function redirectToAddStaffPage(string $id)
+    {
+        return $this->redirectRoute('access/company/{id}/add-staff', $id);
+    }
 }; ?>
 
 <main class="flex h-full max-h-screen flex-col items-center">
@@ -55,7 +60,10 @@ new #[Layout('layouts.app')] class extends Component {
                         class="aspect-square h-full w-full object-cover object-center"
                     />
                 </figure>
-                <button class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110">
+                <button
+                    wire:click="redirectToAddStaffPage('{{ $this->company_id }}')"
+                    class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+                >
                     Tambah Staff
                 </button>
             </article>
