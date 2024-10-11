@@ -234,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <div class="mt-10 grid w-full grid-cols-1 gap-y-5 lg:grid-cols-3 2xl:grid-cols-4">
         @foreach ($this->companyData as $object)
-            <div class="flex max-h-fit min-h-[543px] w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
+            <div class="flex h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                 <div class="h-[200px] w-full">
                     <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
                 </div>
@@ -282,7 +282,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     {{-- btootm --}}
-                    <div class="font-bold">
+                    <div class="h-fit font-bold">
                         <a href="/monitoring/detail">
                             <x-buttons.primary-button
                                 type="button"
