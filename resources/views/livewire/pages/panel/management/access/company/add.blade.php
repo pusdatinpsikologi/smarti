@@ -8,6 +8,17 @@ use Livewire\Attributes\Validate;
 new #[Layout('layouts.app')] class extends Component {
     public $list_of_companies;
 
+    private $company_base_field = [
+        'app_id' => '',
+        'name' => '',
+        'sector' => '',
+        'pic_name' => '',
+        'email' => '',
+        'occupation' => '',
+        'total_staff' => 1,
+        'pic_phone_number' => null,
+    ];
+
     #[Validate('required|string|max:255')]
     public $form = [
         'name' => '',
@@ -28,7 +39,9 @@ new #[Layout('layouts.app')] class extends Component {
     public function addCompany()
     {
         $prevCompanies = Session::get('external-companies');
-        $company = json_decode(json_encode($this->form));
+        $company = array_merge($this->company_base_field, $this->form);
+        $company = json_decode(json_encode($company));
+        $company->app_id = uniqid('company_');
 
         Session::put('external-companies', array_merge($prevCompanies, [$company]));
 
