@@ -9,8 +9,10 @@ class Tab extends Component
 {
     #[Reactive]
     public $tabSelected;
+
     #[Reactive]
-    public $arrayTabToCount = [];
+    public $totalData = [];
+
     public $tab;
     public $noCounter = false;
 

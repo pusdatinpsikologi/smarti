@@ -44,12 +44,12 @@ class CompanyService
 
     public function getAllRegisteredCompanies()
     {
-        $list_of_companies = Company::all();
+        $list_of_companies_query = Company::paginate(5);
 
-        return $list_of_companies
+        $company_metadata = collect($list_of_companies_query->items())
             ->transform(
                 fn($company) => (object) [
-                    'app_id' => $company->app_id,
+                    'id' => $company->app_id,
                     'name' => $company->name,
                     'sector' => $company->sector,
                     'pic_name' => $company->pic_name,
@@ -60,19 +60,48 @@ class CompanyService
                 ]
             )
             ->all();
+
+        $list_of_companies = (object) [
+            'company' => $company_metadata,
+            'item_per_page' => $list_of_companies_query->perPage(),
+            'current_page' => $list_of_companies_query->currentPage(),
+            'last_page' => $list_of_companies_query->lastPage(),
+            'total_company' => $list_of_companies_query->total(),
+        ];
+
+        return $list_of_companies;
     }
 
     public function searchCompany(string $query)
     {
-        $list_of_companies = Company::all();
+        $filtered_companies = Company::where('name', 'like', '%' . $query . '%')->paginate(5);
+        // dd($filtered_companies);
 
-        $filtered_companies = collect($list_of_companies)->filter(function ($item) use ($query) {
-            $test_name = stripos($item->name, $query) !== false;
+        $company_metadata = collect($filtered_companies->items())
+            ->transform(
+                fn($company) => (object) [
+                    'id' => $company->app_id,
+                    'name' => $company->name,
+                    'sector' => $company->sector,
+                    'pic_name' => $company->pic_name,
+                    'email' => $company->email,
+                    'occupation' => $company->occupation,
+                    'total_staff' => $company->users()->count(),
+                    'pic_phone_number' => $company->users()->pluck('phone_number')->first(),
+                ]
+            )
+            ->all();
 
-            return $test_name;
-        });
+        $list_of_companies = (object) [
+            'company' => $company_metadata,
+            'item_per_page' => $filtered_companies->perPage(),
+            'current_page' => $filtered_companies->currentPage(),
+            'last_page' => $filtered_companies->lastPage(),
+            'total_company' => $filtered_companies->total(),
+        ];
+        // dd($list_of_companies);
 
-        return $filtered_companies->all();
+        return $list_of_companies;
     }
 
     public function addNewCompany(CreateCompany $formData)

@@ -10,12 +10,28 @@ class CustomSelectbox extends Component
     #[Reactive]
     public $selectedOption;
 
+    public $is_card_filter;
+
     public $options;
     public $info = null;
 
     public function selectItemPerPage($value)
     {
         $this->dispatch('changeSelectedOption', $value, $this->info);
+    }
+
+    public function selectItemPerPageForCard($value)
+    {
+        $this->dispatch('select card amount', $value);
+    }
+
+    public function selectItem($item)
+    {
+        if ($this->is_card_filter === false) {
+            $this->selectItemPerPage($item);
+        } else {
+            $this->selectItemPerPageForCard($item);
+        }
     }
 
     public function render()

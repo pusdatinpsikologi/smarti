@@ -1,6 +1,4 @@
-<menu
-    class="mt-6 flex w-full items-center justify-center gap-x-2.5 text-base font-medium text-[#6B7280]"
->
+<menu class="mt-6 flex w-full items-center justify-center gap-x-2.5 text-base font-medium text-[#6B7280]">
     <!-- Tombol Previous -->
     <li class="flex items-center">
         <button

@@ -11,7 +11,7 @@ use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
-    public $list_of_user_roles;
+    public $list_of_psychology_ui;
     public $list_of_companies;
 
     public $tab;
@@ -19,7 +19,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $itemsPerPage = 5; // Jumlah item per halaman
     public $currentPage = 1; // Halaman yang sedang aktif
-    public $allItems = []; // Semua data (dummy)
+
+    public $itemsPerPageForCard = 5; // Jumlah item per halaman
+    public $currentPageForCard = 5; // Jumlah item per halaman
+
     public $filter_number = [5, 10, 15, 20, 30, 50];
 
     #[Locked]
@@ -34,25 +37,15 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         // perusahaan: Psikologi UI
-        $this->list_of_user_roles = $this->userPermissionsService->getListOfStaffInCompany($this->psychology_ui_id);
+        $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany($this->psychology_ui_id);
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
 
-        $this->initListOfCompanies();
-        $this->initTab();
+        $this->setTabData();
     }
 
-    private function initListOfCompanies()
-    {
-        if (Session::get('perusahaan-companies')) {
-            $this->list_of_companies = Session::get('perusahaan-companies');
-        } else {
-            Session::put('perusahaan-companies', $this->list_of_companies);
-        }
-    }
-
-    private function initTab()
+    private function setTabData()
     {
         $this->tab = [
             (object) [
@@ -125,10 +118,31 @@ new #[Layout('layouts.app')] class extends Component {
         Session::put('access-page-tab-selected', $tab);
     }
 
+    #[On('changeSelectedOption')]
+    public function selectItemPerPage($value)
+    {
+        $this->currentPage = $this->list_of_psychology_ui->current_page;
+        $this->itemsPerPage = $value;
+    }
+
+    #[On('select card amount')]
+    public function selectItemPerPageForTable($value)
+    {
+        $this->currentPageForCard = $this->list_of_companies->current_page;
+        $this->itemsPerPageForCard = $value;
+    }
+
     #[On('search something')]
     public function searchCompany(string $query)
     {
         $this->list_of_companies = $this->companyService->searchCompany($query);
+    }
+
+    #[On('paginate item')]
+    public function setPage($page)
+    {
+        // Mengubah halaman saat ini
+        $this->currentPage = $this->list_of_psychology_ui->current_page;
     }
 }; ?>
 
@@ -136,7 +150,11 @@ new #[Layout('layouts.app')] class extends Component {
     <hroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Akses</h2>
         <div class="flex items-center justify-center">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" :arrayTabToCount="$list_of_companies" />
+            <livewire:components.tab
+                :tab="$tab"
+                :tabSelected="$tabSelected"
+                :totalData="$list_of_companies->total_company"
+            />
         </div>
     </hroup>
 
@@ -149,6 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <livewire:components.custom-selectbox
                             :selectedOption="$this->itemsPerPage"
                             :options="$this->filter_number"
+                            :is_card_filter="false"
                         />
                     </div>
                     <x-buttons.primary-button
@@ -160,7 +179,31 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-buttons.primary-button>
                 </div>
 
-                <div>{{ json_encode($list_of_user_roles) }}</div>
+                <table class="min-w-full text-[15px]">
+                    <x-tables.table-header>
+                        <th class="min-w-[110px] py-4 pl-5 text-start font-medium">Nama</th>
+                        <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium">Email</th>
+                        <th class="min-w-[250px] pl-4 text-start font-medium">Jabatan</th>
+                        <th class="min-w-[100px] pl-4 text-start font-medium">Peran</th>
+                    </x-tables.table-header>
+
+                    <x-tables.table-body>
+                        @foreach ($this->list_of_psychology_ui->users as $staff)
+                            <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
+                                <td class="px-4 py-4">{{ $staff->name }}</td>
+                                <td class="px-4 py-2">{{ $staff->email }}</td>
+                                <td class="px-4 py-2">{{ $staff->occupation }}</td>
+                                <td class="px-4 py-2">{{ $staff->role }}</td>
+                            </tr>
+                        @endforeach
+                    </x-tables.table-body>
+                </table>
+
+                <livewire:components.pagination
+                    :data-reference="$this->list_of_psychology_ui->users"
+                    :current-page="$this->currentPage"
+                    :items-per-page="$this->itemsPerPage"
+                />
             </div>
         @elseif ($this->tabSelected === 'perusahaan')
             <div class="flex flex-col gap-10">
@@ -168,8 +211,9 @@ new #[Layout('layouts.app')] class extends Component {
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
                         <livewire:components.search placeholder="{{ __('Cari') }}" />
                         <livewire:components.custom-selectbox
-                            :selectedOption="$this->itemsPerPage"
+                            :selectedOption="$this->itemsPerPageForCard"
                             :options="$this->filter_number"
+                            :is_card_filter="true"
                         />
                     </div>
                     <x-buttons.primary-button

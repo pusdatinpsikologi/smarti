@@ -1,13 +1,14 @@
 <div class="flex h-auto w-full flex-wrap gap-5 font-inter">
-    @foreach ($list_of_companies as $company)
+    @foreach ($list_of_companies->company as $company)
         <div
             class="flex h-[287px] max-h-[287px] w-[239px] max-w-[239px] cursor-pointer flex-col overflow-hidden rounded-lg border bg-white"
-            wire:key="{{ $company->app_id }}"
-            wire:click="redirectToDetailCompanyPage('{{ $company->app_id }}')"
+            wire:key="{{ $company->id }}"
+            wire:click="redirectToDetailCompanyPage('{{ $company->id }}')"
         >
             <figure class="aspect-video w-full place-items-center">
                 <img
                     src=""
+                    0
                     alt="logo-{{ $company->name }}"
                     class="grid h-full w-full place-items-center object-cover object-center before:object-center"
                 />

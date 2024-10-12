@@ -142,7 +142,7 @@ class UserPermissionsService
 
     public function getListOfStaffInCompany(string $app_id)
     {
-        $user_with_their_roles_query = Company::whereCuid($app_id)->firstOrFail()->users()->with('roles')->paginate(10);
+        $user_with_their_roles_query = Company::whereCuid($app_id)->firstOrFail()->users()->with('roles')->paginate(5);
 
         $user_metadata = collect($user_with_their_roles_query->items())
             ->transform(
