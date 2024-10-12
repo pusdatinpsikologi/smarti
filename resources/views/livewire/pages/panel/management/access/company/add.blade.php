@@ -93,7 +93,7 @@ new #[Layout('layouts.app')] class extends Component {
                         autofocus
                         wire:model="form.name"
                     />
-                    <x-input-error :messages="$errors->get('form.name')" class="mt-2" />
+                    <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
                 </label>
 
                 <label for="form.sector" class="flex flex-1 flex-col gap-1">
@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </label>
-                    <x-input-error :messages="$errors->get('form.sector')" class="mt-2" />
+                    <x-forms.input-error :messages="$errors->get('form.sector')" class="mt-2" />
                 </label>
             </fieldset>
 
@@ -139,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
                         autofocus
                         wire:model="form.pic_name"
                     />
-                    <x-input-error :messages="$errors->get('form.pic_name')" class="mt-2" />
+                    <x-forms.input-error :messages="$errors->get('form.pic_name')" class="mt-2" />
                 </label>
 
                 <label for="email" class="flex flex-1 flex-col gap-1">
@@ -153,7 +153,7 @@ new #[Layout('layouts.app')] class extends Component {
                         autofocus
                         wire:model="form.email"
                     />
-                    <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+                    <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
                 </label>
 
                 <label for="form.occupation" class="flex flex-1 flex-col gap-1">
@@ -181,7 +181,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </label>
-                    <x-input-error :messages="$errors->get('form.occupation')" class="mt-2" />
+                    <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                 </label>
             </fieldset>
 
@@ -205,7 +205,7 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             <div class="flex flex-col items-center">
                                 <figure class="w-[70px]">
-                                    <img src="/images/image_group.jpg" alt="" />
+                                    {{-- <img src="/images/image_group.jpg" alt="" /> --}}
                                 </figure>
                                 <p class="mt-5 font-medium text-gray-800">
                                     Drop your files here or

@@ -14,18 +14,20 @@ class CompanyService
         $companies = Company::all();
 
         return $companies
-        ->transform(
-            fn($company) => (object) [
-                'app_id' => $company->app_id,
-                'name' => $company->name,
-                'sector' => $company->sector,
-                'pic_name' => $company->pic_name,
-                'email' => $company->email,
-                'occupation' => $company->occupation,
-                'total_staff' => $company->users()->count(),
-                'pic_phone_number' => $company->users()->pluck('phone_number')->first(),
-            ]
-        )->where('app_id', $id)->first();
+            ->transform(
+                fn($company) => (object) [
+                    'app_id' => $company->app_id,
+                    'name' => $company->name,
+                    'sector' => $company->sector,
+                    'pic_name' => $company->pic_name,
+                    'email' => $company->email,
+                    'occupation' => $company->occupation,
+                    'total_staff' => $company->users()->count(),
+                    'pic_phone_number' => $company->users()->pluck('phone_number')->first(),
+                ]
+            )
+            ->where('app_id', $id)
+            ->first();
     }
 
     public function create(CreateCompany $formData)
@@ -58,6 +60,19 @@ class CompanyService
                 ]
             )
             ->all();
+    }
+
+    public function searchCompany(string $query)
+    {
+        $list_of_companies = Company::all();
+
+        $filtered_companies = collect($list_of_companies)->filter(function ($item) use ($query) {
+            $test_name = stripos($item->name, $query) !== false;
+
+            return $test_name;
+        });
+
+        return $filtered_companies->all();
     }
 
     public function addNewCompany(CreateCompany $formData)
