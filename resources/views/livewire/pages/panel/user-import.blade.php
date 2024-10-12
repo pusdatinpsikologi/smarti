@@ -22,6 +22,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $content;
     public $url;
 
+    public $tiptap_value;
+
     public $listeners = [TextEditor::EVENT_VALUE_UPDATED];
 
     public function mount()
@@ -77,7 +79,17 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="mt-20 flex flex-col gap-12">
+<div class="mx-1.5 mt-20 flex flex-col gap-12">
+    <!--
+  In your livewire component you could add an
+  autosave method to handle saving the content
+  from the editor every 10 seconds if you wanted
+-->
+    <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+    <x-buttons.primary-button class="px-4 py-[14px] text-white" wire:click="checkContent">
+        {{ __('Check Content') }}
+    </x-buttons.primary-button>
+
     <form wire:submit="save">
         @if ($photo)
             <img src="{{ $photo->temporaryUrl() }}" />
@@ -99,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-buttons.secondary-button type="submit" wire:click="previewListOfUsers">
         {{ __('Preview Data') }}
         </x-buttons.secondary-button>
-
+        
         <x-buttons.primary-button
         class="px-4 py-[14px] text-white"
         wire:click="importUsers"
@@ -107,11 +119,11 @@ new #[Layout('layouts.app')] class extends Component {
         {{ __('Import  Data') }}
         </x-buttons.primary-button>
         </div>
-
+        
         @error('file')
         <span class="error text-red-500">{{ $message }}</span>
         @enderror
-
+        
         <div
         class="flex flex-col"
         x-data="{ showTable: $wire.entangle('showTable') }"
@@ -165,12 +177,4 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         </div>
     --}}
-
-    <div class="flex flex-col gap-4">
-        <livewire:components.text-editor :value="$content" />
-
-        <x-buttons.primary-button class="px-4 py-[14px] text-white" wire:click="checkContent">
-            {{ __('Check Content') }}
-        </x-buttons.primary-button>
-    </div>
 </div>
