@@ -4,17 +4,37 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $tabSelected;
+    public $breadcrumbs = [];
 
-    public function mount()
+    #[Locked]
+    public $company_id;
+
+    public function mount($id)
     {
-        $this->initTab();
+        $this->company_id = $id;
+
+        $this->setTabName();
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Perusahaan',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => $this->company_id,
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
     }
 
-    private function initTab()
+    private function setTabName()
     {
         $this->tab = [
             (object) [
@@ -47,32 +67,13 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<main class="flex h-screen flex-col items-center">
-    <hgroup x-ref="main_header_group" class="relative flex w-full flex-col items-start px-12 py-8">
-        <menu class="flex items-center gap-4 font-medium">
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-gray-800">Akses</h3>
-            </li>
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-blue-ui">Psikologi UI</h3>
-            </li>
-        </menu>
+<main class="p-5">
+    <div>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+        <h1 class="mt-3 text-3xl font-bold">Tambah Pengguna</h1>
+    </div>
 
-        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Pengguna</h2>
-
-        <nav class="mx-auto mt-8">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-        </nav>
-    </hgroup>
-
-    <article
-        :style="`max-height: calc(100% - ${$refs.main_header_group.offsetHeight}px);`"
-        class="flex h-full w-full flex-col px-12 py-8"
-    >
+    <div class="flex h-full w-full flex-col">
         <form action="" class="space-y-4">
             @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
@@ -278,5 +279,5 @@ new #[Layout('layouts.app')] class extends Component {
                 <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
             </fieldset>
         </form>
-    </article>
+    </div>
 </main>

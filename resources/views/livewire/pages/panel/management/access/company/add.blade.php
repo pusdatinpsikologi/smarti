@@ -7,6 +7,7 @@ use Livewire\Attributes\Validate;
 
 new #[Layout('layouts.app')] class extends Component {
     public $list_of_companies;
+    public $image;
 
     private $company_base_field = [
         'app_id' => '',
@@ -31,9 +32,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function boot()
     {
-        if (! Session::get('external-companies')) {
-            $this->redirectRoute('access');
-        }
     }
 
     public function addCompany()
@@ -185,38 +183,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
             </fieldset>
 
-            <fieldset class="flex w-full flex-col justify-between gap-x-5">
-                <label for="form.logo" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="form.logo" :value="__('Logo Perusahaan')" />
-                    <input
-                        id="form.logo"
-                        name="form.logo"
-                        type="file"
-                        hidden
-                        class="hidden"
-                        accept="image/jpg, image/jpeg, image/png"
-                        wire:model="form.logo"
-                    />
-                    <div
-                        class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer"
-                    >
-                        <div
-                            class="grid h-60 place-items-center rounded-lg border border-dashed border-gray-200 bg-white"
-                        >
-                            <div class="flex flex-col items-center">
-                                <figure class="w-[70px]">
-                                    {{-- <img src="/images/image_group.jpg" alt="" /> --}}
-                                </figure>
-                                <p class="mt-5 font-medium text-gray-800">
-                                    Drop your files here or
-                                    <span class="font-semibold text-blue-600">Browse</span>
-                                </p>
-                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
-                            </div>
-                        </div>
-                    </div>
-                </label>
-            </fieldset>
+            <label for="image-uploader" class="flex flex-1 flex-col gap-1 text-sm">
+                {{ __('Logo Perusahaan') }}
+                <livewire:components.image-uploader :image="$image" />
+            </label>
 
             <fieldset class="!mt-8">
                 <button

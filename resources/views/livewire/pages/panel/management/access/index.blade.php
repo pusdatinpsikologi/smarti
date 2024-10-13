@@ -101,8 +101,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function redirectToAddPage()
     {
-        $path_to_redirect = $this->tabSelected === 'psikologi-ui' ? 'psychology-ui/{id}/add-staff' : 'company/add';
-        return $this->redirectRoute("access/{$path_to_redirect}", $this->psychology_ui_id, navigate: true);
+        if ($this->tabSelected === 'psikologi-ui') {
+            return $this->redirectRoute('access/psychology-ui/{id}/add-staff', $this->psychology_ui_id, navigate: true);
+        }
+
+        return $this->redirectRoute('access/company/add', navigate: true);
     }
 
     #[On('move to detail company page')]
