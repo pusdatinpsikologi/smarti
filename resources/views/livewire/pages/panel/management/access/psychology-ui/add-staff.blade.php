@@ -242,29 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
                 </fieldset>
             @else
-                <fieldset class="flex w-full flex-col justify-between gap-x-5">
-                    <label for="logo" class="flex flex-1 flex-col gap-1">
-                        <input id="logo" type="file" hidden class="hidden" />
-                        <div
-                            class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer"
-                        >
-                            <div
-                                class="grid h-60 place-items-center rounded-lg border border-dashed border-gray-200 bg-white"
-                            >
-                                <div class="flex flex-col items-center">
-                                    <figure class="w-[70px]">
-                                        <img src="/images/image_group.jpg" alt="" />
-                                    </figure>
-                                    <p class="mt-5 font-medium text-gray-800">
-                                        Drop your files here or
-                                        <span class="font-semibold text-blue-600">Browse</span>
-                                    </p>
-                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
-                                </div>
-                            </div>
-                        </div>
-                    </label>
-                </fieldset>
+                <livewire:components.sheet-uploader />
             @endif
 
             <fieldset class="!mt-8">
