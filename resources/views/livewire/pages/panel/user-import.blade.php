@@ -4,7 +4,6 @@ use App\Imports\UsersImport;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use App\Livewire\Components\TextEditor;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -21,10 +20,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $content;
     public $url;
-
-    public $tiptap_value;
-
-    public $listeners = [TextEditor::EVENT_VALUE_UPDATED];
 
     public function mount()
     {
@@ -80,11 +75,6 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="mx-1.5 mt-20 flex flex-col gap-12">
-    <!--
-  In your livewire component you could add an
-  autosave method to handle saving the content
-  from the editor every 10 seconds if you wanted
--->
     <x-tiptap-editor wire:model="content"></x-tiptap-editor>
     <x-buttons.primary-button class="px-4 py-[14px] text-white" wire:click="checkContent">
         {{ __('Check Content') }}

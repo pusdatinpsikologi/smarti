@@ -1,5 +1,7 @@
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import Link from '@tiptap/extension-link';
+import Underline from '@tiptap/extension-underline';
 
 document.addEventListener('alpine:init', () => {
     window.setupEditor = function (content) {
@@ -11,11 +13,25 @@ document.addEventListener('alpine:init', () => {
                 editor = new Editor({
                     editorProps: {
                         attributes: {
-                            class: 'h-40 border-t-[1px] p-2 focus:outline-none bg-white',
+                            class: 'h-auto border-t-[1px] p-2 focus:outline-none',
                         },
                     },
                     element: element,
-                    extensions: [StarterKit],
+                    extensions: [
+                        StarterKit.configure({
+                            orderedList: {
+                                HTMLAttributes: {
+                                    class: 'list-decimal ml-10',
+                                },
+                            },
+                        }),
+                        Underline,
+                        Link.configure({
+                            openOnClick: false,
+                            autolink: true,
+                            defaultProtocol: 'https',
+                        }),
+                    ],
                     content: this.content,
                     onUpdate: ({ editor }) => {
                         this.content = editor.getHTML();
@@ -26,6 +42,24 @@ document.addEventListener('alpine:init', () => {
 
                 this.toggleBold = () => editor.chain().toggleBold().focus().run();
                 this.toggleItalic = () => editor.chain().toggleItalic().focus().run();
+                this.toggleUnderline = () => editor.chain().toggleUnderline().focus().run();
+                this.toggleStrike = () => editor.chain().toggleStrike().focus().run();
+
+                this.setLink = () => {
+                    const previousUrl = editor.getAttributes('link').href;
+                    const url = window.prompt('URL', previousUrl);
+
+                    if (url === '' || url === null) {
+                        editor.commands.unsetLink();
+                        return;
+                    }
+
+                    editor.commands.setLink({ href: url, class: 'text-blue-ui underline' });
+                };
+
+                this.orderedList = () => editor.commands.toggleOrderedList();
+
+                this.clearContent = () => editor.commands.clearContent(true);
 
                 this.$watch('content', (content) => {
                     // If the new content matches TipTap's then we just skip.

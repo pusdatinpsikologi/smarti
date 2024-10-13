@@ -4,28 +4,94 @@
     wire:ignore
     {{ $attributes->whereDoesntStartWith('wire:model') }}
 >
-    <div class="rounded-lg border bg-white">
-        <div class="mb-2 flex space-x-1 border-gray-100 p-2">
+    <div class="rounded-xl border bg-white">
+        <div class="flex space-x-1 border-gray-100 p-1" id="toolbar-header">
             <div x-data="{ isBold: false }">
                 <button
-                    :class="{'bg-gray-[#E5E7EB] text-white': isBold,'bg-white hover:bg-gray-200 rounded-xl': !isBold}"
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isBold,
+                        'hover:bg-gray-200': !isBold,
+                    }"
                     @click="toggleBold(); isBold = !isBold"
-                    class="p-1"
                 >
                     <x-icon-bold-toolbar />
                 </button>
             </div>
+
             <div x-data="{ isItalic: false }">
                 <button
-                    :class="{'bg-gray-[#E5E7EB] text-white': isItalic,'bg-white hover:bg-gray-200 rounded-xl': !isItalic}"
-                    @click="toggleBold(); isItalic = !isItalic"
-                    class="p-1"
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isItalic,
+                        'hover:bg-gray-200': !isItalic,
+                    }"
+                    @click="toggleItalic(); isItalic = !isItalic"
                 >
                     <x-icon-italic-toolbar />
+                </button>
+            </div>
+            <div x-data="{ isUnderline: false }">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isUnderline,
+                        'hover:bg-gray-200': !isUnderline,
+                    }"
+                    @click="toggleUnderline(); isUnderline = !isUnderline"
+                >
+                    <x-icon-underline-toolbar />
+                </button>
+            </div>
+            <div x-data="{ isStrike: false }">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isStrike,
+                        'hover:bg-gray-200': !isStrike,
+                    }"
+                    @click="toggleStrike(); isStrike = !isStrike"
+                >
+                    <x-icon-strike-toolbar />
+                </button>
+            </div>
+            <div x-data="{ isLink: false }">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isLink,
+                        'hover:bg-gray-200': !isLink,
+                    }"
+                    @click="setLink(); isLink = !isLink"
+                >
+                    <x-icon-link-toolbar />
+                </button>
+            </div>
+            <div x-data="{ isOrderedList: false }" class="m-auto">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isOrderedList,
+                        'hover:bg-gray-200': !isOrderedList,
+                    }"
+                    @click="orderedList(); isOrderedList = !isOrderedList"
+                >
+                    <x-icon-ordered-list-toolbar />
                 </button>
             </div>
         </div>
 
         <div x-ref="editor"></div>
+
+        <div class="flex space-x-1 px-1 pb-1 pt-7" id="toolbar-footer">
+            <div x-data="{ isClearContent: false }">
+                <button
+                    class="rounded-full hover:bg-gray-200"
+                    @click="clearContent(); isClearContent = !isClearContent"
+                >
+                    <x-icon-trash-toolbar />
+                </button>
+            </div>
+        </div>
     </div>
 </div>
