@@ -2,92 +2,107 @@
 
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
+use App\Livewire\Forms\NewCompany;
+use App\Services\CompanyService;
+use Livewire\WithFileUploads;
+use App\DTO\Companies\CreateCompany;
 
 new #[Layout('layouts.app')] class extends Component {
+    use WithFileUploads;
     public $list_of_companies;
+    private $companyService;
+    protected $listeners = ['uploadedImageTemporary' => 'handleUploadedImage'];
+
     public $image;
 
-    private $company_base_field = [
-        'app_id' => '',
-        'name' => '',
-        'sector' => '',
-        'pic_name' => '',
-        'email' => '',
-        'occupation' => '',
-        'total_staff' => 1,
-        'pic_phone_number' => null,
-    ];
+    public array $breadcrumbs = [];
 
-    #[Validate('required|string|max:255')]
-    public $form = [
-        'name' => '',
-        'sector' => '',
-        'pic_name' => '',
-        'email' => '',
-        'occupation' => '',
-        'logo' => '',
-    ];
+    public NewCompany $form;
 
     public function boot()
     {
+        $this->companyService = new CompanyService();
     }
 
-    public function addCompany()
+    public function mount()
     {
-        $prevCompanies = Session::get('external-companies');
-        $company = array_merge($this->company_base_field, $this->form);
-        $company = json_decode(json_encode($company));
-        $company->app_id = uniqid('company_');
-
-        Session::put('external-companies', array_merge($prevCompanies, [$company]));
-
-        $this->clearForm();
-        $this->redirectRoute('access');
-    }
-
-    private function clearForm()
-    {
-        $this->form = [
-            'name' => '',
-            'sector' => '',
-            'pic_name' => '',
-            'email' => '',
-            'occupation' => '',
-            'logo' => '',
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akses',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Perusahaan',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
         ];
+    }
+
+    #[On('the thumbnail is not empty')]
+    public function uploadedImageTemporary($thumbnail)
+    {
+        $this->image = $thumbnail;
+    }
+
+    public function getPresignedURL()
+    {
+        $presigned_url = Storage::disk('minio')->temporaryUrl('company/' . $this->image, now()->addDays(7));
+        return $presigned_url;
+    }
+
+    public function addNewCompany()
+    {
+        $this->validate();
+
+        if ($this->image !== null) {
+            $this->dispatch('please upload image to minio');
+            $this->form->thumbnail = $this->getPresignedURL();
+        }
+
+        $companyDTO = new CreateCompany(
+            $this->form->name,
+            $this->form->sector,
+            $this->form->occupation,
+            $this->form->pic_name,
+            $this->form->email,
+            '',
+            $this->form->thumbnail,
+        );
+
+        $this->companyService->addNewCompany($companyDTO);
+
+        $this->reset();
+        $this->redirectRoute('access', navigate: true);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/access', navigate: true);
     }
 }; ?>
 
-<section class="flex h-screen flex-col items-center" x-data="{ navigation: 'second-nav' }">
-    <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
-        <menu class="flex items-center gap-4 font-medium">
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-gray-800">Akses</h3>
-            </li>
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-blue-ui">Perusahaan</h3>
-            </li>
-        </menu>
+<section class="flex h-screen flex-col gap-[30px] p-8" x-data="{ navigation: 'second-nav' }">
+    <div>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Perusahaan</h2>
-    </hgroup>
+    </div>
 
-    <article class="flex w-full flex-col px-12 py-8">
-        <form wire:submit="addCompany" class="space-y-4">
+    <div class="flex w-full flex-col">
+        <form wire:submit="addNewCompany" class="space-y-4">
             <fieldset class="flex w-full justify-between gap-x-5">
                 <label for="name" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="name" :value="__('Nama Perusahaan')" />
+                    <x-forms.input-label for="name" :value="__('Nama Perusahaan')" class="font-semibold" />
                     <x-forms.text-input
                         placeholder="PT. Unilever Indonesia"
                         id="name"
                         class="mt-1 block w-full"
                         name="name"
-                        required
                         autofocus
                         wire:model="form.name"
                     />
@@ -100,7 +115,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <select
                             id="form.sector"
                             name="form.sector"
-                            required
                             autofocus
                             wire:model="form.sector"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
@@ -133,7 +147,6 @@ new #[Layout('layouts.app')] class extends Component {
                         id="form.pic_name"
                         class="mt-1 block w-full"
                         name="form.pic_name"
-                        required
                         autofocus
                         wire:model="form.pic_name"
                     />
@@ -147,8 +160,8 @@ new #[Layout('layouts.app')] class extends Component {
                         id="email"
                         class="mt-1 block w-full"
                         name="email"
-                        required
                         autofocus
+                        type="email"
                         wire:model="form.email"
                     />
                     <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
@@ -160,7 +173,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <select
                             id="form.occupation"
                             name="form.occupation"
-                            required
                             autofocus
                             wire:model="form.occupation"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
@@ -198,5 +210,5 @@ new #[Layout('layouts.app')] class extends Component {
                 <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
             </fieldset>
         </form>
-    </article>
+    </div>
 </section>
