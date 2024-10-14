@@ -22,17 +22,24 @@ class StaffFilling extends Form
     #[Validate('required|string|max:255')]
     public string $level = '';
 
+    #[Validate('required|string|max:255')]
     public string $major = '';
 
+    #[Validate('required|string|max:255')]
     public string $gender = '';
 
+    #[Validate('required|string|max:255')]
     public string $birthdate = '';
 
+    #[Validate('required|string|max:255')]
     public string $birthplace = '';
 
+    #[Validate('required|string|max:255')]
     public string $province = '';
 
+    #[Validate('required|string|max:255')]
     public string $city = '';
 
+    #[Validate('required|string|max:255')]
     public string $address = '';
 }
