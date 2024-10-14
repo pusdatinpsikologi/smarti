@@ -18,7 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     // modal
     public $selectSubtestModal = false;
-    public $addSubtestModal = true;
+    public $addSubtestModal = false;
     public function mount()
     {
         $this->breadcrumbs = [
