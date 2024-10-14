@@ -40,6 +40,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->initStaff();
     }
 
+    private function updateStaff()
+    {
+        $this->staffs = $this->list_of_staff->users;
+    }
+
     private function initStaff()
     {
         if (Session::get("staff_{$this->company_id}_list")) {
@@ -48,7 +53,7 @@ new #[Layout('layouts.app')] class extends Component {
             Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
         }
 
-        $this->staffs = $this->list_of_staff->users;
+        $this->updateStaff();
     }
 
     private function initBreadcrumbs()
@@ -101,7 +106,26 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addStaff()
     {
-        dd($this->form);
+        $staff = (object) [
+            'name' => $this->form->name,
+            'email' => $this->form->email,
+            'position' => $this->form->position,
+            'role' => $this->form->role,
+            'level' => $this->form->level,
+            'major' => $this->form->major,
+            'gender' => $this->form->gender,
+            'birthdate' => $this->form->birthdate,
+            'birthplace' => $this->form->birthplace,
+            'province' => $this->form->province,
+            'city' => $this->form->city,
+            'address' => $this->form->address,
+        ];
+
+        array_push($this->list_of_staff->users, $staff);
+
+        Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
+
+        $this->reset();
     }
 }; ?>
 
