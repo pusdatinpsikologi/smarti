@@ -15,8 +15,6 @@ class WorkingMemoryQuestions extends Component
     public string $subtestId;
     private $intelligenceTestService;
 
-    public int $maxInputBoxLength;
-    public int $currentInputBoxLength;
     public string $description;
     public string $correctAnswer;
     public $answer;
@@ -40,10 +38,8 @@ class WorkingMemoryQuestions extends Component
         $this->questionsLists = $this->getQuestionLists();
         $this->questionInstruction = $this->getQuestionInstruction();
         $this->totalQuestions = count($this->questionsLists);
-        $this->maxInputBoxLength = $this->getLongestDescriptionLength($this->questionsLists);
 
         $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
-        $this->setCurrentInputBoxLength();
         $this->getSelectedAnswer();
         $this->dispatchStartQuestion();
     }
@@ -60,11 +56,6 @@ class WorkingMemoryQuestions extends Component
         }
 
         return $maxLength;
-    }
-
-    public function getCurrentInputBoxLength()
-    {
-        return strlen($this->questionsLists[$this->questionAt - 1]->description);
     }
 
     public function getQuestionLists()
@@ -102,20 +93,10 @@ class WorkingMemoryQuestions extends Component
         }
     }
 
-    public function setCurrentInputBoxLength()
-    {
-        $this->currentInputBoxLength = $this->getCurrentInputBoxLength();
-    }
-
     public function dispatchStartQuestion()
     {
         $this->description = $this->questionsLists[$this->questionAt - 1]->description;
-        $this->dispatch(
-            'start-question',
-            description: $this->description,
-            currentInputBoxLength: $this->currentInputBoxLength,
-            selectedAnswer: $this->selectedAnswer
-        );
+        $this->dispatch('start-question', description: $this->description, selectedAnswer: $this->selectedAnswer);
     }
 
     public function dispatchStopQuestion()
@@ -153,7 +134,6 @@ class WorkingMemoryQuestions extends Component
                 }
             }
         }
-        $this->setCurrentInputBoxLength();
         $this->dispatchStartQuestion();
     }
 

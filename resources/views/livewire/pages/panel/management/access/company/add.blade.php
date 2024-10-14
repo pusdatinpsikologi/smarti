@@ -9,6 +9,7 @@ use App\Livewire\Forms\NewCompany;
 use App\Services\CompanyService;
 use Livewire\WithFileUploads;
 use App\DTO\Companies\CreateCompany;
+use Illuminate\Support\Facades\Storage;
 
 new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
