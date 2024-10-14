@@ -18,6 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     // modal
     public $selectSubtestModal = false;
+    public $addSubtestModal = true;
     public function mount()
     {
         $this->breadcrumbs = [
@@ -62,9 +63,14 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->accordionCategory[$index] = ! $this->accordionCategory[$index];
     }
-    public function modalHandler($source)
+    public function modalHandler($source, $secondSource = false)
     {
-        $this->$source = ! $this->$source;
+        if ($source) {
+            $this->$source = ! $this->$source;
+        }
+        if ($secondSource) {
+            $this->$secondSource = ! $this->$secondSource;
+        }
     }
 
     public function selectSubtest($index)
@@ -369,8 +375,9 @@ new #[Layout('layouts.app')] class extends Component {
                         <livewire:components.search placeholder="{{ __('Cari Subtes') }}" />
                         <x-buttons.primary-button
                             type="button"
-                            :disabled="true"
+                            :disabled="false"
                             class="mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white"
+                            wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
                         >
                             Tambah Subtes
                         </x-buttons.primary-button>
@@ -410,11 +417,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     {{-- line 2 --}}
                                     <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan Subtes</p>
+                                        <p class="text-xs">Waktu Pengerjaan</p>
                                         <p class="text-sm font-medium">25 menit</p>
                                     </div>
                                     <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan Soal</p>
+                                        <p class="text-xs">Waktu Pengerjaan</p>
                                         <p class="text-sm font-medium">0 menit</p>
                                     </div>
                                 </div>
@@ -455,6 +462,210 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     @endforeach
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($this->addSubtestModal)
+        <div
+            class="fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
+            wire:click="modalHandler('addSubtestModal')"
+            x-data="{ isDropdownOpen: false }"
+        >
+            <div
+                class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Buat Subtest</p>
+                <p class="text-sm font-semibold text-[#1F2937]">Nama Subtest</p>
+                <input
+                    type="text"
+                    name=""
+                    id=""
+                    class="mt-[10px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                />
+                <p class="mt-5 text-sm font-semibold text-[#1F2937]">Pilih Komponen</p>
+                <livewire:components.custom-selectbox
+                    :selectedOption="$this->selectedOptions"
+                    :options="$this->options"
+                />
+                {{-- border --}}
+                <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-[#6B7280]">
+                    <span class="h-[1px] w-full bg-[#6B7280]"></span>
+                    <p class="text-base font-medium">Pengaturan</p>
+                    <span class="h-[1px] w-full bg-[#6B7280]"></span>
+                </div>
+                {{-- settings --}}
+                <div class="mb-5 flex w-full gap-x-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">Acak Jawaban Otomatis</p>
+                        <label
+                            for="group_random_answer"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="group_random_answer"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="group_random_answer"
+                                    id="group_random_answer"
+                                    wire:model.live="isSettingGroup"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">Kembali ke pertanyaan sebelumnya</p>
+                        <label
+                            for="group_backToPreviousQuestion"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="group_backToPreviousQuestion"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="group_backToPreviousQuestion"
+                                    id="group_backToPreviousQuestion"
+                                    wire:model.live="isSettingGroup"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex w-full gap-x-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">Acak Soal Otomatis</p>
+                        <label
+                            for="group_random_question"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="group_random_question"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="group_random_question"
+                                    id="group_random_question"
+                                    wire:model.live="isSettingGroup"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">Batasi Waktu Pengerjaan Subtes</p>
+                        <label
+                            for="group_subtest_duration"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="group_subtest_duration"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="group_subtest_duration"
+                                    id="group_subtest_duration"
+                                    wire:model.live="isSettingGroup"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+                <div class="mt-5 flex w-full gap-x-5 border-b pb-5">
+                    <div class="grid w-1/2 grid-cols-3 gap-x-[10px] gap-y-5">
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                        {{-- row 2 --}}
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                        <div class="">
+                            <p>Jumlah Soal</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                    </div>
+                    <div class="w-1/2">
+                        <div class="">
+                            <p>Jumlah Waktu Pengerjaan Subtes (menit)</p>
+                            <input
+                                type="text"
+                                name=""
+                                id=""
+                                class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-5">
+                    <x-buttons.primary-button
+                        type="button"
+                        :disabled="false"
+                        class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+                    >
+                        Simpan Subtes
+                    </x-buttons.primary-button>
+                    <x-buttons.primary-button
+                        type="button"
+                        :disabled="false"
+                        class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+                    >
+                        Batal
+                    </x-buttons.primary-button>
                 </div>
             </div>
         </div>
