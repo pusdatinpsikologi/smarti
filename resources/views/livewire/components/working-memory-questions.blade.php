@@ -43,7 +43,7 @@
                 class="rounded-lg border-none text-center text-2xl font-semibold uppercase tracking-[0.225rem] shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                 type="text"
                 disabled
-                autocomplete="none"
+                autocomplete="off"
             />
         </div>
     </form>
