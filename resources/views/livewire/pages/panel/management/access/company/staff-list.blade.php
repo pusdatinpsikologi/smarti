@@ -12,6 +12,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $companyService;
 
     public $list_of_staff;
+    public $staffs;
 
     #[Locked]
     public string $company_id;
@@ -29,16 +30,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
 
-        $this->initSession();
+        $this->initStaff();
     }
 
-    private function initSession()
+    private function initStaff()
     {
         if (Session::get("staff_{$this->company_id}_list")) {
             $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
         } else {
-            Session::put("staff_{$this->company_id}_list", [$this->list_of_staff]);
+            Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
         }
+
+        $this->staffs = $this->list_of_staff->users;
     }
 
     public function redirectToAddStaffPage(string $id)

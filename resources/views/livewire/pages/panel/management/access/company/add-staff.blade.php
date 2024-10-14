@@ -16,6 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $breadcrumbs = [];
 
     public $list_of_staff;
+    public $staffs;
 
     public StaffFilling $form;
 
@@ -35,18 +36,19 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->setTabName();
         $this->initBreadcrumbs();
-        $this->initSession();
 
-        dd($this->list_of_staff);
+        $this->initStaff();
     }
 
-    private function initSession()
+    private function initStaff()
     {
         if (Session::get("staff_{$this->company_id}_list")) {
             $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
         } else {
-            Session::put("staff_{$this->company_id}_list", [$this->list_of_staff]);
+            Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
         }
+
+        $this->staffs = $this->list_of_staff->users;
     }
 
     private function initBreadcrumbs()
