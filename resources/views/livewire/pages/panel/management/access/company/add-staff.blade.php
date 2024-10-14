@@ -36,16 +36,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->setTabName();
         $this->initBreadcrumbs();
         $this->initSession();
-        
+
         dd($this->list_of_staff);
     }
 
     private function initSession()
     {
-        if (! Session::get("staff_{$this->company_id}_list")) {
+        if (Session::get("staff_{$this->company_id}_list")) {
             $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
         } else {
-            Session::put("staff_{$this->company_id}_list", array_merge($this->list_of_staff, []));
+            Session::put("staff_{$this->company_id}_list", [$this->list_of_staff]);
         }
     }
 

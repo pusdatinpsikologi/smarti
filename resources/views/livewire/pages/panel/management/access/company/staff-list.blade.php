@@ -5,10 +5,13 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use App\Services\UserPermissionsService;
+use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
     private $companyService;
+
+    public $list_of_staff;
 
     #[Locked]
     public string $company_id;
@@ -25,6 +28,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
+
+        $this->initSession();
+    }
+
+    private function initSession()
+    {
+        if (Session::get("staff_{$this->company_id}_list")) {
+            $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
+        } else {
+            Session::put("staff_{$this->company_id}_list", [$this->list_of_staff]);
+        }
     }
 
     public function redirectToAddStaffPage(string $id)
