@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex font-inter">
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
-                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" :totalData="0" />
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
             </div>
 
             <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
