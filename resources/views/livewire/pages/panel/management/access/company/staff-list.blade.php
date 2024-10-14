@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
@@ -13,6 +14,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $list_of_staff;
     public $staffs;
+
+    public $itemsPerPage = 5; // Jumlah item per halaman
+    public $currentPage = 1; // Halaman yang sedang aktif
+
+    public $itemsPerPageForCard = 5; // Jumlah item per halaman
+    public $currentPageForCard = 5; // Jumlah item per halaman
+
+    public $filter_number = [5, 10, 15, 20, 30, 50];
 
     #[Locked]
     public string $company_id;
@@ -48,6 +57,33 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->redirectRoute('access/company/{id}/add-staff', $id);
     }
+
+    #[On('changeSelectedOption')]
+    public function selectItemPerPage($value)
+    {
+        $this->currentPage = $this->list_of_psychology_ui->current_page;
+        $this->itemsPerPage = $value;
+    }
+
+    #[On('select card amount')]
+    public function selectItemPerPageForTable($value)
+    {
+        $this->currentPageForCard = $this->list_of_companies->current_page;
+        $this->itemsPerPageForCard = $value;
+    }
+
+    #[On('search something')]
+    public function searchCompany(string $query)
+    {
+        $this->list_of_companies = $this->companyService->searchCompany($query);
+    }
+
+    #[On('paginate item')]
+    public function setPage($page)
+    {
+        // Mengubah halaman saat ini
+        $this->currentPage = $this->list_of_psychology_ui->current_page;
+    }
 }; ?>
 
 <main class="flex h-full max-h-screen flex-col items-center">
@@ -69,21 +105,32 @@ new #[Layout('layouts.app')] class extends Component {
 
     <section class="grid h-full w-full place-items-center" x-ref="section_main">
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
-            <article class="flex h-full w-full flex-col items-center justify-center">
-                <figure class="aspect-square w-[354px]">
-                    <img
-                        src="/images/illustration/social-staff.png"
-                        alt="social-illustration"
-                        class="aspect-square h-full w-full object-cover object-center"
+            @if ($staffs)
+                <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
+                    <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                    <livewire:components.custom-selectbox
+                        :selectedOption="$this->itemsPerPage"
+                        :options="$this->filter_number"
+                        :is_card_filter="false"
                     />
-                </figure>
-                <button
-                    wire:click="redirectToAddStaffPage('{{ $this->company_id }}')"
-                    class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
-                >
-                    Tambah Staff
-                </button>
-            </article>
+                </hgroup>
+            @else
+                <div class="flex h-full w-full flex-col items-center justify-center">
+                    <figure class="aspect-square w-[354px]">
+                        <img
+                            src="/images/illustration/social-staff.png"
+                            alt="social-illustration"
+                            class="aspect-square h-full w-full object-cover object-center"
+                        />
+                    </figure>
+                    <button
+                        wire:click="redirectToAddStaffPage('{{ $this->company_id }}')"
+                        class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+                    >
+                        Tambah Staff
+                    </button>
+                </div>
+            @endif
         </article>
     </section>
 </main>
