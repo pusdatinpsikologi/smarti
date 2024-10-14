@@ -11,6 +11,7 @@ class ImageUploader extends Component
 {
     use WithFileUploads;
 
+    public $withPreview = false;
     #[Validate('image|max:5000')]
     public $image;
 
