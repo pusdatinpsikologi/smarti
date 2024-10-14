@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Forms\Access\StaffFilling;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
@@ -11,6 +12,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $tabSelected;
     public $breadcrumbs = [];
 
+    public StaffFilling $form;
+
     #[Locked]
     public $company_id;
 
@@ -19,7 +22,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
 
         $this->setTabName();
+        $this->initBreadcrumbs();
+    }
 
+    private function initBreadcrumbs()
+    {
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Perusahaan',
@@ -65,6 +72,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
         Session::put('add-staff-tab-selected', $tab);
     }
+
+    public function addStaff()
+    {
+        dd($this->form);
+    }
 }; ?>
 
 <main class="p-5">
@@ -74,7 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <div class="flex h-full w-full flex-col">
-        <form action="" class="space-y-4">
+        <form wire:submit="addStaff" class="space-y-4">
             @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="name" class="flex flex-1 flex-col gap-1">
@@ -172,29 +184,29 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </label>
 
-                    <label for="role" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="role" :value="__('Tanggal Lahir')" />
+                    <label for="birthdate" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
                         <x-forms.text-input
                             placeholder="10/10/2024"
-                            id="role"
+                            id="birthdate"
                             class="mt-1 block w-full"
-                            name="role"
+                            name="birthdate"
                             required
                             autofocus
-                            wire:model="form.role"
+                            wire:model="form.birthdate"
                         />
                     </label>
 
-                    <label for="access" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="access" :value="__('Tempat Lahir')" />
+                    <label for="birthplace" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                         <x-forms.text-input
                             placeholder="Masukan Tempat Lahir"
-                            id="access"
+                            id="birthplace"
                             class="mt-1 block w-full"
-                            name="access"
+                            name="birthplace"
                             required
                             autofocus
-                            wire:model="form.access"
+                            wire:model="form.birthplace"
                         />
                     </label>
                 </fieldset>
@@ -250,7 +262,6 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     type="submit"
                     class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
-                    disabled
                 >
                     Simpan Staff Baru
                 </button>
