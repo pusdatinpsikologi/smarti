@@ -8,8 +8,17 @@
         accept="image/jpg, image/jpeg, image/png"
         wire:model="image"
     />
-    <div class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
-        <div class="flex h-60 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white">
+    <div class="mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
+        {{-- selected image --}}
+        @if ($withPreview)
+            <div class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]">
+                <x-icon-development-modular />
+            </div>
+        @endif
+
+        <div
+            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+        >
             <div class="flex h-full flex-col items-center justify-center">
                 @if ($image)
                     <figure class="h-full w-full p-2">
