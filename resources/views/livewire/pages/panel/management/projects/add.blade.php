@@ -691,12 +691,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- upload cover img --}}
     <div class="">
         <p class="mb-[30px] text-lg font-semibold">Upload Cover Photo</p>
-        <label
-            for="image-uploader"
-            class="block h-[248px] cursor-pointer rounded-xl border bg-[#F8FAFC] px-4 py-3.5 text-base font-semibold text-black"
-        >
-            <livewire:components.image-uploader :image="$image" />
-        </label>
+        <livewire:components.image-uploader :image="$image" />
     </div>
     <button class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white">Simpan Proyek</button>
 
