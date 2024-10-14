@@ -1,4 +1,4 @@
-<fieldset class="flex w-full flex-col justify-between">
+<fieldset class="flex w-full flex-col justify-between" x-on:livewire-upload-finish="$wire.uploadedImageTemporary()">
     <input
         id="image-uploader"
         name="image-uploader"

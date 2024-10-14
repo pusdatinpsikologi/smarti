@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-buttons.secondary-button type="submit" wire:click="previewListOfUsers">
         {{ __('Preview Data') }}
         </x-buttons.secondary-button>
-        
+
         <x-buttons.primary-button
         class="px-4 py-[14px] text-white"
         wire:click="importUsers"
@@ -109,11 +109,11 @@ new #[Layout('layouts.app')] class extends Component {
         {{ __('Import  Data') }}
         </x-buttons.primary-button>
         </div>
-        
+
         @error('file')
         <span class="error text-red-500">{{ $message }}</span>
         @enderror
-        
+
         <div
         class="flex flex-col"
         x-data="{ showTable: $wire.entangle('showTable') }"

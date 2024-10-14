@@ -57,6 +57,7 @@ class CompanyService
                     'occupation' => $company->occupation,
                     'total_staff' => $company->users()->count(),
                     'pic_phone_number' => $company->users()->pluck('phone_number')->first(),
+                    'thumbnail' => $company->thumbnail,
                 ]
             )
             ->all();
