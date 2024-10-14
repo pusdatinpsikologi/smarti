@@ -954,7 +954,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $user->voucher_status ?: 'N/A' }}
                                 </td>
                                 <td class="line-clamp-1 min-w-24 max-w-24 text-center">
-                                    <x-icon-pencil-line class="mx-auto" />
+                                    <x-icon-pencil-line class="mx-auto text-blue-ui" />
                                 </td>
                             </tr>
                         @endforeach
