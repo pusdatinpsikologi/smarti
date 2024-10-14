@@ -40,8 +40,9 @@
                 id="selectedAnswer"
                 name="selectedAnswer"
                 wire:model="selectedAnswer"
-                class="rounded-lg border-none tracking-[0.225rem] text-center text-2xl font-semibold uppercase shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
+                class="rounded-lg border-none text-center text-2xl font-semibold uppercase tracking-[0.225rem] shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
                 type="text"
+                disabled
             />
         </div>
     </form>
@@ -189,10 +190,10 @@
                 const finishButton = document.querySelector('#finish-button');
                 const nextButton = document.querySelector('#next-button');
                 const questionSelectButton = document.querySelector('#question-select-button');
-                const allInputs = document.querySelectorAll('#answer-form input');
+                const answer = document.getElementById('selectedAnswer');
 
-                const disableAllInputs = () => {
-                    allInputs.forEach((input) => input.setAttribute('disabled', 'disabled'));
+                const disableInput = () => {
+                    answer.setAttribute('disabled', 'disabled');
                 };
 
                 const disableAllButtons = () => {
@@ -202,7 +203,7 @@
                 };
 
                 const enableAllInputs = () => {
-                    allInputs.forEach((input) => input.removeAttribute('disabled'));
+                    answer.removeAttribute('disabled');
                 };
 
                 const enableAllButtons = () => {
@@ -217,7 +218,7 @@
                 });
                 displayQuestionDowntimer(amplifier * duration, () => {
                     enableAllButtons();
-                    disableAllInputs();
+                    disableInput();
                 });
             });
 
