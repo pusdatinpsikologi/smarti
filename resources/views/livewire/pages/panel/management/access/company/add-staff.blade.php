@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Forms\Access\StaffFilling;
+use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
@@ -8,21 +9,44 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $userPermissionsService;
+
     public $tab;
     public $tabSelected;
     public $breadcrumbs = [];
+
+    public $list_of_staff;
 
     public StaffFilling $form;
 
     #[Locked]
     public $company_id;
 
+    public function boot()
+    {
+        $this->userPermissionsService = new UserPermissionsService();
+    }
+
     public function mount($id)
     {
         $this->company_id = $id;
 
+        $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
+
         $this->setTabName();
         $this->initBreadcrumbs();
+        $this->initSession();
+        
+        dd($this->list_of_staff);
+    }
+
+    private function initSession()
+    {
+        if (! Session::get("staff_{$this->company_id}_list")) {
+            $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
+        } else {
+            Session::put("staff_{$this->company_id}_list", array_merge($this->list_of_staff, []));
+        }
     }
 
     private function initBreadcrumbs()
