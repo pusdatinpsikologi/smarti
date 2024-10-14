@@ -27,7 +27,7 @@ class CustomSelectbox extends Component
 
     public function selectItem($item)
     {
-        if ($this->is_card_filter === false) {
+        if (!$this->is_card_filter) {
             $this->selectItemPerPage($item);
         } else {
             $this->selectItemPerPageForCard($item);
