@@ -5,6 +5,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
+use App\Services\UserPermissionsService;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -12,12 +13,15 @@ new #[Layout('layouts.app')] class extends Component {
     public string $testId;
 
     private $testServices;
+    private $userPermissionService;
+
     public $test;
     public $breadcrumbs = [];
 
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount($id)
@@ -61,7 +65,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function viewTest()
     {
         $this->getPurchasedTest();
-        $this->redirectRoute('my-test', navigate: true);
+
+        $is_B2B_admin = $this->userPermissionService->checkUserRole('B2B Admin');
+        $route_name = $is_B2B_admin ? 'monitoring' : 'my-test';
+
+        $this->redirectRoute($route_name, navigate: true);
     }
 }; ?>
 
