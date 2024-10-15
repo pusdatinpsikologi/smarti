@@ -13,12 +13,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $options = [];
     public $selectedOptions;
 
-    // accordion
+    // references
     public $subtestCategory = [];
     public $accordionCategory = [];
 
     // modal state
-    public $selectSubtestModal = false;
+    public $selectSubtestModal = true;
     public $addSubtestModal = false;
 
     // modal data
@@ -26,6 +26,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $newSubtest;
     public $subtestCheckboxSettings;
     public $subtestInputSettings;
+
+    // references holder
+    public $subtestData;
 
     public function mount()
     {
@@ -47,6 +50,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->options[] = $i;
         }
         $this->selectedOptions = $this->options[0];
+        // test data init
         $this->subtestCategory = [
             (object) [
                 'title' => 'Reading Comprehension (RC)',
@@ -64,6 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'isSelected' => false,
             ],
         ];
+        $this->subtestData = $this->subtestCategory;
         foreach ($this->subtestCategory as $key => $value) {
             $this->accordionCategory[] = false;
         }
@@ -153,6 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         data_set($this, $path, $value);
     }
+
     // add subtest modal
     public function resetSubtestData()
     {
@@ -167,10 +173,18 @@ new #[Layout('layouts.app')] class extends Component {
     // selec subtest modal
     public function selectSubtest($index)
     {
-        if ($this->subtestCategory[$index]->isSelected) {
+        if ($this->subtestData[$index]->isSelected) {
             return;
         }
-        $this->subtestCategory[$index]->isSelected = true;
+        $this->subtestData[$index]->isSelected = true;
+    }
+    public function deleteSubtest($item)
+    {
+        $parsedItem = json_decode($item);
+        $newData = array_filter($this->subtestData, function ($data) use ($parsedItem) {
+            return $data->title != $parsedItem->title;
+        });
+        $this->subtestData = $newData;
     }
     public function debug()
     {
@@ -355,7 +369,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             {{-- accordion --}}
             <div class="flex w-full flex-col gap-y-[30px]">
-                @foreach ($this->subtestCategory as $index => $item)
+                @foreach ($this->subtestData as $index => $item)
                     <div class="w-full">
                         {{-- titel --}}
                         <div class="flex w-full justify-between ps-[16px]">
@@ -476,7 +490,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
                 <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
-                    @foreach ($this->subtestCategory as $index => $item)
+                    @foreach ($this->subtestData as $index => $item)
                         <div
                             class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"
                         >
@@ -548,7 +562,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
-                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-[#DC2626]" />
+                                    <x-icon-trash-2
+                                        class="h-6 w-6 cursor-pointer text-[#DC2626]"
+                                        wire:click="deleteSubtest('{{ json_encode($item) }}')"
+                                    />
                                     <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
                                 </div>
                             </div>
