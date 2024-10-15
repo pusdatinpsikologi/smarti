@@ -70,27 +70,15 @@
             />
         </fieldset>
 
-        @if ($this->questionAt === $this->totalQuestions)
             <x-buttons.primary-button
-                id="finish-button"
-                type="button"
-                wire:click="calculateSubtestScore"
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
-                disabled
-            >
-                Selesai
-            </x-buttons.primary-button>
-        @else
-            <button
                 id="next-button"
                 type="button"
-                wire:click="moveToNextQuestion"
+                wire:click="{{ $this->questionAt === $this->totalQuestions ? 'calculateSubtestScore' : 'moveToNextQuestion' }}"
                 class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
                 disabled
             >
-                Selanjutnya
-            </button>
-        @endif
+                {{ $this->questionAt === $this->totalQuestions ? 'Selesai' : 'Selanjutnya' }}
+            </x-buttons.primary-button>
     </div>
 </section>
 
