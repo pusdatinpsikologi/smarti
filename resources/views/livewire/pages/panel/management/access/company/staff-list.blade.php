@@ -14,6 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $list_of_staff;
     public $staffs;
+    public $staffs_keys;
 
     public $itemsPerPage = 5; // Jumlah item per halaman
     public $currentPage = 1; // Halaman yang sedang aktif
@@ -78,6 +79,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_companies = $this->companyService->searchCompany($query);
     }
 
+    public function getStaffsKeys()
+    {
+        if (empty($this->staffs)) {
+            return [];
+        }
+
+        foreach (array_keys((array) $this->staffs[0]) as $staffKey) {
+            $this->staffs_keys[] = $staffKey;
+        }
+    }
+
     #[On('paginate item')]
     public function setPage($page)
     {
@@ -104,16 +116,101 @@ new #[Layout('layouts.app')] class extends Component {
     </hgroup>
 
     <section class="grid h-full w-full place-items-center" x-ref="section_main">
-        <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
+        <article
+            :style="`max-height: ${$refs.section_main.offsetHeight}px; max-width: ${$refs.section_main.offsetWidth}px;`"
+            class="h-full w-full max-w-full p-8"
+        >
             @if ($staffs)
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
-                    <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                    <livewire:components.search :classContainer="'mr-4'" placeholder="{{ __('Cari Tes') }}" />
                     <livewire:components.custom-selectbox
                         :selectedOption="$this->itemsPerPage"
                         :options="$this->filter_number"
                         :is_card_filter="false"
                     />
+                    <x-buttons.primary-button class="ml-auto px-4 py-2.5 text-white">
+                        Lihat Peserta
+                    </x-buttons.primary-button>
+                    <x-buttons.primary-button class="ml-4 px-4 py-2.5 text-white">
+                        Tambah Pengguna
+                    </x-buttons.primary-button>
                 </hgroup>
+
+                <table
+                    class="mt-8 flex w-full min-w-full max-w-full flex-col overflow-x-scroll text-[15px] font-medium"
+                >
+                    <x-tables.table-header>
+                        <th class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap p-4 text-left">No</th>
+                        <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">
+                            Nama Staff
+                        </th>
+                        <th class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap p-4 text-left">
+                            Email
+                        </th>
+                        <th class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-center">
+                            Jabatan
+                        </th>
+                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                            Peran
+                        </th>
+                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                            Jenis Kelamin
+                        </th>
+                        <th class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap p-4 text-right">
+                            Tanggal Lahir
+                        </th>
+                        <th class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap p-4 text-right">
+                            Tempat Lahir
+                        </th>
+                    </x-tables.table-header>
+
+                    <x-tables.table-body>
+                        @foreach ($staffs as $key => $staff)
+                            <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
+                                <td
+                                    class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap px-4 py-4 text-left"
+                                >
+                                    {{ $key + 1 }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap px-4 py-4 text-left"
+                                >
+                                    {{ $staff->name }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap px-4 py-4 text-left"
+                                >
+                                    {{ $staff->email }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap px-4 py-4 text-center"
+                                >
+                                    {{ $staff->occupation }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
+                                >
+                                    {{ $staff->role }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
+                                >
+                                    {{ $staff->gender ?? 'N/A' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap px-4 py-4 text-right"
+                                >
+                                    {{ $staff->birthdate ?? 'N/A' }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap px-4 py-4 text-right"
+                                >
+                                    {{ $staff->birthplace ?? 'N/A' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </x-tables.table-body>
+                </table>
             @else
                 <div class="flex h-full w-full flex-col items-center justify-center">
                     <figure class="aspect-square w-[354px]">
