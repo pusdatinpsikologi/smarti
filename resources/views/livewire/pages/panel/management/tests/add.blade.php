@@ -19,7 +19,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     // modal state
     public $selectSubtestModal = false;
-    public $addSubtestModal = true;
+    public $addSubtestModal = false;
 
     // modal data
     // add subtest
@@ -162,7 +162,7 @@ new #[Layout('layouts.app')] class extends Component {
             'checkbox_settings' => $this->subtestCheckboxSettings,
             'test_components' => $this->options[0],
         ];
-        $this->modalHandler('addSubtestModal');
+        $this->modalHandler('addSubtestModal', 'selectSubtestModal');
     }
     // selec subtest modal
     public function selectSubtest($index)
@@ -563,7 +563,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->addSubtestModal)
         <div
             class="fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
-            wire:click="modalHandler('addSubtestModal')"
+            wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
             x-data="{ isDropdownOpen: false }"
         >
             <div
