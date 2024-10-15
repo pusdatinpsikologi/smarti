@@ -113,6 +113,12 @@ new #[Layout('layouts.app')] class extends Component {
                         :options="$this->filter_number"
                         :is_card_filter="false"
                     />
+                    <x-buttons.primary-button class="ml-auto px-4 py-2.5 text-white">
+                        Lihat Peserta
+                    </x-buttons.primary-button>
+                    <x-buttons.primary-button class="ml-4 px-4 py-2.5 text-white">
+                        Tambah Pengguna
+                    </x-buttons.primary-button>
                 </hgroup>
             @else
                 <div class="flex h-full w-full flex-col items-center justify-center">
