@@ -107,7 +107,7 @@ new #[Layout('layouts.app')] class extends Component {
         <article :style="`max-height: ${$refs.section_main.offsetHeight}px;`" class="h-full w-full translate-x-0 p-8">
             @if ($staffs)
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
-                    <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                    <livewire:components.search :classContainer="'mr-4'" placeholder="{{ __('Cari Tes') }}" />
                     <livewire:components.custom-selectbox
                         :selectedOption="$this->itemsPerPage"
                         :options="$this->filter_number"
