@@ -158,6 +158,16 @@ new #[Layout('layouts.app')] class extends Component {
     {
         data_set($this, $path, $value);
     }
+    #[On('search something')]
+    public function searchHandler($query)
+    {
+        $filteredQuery = strtoupper(str_replace(' ', '', $query));
+        $matchingData = array_filter($this->subtestCategory, function ($query) use ($filteredQuery) {
+            $filteredData = strtoupper(str_replace(' ', '', $query->title));
+            return strpos($filteredData, $filteredQuery) !== false;
+        });
+        $this->subtestData = $matchingData;
+    }
 
     // add subtest modal
     public function resetSubtestData()
