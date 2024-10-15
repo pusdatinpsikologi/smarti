@@ -263,4 +263,13 @@ class UserPermissionsService
 
         return $list_of_staff;
     }
+
+    public function checkUserRole(string $role_name)
+    {
+        /**
+         * @var \App\Models\User
+         */
+        $user = Auth::user();
+        return $user->hasRole($role_name);
+    }
 }
