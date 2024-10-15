@@ -43,10 +43,10 @@ new #[Layout('layouts.test')] class extends Component {
 }; ?>
 
 <div class="relative flex h-screen max-h-screen flex-col">
-    <div
+    <!-- <div
         id="danger-overlayer"
         class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
-    ></div>
+    ></div> -->
     {{-- header --}}
     <div
         class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
