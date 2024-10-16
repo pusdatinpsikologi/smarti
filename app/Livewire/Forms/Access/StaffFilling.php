@@ -11,13 +11,13 @@ class StaffFilling extends Form
     public string $name = '';
 
     #[Validate('required|string|max:255')]
-    public string $email;
+    public string $email = '';
 
     #[Validate('required|string|max:255')]
-    public string $position;
+    public string $occupation = '';
 
     #[Validate('required|string|email')]
-    public string $role;
+    public string $role = '';
 
     #[Validate('required|string|max:255')]
     public string $level = '';
