@@ -86,6 +86,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/invoices', navigate: true);
     }
+
+    public function createInvoice()
+    {
+        $this->redirectIntended('/invoices', navigate: true);
+    }
 }; ?>
 
 <div class="m-8">
@@ -110,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-[500px] flex-col">
                         <x-forms.input-label for="invoice_date" :value="__('Tanggal Invoice')" class="font-semibold" />
                         <x-forms.text-input
-                            wire:model="profile.birthdate"
+                            {{-- wire:model="birthdate" --}}
                             type="date"
                             id="invoice_date"
                             name="invoice_date"
@@ -132,7 +137,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="w-full flex-col gap-1">
                         <x-forms.input-label for="buyer" :value="__('Pembeli')" class="font-semibold" />
                         <x-forms.text-input
-                            wire:model="profile.email"
+                            {{-- wire:model="profile.email" --}}
                             id="email"
                             name="email"
                             type="email"
@@ -273,6 +278,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <x-buttons.primary-button
                     type="button"
+                    wire:click="createInvoice"
                     :disabled="$selected_test_package === 'Pilih Paket'"
                     class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                 >
