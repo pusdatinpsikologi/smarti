@@ -194,14 +194,17 @@ new #[Layout('layouts.app')] class extends Component {
                 @for ($i = 0; $i < 20; $i++)
                     <div
                         class="shrink-0 w-[320px] min-h-[430px] max-h-fit bg-white rounded-lg overflow-hidden border flex flex-col">
-                        <div class="h-[225px] w-full">
+                        <div class="h-[225px] w-full relative">
+                            @if (false)
+                            <div class="absolute top-3 right-3 gap-x-[5px] pl-2 pr-4 py-[6px] text-xs font-medium bg-[#CCFBF1] text-[#115E59] rounded-2xl flex items-center"> <x-icon-check class="text-[#115E59] w-[12px] h-[12px]" /> Aktif</div>
+                            @endif
                             <img src="/images/minat-karir-img.jpg" alt="thumbnail test"
                                 class="h-full w-full object-cover" />
                         </div>
                         <div class="w-full flex-1 p-5 flex flex-col gap-y-4">
                             <p class="text-base font-semibold">Tes Intelegensi (IQ)</p>
                             <p class="text-sm font-normal">
-                                Tes
+                                Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.
                             </p>
                             <div class="flex-1  w-full flex items-end">
                                 <div class="w-full h-[1px] bg-[#E5E7EB]"></div>
@@ -211,8 +214,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="px-3 py-2 rounded-lg bg-[#DBEAFE] text-blue-ui text-[15px] font-medium">Detil
                                     Tes</button>
                                 <button
-                                    class="px-3 py-2 rounded-lg bg-[#FEE2E2] text-[#991B1B] text-[15px] font-medium">Detil
-                                    Tes</button>
+                                    class="px-3 py-2 rounded-lg text-[15px] font-medium {{ true ?'text-[#115E59] bg-[#CCFBF1]' : 'bg-[#FEE2E2] text-[#991B1B]' }}">{{ true ? 'Aktifasi' : 'Deaktifasi' }}</button>
                             </div>
                         </div>
                     </div>

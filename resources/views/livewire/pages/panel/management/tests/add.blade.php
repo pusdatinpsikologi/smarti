@@ -18,7 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $accordionCategory = [];
 
     // modal state
-    public $selectSubtestModal = true;
+    public $selectSubtestModal = false;
     public $addSubtestModal = false;
 
     // modal data
@@ -26,6 +26,18 @@ new #[Layout('layouts.app')] class extends Component {
     public $newSubtest;
     public $subtestCheckboxSettings;
     public $subtestInputSettings;
+
+    public $testComponentsOptions;
+    public $selectedTestComponents;
+    public $testComponentsData;
+
+    public $measuringInstrumentData;
+    public $selectedMeasuringInstruments;
+    public $measuringInstrumentsOptions;
+    public $measuringLists;
+
+    // select subtest
+    public $subtestAvailable = [];
 
     // references holder
     public $subtestData;
@@ -132,12 +144,49 @@ new #[Layout('layouts.app')] class extends Component {
                 'value' => null,
             ],
         ];
+        // measuring selectbox init
+        $this->measuringInstrumentData = [
+            'Reading Comprehension' => (object) [
+                'measuring' => 'Reading Comprehension',
+                'question_type' => 'Pilihan ganda dengan bacaan',
+            ],
+            'Working Memory' => (object) [
+                'measuring' => 'Working Memory',
+                'question_type' => 'Tes ingatan',
+            ],
+            'Quantitative' => (object) [
+                'measuring' => 'Quantitative',
+                'question_type' => 'Test',
+            ],
+        ];
+        foreach ($this->measuringInstrumentData as $key => $item) {
+            $this->measuringInstrumentsOptions[] = $item->measuring;
+        }
+        $this->selectedMeasuringInstruments = $this->measuringInstrumentsOptions[0];
+
+        // components test init
+        $this->testComponentsData = [
+            'Reading Comprehension(RS)' => (object) ['key' => 'Reading Comprehension'],
+            'Working Memory(WM)' => (object) ['key' => 'Working Memory'],
+            'Quantitative(QE)' => (object) ['key' => 'Quantitative'],
+        ];
+        foreach ($this->testComponentsData as $key => $value) {
+            $this->testComponentsOptions[] = $key;
+        }
+        $this->selectedTestComponents = $this->testComponentsOptions[1];
+
         $this->newSubtest = (object) [
             'test_name' => null,
             'input_settings' => $this->subtestInputSettings,
             'checkbox_settings' => $this->subtestCheckboxSettings,
-            'test_components' => $this->options[0],
+            'test_components' => $this->selectedTestComponents,
+            'isSelected' => false,
         ];
+
+        // measuring list init
+        $listInitKey = $this->testComponentsData[$this->selectedTestComponents]->key;
+        $this->measuringLists = [$listInitKey => $this->measuringInstrumentData[$listInitKey]];
+        $this->newSubtest->measuting_instruments = $this->measuringLists;
     }
     // handler
     public function openAccordion($index)
@@ -157,6 +206,9 @@ new #[Layout('layouts.app')] class extends Component {
     public function selectboxHandler($value, $path)
     {
         data_set($this, $path, $value);
+        if ($path == 'selectedTestComponents') {
+            $this->updatedSelectedTestComponents($this->selectedTestComponents);
+        }
     }
     #[On('search something')]
     public function searchHandler($query)
@@ -176,9 +228,43 @@ new #[Layout('layouts.app')] class extends Component {
             'test_name' => null,
             'input_settings' => $this->subtestInputSettings,
             'checkbox_settings' => $this->subtestCheckboxSettings,
-            'test_components' => $this->options[0],
+            'test_components' => $this->testComponentsOptions[1],
         ];
         $this->modalHandler('addSubtestModal', 'selectSubtestModal');
+    }
+    public function isAddSubtestValid()
+    {
+        $isNameValid = ! is_null($this->newSubtest->test_name) && trim($this->newSubtest->test_name) !== '';
+        $isInputValid = true;
+        // $isCheckboxValid = true;
+        foreach ($this->newSubtest->input_settings as $index => $item) {
+            if (empty(trim($item->value))) {
+                $isInputValid = false;
+            }
+        }
+        // foreach ($this->newSubtest->checkbox_settings as $index => $item) {
+        //     if (! $item->value) {
+        //         $isCheckboxValid = false;
+        //     }
+        // }
+        if ($isInputValid && $isNameValid) {
+            return true;
+        }
+        return false;
+    }
+    public function updatedSelectedTestComponents($value)
+    {
+        $key = $this->testComponentsData[$value]->key;
+        $this->measuringLists = [$key => $this->measuringInstrumentData[$key]];
+        $this->newSubtest->measuting_instruments = $this->measuringLists;
+    }
+    public function addModalToSubtest()
+    {
+        $isValid = $this->isAddSubtestValid();
+        if ($isValid) {
+            $this->subtestAvailable[] = $this->newSubtest;
+            $this->resetSubtestData();
+        }
     }
     // selec subtest modal
     public function selectSubtest($index)
@@ -198,7 +284,8 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function debug()
     {
-        dd($this->newSubtest);
+        dd($this->subtestAvailable);
+        $this->isAddSubtestValid();
     }
 }; ?>
 
@@ -466,13 +553,15 @@ new #[Layout('layouts.app')] class extends Component {
         >
             Simpan Tes Baru
         </x-buttons.primary-button>
-        <x-buttons.primary-button
-            type="button"
-            :disabled="false"
-            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
-        >
-            Batal
-        </x-buttons.primary-button>
+        <a href="/tests">
+            <x-buttons.primary-button
+                type="button"
+                :disabled="false"
+                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+            >
+                Batal
+            </x-buttons.primary-button>
+        </a>
     </div>
 
     {{-- modal select subtest --}}
@@ -581,6 +670,87 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     @endforeach
+
+                    @foreach ($this->subtestAvailable as $item)
+                        <div
+                            class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"
+                        >
+                            <div class="flex flex-1 flex-col gap-y-5">
+                                <p class="font-quicksand text-lg font-semibold">
+                                    <span class="text-blue-ui">{{ $item->test_name }}</span>
+                                    :
+                                    @foreach ($item->measuting_instruments as $key => $measuring)
+                                        {{ $key }} ,
+                                    @endforeach
+                                </p>
+                                <p class="w-[65%] text-sm text-[#6B7280]">
+                                    Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
+                                    mencakup kemampuan verbal, numerik, dan spasial.
+                                </p>
+                                <div class="grid w-full grid-cols-4 gap-y-[20px]">
+                                    {{-- line 1 --}}
+                                    <div class="">
+                                        <p class="text-xs">Tipe Soal</p>
+                                        <p class="text-sm font-medium">Pilihan Ganda</p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">Jumlah Soal</p>
+                                        <p class="text-sm font-medium">30 soal</p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">Point per Soal</p>
+                                        <p class="text-sm font-medium">1 Poin</p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">Total Point</p>
+                                        <p class="text-sm font-medium">20 Poin</p>
+                                    </div>
+                                    {{-- line 2 --}}
+                                    <div class="">
+                                        <p class="text-xs">Waktu Pengerjaan</p>
+                                        <p class="text-sm font-medium">25 menit</p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">Waktu Pengerjaan</p>
+                                        <p class="text-sm font-medium">0 menit</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {{-- right --}}
+                            <div class="flex h-full w-[300px] shrink-0 flex-col">
+                                <div class="flex w-full justify-between">
+                                    <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
+                                    <button
+                                        class="rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui"
+                                    >
+                                        Pilih
+                                    </button>
+                                </div>
+                                <div class="flex flex-col justify-center">
+                                    <div class="mt-5 flex gap-x-3 py-[5px]">
+                                        <x-icon-check class="text-[#2563EB]" />
+                                        <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
+                                    </div>
+                                    <div class="flex gap-x-3 py-[5px]">
+                                        <x-icon-check class="text-[#2563EB]" />
+                                        <p class="text-xs text-[#1F2937]">Kembali ke Partanyaan Sebelumnya</p>
+                                    </div>
+                                    <div class="flex gap-x-3 py-[5px]">
+                                        <x-icon-check class="text-[#2563EB]" />
+                                        <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
+                                    </div>
+                                    <div class="flex gap-x-3 py-[5px]">
+                                        <x-icon-check class="text-[#2563EB]" />
+                                        <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-1 items-end justify-end gap-x-[25px]">
+                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-[#DC2626]" />
+                                    <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -603,15 +773,68 @@ new #[Layout('layouts.app')] class extends Component {
                     type="text"
                     name="test_name"
                     id="test_name"
+                    placeholder="Subtest name"
                     wire:model="newSubtest.test_name"
                     class="mt-[10px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                 />
+
                 <p class="mt-5 text-sm font-semibold text-[#1F2937]">Pilih Komponen</p>
                 <livewire:components.custom-selectbox
-                    :selectedOption="$this->newSubtest->test_components"
-                    :options="$this->options"
-                    :info="'newSubtest.test_components'"
+                    :selectedOption="$this->selectedTestComponents"
+                    :options="$this->testComponentsOptions"
+                    :info="'selectedTestComponents'"
                 />
+                {{-- select alat ukur --}}
+                <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
+                    <div class="flex w-full">
+                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
+                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
+                    </div>
+                    <div class="mt-5 flex w-full gap-x-5">
+                        <div class="flex-1" x-data="{ isDropdownOpen: false }">
+                            <livewire:components.custom-selectbox
+                                :selectedOption="$this->selectedMeasuringInstruments"
+                                :options="$this->measuringInstrumentsOptions"
+                                :info="'selectedMeasuringInstruments'"
+                            />
+                        </div>
+                        <div class="flex flex-1 items-center">
+                            <input
+                                type="text"
+                                name="test_name"
+                                id="test_name"
+                                wire:model="measuringInstrumentData.{{ $this->selectedMeasuringInstruments }}.question_type"
+                                value="Pilihan ganda dengan bacaan"
+                                disabled
+                                class="w-full select-none rounded-lg border border-gray-200 bg-[#E5E7EB] px-4 py-2.5 text-[#6B7280] shadow-text-input"
+                            />
+                            @if ($this->selectedTestComponents == 'Working Memory(WM)')
+                                <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
+                            @endif
+                        </div>
+                    </div>
+                    {{-- list alat ukur --}}
+
+                    @foreach ($this->measuringLists as $key => $item)
+                        <div class="mt-[10px] flex w-full gap-x-5">
+                            <div class="flex flex-1 items-center border-b border-[#ADDBFF]">
+                                <p class="text-15 my-[14px] font-medium">
+                                    {{ $this->measuringInstrumentData[$key]->measuring }}
+                                </p>
+                            </div>
+                            <div class="flex flex-1 items-center">
+                                <div class="w-full border-b border-[#ADDBFF]">
+                                    <p class="text-15 my-[14px] font-medium text-[#6B7280]">
+                                        {{ $this->measuringInstrumentData[$key]->question_type }}
+                                    </p>
+                                </div>
+                                @if ($this->selectedTestComponents == 'Working Memory(WM)')
+                                    <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-[#DC2626]" />
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
                 {{-- border --}}
                 <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-[#6B7280]">
                     <span class="h-[1px] w-full bg-[#6B7280]"></span>
@@ -656,7 +879,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         name="{{ $item->key }}"
                                         id="{{ $item->key }}"
                                         placeholder="0"
-                                        wire:model="newSubtest.input_settings.{{ $index }}.value"
+                                        wire:model.live="newSubtest.input_settings.{{ $index }}.value"
                                         value="20"
                                         class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                     />
@@ -680,7 +903,9 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="mt-5">
                     <x-buttons.primary-button
                         type="button"
-                        :disabled="false"
+                        :disabled="!$this->isAddSubtestValid()"
+                        {{-- :disabled="true" --}}
+                        wire:click="addModalToSubtest"
                         class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
                     >
                         Simpan Subtes
