@@ -553,13 +553,15 @@ new #[Layout('layouts.app')] class extends Component {
         >
             Simpan Tes Baru
         </x-buttons.primary-button>
-        <x-buttons.primary-button
-            type="button"
-            :disabled="false"
-            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
-        >
-            Batal
-        </x-buttons.primary-button>
+        <a href="/tests">
+            <x-buttons.primary-button
+                type="button"
+                :disabled="false"
+                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+            >
+                Batal
+            </x-buttons.primary-button>
+        </a>
     </div>
 
     {{-- modal select subtest --}}
