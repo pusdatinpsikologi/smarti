@@ -111,6 +111,10 @@ Route::middleware('auth')->group(function () {
         Volt::route('invoices/create', 'pages.panel.invoices.create')
             ->name('invoices/create')
             ->middleware('permission:view-vouchers');
+
+        Volt::route('invoices/{id}/detail', 'pages.panel.invoices.detail')
+            ->name('invoices/{id}/detail')
+            ->middleware('permission:view-vouchers');
     });
 
     Route::middleware('permission:view-question-bank')->group(function () {
