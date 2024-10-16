@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckB2BAdmin;
 use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckUserOnboard;
 use Illuminate\Foundation\Application;
@@ -8,19 +9,14 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        commands: __DIR__ . '/../routes/console.php',
-        health: '/status'
-    )
+    ->withRouting(web: __DIR__ . '/../routes/web.php', commands: __DIR__ . '/../routes/console.php', health: '/status')
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'onboard' => CheckUserOnboard::class,
             'test-participants' => CheckTestParticipants::class,
             'permission' => PermissionMiddleware::class,
+            'B2B Admin' => CheckB2BAdmin::class,
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
-    })
+    ->withExceptions(function (Exceptions $exceptions) {})
     ->create();

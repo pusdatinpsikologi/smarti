@@ -124,7 +124,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:view-access')->group(function () {
-        Volt::route('access', 'pages.panel.management.access.index')->name('access');
+        Volt::route('access', 'pages.panel.management.access.index')->name('access')->middleware('B2B Admin');
 
         Volt::route(
             'access/psychology-ui/{id}/add-staff',
