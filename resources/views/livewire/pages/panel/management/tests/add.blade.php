@@ -755,7 +755,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     {{-- modal add subtest --}}
-    @if (! $this->addSubtestModal)
+    @if ($this->addSubtestModal)
         <div
             class="fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
             wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
