@@ -194,7 +194,10 @@ new #[Layout('layouts.app')] class extends Component {
                 @for ($i = 0; $i < 20; $i++)
                     <div
                         class="shrink-0 w-[320px] min-h-[430px] max-h-fit bg-white rounded-lg overflow-hidden border flex flex-col">
-                        <div class="h-[225px] w-full">
+                        <div class="h-[225px] w-full relative">
+                            @if (false)
+                            <div class="absolute top-3 right-3 gap-x-[5px] pl-2 pr-4 py-[6px] text-xs font-medium bg-[#CCFBF1] text-[#115E59] rounded-2xl flex items-center"> <x-icon-check class="text-[#115E59] w-[12px] h-[12px]" /> Aktif</div>
+                            @endif
                             <img src="/images/minat-karir-img.jpg" alt="thumbnail test"
                                 class="h-full w-full object-cover" />
                         </div>
