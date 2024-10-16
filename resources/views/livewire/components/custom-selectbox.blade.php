@@ -1,4 +1,4 @@
-<label class="relative block min-w-20 max-w-full select-none rounded-lg border bg-white shadow-text-input">
+<label class="relative block max-h-[47px] min-w-20 max-w-full select-none rounded-lg border bg-white shadow-text-input">
     <button
         class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
         x-on:click="isDropdownOpen = !isDropdownOpen"
