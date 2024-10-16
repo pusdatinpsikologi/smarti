@@ -201,7 +201,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="w-full flex-1 p-5 flex flex-col gap-y-4">
                             <p class="text-base font-semibold">Tes Intelegensi (IQ)</p>
                             <p class="text-sm font-normal">
-                                Tes
+                                Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.
                             </p>
                             <div class="flex-1  w-full flex items-end">
                                 <div class="w-full h-[1px] bg-[#E5E7EB]"></div>
@@ -211,8 +211,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="px-3 py-2 rounded-lg bg-[#DBEAFE] text-blue-ui text-[15px] font-medium">Detil
                                     Tes</button>
                                 <button
-                                    class="px-3 py-2 rounded-lg bg-[#FEE2E2] text-[#991B1B] text-[15px] font-medium">Detil
-                                    Tes</button>
+                                    class="px-3 py-2 rounded-lg text-[15px] font-medium {{ true ?'text-[#115E59] bg-[#CCFBF1]' : 'bg-[#FEE2E2] text-[#991B1B]' }}">{{ true ? 'Aktifasi' : 'Deaktifasi' }}</button>
                             </div>
                         </div>
                     </div>
