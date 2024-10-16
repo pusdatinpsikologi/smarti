@@ -139,7 +139,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <table
                     class="mt-8 flex w-full min-w-full max-w-full flex-col overflow-x-scroll text-[15px] font-medium"
                 >
-                    <x-tables.table-header>
+                    <x-tables.table-header
+                        :classNames="[
+                            'thead' => 'min-w-fit',
+                            'tr' => 'flex flex-row',
+                        ]"
+                    >
                         <th class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap p-4 text-left">No</th>
                         <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">
                             Nama Staff
