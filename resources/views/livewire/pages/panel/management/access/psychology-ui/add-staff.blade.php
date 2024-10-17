@@ -69,13 +69,9 @@ new #[Layout('layouts.app')] class extends Component {
         // kontrak payload
         $payload = new CreateUserRole(
             $this->form->name,
-            // validasi email uniq
             $this->form->email,
-            // minta list occupation
             $this->form->occupation,
-            // minta list role
             $this->form->role,
-            // validasi gender
             $this->form->gender,
             new DateTime($this->form->birthdate),
             $this->form->birthplace,
@@ -122,24 +118,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function addStaff()
     {
         $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
-        // $staff = (object) [
-        //     'name' => $this->form->name,
-        //     'email' => $this->form->email,
-        //     'occupation' => $this->form->occupation,
-        //     'role' => $this->form->role,
-        //     'level' => $this->form->level,
-        //     'major' => $this->form->major,
-        //     'gender' => $this->form->gender,
-        //     'birthdate' => $this->form->birthdate,
-        //     'birthplace' => $this->form->birthplace,
-        //     'province' => $this->form->province,
-        //     'city' => $this->form->city,
-        //     'address' => $this->form->address,
-        // ];
-
-        // array_push($this->list_of_staff->users, $staff);
-
-        // Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
 
         $this->redirectRoute('access');
     }
@@ -214,30 +192,29 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Peran"
-                            id="role"
-                            class="mt-1 block w-full"
-                            name="role"
-                            required
-                            autofocus
-                            wire:model="form.role"
-                        />
+                        <select
+                            wire:model="form.access"
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih Peran</option>
+                            @foreach ($list_of_available_roles as $key => $role)
+                                <option value="{{ $role->id }}">{{ $role->name }}</option>
+                            @endforeach
+                        </select>
                     </label>
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="gender" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Jenis Kelamin"
-                            id="gender"
-                            class="mt-1 block w-full"
-                            name="gender"
-                            required
-                            autofocus
+                        <select
                             wire:model="form.gender"
-                        />
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih Jenis Kelamin</option>
+                            <option value="pria">Pria</option>
+                            <option value="wanita">Wanita</option>
+                        </select>
                     </label>
 
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
@@ -254,16 +231,16 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </label>
 
-                    <label for="access" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="access" :value="__('Tempat Lahir')" />
+                    <label for="birthplace" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                         <x-forms.text-input
                             placeholder="Masukan Tempat Lahir"
-                            id="access"
+                            id="birthplace"
                             class="mt-1 block w-full"
-                            name="access"
+                            name="birthplace"
                             required
                             autofocus
-                            wire:model="form.access"
+                            wire:model="form.birthplace"
                         />
                     </label>
                 </fieldset>
