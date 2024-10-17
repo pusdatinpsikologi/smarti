@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use App\DTO\Users\CreateUserRole;
+use App\Livewire\Forms\Access\StaffFilling;
 use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
@@ -17,6 +18,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $tabSelected;
 
+    public $list_of_staff;
+
+    public StaffFilling $form;
+
     public function boot(UserPermissionsService $userPermissionsService)
     {
         $this->userPermissionsService = $userPermissionsService;
@@ -25,6 +30,8 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
         $this->company_id = $id;
+
+        $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
 
         $this->initTab();
     }
@@ -59,13 +66,17 @@ new #[Layout('layouts.app')] class extends Component {
         // TODO: ganti sesuai inputan user, jangan lupa validasi email (harus unique)
         // kontrak payload
         $payload = new CreateUserRole(
-            'staff',
-            'staff1@psycho.com',
-            'Staff',
-            'Admin',
-            'wanita',
-            new DateTime('1994-01-01'),
-            'Jakarta',
+            $this->form->name,
+            // validasi email uniq
+            $this->form->email,
+            // minta list occupation
+            $this->form->occupation,
+            // minta list role
+            $this->form->role,
+            // validasi gender
+            $this->form->gender,
+            new DateTime($this->form->birthdate),
+            $this->form->birthplace,
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
@@ -105,6 +116,31 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
         Session::put('add-staff-tab-selected', $tab);
     }
+
+    public function addStaff()
+    {
+        $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
+        // $staff = (object) [
+        //     'name' => $this->form->name,
+        //     'email' => $this->form->email,
+        //     'occupation' => $this->form->occupation,
+        //     'role' => $this->form->role,
+        //     'level' => $this->form->level,
+        //     'major' => $this->form->major,
+        //     'gender' => $this->form->gender,
+        //     'birthdate' => $this->form->birthdate,
+        //     'birthplace' => $this->form->birthplace,
+        //     'province' => $this->form->province,
+        //     'city' => $this->form->city,
+        //     'address' => $this->form->address,
+        // ];
+
+        // array_push($this->list_of_staff->users, $staff);
+
+        // Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
+
+        $this->redirectRoute('access');
+    }
 }; ?>
 
 <main class="flex h-screen flex-col items-center">
@@ -130,7 +166,7 @@ new #[Layout('layouts.app')] class extends Component {
     </hgroup>
 
     <article class="flex w-full flex-col px-12 py-8">
-        <form action="" class="space-y-4">
+        <form wire:submit="addStaff" class="space-y-4">
             @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="name" class="flex flex-1 flex-col gap-1">
@@ -161,16 +197,16 @@ new #[Layout('layouts.app')] class extends Component {
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
-                    <label for="position" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="position" :value="__('Jabatan')" />
+                    <label for="occupation" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
                             placeholder="Pilih Jabatan"
-                            id="position"
+                            id="occupation"
                             class="mt-1 block w-full"
-                            name="position"
+                            name="occupation"
                             required
                             autofocus
-                            wire:model="form.position"
+                            wire:model="form.occupation"
                         />
                     </label>
 
@@ -186,45 +222,33 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="form.role"
                         />
                     </label>
-
-                    <label for="access" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="access" :value="__('Akses')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Akses"
-                            id="access"
-                            class="mt-1 block w-full"
-                            name="access"
-                            required
-                            autofocus
-                            wire:model="form.access"
-                        />
-                    </label>
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
-                    <label for="position" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="position" :value="__('Jenis Kelamin')" />
+                    <label for="gender" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
                         <x-forms.text-input
                             placeholder="Pilih Jenis Kelamin"
-                            id="position"
+                            id="gender"
                             class="mt-1 block w-full"
-                            name="position"
+                            name="gender"
                             required
                             autofocus
-                            wire:model="form.position"
+                            wire:model="form.gender"
                         />
                     </label>
 
-                    <label for="role" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="role" :value="__('Tanggal Lahir')" />
+                    <label for="birthdate" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
                         <x-forms.text-input
                             placeholder="10/10/2024"
-                            id="role"
+                            id="birthdate"
                             class="mt-1 block w-full"
-                            name="role"
+                            name="birthdate"
+                            type="date"
                             required
                             autofocus
-                            wire:model="form.role"
+                            wire:model="form.birthdate"
                         />
                     </label>
 
@@ -249,7 +273,6 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     type="submit"
                     class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
-                    disabled
                 >
                     Simpan Staff Baru
                 </button>
