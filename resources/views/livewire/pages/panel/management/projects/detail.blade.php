@@ -34,7 +34,7 @@ new #[Layout('layouts.app')] class extends Component {
         {{-- img --}}
         <div
             class="h-[200px] w-[316px] overflow-hidden rounded-lg bg-cover bg-center"
-            style="background-image: url('/images/minat-karir-img.jpg')"
+            style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
         ></div>
 
         {{-- info --}}

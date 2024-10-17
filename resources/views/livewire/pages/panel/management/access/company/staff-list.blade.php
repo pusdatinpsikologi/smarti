@@ -215,7 +215,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex h-full w-full flex-col items-center justify-center">
                     <figure class="aspect-square w-[354px]">
                         <img
-                            src="/images/illustration/social-staff.png"
+                            src="/private/empty-illustration/social-staff.png"
                             alt="social-illustration"
                             class="aspect-square h-full w-full object-cover object-center"
                         />

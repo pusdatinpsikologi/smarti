@@ -236,7 +236,11 @@ new #[Layout('layouts.app')] class extends Component {
         @foreach ($this->companyData as $object)
             <div class="flex h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                 <div class="h-[200px] w-full">
-                    <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
                 </div>
 
                 <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">

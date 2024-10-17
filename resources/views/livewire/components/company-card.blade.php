@@ -7,7 +7,7 @@
         >
             <figure class="aspect-[4/3] w-full">
                 <img
-                    src="{{ $company->thumbnail ?? '/images/company_default_thumbnail.jpg' }}"
+                    src="{{ $company->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                     alt="logo-{{ $company->name }}"
                     class="h-full w-full object-cover"
                 />

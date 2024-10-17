@@ -31,7 +31,7 @@ class MyTestServices
         $test1 = new CreatePurchasedTest(
             'gs68ga9qmmkxmzllltu32lv4',
             $userId,
-            '/images/test-thumbnail-test_intelegensi_(IQ).jpg',
+            '/private/thumbnails/IQ-test.jpg/',
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             $formattedDate,
@@ -50,7 +50,7 @@ class MyTestServices
         $test2 = new CreatePurchasedTest(
             'suwuqlrcyb2zzje3mf6bri8b',
             $userId,
-            '/images/minat-karir-img.jpg',
+            '/private/thumbnails/career-interest-test.jpg',
             'Tes Minat Karir',
             'Tes Minat Karir membantu menentukan kecenderungan dan minat seseorang dalam menentukan karir yang sesuai dengan kepribadian.',
             $formattedDate,
@@ -69,7 +69,7 @@ class MyTestServices
         $test3 = new CreatePurchasedTest(
             'pvc737v3kveaa4numga64gc4',
             $userId,
-            '/images/social-img.jpg',
+            '/private/thumbnails/social-test.jpg',
             'Tes Kemampuan Sosial',
             'Tes Kemampuan Sosial digunakan untuk mengevaluasi kemampuan dan keterampilan sosial seseorang, seperti kemampuan berempati & komunikasi.',
             $formattedDate,
@@ -108,9 +108,7 @@ class MyTestServices
                         'number_of_questions' => 10,
                         'is_have_time_limit' => false,
                     ],
-                    'subtests' => $this->subtestServices->getAllSubtestByType(
-                        $testRequest->name
-                    ),
+                    'subtests' => $this->subtestServices->getAllSubtestByType($testRequest->name),
                     'is_favorite' => $testRequest->is_favorite,
                 ];
             })
@@ -144,9 +142,7 @@ class MyTestServices
                         'number_of_questions' => 10,
                         'is_have_time_limit' => false,
                     ],
-                    'subtests' => $this->subtestServices->getAllSubtestByType(
-                        $testRequest->name
-                    ),
+                    'subtests' => $this->subtestServices->getAllSubtestByType($testRequest->name),
                     'price' => $testRequest->price,
                     'price_status' => $testRequest->price_status,
                     'is_favorite' => $testRequest->is_favorite,
@@ -174,9 +170,7 @@ class MyTestServices
     public function getSubtestByOrder(string $testId, int $order)
     {
         $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function (
-            $subtest
-        ) use ($order) {
+        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($order) {
             return $subtest->order === $order;
         });
 
@@ -194,26 +188,20 @@ class MyTestServices
     public function getSubtestById(string $testId, string $subtestId)
     {
         $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function (
-            $subtest
-        ) use ($subtestId) {
+        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($subtestId) {
             return $subtest->id === $subtestId;
         });
 
         return $subtests;
     }
 
-    public function getTestByStatus(
-        array $my_tests,
-        string $status,
-        string $dataCount = null
-    ) {
+    public function getTestByStatus(array $my_tests, string $status, string $dataCount = null)
+    {
         if ($dataCount) {
             $counts = array_reduce(
                 $my_tests,
                 function ($carry, $test) {
-                    $carry[$test->status->value] =
-                        ($carry[$test->status->value] ?? 0) + 1;
+                    $carry[$test->status->value] = ($carry[$test->status->value] ?? 0) + 1;
                     return $carry;
                 },
                 []
@@ -237,9 +225,7 @@ class MyTestServices
             return 'empty';
         }
         $tests = $array;
-        $searchDatas = array_filter($tests, function ($test) use (
-            $searchInput
-        ) {
+        $searchDatas = array_filter($tests, function ($test) use ($searchInput) {
             return stripos($test->name, $searchInput) !== false;
         });
 

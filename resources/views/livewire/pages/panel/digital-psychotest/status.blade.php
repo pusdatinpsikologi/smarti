@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <article class="mt-12 flex w-full flex-col items-center text-center">
             <figure class="aspect-square w-20">
-                <img src="/images/checklist_image.png" alt="" class="h-full w-full" />
+                <img src="/private/icons/payment-success.png" alt="" class="h-full w-full" />
             </figure>
 
             <blockquote class="mt-8 text-center">

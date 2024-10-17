@@ -26,7 +26,7 @@ class MyTestForGuestService
         $created_test = new CreatePurchasedTest(
             'gs68ga9qmmkxmzllltu32lv4',
             '1',
-            '/images/test-thumbnail-test_intelegensi_(IQ).jpg',
+            '/private/thumbnails/IQ-test.jpg/',
             'Tes Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             $formattedDate,
@@ -85,9 +85,7 @@ class MyTestForGuestService
     public function getSubtestByOrder(string $testId, int $order)
     {
         $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function (
-            $subtest
-        ) use ($order) {
+        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($order) {
             return $subtest->order === $order;
         });
 
@@ -97,9 +95,7 @@ class MyTestForGuestService
     public function getSubtestById(string $testId, string $subtestId)
     {
         $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function (
-            $subtest
-        ) use ($subtestId) {
+        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($subtestId) {
             return $subtest->id === $subtestId;
         });
 

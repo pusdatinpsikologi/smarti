@@ -231,13 +231,13 @@ new #[Layout('layouts.app')] class extends Component {
                 <figure class="aspect-square w-[354px]">
                     @if ($this->tabSelected === 'psikologi-ui')
                         <img
-                            src="/images/illustration/social-person.png"
+                            src="/private/empty-illustration/social-person.png"
                             alt="social-illustration"
                             class="aspect-square h-full w-full object-cover object-center"
                         />
                     @else
                         <img
-                            src="/images/illustration/social-hand.png"
+                            src="/private/empty-illustration/social-hand.png"
                             alt="social-illustration"
                             class="aspect-square h-full w-full object-cover object-center"
                         />

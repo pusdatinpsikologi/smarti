@@ -12,7 +12,7 @@ class PurchasedTestServices
         $purchased_test = new CreatePurchasedTest(
             'tx025cdibmxqq8tdt0to9ssh',
             '1',
-            '/images/test-thumbnail-test_intelegensi_(IQ).jpg',
+            '/private/thumbnails/IQ-test.jpg/',
             'Test Intelegensi (IQ)',
             'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
             now(),
@@ -43,8 +43,7 @@ class PurchasedTestServices
             'shift' => $createPurchasedTest->shift,
             'status' => $createPurchasedTest->status,
             'is_use_camera' => $createPurchasedTest->is_use_camera,
-            'is_back_to_previous_question' =>
-                $createPurchasedTest->is_back_to_previous_question,
+            'is_back_to_previous_question' => $createPurchasedTest->is_back_to_previous_question,
             'subtests' => $createPurchasedTest->subtests,
             'price' => $createPurchasedTest->price,
             'price_status' => $createPurchasedTest->price_status,
@@ -56,9 +55,7 @@ class PurchasedTestServices
     public function getAll(string $id)
     {
         $listOfPurchasedTest = collect([$this->initializePurchasedTest()]);
-        $purchased_test = $listOfPurchasedTest->filter(function ($item) use (
-            $id
-        ) {
+        $purchased_test = $listOfPurchasedTest->filter(function ($item) use ($id) {
             return $item->id === $id;
         });
 
