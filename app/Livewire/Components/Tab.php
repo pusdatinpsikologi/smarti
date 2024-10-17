@@ -11,7 +11,7 @@ class Tab extends Component
     public $tabSelected;
 
     #[Reactive]
-    public $totalData = [];
+    public $totalData;
 
     public $tab;
     public $noCounter = false;
