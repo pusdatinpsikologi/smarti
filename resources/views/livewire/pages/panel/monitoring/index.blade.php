@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 // use Livewire\Attributes\Reactive;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Reactive]
