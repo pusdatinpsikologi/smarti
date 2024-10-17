@@ -41,7 +41,13 @@ return [
             'visibility' => 'public',
             'throw' => false,
         ],
-
+        'vip' => [
+            'driver' => 'local',
+            'root' => storage_path('app/vip'),
+            'url' => env('APP_URL') . '/storage',
+            'visibility' => 'private',
+            'throw' => false,
+        ],
         'minio' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
