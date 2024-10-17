@@ -284,5 +284,7 @@ class UserPermissionsService
                 ];
             })
             ->all();
+
+        return $transformed_roles;
     }
 }
