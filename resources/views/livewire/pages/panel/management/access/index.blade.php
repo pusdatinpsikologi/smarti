@@ -39,8 +39,6 @@ new #[Layout('layouts.app')] class extends Component {
         // perusahaan: Psikologi UI
         $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany($this->psychology_ui_id);
 
-        $this->list_of_roles = $this->userPermissionsService->getAllRoles();
-
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
 
