@@ -9,13 +9,12 @@ use Livewire\Attributes\Reactive;
 new #[Layout('layouts.app')] class extends Component {
     #[Reactive]
     public $searchInput;
-    #[Reactive]
+
     public string $selectedCompany = 'Semua Klien';
-    #[Reactive]
+
     public array $companyDummyData;
     public array $companyData;
 
-    #[Reactive]
     public function boot()
     {
         $this->companyDummyData = [
