@@ -19,6 +19,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $tabSelected;
 
     public $list_of_staff;
+    public $list_of_available_roles;
 
     public StaffFilling $form;
 
@@ -32,6 +33,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
 
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
+        $this->list_of_available_roles = $this->userPermissionsService->getAllRoles();
 
         $this->initTab();
     }
