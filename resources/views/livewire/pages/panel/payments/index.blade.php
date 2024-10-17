@@ -2,17 +2,26 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $tabSelected;
 
     // modal
-    public $detailModalState = true;
+    public $detailModalState = false;
     public $modalData;
     public $modalType = 'test_detail';
 
+    // reference
     public $fakeData;
+    public $homePageData;
+    public function divedArrayByStatus($status)
+    {
+        return array_filter($this->fakeData, function ($item) use ($status) {
+            return $item->status === $status;
+        });
+    }
     public function mount()
     {
         $this->fakeData = [
@@ -71,8 +80,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'status' => 'paid',
             ],
         ];
+        $this->homePageData = $this->fakeData;
+        $this->divedArrayByStatus('paid');
         $this->modalData = $this->fakeData[0];
-        // tab init
         $this->tab = [
             (object) [
                 'key' => 'all',
@@ -87,6 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
+                'arrayToCount' => $this->divedArrayByStatus('process'),
             ],
             (object) [
                 'key' => 'settled',
@@ -95,9 +106,22 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
+                'arrayToCount' => $this->divedArrayByStatus('paid'),
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;
+    }
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
+        if ($tab == 'payment_process') {
+            $this->homePageData = $this->divedArrayByStatus('process');
+        } elseif ($tab == 'settled') {
+            $this->homePageData = $this->divedArrayByStatus('paid');
+        } else {
+            $this->homePageData = $this->fakeData;
+        }
     }
     public function modalHandler($type = null, $test_code = null)
     {
@@ -126,7 +150,7 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
     <div class="mt-10 flex w-full flex-1 flex-wrap gap-[30px] pb-5">
-        @foreach ($this->fakeData as $item)
+        @foreach ($this->homePageData as $item)
             <div class="max-h-fit min-h-[500px] w-[316px] shrink-0 overflow-hidden rounded-lg border bg-white">
                 {{-- img --}}
                 <div
@@ -207,10 +231,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->detailModalState)
         <div
-            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md "
+            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
             wire:click="modalHandler()"
         >
-            <div class="flex h-[90%] w-[90%] gap-x-5 rounded-lg bg-white p-5 overflow-y-auto thin-scrollbar" onclick="event.stopPropagation()">
+            <div
+                class="thin-scrollbar flex h-[90%] w-[90%] gap-x-5 overflow-y-auto rounded-lg bg-white p-5"
+                onclick="event.stopPropagation()"
+            >
                 {{-- left --}}
                 <div class="flex h-full w-[330px] flex-col overflow-hidden rounded-lg">
                     <div
@@ -370,7 +397,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     @else
                         <div class="*:mb-5">
-                            <div class="flex w-full items-center gap-x-2 mt-6">
+                            <div class="mt-6 flex w-full items-center gap-x-2">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
                                 <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
                             </div>
