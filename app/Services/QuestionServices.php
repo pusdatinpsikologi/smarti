@@ -53,8 +53,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                     (object) [
                         'id' => 'ue4w50s8woz2maz699sj7o2e',
                         'order' => 1,
-                        'description' =>
-                            '1. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'description' => '1. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                         'choices' => [
                             (object) [
                                 'id' => 'x0nns3vutzznqtt156azusqy',
@@ -64,8 +63,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                             ],
                             (object) [
                                 'id' => 'cyz8vigt0fuiwnuhxhtyg6no',
-                                'text' =>
-                                    'b.	Peran penting teknologi dalam menunjang proses pendidikan.',
+                                'text' => 'b.	Peran penting teknologi dalam menunjang proses pendidikan.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -76,14 +74,12 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                             ],
                             (object) [
                                 'id' => 'iom42wj23tx4gt9b8djpdmz8',
-                                'text' =>
-                                    'd.	Peran teknologi saat ini paling penting dibandingkan kualitas pengajar.',
+                                'text' => 'd.	Peran teknologi saat ini paling penting dibandingkan kualitas pengajar.',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'd1ysgafka36bi627vzee4x1o',
-                                'text' =>
-                                    'e.	Kemajuan teknologi meningkatkan kemampuan berpikir kritis pada siswa.',
+                                'text' => 'e.	Kemajuan teknologi meningkatkan kemampuan berpikir kritis pada siswa.',
                                 'image_url' => null,
                             ],
                         ],
@@ -109,8 +105,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                             ],
                             (object) [
                                 'id' => 'amdi8o7zzrcd73pexhdshzn9',
-                                'text' =>
-                                    'c.	Pekermbangan teknologi dan informasi meningkatkan minat belajar siswa.',
+                                'text' => 'c.	Pekermbangan teknologi dan informasi meningkatkan minat belajar siswa.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -121,8 +116,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                             ],
                             (object) [
                                 'id' => 'c9zuqjzxhznurc5ur3zwzqtx',
-                                'text' =>
-                                    'e.	Perkembangan teknologi dapat meningkatkan pembelajaran siswa aktif.',
+                                'text' => 'e.	Perkembangan teknologi dapat meningkatkan pembelajaran siswa aktif.',
                                 'image_url' => null,
                             ],
                         ],
@@ -170,8 +164,7 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                     (object) [
                         'id' => 'isaxfz53qhuxubr7yu66x9mt',
                         'order' => 4,
-                        'description' =>
-                            '4. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'description' => '4. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
                         'choices' => [
                             (object) [
                                 'id' => 'uj4hpw1ok2pdmg03igvelitd',
@@ -193,14 +186,12 @@ Naskah disarikan dari https://www.kompasiana.com/17_niluhputularasjayanti7799/61
                             ],
                             (object) [
                                 'id' => 'd8te3lng3uye19ql6u04wr0v',
-                                'text' =>
-                                    'd.	Ada dampak negatif dari kemajuan teknologi dalam proses pembelajaran.',
+                                'text' => 'd.	Ada dampak negatif dari kemajuan teknologi dalam proses pembelajaran.',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'ijaaxvkm8egc9ixzezeo842n',
-                                'text' =>
-                                    'e.	Kemaujuan teknologi menguntungkan baik bagi para pengajar maupun pelajar.',
+                                'text' => 'e.	Kemaujuan teknologi menguntungkan baik bagi para pengajar maupun pelajar.',
                                 'image_url' => null,
                             ],
                         ],
@@ -219,8 +210,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                     (object) [
                         'id' => 'mesgc98h4b5v4d6xyeykxcl0',
                         'order' => 5,
-                        'description' =>
-                            '5. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'description' => '5. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                         'choices' => [
                             (object) [
                                 'id' => 'g5c2ojahu86x74y1er14smvb',
@@ -230,8 +220,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                             ],
                             (object) [
                                 'id' => 'sce40o5ocsnkpk4xpagfv4jz',
-                                'text' =>
-                                    'b.	Polusi pada air laut di pesisir tidak boleh diremehkan.',
+                                'text' => 'b.	Polusi pada air laut di pesisir tidak boleh diremehkan.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -269,8 +258,7 @@ Naskah disarikan dari: https://nationalgeographic.grid.id/read/133892297/polusi-
                             ],
                             (object) [
                                 'id' => 'jcjy4d9c7x7xzmy3zyzmwm65',
-                                'text' =>
-                                    'b.	Sudah dilakukan penelitian mengenai pencemaran air laut di pesisir.',
+                                'text' => 'b.	Sudah dilakukan penelitian mengenai pencemaran air laut di pesisir.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -385,25 +373,21 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                     (object) [
                         'id' => 'bxodj6p94lvp0714yy8szsry',
                         'order' => 9,
-                        'description' =>
-                            '9. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
+                        'description' => '9. Manakah pernyataan berikut yang merupakan ide pokok dari bacaan di atas?',
                         'choices' => [
                             (object) [
                                 'id' => 'xnirsmn156o1w130ok3zwb7n',
-                                'text' =>
-                                    'a.	Kualitas udara yang buruk memberika dampak kesehatan yang serius.',
+                                'text' => 'a.	Kualitas udara yang buruk memberika dampak kesehatan yang serius.',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'zvw03qyl22hgvedcqqzpz3l6',
-                                'text' =>
-                                    'b.	Polusi udara berhubungan dengan berbagai permasalahan kesehatan.',
+                                'text' => 'b.	Polusi udara berhubungan dengan berbagai permasalahan kesehatan.',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'y82fojry6lpr5orcj3lj6fuy',
-                                'text' =>
-                                    'c.	Polusi udara di Indonesia sudah berada di tahap yang memprihatinkan.',
+                                'text' => 'c.	Polusi udara di Indonesia sudah berada di tahap yang memprihatinkan.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -441,8 +425,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                             ],
                             (object) [
                                 'id' => 'y82fojry6lpr5orcj3lj6fuy',
-                                'text' =>
-                                    'c.	Polusi udara dapat menyebabkan munculnya berbagai masalah pencernaan. ',
+                                'text' => 'c.	Polusi udara dapat menyebabkan munculnya berbagai masalah pencernaan. ',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -463,19 +446,16 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                     (object) [
                         'id' => 'j123ust891d0gmwr2y948961',
                         'order' => 11,
-                        'description' =>
-                            '11. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'description' => '11. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
                         'choices' => [
                             (object) [
                                 'id' => 'ln7685pc6v9uohrvlcjp60ln',
-                                'text' =>
-                                    'a.	Polusi udara tidak sepenuhnya berdampak pada permasalahan kesehatan.',
+                                'text' => 'a.	Polusi udara tidak sepenuhnya berdampak pada permasalahan kesehatan.',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'b6wfl8mld6atpn2difhtosgv',
-                                'text' =>
-                                    'b.	Kualitas udara yang buruk mempengaruhi berbagai masalah kesehatan.',
+                                'text' => 'b.	Kualitas udara yang buruk mempengaruhi berbagai masalah kesehatan.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -492,8 +472,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                             ],
                             (object) [
                                 'id' => 'nflouhe6q40olj3bqfwit95x',
-                                'text' =>
-                                    'e.	Permasalahan kesehatan tidak berkaitan dengan kualitas udara yang buruk.',
+                                'text' => 'e.	Permasalahan kesehatan tidak berkaitan dengan kualitas udara yang buruk.',
                                 'image_url' => null,
                             ],
                         ],
@@ -502,8 +481,7 @@ Naskah disarikan dari:https://nationalgeographic.grid.id/read/133858310/polusi-u
                     (object) [
                         'id' => 'wzp5n5r9ultqlorf5gbuexht',
                         'order' => 12,
-                        'description' =>
-                            '12. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
+                        'description' => '12. Berdasarkan bacaan di atas, manakah pernyataan berikut yang PASTI SALAH?',
                         'choices' => [
                             (object) [
                                 'id' => 'frjh3r2ghh7se5i27ks3p70g',
@@ -586,31 +564,26 @@ Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih da
                     (object) [
                         'id' => 'j2osxradcgqctshbf4g383q8',
                         'order' => 14,
-                        'description' =>
-                            '14. Manakah pernyataan yang merupakan ide pokok dari bacaan diatas?',
+                        'description' => '14. Manakah pernyataan yang merupakan ide pokok dari bacaan diatas?',
                         'choices' => [
                             (object) [
                                 'id' => 'lktd427s7jngknu9gvuaiusu',
-                                'text' =>
-                                    'a. Penelitian mengenai hubungan antara gajah dan lebah',
+                                'text' => 'a. Penelitian mengenai hubungan antara gajah dan lebah',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'kevldncw3a0uc3bifbo4ieaq',
-                                'text' =>
-                                    'b. Penelitian untuk mengatasi serbuan gajah ke daerah pemukiman penduduk',
+                                'text' => 'b. Penelitian untuk mengatasi serbuan gajah ke daerah pemukiman penduduk',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 't7mw5bxl8i3ut1jslkeea3dk',
-                                'text' =>
-                                    'c. Penelitian untuk menjelaskan ketakutan gajah pada lebah',
+                                'text' => 'c. Penelitian untuk menjelaskan ketakutan gajah pada lebah',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'ys6nq98z35z216tqmms5ri48',
-                                'text' =>
-                                    'd. Perbedaan perilaku antar gajah yang berbeda lingkungan kehidupannya',
+                                'text' => 'd. Perbedaan perilaku antar gajah yang berbeda lingkungan kehidupannya',
                                 'image_url' => null,
                             ],
                         ],
@@ -636,20 +609,17 @@ Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih da
                             ],
                             (object) [
                                 'id' => 'ov3aw05ibdmyqrrz5ym4nsyi',
-                                'text' =>
-                                    'c.	Paragraf 2 dan 3 memiliki ide yang berlawanan',
+                                'text' => 'c.	Paragraf 2 dan 3 memiliki ide yang berlawanan',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'ws3zzoo99uyrtjqo1md4bort',
-                                'text' =>
-                                    'd.	Paragraf 2 mendukung yang dikemukakan di paragraph 3',
+                                'text' => 'd.	Paragraf 2 mendukung yang dikemukakan di paragraph 3',
                                 'image_url' => null,
                             ],
                             (object) [
                                 'id' => 'gktvuwcclgl3hdkqvrz618ah',
-                                'text' =>
-                                    'e.	Tidak ada hubungan antara ide pada paragraf 2 dan 3',
+                                'text' => 'e.	Tidak ada hubungan antara ide pada paragraf 2 dan 3',
                                 'image_url' => null,
                             ],
                         ],
@@ -658,13 +628,11 @@ Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih da
                     (object) [
                         'id' => 'j671mo27f5l489gintdupioy',
                         'order' => 16,
-                        'description' =>
-                            '16. Berdasarkan bacaan diatas, manakah pernyataan yang paling BENAR?',
+                        'description' => '16. Berdasarkan bacaan diatas, manakah pernyataan yang paling BENAR?',
                         'choices' => [
                             (object) [
                                 'id' => 'zfcdvjwlh9c3m8t14bt2ko9t',
-                                'text' =>
-                                    'a.	Seluruh jenis gajah memiliki ketakutan pada lebah Afrika',
+                                'text' => 'a.	Seluruh jenis gajah memiliki ketakutan pada lebah Afrika',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -681,8 +649,7 @@ Namun, gajah bertindak lebih leluasa di sekitar kaus kaki kontrol yang bersih da
                             ],
                             (object) [
                                 'id' => 'd065eyhgyijmr53cpyrguj56',
-                                'text' =>
-                                    'd.	Gajah Asia menampilkan perilaku lebih berani daripada Gajah Afrika.',
+                                'text' => 'd.	Gajah Asia menampilkan perilaku lebih berani daripada Gajah Afrika.',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -749,8 +716,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'tttdy1tk2ynah4le7axgkrnb',
                         'order' => 18,
-                        'description' =>
-                            '18. Kaisar yang membangun Benteng Sacsayhuamán adalah…',
+                        'description' => '18. Kaisar yang membangun Benteng Sacsayhuamán adalah…',
                         'choices' => [
                             (object) [
                                 'id' => 'les3vy40o77kck59ywc3lpra',
@@ -817,8 +783,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'pn6b72njvyp32z65ylzvvqxn',
                         'order' => 20,
-                        'description' =>
-                            '20. Berdasarkan bacaan diatas, manakah jawaban yang pasti SALAH?',
+                        'description' => '20. Berdasarkan bacaan diatas, manakah jawaban yang pasti SALAH?',
                         'choices' => [
                             (object) [
                                 'id' => 'f66k3nbwz2mwbcdb4qqfihnj',
@@ -840,8 +805,7 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                             ],
                             (object) [
                                 'id' => 'b11lkbr5ulby2m4c2n4o6i2y',
-                                'text' =>
-                                    'd. Manchu Picu adalah area tempat tinggal dan peribadatan bangsa Inca',
+                                'text' => 'd. Manchu Picu adalah area tempat tinggal dan peribadatan bangsa Inca',
                                 'image_url' => null,
                             ],
                             (object) [
@@ -1140,32 +1104,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'sq6guynu2dmbqgyz1t9bu7ko',
                         'order' => 1,
-                        'description' => '/images/inductions/1/soal.png',
+                        'description' => '/private/questions/inductions/1/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'jzn9js3hor94nihrix4rmk8w',
                                 'text' => null,
-                                'image_url' => '/images/inductions/1/a.png',
+                                'image_url' => '/private/questions/inductions/1/a.png',
                             ],
                             (object) [
                                 'id' => 'isskrrc84j477isujxngd7q3',
                                 'text' => null,
-                                'image_url' => '/images/inductions/1/b.png',
+                                'image_url' => '/private/questions/inductions/1/b.png',
                             ],
                             (object) [
                                 'id' => 'h47gw25hbm7ds8lk0ab4w081',
                                 'text' => null,
-                                'image_url' => '/images/inductions/1/c.png',
+                                'image_url' => '/private/questions/inductions/1/c.png',
                             ],
                             (object) [
                                 'id' => 'ypzy3tkg54v0zx9czuawj8n6',
                                 'text' => null,
-                                'image_url' => '/images/inductions/1/d.png',
+                                'image_url' => '/private/questions/inductions/1/d.png',
                             ],
                             (object) [
                                 'id' => 'hy517f0z5zdyimrhunubhzcw',
                                 'text' => null,
-                                'image_url' => '/images/inductions/1/e.png',
+                                'image_url' => '/private/questions/inductions/1/e.png',
                             ],
                         ],
                         'answer' => 'B',
@@ -1173,32 +1137,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'jbv78lircqe7melhzqr45zkc',
                         'order' => 2,
-                        'description' => '/images/inductions/2/soal.png',
+                        'description' => '/private/questions/inductions/2/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'vareg7olaaoykk3uatbleetz',
                                 'text' => null,
-                                'image_url' => '/images/inductions/2/a.png',
+                                'image_url' => '/private/questions/inductions/2/a.png',
                             ],
                             (object) [
                                 'id' => 'yuhp3qmhf5d4otyl2pza0guy',
                                 'text' => null,
-                                'image_url' => '/images/inductions/2/b.png',
+                                'image_url' => '/private/questions/inductions/2/b.png',
                             ],
                             (object) [
                                 'id' => 'b3uvb3hr4u9tcseytf385eio',
                                 'text' => null,
-                                'image_url' => '/images/inductions/2/c.png',
+                                'image_url' => '/private/questions/inductions/2/c.png',
                             ],
                             (object) [
                                 'id' => 'cyh04wzi876tv8ik3imo8fbs',
                                 'text' => null,
-                                'image_url' => '/images/inductions/2/d.png',
+                                'image_url' => '/private/questions/inductions/2/d.png',
                             ],
                             (object) [
                                 'id' => 'geqrhakzlrh6zk7wz6wqf333',
                                 'text' => null,
-                                'image_url' => '/images/inductions/2/e.png',
+                                'image_url' => '/private/questions/inductions/2/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1206,32 +1170,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'xx7yfqdb4fvhuty1zjispj68',
                         'order' => 3,
-                        'description' => '/images/inductions/3/soal.png',
+                        'description' => '/private/questions/inductions/3/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'w8jwgsamhgt0ppaqoxt4f14x',
                                 'text' => null,
-                                'image_url' => '/images/inductions/3/a.png',
+                                'image_url' => '/private/questions/inductions/3/a.png',
                             ],
                             (object) [
                                 'id' => 'tv8b2e267gljyyz1a3tng2ox',
                                 'text' => null,
-                                'image_url' => '/images/inductions/3/b.png',
+                                'image_url' => '/private/questions/inductions/3/b.png',
                             ],
                             (object) [
                                 'id' => 'kqto0nbksyagg2x855tkqsib',
                                 'text' => null,
-                                'image_url' => '/images/inductions/3/c.png',
+                                'image_url' => '/private/questions/inductions/3/c.png',
                             ],
                             (object) [
                                 'id' => 'lhr8h1pdsrucdleyfwsukg9v',
                                 'text' => null,
-                                'image_url' => '/images/inductions/3/d.png',
+                                'image_url' => '/private/questions/inductions/3/d.png',
                             ],
                             (object) [
                                 'id' => 'cmjyei4pqkvs5ft4ybp90rmr',
                                 'text' => null,
-                                'image_url' => '/images/inductions/3/e.png',
+                                'image_url' => '/private/questions/inductions/3/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -1239,32 +1203,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'x2nhzvu570unmj21hex3f6hj',
                         'order' => 4,
-                        'description' => '/images/inductions/4/soal.png',
+                        'description' => '/private/questions/inductions/4/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'mgymcr073m9e0eh13px5a4kf',
                                 'text' => null,
-                                'image_url' => '/images/inductions/4/a.png',
+                                'image_url' => '/private/questions/inductions/4/a.png',
                             ],
                             (object) [
                                 'id' => 'j0xr8jzd1fafvzwsdjexhk3v',
                                 'text' => null,
-                                'image_url' => '/images/inductions/4/b.png',
+                                'image_url' => '/private/questions/inductions/4/b.png',
                             ],
                             (object) [
                                 'id' => 's107u4k7fhfexf5t93wssctb',
                                 'text' => null,
-                                'image_url' => '/images/inductions/4/c.png',
+                                'image_url' => '/private/questions/inductions/4/c.png',
                             ],
                             (object) [
                                 'id' => 'vwf0vkeldh54sfqgjvs67ysa',
                                 'text' => null,
-                                'image_url' => '/images/inductions/4/d.png',
+                                'image_url' => '/private/questions/inductions/4/d.png',
                             ],
                             (object) [
                                 'id' => 'b661snhlggy65ejrrbt1zqj5',
                                 'text' => null,
-                                'image_url' => '/images/inductions/4/e.png',
+                                'image_url' => '/private/questions/inductions/4/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1272,32 +1236,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'nh6qq113vo1pldlpicm71gku',
                         'order' => 5,
-                        'description' => '/images/inductions/5/soal.png',
+                        'description' => '/private/questions/inductions/5/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'siujdbkrhnb16my47gel5uby',
                                 'text' => null,
-                                'image_url' => '/images/inductions/5/a.png',
+                                'image_url' => '/private/questions/inductions/5/a.png',
                             ],
                             (object) [
                                 'id' => 'u5n2zlirm7ahqcip89687pji',
                                 'text' => null,
-                                'image_url' => '/images/inductions/5/b.png',
+                                'image_url' => '/private/questions/inductions/5/b.png',
                             ],
                             (object) [
                                 'id' => 'f1l2h3ivimg6ssdcedvv2hi7',
                                 'text' => null,
-                                'image_url' => '/images/inductions/5/c.png',
+                                'image_url' => '/private/questions/inductions/5/c.png',
                             ],
                             (object) [
                                 'id' => 'a79xqimbzkfaujjhduds9pkv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/5/d.png',
+                                'image_url' => '/private/questions/inductions/5/d.png',
                             ],
                             (object) [
                                 'id' => 'tup1nsvkjw6u28d8914dum11',
                                 'text' => null,
-                                'image_url' => '/images/inductions/5/e.png',
+                                'image_url' => '/private/questions/inductions/5/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1305,32 +1269,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'pyx6f3c1r5x6mmvks8sx3oj0',
                         'order' => 6,
-                        'description' => '/images/inductions/6/soal.png',
+                        'description' => '/private/questions/inductions/6/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'coqu4exi70ysxpct3yslkt4x',
                                 'text' => null,
-                                'image_url' => '/images/inductions/6/a.png',
+                                'image_url' => '/private/questions/inductions/6/a.png',
                             ],
                             (object) [
                                 'id' => 'cdnfey93xw279xiniu9bw0x8',
                                 'text' => null,
-                                'image_url' => '/images/inductions/6/b.png',
+                                'image_url' => '/private/questions/inductions/6/b.png',
                             ],
                             (object) [
                                 'id' => 'k0xq75x8vldvinspyqpidn9m',
                                 'text' => null,
-                                'image_url' => '/images/inductions/6/c.png',
+                                'image_url' => '/private/questions/inductions/6/c.png',
                             ],
                             (object) [
                                 'id' => 'naygdqu9vrwrhbdgueve49wf',
                                 'text' => null,
-                                'image_url' => '/images/inductions/6/d.png',
+                                'image_url' => '/private/questions/inductions/6/d.png',
                             ],
                             (object) [
                                 'id' => 'dey3aki5kzjqst97em8jxkl6',
                                 'text' => null,
-                                'image_url' => '/images/inductions/6/e.png',
+                                'image_url' => '/private/questions/inductions/6/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -1346,32 +1310,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'nxoi4yi7l2rizsocgq6usn67',
                         'order' => 7,
-                        'description' => '/images/inductions/7/soal.png',
+                        'description' => '/private/questions/inductions/7/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 't62wfrbzm7j5ofo159ldnkdw',
                                 'text' => null,
-                                'image_url' => '/images/inductions/7/a.png',
+                                'image_url' => '/private/questions/inductions/7/a.png',
                             ],
                             (object) [
                                 'id' => 'op40ahw0198d2zvc3mvs1cpf',
                                 'text' => null,
-                                'image_url' => '/images/inductions/7/b.png',
+                                'image_url' => '/private/questions/inductions/7/b.png',
                             ],
                             (object) [
                                 'id' => 'v8ze1jpaiqb3di0ck96prhe0',
                                 'text' => null,
-                                'image_url' => '/images/inductions/7/c.png',
+                                'image_url' => '/private/questions/inductions/7/c.png',
                             ],
                             (object) [
                                 'id' => 'rx5jww7slgfbi84yv3fm8pwt',
                                 'text' => null,
-                                'image_url' => '/images/inductions/7/d.png',
+                                'image_url' => '/private/questions/inductions/7/d.png',
                             ],
                             (object) [
                                 'id' => 'lnyagi4vqfhs1nxlu3cs7hk6',
                                 'text' => null,
-                                'image_url' => '/images/inductions/7/e.png',
+                                'image_url' => '/private/questions/inductions/7/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -1379,32 +1343,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'sonbg8fg9wrxe217bamacfq2',
                         'order' => 8,
-                        'description' => '/images/inductions/8/soal.png',
+                        'description' => '/private/questions/inductions/8/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'pbisxkuyx9v3whn1ndavz9zv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/8/a.png',
+                                'image_url' => '/private/questions/inductions/8/a.png',
                             ],
                             (object) [
                                 'id' => 'metjka2dd5opfzdr6h1kgkpd',
                                 'text' => null,
-                                'image_url' => '/images/inductions/8/b.png',
+                                'image_url' => '/private/questions/inductions/8/b.png',
                             ],
                             (object) [
                                 'id' => 'ybv1ecxch6ljinqqtoysmxrs',
                                 'text' => null,
-                                'image_url' => '/images/inductions/8/c.png',
+                                'image_url' => '/private/questions/inductions/8/c.png',
                             ],
                             (object) [
                                 'id' => 'soz1qcuw0qknb56gpvh3icw2',
                                 'text' => null,
-                                'image_url' => '/images/inductions/8/d.png',
+                                'image_url' => '/private/questions/inductions/8/d.png',
                             ],
                             (object) [
                                 'id' => 'bptud8fi9p3ltlkd862izyzk',
                                 'text' => null,
-                                'image_url' => '/images/inductions/8/e.png',
+                                'image_url' => '/private/questions/inductions/8/e.png',
                             ],
                         ],
                         'answer' => 'B',
@@ -1412,32 +1376,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'amn182fdafuqtx7lqg8sa2ag',
                         'order' => 9,
-                        'description' => '/images/inductions/9/soal.png',
+                        'description' => '/private/questions/inductions/9/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'q5lu5g4tfuth4yejnf8eo5wv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/9/a.png',
+                                'image_url' => '/private/questions/inductions/9/a.png',
                             ],
                             (object) [
                                 'id' => 'les9d46w0y8bkykumsmkrms5',
                                 'text' => null,
-                                'image_url' => '/images/inductions/9/b.png',
+                                'image_url' => '/private/questions/inductions/9/b.png',
                             ],
                             (object) [
                                 'id' => 'd564me5ms0t33pk8x9p6efbi',
                                 'text' => null,
-                                'image_url' => '/images/inductions/9/c.png',
+                                'image_url' => '/private/questions/inductions/9/c.png',
                             ],
                             (object) [
                                 'id' => 'tgqtmf7e1ut55g3vyqn8hl4t',
                                 'text' => null,
-                                'image_url' => '/images/inductions/9/d.png',
+                                'image_url' => '/private/questions/inductions/9/d.png',
                             ],
                             (object) [
                                 'id' => 'dk7gr3enkcc6qhp1m641ydxu',
                                 'text' => null,
-                                'image_url' => '/images/inductions/9/e.png',
+                                'image_url' => '/private/questions/inductions/9/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -1445,32 +1409,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'cd5rtdaipnr9ic8oox9e4n92',
                         'order' => 10,
-                        'description' => '/images/inductions/10/soal.png',
+                        'description' => '/private/questions/inductions/10/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'aznu3qwm4lfnbkgk2nyzddcv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/10/a.png',
+                                'image_url' => '/private/questions/inductions/10/a.png',
                             ],
                             (object) [
                                 'id' => 'ddgzrd70fsiu611795porysn',
                                 'text' => null,
-                                'image_url' => '/images/inductions/10/b.png',
+                                'image_url' => '/private/questions/inductions/10/b.png',
                             ],
                             (object) [
                                 'id' => 'gjyk9q4a8dhw6hh3z24tswo1',
                                 'text' => null,
-                                'image_url' => '/images/inductions/10/c.png',
+                                'image_url' => '/private/questions/inductions/10/c.png',
                             ],
                             (object) [
                                 'id' => 'kggn24wfceljdpiha3bpjnwr',
                                 'text' => null,
-                                'image_url' => '/images/inductions/10/d.png',
+                                'image_url' => '/private/questions/inductions/10/d.png',
                             ],
                             (object) [
                                 'id' => 'cq7uwc5gi3x30vgdoonflqp2',
                                 'text' => null,
-                                'image_url' => '/images/inductions/10/e.png',
+                                'image_url' => '/private/questions/inductions/10/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1478,32 +1442,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'xjr6nrgitlq1mmxjt630al5i',
                         'order' => 11,
-                        'description' => '/images/inductions/11/soal.png',
+                        'description' => '/private/questions/inductions/11/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'aznu3qwm4lfnbkgk2nyzddcv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/11/a.png',
+                                'image_url' => '/private/questions/inductions/11/a.png',
                             ],
                             (object) [
                                 'id' => 'ddgzrd70fsiu611795porysn',
                                 'text' => null,
-                                'image_url' => '/images/inductions/11/b.png',
+                                'image_url' => '/private/questions/inductions/11/b.png',
                             ],
                             (object) [
                                 'id' => 'gjyk9q4a8dhw6hh3z24tswo1',
                                 'text' => null,
-                                'image_url' => '/images/inductions/11/c.png',
+                                'image_url' => '/private/questions/inductions/11/c.png',
                             ],
                             (object) [
                                 'id' => 'kggn24wfceljdpiha3bpjnwr',
                                 'text' => null,
-                                'image_url' => '/images/inductions/11/d.png',
+                                'image_url' => '/private/questions/inductions/11/d.png',
                             ],
                             (object) [
                                 'id' => 'cq7uwc5gi3x30vgdoonflqp2',
                                 'text' => null,
-                                'image_url' => '/images/inductions/11/e.png',
+                                'image_url' => '/private/questions/inductions/11/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1511,32 +1475,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'kpqrcqyb954cyunbtqvndu4c',
                         'order' => 12,
-                        'description' => '/images/inductions/12/soal.png',
+                        'description' => '/private/questions/inductions/12/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'x6unqop8wlwkjegrw3pb625j',
                                 'text' => null,
-                                'image_url' => '/images/inductions/12/a.png',
+                                'image_url' => '/private/questions/inductions/12/a.png',
                             ],
                             (object) [
                                 'id' => 'xdtfd6elmgizpucntx33jnt2',
                                 'text' => null,
-                                'image_url' => '/images/inductions/12/b.png',
+                                'image_url' => '/private/questions/inductions/12/b.png',
                             ],
                             (object) [
                                 'id' => 'b6ht98al67df23u54e22zdfp',
                                 'text' => null,
-                                'image_url' => '/images/inductions/12/c.png',
+                                'image_url' => '/private/questions/inductions/12/c.png',
                             ],
                             (object) [
                                 'id' => 'sw5iugfvd50fdaxafemjr98m',
                                 'text' => null,
-                                'image_url' => '/images/inductions/12/d.png',
+                                'image_url' => '/private/questions/inductions/12/d.png',
                             ],
                             (object) [
                                 'id' => 'gk8c15j202u7jo72b1dufs0k',
                                 'text' => null,
-                                'image_url' => '/images/inductions/12/e.png',
+                                'image_url' => '/private/questions/inductions/12/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1544,32 +1508,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'sny0obtob8dzgiyx197jo3ef',
                         'order' => 13,
-                        'description' => '/images/inductions/13/soal.png',
+                        'description' => '/private/questions/inductions/13/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'jx1i7wo2a1vgya5g5nqcnitp',
                                 'text' => null,
-                                'image_url' => '/images/inductions/13/a.png',
+                                'image_url' => '/private/questions/inductions/13/a.png',
                             ],
                             (object) [
                                 'id' => 'aydyn6jvrw81jymltrwti1ji',
                                 'text' => null,
-                                'image_url' => '/images/inductions/13/b.png',
+                                'image_url' => '/private/questions/inductions/13/b.png',
                             ],
                             (object) [
                                 'id' => 'qdz70okvjyr115m5lu01bg9v',
                                 'text' => null,
-                                'image_url' => '/images/inductions/13/c.png',
+                                'image_url' => '/private/questions/inductions/13/c.png',
                             ],
                             (object) [
                                 'id' => 'hr52mg7q7p7c5pzmb5p32uqf',
                                 'text' => null,
-                                'image_url' => '/images/inductions/13/d.png',
+                                'image_url' => '/private/questions/inductions/13/d.png',
                             ],
                             (object) [
                                 'id' => 'omn9msmx268olej5pwbmuwl6',
                                 'text' => null,
-                                'image_url' => '/images/inductions/13/e.png',
+                                'image_url' => '/private/questions/inductions/13/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -1577,32 +1541,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'jz4z3tywet59dazcn9923hvd',
                         'order' => 14,
-                        'description' => '/images/inductions/14/soal.png',
+                        'description' => '/private/questions/inductions/14/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'dg3r4dv1htrxgmqv8uzslffe',
                                 'text' => null,
-                                'image_url' => '/images/inductions/14/a.png',
+                                'image_url' => '/private/questions/inductions/14/a.png',
                             ],
                             (object) [
                                 'id' => 'woc4fzi51vkxs7fe5txcicki',
                                 'text' => null,
-                                'image_url' => '/images/inductions/14/b.png',
+                                'image_url' => '/private/questions/inductions/14/b.png',
                             ],
                             (object) [
                                 'id' => 'mhdr2t74p26wrg5ft934ne9m',
                                 'text' => null,
-                                'image_url' => '/images/inductions/14/c.png',
+                                'image_url' => '/private/questions/inductions/14/c.png',
                             ],
                             (object) [
                                 'id' => 'hnfjbxubrgvxe3b1i5yha63u',
                                 'text' => null,
-                                'image_url' => '/images/inductions/14/d.png',
+                                'image_url' => '/private/questions/inductions/14/d.png',
                             ],
                             (object) [
                                 'id' => 'i0088fv1nlnhg6jla9cfwu4u',
                                 'text' => null,
-                                'image_url' => '/images/inductions/14/e.png',
+                                'image_url' => '/private/questions/inductions/14/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -1618,32 +1582,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'cy3qjaqzhd7le2vftjuen5oa',
                         'order' => 15,
-                        'description' => '/images/inductions/15/soal.png',
+                        'description' => '/private/questions/inductions/15/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'r8e428pri91xpqzivqp8yq00',
                                 'text' => null,
-                                'image_url' => '/images/inductions/15/a.png',
+                                'image_url' => '/private/questions/inductions/15/a.png',
                             ],
                             (object) [
                                 'id' => 'tn89kcqc428noxp108sdqtu9',
                                 'text' => null,
-                                'image_url' => '/images/inductions/15/b.png',
+                                'image_url' => '/private/questions/inductions/15/b.png',
                             ],
                             (object) [
                                 'id' => 'ug5uoe78n1b27bv4saeyhlnw',
                                 'text' => null,
-                                'image_url' => '/images/inductions/15/c.png',
+                                'image_url' => '/private/questions/inductions/15/c.png',
                             ],
                             (object) [
                                 'id' => 'i6g477ohy25lxb1wkvpnyxor',
                                 'text' => null,
-                                'image_url' => '/images/inductions/15/d.png',
+                                'image_url' => '/private/questions/inductions/15/d.png',
                             ],
                             (object) [
                                 'id' => 'pv3fvf1gz44cbbsy9o6kvmko',
                                 'text' => null,
-                                'image_url' => '/images/inductions/15/e.png',
+                                'image_url' => '/private/questions/inductions/15/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1651,32 +1615,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'ou4nwtyjnoinqevbrevzmxuv',
                         'order' => 16,
-                        'description' => '/images/inductions/16/soal.png',
+                        'description' => '/private/questions/inductions/16/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'frtocr77l3tsnpzgz8ozn3r5',
                                 'text' => null,
-                                'image_url' => '/images/inductions/16/a.png',
+                                'image_url' => '/private/questions/inductions/16/a.png',
                             ],
                             (object) [
                                 'id' => 'qk9lv2n731ekoz7imxept1y9',
                                 'text' => null,
-                                'image_url' => '/images/inductions/16/b.png',
+                                'image_url' => '/private/questions/inductions/16/b.png',
                             ],
                             (object) [
                                 'id' => 'dhri9bwjh0jp8n7cy55jcu0k',
                                 'text' => null,
-                                'image_url' => '/images/inductions/16/c.png',
+                                'image_url' => '/private/questions/inductions/16/c.png',
                             ],
                             (object) [
                                 'id' => 'asvsf7x5hx316e9gm4bfone9',
                                 'text' => null,
-                                'image_url' => '/images/inductions/16/d.png',
+                                'image_url' => '/private/questions/inductions/16/d.png',
                             ],
                             (object) [
                                 'id' => 'sjm3r98wh3rfexpyx2q9ysml',
                                 'text' => null,
-                                'image_url' => '/images/inductions/16/e.png',
+                                'image_url' => '/private/questions/inductions/16/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1684,32 +1648,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'gwynwvl7jo2cpjqjcmzqqnsu',
                         'order' => 17,
-                        'description' => '/images/inductions/17/soal.png',
+                        'description' => '/private/questions/inductions/17/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'n2lc6ufdbmquf0tawmemmqls',
                                 'text' => null,
-                                'image_url' => '/images/inductions/17/a.png',
+                                'image_url' => '/private/questions/inductions/17/a.png',
                             ],
                             (object) [
                                 'id' => 'b9rgey038kgrdv3lzzmg9eii',
                                 'text' => null,
-                                'image_url' => '/images/inductions/17/b.png',
+                                'image_url' => '/private/questions/inductions/17/b.png',
                             ],
                             (object) [
                                 'id' => 'ffohk7uxesuyzn70hsnwbmr0',
                                 'text' => null,
-                                'image_url' => '/images/inductions/17/c.png',
+                                'image_url' => '/private/questions/inductions/17/c.png',
                             ],
                             (object) [
                                 'id' => 'dl9q2xsdtbj11q1xetkox1nj',
                                 'text' => null,
-                                'image_url' => '/images/inductions/17/d.png',
+                                'image_url' => '/private/questions/inductions/17/d.png',
                             ],
                             (object) [
                                 'id' => 'hv4lki1s5tnwlxypl6asjkia',
                                 'text' => null,
-                                'image_url' => '/images/inductions/17/e.png',
+                                'image_url' => '/private/questions/inductions/17/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -1717,32 +1681,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'okoanfdugiv43768pwh5d1yh',
                         'order' => 18,
-                        'description' => '/images/inductions/18/soal.png',
+                        'description' => '/private/questions/inductions/18/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'hrvz7ynfjskcpap7kt32tp7w',
                                 'text' => null,
-                                'image_url' => '/images/inductions/18/a.png',
+                                'image_url' => '/private/questions/inductions/18/a.png',
                             ],
                             (object) [
                                 'id' => 'q3p2opgbjqk31q91e0ay8y2v',
                                 'text' => null,
-                                'image_url' => '/images/inductions/18/b.png',
+                                'image_url' => '/private/questions/inductions/18/b.png',
                             ],
                             (object) [
                                 'id' => 'zdizvnhhjhm4dad75uleh9do',
                                 'text' => null,
-                                'image_url' => '/images/inductions/18/c.png',
+                                'image_url' => '/private/questions/inductions/18/c.png',
                             ],
                             (object) [
                                 'id' => 'xikz37b61fkc4m77amnjs6l1',
                                 'text' => null,
-                                'image_url' => '/images/inductions/18/d.png',
+                                'image_url' => '/private/questions/inductions/18/d.png',
                             ],
                             (object) [
                                 'id' => 'xpqoeps8d05ewe0w16pq3nnq',
                                 'text' => null,
-                                'image_url' => '/images/inductions/18/e.png',
+                                'image_url' => '/private/questions/inductions/18/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -1750,32 +1714,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 's7iigtz25ozmh713aoiqq7h6',
                         'order' => 19,
-                        'description' => '/images/inductions/19/soal.png',
+                        'description' => '/private/questions/inductions/19/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'fgjkj0mqw7c92ft9gf861voa',
                                 'text' => null,
-                                'image_url' => '/images/inductions/19/a.png',
+                                'image_url' => '/private/questions/inductions/19/a.png',
                             ],
                             (object) [
                                 'id' => 'n338kdhbycsfcyi3nog8phrt',
                                 'text' => null,
-                                'image_url' => '/images/inductions/19/b.png',
+                                'image_url' => '/private/questions/inductions/19/b.png',
                             ],
                             (object) [
                                 'id' => 'i97h1ouxbif3ykgswlwg9b4b',
                                 'text' => null,
-                                'image_url' => '/images/inductions/19/c.png',
+                                'image_url' => '/private/questions/inductions/19/c.png',
                             ],
                             (object) [
                                 'id' => 'qeuuzwzkr7fkrbqzg95ldsua',
                                 'text' => null,
-                                'image_url' => '/images/inductions/19/d.png',
+                                'image_url' => '/private/questions/inductions/19/d.png',
                             ],
                             (object) [
                                 'id' => 'vdb2xnys8vt2yflc0xai83zg',
                                 'text' => null,
-                                'image_url' => '/images/inductions/19/e.png',
+                                'image_url' => '/private/questions/inductions/19/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -1783,32 +1747,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'zre7mj5thmn4949g9t8l8n8w',
                         'order' => 20,
-                        'description' => '/images/inductions/20/soal.png',
+                        'description' => '/private/questions/inductions/20/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'bn9spow2cjoralkrsmqnfbsv',
                                 'text' => null,
-                                'image_url' => '/images/inductions/20/a.png',
+                                'image_url' => '/private/questions/inductions/20/a.png',
                             ],
                             (object) [
                                 'id' => 'h07ipi2etunr8wmxyfn19zuh',
                                 'text' => null,
-                                'image_url' => '/images/inductions/20/b.png',
+                                'image_url' => '/private/questions/inductions/20/b.png',
                             ],
                             (object) [
                                 'id' => 's8jmj5rw1h238b1nibuze031',
                                 'text' => null,
-                                'image_url' => '/images/inductions/20/c.png',
+                                'image_url' => '/private/questions/inductions/20/c.png',
                             ],
                             (object) [
                                 'id' => 'nqykvv9761rfs57vuoad8id2',
                                 'text' => null,
-                                'image_url' => '/images/inductions/20/d.png',
+                                'image_url' => '/private/questions/inductions/20/d.png',
                             ],
                             (object) [
                                 'id' => 'y1p8dq8ho9o1d4zrfqeq9a1f',
                                 'text' => null,
-                                'image_url' => '/images/inductions/20/e.png',
+                                'image_url' => '/private/questions/inductions/20/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -1832,176 +1796,176 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'br0dh3ahalnoi3zbxogwh6m7',
                         'order' => 1,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/1.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/1.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'ulkhyh8zi5gq2dxqv2g08s6b',
                         'order' => 2,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/2.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/2.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'p32hfo4q2h3wh6rrbe92z6dt',
                         'order' => 3,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/3.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/3.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'ai758ifggd52qs66lfd3p1qn',
                         'order' => 4,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/4.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/4.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'iufw4x7177jj5b75vhr15u2n',
                         'order' => 5,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/5.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/5.png',
                         'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'ydacfm97egqsyek5y3ramg48',
                         'order' => 6,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/6.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/6.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'rwfsgwuzfhsk62mk3kv6dfqr',
                         'order' => 7,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/7.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/7.png',
                         'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'if039qvnpiicqfmg04rsg48m',
                         'order' => 8,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/8.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/8.png',
                         'answer' => 'F',
                     ],
                     (object) [
                         'id' => 'v76ca9pismo2uj27hzp5qoxd',
                         'order' => 9,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/9.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/9.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'bkkzl8t6feh0eqeynx42l3od',
                         'order' => 10,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/10.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/10.png',
                         'answer' => 'D',
                     ],
                     (object) [
                         'id' => 'rndcfo1novgxke89jvq7fn4i',
                         'order' => 11,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/11.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/11.png',
                         'answer' => 'A',
                     ],
                     (object) [
                         'id' => 'npxk1aho085r95xygmoav55a',
                         'order' => 12,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/12.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/12.png',
                         'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'oyhz5s7a7wjf1ln4mzzco88x',
                         'order' => 13,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/13.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/13.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'liw1l282j89m7lizzhsumjwk',
                         'order' => 14,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/14.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/14.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'bfd0p1mbtfjj55tc66bk6vjp',
                         'order' => 15,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/15.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/15.png',
                         'answer' => 'F',
                     ],
                     (object) [
                         'id' => 'srtl0mghv5p6d4a2rey6x46t',
                         'order' => 16,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/16.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/16.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'rn81ixzp4n4r5kvg9d4xgmna',
                         'order' => 17,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/17.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/17.png',
                         'answer' => 'D',
                     ],
                     (object) [
                         'id' => 'eldb5ohggyeu1s8zgn011b6c',
                         'order' => 18,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/18.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/18.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'g1nlljdb5hc3oi0ldmxnyd3t',
                         'order' => 19,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/19.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/19.png',
                         'answer' => 'F',
                     ],
                     (object) [
                         'id' => 'lkfjecuf59c3vobz2ex1up4b',
                         'order' => 20,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/20.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/20.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'asd2ey71y7akua8xkj53vvwi',
                         'order' => 21,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/21.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/21.png',
                         'answer' => 'C',
                     ],
                     (object) [
                         'id' => 'hp712g2x8a63jactnjyfroft',
                         'order' => 22,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/22.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/22.png',
                         'answer' => 'E',
                     ],
                     (object) [
                         'id' => 'd3pkmkrrs4dl7qtgz2bk2pau',
                         'order' => 23,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/23.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/23.png',
                         'answer' => 'B',
                     ],
                     (object) [
                         'id' => 'ealf1tbddf0y8oh4hcw6l8g1',
                         'order' => 24,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/24.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/24.png',
                         'answer' => 'D',
                     ],
                     (object) [
                         'id' => 's935kdpfwdmhd2ofye1dawe3',
                         'order' => 25,
-                        'description' => '/images/perceptual-speed/A/soal.png',
-                        'choices' => '/images/perceptual-speed/A/25.png',
+                        'description' => '/private/perceptual-speed/A/soal.png',
+                        'choices' => '/private/perceptual-speed/A/25.png',
                         'answer' => 'E',
                     ],
                 ],
@@ -2023,32 +1987,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'zfsdsqwqkjbvbodsps97p46r',
                         'order' => 1,
-                        'description' => '/images/visualizations/1/soal.png',
+                        'description' => '/private/visualizations/1/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'b3h08n0duqpgx934ibcf6ec7',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/1/a.png',
+                                'image_url' => '/private/visualizations/1/a.png',
                             ],
                             (object) [
                                 'id' => 'e4qlm5uulrdmvoycbbjxlnsc',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/1/b.png',
+                                'image_url' => '/private/visualizations/1/b.png',
                             ],
                             (object) [
                                 'id' => 'h1a9wuqpeevgi1wi7sgnoxov',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/1/c.png',
+                                'image_url' => '/private/visualizations/1/c.png',
                             ],
                             (object) [
                                 'id' => 'mj62khm8rqell4ozfw7ec9ch',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/1/d.png',
+                                'image_url' => '/private/visualizations/1/d.png',
                             ],
                             (object) [
                                 'id' => 'b3hdlbjm6zh3eoi2tpefygbv',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/1/e.png',
+                                'image_url' => '/private/visualizations/1/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2056,32 +2020,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'turkli21qfc0g1lltmkzgrsg',
                         'order' => 2,
-                        'description' => '/images/visualizations/2/soal.png',
+                        'description' => '/private/visualizations/2/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'vny1afkbbj3odmawpqym3wgo',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/2/a.png',
+                                'image_url' => '/private/visualizations/2/a.png',
                             ],
                             (object) [
                                 'id' => 't4klg2wwusuwssvioxcsdsvl',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/2/b.png',
+                                'image_url' => '/private/visualizations/2/b.png',
                             ],
                             (object) [
                                 'id' => 'qa8cp2evjo7afdmuxuorkdww',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/2/c.png',
+                                'image_url' => '/private/visualizations/2/c.png',
                             ],
                             (object) [
                                 'id' => 'uo1m0t4x9pzz97st9hx3a333',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/2/d.png',
+                                'image_url' => '/private/visualizations/2/d.png',
                             ],
                             (object) [
                                 'id' => 'bndk1dmept0qmsckfd3q7sw4',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/2/e.png',
+                                'image_url' => '/private/visualizations/2/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -2089,32 +2053,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'fl3sxw9r1hm3zpk75ho55ua5',
                         'order' => 3,
-                        'description' => '/images/visualizations/3/soal.png',
+                        'description' => '/private/visualizations/3/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'u4myjnlgh7yums21ouv4nzh3',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/3/a.png',
+                                'image_url' => '/private/visualizations/3/a.png',
                             ],
                             (object) [
                                 'id' => 'u6m8j4jgvrxohdttzjcu3of5',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/3/b.png',
+                                'image_url' => '/private/visualizations/3/b.png',
                             ],
                             (object) [
                                 'id' => 'jywpg133d0jag0pwdx9gberj',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/3/c.png',
+                                'image_url' => '/private/visualizations/3/c.png',
                             ],
                             (object) [
                                 'id' => 'nkp2gr9t1g1167wx49v16opv',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/3/d.png',
+                                'image_url' => '/private/visualizations/3/d.png',
                             ],
                             (object) [
                                 'id' => 'rt4t43xww3eav3x2cc6jo8z9',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/3/e.png',
+                                'image_url' => '/private/visualizations/3/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2122,32 +2086,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'v77buritgjxmg9fhqhpnzhoi',
                         'order' => 4,
-                        'description' => '/images/visualizations/4/soal.png',
+                        'description' => '/private/visualizations/4/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'mxwakdg3w0k5ja61p4zqwrsx',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/4/a.png',
+                                'image_url' => '/private/visualizations/4/a.png',
                             ],
                             (object) [
                                 'id' => 'ihrpd9ol3fr3t9t3b28f2jts',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/4/b.png',
+                                'image_url' => '/private/visualizations/4/b.png',
                             ],
                             (object) [
                                 'id' => 'ai46ahb1yf9k2o735bk1mp4m',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/4/c.png',
+                                'image_url' => '/private/visualizations/4/c.png',
                             ],
                             (object) [
                                 'id' => 'i826oq4gl2fngttdlj8vuhpc',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/4/d.png',
+                                'image_url' => '/private/visualizations/4/d.png',
                             ],
                             (object) [
                                 'id' => 'bj0tro5cdfc35b5pk36gpb94',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/4/e.png',
+                                'image_url' => '/private/visualizations/4/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -2155,32 +2119,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'bzq1l37d6iahxi7bxujw29v1',
                         'order' => 5,
-                        'description' => '/images/visualizations/5/soal.png',
+                        'description' => '/private/visualizations/5/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'v4w2laadtnk1xn48t0tvlcer',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/5/a.png',
+                                'image_url' => '/private/visualizations/5/a.png',
                             ],
                             (object) [
                                 'id' => 'opidx6rlyiphfn64ibl9ogsi',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/5/b.png',
+                                'image_url' => '/private/visualizations/5/b.png',
                             ],
                             (object) [
                                 'id' => 'i4mxiginaq7y9o9c4xe59d92',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/5/c.png',
+                                'image_url' => '/private/visualizations/5/c.png',
                             ],
                             (object) [
                                 'id' => 'ch7od42ctmjx6kzu76aqnhuc',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/5/d.png',
+                                'image_url' => '/private/visualizations/5/d.png',
                             ],
                             (object) [
                                 'id' => 'yzxtpaex6g7zvqe2dzo408u7',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/5/e.png',
+                                'image_url' => '/private/visualizations/5/e.png',
                             ],
                         ],
                         'answer' => 'B',
@@ -2188,32 +2152,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'me3wnbvzure482upplld6872',
                         'order' => 6,
-                        'description' => '/images/visualizations/6/soal.png',
+                        'description' => '/private/visualizations/6/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'wp2wvk3p7ux1scik8q50yct8',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/6/a.png',
+                                'image_url' => '/private/visualizations/6/a.png',
                             ],
                             (object) [
                                 'id' => 'ejhpufeqxielkt9eeeqqvbk9',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/6/b.png',
+                                'image_url' => '/private/visualizations/6/b.png',
                             ],
                             (object) [
                                 'id' => 'x8bv7aaqkb0r6rmnrz47rxig',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/6/c.png',
+                                'image_url' => '/private/visualizations/6/c.png',
                             ],
                             (object) [
                                 'id' => 't2kuadjpsyyodzixmwlrsrve',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/6/d.png',
+                                'image_url' => '/private/visualizations/6/d.png',
                             ],
                             (object) [
                                 'id' => 'qmp68pmd1k6zqd5rlct0m7lv',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/6/e.png',
+                                'image_url' => '/private/visualizations/6/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2221,32 +2185,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'ytivxrau1yvhlblfsoaddvza',
                         'order' => 7,
-                        'description' => '/images/visualizations/7/soal.png',
+                        'description' => '/private/visualizations/7/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'fi0sj6oskzsaccm7f41l5xux',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/7/a.png',
+                                'image_url' => '/private/visualizations/7/a.png',
                             ],
                             (object) [
                                 'id' => 'm0qd449hfzunw21q0jnuqaq7',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/7/b.png',
+                                'image_url' => '/private/visualizations/7/b.png',
                             ],
                             (object) [
                                 'id' => 'ke8blzty4lai78ue2x4ln6kw',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/7/c.png',
+                                'image_url' => '/private/visualizations/7/c.png',
                             ],
                             (object) [
                                 'id' => 'kqysrkbdjj8y4lf089rzakke',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/7/d.png',
+                                'image_url' => '/private/visualizations/7/d.png',
                             ],
                             (object) [
                                 'id' => 'hdxl6kgmjfp55g02au7ib5jn',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/7/e.png',
+                                'image_url' => '/private/visualizations/7/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -2262,32 +2226,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'z2zbjj9qdc3928yw0w3sq7zr',
                         'order' => 8,
-                        'description' => '/images/visualizations/8/soal.png',
+                        'description' => '/private/visualizations/8/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'uvhulfsf3oc0yttwiivmpw5r',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/8/a.png',
+                                'image_url' => '/private/visualizations/8/a.png',
                             ],
                             (object) [
                                 'id' => 'ib1dvqglrfvz3yod2c4gu573',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/8/b.png',
+                                'image_url' => '/private/visualizations/8/b.png',
                             ],
                             (object) [
                                 'id' => 'ue2emw0ohmq27qusr8chzh9g',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/8/c.png',
+                                'image_url' => '/private/visualizations/8/c.png',
                             ],
                             (object) [
                                 'id' => 'x9lnkxuy1pymi5y77cb7j14a',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/8/d.png',
+                                'image_url' => '/private/visualizations/8/d.png',
                             ],
                             (object) [
                                 'id' => 'mwvudp8i0k65fxkd55n25lu5',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/8/e.png',
+                                'image_url' => '/private/visualizations/8/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -2295,32 +2259,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'xeenpsnjr3p8aeoyt5us4i4j',
                         'order' => 9,
-                        'description' => '/images/visualizations/9/soal.png',
+                        'description' => '/private/visualizations/9/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'mlqsplyvrdj3u5jcwvkrrer3',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/9/a.png',
+                                'image_url' => '/private/visualizations/9/a.png',
                             ],
                             (object) [
                                 'id' => 'i630e23uusvf5hp7bdu0lt8t',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/9/b.png',
+                                'image_url' => '/private/visualizations/9/b.png',
                             ],
                             (object) [
                                 'id' => 'lnhsbk0o6ogeitqq616jwy95',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/9/c.png',
+                                'image_url' => '/private/visualizations/9/c.png',
                             ],
                             (object) [
                                 'id' => 'trh0l1ffzzi17qrna9p7n0a4',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/9/d.png',
+                                'image_url' => '/private/visualizations/9/d.png',
                             ],
                             (object) [
                                 'id' => 'o8cyoau7qxrlqa4t7jqkpn5y',
                                 'text' => null,
-                                'image_url' => '/images/visualizations/9/e.png',
+                                'image_url' => '/private/visualizations/9/e.png',
                             ],
                         ],
                         'answer' => 'B',
@@ -2328,37 +2292,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'vbs18n0x4w41xb77azhkd5xx',
                         'order' => 10,
-                        'description' => '/images/visualizations/10/soal.png',
+                        'description' => '/private/visualizations/10/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'j635v5jbb62shwjvbzrr7gat',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/10/a.png',
+                                'image_url' => '/private/visualizations/10/a.png',
                             ],
                             (object) [
                                 'id' => 'sbdqkozj7vdz1i4u9373dvyn',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/10/b.png',
+                                'image_url' => '/private/visualizations/10/b.png',
                             ],
                             (object) [
                                 'id' => 'g375yrrhugp1zcfiijvv2cb8',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/10/c.png',
+                                'image_url' => '/private/visualizations/10/c.png',
                             ],
                             (object) [
                                 'id' => 'a9jvr3ivjozk5kr2j1h7t7qf',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/10/d.png',
+                                'image_url' => '/private/visualizations/10/d.png',
                             ],
                             (object) [
                                 'id' => 'cpvplt4opsemihrd0q08rjg5',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/10/e.png',
+                                'image_url' => '/private/visualizations/10/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2366,37 +2325,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'di958gzu0hpqnnr791w9wks0',
                         'order' => 11,
-                        'description' => '/images/visualizations/11/soal.png',
+                        'description' => '/private/visualizations/11/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'oecxippkc7omt2byiwxvttsp',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/11/a.png',
+                                'image_url' => '/private/visualizations/11/a.png',
                             ],
                             (object) [
                                 'id' => 'jaqj4vnvtyeha23mn3brlui3',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/11/b.png',
+                                'image_url' => '/private/visualizations/11/b.png',
                             ],
                             (object) [
                                 'id' => 'wrf0q238lms7hag76ndlktyl',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/11/c.png',
+                                'image_url' => '/private/visualizations/11/c.png',
                             ],
                             (object) [
                                 'id' => 'yq0seqk6rlx8qwqiqsuzai19',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/11/d.png',
+                                'image_url' => '/private/visualizations/11/d.png',
                             ],
                             (object) [
                                 'id' => 'ctc4l37iqqz57ruuw8fdwpso',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/11/e.png',
+                                'image_url' => '/private/visualizations/11/e.png',
                             ],
                         ],
                         'answer' => 'B',
@@ -2404,37 +2358,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'r50tsjhidjc2a9q36rlx66o6',
                         'order' => 12,
-                        'description' => '/images/visualizations/12/soal.png',
+                        'description' => '/private/visualizations/12/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 's1wss0f50erl7tvszhzkn5h9',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/12/a.png',
+                                'image_url' => '/private/visualizations/12/a.png',
                             ],
                             (object) [
                                 'id' => 'bsgkfckg7u0knl5lbs8lfnmz',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/12/b.png',
+                                'image_url' => '/private/visualizations/12/b.png',
                             ],
                             (object) [
                                 'id' => 'k5cag9060oeu5qfnm1pp6y2y',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/12/c.png',
+                                'image_url' => '/private/visualizations/12/c.png',
                             ],
                             (object) [
                                 'id' => 'omsa4lx7psraz1zbewyi4uls',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/12/d.png',
+                                'image_url' => '/private/visualizations/12/d.png',
                             ],
                             (object) [
                                 'id' => 'xsp0vs82vktggkrfk7inmxml',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/12/e.png',
+                                'image_url' => '/private/visualizations/12/e.png',
                             ],
                         ],
                         'answer' => 'D',
@@ -2442,37 +2391,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'uddiy2oikog6awc3qyail3dn',
                         'order' => 13,
-                        'description' => '/images/visualizations/13/soal.png',
+                        'description' => '/private/visualizations/13/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'ipep39g5kewbnhqlqdz3zof1',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/13/a.png',
+                                'image_url' => '/private/visualizations/13/a.png',
                             ],
                             (object) [
                                 'id' => 'o1ryb5t60qt5a9x6bb4r7u92',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/13/b.png',
+                                'image_url' => '/private/visualizations/13/b.png',
                             ],
                             (object) [
                                 'id' => 'szx96mclwc7z9dd2shzo4c2i',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/13/c.png',
+                                'image_url' => '/private/visualizations/13/c.png',
                             ],
                             (object) [
                                 'id' => 'ehiv711qgwralrgfb0z5fiyl',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/13/d.png',
+                                'image_url' => '/private/visualizations/13/d.png',
                             ],
                             (object) [
                                 'id' => 'rq3easprn9wdchewi3o68evs',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/13/e.png',
+                                'image_url' => '/private/visualizations/13/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -2480,37 +2424,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'wtmu4re916rst65ktehzi8hf',
                         'order' => 14,
-                        'description' => '/images/visualizations/14/soal.png',
+                        'description' => '/private/visualizations/14/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'rt2kq8si7l0syaj98vnpvy24',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/14/a.png',
+                                'image_url' => '/private/visualizations/14/a.png',
                             ],
                             (object) [
                                 'id' => 'e4n3cd579d7dj6swf94ja2i5',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/14/b.png',
+                                'image_url' => '/private/visualizations/14/b.png',
                             ],
                             (object) [
                                 'id' => 'zamzueaec7twltdwyjnh3bpn',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/14/c.png',
+                                'image_url' => '/private/visualizations/14/c.png',
                             ],
                             (object) [
                                 'id' => 'o7d61ja1bal0uwagdqk2v7po',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/14/d.png',
+                                'image_url' => '/private/visualizations/14/d.png',
                             ],
                             (object) [
                                 'id' => 'ppea7k2p3taofp1i0cwxy88d',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/14/e.png',
+                                'image_url' => '/private/visualizations/14/e.png',
                             ],
                         ],
                         'answer' => 'E',
@@ -2518,37 +2457,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'l5d9g55s6oxer03z4uz0ged4',
                         'order' => 15,
-                        'description' => '/images/visualizations/15/soal.png',
+                        'description' => '/private/visualizations/15/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'maib71336p674f45o7e8y4q7',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/15/a.png',
+                                'image_url' => '/private/visualizations/15/a.png',
                             ],
                             (object) [
                                 'id' => 'gc1wem0hv859s9mtqyjbqd2c',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/15/b.png',
+                                'image_url' => '/private/visualizations/15/b.png',
                             ],
                             (object) [
                                 'id' => 'bft31e2j8ldf57qjlusj95l9',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/15/c.png',
+                                'image_url' => '/private/visualizations/15/c.png',
                             ],
                             (object) [
                                 'id' => 'n8rvmin7mzmmsaa8uznidftc',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/15/d.png',
+                                'image_url' => '/private/visualizations/15/d.png',
                             ],
                             (object) [
                                 'id' => 'sbc9hugg94qpflc5e0n5jaql',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/15/e.png',
+                                'image_url' => '/private/visualizations/15/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2564,37 +2498,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'y1q94e41vxym0ysvl45smy1y',
                         'order' => 16,
-                        'description' => '/images/visualizations/16/soal.png',
+                        'description' => '/private/visualizations/16/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'jjvoo3u7acj4hxwb1t76zs64',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/16/a.png',
+                                'image_url' => '/private/visualizations/16/a.png',
                             ],
                             (object) [
                                 'id' => 'rjyax1r3yx1pez8b2jt2ecew',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/16/b.png',
+                                'image_url' => '/private/visualizations/16/b.png',
                             ],
                             (object) [
                                 'id' => 'xyyr1arflp8o8udxwzkxmoju',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/16/c.png',
+                                'image_url' => '/private/visualizations/16/c.png',
                             ],
                             (object) [
                                 'id' => 'yv108er9cgcbco9thhzakipo',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/16/d.png',
+                                'image_url' => '/private/visualizations/16/d.png',
                             ],
                             (object) [
                                 'id' => 'cc1phx9msc5551eqq2q07v8k',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/16/e.png',
+                                'image_url' => '/private/visualizations/16/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -2602,37 +2531,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'kl5vlxo9bph3nn4wsa40fjni',
                         'order' => 17,
-                        'description' => '/images/visualizations/17/soal.png',
+                        'description' => '/private/visualizations/17/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'oa030eemrntcwze6cep10b60',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/17/a.png',
+                                'image_url' => '/private/visualizations/17/a.png',
                             ],
                             (object) [
                                 'id' => 'hxn0fucxsmie08pg86h7pz5x',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/17/b.png',
+                                'image_url' => '/private/visualizations/17/b.png',
                             ],
                             (object) [
                                 'id' => 'b7i5dldouvbz573f9xsbz5ca',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/17/c.png',
+                                'image_url' => '/private/visualizations/17/c.png',
                             ],
                             (object) [
                                 'id' => 'w8i46cicaxfqpdkldi1s5ja8',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/17/d.png',
+                                'image_url' => '/private/visualizations/17/d.png',
                             ],
                             (object) [
                                 'id' => 'eki01ilskxgvnfo7dlw2n3qu',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/17/e.png',
+                                'image_url' => '/private/visualizations/17/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2640,37 +2564,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'g5xgk6y0bp4gv2kpo8ic4w92',
                         'order' => 18,
-                        'description' => '/images/visualizations/18/soal.png',
+                        'description' => '/private/visualizations/18/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'ypkz0kuzxn6qj8cdbi8xenz5',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/18/a.png',
+                                'image_url' => '/private/visualizations/18/a.png',
                             ],
                             (object) [
                                 'id' => 'pse2fej3b1bynfp08ouixa6b',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/18/b.png',
+                                'image_url' => '/private/visualizations/18/b.png',
                             ],
                             (object) [
                                 'id' => 'n6x2h13pwz40srjujvpicd8y',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/18/c.png',
+                                'image_url' => '/private/visualizations/18/c.png',
                             ],
                             (object) [
                                 'id' => 'k44vqtiz8k9jk14ywp65gvyd',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/18/d.png',
+                                'image_url' => '/private/visualizations/18/d.png',
                             ],
                             (object) [
                                 'id' => 'sib7064rqz0355hdrqeob4z6',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/18/e.png',
+                                'image_url' => '/private/visualizations/18/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -2678,37 +2597,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'ay8kpwhb59a3kyosq7x66he7',
                         'order' => 19,
-                        'description' => '/images/visualizations/19/soal.png',
+                        'description' => '/private/visualizations/19/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'rxv5oj8p1t112hz17sj6vgbx',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/19/a.png',
+                                'image_url' => '/private/visualizations/19/a.png',
                             ],
                             (object) [
                                 'id' => 'r04x1df8vipc9eeaf46idmn1',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/19/b.png',
+                                'image_url' => '/private/visualizations/19/b.png',
                             ],
                             (object) [
                                 'id' => 'zq68qeg8d8mouhw4zet6jkt2',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/19/c.png',
+                                'image_url' => '/private/visualizations/19/c.png',
                             ],
                             (object) [
                                 'id' => 'knrx15mv9pt1sxs1p1bfdjjk',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/19/d.png',
+                                'image_url' => '/private/visualizations/19/d.png',
                             ],
                             (object) [
                                 'id' => 'kuqk1xmrrx0qv395ds0irv7f',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/19/e.png',
+                                'image_url' => '/private/visualizations/19/e.png',
                             ],
                         ],
                         'answer' => 'C',
@@ -2716,37 +2630,32 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                     (object) [
                         'id' => 'mn9djz7a1qmjr3008vc4rzjw',
                         'order' => 20,
-                        'description' => '/images/visualizations/20/soal.png',
+                        'description' => '/private/visualizations/20/soal.png',
                         'choices' => [
                             (object) [
                                 'id' => 'echi7e5r4gk0rqc1fbnbqxt8',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/20/a.png',
+                                'image_url' => '/private/visualizations/20/a.png',
                             ],
                             (object) [
                                 'id' => 'vvmld239ndc8fsiean77z6o3',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/20/b.png',
+                                'image_url' => '/private/visualizations/20/b.png',
                             ],
                             (object) [
                                 'id' => 'qruh8dnypmy948x0gzvllweg',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/20/c.png',
+                                'image_url' => '/private/visualizations/20/c.png',
                             ],
                             (object) [
                                 'id' => 'lrhn7ag6hf1drz5ft9wm0yr6',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/20/d.png',
+                                'image_url' => '/private/visualizations/20/d.png',
                             ],
                             (object) [
                                 'id' => 'tgm571z50tcd0nrhlmuv8x8n',
                                 'text' => null,
-                                'image_url' =>
-                                    '/images/visualizations/20/e.png',
+                                'image_url' => '/private/visualizations/20/e.png',
                             ],
                         ],
                         'answer' => 'A',
@@ -2776,32 +2685,27 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                             (object) [
                                 'id' => 'jxyjgs7w43nidqplc4ozp7px',
                                 'item_code' => 'AM01_BV1',
-                                'description' =>
-                                    'Melayani dan menyajikan pesanan untuk tamu',
+                                'description' => 'Melayani dan menyajikan pesanan untuk tamu',
                             ],
                             (object) [
                                 'id' => 'muefgnk8lslfow6ccork5xi2',
                                 'item_code' => 'AM01_SS1',
-                                'description' =>
-                                    'Meracik obat sesuai resep medis dari dokter',
+                                'description' => 'Meracik obat sesuai resep medis dari dokter',
                             ],
                             (object) [
                                 'id' => 'avm071axempkj8magubb73ih',
                                 'item_code' => 'AM01_BD1',
-                                'description' =>
-                                    'Membuat akta hukum untuk proses jual beli',
+                                'description' => 'Membuat akta hukum untuk proses jual beli',
                             ],
                             (object) [
                                 'id' => 'xvbukx91fpbln9nd83ftp4go',
                                 'item_code' => 'AM01_NO1',
-                                'description' =>
-                                    'Mengoperasikan dan menavigasikan kapal laut',
+                                'description' => 'Mengoperasikan dan menavigasikan kapal laut',
                             ],
                             (object) [
                                 'id' => 'zzc37ajpgljo24in19fonz64',
                                 'item_code' => 'AM01_MW1',
-                                'description' =>
-                                    'Mengelola dan menanam tanaman di lahan pertanian',
+                                'description' => 'Mengelola dan menanam tanaman di lahan pertanian',
                             ],
                         ],
                     ],
@@ -2812,32 +2716,27 @@ Teras Moray bisa dibilang sebagai bukti bahwa teknik pertanian Kekaisaran Inca b
                             (object) [
                                 'id' => 'pzx15pyu2qp8t459zjmt8tgo',
                                 'item_code' => 'AM02_SF1',
-                                'description' =>
-                                    'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
+                                'description' => 'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
                             ],
                             (object) [
                                 'id' => 'qdgbqqkl49zludmkm16omn1f',
                                 'item_code' => 'AM02_HL1',
-                                'description' =>
-                                    'Melakukan terapi fisik dan rehabilitasi untuk pasien',
+                                'description' => 'Melakukan terapi fisik dan rehabilitasi untuk pasien',
                             ],
                             (object) [
                                 'id' => 'cvhjuvhsnpw3g8rpbcz6z7mz',
                                 'item_code' => 'AM02_DP1',
-                                'description' =>
-                                    'Menganalisis data keuangan untuk meminimalkan risiko',
+                                'description' => 'Menganalisis data keuangan untuk meminimalkan risiko',
                             ],
                             (object) [
                                 'id' => 'idh758kjgd18036samx5zhuz',
                                 'item_code' => 'AM02_CR1',
-                                'description' =>
-                                    'Merakit dan memperbaiki kendaraan yang rusak',
+                                'description' => 'Merakit dan memperbaiki kendaraan yang rusak',
                             ],
                             (object) [
                                 'id' => 'tbak3ghy0sncxvc735dwc371',
                                 'item_code' => 'AM02_IF1',
-                                'description' =>
-                                    'Mengambil keputusan atas kasus hukum di persidangan',
+                                'description' => 'Mengambil keputusan atas kasus hukum di persidangan',
                             ],
                         ],
                     ],
@@ -2948,38 +2847,32 @@ Semakin tinggi angka yang Anda berikan, artinya semakin Anda mampu melaksanakan 
                             (object) [
                                 'id' => 'd7goad4bjb9bbnvb2r11u5ln',
                                 'item_code' => 'A01_BV1_L',
-                                'description' =>
-                                    'Melayani dan menyajikan pesanan untuk tamu',
+                                'description' => 'Melayani dan menyajikan pesanan untuk tamu',
                             ],
                             (object) [
                                 'id' => 'j5sm97hc7f9t7d3fjqzmifj4',
                                 'item_code' => 'A01_SS1_L',
-                                'description' =>
-                                    'Meracik obat sesuai resep medis dari dokter',
+                                'description' => 'Meracik obat sesuai resep medis dari dokter',
                             ],
                             (object) [
                                 'id' => 'k7225s8e8r2tuak554603x5l',
                                 'item_code' => 'A01_BD1_L',
-                                'description' =>
-                                    'Membuat akta hukum untuk proses jual beli',
+                                'description' => 'Membuat akta hukum untuk proses jual beli',
                             ],
                             (object) [
                                 'id' => 'kv6f2ovhknoqz5dg5q9q2xer',
                                 'item_code' => 'A01_NO1_L',
-                                'description' =>
-                                    'Mengoperasikan dan menavigasikan kapal laut',
+                                'description' => 'Mengoperasikan dan menavigasikan kapal laut',
                             ],
                             (object) [
                                 'id' => 'h8a19kyd4ug37ajovon70ijv',
                                 'item_code' => 'A01_MW1_L',
-                                'description' =>
-                                    'Mengelola dan menanam tanaman di lahan pertanian',
+                                'description' => 'Mengelola dan menanam tanaman di lahan pertanian',
                             ],
                             (object) [
                                 'id' => 'ulvei05rkuv90drhfwo59qsm',
                                 'item_code' => 'A01_SF1_L',
-                                'description' =>
-                                    'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
+                                'description' => 'Menerjemahkan informasi dari satu bahasa ke bahasa lain',
                             ],
                         ],
                     ],

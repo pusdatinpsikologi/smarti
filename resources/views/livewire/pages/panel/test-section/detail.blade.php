@@ -65,8 +65,8 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="/images/test-thumbnail-test_intelegensi_(IQ).jpg" />
-                <img src="/images/test-thumbnail-test_intelegensi_(IQ).jpg" alt="Thumbnail - Test Intelegensi (IQ)" />
+                <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
+                <img src="/private/thumbnails/IQ-test.jpg/" alt="Thumbnail - Test Intelegensi (IQ)" />
             </picture>
         </figure>
 

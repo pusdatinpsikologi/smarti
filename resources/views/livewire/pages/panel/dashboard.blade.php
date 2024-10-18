@@ -30,7 +30,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex h-[543px] w-[316px] flex-col overflow-hidden border">
                     <div class="h-[200px] w-full">
                         <img
-                            src="/images/minat-karir-img.jpg"
+                            src="/private/thumbnails/career-interest-test.jpg"
                             alt="thumbnail test"
                             class="h-full w-full object-cover"
                         />
@@ -271,7 +271,11 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <div class="flex h-[543px] w-[350px] flex-col overflow-hidden">
                 <div class="h-[200px] w-full overflow-hidden rounded-lg">
-                    <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
                 </div>
 
                 <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">

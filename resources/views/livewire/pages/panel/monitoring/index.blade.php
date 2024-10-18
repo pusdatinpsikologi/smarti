@@ -4,17 +4,17 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 // use Livewire\Attributes\Reactive;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Reactive]
     public $searchInput;
-    #[Reactive]
+
     public string $selectedCompany = 'Semua Klien';
-    #[Reactive]
+
     public array $companyDummyData;
     public array $companyData;
 
-    #[Reactive]
     public function boot()
     {
         $this->companyDummyData = [
@@ -236,7 +236,11 @@ new #[Layout('layouts.app')] class extends Component {
         @foreach ($this->companyData as $object)
             <div class="flex h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                 <div class="h-[200px] w-full">
-                    <img src="/images/minat-karir-img.jpg" alt="thumbnail test" class="h-full w-full object-cover" />
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
                 </div>
 
                 <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">

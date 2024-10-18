@@ -8,22 +8,14 @@
 >
     <figure class="">
         <picture>
-            <source
-                media="(width >= 0px)"
-                srcset="/images/test-thumbnail-test_intelegensi_(IQ).jpg"
-            />
-            <img
-                src="/images/test-thumbnail-test_intelegensi_(IQ).jpg"
-                alt="Thumbnail - Test Intelegensi (IQ)"
-            />
+            <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
+            <img src="/private/thumbnails/IQ-test.jpg/" alt="Thumbnail - Test Intelegensi (IQ)" />
         </picture>
     </figure>
 
     <menu class="space-y-4 p-5 text-gray-800">
         <h6 class="font-semibold">{{ $purchased_test->name }}</h6>
-        <h6
-            class="flex w-full items-center text-nowrap text-xs font-medium text-gray-500"
-        >
+        <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-500">
             Detil Transaksi
             <hr class="ml-4 w-full" />
         </h6>

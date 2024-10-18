@@ -6,7 +6,7 @@
             <div class="grid h-60 place-items-center rounded-lg border border-dashed border-gray-200 bg-white">
                 <div class="flex flex-col items-center">
                     <figure class="w-[70px]">
-                        <img src="/images/image_group.jpg" alt="" />
+                        <img src="/private/empty-illustration/image_group.jpg" alt="" />
                     </figure>
                     <p class="mt-5 font-medium text-gray-800">
                         Drop your files here or

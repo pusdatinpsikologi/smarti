@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ImportController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
 Volt::route('/', 'pages.auth.login');
@@ -29,6 +30,16 @@ Route::middleware('test-participants')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/private/{folder}/{filename}', function ($folder, $filename) {
+        $file_path = Storage::disk('private')->path($folder . '/' . $filename);
+        return response()->file($file_path);
+    });
+
+    Route::get('/private/{folder}/{subfolder}/{filename}', function ($folder, $subfolder, $filename) {
+        $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $filename);
+        return response()->file($file_path);
+    });
+
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])
         ->name('dashboard');
@@ -111,6 +122,10 @@ Route::middleware('auth')->group(function () {
         Volt::route('invoices/create', 'pages.panel.invoices.create')
             ->name('invoices/create')
             ->middleware('permission:view-vouchers');
+
+        Volt::route('invoices/{id}/detail', 'pages.panel.invoices.detail')
+            ->name('invoices/{id}/detail')
+            ->middleware('permission:view-vouchers');
     });
 
     Route::middleware('permission:view-question-bank')->group(function () {
@@ -120,7 +135,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:view-access')->group(function () {
-        Volt::route('access', 'pages.panel.management.access.index')->name('access');
+        Volt::route('access', 'pages.panel.management.access.index')->name('access')->middleware('B2B Admin');
 
         Volt::route(
             'access/psychology-ui/{id}/add-staff',

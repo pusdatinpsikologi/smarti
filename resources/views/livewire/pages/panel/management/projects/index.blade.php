@@ -95,7 +95,7 @@ new #[Layout('layouts.app')] class extends Component {
                     {{-- img container --}}
                     <div
                         class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
-                        style="background-image: url('/images/minat-karir-img.jpg')"
+                        style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
                     ></div>
                     {{-- body --}}
                     <div class="flex flex-1 flex-col px-5 py-3">

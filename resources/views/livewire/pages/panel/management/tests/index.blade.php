@@ -198,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @if (false)
                             <div class="absolute top-3 right-3 gap-x-[5px] pl-2 pr-4 py-[6px] text-xs font-medium bg-[#CCFBF1] text-[#115E59] rounded-2xl flex items-center"> <x-icon-check class="text-[#115E59] w-[12px] h-[12px]" /> Aktif</div>
                             @endif
-                            <img src="/images/minat-karir-img.jpg" alt="thumbnail test"
+                            <img src="/private/thumbnails/career-interest-test.jpg" alt="thumbnail test"
                                 class="h-full w-full object-cover" />
                         </div>
                         <div class="w-full flex-1 p-5 flex flex-col gap-y-4">

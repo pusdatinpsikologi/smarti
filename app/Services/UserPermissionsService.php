@@ -272,4 +272,19 @@ class UserPermissionsService
         $user = Auth::user();
         return $user->hasRole($role_name);
     }
+
+    public function getAllRoles()
+    {
+        $roles = Role::all()->pluck('name');
+        $transformed_roles = $roles
+            ->transform(function ($role) {
+                return (object) [
+                    'id' => $role,
+                    'name' => $role,
+                ];
+            })
+            ->all();
+
+        return $transformed_roles;
+    }
 }

@@ -714,7 +714,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{-- img --}}
                                 <div
                                     class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center"
-                                    style="background-image: url('/images/minat-karir-img.jpg')"
+                                    style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
                                 ></div>
                                 {{-- desc --}}
                                 <div class="flex flex-1 flex-col justify-between">

@@ -54,8 +54,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->staffs = $this->list_of_staff->users;
     }
 
-    public function redirectToAddStaffPage(string $id)
+    public function redirectToAddStaffPage()
     {
+        $id = $this->company_id;
         return $this->redirectRoute('access/company/{id}/add-staff', $id);
     }
 
@@ -131,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button class="ml-auto px-4 py-2.5 text-white">
                         Lihat Peserta
                     </x-buttons.primary-button>
-                    <x-buttons.primary-button class="ml-4 px-4 py-2.5 text-white">
+                    <x-buttons.primary-button wire:click="redirectToAddStaffPage" class="ml-4 px-4 py-2.5 text-white">
                         Tambah Pengguna
                     </x-buttons.primary-button>
                 </hgroup>
@@ -139,7 +140,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <table
                     class="mt-8 flex w-full min-w-full max-w-full flex-col overflow-x-scroll text-[15px] font-medium"
                 >
-                    <x-tables.table-header>
+                    <x-tables.table-header
+                        :classNames="[
+                            'thead' => 'min-w-fit',
+                            'tr' => 'flex flex-row',
+                        ]"
+                    >
                         <th class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap p-4 text-left">No</th>
                         <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">
                             Nama Staff
@@ -175,22 +181,22 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap px-4 py-4 text-left"
                                 >
-                                    {{ $staff->name }}
+                                    {{ $staff->name ?? '' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap px-4 py-4 text-left"
                                 >
-                                    {{ $staff->email }}
+                                    {{ $staff->email ?? '' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->occupation }}
+                                    {{ $staff->occupation ?? '' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->role }}
+                                    {{ $staff->role ?? '' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
@@ -215,13 +221,13 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex h-full w-full flex-col items-center justify-center">
                     <figure class="aspect-square w-[354px]">
                         <img
-                            src="/images/illustration/social-staff.png"
+                            src="/private/empty-illustration/social-staff.png"
                             alt="social-illustration"
                             class="aspect-square h-full w-full object-cover object-center"
                         />
                     </figure>
                     <button
-                        wire:click="redirectToAddStaffPage('{{ $this->company_id }}')"
+                        wire:click="redirectToAddStaffPage"
                         class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
                     >
                         Tambah Staff
