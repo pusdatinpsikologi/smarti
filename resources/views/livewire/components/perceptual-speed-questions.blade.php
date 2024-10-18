@@ -24,7 +24,7 @@
                 <input type="radio" name="test" id="test1" class="hidden" />
                 <div
                     class="h-1/2 w-1/2 bg-cover"
-                    style="background-image: url('/images/quantitative/quantitative-choice.png')"
+                    style="background-image: url('/private/thumbnails/quantitative/quantitative-choice.png')"
                 ></div>
             </label>
             <label
@@ -34,7 +34,7 @@
                 <input type="radio" name="test" id="test2" class="hidden" />
                 <div
                     class="h-1/2 w-1/2 bg-cover"
-                    style="background-image: url('/images/quantitative/quantitative-choice.png')"
+                    style="background-image: url('/private/thumbnails/quantitative/quantitative-choice.png')"
                 ></div>
             </label>
             <label
@@ -44,7 +44,7 @@
                 <input type="radio" name="test" id="test3" class="hidden" />
                 <div
                     class="h-1/2 w-1/2 bg-cover"
-                    style="background-image: url('/images/quantitative/quantitative-choice.png')"
+                    style="background-image: url/private/thumbnails/quantitative/quantitative-choice.png')"
                 ></div>
             </label>
             <label
@@ -54,7 +54,7 @@
                 <input type="radio" name="test" id="test4" class="hidden" />
                 <div
                     class="h-1/2 w-1/2 bg-cover"
-                    style="background-image: url('/images/quantitative/quantitative-choice.png')"
+                    style="background-image: url/private/thumbnails/quantitative/quantitative-choice.png')"
                 ></div>
             </label>
         </div>

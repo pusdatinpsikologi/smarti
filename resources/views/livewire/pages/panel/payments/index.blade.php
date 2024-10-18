@@ -168,7 +168,7 @@ new #[Layout('layouts.app')] class extends Component {
                 {{-- img --}}
                 <div
                     class="relative h-[200px] w-full bg-cover bg-center"
-                    style="background-image: url(/images/minat-karir-img.jpg)"
+                    style="background-image: url(/private/thumbnails/career-interest-test.jpg)"
                 >
                     <x-badge-icon
                         text="{{ $item->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
@@ -255,7 +255,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex h-full w-[330px] flex-col overflow-hidden rounded-lg">
                     <div
                         class="relative h-[200px] w-full bg-cover bg-center"
-                        style="background-image: url(/images/minat-karir-img.jpg)"
+                        style="background-image: url(/private/thumbnails/career-interest-img.jpg)"
                     ></div>
                     <div class="flex flex-1 flex-col gap-y-4 p-5">
                         @if ($this->modalType == 'transaction_detail')
