@@ -40,6 +40,16 @@ Route::middleware('auth')->group(function () {
         return response()->file($file_path);
     });
 
+    Route::get('/private/{folder}/{subfolder}/{section}/{filename}', function (
+        $folder,
+        $subfolder,
+        $section,
+        $filename
+    ) {
+        $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $section . '/' . $filename);
+        return response()->file($file_path);
+    });
+
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])
         ->name('dashboard');
