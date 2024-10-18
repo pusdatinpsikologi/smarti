@@ -132,6 +132,22 @@ Route::middleware('auth')->group(function () {
         Volt::route('question-bank', 'pages.panel.management.question-bank.index')
             ->name('question-bank')
             ->middleware('permission:view-question-bank');
+
+        Volt::route('question/{type}/create', 'pages.panel.management.question-bank.create')
+            ->name('question/{type}/create')
+            ->middleware('permission:view-question-bank');
+
+        Volt::route('question/{id}/detail', 'pages.panel.management.question-bank.detail')
+            ->name('question/{id}/detail')
+            ->middleware('permission:view-question-bank');
+
+        Volt::route('measuring-instrument/create', 'pages.panel.management.measuring-instrument.create')
+            ->name('measuring-instrument/create')
+            ->middleware('permission:view-question-bank');
+
+        Volt::route('measuring-instrument/{id}/detail', 'pages.panel.management.measuring-instrument.detail')
+            ->name('measuring-instrument/{id}/detail')
+            ->middleware('permission:view-question-bank');
     });
 
     Route::middleware('permission:view-access')->group(function () {
