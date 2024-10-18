@@ -15,6 +15,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     // reference
     public $fakeData;
+    public $paidData;
+    public $pendingData;
     public $homePageData;
     public function divedArrayByStatus($status)
     {
@@ -80,8 +82,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'status' => 'paid',
             ],
         ];
+        $this->paidData = $this->divedArrayByStatus('paid');
+        $this->pendingData = $this->divedArrayByStatus('process');
         $this->homePageData = $this->fakeData;
-        $this->divedArrayByStatus('paid');
         $this->modalData = $this->fakeData[0];
         $this->tab = [
             (object) [
@@ -97,7 +100,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->divedArrayByStatus('process'),
+                'arrayToCount' => $this->pendingData,
             ],
             (object) [
                 'key' => 'settled',
@@ -106,7 +109,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => $this->divedArrayByStatus('paid'),
+                'arrayToCount' => $this->paidData,
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;
@@ -116,12 +119,22 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->tabSelected = $tab;
         if ($tab == 'payment_process') {
-            $this->homePageData = $this->divedArrayByStatus('process');
+            $this->homePageData = $this->pendingData;
         } elseif ($tab == 'settled') {
-            $this->homePageData = $this->divedArrayByStatus('paid');
+            $this->homePageData = $this->paidData;
         } else {
             $this->homePageData = $this->fakeData;
         }
+    }
+    #[On('search something')]
+    function search($query)
+    {
+        $filteredQuery = strtoupper(str_replace(' ', '', $query));
+        $matchingData = array_filter($this->fakeData, function ($query) use ($filteredQuery) {
+            $filteredData = strtoupper(str_replace(' ', '', $query->title));
+            return strpos($filteredData, $filteredQuery) !== false;
+        });
+        $this->homePageData = $matchingData;
     }
     public function modalHandler($type = null, $test_code = null)
     {
