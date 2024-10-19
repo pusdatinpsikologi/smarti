@@ -15,8 +15,16 @@ class QuestionImport implements WithMultipleSheets
     public function sheets(): array
     {
         return [
-            'Reading Comprehension' => new ReadingComprehensionImport(),
             'Working Memory' => new WorkingMemoryImport(),
+            'Quantitative' => new WorkingMemoryImport(),
+            'Reading Comprehension' => new WorkingMemoryImport(),
+            'Induction' => new WorkingMemoryImport(),
+            'Visualization' => new WorkingMemoryImport(),
+            'Perceptual Speed' => new WorkingMemoryImport(),
+            'Most-Least 1' => new WorkingMemoryImport(),
+            'Most-Least 2' => new WorkingMemoryImport(),
+            'Likert Scale 1' => new WorkingMemoryImport(),
+            'Likert Scale 2' => new WorkingMemoryImport(),
         ];
     }
 }

@@ -16,21 +16,11 @@ class Question extends Model
         return 'app_id';
     }
 
-    protected $fillable = [
-        'description',
-        'level',
-        'attachment',
-        'choices',
-        'literature_id',
-        'question_category_id',
-    ];
+    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code'];
 
     public function questionCategories(): BelongsTo
     {
-        return $this->belongsTo(
-            QuestionCategory::class,
-            'question_category_id'
-        );
+        return $this->belongsTo(QuestionCategory::class, 'question_category_id');
     }
 
     public function literatures(): BelongsTo

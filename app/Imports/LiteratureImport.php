@@ -17,6 +17,7 @@ class LiteratureImport implements ToModel
         return new Literature([
             'title' => $row[0],
             'content' => $row[1],
+            'code' => $row[2],
         ]);
     }
 }
