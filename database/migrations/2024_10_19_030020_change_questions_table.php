@@ -12,7 +12,6 @@ return new class extends Migration {
     {
         Schema::table('questions', function (Blueprint $table) {
             $table->text('code')->nullable();
-            $table->softDeletes('deleted_at');
         });
     }
 
@@ -23,7 +22,6 @@ return new class extends Migration {
     {
         Schema::table('questions', function (Blueprint $table) {
             $table->dropColumn('code');
-            $table->softDeletes('deleted_at');
         });
     }
 };
