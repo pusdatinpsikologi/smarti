@@ -14,8 +14,13 @@ class AssignRoleToB2C extends Seeder
      */
     public function run(): void
     {
-        // TODO: ganti argument find() pake ID user.
-        $user = User::find(2);
+        $this->assignRole(4);
+        $this->assignRole(5);
+    }
+
+    public function assignRole(int $userId)
+    {
+        $user = User::find($userId);
 
         $role = Role::findByName('B2C');
 
