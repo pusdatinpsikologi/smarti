@@ -18,6 +18,7 @@ class UserService
             'password' => $formData->password,
             'verification_code' => $formData->verification_code,
             'type' => $formData->type,
+            'created_by' => $formData->email,
         ]);
     }
 
