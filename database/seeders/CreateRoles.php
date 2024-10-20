@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -13,14 +12,7 @@ class CreateRoles extends Seeder
      */
     public function run(): void
     {
-        $roles = [
-            'Super Admin',
-            'Admin',
-            'Staff',
-            'B2C',
-            'B2B User',
-            'B2B Admin',
-        ];
+        $roles = ['Super Admin', 'Admin', 'Staff', 'B2C', 'B2B User', 'B2B Admin', 'Practitioner'];
 
         foreach ($roles as $role) {
             $item = Role::make([
