@@ -39,6 +39,7 @@ class CompanyService
             'pic_name' => $formData->pic_name,
             'email' => $formData->email,
             'password' => $formData->password,
+            'created_by' => $formData->email,
         ]);
     }
 
