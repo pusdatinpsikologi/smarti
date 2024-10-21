@@ -12,6 +12,8 @@ new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
     private $companyService;
 
+    public $showModalListStaff = false;
+
     public $list_of_staff;
     public $staffs;
     public $staffs_keys;
@@ -99,7 +101,44 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<main class="flex h-full max-h-screen flex-col items-center">
+<main
+    class="flex h-full max-h-screen flex-col items-center"
+    x-data="{ showModalListStaff: @entangle('showModalListStaff') }"
+>
+    <article
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        x-bind:class="{
+            'hidden': ! showModalListStaff,
+            'grid': showModalListStaff,
+        }"
+        x-show="showModalListStaff"
+    >
+        <fieldset
+            class="w-full max-w-5xl space-y-8 rounded-[20px] bg-white p-10 shadow"
+            x-on:click.away="showModalListStaff = false"
+        >
+            <h4 class="text-3xl font-bold text-gray-800">List Peserta</h4>
+            <table class="w-full">
+                <x-tables.table-header
+                    :classNames="[
+                        'thead' => 'min-w-fit',
+                        'tr' => 'flex flex-row',
+                    ]"
+                >
+                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Nama Staff</th>
+                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Email</th>
+                    <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                        Jenis Kelamin
+                    </th>
+                    <th class="line-clamp-1 min-w-24 max-w-24 whitespace-nowrap text-nowrap p-4 text-right">Usia</th>
+                    <th class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-right">
+                        Pendidikan
+                    </th>
+                </x-tables.table-header>
+            </table>
+        </fieldset>
+    </article>
+
     <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
         <menu class="flex items-center gap-4 font-medium">
             <li class="group flex items-center">
@@ -129,7 +168,10 @@ new #[Layout('layouts.app')] class extends Component {
                         :options="$this->filter_number"
                         :is_card_filter="false"
                     />
-                    <x-buttons.primary-button class="ml-auto px-4 py-2.5 text-white">
+                    <x-buttons.primary-button
+                        x-on:click="showModalListStaff = true"
+                        class="ml-auto px-4 py-2.5 text-white"
+                    >
                         Lihat Peserta
                     </x-buttons.primary-button>
                     <x-buttons.primary-button wire:click="redirectToAddStaffPage" class="ml-4 px-4 py-2.5 text-white">
