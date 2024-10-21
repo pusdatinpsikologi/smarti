@@ -242,6 +242,10 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->$path = !$this->$path;
     }
+    function redirectToCreateTest($key)
+    {
+        $this->redirect("/question/$key/create");
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pl-8 pr-[56px] pb-5">
@@ -383,8 +387,8 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="font-quicksand text-[30px] font-bold">Pilih Tipe Soal</p>
                 <div class="mt-[10px] flex w-full gap-x-[10px]">
                     @foreach ($this->questionTypeModalData as $item)
-                        <div
-                            class="transition-300 group h-[125px] w-[125px] cursor-pointer relative rounded-xl border bg-white hover:border-blue-ui flex justify-center">
+                        <div class="transition-300 group h-[125px] w-[125px] cursor-pointer relative rounded-xl border bg-white hover:border-blue-ui flex justify-center"
+                            wire:click="redirectToCreateTest('{{ $item->key }}')">
                             <x-dynamic-component :component="'icon-' . $item->icon"
                                 class="mb-[15px] h-[35px] w-[35px] group-hover:text-blue-ui relative mt-[25px]" />
                             <p class="text-[13px] font-medium group-hover:text-blue-ui text-center absolute top-[60%]">
