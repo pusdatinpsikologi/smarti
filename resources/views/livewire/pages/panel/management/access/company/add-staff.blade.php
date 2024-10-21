@@ -130,12 +130,17 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <main class="p-5">
-    <div>
+    <hgroup class="relative flex w-full flex-col items-start pb-8 pt-4">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-        <h1 class="mt-3 text-3xl font-bold">Tambah Pengguna</h1>
-    </div>
 
-    <div class="flex h-full w-full flex-col">
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
+
+        <nav class="mx-auto mt-8">
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+        </nav>
+    </hgroup>
+
+    <article class="flex h-full w-full flex-col">
         <form wire:submit="addStaff" class="space-y-4">
             @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
@@ -318,5 +323,5 @@ new #[Layout('layouts.app')] class extends Component {
                 <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
             </fieldset>
         </form>
-    </div>
+    </article>
 </main>
