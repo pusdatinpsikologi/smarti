@@ -74,8 +74,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addSingleStaff()
     {
-        // TODO: ganti sesuai inputan user, jangan lupa validasi email (harus unique)
-        // kontrak payload
         $payload = new CreateUserRole(
             $this->form->name,
             $this->form->email,
@@ -125,28 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        // TODO: ganti sesuai inputan user, jangan lupa validasi email (harus unique)
-        // kontrak payload
-        $payload = [
-            // new CreateUserRole(
-            //     'admin',
-            //     'admin1@psycho.com',
-            //     'CEO',
-            //     'Admin',
-            //     'pria',
-            //     new DateTime('1990-01-01'),
-            //     'Bandung',
-            // ),
-            // new CreateUserRole(
-            //     'staff',
-            //     'staff1@psycho.com',
-            //     'Staff',
-            //     'Admin',
-            //     'wanita',
-            //     new DateTime('1994-01-01'),
-            //     'Jakarta',
-            // ),
-        ];
+        $payload = [];
 
         foreach ($selected_data as $data) {
             array_push(
@@ -163,32 +140,12 @@ new #[Layout('layouts.app')] class extends Component {
             );
         }
 
-        // dd($payload);
-
         $this->userPermissionsService->setRoleToManyStaff($this->company_id, $payload);
     }
 
     public function uploadXlsxDataHandler()
     {
         $this->imported_data = ExcelTo::json($this->imported_data->getRealPath());
-    }
-
-    public function postDataHandler()
-    {
-        // foreach ($selected_data as $data) {
-        //     $this->participant_data = array_merge($this->participant_data, $data);
-
-        //     if ($this->assignVoucherToUser()) {
-        //         $data = array_merge($data, $this->participant_data);
-        //         array_push($this->purchased_test->users, (object) $data);
-
-        //         $this->saveAction();
-        //         $this->clearInputForm();
-        //         $this->setRenderedItems();
-        //     } else {
-        //         $this->throwAlertError('Failed to input new participant', 'No more voucher available');
-        //     }
-        // }
     }
 
     public function extractData()
@@ -205,23 +162,18 @@ new #[Layout('layouts.app')] class extends Component {
                 return;
         }
 
-        // dd(json_decode($this->imported_data), $this->form);
-
         foreach (json_decode($this->imported_data) as $key => $data) {
-            // $data = (array) $data;
-            // $data = array_values($data);
-
             $staff = (object) [];
 
-            /* $this->form->name */ $staff->name = $data->Nama ?? '';
-            /* $this->form->email */ $staff->email = $data->Email ?? '';
-            /* $this->form->occupation */ $staff->occupation = $data->Jabatan ?? '';
-            /* $this->form->role */ $staff->role = $data->Peran ?? '';
-            /* $this->form->level */ $staff->level = $data->Jenjang ?? '';
-            /* $this->form->major */ $staff->major = $data->Jurusan ?? '';
-            /* $this->form->gender */ $staff->gender = $data->{'Jenis Kelamin'} ?? '';
-            /* $this->form->birthdate */ $staff->birthdate = $data->{'Tanggal Lahir'} ?? '';
-            /* $this->form->birthplace */ $staff->birthplace = $data->{'Tempat Lahir'} ?? '';
+            $staff->name = $data->Nama ?? '';
+            $staff->email = $data->Email ?? '';
+            $staff->occupation = $data->Jabatan ?? '';
+            $staff->role = $data->Peran ?? '';
+            $staff->level = $data->Jenjang ?? '';
+            $staff->major = $data->Jurusan ?? '';
+            $staff->gender = $data->{'Jenis Kelamin'} ?? '';
+            $staff->birthdate = $data->{'Tanggal Lahir'} ?? '';
+            $staff->birthplace = $data->{'Tempat Lahir'} ?? '';
 
             array_push($this->extracted_data, $staff);
         }
