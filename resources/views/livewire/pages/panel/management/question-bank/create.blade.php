@@ -13,6 +13,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $multipleChoiceOptions;
     public $correctAnswerMultipleChoice;
     public $multipleChoiceQuestionInput;
+
+    // essay
+    public $isLockAnswer;
     public function boot()
     {
     }
@@ -135,6 +138,42 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="addNewMultipleChoiceQuestion" />
                 </div>
             </div>
+            <button class="px-3 h-fit py-2 bg-blue-ui text-[15px] text-white rounded-lg " wire:click='debug'>Simpan Soal
+                Baru</button>
+            <button class="px-3 h-fit py-2 text-[15px] ml-[10px] text-[#6B7280]">Batal</button>
+        </div>
+    @endif
+    @if ($this->testType == 'essay')
+        <div class="*:mb-5">
+            {{-- level --}}
+            <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold mb-[10px]">Level Soal</p>
+                <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+            </div>
+            <div class="w-full relative">
+                <p class="text-[14px] font-semibold  mb-[10px]">Konten Soal (ID: SO987161)</p>
+                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                <button class="absolute bottom-4 right-5" wire:click="checkContent"><x-icon-send
+                        class="text-[#6B7280]" /></button>
+            </div>
+            <div class="w-full flex-cl">
+                <p class="text-[14px] font-semibold  mb-[10px]">Kunci Jawaban</p>
+                <div class="w-full flex gap-x-[26px] items-center">
+                    {{-- checklists --}}
+                    <label for="lock_questions"
+                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]">
+                        <label for="lock_questions"
+                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full shadow-md">
+                            <input type="checkbox" class="hidden" name="lock_questions" id="lock_questions"
+                                wire:model.live="isLockAnswer" />
+                        </label>
+                    </label>
+                    <input type="text" name="multiple_choice_text" placeholder="Deskripsikan Jawaban"
+                        {{ $this->isLockAnswer ? '' : 'disabled' }}
+                        class="w-full flex-1 mr-5 rounded-lg  border border-[#E5E7EB] font-medium text-[15px] {{ $this->isLockAnswer ? 'text-[#6B7280]' : 'bg-[#F8FAFC] text-[#D1D5DB] shadow-sm backdrop-blur-lg' }}">
+                </div>
+            </div>
+            <hr>
             <button class="px-3 h-fit py-2 bg-blue-ui text-[15px] text-white rounded-lg " wire:click='debug'>Simpan Soal
                 Baru</button>
             <button class="px-3 h-fit py-2 text-[15px] ml-[10px] text-[#6B7280]">Batal</button>
