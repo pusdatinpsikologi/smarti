@@ -14,7 +14,8 @@
 
                 @if ($item->counter)
                     <span
-                        class="{{ 'bg-[' . $item->counterColor . '] text-[' . $item->textCounterColor . ']' }} ml-2 inline-block rounded-full px-[8px] py-[2px] text-[12px]"
+                        class="ml-2 inline-block rounded-full px-[8px] py-[2px] text-[12px]"
+                        style="background-color: {{ $item->counterColor }}; color: {{ $item->textCounterColor }}"
                     >
                         {{ count($totalData ?? ($item->arrayToCount ?? [])) }}
                     </span>
