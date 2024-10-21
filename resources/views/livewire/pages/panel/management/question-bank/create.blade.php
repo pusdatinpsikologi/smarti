@@ -7,6 +7,12 @@ use Livewire\Attributes\On;
 new #[Layout('layouts.app')] class extends Component {
     public $testType;
     public $breadcrumbs = [];
+    public $content;
+
+    // multiple choices data
+    public $multipleChoiceOptions;
+    public $correctAnswerMultipleChoice;
+    public $multipleChoiceQuestionInput;
     public function boot()
     {
     }
@@ -26,23 +32,112 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
     }
+    // multiplce choice
+    public function addNewMultipleChoiceQuestion()
+    {
+        if (!$this->multipleChoiceQuestionInput) {
+            return;
+        }
+        $isValid - true;
+        foreach ($multipleChoiceOptions as $item) {
+            if (strtoupper($item->answer) == strtoupper($this->multipleChoiceQuestionInput)) {
+                $isValid = false;
+            }
+        }
+        if ($isValid) {
+            $newMultipleChoice = (object) [
+                'answer' => $this->multipleChoiceQuestionInput,
+                'key' => 'multiple_choice_answer' . $this->multipleChoiceQuestionInput,
+            ];
+            $this->multipleChoiceOptions[] = $newMultipleChoice;
+            $this->multipleChoiceQuestionInput = '';
+        }
+    }
+    public function checkContent()
+    {
+        dd($this->content);
+        return $this->content;
+    }
 
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectIntended('/question-bank', navigate: true);
     }
+    public function debug()
+    {
+        dd($this->correctAnswerMultipleChoice);
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pl-8 pr-[56px] pb-5 first:py-8 ">
-    {{-- title  & Breadcrumbs --}}
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-    <h2 class="font-quicksand text-3xl font-bold flex items-center gap-x-4 mt-[10px]">
+    {{-- title  & Breadcrumbs --}}
+    <h2 class="font-quicksand text-3xl font-bold flex items-center gap-x-4 mt-[10px] mb-[30px]">
         Buat Soal Baru <x-badge :name="'Tipe Soal: ' . $this->testType"
             class="text-blue-ui bg-[#DBEAFE] text-xs font-medium px-3 font-inter py-2" />
     </h2>
-    <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
-        <p class="text-[14px] font-semibold">Level Soal</p>
-        <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
-    </div>
+    @if ($this->testType == 'multiple_choice')
+        <div class="*:mb-5">
+            {{-- level --}}
+            <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold mb-[10px]">Level Soal</p>
+                <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+            </div>
+            {{-- soal --}}
+            <div class="w-full relative">
+                <p class="text-[14px] font-semibold  mb-[10px]">Konten Soal (ID: SO987161)</p>
+                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                <button class="absolute bottom-4 right-5" wire:click="checkContent"><x-icon-send
+                        class="text-[#6B7280]" /></button>
+            </div>
+            {{-- jawaban --}}
+            <div class="w-full flex justify-between ">
+                <div class="">
+                    <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
+                    <p class="text-[#6B7280] text-xs ">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
+                </div>
+                <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
+                    <p class="text-[14px] font-semibold">Tipe</p>
+                    <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+                </div>
+            </div>
+            <div class="w-full py-5 border-y flex flex-col gap-y-5">
+                @if (!is_null($this->multipleChoiceOptions) || $this->multipleChoiceOptions)
+                    @foreach ($this->multipleChoiceOptions as $item)
+                        <div class="w-full flex items-center">
+                            <label for="{{ $item->key }}"
+                                class=" w-[14px] h-[14px] rounded-sm flex items-center mr-[29px] justify-center border bg-white has-[:checked]:bg-blue-ui cursor-pointer">
+                                <input type="radio" name="multiple_choice_answer" class="hidden"
+                                    wire:model='correctAnswerMultipleChoice' value="{{ $item->key }}"
+                                    id="{{ $item->key }}">
+                                <x-icon-check class="text-white w-[10px] h-[10px]" />
+                            </label>
+                            <input type="text" name="multiple_choice_text" id="{{ $item->key }}"
+                                class="w-full flex-1 mr-5 rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]"
+                                disabled value="{{ $item->answer }}">
+                            <x-icon-minus-circle class="text-[#EF4444] cursor-pointer" />
+                        </div>
+                    @endforeach
+                @endif
+                <div class="w-full flex items-center">
+                    <label for="multiple_choice_answer"
+                        class=" w-[14px] h-[14px] rounded-sm flex items-center mr-[29px] justify-center border bg-white has-[:checked]:bg-blue-ui cursor-pointer">
+                        <input type="radio" name="multiple_choice_answer" class="hidden" id="multiple_choice_answer"
+                            disabled>
+                        <x-icon-check class="text-white w-[10px] h-[10px]" />
+                    </label>
+                    {{-- new  --}}
+                    <input type="text" name="multiple_choice_text" id="multiple_choice_text"
+                        class="w-full flex-1 mr-5 rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]"
+                        wire:model='multipleChoiceQuestionInput'>
+                    <x-icon-plus class="w-[33.99px] h-[33.99px] text-[#1F2937] cursor-pointer"
+                        wire:click="addNewMultipleChoiceQuestion" />
+                </div>
+            </div>
+            <button class="px-3 h-fit py-2 bg-blue-ui text-[15px] text-white rounded-lg " wire:click='debug'>Simpan Soal
+                Baru</button>
+            <button class="px-3 h-fit py-2 text-[15px] ml-[10px] text-[#6B7280]">Batal</button>
+        </div>
+    @endif
 </div>
