@@ -30,7 +30,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedImport = [];
     public $imported_data = null;
     public $extracted_data = [];
-    public $showModalImportParticipants = false;
+    public $showModalImportStaffs = false;
 
     public function boot(UserPermissionsService $userPermissionsService)
     {
@@ -90,7 +90,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function removeCurrentUpdatedDataHandler()
     {
         $this->imported_data = null;
-        $this->participant_data = null;
     }
 
     public function updateImportedAll()
@@ -158,7 +157,7 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
             default:
                 $this->throwAlertError('Failed to import data:', 'File type not allowed. Allowed File Type: xlsx');
-                $this->showModalImportParticipants = false;
+                $this->showModalImportStaffs = false;
                 return;
         }
 
@@ -191,7 +190,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function addStaff()
     {
         $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
-        $this->showModalImportParticipants = false;
+        $this->showModalImportStaffs = false;
 
         $this->redirectRoute('access');
     }
@@ -221,7 +220,7 @@ new #[Layout('layouts.app')] class extends Component {
 <main
     class="flex h-screen flex-col items-center"
     x-data="{
-        'showModalImportParticipants': @entangle('showModalImportParticipants'),
+        'showModalImportStaffs': @entangle('showModalImportStaffs'),
     }"
 >
     <form
@@ -231,14 +230,14 @@ new #[Layout('layouts.app')] class extends Component {
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         wire:submit="addStaff"
         x-bind:class="{
-            'hidden': ! showModalImportParticipants,
-            'grid': showModalImportParticipants,
+            'hidden': ! showModalImportStaffs,
+            'grid': showModalImportStaffs,
         }"
-        x-show="showModalImportParticipants"
+        x-show="showModalImportStaffs"
     >
         <fieldset
             class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
-            x-on:click.away.debounce.1="showModalImportParticipants = false"
+            x-on:click.away.debounce.1="showModalImportStaffs = false"
             wire:click.away="removeCurrentUpdatedDataHandler"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
@@ -412,7 +411,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     class="cursor-pointer rounded-xl bg-transparent px-4 py-3.5 text-base font-semibold text-gray-500"
                     type="button"
-                    x-on:click="showModalImportParticipants = false"
+                    x-on:click="showModalImportStaffs = false"
                 >
                     Batal
                 </button>
@@ -551,7 +550,7 @@ new #[Layout('layouts.app')] class extends Component {
                             accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                             wire:model="imported_data"
                             wire:change.debounce.750="extractData"
-                            x-on:change="showModalImportParticipants = true"
+                            x-on:change="showModalImportStaffs = true"
                         />
 
                         <div
