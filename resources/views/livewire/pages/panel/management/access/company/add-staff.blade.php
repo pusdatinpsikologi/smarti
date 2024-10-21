@@ -109,7 +109,7 @@ new #[Layout('layouts.app')] class extends Component {
         $staff = (object) [
             'name' => $this->form->name,
             'email' => $this->form->email,
-            'position' => $this->form->position,
+            'occupation' => $this->form->occupation,
             'role' => $this->form->role,
             'level' => $this->form->level,
             'major' => $this->form->major,
