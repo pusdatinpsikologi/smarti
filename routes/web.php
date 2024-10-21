@@ -40,6 +40,16 @@ Route::middleware('auth')->group(function () {
         return response()->file($file_path);
     });
 
+    Route::get('/private/{folder}/{subfolder}/{section}/{filename}', function (
+        $folder,
+        $subfolder,
+        $section,
+        $filename
+    ) {
+        $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $section . '/' . $filename);
+        return response()->file($file_path);
+    });
+
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])
         ->name('dashboard');
@@ -117,15 +127,15 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:view-invoices')->group(function () {
-        Volt::route('invoices', 'pages.panel.invoices.index')->name('invoices')->middleware('permission:view-vouchers');
+        Volt::route('invoices', 'pages.panel.invoices.index')->name('invoices')->middleware('permission:view-invoices');
 
         Volt::route('invoices/create', 'pages.panel.invoices.create')
             ->name('invoices/create')
-            ->middleware('permission:view-vouchers');
+            ->middleware('permission:view-invoices');
 
         Volt::route('invoices/{id}/detail', 'pages.panel.invoices.detail')
             ->name('invoices/{id}/detail')
-            ->middleware('permission:view-vouchers');
+            ->middleware('permission:view-invoices');
     });
 
     Route::middleware('permission:view-question-bank')->group(function () {

@@ -1,6 +1,7 @@
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
+import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 
 document.addEventListener('alpine:init', () => {
@@ -31,6 +32,9 @@ document.addEventListener('alpine:init', () => {
                             autolink: true,
                             defaultProtocol: 'https',
                         }),
+                        TextAlign.configure({
+                            types: ['heading', 'paragraph'],
+                        }),
                     ],
                     content: this.content,
                     onUpdate: ({ editor }) => {
@@ -44,6 +48,7 @@ document.addEventListener('alpine:init', () => {
                 this.toggleItalic = () => editor.chain().toggleItalic().focus().run();
                 this.toggleUnderline = () => editor.chain().toggleUnderline().focus().run();
                 this.toggleStrike = () => editor.chain().toggleStrike().focus().run();
+                this.setTextAligm = (alignment) => editor.commands.setTextAlign(alignment);
 
                 this.setLink = () => {
                     const previousUrl = editor.getAttributes('link').href;

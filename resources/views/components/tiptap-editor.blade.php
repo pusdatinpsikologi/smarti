@@ -79,6 +79,9 @@
                     <x-icon-ordered-list-toolbar />
                 </button>
             </div>
+            <div class="m-auto">
+                <button @click="setTextAligm('justify');">justify</button>
+            </div>
         </div>
 
         <div x-ref="editor"></div>

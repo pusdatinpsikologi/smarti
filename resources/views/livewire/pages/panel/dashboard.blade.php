@@ -2,11 +2,21 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use App\Services\UserService;
 
 new #[Layout('layouts.app')] class extends Component {
     public $isAvailable;
+    private $userService;
+    public $username;
+
+    public function boot()
+    {
+        $this->userService = new UserService();
+    }
+
     public function mount()
     {
+        $this->username = $this->userService->getUsername();
         $this->isAvailable = true;
     }
 }; ?>
@@ -17,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
         <span class="cursor-pointer text-sm font-medium">Beranda</span>
     </div>
 
-    <h1 class="font-quicksand text-[30px] font-[600] text-[#1F2937]">Hi Emilia,</h1>
+    <h1 class="font-quicksand text-[30px] font-[600] text-[#1F2937]">Hi {{ $username }},</h1>
     <p class="text-sm text-[#6B7280]">Ini adalah aktifitas terakhir akun Anda.</p>
     <div class="mt-10 flex w-full gap-x-10 pr-5">
         {{-- left --}}

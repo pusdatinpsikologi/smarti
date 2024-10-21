@@ -14,16 +14,16 @@ class AssignRolesToSuperAdmin extends Seeder
      */
     public function run(): void
     {
-        $this->assignRole(4);
-        $this->assignRole(11);
-        $this->assignRole(12);
+        $this->assignRole(1);
+        $this->assignRole(2);
+        $this->assignRole(3);
     }
 
     public function assignRole(int $userId)
     {
         $user = User::find($userId);
 
-        $role = Role::findByName('Super Admin');
+        $role = Role::findByName('B2B Admin');
 
         $permissions = [
             Permission::findByName('view-monitoring-test'),

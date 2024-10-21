@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services;
+use Visus\Cuid2\Cuid2;
 
 class RandomizeService
 {
@@ -20,5 +21,11 @@ class RandomizeService
         }
 
         return $randomString;
+    }
+
+    public function setCuid2()
+    {
+        $cuid = new Cuid2(10);
+        return $cuid->toString();
     }
 }
