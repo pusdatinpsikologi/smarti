@@ -89,10 +89,10 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        if (Session::get('add-staff-tab-selected')) {
-            $this->tabSelected = Session::get('add-staff-tab-selected');
+        if (Session::get('global-add-staff-tab-selected')) {
+            $this->tabSelected = Session::get('global-add-staff-tab-selected');
         } else {
-            Session::put('add-staff-tab-selected');
+            Session::put('global-add-staff-tab-selected');
             $this->tabSelected = $this->tab[0]->key;
         }
     }
@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-        Session::put('add-staff-tab-selected', $tab);
+        Session::put('global-add-staff-tab-selected', $tab);
     }
 
     public function addStaff()
