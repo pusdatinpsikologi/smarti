@@ -135,6 +135,28 @@ new #[Layout('layouts.app')] class extends Component {
                         Pendidikan
                     </th>
                 </x-tables.table-header>
+
+                <x-tables.table-body>
+                    @foreach ($staffs as $key => $staff)
+                        <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
+                            <td class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">
+                                {{ $staff->name ?? 'N/A' }}
+                            </td>
+                            <td class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">
+                                {{ $staff->email ?? 'N/A' }}
+                            </td>
+                            <td class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                                {{ $staff->gender ?? 'N/A' }}
+                            </td>
+                            <td class="line-clamp-1 min-w-24 max-w-24 whitespace-nowrap text-nowrap p-4 text-right">
+                                {{ $staff->age ?? 'N/A' }}
+                            </td>
+                            <td class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-right">
+                                {{ $staff->education ?? 'N/A' }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-tables.table-body>
             </table>
         </fieldset>
     </article>
@@ -223,22 +245,22 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap px-4 py-4 text-left"
                                 >
-                                    {{ $staff->name ?? '' }}
+                                    {{ $staff->name ?? 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap px-4 py-4 text-left"
                                 >
-                                    {{ $staff->email ?? '' }}
+                                    {{ $staff->email ?? 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->occupation ?? '' }}
+                                    {{ $staff->occupation ?? 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->role ?? '' }}
+                                    {{ $staff->role ?? 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
