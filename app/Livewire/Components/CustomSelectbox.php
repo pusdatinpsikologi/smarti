@@ -9,7 +9,7 @@ class CustomSelectbox extends Component
 {
     #[Reactive]
     public $selectedOption;
-
+    public $modalStyle;
     public $is_card_filter;
 
     public $options;
