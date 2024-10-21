@@ -127,15 +127,15 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:view-invoices')->group(function () {
-        Volt::route('invoices', 'pages.panel.invoices.index')->name('invoices')->middleware('permission:view-vouchers');
+        Volt::route('invoices', 'pages.panel.invoices.index')->name('invoices')->middleware('permission:view-invoices');
 
         Volt::route('invoices/create', 'pages.panel.invoices.create')
             ->name('invoices/create')
-            ->middleware('permission:view-vouchers');
+            ->middleware('permission:view-invoices');
 
         Volt::route('invoices/{id}/detail', 'pages.panel.invoices.detail')
             ->name('invoices/{id}/detail')
-            ->middleware('permission:view-vouchers');
+            ->middleware('permission:view-invoices');
     });
 
     Route::middleware('permission:view-question-bank')->group(function () {
