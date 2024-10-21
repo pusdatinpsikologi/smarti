@@ -125,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
 
-        $this->reset();
+        $this->redirectRoute("access/company/{id}/staff-list", $this->company_id);
     }
 }; ?>
 
