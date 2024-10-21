@@ -23,25 +23,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $questionTypeModalData;
     public function mount()
     {
-        $this->tab = [
-            (object) [
-                'key' => 'questions_bank',
-                'label' => 'Bank Soal',
-                'icon' => 'list-todo-white',
-                'counter' => true,
-                'counterColor' => '#DBEAFE',
-                'textCounterColor' => '#1E40AF',
-            ],
-            (object) [
-                'key' => 'measuring_instruments',
-                'label' => 'Alat Ukur',
-                'icon' => 'puzzle',
-                'counter' => true,
-                'counterColor' => '#DBEAFE',
-                'textCounterColor' => '#1E40AF',
-            ],
-        ];
-        $this->tabSelected = $this->tab[0]->key;
         $this->questionTypeModalData = [
             (object) [
                 'key' => 'multiple_choice',
@@ -180,34 +161,30 @@ new #[Layout('layouts.app')] class extends Component {
                 'total_soal' => 30,
                 'update_terakhir' => 'James - 08/10/24',
             ],
+        ];
+        $this->tab = [
             (object) [
-                'kode_soal' => 'S009',
-                'alat_ukur' => 'Ph Meter',
-                'total_soal' => 16,
-                'update_terakhir' => 'Alice - 09/10/24',
+                'key' => 'questions_bank',
+                'label' => 'Bank Soal',
+                'icon' => 'list-todo-white',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'arrayToCount' => $this->soalArray,
             ],
             (object) [
-                'kode_soal' => 'S010',
-                'alat_ukur' => 'Lux Meter',
-                'total_soal' => 28,
-                'update_terakhir' => 'Brian - 10/10/24',
+                'key' => 'measuring_instruments',
+                'label' => 'Alat Ukur',
+                'icon' => 'puzzle',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'arrayToCount' => $this->measuringArray,
             ],
         ];
+        $this->tabSelected = $this->tab[0]->key;
         $this->renderPagination();
         // dd($this->soalArray[0]->soal);
-    }
-    #[On('changeTab')]
-    function changeTab($tab)
-    {
-        $this->tabSelected = $tab;
-        // if ($tab == 'payment_process') {
-        //     $this->homePageData = $this->pendingData;
-        // } elseif ($tab == 'settled') {
-        //     $this->homePageData = $this->paidData;
-        // } else {
-        //     $this->homePageData = $this->fakeData;
-        // }
-        $this->renderPagination();
     }
     public function totalPages()
     {
@@ -235,6 +212,19 @@ new #[Layout('layouts.app')] class extends Component {
         $start = ($this->currentPage - 1) * $this->itemsPerPage;
         $this->$arrayToEdit = array_slice($this->$pathToArray, $start, $this->itemsPerPage);
     }
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
+        // if ($tab == 'payment_process') {
+        //     $this->homePageData = $this->pendingData;
+        // } elseif ($tab == 'settled') {
+        //     $this->homePageData = $this->paidData;
+        // } else {
+        //     $this->homePageData = $this->fakeData;
+        // }
+        $this->renderPagination();
+    }
     #[On('select card amount')]
     public function filterCardByNumber($number)
     {
@@ -248,9 +238,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->currentPage = max(1, min($page, $this->totalPages()));
         $this->renderPagination();
     }
-    function modalHandler()
+    function modalHandler($path)
     {
-        dd(false);
+        $this->$path = !$this->$path;
     }
 }; ?>
 
@@ -279,10 +269,17 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
             </div>
-            <button class="px-3 h-full bg-blue-ui text-white rounded-lg">
-                {{ $this->tabSelected == 'questions_bank' ? ' Buat Soal baru' : 'Buat Alat Ukur' }}
-                </h2>
-            </button>
+            @if ($this->tabSelected == 'questions_bank')
+                <button class="px-3 h-full bg-blue-ui text-white rounded-lg"
+                    wire:click="modalHandler('questionTypeModalState')">
+                    Buat Soal baru
+                </button>
+            @else
+                <a href="/measuring-instrument/create"
+                    class="px-3 h-full bg-blue-ui text-white rounded-lg flex items-center">
+                    Buat Alat Ukur
+                </a>
+            @endif
         </div>
         @if ($this->tabSelected == 'questions_bank')
             <div class="w-full flex flex-col gap-y-[15px]">
@@ -379,9 +376,10 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- modal --}}
     @if ($this->questionTypeModalState)
         {{-- modal --}}
-        <div class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md">
+        <div class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            wire:click="modalHandler('questionTypeModalState')">
 
-            <div class="rouded-xl rounded-xl bg-[#ECF3F8] px-[50px] py-10">
+            <div class="rouded-xl rounded-xl bg-[#ECF3F8] px-[50px] py-10" onclick="event.stopPropagation()">
                 <p class="font-quicksand text-[30px] font-bold">Pilih Tipe Soal</p>
                 <div class="mt-[10px] flex w-full gap-x-[10px]">
                     @foreach ($this->questionTypeModalData as $item)
