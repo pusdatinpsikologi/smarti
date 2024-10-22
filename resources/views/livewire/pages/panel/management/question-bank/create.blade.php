@@ -394,7 +394,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <li>Validitas</li>
                         <li class="relative ">
                             <span class="text-[#009F7D] font-bold ">Kepribadian</span>
-                            <span class=" p-2 bg-[#CCFBF1] rounded-full  absolute top-0 left-[110%]"><x-icon-check
+                            <span class=" p-1 bg-[#CCFBF1] rounded-full  absolute top-0 left-[110%]"><x-icon-check
                                     class="w-3 h-3 text-[#115E59]" />
                             </span>
                         </li>
