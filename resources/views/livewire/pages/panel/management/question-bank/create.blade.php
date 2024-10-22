@@ -41,10 +41,12 @@ new #[Layout('layouts.app')] class extends Component {
         if (!$this->multipleChoiceQuestionInput) {
             return;
         }
-        $isValid - true;
-        foreach ($multipleChoiceOptions as $item) {
-            if (strtoupper($item->answer) == strtoupper($this->multipleChoiceQuestionInput)) {
-                $isValid = false;
+        $isValid = true;
+        if (!empty($this->multipleChoiceOptions)) {
+            foreach ($this->multipleChoiceOptions as $item) {
+                if (strtoupper($item->answer) == strtoupper($this->multipleChoiceQuestionInput)) {
+                    $isValid = false;
+                }
             }
         }
         if ($isValid) {
