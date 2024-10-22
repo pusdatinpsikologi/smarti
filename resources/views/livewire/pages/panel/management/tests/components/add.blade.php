@@ -118,13 +118,21 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
-    public function checkComponentList()
+    public function save()
     {
         $this->validate();
 
         $newTestCategory = new CreateTestCategory($this->categoryName, $this->test_components);
 
         $this->testCategoryService->createTestCategory($newTestCategory);
+
+        $this->redirectRoute('tests', navigate: true);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/tests', navigate: true);
     }
 }; ?>
 
@@ -200,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-buttons.primary-button
             type="button"
             :disabled="false"
-            wire:click="checkComponentList"
+            wire:click="save"
             class="mr-[10px] w-fit rounded-md bg-blue-ui px-2 py-2 text-[15px] font-semibold text-white"
         >
             Simpan Kategori Tes

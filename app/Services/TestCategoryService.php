@@ -31,4 +31,36 @@ class TestCategoryService
 
         return $newTestCategory;
     }
+
+    public function getAllTestCategory()
+    {
+        $test_category_query = TestCategory::with('testComponents')->paginate(10);
+        $test_category_metadata = collect($test_category_query->items())
+            ->transform(
+                fn($category) => (object) [
+                    'id' => $category->app_id,
+                    'name' => $category->name,
+                    'components' => collect($category->testComponents)
+                        ->transform(
+                            fn($component) => (object) [
+                                'id' => $component->app_id,
+                                'name' => $component->name,
+                            ]
+                        )
+                        ->all(),
+                    'total_component' => $category->testComponents->count(),
+                ]
+            )
+            ->all();
+
+        $test_categories = (object) [
+            'categories' => $test_category_metadata,
+            'item_per_page' => $test_category_query->perPage(),
+            'current_page' => $test_category_query->currentPage(),
+            'last_page' => $test_category_query->lastPage(),
+            'total' => $test_category_query->total(),
+        ];
+
+        return $test_categories;
+    }
 }
