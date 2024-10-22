@@ -10,12 +10,12 @@ class Pagination extends Component
     #[Reactive]
     public $itemsPerPage;
 
+    public $totalPage;
+
     #[Reactive]
     public $currentPage;
 
     public $allItems = [];
-
-    public $dataReference;
 
     function setPage($page)
     {
@@ -24,7 +24,7 @@ class Pagination extends Component
 
     public function totalPages()
     {
-        return ceil(count($this->dataReference) / $this->itemsPerPage);
+        return ceil($this->totalPage / $this->itemsPerPage);
     }
 
     public function render()
