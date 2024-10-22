@@ -3,9 +3,39 @@
 namespace App\Services;
 
 use App\DTO\Questions\CreateQuestion;
+use App\Models\Question;
 
 class QuestionServices
 {
+    public function getAllQuestions($page)
+    {
+        $list_of_question_query = Question::with('questionCategories')->paginate(5, ['*'], 'page', $page);
+
+        $question_metadata = collect($list_of_question_query->items())
+            ->transform(
+                fn($question) => (object) [
+                    'id' => $question->app_id,
+                    'code' => $question->code,
+                    'description' => $question->description,
+                    'type' => ucwords($question->questionCategories->type),
+                    'level' => $question->level,
+                ]
+            )
+            ->all();
+
+        $list_of_question = (object) [
+            'questions' => $question_metadata,
+            'item_per_page' => $list_of_question_query->perPage(),
+            'current_page' => $list_of_question_query->currentPage(),
+            'last_page' => $list_of_question_query->lastPage(),
+            'total_question' => $list_of_question_query->total(),
+            'previous_page_url' => $list_of_question_query->previousPageUrl(),
+            'next_page_url' => $list_of_question_query->nextPageUrl(),
+        ];
+
+        return $list_of_question;
+    }
+
     public function initializeQuestion()
     {
         $question = new CreateQuestion(
