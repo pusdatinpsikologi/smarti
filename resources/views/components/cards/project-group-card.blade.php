@@ -1,9 +1,9 @@
-@props([
-    'title',
-    'description' => null,
-])
+@props(['title', 'description' => null, 'classNames'])
+@php
+    $classNames = collect($classNames ?? []);
+@endphp
 
-<div class="w-full">
+<div {{ $attributes->merge(['class' => 'w-full ' . $classNames->get('container')]) }}>
     <div class="mb-5">
         <p class="text-lg font-semibold">{{ $title }}</p>
         @if ($description)
@@ -13,8 +13,7 @@
         @endif
     </div>
     <div
-        class="flex w-full flex-col rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-6"
-    >
+        {{ $attributes->merge(['class' => 'flex w-full flex-col rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-6' . ' ' . $classNames->get('card')]) }}>
         {{ $slot }}
     </div>
 </div>
