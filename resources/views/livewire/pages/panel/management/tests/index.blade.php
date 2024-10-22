@@ -23,6 +23,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'label' => 'Tes Psikologi',
                 'icon' => 'list-todo-white',
                 'counter' => false,
+                'arrayToCount' => 0,
             ],
             (object) [
                 'key' => 'test-category',
@@ -31,6 +32,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
+                'arrayToCount' => 0,
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;

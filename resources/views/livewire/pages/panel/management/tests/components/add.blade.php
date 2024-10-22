@@ -3,10 +3,14 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use App\Services\TestComponentService;
+use App\Services\TestCategoryService;
+use App\DTO\Tests\CreateTestCategory;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testComponentService;
+    private $testCategoryService;
 
     public $breadcrumbs = [];
     public $test_components = [];
@@ -16,12 +20,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public string $selectbox_test_component = 'selectbox test component';
 
-    // category data
+    #[Validate('required', message: 'Silahkan isikan nama kategori')]
     public $categoryName;
 
-    public function boot(TestComponentService $testComponentService)
+    public function boot(TestComponentService $testComponentService, TestCategoryService $testCategoryService)
     {
         $this->testComponentService = $testComponentService;
+        $this->testCategoryService = $testCategoryService;
     }
 
     public function mount()
@@ -96,7 +101,6 @@ new #[Layout('layouts.app')] class extends Component {
                 }
             }
 
-            // If the item doesn't exist, add it to the first array
             if (! $exists) {
                 $this->list_of_component[] = $selectedItem;
             }
@@ -107,10 +111,20 @@ new #[Layout('layouts.app')] class extends Component {
         array_splice($this->test_components, $index, 1);
     }
 
+    public function rules()
+    {
+        return [
+            'categoryName' => 'required|min:5',
+        ];
+    }
+
     public function checkComponentList()
     {
-        dump($this->list_of_component);
-        dd($this->test_components);
+        $this->validate();
+
+        $newTestCategory = new CreateTestCategory($this->categoryName, $this->test_components);
+
+        $this->testCategoryService->createTestCategory($newTestCategory);
     }
 }; ?>
 
@@ -119,9 +133,10 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h1 class="mt-3 text-3xl font-bold">Kategori Tes Baru</h1>
     </div>
+
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            Nama Proyek
+            <span class="font-semibold">Nama Kategori</span>
             <br />
             <span class="text-xs text-[#6B7280]">
                 Kategori tes mendeskripsikan komponen apa saja yang wajib disertakan dalam sebuah tes.
@@ -135,10 +150,11 @@ new #[Layout('layouts.app')] class extends Component {
             class="texts-gray-500 w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
             wire:model="categoryName"
         />
+        <x-forms.input-error class="mt-2" :messages="$errors->get('categoryName')" />
     </div>
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            List Komponen
+            <span class="font-semibold">List Komponen</span>
             <br />
             <span class="text-xs leading-tight text-[#6B7280]">
                 Komponen Tes adalah variabel yang wajib ada untuk menentukan hasil akhir suatu Tes.
@@ -189,6 +205,7 @@ new #[Layout('layouts.app')] class extends Component {
         >
             Simpan Kategori Tes
         </x-buttons.primary-button>
+
         <a href="/tests">
             <x-buttons.primary-button
                 type="button"

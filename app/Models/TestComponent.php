@@ -21,6 +21,8 @@ class TestComponent extends Model
 
     public function testCategories(): BelongsToMany
     {
-        return $this->belongsToMany(TestCategory::class, 'test_category_assignments');
+        return $this->belongsToMany(TestCategory::class, 'test_category_assignments')
+            ->using(TestCategoryAssignment::class)
+            ->withTimestamps();
     }
 }
