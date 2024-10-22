@@ -235,6 +235,92 @@ new #[Layout('layouts.app')] class extends Component {
                 Baru</button>
             <button class="px-3 h-fit py-2 text-[15px] ml-[10px] text-[#6B7280]">Batal</button>
         </div>
-</div>
-@endif
+    @endif
+    @if ($this->testType == 'likert_scale')
+        <div class="*:mb-5">
+            <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold mb-[10px]">Tingkat</p>
+                <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+            </div>
+            <div class="w-full flex gap-x-5">
+                <div class="flex-1 flex flex-col" x-data="{ isDropdownOpen: false }">
+                    <p class="text-[14px] font-semibold mb-[10px]">Pertanyaan Tingkat 1</p>
+                    <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+                </div>
+                <div class="flex-1 flex flex-col" x-data="{ isDropdownOpen: false }">
+                    <p class="text-[14px] font-semibold mb-[10px]">Pertanyaan Tingkat 2</p>
+                    <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+                </div>
+            </div>
+            <p class="text-[14px] font-semibold mb-[10px]">Skala</p>
+            <div class="flex items-end gap-x-5">
+                <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
+                    <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+                </div>
+                <p class="self-center">s/d</p>
+                <div class="w-[175px] flex flex-col" x-data="{ isDropdownOpen: false }">
+                    <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']" modalStyle='full' />
+                </div>
+            </div>
+            <hr>
+            <div class="">
+                <p class="text-[14px] font-semibold  mb-[10px]">Kode Group : S00197345</p>
+                <div
+                    class="w-full bg-[#D9ECFB] border-[#ADDBFF] grid grid-cols-[repeat(14,minmax(0,1fr))] border rounded-lg  p-[30px] gap-y-[15px] gap-x-5">
+                    <div class="text-sm font-medium col-span-2">Dimensi</div>
+                    <div class="text-sm font-medium col-span-2">Scale</div>
+                    <div class="text-sm font-medium col-span-2">Kode Item</div>
+                    <div class="text-sm font-medium col-span-7">Item</div>
+                    <div class="">
+                    </div>
+                    @for ($i = 0; $i < 5; $i++)
+                        <div class="text-sm font-medium col-span-2" x-data="{ isDropdownOpen: false }">
+                            <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']"
+                                modalStyle='full' />
+                        </div>
+                        <div class="text-sm font-medium col-span-2" x-data="{ isDropdownOpen: false }">
+                            <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']"
+                                modalStyle='full' />
+                        </div>
+                        <div class="text-sm font-medium col-span-2">
+                            <input type="text" name="multiple_choice_text"
+                                class="w-full h-full rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]">
+                        </div>
+                        <div class="text-sm font-medium col-span-7">
+                            <input type="text" name="multiple_choice_text"
+                                class="w-full h-full rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]">
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <x-icon-minus-circle class="text-[#EF4444] cursor-pointer" />
+                        </div>
+                    @endfor
+                    <div class="text-sm font-medium col-span-2" x-data="{ isDropdownOpen: false }">
+                        <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']"
+                            modalStyle='full' />
+                    </div>
+                    <div class="text-sm font-medium col-span-2" x-data="{ isDropdownOpen: false }">
+                        <livewire:components.custom-selectbox :selectedOption="'Mudah'" :options="['Mudah', 'Susah']"
+                            modalStyle='full' />
+                    </div>
+                    <div class="text-sm font-medium col-span-2">
+                        <input type="text" name="multiple_choice_text"
+                            class="w-full h-full rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]">
+                    </div>
+                    <div class="text-sm font-medium col-span-7">
+                        <input type="text" name="multiple_choice_text"
+                            class="w-full h-full rounded-lg text-[#6B7280] border border-[#E5E7EB] font-medium text-[15px]">
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <x-icon-plus class="w-[34px] h-[34px] cursor-pointer" />
+                    </div>
+
+                </div>
+            </div>
+            <hr>
+            <button class="px-3 h-fit py-2 bg-blue-ui text-[15px] text-white rounded-lg " wire:click='debug'>Simpan
+                Soal
+                Baru</button>
+            <button class="px-3 h-fit py-2 text-[15px] ml-[10px] text-[#6B7280]">Batal</button>
+        </div>
+    @endif
 </div>
