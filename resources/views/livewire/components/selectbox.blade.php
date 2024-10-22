@@ -12,7 +12,7 @@
             @foreach ($data_source as $item)
                 <li
                     class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
-                    wire:click="setOption('{{ $item->name }}')"
+                    wire:click="setOption('{{ $item->name }}', '{{ $item->id }}')"
                 >
                     {{ $item->name }}
                 </li>

@@ -36,22 +36,21 @@ export default {
                 'tertiary-gray': '#6B7280',
                 'secondary-gray': '#6B7280',
                 'pg-primary': colors.blue,
+                'solid-red': '#DC2626',
+                'soft-red': '#FEE2E2',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
-                'account-type':
-                    '0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012',
+                'account-type': '0px 1.32px 1.32px 0px #0000000F, 0px 2.63px 1.97px 0px #00000012',
                 'chevron-button': '0px 1px 2px 0px #0000000D',
                 'text-input': '0px 1px 2px 0px #0000000D',
                 card: '0px 8px 5px 0px #00000014, 0px 20px 13px 0px #00000008',
-                dropdown:
-                    '0px 4px 3px 0px #0000001A, 0px 10px 8px 0px #0000000A;',
+                dropdown: '0px 4px 3px 0px #0000001A, 0px 10px 8px 0px #0000000A;',
             },
             backgroundImage: {
                 'radial-gradient':
                     'radial-gradient(50% 50% at 50% 35%, #FFFFFF 0%, #62AAE0 58.12%, #4399DA 77.27%, #1982D2 100%)',
-                'radial-gradient-sky':
-                    'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(225,239,253,1) 100%)',
+                'radial-gradient-sky': 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(225,239,253,1) 100%)',
             },
         },
     },

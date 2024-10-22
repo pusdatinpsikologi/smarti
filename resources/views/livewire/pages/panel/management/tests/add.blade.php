@@ -497,7 +497,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="text-lg font-semibold">{{ $item->titleIn }}</p>
                                 </div>
                                 <div class="flex gap-x-[25px]">
-                                    <x-icon-trash-2 class="h-6 w-6 text-[#DC2626]" />
+                                    <x-icon-trash-2 class="h-6 w-6 text-solid-red" />
                                     <x-icon-pencil-line class="h-6 w-6 text-[#1F2937]" />
                                 </div>
                             </div>
@@ -662,7 +662,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
                                     <x-icon-trash-2
-                                        class="h-6 w-6 cursor-pointer text-[#DC2626]"
+                                        class="h-6 w-6 cursor-pointer text-solid-red"
                                         wire:click="deleteSubtest('{{ json_encode($item) }}')"
                                     />
                                     <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
@@ -745,7 +745,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
-                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-[#DC2626]" />
+                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
                                     <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
                                 </div>
                             </div>
@@ -829,7 +829,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
                                 @if ($this->selectedTestComponents == 'Working Memory(WM)')
-                                    <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-[#DC2626]" />
+                                    <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-solid-red" />
                                 @endif
                             </div>
                         </div>

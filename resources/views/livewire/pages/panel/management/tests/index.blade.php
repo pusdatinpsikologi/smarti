@@ -3,26 +3,46 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Services\TestCategoryService;
+use App\Services\TestComponentService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $testCategoryService;
+
     public $tabSelected;
     public $tab;
     public $data = true;
     public $selectboxOption;
     public $selectedOption;
 
-    // category
     public $test = [];
+    public array $list_of_component = []; // array nya akan berubah sesuai pilihan user.
+    public $selected_test_component;
+
+    public $testCategories;
     public $testModalStatus;
     public $testCatgoryFake;
+
+    public string $selectbox_test_component = 'selectbox test component';
+
+    public function boot(TestComponentService $testComponentService, TestCategoryService $testCategoryService)
+    {
+        $this->testComponentService = $testComponentService;
+        $this->testCategoryService = $testCategoryService;
+    }
+
     public function mount()
     {
+        $this->testCategories = $this->testCategoryService->getAllTestCategory();
+        $this->list_of_component = $this->testComponentService->getAllTestComponent();
+
         $this->tab = [
             (object) [
                 'key' => 'test',
                 'label' => 'Tes Psikologi',
                 'icon' => 'list-todo-white',
                 'counter' => false,
+                'arrayToCount' => 0,
             ],
             (object) [
                 'key' => 'test-category',
@@ -31,8 +51,15 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
+                'arrayToCount' => $this->testCategories->total,
             ],
         ];
+
+        $this->selected_test_component = (object) [
+            'id' => '',
+            'name' => 'Pilih Komponen',
+        ];
+
         $this->tabSelected = $this->tab[0]->key;
         for ($i = 1; $i <= 10; $i++) {
             $this->selectboxOption[] = $i;
@@ -48,50 +75,39 @@ new #[Layout('layouts.app')] class extends Component {
         }
         $this->selectedOption = $this->selectboxOption[0];
     }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
-        // Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
     }
+
     #[On('search something')]
     function search(string $query)
     {
-        // $testUnfiltered = $this->testService->getTestBySearch(
-        //     $query,
-        //     $this->myTests,
-        // );
-        // if ($testUnfiltered === 'empty') {
-        //     $this->changeTab($this->tabSelected);
-        //     $this->searchFailed = false;
-        //     return;
-        // }
-        // $filteredTests = collect($testUnfiltered)
-        //     ->unique('id')
-        //     ->values()
-        //     ->all();
-        // if ($filteredTests) {
-        //     $this->myTests = $filteredTests;
-        // } else {
-        //     $this->searchFailed = true;
-        // }
     }
-    #[On('changeSelectedOption')]
-    public function changeSelectedOption($option, $info)
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id)
     {
-        // info adalah format test dengan string 'test[1]'
-        if ($info) {
-            // Memisahkan string 'test[1]' menjadi bagian yang dapat diakses
-            preg_match('/test\[(\d+)\]/', $info, $matches);
-            if (isset($matches[1])) {
-                $index = (int) $matches[1]; // Mengambil index sebagai integer
-                // Mengakses nilai dari array test
-                $this->test[$index] = $option; // Menampilkan nilai
-            }
-        } else {
-            $this->selectedOption = $option;
-        }
+        $this->selected_test_component = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
     }
+
+    public function addComponent()
+    {
+        if ($this->selected_test_component->name === 'Pilih Komponen') {
+            return;
+        }
+
+        $this->selected_test_component = (object) [
+            'id' => '',
+            'name' => 'Pilih Komponen',
+        ];
+    }
+
     public function redirectToAddHandler()
     {
         if ($this->tabSelected == 'test-category') {
@@ -100,127 +116,169 @@ new #[Layout('layouts.app')] class extends Component {
             redirect('/tests/add');
         }
     }
-    // category
+
     public function openAccordion($index)
     {
-        if (!$this->testModalStatus) {
+        if (! $this->testModalStatus) {
             return;
         }
-        $this->testModalStatus[$index] = !$this->testModalStatus[$index];
+        $this->testModalStatus[$index] = ! $this->testModalStatus[$index];
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-9 pr-[56px]">
-    {{-- tab & title --}}
-    <div class="flex  pt-9 w-full relative">
-        <h2 class="font-quicksand text-3xl font-bold absolute">Tes Psikologi</h2>
-        <div class="w-full justify-center flex items-end">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-        </div>
+<div>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Psikologi</h2>
+
+    <div class="flex w-full items-end justify-center">
+        <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
-    {{-- body --}}
-    @if (!$this->data && $this->tabSelected == 'test')
-        <x-flex-empty-data-ui :message="'Anda belum memiliki Tes Psikologi'" :icon="'clipboard-colorfull'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/tests/add'" class="mt-9" />
-    @elseif(!$this->data && $this->tabSelected == 'test-category')
-        <x-flex-empty-data-ui :message="'Anda belum memiliki Kategor Tes'" :icon="'multiple-questions-card'" :btnMsg="'Buat Paket Tes Baru'" :btnLink="'/test/components/add'" class="mt-9" />/>
-    @else
-        {{-- header --}}
-        <div class="w-full flex h-fit justify-between ">
+
+    <div class="p-8">
+        <div class="flex h-fit w-full justify-between">
             <div class="flex">
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-                <div class="min-w-[76px] max-w-fit ml-[10px]" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox :selectedOption="$this->selectedOption" :options="$this->selectboxOption" :key="'filterByNumber'" />
+                <div class="ml-[10px] min-w-[76px] max-w-fit" x-data="{ isDropdownOpen: false }">
+                    <livewire:components.custom-selectbox
+                        :selectedOption="$this->selectedOption"
+                        :options="$this->selectboxOption"
+                        :key="'filterByNumber'"
+                    />
                 </div>
             </div>
-            <button class="shrink-0 px-4 py-2 bg-blue-ui text-white rounded-lg font-medium"
-                wire:click='redirectToAddHandler'>{{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}</button>
+            <x-buttons.primary-button
+                class="shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white"
+                wire:click="redirectToAddHandler"
+            >
+                {{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}
+            </x-buttons.primary-button>
         </div>
-        @if ($this->tabSelected == 'test-category')
-            {{-- content --}}
-            <div class="w-full h-fit mt-[30px] flex flex-col gap-y-[15px]">
-                @foreach ($this->testCatgoryFake as $index => $item)
-                    {{-- Menggunakan $index untuk mendapatkan posisi saat ini --}}
-                    <div class="w-full h-fit border rounded-xl ">
-                        {{-- test header --}}
-                        <div class="w-full h-[74px] bg-white rounded-xl flex overflow-hidden border shadow-sm">
-                            <div class="w-[62px] h-full bg-[#FFD503] shrink-0 flex justify-center items-center">
-                                <x-icon-puzzle />
-                            </div>
-                            <div class="w-full h-full flex items-center p-5">
-                                <p class="text-[#1F2937] font-semibold text-xl flex-1">Inteligence (IQ)</p>
-                                <div class="flex items-center">
-                                    <x-icon-list-line class="mr-2" />
-                                    <p class="mr-10">5 Komponen</p>
-                                    <div class="">
-                                    </div>
-                                    <x-icon-chevron-right height='17'
-                                        class="text-[#1F2937] h-[35px] w-[35px] transition-300 cursor-pointer {{ $this->testModalStatus[$index + 1] ? 'rotate-90' : '' }}"
-                                        wire:click="openAccordion('{{ $index + 1 }}')" />
-                                </div>
+    </div>
+
+    @if (! $this->data && $this->tabSelected == 'test')
+        <x-flex-empty-data-ui
+            :message="'Anda belum memiliki Tes Psikologi'"
+            :icon="'clipboard-colorfull'"
+            :btnMsg="'Buat Paket Tes Baru'"
+            :btnLink="'/tests/add'"
+            class="mt-9"
+        />
+    @endif
+
+    @if (count($this->testCategories->categories) === 0 && $this->tabSelected == 'test-category')
+        <x-flex-empty-data-ui
+            :message="'Anda belum memiliki Kategor Tes'"
+            :icon="'multiple-questions-card'"
+            :btnMsg="'Buat Paket Tes Baru'"
+            :btnLink="'/test/components/add'"
+            class="mt-9"
+        />
+        />
+    @endif
+
+    @if ($this->tabSelected === 'test')
+        {{--
+            <div class="flex h-fit w-full flex-wrap gap-[30px]">
+            @for ($i = 0; $i < 20; $i++)
+            <div
+            class="flex max-h-fit min-h-[430px] w-[320px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white"
+            >
+            <div class="relative h-[225px] w-full">
+            @if (false)
+            <div
+            class="absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-[#CCFBF1] py-[6px] pl-2 pr-4 text-xs font-medium text-[#115E59]"
+            >
+            <x-icon-check class="h-[12px] w-[12px] text-[#115E59]" />
+            Aktif
+            </div>
+            @endif
+            
+            <img
+            src="/private/thumbnails/career-interest-test.jpg"
+            alt="thumbnail test"
+            class="h-full w-full object-cover"
+            />
+            </div>
+            <div class="flex w-full flex-1 flex-col gap-y-4 p-5">
+            <p class="text-base font-semibold">Tes Intelegensi (IQ)</p>
+            <p class="text-sm font-normal">
+            Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
+            mencakup kemampuan verbal, numerik, dan spasial.
+            </p>
+            <div class="flex w-full flex-1 items-end">
+            <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+            </div>
+            <div class="flex items-end gap-x-[10px]">
+            <button class="rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui">
+            Detil Tes
+            </button>
+            <button
+            class="{{ true ? 'bg-[#CCFBF1] text-[#115E59]' : 'bg-soft-red text-[#991B1B]' }} rounded-lg px-3 py-2 text-[15px] font-medium"
+            >
+            {{ true ? 'Aktifasi' : 'Deaktifasi' }}
+            </button>
+            </div>
+            </div>
+            </div>
+            @endfor
+            </div>
+        --}}
+    @endif
+
+    @if ($this->tabSelected == 'test-category')
+        <div class="flex flex-col gap-[15px] p-8">
+            @foreach ($this->testCategories->categories as $index => $category)
+                <div class="h-fit w-full rounded-xl border" wire:key="{{ $category->id }}">
+                    <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                        <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                            <x-icon-puzzle />
+                        </div>
+                        <div class="flex h-full w-full items-center p-5 hover:bg-[#FFFEF7]">
+                            <p class="flex-1 text-xl font-semibold text-[#1F2937]">{{ $category->name }}</p>
+                            <div class="flex items-center">
+                                <x-icon-list-line class="mr-2" />
+                                <p class="mr-10">{{ $category->total_component }} Komponen</p>
+                                <div class=""></div>
+                                <x-icon-chevron-right
+                                    height="17"
+                                    class="text-[#1F2937] h-[35px] w-[35px] transition-300 cursor-pointer {{ $this->testModalStatus[$index + 1] ? 'rotate-90' : '' }}"
+                                    wire:click="openAccordion('{{ $index + 1 }}')"
+                                />
                             </div>
                         </div>
-                        <div
-                            class="w-full p-[30px] bg-white rounded-xl {{ $this->testModalStatus[$index + 1] ? '' : 'hidden' }}">
-                            <div
-                                class="bg-[#D9ECFB] border  border-[#ADDBFF] h-fit w-full rounded-xl px-[30px] pt-[15px]">
-                                {{-- test list --}}
-                                @for ($j = 1; $j <= 6; $j++)
-                                    <div class="w-full h-[46px] items-center flex gap-x-5">
-                                        <div class="flex-1 relative h-full flex items-center">
-                                            <p class="text-[#6B7280] font-medium text-[15px]">Reading Comprehension (RC)
-                                            </p>
-                                            <div class="w-full h-[1px] bg-[#ADDBFF] absolute bottom-0"></div>
-                                        </div>
-                                        <x-icon-eye class="text-[#1F2937]" />
-                                        <x-icon-trash-2 class="text-[#DC2626]" />
-                                    </div>
-                                @endfor
-                                {{-- add test --}}
-                                <div class="w-full h-[46px] items-center flex gap-x-5 mt-[15px] mb-[30px]">
-                                    <div class="flex-1" x-data="{ isDropdownOpen: false }">
-                                        <livewire:components.custom-selectbox :selectedOption="$this->test[$index + 1]" :options="$this->selectboxOption"
-                                            :info="'test[' . $index + 1 . ']'" :key="'test[' . $index + 1 . ']'" />
+                    </div>
+                    <div
+                        class="{{ $this->testModalStatus[$index + 1] ? '' : 'hidden' }} w-full rounded-xl bg-white p-[30px]"
+                    >
+                        <div class="h-fit w-full rounded-xl border border-[#ADDBFF] bg-[#D9ECFB] px-[30px] pt-[15px]">
+                            @foreach ($category->components as $component)
+                                <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
+                                    <div class="relative flex h-full flex-1 items-center">
+                                        <p class="text-[15px] font-medium text-[#6B7280]">{{ $component->name }}</p>
+                                        <div class="absolute bottom-0 h-[1px] w-full bg-[#ADDBFF]"></div>
                                     </div>
                                     <x-icon-eye class="text-[#1F2937]" />
-                                    <x-icon-plus class="w-6 h-6 text-[#14B8A6]" />
+                                    <x-icon-trash-2 class="text-solid-red" />
                                 </div>
+                            @endforeach
+
+                            <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
+                                <div class="flex-1" x-data="{ isDropdownOpen: false }">
+                                    <livewire:components.selectbox
+                                        wire:key="{{ $component->id }}"
+                                        :data_source="$list_of_component"
+                                        :selected_option="$selected_test_component->name"
+                                    />
+                                </div>
+                                <x-icon-eye class="text-[#1F2937]" />
+                                <x-icon-plus
+                                    class="{{ $this->selected_test_component->name === 'Pilih Komponen' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
+                                    wire:click="addComponent"
+                                />
                             </div>
                         </div>
                     </div>
-                @endforeach
-            </div>
-        @else
-            <div class="w-full h-fit flex gap-[30px] flex-wrap">
-                @for ($i = 0; $i < 20; $i++)
-                    <div
-                        class="shrink-0 w-[320px] min-h-[430px] max-h-fit bg-white rounded-lg overflow-hidden border flex flex-col">
-                        <div class="h-[225px] w-full relative">
-                            @if (false)
-                            <div class="absolute top-3 right-3 gap-x-[5px] pl-2 pr-4 py-[6px] text-xs font-medium bg-[#CCFBF1] text-[#115E59] rounded-2xl flex items-center"> <x-icon-check class="text-[#115E59] w-[12px] h-[12px]" /> Aktif</div>
-                            @endif
-                            <img src="/private/thumbnails/career-interest-test.jpg" alt="thumbnail test"
-                                class="h-full w-full object-cover" />
-                        </div>
-                        <div class="w-full flex-1 p-5 flex flex-col gap-y-4">
-                            <p class="text-base font-semibold">Tes Intelegensi (IQ)</p>
-                            <p class="text-sm font-normal">
-                                Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.
-                            </p>
-                            <div class="flex-1  w-full flex items-end">
-                                <div class="w-full h-[1px] bg-[#E5E7EB]"></div>
-                            </div>
-                            <div class="flex items-end gap-x-[10px]">
-                                <button
-                                    class="px-3 py-2 rounded-lg bg-[#DBEAFE] text-blue-ui text-[15px] font-medium">Detil
-                                    Tes</button>
-                                <button
-                                    class="px-3 py-2 rounded-lg text-[15px] font-medium {{ true ?'text-[#115E59] bg-[#CCFBF1]' : 'bg-[#FEE2E2] text-[#991B1B]' }}">{{ true ? 'Aktifasi' : 'Deaktifasi' }}</button>
-                            </div>
-                        </div>
-                    </div>
-                @endfor
-            </div>
-        @endif
+                </div>
+            @endforeach
+        </div>
     @endif
-</div>
 </div>

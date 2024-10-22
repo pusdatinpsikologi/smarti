@@ -7,6 +7,7 @@ use Livewire\Component;
 
 class Selectbox extends Component
 {
+    #[Reactive]
     public $data_source;
 
     #[Reactive]
@@ -17,9 +18,9 @@ class Selectbox extends Component
 
     public string $selectbox_id;
 
-    public function setOption($option_name)
+    public function setOption(string $option_name, string $option_id)
     {
-        $this->dispatch('option name changed', $option_name . ' ' . $this->selectbox_id);
+        $this->dispatch('option name changed', $option_name, $option_id);
     }
 
     public function render()

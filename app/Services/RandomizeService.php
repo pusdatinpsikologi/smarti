@@ -23,9 +23,9 @@ class RandomizeService
         return $randomString;
     }
 
-    public function setCuid2()
+    public function setCuid2($length)
     {
-        $cuid = new Cuid2(10);
+        $cuid = new Cuid2($length);
         return $cuid->toString();
     }
 }

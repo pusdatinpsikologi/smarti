@@ -3,15 +3,31 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
+use App\Services\TestComponentService;
+use App\Services\TestCategoryService;
+use App\DTO\Tests\CreateTestCategory;
 
 new #[Layout('layouts.app')] class extends Component {
-    public $breadcrumbs = [];
-    public $selectboxOption;
-    public $selectedOption;
-    public $componentLists = [];
+    private $testComponentService;
+    private $testCategoryService;
 
-    // category data
+    public $breadcrumbs = [];
+    public $test_components = [];
+
+    public array $list_of_component = []; // array nya akan berubah sesuai pilihan user.
+    public $selected_test_component;
+
+    public string $selectbox_test_component = 'selectbox test component';
+
+    #[Validate('required', message: 'Silahkan isikan nama kategori')]
     public $categoryName;
+
+    public function boot(TestComponentService $testComponentService, TestCategoryService $testCategoryService)
+    {
+        $this->testComponentService = $testComponentService;
+        $this->testCategoryService = $testCategoryService;
+    }
 
     public function mount()
     {
@@ -27,20 +43,96 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
-        for ($i = 1; $i <= 5; $i++) {
-            $this->selectboxOption[] = 'test' . $i;
-        }
-        $this->selectedOption = $this->selectboxOption[0];
+
+        $this->list_of_component = $this->testComponentService->getAllTestComponent();
+
+        $this->selected_test_component = (object) [
+            'id' => '',
+            'name' => 'Pilih Komponen',
+        ];
     }
+
+    public function filterTestComponent()
+    {
+        $selectedID = array_map(function ($obj) {
+            return $obj->id;
+        }, $this->test_components);
+
+        return array_filter($this->list_of_component, function ($component) use ($selectedID) {
+            return ! in_array($component->id, $selectedID);
+        });
+    }
+
     public function addComponent()
     {
-        $this->componentLists[] = $this->selectedOption;
-        $this->selectedOption = $this->selectboxOption[0];
+        if ($this->selected_test_component->name === 'Pilih Komponen') {
+            return;
+        }
+
+        $this->test_components[] = $this->selected_test_component;
+
+        $this->selected_test_component = (object) [
+            'id' => '',
+            'name' => 'Pilih Komponen',
+        ];
+
+        $filtered_list_of_component = $this->filterTestComponent();
+
+        $this->list_of_component = $filtered_list_of_component;
     }
-    #[On('changeSelectedOption')]
-    public function changeSelectedOption($option)
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id)
     {
-        $this->selectedOption = $option;
+        $this->selected_test_component = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
+    }
+
+    public function removeComponent(int $index)
+    {
+        foreach ($this->test_components as $selectedItem) {
+            $exists = false;
+            foreach ($this->list_of_component as $key => $item) {
+                if ($item->id === $selectedItem->id) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (! $exists) {
+                $this->list_of_component[] = $selectedItem;
+            }
+        }
+
+        $this->list_of_components = array_values($this->list_of_component);
+
+        array_splice($this->test_components, $index, 1);
+    }
+
+    public function rules()
+    {
+        return [
+            'categoryName' => 'required|min:5',
+        ];
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        $newTestCategory = new CreateTestCategory($this->categoryName, $this->test_components);
+
+        $this->testCategoryService->createTestCategory($newTestCategory);
+
+        $this->redirectRoute('tests', navigate: true);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/tests', navigate: true);
     }
 }; ?>
 
@@ -49,9 +141,10 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h1 class="mt-3 text-3xl font-bold">Kategori Tes Baru</h1>
     </div>
+
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            Nama Proyek
+            <span class="font-semibold">Nama Kategori</span>
             <br />
             <span class="text-xs text-[#6B7280]">
                 Kategori tes mendeskripsikan komponen apa saja yang wajib disertakan dalam sebuah tes.
@@ -65,10 +158,11 @@ new #[Layout('layouts.app')] class extends Component {
             class="texts-gray-500 w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
             wire:model="categoryName"
         />
+        <x-forms.input-error class="mt-2" :messages="$errors->get('categoryName')" />
     </div>
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            List Komponen
+            <span class="font-semibold">List Komponen</span>
             <br />
             <span class="text-xs leading-tight text-[#6B7280]">
                 Komponen Tes adalah variabel yang wajib ada untuk menentukan hasil akhir suatu Tes.
@@ -76,30 +170,37 @@ new #[Layout('layouts.app')] class extends Component {
                 Anda dapat memilih satu atau lebih komponen yang menjadi syarat terpenuhinya sebuah tes.
             </span>
         </p>
+
         <div class="h-fit w-full rounded-xl border border-[#ADDBFF] bg-[#D9ECFB] px-[30px] pt-[15px]">
-            {{-- test list --}}
-            @foreach ($this->componentLists as $item)
-                <div class="flex h-[46px] w-full items-center gap-x-5">
+            @foreach ($this->test_components as $index => $component)
+                <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                     <div class="relative flex h-full flex-1 items-center">
-                        <p class="text-[15px] font-medium text-[#6B7280]">{{ $item }}</p>
+                        <p class="text-[15px] font-medium text-[#6B7280]">{{ $component->name }}</p>
                         <div class="absolute bottom-0 h-[1px] w-full bg-[#ADDBFF]"></div>
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
-                    <x-icon-trash-2 class="text-[#DC2626]" />
+                    <div
+                        class="hover:bg-soft-red border-solid-red cursor-pointer rounded-full p-2 hover:border"
+                        wire:click="removeComponent({{ $index }})"
+                    >
+                        <x-icon-trash-2 class="text-solid-red" />
+                    </div>
                 </div>
             @endforeach
 
-            {{-- add test --}}
             <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
                 <div class="flex-1" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox
-                        :selectedOption="$selectedOption"
-                        :options="$selectboxOption"
-                        :key="'component-category'"
+                    <livewire:components.selectbox
+                        :selectbox_id="$selectbox_test_component"
+                        :data_source="$list_of_component"
+                        :selected_option="$selected_test_component->name"
                     />
                 </div>
                 <x-icon-eye class="text-[#1F2937]" />
-                <x-icon-plus class="h-5 w-5 cursor-pointer text-[#14B8A6]" wire:click="addComponent" />
+                <x-icon-plus
+                    class="{{ $this->selected_test_component->name === 'Pilih Komponen' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
+                    wire:click="addComponent"
+                />
             </div>
         </div>
     </div>
@@ -107,10 +208,12 @@ new #[Layout('layouts.app')] class extends Component {
         <x-buttons.primary-button
             type="button"
             :disabled="false"
+            wire:click="save"
             class="mr-[10px] w-fit rounded-md bg-blue-ui px-2 py-2 text-[15px] font-semibold text-white"
         >
             Simpan Kategori Tes
         </x-buttons.primary-button>
+
         <a href="/tests">
             <x-buttons.primary-button
                 type="button"
