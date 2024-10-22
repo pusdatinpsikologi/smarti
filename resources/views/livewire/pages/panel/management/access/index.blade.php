@@ -61,6 +61,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
+                'arrayToCount' => $this->list_of_companies->total_company,
             ],
         ];
 
@@ -153,7 +154,11 @@ new #[Layout('layouts.app')] class extends Component {
     <hroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Akses</h2>
         <div class="flex items-center justify-center">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" :totalData="$list_of_companies->company" />
+            <livewire:components.tab
+                :tab="$tab"
+                :tabSelected="$tabSelected"
+                :totalData="$list_of_companies->total_company"
+            />
         </div>
     </hroup>
 
@@ -199,7 +204,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </table>
 
                 <livewire:components.pagination
-                    :data-reference="$this->list_of_psychology_ui->users"
+                    :total-page="$this->list_of_psychology_ui->total_user"
                     :current-page="$this->currentPage"
                     :items-per-page="$this->itemsPerPage"
                 />

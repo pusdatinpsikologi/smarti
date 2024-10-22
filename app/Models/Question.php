@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,23 @@ class Question extends Model
     }
 
     protected $fillable = ['description', 'level', 'attachment', 'choices', 'code'];
+
+    protected function level(): Attribute
+    {
+        return Attribute::make(get: fn(string $value) => ucfirst($value));
+    }
+
+    // accessor
+    protected function type(): Attribute
+    {
+        return Attribute::make(get: fn(string $value) => ucfirst($value));
+    }
+
+    // accessor
+    protected function description(): Attribute
+    {
+        return Attribute::make(get: fn(string $value) => $value === '' ? '-' : $value);
+    }
 
     public function questionCategories(): BelongsTo
     {

@@ -23,9 +23,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->invoice_status_temporary = [
             (object) [
+                'id' => '1',
                 'name' => 'Belum Lunas',
             ],
             (object) [
+                'id' => '2',
                 'name' => 'Lunas',
             ],
         ];
@@ -154,7 +156,7 @@ new #[Layout('layouts.app')] class extends Component {
             </table>
 
             <livewire:components.pagination
-                :data-reference="$this->list_of_invoice"
+                :total-page="3"
                 :current-page="$this->currentPage"
                 :items-per-page="$this->itemsPerPage"
             />
