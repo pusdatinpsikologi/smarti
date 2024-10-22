@@ -126,7 +126,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @foreach ($this->list_of_invoice as $item)
                         <tr
                             wire:click="gotoInvoiceDetailPage({{ $item->id }})"
-                            class="{{ $item->status === 'Belum Lunas' ? 'hover:bg-[#FEFDF5]' : 'hover:bg-light-blue-ui' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
+                            class="{{ $item->status === 'Belum Lunas' ? 'hover:bg-light-yellow' : 'hover:bg-light-blue-ui' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                         >
                             <td class="px-4 py-4">
                                 <input type="checkbox" class="rounded-[4px] border border-[#E5E7EB]" />

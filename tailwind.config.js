@@ -38,6 +38,9 @@ export default {
                 'pg-primary': colors.blue,
                 'solid-red': '#DC2626',
                 'soft-red': '#FEE2E2',
+                'medium-green': '#CFE9DA',
+                'solid-green': '#11ae5c',
+                'light-yellow': '#FEFDF5',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
