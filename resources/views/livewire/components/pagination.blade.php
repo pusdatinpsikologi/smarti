@@ -22,7 +22,7 @@
         @for ($i = 1; $i <= $totalPages; $i++)
             <li class="flex items-center">
                 <button
-                    class="{{ $currentPage === $i ? 'bg-[#E5E7EB]' : '' }} cursor-pointer rounded-full px-4 py-2"
+                    class="{{ $currentPage === $i ? 'bg-blue-ui' : '' }} cursor-pointer rounded-full px-4 py-2"
                     wire:click="setPage({{ $i }})"
                 >
                     {{ $i }}
@@ -33,7 +33,7 @@
         <!-- Halaman pertama -->
         <li class="flex items-center">
             <button
-                class="{{ $currentPage === 1 ? 'bg-[#E5E7EB]' : '' }} cursor-pointer rounded-full px-4 py-2"
+                class="{{ $currentPage === 1 ? 'bg-blue-ui text-white' : '' }} cursor-pointer rounded-full px-4 py-2"
                 wire:click="setPage(1)"
             >
                 1
@@ -48,7 +48,7 @@
         <!-- Halaman di tengah -->
         @for ($i = max(2, $currentPage - 1); $i <= min($totalPages - 1, $currentPage + 1); $i++)
             <li
-                class="{{ $currentPage === $i ? 'bg-[#E5E7EB]' : '' }} flex cursor-pointer items-center rounded-full px-3 py-1"
+                class="{{ $currentPage === $i ? 'bg-blue-ui text-white' : '' }} flex cursor-pointer items-center rounded-full px-3 py-1"
             >
                 <button class="" wire:click="setPage({{ $i }})">
                     {{ $i }}
@@ -64,7 +64,7 @@
         <!-- Halaman terakhir -->
         <li class="flex items-center">
             <button
-                class="{{ $currentPage == $totalPages ? 'bg-[#E5E7EB]' : '' }} cursor-pointer rounded-full px-3 py-2"
+                class="{{ $currentPage == $totalPages ? 'bg-blue-ui text-white' : '' }} cursor-pointer rounded-full px-3 py-2"
                 wire:click="setPage({{ $totalPages }})"
             >
                 {{ $totalPages }}

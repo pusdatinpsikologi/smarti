@@ -22,7 +22,7 @@ class Question extends Model
 
     protected function level(): Attribute
     {
-        return Attribute::make(get: fn(string $value) => ucfirst($value));
+        return Attribute::make(get: fn($value) => ucfirst($value));
     }
 
     // accessor
