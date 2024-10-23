@@ -5,9 +5,11 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use App\Services\QuestionServices;
+use App\Services\MeasuringInstrumentService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionService;
+    private $measuringInstrumentService;
 
     #[Url]
     public $page = '1';
@@ -31,9 +33,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $questionTypeModalState = false;
     public $questionTypeModalData;
 
-    public function boot(QuestionServices $questionService)
+    public function boot(QuestionServices $questionService, MeasuringInstrumentService $measuringInstrumentService)
     {
         $this->questionService = $questionService;
+        $this->measuringInstrumentService = $measuringInstrumentService;
     }
 
     public function mount()

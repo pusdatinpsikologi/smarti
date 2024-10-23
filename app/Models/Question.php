@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
@@ -37,6 +38,34 @@ class Question extends Model
         return Attribute::make(get: fn(string $value) => $value === '' ? '-' : $value);
     }
 
+    protected function casts(): array
+    {
+        return [
+            'choices' => 'array',
+        ];
+    }
+
+    public function getChoicesAttribute()
+    {
+        $choices = $this->attributes['choices'] ?? null;
+
+        if (is_string($choices)) {
+            $choices = json_decode($choices, true);
+        }
+
+        $items =
+            isset($choices['items']) && is_array($choices['items'])
+                ? array_map(function ($item) {
+                    return (object) $item;
+                }, $choices['items'])
+                : [];
+
+        return (object) [
+            'items' => $items,
+            'answer' => $choices['answer'] ?? null,
+        ];
+    }
+
     public function questionCategories(): BelongsTo
     {
         return $this->belongsTo(QuestionCategory::class, 'question_category_id');
@@ -45,5 +74,12 @@ class Question extends Model
     public function literatures(): BelongsTo
     {
         return $this->belongsTo(Literature::class, 'literature_id');
+    }
+
+    public function measuringInstruments(): BelongsToMany
+    {
+        return $this->belongsToMany(MeasuringInstrument::class, 'measuring_instrument_questions')
+            ->using(MeasuringInstrumentQuestion::class)
+            ->withTimestamps();
     }
 }
