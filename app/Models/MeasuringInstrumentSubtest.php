@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
-class MeasuringInstrumentSubtest extends Model
+class MeasuringInstrumentSubtest extends Pivot
 {
-    use GeneratesCuid, SoftDeletes;
-
-    protected $table = 'measuring_instrument_subtests';
-
-    protected $fillable = ['measuring_instrument_id', 'subtest_id'];
+    use HasFactory, GeneratesCuid, SoftDeletes;
 
     public static function cuidColumn(): string
     {
         return 'app_id';
     }
+
+    protected $table = 'measuring_instrument_subtests';
 }
