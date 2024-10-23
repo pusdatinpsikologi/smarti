@@ -17,6 +17,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $isAddingQuestions = false;
     // modal
     public $selectInstructionsModalState = false;
+    public $deleteModalState;
+    public $deleteModalData;
     public $selectQuestionModalState = false;
     public $selectInstructionsArray;
     public $selectedQuestion;
@@ -185,6 +187,27 @@ new #[Layout('layouts.app')] class extends Component {
         $questionObject = json_decode($object);
         $this->selectedQuestion = $questionObject;
     }
+    public function deleteModalHandler($data, $title)
+    {
+        $item = json_decode($data);
+        // dd($item['nama']);
+        $this->deleteModalData = (object) [
+            'title' => $title,
+            'message' => $item->title,
+            'data' => $item,
+        ];
+        $this->deleteModalState = true;
+    }
+    #[On('delete')]
+    function delete(string $title, $data = null, bool $close = false)
+    {
+        if ($close) {
+            $this->deleteModalState = false;
+        } else {
+            $this->selectedInstructions = null;
+            $this->deleteModalState = false;
+        }
+    }
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -265,7 +288,10 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <div class="flex w-full justify-between">
                         <p class="text-lg font-semibold">{{ $this->selectedInstructions->title }}</p>
-                        <x-icon-trash-2 class="h-6 w-6 text-[#DC2626]" />
+                        <x-icon-trash-2
+                            class="h-6 w-6 cursor-pointer text-[#DC2626]"
+                            wire:click="deleteModalHandler('{{ json_encode($this->selectedInstructions) }}' , 'Instruksi')"
+                        />
                     </div>
                     <div class="mt-5">
                         <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
@@ -640,5 +666,13 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
         </div>
+    @endif
+
+    @if ($this->deleteModalState)
+        <livewire:components.delete-modal
+            :title="$deleteModalData->title"
+            :data="$deleteModalData->data"
+            :message="$deleteModalData->message"
+        />
     @endif
 </div>
