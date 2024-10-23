@@ -31,4 +31,11 @@ class MeasuringInstrument extends Model
             ->using(MeasuringInstrumentQuestion::class)
             ->withTimestamps();
     }
+
+    public function subtests(): BelongsToMany
+    {
+        return $this->belongsToMany(Subtest::class, 'measuring_instrument_subtests')
+            ->using(MeasuringInstrumentSubtest::class)
+            ->withTimestamps();
+    }
 }
