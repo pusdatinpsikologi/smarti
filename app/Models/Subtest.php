@@ -18,6 +18,22 @@ class Subtest extends Model
         return 'app_id';
     }
 
+    protected $fillable = [
+        'title',
+        'number_of_questions',
+        'duration',
+        'score_maximum',
+        'is_have_time_limit',
+        'is_back_to_previous_question',
+        'is_random_questions',
+        'is_random_answers',
+        'number_of_easy_questions',
+        'number_of_medium_questions',
+        'number_of_hard_questions',
+        'number_of_points',
+        'test_component_id',
+    ];
+
     public function testComponents(): BelongsTo
     {
         return $this->belongsTo(TestComponent::class, 'test_component_id');

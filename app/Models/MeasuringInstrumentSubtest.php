@@ -12,6 +12,8 @@ class MeasuringInstrumentSubtest extends Model
 
     protected $table = 'measuring_instrument_subtests';
 
+    protected $fillable = ['measuring_instrument_id', 'subtest_id'];
+
     public static function cuidColumn(): string
     {
         return 'app_id';
