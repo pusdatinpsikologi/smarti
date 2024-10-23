@@ -38,6 +38,34 @@ class Question extends Model
         return Attribute::make(get: fn(string $value) => $value === '' ? '-' : $value);
     }
 
+    protected function casts(): array
+    {
+        return [
+            'choices' => 'array',
+        ];
+    }
+
+    public function getChoicesAttribute()
+    {
+        $choices = $this->attributes['choices'] ?? null;
+
+        if (is_string($choices)) {
+            $choices = json_decode($choices, true);
+        }
+
+        $items =
+            isset($choices['items']) && is_array($choices['items'])
+                ? array_map(function ($item) {
+                    return (object) $item;
+                }, $choices['items'])
+                : [];
+
+        return (object) [
+            'items' => $items,
+            'answer' => $choices['answer'] ?? null,
+        ];
+    }
+
     public function questionCategories(): BelongsTo
     {
         return $this->belongsTo(QuestionCategory::class, 'question_category_id');

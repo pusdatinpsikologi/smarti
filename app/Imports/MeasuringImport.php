@@ -15,7 +15,7 @@ class MeasuringImport implements WithMultipleSheets
     public function sheets(): array
     {
         return [
-            // 'measuring' => new MeasuringInstrumentImport(),
+            'measuring' => new MeasuringInstrumentImport(),
             'pivot' => new MeasuringQuestionImport(),
         ];
     }
