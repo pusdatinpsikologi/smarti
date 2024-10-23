@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('table_measuring_instrument_questions', function (Blueprint $table) {
+        Schema::create('measuring_instrument_questions', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
             $table->unsignedBigInteger('measuring_instrument_id')->nullable();
@@ -29,6 +29,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('table_measuring_instrument_questions');
+        Schema::dropIfExists('measuring_instrument_questions');
     }
 };

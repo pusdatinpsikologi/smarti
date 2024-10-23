@@ -15,4 +15,6 @@ class MeasuringInstrumentQuestion extends Pivot
     {
         return 'app_id';
     }
+
+    protected $table = 'measuring_instrument_questions';
 }
