@@ -88,7 +88,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'level' => 'mudah',
                 'description' =>
                     'waktu dengan perhatikan analisis analisis teliti akurat jawaban mungkin berhati-hati soal teliti analisis pastikan perhatikan gunakan secara pastikan jangan opsi dengan jawaban',
-                'isSelected' => true,
+                'isSelected' => false,
             ],
             (object) [
                 'kode_soal' => 'Q002',
@@ -382,10 +382,9 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </x-cards.project-group-card>
         <x-cards.project-group-card
-            :classNames="['card' => 'min-h-[300px] max-h-fit flex flex-col items-center justify-center']"
+            :classNames="['card' => ' max-h-fit flex flex-col items-center justify-center']"
             :title="'Soal'"
             :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
-            :classNames="['card' => 'min-h-fit']"
         >
             @php
                 $filteredQuestion = array_filter($this->questionsOptions, function ($item) {
