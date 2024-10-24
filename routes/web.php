@@ -98,6 +98,8 @@ Route::middleware('auth')->group(function () {
         );
 
         Volt::route('my-test/{id}/results', 'pages.panel.test-section.results')->name('my-test/{id}/results');
+
+        Volt::route('my-test/{id}/feedback', 'pages.panel.test-section.feedback')->name('my-test/{id}/feedback');
     });
 
     Volt::route('payments', 'pages.panel.payments.index')->middleware('permission:view-payments')->name('payments');
