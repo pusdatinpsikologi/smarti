@@ -21,6 +21,8 @@ class WorkingMemoryImport implements ToModel
             'choices' => $row[3],
             'literature_id' => $row[4],
             'question_category_id' => $row[5],
+            'code' => $row[6],
+            'section' => $row[7] ?? '',
         ]);
     }
 }

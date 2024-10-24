@@ -140,7 +140,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 
-    @if (! $this->data && $this->tabSelected == 'test')
+    @if (count($this->list_of_test) === 0 && $this->tabSelected == 'test')
         <x-flex-empty-data-ui
             :message="'Anda belum memiliki Tes Psikologi'"
             :icon="'clipboard-colorfull'"

@@ -151,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
-    <hroup>
+    <hgroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Akses</h2>
         <div class="flex items-center justify-center">
             <livewire:components.tab
@@ -160,7 +160,7 @@ new #[Layout('layouts.app')] class extends Component {
                 :totalData="$list_of_companies->total_company"
             />
         </div>
-    </hroup>
+    </hgroup>
 
     <main>
         @if ($this->tabSelected === 'psikologi-ui')

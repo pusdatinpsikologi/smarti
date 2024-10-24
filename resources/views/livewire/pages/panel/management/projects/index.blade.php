@@ -33,14 +33,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
             ],
-            (object) [
-                'key' => 'done',
-                'label' => 'Selesai',
-                'icon' => 'check-square',
-                'counter' => true,
-                'counterColor' => '#CCFBF1',
-                'textCounterColor' => '#115E59',
-            ],
         ];
         $this->tabSelected = $this->tab[0]->key;
     }
@@ -48,25 +40,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        // $testUnfiltered = $this->testService->getTestBySearch(
-        //     $query,
-        //     $this->myTests,
-        // );
-        // if ($testUnfiltered === 'empty') {
-        //     $this->changeTab($this->tabSelected);
-        //     $this->searchFailed = false;
-        //     return;
-        // }
-        // $filteredTests = collect($testUnfiltered)
-        //     ->unique('id')
-        //     ->values()
-        //     ->all();
-        // if ($filteredTests) {
-        //     $this->myTests = $filteredTests;
-        // } else {
-        //     $this->searchFailed = true;
-        // }
     }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
@@ -75,29 +50,23 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8">
-    <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
-    @if (! $this->pageData)
-        <div class="">
-            {{-- header --}}
-            <div class="flex h-auto">
-                {{-- search --}}
-                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-
-                {{-- tab container --}}
-                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-            </div>
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
+    <hgroup>
+        <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
+        <div class="flex items-center justify-center">
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </div>
-        <div class="flex flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
-            {{-- card --}}
+    </hgroup>
+
+    <main class="flex flex-col gap-[30px]">
+        <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
+        <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
             @for ($i = 0; $i < 10; $i++)
                 <div class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white">
-                    {{-- img container --}}
                     <div
                         class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
                         style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
                     ></div>
-                    {{-- body --}}
                     <div class="flex flex-1 flex-col px-5 py-3">
                         <div class="text-xs font-normal text-[#6B7280]">
                             <h3 class="text-base font-semibold text-[#1F2937]">Psikotes Farmasi</h3>
@@ -137,12 +106,17 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
         </div>
-    @else
+    </main>
+    {{-- @if (! $this->pageData) --}}
+
+    {{-- @else --}}
+    {{--
         <x-flex-empty-data-ui
-            :message="'Anda belum memiliki Paket Tes Psikologi'"
-            :icon="'frown-box'"
-            :btnMsg="'Buat Paket Tes Baru'"
-            :btnLink="'/projects/add'"
+        :message="'Anda belum memiliki Paket Tes Psikologi'"
+        :icon="'frown-box'"
+        :btnMsg="'Buat Paket Tes Baru'"
+        :btnLink="'/projects/add'"
         />
-    @endif
+    --}}
+    {{-- @endif --}}
 </div>
