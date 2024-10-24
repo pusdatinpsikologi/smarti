@@ -20,7 +20,6 @@ class ScheduledTestImport implements ToModel
             'start_date' => $row[2],
             'end_date' => $row[3],
             'shift' => $row[4],
-            'test_id' => $row[5],
         ]);
     }
 }

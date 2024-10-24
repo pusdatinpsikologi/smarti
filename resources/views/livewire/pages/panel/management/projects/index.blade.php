@@ -4,10 +4,14 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
+use App\Services\ProjectServices;
 
 new #[Layout('layouts.app')] class extends Component {
     public $myTests;
     private $testService;
+    private $projectService;
+
+    public $list_of_project;
     public $tab;
     public $pageData = [];
 
@@ -16,8 +20,16 @@ new #[Layout('layouts.app')] class extends Component {
     public $searchFailed = false;
 
     public $statusCount;
+
+    public function boot(ProjectServices $projectService)
+    {
+        $this->projectService = $projectService;
+    }
+
     public function mount()
     {
+        $this->list_of_project = $this->projectService->getAllProjects();
+
         $this->tab = [
             (object) [
                 'key' => 'all',
@@ -32,6 +44,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
+                'arrayToCount' => count($this->list_of_project),
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;
@@ -47,76 +60,79 @@ new #[Layout('layouts.app')] class extends Component {
     {
         Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
+
+        if ($this->tabSelected === 'active') {
+            $this->list_of_project = $this->projectService->getAllProjects('activated');
+        }
     }
 }; ?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
-    <hgroup>
-        <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
-        <div class="flex items-center justify-center">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-        </div>
-    </hgroup>
+    @if (count($this->list_of_project) > 0)
+        <hgroup>
+            <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
+            <div class="flex items-center justify-center">
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+            </div>
+        </hgroup>
 
-    <main class="flex flex-col gap-[30px]">
-        <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
-        <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
-            @for ($i = 0; $i < 10; $i++)
-                <div class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white">
-                    <div
-                        class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
-                        style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
-                    ></div>
-                    <div class="flex flex-1 flex-col px-5 py-3">
-                        <div class="text-xs font-normal text-[#6B7280]">
-                            <h3 class="text-base font-semibold text-[#1F2937]">Psikotes Farmasi</h3>
-                            <p>
-                                120924UL PT.
-                                <br />
-                                Unilever Indonesia
-                            </p>
-                        </div>
-                        <div class="mt-[16px] flex h-[46px] gap-x-[10px] text-blue-ui">
-                            <a
-                                href="/projects/1/detail"
-                                class="flex flex-1 items-center justify-center rounded-lg border border-blue-ui px-3 py-2 text-[15px] text-sm font-semibold"
-                            >
-                                Detil Proyek
-                            </a>
-                            <button
-                                class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]"
-                            >
-                                <x-icon-option />
-                            </button>
+        <main class="flex flex-col gap-[30px]">
+            <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
+            <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
+                @for ($i = 0; $i < 10; $i++)
+                    <div class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white">
+                        <div
+                            class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
+                            style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+                        ></div>
+                        <div class="flex flex-1 flex-col px-5 py-3">
+                            <div class="text-xs font-normal text-[#6B7280]">
+                                <h3 class="text-base font-semibold text-[#1F2937]">Psikotes Farmasi</h3>
+                                <p>
+                                    120924UL PT.
+                                    <br />
+                                    Unilever Indonesia
+                                </p>
+                            </div>
+                            <div class="mt-[16px] flex h-[46px] gap-x-[10px] text-blue-ui">
+                                <a
+                                    href="/projects/1/detail"
+                                    class="flex flex-1 items-center justify-center rounded-lg border border-blue-ui px-3 py-2 text-[15px] text-sm font-semibold"
+                                >
+                                    Detil Proyek
+                                </a>
+                                <button
+                                    class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]"
+                                >
+                                    <x-icon-option />
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endfor
+                @endfor
 
-            <div
-                class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
-            >
-                <x-icon-open-box />
-                <div class="flex flex-1 items-end">
-                    <a href="/projects/add">
-                        <x-buttons.primary-button class="px-4 py-3 text-white">
-                            Buat Proyek Baru
-                        </x-buttons.primary-button>
-                    </a>
+                <div
+                    class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
+                >
+                    <x-icon-open-box />
+                    <div class="flex flex-1 items-end">
+                        <a href="/projects/add">
+                            <x-buttons.primary-button class="px-4 py-3 text-white">
+                                Buat Proyek Baru
+                            </x-buttons.primary-button>
+                        </a>
+                    </div>
                 </div>
             </div>
+        </main>
+    @else
+        <div class="flex h-full items-center justify-center">
+            <x-flex-empty-data-ui
+                :message="'Anda belum memiliki Paket Tes Psikologi'"
+                :icon="'frown-box'"
+                :btnMsg="'Buat Paket Tes Baru'"
+                :btnLink="'/projects/add'"
+            />
         </div>
-    </main>
-    {{-- @if (! $this->pageData) --}}
-
-    {{-- @else --}}
-    {{--
-        <x-flex-empty-data-ui
-        :message="'Anda belum memiliki Paket Tes Psikologi'"
-        :icon="'frown-box'"
-        :btnMsg="'Buat Paket Tes Baru'"
-        :btnLink="'/projects/add'"
-        />
-    --}}
-    {{-- @endif --}}
+    @endif
 </div>
