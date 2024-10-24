@@ -4,8 +4,31 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Parables\Cuid\GeneratesCuid;
 
 class Test extends Model
 {
-    use HasFactory;
+    use HasFactory, GeneratesCuid, SoftDeletes;
+
+    protected $fillable = ['name', 'description', 'status', 'type'];
+
+    public static function cuidColumn(): string
+    {
+        return 'app_id';
+    }
+
+    public function testCategories(): BelongsTo
+    {
+        return $this->belongsTo(TestCategory::class, 'test_category_id');
+    }
+
+    public function subtests(): BelongsToMany
+    {
+        return $this->belongsToMany(Subtest::class, 'subtest_tests')
+            ->using(SubtestTests::class)
+            ->withTimestamps();
+    }
 }
