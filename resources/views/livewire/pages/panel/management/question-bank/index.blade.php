@@ -127,9 +127,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirect("/question/$key/create");
     }
-    function redirectToTestDetail($id)
+    function redirectHandler($route)
     {
-        $this->redirect("/question/$id/detail");
+        $this->redirect("/$route");
     }
 }; ?>
 
@@ -153,7 +153,7 @@ new #[Layout('layouts.app')] class extends Component {
             :message="'Anda belum memiliki Data Alat Ukur'"
             :icon="'empty-questions'"
             :btnMsg="'Buat Alat Ukur Baru'"
-            :btnLink="'/question-bank'"
+            :btnLink="'/measuring-instrument/create'"
         />
     @else
         <div class="mb-[30px] flex w-full justify-between">
@@ -193,7 +193,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div
                         class="h-fit w-full cursor-pointer rounded-xl border odd:bg-[#ECF3F8] even:bg-white"
                         wire:key="{{ $question->id }}"
-                        wire:click="redirectToTestDetail('{{ $question->id }}')"
+                        wire:click="redirectHandler('question/{{ $question->id }}/detail')"
                     >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
@@ -263,7 +263,10 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->tabSelected === 'measuring_instruments')
             <div class="flex w-full flex-col gap-y-[15px]">
                 @foreach ($this->measuringArray as $item)
-                    <div class="h-fit w-full rounded-xl border odd:bg-[#ECF3F8] even:bg-white">
+                    <div
+                        class="h-fit w-full rounded-xl border odd:bg-[#ECF3F8] even:bg-white"
+                        wire:click="redirectHandler('measuring-instrument/{{ $question->id }}/detail')"
+                    >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                                 <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
