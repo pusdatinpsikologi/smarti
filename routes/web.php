@@ -199,6 +199,7 @@ Route::middleware('auth')->group(function () {
         );
 
         Volt::route('tests/{id}/detail', 'pages.panel.management.tests.detail')->name('tests/{id}/detail');
+        Volt::route('livechat', 'pages.panel.management.livechat')->name('livechat');
     });
 });
 
