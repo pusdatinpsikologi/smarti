@@ -140,14 +140,19 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="mb-[50px] flex w-full justify-center">
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
-
     @if ($this->tabSelected == 'questions_bank' && $this->list_of_question->total_question == 0)
-        <x-flex-empty-data-ui
-            :message="'Anda belum memiliki Data Soal'"
-            :icon="'empty-questions'"
-            :btnMsg="'Buat Soal Baru'"
-            :btnLink="'/question-bank'"
-        />
+        <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
+            <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Data Soal</p>
+            <x-dynamic-component :component="'icon-empty-questions'" />
+            <x-buttons.primary-button
+                type="button"
+                :disabled="false"
+                class="block w-[246px] py-[10px] text-[14px] text-white"
+                wire:click="modalHandler('questionTypeModalState')"
+            >
+                Buat Soal Baru
+            </x-buttons.primary-button>
+        </div>
     @elseif ($this->tabSelected == 'measuring_instruments' && count($this->measuringArray) == 0)
         <x-flex-empty-data-ui
             :message="'Anda belum memiliki Data Alat Ukur'"
