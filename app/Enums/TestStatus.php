@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum TestStatus: string
 {
-    case AVAILABLE = 'Available';
-    case DONE = 'Done';
+    case DRAFT = 'draft';
+    case ACTIVATED = 'activated';
+    case DEACTIVATED = 'deactivated';
 }
