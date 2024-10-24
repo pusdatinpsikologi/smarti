@@ -17,4 +17,6 @@ class SubtestTests extends Pivot
     }
 
     protected $table = 'subtest_tests';
+
+    protected $fillable = ['subtest_id', 'test_id'];
 }

@@ -19,6 +19,12 @@ return new class extends Migration {
             $table->text('description');
             $table->enum('status', ['draft', 'activated', 'deactivated'])->default('draft');
             $table->enum('type', ['online', 'offline'])->default('online');
+            $table->integer('duration')->default(0);
+            $table->integer('total_score')->default(0);
+            $table->text('thumbnail')->nullable();
+            $table->boolean('is_use_camera')->default(false);
+            $table->boolean('is_use_automatic_assessment')->default(false);
+            $table->boolean('is_show_test_result')->default(false);
             $table->timestamps();
             $table->string('created_by', length: 255)->nullable();
             $table->string('updated_by', length: 255)->nullable();

@@ -7,6 +7,7 @@ use App\Imports\MeasuringImport;
 use App\Imports\QuestionCategoryImport;
 use App\Imports\QuestionImport;
 use App\Imports\SubtestImport;
+use App\Imports\TestImport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ImportController extends Controller
@@ -17,7 +18,8 @@ class ImportController extends Controller
         // Excel::import(new LiteratureImport(), 'literature.xlsx');
         // Excel::import(new QuestionImport(), 'questions.xlsx');
         // Excel::import(new MeasuringImport(), 'measuring_instruments.xlsx');
-        Excel::import(new SubtestImport(), 'subtests.xlsx');
+        // Excel::import(new SubtestImport(), 'subtests.xlsx');
+        Excel::import(new TestImport(), 'tests.xlsx');
         return redirect('/')->with('success', 'Data import berhasil');
     }
 }

@@ -13,7 +13,19 @@ class Test extends Model
 {
     use HasFactory, GeneratesCuid, SoftDeletes;
 
-    protected $fillable = ['name', 'description', 'status', 'type'];
+    protected $fillable = [
+        'name',
+        'description',
+        'status',
+        'type',
+        'duration',
+        'total_score',
+        'thumbnail',
+        'is_use_camera',
+        'is_use_automatic_assessment',
+        'is_show_test_result',
+        'test_category_id',
+    ];
 
     public static function cuidColumn(): string
     {
