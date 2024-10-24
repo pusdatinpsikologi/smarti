@@ -81,7 +81,7 @@
                     :class="str_contains($currentRouteName, 'monitoring') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                 >
                     <div class="flex items-center">
-                        <x-icon-wallet-white class="h-4 w-4" />
+                        <x-icon-monitor-check-white class="h-4 w-4" />
                     </div>
                     {{ __('Monitoring') }}
                 </x-navigations.sidebar-link>
@@ -128,7 +128,7 @@
                     :class="str_contains($currentRouteName, 'invoices') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                 >
                     <div class="flex items-center">
-                        <x-icon-ticket-white class="h-4 w-4" />
+                        <x-icon-invoice-white class="h-4 w-4" />
                     </div>
                     {{ __('Invoice') }}
                 </x-navigations.sidebar-link>
@@ -150,7 +150,7 @@
                         :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
-                            <x-icon-ticket-white class="h-4 w-4" />
+                            <x-icon-question-bank-white class="h-4 w-4" />
                         </div>
                         {{ __('Bank Soal') }}
                     </x-navigations.sidebar-link>
@@ -163,7 +163,7 @@
                         :class="str_contains($currentRouteName, 'tests') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
-                            <x-icon-ticket-white class="h-4 w-4" />
+                            <x-icon-test-white class="h-4 w-4" />
                         </div>
                         {{ __('Tes') }}
                     </x-navigations.sidebar-link>
@@ -176,7 +176,7 @@
                         :class="str_contains($currentRouteName, 'projects') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
-                            <x-icon-ticket-white class="h-4 w-4" />
+                            <x-icon-briefcase-white class="h-4 w-4" />
                         </div>
                         {{ __('Proyek') }}
                     </x-navigations.sidebar-link>
@@ -189,9 +189,22 @@
                         :class="str_contains($currentRouteName, 'access') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
-                            <x-icon-ticket-white class="h-4 w-4" />
+                            <x-icon-access-white class="h-4 w-4" />
                         </div>
                         {{ __('Akses') }}
+                    </x-navigations.sidebar-link>
+                @endcan
+
+                @can('view-access')
+                    <x-navigations.sidebar-link
+                        :href="route('livechat')"
+                        wire:navigate
+                        :class="str_contains($currentRouteName, 'livechat') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                    >
+                        <div class="flex items-center">
+                            <x-icon-livechat-white class="h-4 w-4" />
+                        </div>
+                        {{ __('Livechat') }}
                     </x-navigations.sidebar-link>
                 @endcan
             </div>
