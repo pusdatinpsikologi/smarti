@@ -20,7 +20,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $measuring_instrument_page = '1';
 
     public $tab;
-    public $tabSelected;
+
+    #[Url(as: 't')]
+    public $tabSelected = 'questions_bank';
 
     public $list_of_question;
     public $list_of_measuring_instrument;
@@ -108,7 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->tabSelected = $this->tab[0]->key;
+        $this->tabSelected = $this->tabSelected;
     }
 
     #[On('changeTab')]
@@ -118,16 +120,14 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('select card amount')]
-    public function filterCardByNumber($number)
+    public function filterCardByNumber(int $number)
     {
         if ($this->tabSelected === 'questions_bank') {
-            $this->questionItemsPerPage = (int) $number;
-            $this->renderPagination();
+            $this->questionItemsPerPage = $number;
         }
 
         if ($this->tabSelected === 'measuring_instruments') {
-            $this->measuringInstrumentItemsPerPage = (int) $number;
-            $this->renderMeasuringInstrumentPagination();
+            $this->measuringInstrumentItemsPerPage = $number;
         }
     }
 
