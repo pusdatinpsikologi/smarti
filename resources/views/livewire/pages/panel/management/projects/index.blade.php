@@ -14,7 +14,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_project;
     public $tab;
     public $pageData = [];
-
     public $tabSelected;
 
     public $searchFailed = false;
@@ -65,6 +64,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_project = $this->projectService->getAllProjects('activated');
         }
     }
+
+    function goToDetail($id)
+    {
+        $this->redirectRoute('projects/{id}/detail', $id, navigate: true);
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
@@ -79,28 +83,34 @@ new #[Layout('layouts.app')] class extends Component {
         <main class="flex flex-col gap-[30px]">
             <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
             <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
-                @for ($i = 0; $i < 10; $i++)
-                    <div class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white">
+                @foreach ($this->list_of_project as $project)
+                    <div
+                        class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-xl border bg-white"
+                        wire:key="{{ $project->id }}"
+                    >
                         <div
                             class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
-                            style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+                            style="background-image: url('{{ $project->thumbnail }}')"
                         ></div>
                         <div class="flex flex-1 flex-col px-5 py-3">
                             <div class="text-xs font-normal text-[#6B7280]">
-                                <h3 class="text-base font-semibold text-[#1F2937]">Psikotes Farmasi</h3>
+                                <h3 class="text-base font-semibold text-[#1F2937]">{{ $project->name }}</h3>
                                 <p>
-                                    120924UL PT.
-                                    <br />
-                                    Unilever Indonesia
+                                    {{ $project->code }}
                                 </p>
+                                @foreach ($project->company as $company)
+                                    <p wire:key="{{ $company->id }}">{{ $company->name }}</p>
+                                @endforeach
                             </div>
-                            <div class="mt-[16px] flex h-[46px] gap-x-[10px] text-blue-ui">
-                                <a
-                                    href="/projects/1/detail"
+                            <div
+                                class="mt-[16px] flex h-[46px] cursor-pointer gap-x-[10px] text-blue-ui"
+                                wire:click="goToDetail('{{ $project->id }}')"
+                            >
+                                <span
                                     class="flex flex-1 items-center justify-center rounded-lg border border-blue-ui px-3 py-2 text-[15px] text-sm font-semibold"
                                 >
                                     Detil Proyek
-                                </a>
+                                </span>
                                 <button
                                     class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]"
                                 >
@@ -109,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     </div>
-                @endfor
+                @endforeach
 
                 <div
                     class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"

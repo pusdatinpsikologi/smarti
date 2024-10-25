@@ -3,10 +3,46 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Locked;
+use App\Services\ProjectServices;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
-    public function mount()
+    private $projectService;
+    private $dateService;
+
+    #[Locked]
+    public $projectID;
+    public $mapped_companies;
+    public $mapped_pic_name;
+    public $mapped_pic_phone_number;
+
+    public function boot(ProjectServices $projectService)
     {
+        $this->projectService = $projectService;
+        $this->dateService = new DateService();
+    }
+
+    public function mount($id)
+    {
+        $this->projectID = $id;
+        $this->project = $this->projectService->getProjectById($id);
+
+        $this->mapped_companies = implode(
+            ', ',
+            array_map(fn ($company) => $company->name, $this->project->list_of_company),
+        );
+
+        $this->mapped_pic_name = implode(
+            ', ',
+            array_map(fn ($company) => $company->pic_name, $this->project->list_of_company),
+        );
+
+        $this->mapped_pic_phone_number = implode(
+            ', ',
+            array_map(fn ($company) => $company->pic_phone_number, $this->project->list_of_company),
+        );
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Proyek',
@@ -20,6 +56,13 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
     }
+
+    public function getScheduledTest($date, $start_time, $end_time)
+    {
+        $date = $this->dateService->getFormattedDates($date);
+        $time = $this->dateService->getFormattedTimes($start_time, $end_time);
+        return $date . ' ' . $time;
+    }
 }; ?>
 
 <div
@@ -27,38 +70,36 @@ new #[Layout('layouts.app')] class extends Component {
     x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }"
 >
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-    <p class="mt-[10px] font-quicksand text-3xl font-bold">Psikotes Farmasi</p>
+    <p class="mt-[10px] font-quicksand text-3xl font-bold">{{ $this->project->name }}</p>
 
-    {{-- header --}}
     <div class="mt-[26px] flex w-full gap-x-[30px]">
-        {{-- img --}}
         <div
             class="h-[200px] w-[316px] overflow-hidden rounded-lg bg-cover bg-center"
-            style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+            style="background-image: url('{{ $this->project->thumbnail }}')"
         ></div>
 
-        {{-- info --}}
         <div class="flex-1">
-            {{-- border --}}
             <div class="flex items-center gap-x-4">
                 <p class="text-sm font-medium text-[#1F2937]">Klien</p>
                 <span class="h-[1px] w-full bg-[#E5E7EB]"></span>
             </div>
             <div class="mt-[16px] flex items-center gap-x-2">
                 <x-icon-badge-check class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">ID : 120924UL</p>
+                <p class="text-sm font-medium text-[#1F2937]">ID : {{ $this->project->code }}</p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-building-2 class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">PT. Unilever Indonesia</p>
+                <p class="text-sm font-medium text-[#1F2937]">
+                    {{ $this->mapped_companies }}
+                </p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-user class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">Emilia Regar</p>
+                <p class="text-sm font-medium text-[#1F2937]">{{ $this->mapped_pic_name }}</p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-smartphone class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">+62 812345678</p>
+                <p class="text-sm font-medium text-[#1F2937]">{{ $this->mapped_pic_phone_number }}</p>
             </div>
         </div>
         <div class="flex w-fit flex-col items-center justify-center gap-y-4">
@@ -82,15 +123,15 @@ new #[Layout('layouts.app')] class extends Component {
             <span class="h-[1px] w-full bg-[#E5E7EB]"></span>
         </div>
         <div class="flex w-full gap-x-[30px]">
-            @for ($i = 0; $i < 4; $i++)
+            @foreach ($this->project->list_of_staff as $staff)
                 <div class="flex flex-1 items-center gap-x-2">
                     <x-icon-user class="h-4 w-4" />
                     <div class="">
-                        <p class="text-xs text-[#6B7280]">Manajer Proyek</p>
-                        <p class="text-sm font-medium text-[#1F2937]">Dirma Wijaya, Viko Anwar</p>
+                        <p class="text-xs text-[#6B7280]">{{ $staff->roles[0]->name }}</p>
+                        <p class="text-sm font-medium text-[#1F2937]">{{ $staff->name }}</p>
                     </div>
                 </div>
-            @endfor
+            @endforeach
         </div>
     </div>
     <table class="mt-[30px] min-w-full text-[15px] font-medium">
@@ -100,19 +141,25 @@ new #[Layout('layouts.app')] class extends Component {
             <th class="min-w-[140px] pl-4 text-start text-[#6B7280]">Harga</th>
             <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Shift</th>
             <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Jadwal Tes</th>
+            <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Status</th>
         </x-tables.table-header>
 
         <x-tables.table-body class="">
-            @for ($i = 0; $i < 4; $i++)
+            @foreach ($this->project->list_of_scheduled_test as $scheduled_test)
                 <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
-                    <td class="px-4 py-4">0123222</td>
-                    <td class="px-4 py-2">Tes Intelligence (IQ)</td>
-                    <td class="px-4 py-2">Rp 250.000</td>
-                    <td class="px-4 py-2">Shift 1</td>
+                    <td class="px-4 py-4">{{ $scheduled_test->code }}</td>
+                    <td class="px-4 py-2">{{ $scheduled_test->name }}</td>
+                    <td class="px-4 py-2">@currency($scheduled_test->price)</td>
+                    <td class="px-4 py-2">{{ $scheduled_test->shift }}</td>
 
-                    <td class="px-4 py-2">19/08/2024 10.30 - 11.30</td>
+                    <td class="px-4 py-2">
+                        {{ $this->getScheduledTest($scheduled_test->start_time, $scheduled_test->start_time, $scheduled_test->end_time) }}
+                    </td>
+                    <td class="px-4 py-2">
+                        {{ $scheduled_test->status === 'activated' ? 'Aktif' : 'Tidak aktif' }}
+                    </td>
                 </tr>
-            @endfor
+            @endforeach
         </x-tables.table-body>
     </table>
 </div>

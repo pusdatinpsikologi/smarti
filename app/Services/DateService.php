@@ -23,9 +23,7 @@ class DateService
 
     public function getFormattedDate()
     {
-        $formattedDate = $this->formattedDate('d MMMM yyy')->format(
-            new DateTime('now')
-        );
+        $formattedDate = $this->formattedDate('d MMMM yyy')->format(new DateTime('now'));
 
         return $formattedDate;
     }
@@ -41,9 +39,7 @@ class DateService
 
     public function getFormattedDateAndTime()
     {
-        $formattedDate = $this->formattedDate('d MMMM yyy')->format(
-            new DateTime('now')
-        );
+        $formattedDate = $this->formattedDate('d MMMM yyy')->format(new DateTime('now'));
 
         $end_time = $this->formattedDate('HH.mm')->format(now());
 
@@ -53,10 +49,24 @@ class DateService
     public function getFormattedBirthdate(int $birthdate)
     {
         $unix_timestamp = ($birthdate - 25569) * 86400;
-        $birthdate = $this->formattedDate('d MMMM yyyy')->format(
-            $unix_timestamp
-        );
+        $birthdate = $this->formattedDate('d MMMM yyyy')->format($unix_timestamp);
 
         return $birthdate;
+    }
+
+    public function getFormattedDates($date)
+    {
+        $formattedDate = $this->formattedDate('d MMMM yyy')->format(new DateTime($date));
+
+        return $formattedDate;
+    }
+
+    public function getFormattedTimes($start_time, $end_time)
+    {
+        $start_time = $this->formattedDate('HH.mm')->format(new DateTime($start_time));
+
+        $end_time = $this->formattedDate('HH.mm')->format(new DateTime($end_time));
+
+        return $start_time . ' - ' . $end_time . ' WIB';
     }
 }
