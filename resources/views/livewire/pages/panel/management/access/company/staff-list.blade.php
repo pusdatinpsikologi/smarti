@@ -184,7 +184,10 @@ new #[Layout('layouts.app')] class extends Component {
         >
             @if ($staffs)
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
-                    <livewire:components.search :classContainer="'mr-4'" placeholder="{{ __('Cari Tes') }}" />
+                    <livewire:components.search
+                        :classNames="['container' => 'mr-4']"
+                        placeholder="{{ __('Cari Tes') }}"
+                    />
                     <livewire:components.custom-selectbox
                         :selectedOption="$this->itemsPerPage"
                         :options="$this->filter_number"
