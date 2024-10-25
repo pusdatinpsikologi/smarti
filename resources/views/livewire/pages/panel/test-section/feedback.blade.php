@@ -4,15 +4,174 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 
 new #[Layout('layouts.app')] class extends Component {
+    public $tab;
+    public $breadcrumbs = [];
+    public $testStatus = false;
+    public $rating = 0;
+    public $feedbackData = [];
     public function boot()
     {
     }
 
     public function mount()
     {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Tes Anda',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Selesai',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+    }
+    public function debug()
+    {
+        dd($this->feedbackData);
     }
 }; ?>
 
-<div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Feedback</h2>
+<div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
+    <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+    <h2 class="mt-[10px] font-quicksand text-3xl font-bold">Feedback</h2>
+    <div class="mt-[38px] flex w-full gap-x-[38px]">
+        <div class="w-[316px]">
+            <div
+                class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
+                wire:click="debug"
+                style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+            ></div>
+            <div class="w-full space-y-4 p-5">
+                <h3 class="text-base font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
+                <p class="text-sm text-[#6B7280]">
+                    Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
+                    kemampuan verbal, numerik, dan spasial.
+                </p>
+                <x-text-line text="Jadwal Test" />
+                <div class="flex h-[48px] w-full items-center justify-between">
+                    <div class="">
+                        <div class="mb-[8px] flex">
+                            <x-icon-calendar-check-2 />
+                            <p class="ms-[8px] text-sm font-medium">19 Agustus 2024</p>
+                        </div>
+                        <div class="flex">
+                            <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                            <p class="ms-[8px] text-sm font-medium">09.00 - 10.00 WIB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex-1 space-y-5">
+            <h2 class="text-lg font-semibold text-[#1F2937]">Anda Telah MengikutI Tes Ini</h2>
+            <p class="text-sm font-semibold text-[#6B7280]">
+                Beritahu kami bagaimana pengalaman Anda melakukan tes psikologi di platform SMARTI.
+            </p>
+            <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
+            <div class="flex w-full justify-between">
+                <p class="text-sm text-[#6B7280]">
+                    Instruksi tes mudah dipahami dengan jelas dan
+                    <br />
+                    membantu dalam pengerjaan tes
+                </p>
+                <div class="flex gap-x-1">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <label for="star-{{ $i }}">
+                            <input
+                                type="radio"
+                                name="star"
+                                id="star-{{ $i }}"
+                                class="peer hidden"
+                                value="{{ $i }}"
+                                wire:model.live="rating"
+                            />
+                            <x-icon-star
+                                class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-[#D1D5DB]' }} cursor-pointer"
+                            />
+                        </label>
+                    @endfor
+                </div>
+            </div>
+            <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
+            <div class="flex w-full justify-between gap-x-[15px]">
+                <p class="text-sm text-[#6B7280]">
+                    Apakah Anda terkendala gangguan teknis
+                    <br />
+                    saat mengerjakan tes ?
+                </p>
+                <div class="flex gap-x-1">
+                    <label
+                        for="status1"
+                        class="flex cursor-pointer items-center gap-x-1 rounded bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                    >
+                        <input
+                            type="radio"
+                            name="status"
+                            id="status1"
+                            class="peer hidden"
+                            value="{{ false }}"
+                            wire:model.live="testStatus"
+                        />
+                        <x-icon-smile class="peer-checked:text-blue-ui" />
+                        Tidak
+                    </label>
+                    <label
+                        for="status2"
+                        class="flex cursor-pointer items-center gap-x-1 rounded bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                    >
+                        <input
+                            type="radio"
+                            name="status"
+                            id="status2"
+                            class="peer hidden"
+                            value="{{ true }}"
+                            wire:model.live="testStatus"
+                        />
+                        <x-icon-smile class="peer-checked:text-blue-ui" />
+                        Ya
+                    </label>
+                </div>
+            </div>
+            @if ($this->testStatus)
+                <div class="flex flex-col gap-y-[10px]">
+                    @for ($i = 0; $i <  5; $i++)
+                        <label
+                            for="feedback{{ $i }}"
+                            class="flex cursor-pointer items-center gap-x-[10px] rounded-lg border bg-white px-3 py-[10px]"
+                        >
+                            <input
+                                type="checkbox"
+                                name="feedback{{ $i }}"
+                                id="feedback{{ $i }}"
+                                class="peer hidden"
+                                value="feedback{{ $i }}"
+                                wire:model.live="feedbackData.{{ $i }}"
+                            />
+                            <div
+                                class="flex h-4 w-4 items-center justify-center rounded-md border peer-checked:bg-blue-ui"
+                            >
+                                <x-icon-check class="h-3 w-3 text-white" />
+                            </div>
+                            <p class="text-base font-medium text-[#1F2937]">Aplikasi crash atau keluar tiba-tiba</p>
+                        </label>
+                    @endfor
+
+                    <textarea
+                        name=""
+                        id=""
+                        cols="30"
+                        rows="10"
+                        class="rounded-lg border border-[#E5E7EB]"
+                        placeholder="Kendala Lainnya?"
+                    ></textarea>
+                </div>
+            @endif
+
+            <button class="rounded px-3 py-2 text-[15px] font-medium {{ !empty($this->feedbackData) && $this->rating ? 'bg-blue-ui text-white' : 'text-[#D1D5DB] bg-gray-100' }}">Kirim Feedback</button>
+        </div>
+    </div>
 </div>
