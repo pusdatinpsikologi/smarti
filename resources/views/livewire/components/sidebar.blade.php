@@ -147,7 +147,7 @@
                     <x-navigations.sidebar-link
                         :href="route('question-bank')"
                         wire:navigate
-                        :class="str_contains($currentRouteName, 'question-bank') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
+                        :class="str_contains($currentRouteName, 'question') || str_contains($currentRouteName, 'measuring') ? 'bg-chill-blue-ui text-white': 'text-light-blue-ui'"
                     >
                         <div class="flex items-center">
                             <x-icon-question-bank-white class="h-4 w-4" />

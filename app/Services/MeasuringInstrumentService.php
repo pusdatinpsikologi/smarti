@@ -13,9 +13,14 @@ class MeasuringInstrumentService
     {
     }
 
-    public function getAllMeasuringInstruments()
+    public function getAllMeasuringInstruments($page)
     {
-        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(5);
+        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(
+            5,
+            ['*'],
+            'page',
+            $page
+        );
 
         $measurement_instrument_metadata = collect($measuring_instrument_query->items())
             ->transform(
