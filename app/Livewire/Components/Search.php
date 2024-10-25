@@ -9,9 +9,7 @@ class Search extends Component
     public $query = ''; // untuk filter list dalam bentuk card
     public $row_query = ''; // untuk filter list dalam bentuk table
     public $placeholder = '';
-    public $classContainer = '';
-    public $classIcon = '';
-    public $classInput = '';
+    public $classNames = [];
 
     function search()
     {
