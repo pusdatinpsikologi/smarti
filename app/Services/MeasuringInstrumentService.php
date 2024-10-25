@@ -79,4 +79,29 @@ class MeasuringInstrumentService
             'updated_at' => $measuring_instrument_query->updated_at,
         ];
     }
+
+    public function getInstructionByQuestionType($type = null)
+    {
+        $measuring_instrument_query = MeasuringInstrument::with('questionCategories')
+            ->whereHas('questionCategories', function ($query) use ($type) {
+                if ($type) {
+                    $query->where('type', $type);
+                }
+            })
+            ->get();
+
+        $list_of_instruction = collect($measuring_instrument_query)
+            ->transform(
+                fn($measuring_instrument) => (object) [
+                    'id' => $measuring_instrument->questionCategories->app_id,
+                    'title' => $measuring_instrument->questionCategories->instruction_title,
+                    'description' => $measuring_instrument->questionCategories->instruction_description,
+                    'sample_question_description' =>
+                        $measuring_instrument->questionCategories->sample_question_description,
+                ]
+            )
+            ->all();
+
+        return $list_of_instruction;
+    }
 }

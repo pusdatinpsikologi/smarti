@@ -3,14 +3,20 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Enums\QuestionType;
+use App\Services\MeasuringInstrumentService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $measuringInstrumentService;
+
     // reference data
     public $breadcrumbs = [];
     public $questionTypeOptions;
     public $questionsOptions;
     public $selectedInstructions = null;
     public $selectedQuestionType;
+    public $list_of_instruction;
+    public $questionType;
 
     public $content;
     public $isTestExampleActive;
@@ -23,12 +29,16 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectInstructionsArray;
     public $selectedQuestion;
     public $isCreateNewInstructions;
-    public function boot()
+
+    public function boot(MeasuringInstrumentService $measuringInstrumentService)
     {
+        $this->measuringInstrumentService = $measuringInstrumentService;
     }
 
     public function mount()
     {
+        $this->list_of_instruction = $this->measuringInstrumentService->getInstructionByQuestionType();
+
         $this->questionTypeOptions = [
             (object) [
                 'key' => 'multiple_choice',
@@ -167,11 +177,35 @@ new #[Layout('layouts.app')] class extends Component {
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
+
+        switch ($this->selectedQuestionType) {
+            case 'multiple_choice':
+                $this->questionType = QuestionType::MULTIPLE_CHOICE_IMAGE;
+                break;
+            case 'multiple_choice_reading':
+                $this->questionType = QuestionType::MULTIPLE_CHOICE_TEXT;
+                break;
+            case 'essay':
+                $this->questionType = QuestionType::ESSAY;
+                break;
+            case 'most_least':
+                $this->questionType = QuestionType::MOST_LEAST;
+                break;
+            case 'likert_scale':
+                $this->questionType = QuestionType::LIKERT_SCALE;
+                break;
+        }
+
+        $this->list_of_instruction = $this->measuringInstrumentService->getInstructionByQuestionType(
+            $this->questionType,
+        );
     }
+
     public function debug()
     {
         dd($this->questionsOptions, false);
     }
+
     public function selectQuestionHandler($code)
     {
         $this->questionsOptions = array_filter($this->questionsOptions, function ($item) use ($code) {
@@ -464,6 +498,7 @@ new #[Layout('layouts.app')] class extends Component {
         </button>
         <button class="ml-[10px] h-fit px-3 py-3 text-[15px] text-[#6B7280]">Batal</button>
     </div>
+
     {{-- modal instructions --}}
     @if ($this->selectInstructionsModalState)
         <div
@@ -480,8 +515,10 @@ new #[Layout('layouts.app')] class extends Component {
                     <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                 </div>
                 <div class="mt-5 flex w-full flex-col gap-y-[15px]">
-                    @foreach ($this->selectInstructionsArray as $index => $item)
+                    @foreach ($this->list_of_instruction as $index => $instruction)
                         <div
+                            wire:key="{{ $instruction->id }}"
+                            x-data="{ isCollapsed: false }"
                             class="h-fit w-full cursor-pointer rounded-xl odd:bg-white even:bg-[#ECF3F8]"
                             wire:click="accordionHandler('{{ $index }}', 'selectInstructionsArray')"
                         >
@@ -489,7 +526,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFE9DA]">
                                     <x-icon-book-open class="h-[34px] w-[34px] text-[#000000]" />
                                 </div>
-                                <div class="flex w-full items-center px-5">
+                                <div class="flex w-full items-center px-5" x-on:click="isCollapsed = ! isCollapsed">
                                     <div class="flex min-w-0 flex-1 gap-x-5">
                                         <div class="h-full flex-1 shrink-0 pr-[13px]">
                                             <p
@@ -499,39 +536,30 @@ new #[Layout('layouts.app')] class extends Component {
                                                 Judul Instruksi
                                             </p>
                                             <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                                {{ $item->title }}
+                                                {{ $instruction->title }}
                                             </p>
                                         </div>
                                     </div>
-                                    <x-icon-chevron-right
-                                        height="17"
-                                        class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937] {{ $item->isSelected ? 'rotate-90' : '' }}"
-                                    />
+                                    <div :class="isCollapsed ? 'rotate-90' : 'rotate-0'">
+                                        <x-icon-chevron-right
+                                            height="17"
+                                            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                             <div
-                                class="{{ $item->isSelected ? 'block' : 'hidden' }} h-fit w-full space-y-[30px] rounded-b-xl rounded-t-none bg-white p-[30px]"
+                                class="h-fit w-full space-y-[30px] rounded-b-xl rounded-t-none bg-white p-[30px]"
+                                x-show="isCollapsed"
                             >
                                 <div class="">
                                     <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
-                                    <ul class="list-decimal pl-5 text-[#1F2937]">
-                                        <li>Perhatikan dan bacalah soal dengan teliti sebelum anda menjawabnya</li>
-                                        <li>Anda hanya bisa memilih satu jawaban yang anda anggap benar</li>
-                                        <li>Kerjakan dulu soal yang menurut anda paling mudah</li>
-                                    </ul>
+                                    {!! $instruction->description !!}
                                 </div>
                                 <hr />
                                 <div class="">
                                     <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
-                                    <p>1. Motor - Bensin = Pelari - ...</p>
-                                    <ul class="text-[#1F2937]">
-                                        <li>a. Makanan</li>
-                                        <li>b. Sepatu</li>
-                                        <li>c. Baju</li>
-                                        <li>d. Jalan</li>
-                                        <li>e. Lintasan</li>
-                                    </ul>
-                                    <p class="mt-3">Jawaban: a. Makanan</p>
+                                    {{ $instruction->sample_question_description }}
                                 </div>
                                 <div class="flex w-full justify-end">
                                     <button
