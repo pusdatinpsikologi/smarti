@@ -31,7 +31,6 @@ class Subtest extends Model
         'number_of_medium_questions',
         'number_of_hard_questions',
         'number_of_points',
-        'test_component_id',
     ];
 
     public function testComponents(): BelongsTo

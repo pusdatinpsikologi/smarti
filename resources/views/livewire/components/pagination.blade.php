@@ -22,7 +22,7 @@
         @for ($i = 1; $i <= $totalPages; $i++)
             <li class="flex items-center">
                 <button
-                    class="{{ $currentPage === $i ? 'bg-blue-ui' : '' }} cursor-pointer rounded-full px-4 py-2"
+                    class="{{ $currentPage === $i ? 'bg-blue-ui text-white' : '' }} cursor-pointer rounded-full px-4 py-2"
                     wire:click="setPage({{ $i }})"
                 >
                     {{ $i }}

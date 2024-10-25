@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use App\Imports\Projects;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Parables\Cuid\GeneratesCuid;
+
+class ScheduledTest extends Model
+{
+    use HasFactory, GeneratesCuid, SoftDeletes;
+
+    public static function cuidColumn(): string
+    {
+        return 'app_id';
+    }
+
+    protected $fillable = ['pricing_category', 'basic_price', 'start_date', 'end_date', 'shift'];
+
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Projects::class, 'project_scheduled_test_assignments')
+            ->using(ProjectScheduledTestAssignment::class)
+            ->withTimestamps();
+    }
+
+    public function tests(): BelongsToMany
+    {
+        return $this->belongsToMany(Test::class, 'scheduled_test_assigments')
+            ->using(ScheduledTestAssignment::class)
+            ->withTimestamps();
+    }
+}
