@@ -5,38 +5,48 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use App\Services\QuestionServices;
+use App\Services\DateService;
 use App\Services\MeasuringInstrumentService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionService;
+    private $dateService;
     private $measuringInstrumentService;
 
     #[Url]
     public $page = '1';
 
+    #[Url]
+    public $measuring_instrument_page = '1';
+
     public $tab;
-    public $tabSelected;
+
+    #[Url(as: 't')]
+    public $tabSelected = 'questions_bank';
 
     public $list_of_question;
-
-    public $soalArrayReferenced;
-
-    public $measuringArray;
-    public $measuringReferenced;
+    public $list_of_measuring_instrument;
 
     // pagination
-    public $itemsPerPage = 5;
-    public $currentPage = 1;
+    public $questionItemsPerPage = 5;
+    public $measuringInstrumentItemsPerPage = 5;
+
+    public $questionCurrentPage = 1;
+    public $measuringInstrumentCurrentPage = 1;
     public $filterOptions = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
     // modal
     public $questionTypeModalState = false;
     public $questionTypeModalData;
 
-    public function boot(QuestionServices $questionService, MeasuringInstrumentService $measuringInstrumentService)
-    {
+    public function boot(
+        QuestionServices $questionService,
+        MeasuringInstrumentService $measuringInstrumentService,
+        DateService $dateService,
+    ) {
         $this->questionService = $questionService;
         $this->measuringInstrumentService = $measuringInstrumentService;
+        $this->dateService = $dateService;
     }
 
     public function mount()
@@ -71,7 +81,9 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_question = $this->questionService->getAllQuestions($this->page);
 
-        $this->measuringArray = [];
+        $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
+            $this->measuring_instrument_page,
+        );
 
         $this->tab = [
             (object) [
@@ -81,7 +93,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->list_of_question->total_question,
+                'arrayToCount' => ! empty($this->list_of_question->total_question)
+                    ? $this->list_of_question->total_question
+                    : 0,
             ],
             (object) [
                 'key' => 'measuring_instruments',
@@ -90,11 +104,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->measuringArray,
+                'arrayToCount' => ! empty($this->list_of_measuring_instrument->total_measuring_instrument)
+                    ? $this->list_of_measuring_instrument->total_measuring_instrument
+                    : 0,
             ],
         ];
-
-        $this->tabSelected = $this->tab[0]->key;
     }
 
     #[On('changeTab')]
@@ -104,18 +118,33 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('select card amount')]
-    public function filterCardByNumber($number)
+    public function filterCardByNumber(int $number)
     {
-        $this->itemsPerPage = (int) $number;
-        $this->renderPagination();
+        if ($this->tabSelected === 'questions_bank') {
+            $this->questionItemsPerPage = $number;
+        }
+
+        if ($this->tabSelected === 'measuring_instruments') {
+            $this->measuringInstrumentItemsPerPage = $number;
+        }
     }
 
     #[On('paginate item')]
     public function setPage($page)
     {
-        $this->page = $page;
-        $this->currentPage = $page;
-        $this->list_of_question = $this->questionService->getAllQuestions($this->page);
+        if ($this->tabSelected === 'questions_bank') {
+            $this->page = $page;
+            $this->questionCurrentPage = $page;
+            $this->list_of_question = $this->questionService->getAllQuestions($this->page);
+        }
+
+        if ($this->tabSelected === 'measuring_instruments') {
+            $this->measuring_instrument_page = $page;
+            $this->measuringInstrumentCurrentPage = $page;
+            $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
+                $this->measuring_instrument_page,
+            );
+        }
     }
 
     function modalHandler($path)
@@ -123,13 +152,29 @@ new #[Layout('layouts.app')] class extends Component {
         $this->$path = ! $this->$path;
     }
 
-    function redirectToCreateTest($key)
+    function redirectToCreateTestPage($type)
     {
-        $this->redirect("/question/$key/create");
+        $this->redirectRoute('question/{type}/create', $type, navigate: true);
     }
-    function redirectHandler($route)
+
+    function redirectToQuestionDetailPage($id)
     {
-        $this->redirect("/$route");
+        $this->redirectRoute('question/{id}/detail', $id, navigate: true);
+    }
+
+    function redirectToMeasuringInstrumentDetailPage($id)
+    {
+        $this->redirectRoute('measuring-instrument/{id}/detail', $id, navigate: true);
+    }
+
+    function getLastUpdatedAt($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
+    function goToMeasuringInstrumentCreatePage()
+    {
+        $this->redirectRoute('measuring-instrument/create', navigate: true);
     }
 }; ?>
 
@@ -140,7 +185,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="mb-[50px] flex w-full justify-center">
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
-    @if ($this->tabSelected == 'questions_bank' && $this->list_of_question->total_question == 0)
+    @if ($this->tabSelected == 'questions_bank' && empty($this->list_of_question))
         <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
             <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Data Soal</p>
             <x-dynamic-component :component="'icon-empty-questions'" />
@@ -153,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
                 Buat Soal Baru
             </x-buttons.primary-button>
         </div>
-    @elseif ($this->tabSelected == 'measuring_instruments' && count($this->measuringArray) == 0)
+    @elseif ($this->tabSelected == 'measuring_instruments' && empty($this->list_of_measuring_instrument))
         <x-flex-empty-data-ui
             :message="'Anda belum memiliki Data Alat Ukur'"
             :icon="'empty-questions'"
@@ -166,7 +211,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
                 <div class="" x-data="{ isDropdownOpen: false }">
                     <livewire:components.custom-selectbox
-                        :selectedOption="$this->itemsPerPage"
+                        :selectedOption="$this->questionItemsPerPage"
                         :options="$this->filterOptions"
                         :is_card_filter="true"
                     />
@@ -176,19 +221,19 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             @if ($this->tabSelected == 'questions_bank')
-                <button
-                    class="h-full rounded-lg bg-blue-ui px-3 text-white"
+                <x-buttons.primary-button
+                    class="px-4 py-[14px] text-[15px] text-white"
                     wire:click="modalHandler('questionTypeModalState')"
                 >
-                    Buat Soal baru
-                </button>
+                    {{ __('Buat Soal baru') }}
+                </x-buttons.primary-button>
             @else
-                <a
-                    href="/measuring-instrument/create"
-                    class="flex h-full items-center rounded-lg bg-blue-ui px-3 text-white"
+                <x-buttons.primary-button
+                    class="px-4 py-[14px] text-[15px] text-white"
+                    wire:click="goToMeasuringInstrumentCreatePage"
                 >
-                    Buat Alat Ukur
-                </a>
+                    {{ __('Buat Alat Ukur baru') }}
+                </x-buttons.primary-button>
             @endif
         </div>
 
@@ -198,7 +243,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div
                         class="h-fit w-full cursor-pointer rounded-xl border odd:bg-[#ECF3F8] even:bg-white"
                         wire:key="{{ $question->id }}"
-                        wire:click="redirectHandler('question/{{ $question->id }}/detail')"
+                        wire:click="redirectToQuestionDetailPage('{{ $question->id }}')"
                     >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
@@ -259,18 +304,19 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </div>
             <livewire:components.pagination
-                :current-page="$this->currentPage"
-                :items-per-page="$this->itemsPerPage"
+                :current-page="$this->questionCurrentPage"
+                :items-per-page="$this->questionItemsPerPage"
                 :total-page="$this->list_of_question->total_question"
             />
         @endif
 
         @if ($this->tabSelected === 'measuring_instruments')
             <div class="flex w-full flex-col gap-y-[15px]">
-                @foreach ($this->measuringArray as $item)
+                @foreach ($this->list_of_measuring_instrument->measuring_instrument as $measuring_instrument)
                     <div
-                        class="h-fit w-full rounded-xl border odd:bg-[#ECF3F8] even:bg-white"
-                        wire:click="redirectHandler('measuring-instrument/{{ $question->id }}/detail')"
+                        class="h-fit w-full rounded-xl border odd:bg-[#ECF3F8] even:bg-white hover:cursor-pointer"
+                        wire:key="{{ $measuring_instrument->id }}"
+                        wire:click="redirectToMeasuringInstrumentDetailPage('{{ $measuring_instrument->id }}')"
                     >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
@@ -279,11 +325,11 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex h-full w-full items-center overflow-hidden p-5">
                                 <div class="flex min-w-0 flex-1 gap-x-5">
                                     <div class="h-full shrink-0 pr-[13px]">
-                                        <p class="text-xs text-[#4e586d]" class="min-w-[130px] text-xs text-[#6B7280]">
+                                        <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-[#6B7280]">
                                             Kode Soal
                                         </p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                            {{ $item->kode_soal }}
+                                            {{ $measuring_instrument->code }}
                                         </p>
                                     </div>
                                     <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
@@ -291,19 +337,19 @@ new #[Layout('layouts.app')] class extends Component {
                                         <p
                                             class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                         >
-                                            {{ $item->alat_ukur }}
+                                            {{ $measuring_instrument->name }}
                                         </p>
                                     </div>
                                     <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
                                         <p class="text-xs text-[#6B7280]">Total Soal</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                            {{ $item->total_soal }}
+                                            {{ $measuring_instrument->total_question }}
                                         </p>
                                     </div>
                                     <div class="h-full shrink-0 pr-[42px]">
                                         <p class="min-w-[175px] text-xs text-[#6B7280]">Update Terakhir</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                            {{ $item->update_terakhir }}
+                                            {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>
                                     </div>
                                 </div>
@@ -316,7 +362,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endforeach
             </div>
-            <livewire:components.pagination :current-page="$this->currentPage" :items-per-page="$this->itemsPerPage" />
+            <livewire:components.pagination
+                :current-page="$this->measuringInstrumentCurrentPage"
+                :items-per-page="$this->measuringInstrumentItemsPerPage"
+                :total-page="$this->list_of_measuring_instrument->total_measuring_instrument"
+            />
         @endif
     @endif
 
@@ -332,7 +382,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @foreach ($this->questionTypeModalData as $item)
                         <div
                             class="transition-300 group relative flex h-[125px] w-[125px] cursor-pointer justify-center rounded-xl border bg-white hover:border-blue-ui"
-                            wire:click="redirectToCreateTest('{{ $item->key }}')"
+                            wire:click="redirectToCreateTestPage('{{ $item->key }}')"
                         >
                             <x-dynamic-component
                                 :component="'icon-' . $item->icon"

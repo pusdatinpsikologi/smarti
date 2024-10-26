@@ -18,7 +18,7 @@ class WorkingMemoryImport implements ToModel
             'description' => $row[0],
             'level' => $row[1],
             'attachment' => $row[2],
-            'choices' => $row[3],
+            'choices' => json_decode($row[3]),
             'literature_id' => $row[4],
             'question_category_id' => $row[5],
             'code' => $row[6],

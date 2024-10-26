@@ -13,9 +13,14 @@ class MeasuringInstrumentService
     {
     }
 
-    public function getAllMeasuringInstruments()
+    public function getAllMeasuringInstruments($page)
     {
-        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(5);
+        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(
+            5,
+            ['*'],
+            'page',
+            $page
+        );
 
         $measurement_instrument_metadata = collect($measuring_instrument_query->items())
             ->transform(
@@ -54,18 +59,24 @@ class MeasuringInstrumentService
             'code' => $measuring_instrument_query->code,
             'name' => $measuring_instrument_query->name,
             'type' => $measuring_instrument_query->questionCategories->type,
+            'instruction_title' => $measuring_instrument_query->questionCategories->instruction_title,
+            'instruction_description' => $measuring_instrument_query->questionCategories->instruction_description,
+            'sample_question_description' =>
+                $measuring_instrument_query->questionCategories->sample_question_description,
             'questions' => collect($measuring_instrument_query->questions)
                 ->transform(
                     fn($question) => (object) [
                         'id' => $question->app_id,
                         'code' => $question->code,
-                        'type' => $question->level,
+                        'level' => $question->level,
                         'description' => $question->description,
                         'attachment' => $question->attachment,
                         'choices' => $question->choices,
                     ]
                 )
                 ->all(),
+            'updated_by' => $measuring_instrument_query->updated_by,
+            'updated_at' => $measuring_instrument_query->updated_at,
         ];
     }
 }

@@ -17,7 +17,7 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'description' => $question->description,
-                    'type' => ucwords($question->questionCategories->type),
+                    'type' => $question->questionCategories->type,
                     'level' => $question->level,
                 ]
             )
@@ -32,6 +32,29 @@ class QuestionServices
             'previous_page_url' => $list_of_question_query->previousPageUrl(),
             'next_page_url' => $list_of_question_query->nextPageUrl(),
         ];
+
+        return $list_of_question;
+    }
+
+    public function getQuestionByCategory($type = null)
+    {
+        $question_category_query = Question::with('questionCategories')
+            ->whereHas('questionCategories', function ($query) use ($type) {
+                $query->where('type', $type);
+            })
+            ->get();
+
+        $list_of_question = $question_category_query
+            ->transform(
+                fn($question) => (object) [
+                    'id' => $question->app_id,
+                    'code' => $question->code,
+                    'level' => $question->level,
+                    'description' => $question->description,
+                    'choices' => $question->choices,
+                ]
+            )
+            ->all();
 
         return $list_of_question;
     }

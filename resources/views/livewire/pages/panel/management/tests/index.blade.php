@@ -228,7 +228,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div :class="isCollapsed ? 'rotate-90' : 'rotate-0'">
                                     <x-icon-chevron-right
                                         height="17"
-                                        class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1Frotate-902937]"
+                                        class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
                                     />
                                 </div>
                             </div>

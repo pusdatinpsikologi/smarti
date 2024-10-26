@@ -16,6 +16,7 @@
         "livewire/livewire": "^3.4",
         "livewire/volt": "^1.0",
         "maatwebsite/excel": "^3.1",
+        "mews/purifier": "^3.4",
         "openspout/openspout": "^4.24",
         "parables/laravel-cuid2": "^1.0",
         "resend/resend-php": "^0.12.0",
