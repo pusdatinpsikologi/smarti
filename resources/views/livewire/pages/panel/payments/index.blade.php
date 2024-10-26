@@ -174,8 +174,8 @@ new #[Layout('layouts.app')] class extends Component {
                         text="{{ $item->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                         icon="{{ $item->status == 'paid' ? 'check' : 'hourglass' }}"
                         :classNames="[
-                            'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-[#115E59]' : 'text-[#854D0E]'),
-                            'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-[#CCFBF1] text-[#115E59]' : 'bg-[#FEF9C3] text-[#854D0E]')
+                            'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-[#854D0E]'),
+                            'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-[#CCFBF1] text-tertiary-green' : 'bg-[#FEF9C3] text-[#854D0E]')
                         ]"
                     />
                 </div>
@@ -324,8 +324,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 text="{{ $this->modalData->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                                 icon="{{ $this->modalData->status == 'paid' ? 'check' : 'hourglass' }}"
                                 :classNames="[
-                                    'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-[#115E59]' : 'text-[#854D0E]'),
-                                    'container' => '' . ($this->modalData->status == 'paid' ? 'bg-[#CCFBF1] text-[#115E59]' : 'bg-[#FEF9C3] text-[#854D0E]')
+                                    'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-[#854D0E]'),
+                                    'container' => '' . ($this->modalData->status == 'paid' ? 'bg-[#CCFBF1] text-tertiary-green' : 'bg-[#FEF9C3] text-[#854D0E]')
                                 ]"
                             />
                         @endif

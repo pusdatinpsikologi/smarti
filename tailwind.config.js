@@ -41,6 +41,8 @@ export default {
                 'medium-green': '#CFE9DA',
                 'solid-green': '#11ae5c',
                 'light-yellow': '#FEFDF5',
+                'tertiary-green': '#115E59',
+                'tertiary-red': '#991B1B',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',

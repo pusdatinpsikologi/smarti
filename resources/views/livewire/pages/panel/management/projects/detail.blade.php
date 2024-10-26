@@ -104,9 +104,9 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         <div class="flex w-fit flex-col items-center justify-center gap-y-4">
             <button
-                class="flex items-center justify-center gap-x-[10px] rounded-lg border border-[#991B1B] bg-transparent px-3 py-3 text-[15px] font-medium text-[#991B1B]"
+                class="border-tertiary-red text-tertiary-red flex items-center justify-center gap-x-[10px] rounded-lg border bg-transparent px-3 py-3 text-[15px] font-medium"
             >
-                <x-icon-trash-2 class="text-[#991B1B]" />
+                <x-icon-trash-2 class="text-tertiary-red" />
                 Hapus Proyek
             </button>
             <button
@@ -155,7 +155,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <td class="px-4 py-2">
                         {{ $this->getScheduledTest($scheduled_test->start_time, $scheduled_test->start_time, $scheduled_test->end_time) }}
                     </td>
-                    <td class="px-4 py-2">
+                    <td
+                        @class([
+                            'px-4 py-2 font-semibold',
+                            'text-tertiary-green' => $scheduled_test->status === 'activated',
+                            'text-tertiary-red' => $scheduled_test->status === 'deactivated',
+                        ])
+                    >
                         {{ $scheduled_test->status === 'activated' ? 'Aktif' : 'Tidak aktif' }}
                     </td>
                 </tr>

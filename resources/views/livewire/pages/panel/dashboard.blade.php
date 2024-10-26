@@ -152,7 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="shrink-0">
                                 <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
-                                <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
+                                <p class="text-tertiary-red text-xs font-bold" id="timer">03:02:23</p>
                                 <input type="hidden" value="{{ 7200 }}" />
                             </div>
                         </div>
@@ -383,7 +383,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="">
                         <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
-                        <p class="text-sm font-bold text-[#991B1B]" id="timer-modal">03:01:28</p>
+                        <p class="text-tertiary-red text-sm font-bold" id="timer-modal">03:01:28</p>
                     </div>
                 </div>
                 <hr class="mb-[29px] mt-4" />

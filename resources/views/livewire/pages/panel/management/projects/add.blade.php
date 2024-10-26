@@ -440,7 +440,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="flex flex-1 items-center justify-end">
                                         <div
                                             wire:click="deleteModalHandler('{{ json_encode($item) }} ',  'Staff')"
-                                            class="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[#991B1B] bg-white text-xs text-[#991B1B]"
+                                            class="border-tertiary-red text-tertiary-red flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border bg-white text-xs"
                                         >
                                             -
                                         </div>

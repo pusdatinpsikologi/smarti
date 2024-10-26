@@ -109,7 +109,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex flex-col">
                                     <span class="font-medium text-tertiary-gray">Status Pembayaran</span>
-                                    <span class="font-bold text-[#991B1B]">Belum Lunas</span>
+                                    <span class="text-tertiary-red font-bold">Belum Lunas</span>
                                 </div>
                             </div>
                         </div>
