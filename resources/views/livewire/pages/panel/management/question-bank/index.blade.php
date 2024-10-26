@@ -109,8 +109,6 @@ new #[Layout('layouts.app')] class extends Component {
                     : 0,
             ],
         ];
-
-        $this->tabSelected = $this->tabSelected;
     }
 
     #[On('changeTab')]
@@ -173,6 +171,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->dateService->getFormattedDates($date);
     }
+
+    function goToMeasuringInstrumentCreatePage()
+    {
+        $this->redirectRoute('measuring-instrument/create', navigate: true);
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px]">
@@ -218,19 +221,19 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             @if ($this->tabSelected == 'questions_bank')
-                <button
-                    class="h-full rounded-lg bg-blue-ui px-3 text-white"
+                <x-buttons.primary-button
+                    class="px-4 py-[14px] text-[15px] text-white"
                     wire:click="modalHandler('questionTypeModalState')"
                 >
-                    Buat Soal baru
-                </button>
+                    {{ __('Buat Soal baru') }}
+                </x-buttons.primary-button>
             @else
-                <a
-                    href="/measuring-instrument/create"
-                    class="flex h-full items-center rounded-lg bg-blue-ui px-3 text-white"
+                <x-buttons.primary-button
+                    class="px-4 py-[14px] text-[15px] text-white"
+                    wire:click="goToMeasuringInstrumentCreatePage"
                 >
-                    Buat Alat Ukur
-                </a>
+                    {{ __('Buat Alat Ukur baru') }}
+                </x-buttons.primary-button>
             @endif
         </div>
 

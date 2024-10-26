@@ -112,10 +112,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         switch ($this->selectedQuestionType) {
             case 'multiple_choice':
-                $this->questionType = QuestionType::MULTIPLE_CHOICE_IMAGE;
+                $this->questionType = QuestionType::MULTIPLE_CHOICE_TEXT;
                 break;
             case 'multiple_choice_reading':
-                $this->questionType = QuestionType::MULTIPLE_CHOICE_TEXT;
+                $this->questionType = QuestionType::MULTIPLE_CHOICE_IMAGE;
                 break;
             case 'essay':
                 $this->questionType = QuestionType::ESSAY;
@@ -128,12 +128,14 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
         }
 
-        $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
-            $this->questionType->value,
-        );
+        if ($this->questionType != null) {
+            $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
+                $this->questionType->value,
+            );
 
-        $this->questionsOptions = $this->questionService->getQuestionByCategory($this->questionType);
-        $this->selectedQuestion = $this->questionsOptions[0]; // retrieve the first question
+            $this->questionsOptions = $this->questionService->getQuestionByCategory($this->questionType);
+            $this->selectedQuestion = $this->questionsOptions[0]; // retrieve the first question
+        }
     }
 
     public function selectQuestionHandler($code)
@@ -237,19 +239,21 @@ new #[Layout('layouts.app')] class extends Component {
             :description="'Pilih instruksi untuk alat ukur ini atau buat instruksi baru'"
         >
             <div class="flex w-full space-x-[10px]">
-                <button
-                    class="flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui"
+                <x-buttons.primary-button
+                    :disabled="$this->selectedQuestionType === null ? true : false"
+                    class="flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('selectInstructionsModalState')"
                 >
                     Pilih Instruksi
                     <x-icon-chevron-right class="h-4 w-4" />
-                </button>
-                <button
-                    class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui"
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('isCreateNewInstructions')"
                 >
                     Buat Instruksi Baru
-                </button>
+                </x-buttons.primary-button>
             </div>
 
             {{-- Available instructions --}}
@@ -364,13 +368,14 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if (empty($filteredQuestion))
                 <x-icon-e-commerce-03 />
-                <button
-                    class="flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-3 text-[15px] text-blue-ui"
+                <x-buttons.primary-button
+                    :disabled="$this->selectedQuestionType === null ? true : false"
+                    class="flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('selectQuestionModalState')"
                 >
                     <x-icon-plus />
                     Tambah Soal
-                </button>
+                </x-buttons.primary-button>
             @else
                 <div class="w-full space-y-[15px]">
                     @foreach ($filteredQuestion as $item)
@@ -444,7 +449,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
                 <div class="flex w-full items-center justify-between">
-                    <x-badge name="Tipe Soal: Pilihan Ganda" class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs" />
+                    <x-badge name="Tipe Soal: {{$this->questionType}}" class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs" />
                     <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                 </div>
                 <div class="mt-5 flex w-full flex-col gap-y-[15px]">
@@ -523,7 +528,10 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar w-1/2 overflow-y-auto bg-[#F5F5F5] px-[30px] pt-[30px]">
                         <h2 class="font-quicksand text-3xl font-bold">Pilih Bank Soal</h2>
                         <div class="flex w-full items-center justify-between">
-                            <x-badge name="Tipe Soal: Pilihan Ganda" class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs" />
+                            <x-badge
+                                name="Tipe Soal: {{$this->questionType}}"
+                                class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs"
+                            />
                             <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                         </div>
                         {{-- card --}}
@@ -555,7 +563,16 @@ new #[Layout('layouts.app')] class extends Component {
                                         </p>
                                         <p class="text-xs text-[#6B7280]">
                                             Level
-                                            <span class="font-bold text-blue-ui">{{ $question->level }}</span>
+                                            <span
+                                                @class([
+                                                    'font-bold',
+                                                    'text-solid-green' => $question->level === 'Easy',
+                                                    'text-yellow-ui' => $question->level === 'Medium',
+                                                    'text-solid-red' => $question->level === 'Hard',
+                                                ])
+                                            >
+                                                {{ $question->level }}
+                                            </span>
                                         </p>
                                     </div>
                                     <hr class="my-[5px]" />
@@ -579,7 +596,16 @@ new #[Layout('layouts.app')] class extends Component {
                             </p>
                             <p class="text-xs text-[#6B7280]">
                                 Level
-                                <span class="font-bold text-blue-ui">{{ $this->selectedQuestion->level }}</span>
+                                <span
+                                    @class([
+                                        'font-bold',
+                                        'text-solid-green' => $this->selectedQuestion->level === 'Easy',
+                                        'text-yellow-ui' => $this->selectedQuestion->level === 'Medium',
+                                        'text-solid-red' => $this->selectedQuestion->level === 'Hard',
+                                    ])
+                                >
+                                    {{ $this->selectedQuestion->level }}
+                                </span>
                             </p>
                         </div>
                         <hr />

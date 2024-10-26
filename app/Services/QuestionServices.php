@@ -17,7 +17,7 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'description' => $question->description,
-                    'type' => ucwords($question->questionCategories->type),
+                    'type' => $question->questionCategories->type,
                     'level' => $question->level,
                 ]
             )
