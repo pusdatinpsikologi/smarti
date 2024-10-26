@@ -7,9 +7,9 @@ use App\Models\Question;
 
 class QuestionServices
 {
-    public function getAllQuestions($page)
+    public function getAllQuestions($page, $offset)
     {
-        $list_of_question_query = Question::with('questionCategories')->paginate(5, ['*'], 'page', $page);
+        $list_of_question_query = Question::with('questionCategories')->paginate($offset, ['*'], 'page', $page);
 
         $question_metadata = collect($list_of_question_query->items())
             ->transform(

@@ -79,10 +79,11 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->list_of_question = $this->questionService->getAllQuestions($this->page);
+        $this->list_of_question = $this->questionService->getAllQuestions($this->page, $this->questionItemsPerPage);
 
         $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
             $this->measuring_instrument_page,
+            $this->measuringInstrumentItemsPerPage,
         );
 
         $this->tab = [
@@ -135,7 +136,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->tabSelected === 'questions_bank') {
             $this->page = $page;
             $this->questionCurrentPage = $page;
-            $this->list_of_question = $this->questionService->getAllQuestions($this->page);
+            $this->list_of_question = $this->questionService->getAllQuestions($this->page, $this->questionItemsPerPage);
         }
 
         if ($this->tabSelected === 'measuring_instruments') {
@@ -143,6 +144,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->measuringInstrumentCurrentPage = $page;
             $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
                 $this->measuring_instrument_page,
+                $this->measuringInstrumentItemsPerPage,
             );
         }
     }
@@ -175,6 +177,23 @@ new #[Layout('layouts.app')] class extends Component {
     function goToMeasuringInstrumentCreatePage()
     {
         $this->redirectRoute('measuring-instrument/create', navigate: true);
+    }
+
+    #[On('changeSelectedOption')]
+    public function selectItemPerPage($value)
+    {
+        if ($this->tabSelected === 'questions_bank') {
+            $this->questionItemsPerPage = (int) $value;
+            $this->list_of_question = $this->questionService->getAllQuestions($this->page, $this->questionItemsPerPage);
+        }
+
+        if ($this->tabSelected === 'measuring_instruments') {
+            $this->measuringInstrumentItemsPerPage = (int) $value;
+            $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
+                $this->measuring_instrument_page,
+                $this->measuringInstrumentItemsPerPage,
+            );
+        }
     }
 }; ?>
 
@@ -211,9 +230,9 @@ new #[Layout('layouts.app')] class extends Component {
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
                 <div class="" x-data="{ isDropdownOpen: false }">
                     <livewire:components.custom-selectbox
-                        :selectedOption="$this->questionItemsPerPage"
+                        :selectedOption="$this->tabSelected == 'questions_bank' ? $this->questionItemsPerPage : $this->measuringInstrumentItemsPerPage"
                         :options="$this->filterOptions"
-                        :is_card_filter="true"
+                        :is_card_filter="false"
                     />
                 </div>
                 <div class="" x-data="{ isDropdownOpen: false }">

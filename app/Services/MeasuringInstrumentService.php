@@ -13,10 +13,10 @@ class MeasuringInstrumentService
     {
     }
 
-    public function getAllMeasuringInstruments($page)
+    public function getAllMeasuringInstruments($page, $offset)
     {
         $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(
-            5,
+            $offset,
             ['*'],
             'page',
             $page
