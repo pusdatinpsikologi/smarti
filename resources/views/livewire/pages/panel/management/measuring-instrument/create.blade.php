@@ -4,10 +4,14 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Enums\QuestionType;
+use App\Services\QuestionServices;
+use App\Services\QuestionCategoryService;
 use App\Services\MeasuringInstrumentService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $measuringInstrumentService;
+    private $questionCategoryService;
+    private $questionService;
 
     // reference data
     public $breadcrumbs = [];
@@ -30,14 +34,20 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedQuestion;
     public $isCreateNewInstructions;
 
-    public function boot(MeasuringInstrumentService $measuringInstrumentService)
-    {
+    public function boot(
+        MeasuringInstrumentService $measuringInstrumentService,
+        QuestionServices $questionService,
+        QuestionCategoryService $questionCategoryService,
+    ) {
         $this->measuringInstrumentService = $measuringInstrumentService;
+        $this->questionService = $questionService;
+        $this->questionCategoryService = $questionCategoryService;
     }
 
     public function mount()
     {
-        $this->list_of_instruction = $this->measuringInstrumentService->getInstructionByQuestionType();
+        $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType('fill in the blank');
+        $this->questionsOptions = $this->questionService->getQuestionByCategory();
 
         $this->questionTypeOptions = [
             (object) [
@@ -66,6 +76,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'icon' => 'thumbs-up',
             ],
         ];
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Alat Ukur',
@@ -78,6 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
         $this->selectInstructionsArray = [
             (object) [
                 'isSelected' => false,
@@ -92,88 +104,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'title' => 'Cara Pengerjaan Working memory',
             ],
         ];
-        $this->questionsOptions = [
-            (object) [
-                'kode_soal' => 'Q001',
-                'level' => 'mudah',
-                'description' =>
-                    'waktu dengan perhatikan analisis analisis teliti akurat jawaban mungkin berhati-hati soal teliti analisis pastikan perhatikan gunakan secara pastikan jangan opsi dengan jawaban',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q002',
-                'level' => 'medium',
-                'description' =>
-                    'pastikan efisien strategi dulu strategi gunakan pilih waktu tergesa-gesa perhatikan pilih opsi pemecahan jangan pilih pilih jawab opsi pastikan jawaban jangan benar',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q003',
-                'level' => 'susah',
-                'description' =>
-                    'kerjakan berhati-hati pastikan dulu waktu perhatikan tergesa-gesa berhati-hati efisien waktu dulu pastikan waktu gunakan jawaban kerjakan gunakan jawab perhatikan akurat analisis waktu dengan opsi teliti',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q004',
-                'level' => 'mudah',
-                'description' =>
-                    'petunjuk akurat sebaik pemecahan gunakan analisis benar opsi jangan tergesa-gesa secara pemecahan gunakan waktu masalah dengan petunjuk jangan benar akurat perhatikan soal dengan mungkin dengan pilih pemecahan sebaik',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q005',
-                'level' => 'medium',
-                'description' =>
-                    'perhatikan perhatikan gunakan gunakan baca tergesa-gesa secara masalah gunakan akurat opsi strategi tergesa-gesa efisien teliti baca secara perhatikan efisien petunjuk secara gunakan mungkin jangan waktu waktu',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q006',
-                'level' => 'susah',
-                'description' =>
-                    'waktu baca gunakan jawaban baca soal mungkin mungkin benar pastikan kerjakan analisis masalah jawaban masalah secara pemecahan gunakan jawab gunakan pemecahan',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q007',
-                'level' => 'mudah',
-                'description' =>
-                    'jawab strategi kerjakan secara strategi masalah strategi akurat jawab jangan perhatikan jawab berhati-hati efisien jawab baca jawaban gunakan efisien jawaban benar efisien pemecahan kerjakan dengan',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q008',
-                'level' => 'medium',
-                'description' =>
-                    'pastikan pilih soal gunakan soal mungkin perhatikan teliti akurat efisien akurat sebaik mungkin berhati-hati teliti secara pemecahan baca dulu jawaban kerjakan teliti kerjakan masalah secara',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q009',
-                'level' => 'susah',
-                'description' =>
-                    'mungkin kerjakan opsi baca dulu dulu perhatikan kerjakan perhatikan sebaik analisis strategi opsi analisis masalah opsi pastikan baca opsi pemecahan',
-                'isSelected' => false,
-            ],
-            (object) [
-                'kode_soal' => 'Q010',
-                'level' => 'mudah',
-                'description' =>
-                    'jangan pastikan soal masalah dulu perhatikan opsi analisis perhatikan secara dulu dulu opsi waktu dulu jawaban baca gunakan teliti petunjuk perhatikan waktu teliti dulu gunakan dengan',
-                'isSelected' => false,
-            ],
-        ];
-        $this->selectedQuestion = $this->questionsOptions[0];
     }
-    public function accordionHandler($identifier, $path)
-    {
-        foreach ($this->$path as $key => $item) {
-            if ($key == $identifier) {
-                $item->isSelected = ! $item->isSelected;
-            }
-        }
-    }
+
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
@@ -196,14 +128,12 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
         }
 
-        $this->list_of_instruction = $this->measuringInstrumentService->getInstructionByQuestionType(
-            $this->questionType,
+        $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
+            $this->questionType->value,
         );
-    }
 
-    public function debug()
-    {
-        dd($this->questionsOptions, false);
+        $this->questionsOptions = $this->questionService->getQuestionByCategory($this->questionType);
+        $this->selectedQuestion = $this->questionsOptions[0]; // retrieve the first question
     }
 
     public function selectQuestionHandler($code)
@@ -216,15 +146,16 @@ new #[Layout('layouts.app')] class extends Component {
             return $item;
         });
     }
+
     public function displayQuestion($object)
     {
         $questionObject = json_decode($object);
         $this->selectedQuestion = $questionObject;
     }
+
     public function deleteModalHandler($data, $title)
     {
         $item = json_decode($data);
-        // dd($item['nama']);
         $this->deleteModalData = (object) [
             'title' => $title,
             'message' => $item->title,
@@ -232,6 +163,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->deleteModalState = true;
     }
+
     #[On('delete')]
     function delete(string $title, $data = null, bool $close = false)
     {
@@ -242,11 +174,13 @@ new #[Layout('layouts.app')] class extends Component {
             $this->deleteModalState = false;
         }
     }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
         $this->redirectIntended('/question-bank', navigate: true);
     }
+
     public function selectInstruction($key)
     {
         $this->selectedInstructions = $this->selectInstructionsArray[$key];
@@ -259,7 +193,7 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">Buat Alat Ukur Baru</h2>
     <div class="*:mb-[30px]">
         <div class="w-full">
-            <p class="mb-[10px] text-[14px] font-semibold" wire:click="debug">Nama Alat Ukur</p>
+            <p class="mb-[10px] text-[14px] font-semibold">Nama Alat Ukur</p>
             <input
                 type="text"
                 name="multiple_choice_text"
@@ -317,6 +251,7 @@ new #[Layout('layouts.app')] class extends Component {
                     Buat Instruksi Baru
                 </button>
             </div>
+
             {{-- Available instructions --}}
             @if (! is_null($this->selectedInstructions))
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
@@ -402,7 +337,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="mt-5" />
                     <button
                         class="mt-5 h-fit rounded-lg border border-blue-ui px-3 py-2 text-[15px] font-semibold text-blue-ui"
-                        wire:click="debug"
                     >
                         Simpan Insturksi
                     </button>
@@ -420,11 +354,13 @@ new #[Layout('layouts.app')] class extends Component {
             :title="'Soal'"
             :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
         >
-            @php
+            {{--
+                @php
                 $filteredQuestion = array_filter($this->questionsOptions, function ($item) {
-                    return $item->isSelected;
+                return $item->isSelected;
                 });
-            @endphp
+                @endphp
+            --}}
 
             @if (empty($filteredQuestion))
                 <x-icon-e-commerce-03 />
@@ -490,10 +426,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
         </x-cards.project-group-card>
-        <button
-            class="mt-5 h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white"
-            wire:click="debug"
-        >
+        <button class="mt-5 h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white">
             Simpan Alat Ukur
         </button>
         <button class="ml-[10px] h-fit px-3 py-3 text-[15px] text-[#6B7280]">Batal</button>
@@ -520,7 +453,6 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:key="{{ $instruction->id }}"
                             x-data="{ isCollapsed: false }"
                             class="h-fit w-full cursor-pointer rounded-xl odd:bg-white even:bg-[#ECF3F8]"
-                            wire:click="accordionHandler('{{ $index }}', 'selectInstructionsArray')"
                         >
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFE9DA]">
@@ -595,31 +527,35 @@ new #[Layout('layouts.app')] class extends Component {
                             <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                         </div>
                         {{-- card --}}
-                        @foreach ($this->questionsOptions as $item)
+                        @foreach ($this->questionsOptions as $question)
                             <div
                                 class="my-[10px] flex h-[75px] w-full cursor-pointer overflow-hidden rounded-xl border shadow-sm"
-                                wire:click="displayQuestion('{{ json_encode($item) }}')"
+                                wire:click="displayQuestion('{{ json_encode($question) }}')"
                             >
                                 <div
-                                    class="{{ $item->isSelected ? 'bg-[#D6F2EC]' : 'bg-[#CFDEE9]' }} flex h-full w-[62px] shrink-0 items-center justify-center"
+                                    {{-- class="{{ $item->isSelected ? 'bg-[#D6F2EC]' : 'bg-[#CFDEE9]' }} flex h-full w-[62px] shrink-0 items-center justify-center" --}}
+                                    class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]"
                                 >
-                                    @if ($item->isSelected)
+                                    {{--
+                                        @if ($item->isSelected)
                                         <x-icon-check class="h-[34px] w-[34px] text-[#000000]" />
-                                    @else
+                                        @else
                                         <x-icon-file-text class="h-[34px] w-[34px] text-[#000000]" />
-                                    @endif
+                                        @endif
+                                    --}}
                                 </div>
                                 <div
-                                    class="{{ $item->isSelected ? 'bg-[#F9FFFE]' : 'bg-white' }} flex max-w-full flex-col justify-center overflow-hidden px-5"
+                                    {{-- class="{{ $item->isSelected ? 'bg-[#F9FFFE]' : 'bg-white' }} flex max-w-full flex-col justify-center overflow-hidden px-5" --}}
+                                    class="flex w-full max-w-full flex-col justify-center overflow-hidden bg-white px-5"
                                 >
                                     <div class="flex gap-x-10">
                                         <p class="text-xs text-[#6B7280]">
                                             Kode Soal
-                                            <span class="font-bold text-blue-ui">{{ $item->kode_soal }}</span>
+                                            <span class="font-bold text-blue-ui">{{ $question->code }}</span>
                                         </p>
                                         <p class="text-xs text-[#6B7280]">
                                             Level
-                                            <span class="font-bold text-blue-ui">{{ $item->level }}</span>
+                                            <span class="font-bold text-blue-ui">{{ $question->level }}</span>
                                         </p>
                                     </div>
                                     <hr class="my-[5px]" />
@@ -627,18 +563,19 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p
                                         class="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                     >
-                                        {{ $item->description }}
+                                        {{ $question->description }}
                                     </p>
                                 </div>
                             </div>
                         @endforeach
                     </div>
-                    {{-- right --}}
+
+                    {{-- QUESTION DETAIL --}}
                     <div class="thin-scrollbar w-1/2 space-y-5 overflow-hidden overflow-y-auto bg-white p-[30px]">
                         <div class="flex gap-x-10">
                             <p class="text-xs text-[#6B7280]">
                                 Kode Soal
-                                <span class="font-bold text-blue-ui">{{ $this->selectedQuestion->kode_soal }}</span>
+                                <span class="font-bold text-blue-ui">{{ $this->selectedQuestion->code }}</span>
                             </p>
                             <p class="text-xs text-[#6B7280]">
                                 Level
@@ -653,30 +590,30 @@ new #[Layout('layouts.app')] class extends Component {
                             </p>
                         </div>
                         <hr />
-                        <ul class="w-fit list-decimal pl-[20px] text-[15px]">
-                            <li>Validitas</li>
-                            <li class="relative">
-                                <span class="font-bold text-[#009F7D]">Kepribadian</span>
-                                <span class="absolute left-[110%] top-0 rounded-full bg-[#CCFBF1] p-1">
-                                    <x-icon-check class="h-3 w-3 text-[#115E59]" />
-                                </span>
-                            </li>
-                            <li>Reliabilitas</li>
-                            <li>Bakat</li>
-                            <li>Minat</li>
-                        </ul>
 
-                        @if ($this->selectedQuestion->isSelected)
+                        @if (empty($this->selectedQuestion->choices->items))
+                            <p>Tidak ada jawaban yang tersedia</p>
+                        @endif
+
+                        @if ($this->selectedQuestion->choices->items)
+                            @foreach ($this->selectedQuestion->choices->items as $item)
+                                <div wire:key="{{ $item->id }}" class="flex gap-x-10">
+                                    <p>{{ $item->text }}</p>
+                                </div>
+                            @endforeach
+                        @endif
+
+                        @if ($this->selectedQuestion)
                             <button
                                 class="h-fit rounded-lg border border-[#EF4444] px-3 py-3 text-[15px] font-semibold text-[#EF4444]"
-                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->kode_soal }}')"
+                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->code }}')"
                             >
                                 Batalkan
                             </button>
                         @else
                             <button
                                 class="h-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
-                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->kode_soal }}')"
+                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->code }}')"
                             >
                                 Pilih Soal Ini
                             </button>
