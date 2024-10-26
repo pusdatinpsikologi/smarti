@@ -40,7 +40,7 @@ class ProjectServices
 
     public function getProjectById(string $projectId)
     {
-        $project_query = Project::with(['companies', 'users', 'scheduledTests.tests'])
+        $project_query = Project::with(['companies', 'users.roles', 'scheduledTests.tests'])
             ->where('app_id', $projectId)
             ->first();
 
