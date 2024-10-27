@@ -14,17 +14,24 @@ class AssignRolesToB2BAdmin extends Seeder
      */
     public function run(): void
     {
-        $user = User::find(1);
+        $this->assignRole(1);
+        $this->assignRole(2);
+        $this->assignRole(3);
+    }
+
+    public function assignRole(int $userId)
+    {
+        $user = User::find($userId);
 
         $role = Role::findByName('B2B Admin');
 
         $permissions = [
-            Permission::findByName('view-monitoring-test'),
-            Permission::findByName('view-invoices'),
+            Permission::findByName('view-payments'),
             Permission::findByName('view-vouchers'),
-            Permission::findByName('view-question-bank'),
-            Permission::findByName('view-tests'),
-            Permission::findByName('view-projects'),
+            Permission::findByName('view-invoices'),
+            Permission::findByName('view-digital-psychotest'),
+            Permission::findByName('view-favorite-tests'),
+            Permission::findByName('view-monitoring-test'),
             Permission::findByName('view-access'),
         ];
 
