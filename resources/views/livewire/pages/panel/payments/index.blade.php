@@ -449,23 +449,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
                                 <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
                             </div>
-                            <ol class="w-[90%] flex-1 list-decimal *:ml-5 *:text-[#6B7280]">
-                                <li>Mohon gunakan browser Mozilla Firefox atau Google Chrome versi terbaru.</li>
-                                <li>
-                                    Spesifikasi minimum Laptop/PC
-                                    <br />
-                                    • Prosessor Core i3/setara
-                                    <br />
-                                    • RAM 4GB
-                                </li>
-                                <li>Mohon tutup tab lain pada browser yang aktif.</li>
-                                <li>Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe, zoom..</li>
-                                <li>Pastikan koneksi internet dan jaringan dalam kondisi stabil.</li>
-                                <li>
-                                    iap Subtes memiliki batasan waktu. Jawaban akan auto submit dan berlanjut pada
-                                    subtes berikutnya, jika waktu pengerjaan Subtes melewati batas waktu yang ditentukan
-                                </li>
-                            </ol>
+                            <x-technical-implementation class="w-[90%] flex-1" />
                         </div>
                     @endif
                 </div>

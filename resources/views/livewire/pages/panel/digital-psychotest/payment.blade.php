@@ -4,26 +4,30 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTestServices;
+use App\Services\DateService;
+use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
 
-    private $testServices;
+    private $dateService;
+    private $digitalPsychotestService;
     public $test;
     public $breadcrumbs = [];
 
-    public function boot()
+    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
     {
-        $this->testServices = new MyTestServices();
+        $this->digitalPsychotestService = $digitalPsychotestService;
+        $this->dateService = $dateService;
     }
 
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Tes Tersedia',
@@ -44,23 +48,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectIntended('/digital-psychotest', navigate: true);
     }
 
-    public function getPurchasedTest()
+    public function getScheduledDate($date)
     {
-        $my_test[] = $this->test;
+        return $this->dateService->getFormattedDates($date);
+    }
 
-        if (Session::has('my-test')) {
-            $existingTests = Session::get('my-test');
-
-            $my_test = array_merge($existingTests, $my_test);
-        }
-
-        $my_test = $this->testServices->setPurchasedTest($my_test);
-        Session::put('my-test', $my_test);
+    public function getScheduledTime($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
     public function checkPayment()
     {
-        $this->getPurchasedTest();
         $this->redirectRoute('digital-psychotest/{id}/detail/status', $this->testId, navigate: true);
     }
 }; ?>
@@ -123,13 +122,14 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="" wire:click="setFavoriteTest('{{ $test->id }}')">
                         <x-bookmark-svg
                             stroke="#1982D2"
-                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                            {{-- fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}" --}}
+                            fill="none"
                             width="20px"
                             height="20px"
                         />
                     </div>
                 </div>
-                <p class="text-sm font-normal">
+                <p class="text-justify text-sm font-normal">
                     {{ $test->description }}
                 </p>
                 <div class="flex items-center">
@@ -140,12 +140,16 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="">
                         <div class="mb-[8px] flex">
                             <x-icon-calendar-check-2 />
-                            <p class="ms-[8px] text-sm font-medium">19 Agustus 2024</p>
+                            <p class="ms-[8px] text-sm font-medium">
+                                {{ $this->getScheduledDate($test->start_time) }}
+                            </p>
                         </div>
                         <div class="flex">
                             <x-icon-clock-5 class="h-[16px] w-[16px]" />
 
-                            <p class="ms-[8px] text-sm font-medium">09.00 - 10.00 WIB</p>
+                            <p class="ms-[8px] text-sm font-medium">
+                                {{ $this->getScheduledTime($test->start_time, $test->end_time) }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -186,16 +190,19 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
-                            <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
+                            <li
+                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                                wire:key="{{ $subtest->id }}"
+                            >
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                                {{ $subtest->measuring_instrument }}
+                                {{ $subtest->name }}
                             </li>
                         @endforeach
                     </ul>
 
                     <dt class="font-semibold">Total Waktu</dt>
 
-                    <dd>± 50 menit - 1 jam</dd>
+                    <dd>{{ $test->duration }} menit</dd>
                 </dl>
             </div>
 
@@ -210,11 +217,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="w-full" />
                     </h4>
                     <p class="text-gray-500">
-                        Tes psikologi adalah prosedur yang digunakan untuk mengukur dan mengevaluasi berbagai aspek
-                        psikologi seseorang, seperti kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental
-                        lainnya. Tujuan dari tes ini adalah untuk mendapatkan informasi yang tidak bias tentang
-                        karakteristik dan potensi psikologis seseorang sehingga mereka dapat lebih memahami diri mereka
-                        lebih baik.
+                        {{ $test->description }}
                     </p>
                     <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
                         Jadwal Tes
@@ -224,12 +227,12 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="inline-flex items-center">
                             <x-icon-calendar-check class="h-4 w-4" />
                             <span class="ml-2">
-                                {{ $this->test->start_date }}
+                                {{ $this->getScheduledDate($test->start_time) }}
                             </span>
                         </p>
                         <p class="inline-flex items-center">
                             <x-icon-clock-5 class="h-4 w-4" />
-                            <span class="ml-2">09.00 - 10.00 WIB</span>
+                            <span class="ml-2">{{ $this->getScheduledTime($test->start_time, $test->end_time) }}</span>
                         </p>
                     </blockquote>
 
@@ -237,24 +240,7 @@ new #[Layout('layouts.app')] class extends Component {
                         Teknis Pelaksanaan
                         <hr class="w-full" />
                     </h4>
-
-                    <ol class="ml-5 list-decimal text-tertiary-gray">
-                        <li>Mohon gunakan browser Mozilla Firefox atau Google Chrome versi terbaru.</li>
-                        <li>
-                            Spesifikasi minimum Laptop/PC
-                            <ul class="ml-4 list-disc">
-                                <li>Prosessor Core i3/setara</li>
-                                <li>RAM 4GB</li>
-                            </ul>
-                        </li>
-                        <li>Mohon tutup tab lain pada browser yang aktif.</li>
-                        <li>Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe, zoom.</li>
-                        <li>Pastikan koneksi internet dan jaringan dalam kondisi stabil.</li>
-                        <li>
-                            Tiap Subtes memiliki batasan waktu. Jawaban akan auto submit dan berlanjut pada subtes
-                            berikutnya, jika waktu pengerjaan Subtes melewati batas waktu yang ditentukan.
-                        </li>
-                    </ol>
+                    <x-technical-implementation />
                 </div>
             </div>
         </div>
@@ -309,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <strong class="text-lg font-bold">
                                 Rp
                                 <span>
-                                    {{ number_format($test->price + $test->price / 10, 0, ',', '.') }}
+                                    @currency($test->price + $test->price / 10)
                                 </span>
                             </strong>
                         </dd>

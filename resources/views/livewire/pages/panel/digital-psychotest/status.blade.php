@@ -4,7 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTestServices;
+use App\Services\DigitalPsychotestService;
 use App\Services\UserPermissionsService;
 use Livewire\Attributes\Locked;
 
@@ -12,22 +12,23 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
 
-    private $testServices;
+    private $digitalPsychotestService;
     private $userPermissionService;
 
     public $test;
     public $breadcrumbs = [];
 
-    public function boot()
+    public function boot(DigitalPsychotestService $digitalPsychotestService)
     {
-        $this->testServices = new MyTestServices();
+        $this->digitalPsychotestService = $digitalPsychotestService;
         $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Tes Tersedia',
@@ -48,24 +49,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectIntended('/digital-psychotest', navigate: true);
     }
 
-    public function getPurchasedTest()
-    {
-        $my_test[] = $this->test;
-
-        if (Session::has('my-test')) {
-            $existingTests = Session::get('my-test');
-
-            $my_test = array_merge($existingTests, $my_test);
-        }
-
-        $my_test = $this->testServices->setPurchasedTest($my_test);
-        Session::put('my-test', $my_test);
-    }
-
     public function viewTest()
     {
-        $this->getPurchasedTest();
-
         $is_B2B_admin = $this->userPermissionService->checkUserRole('B2B Admin');
         $route_name = $is_B2B_admin ? 'monitoring' : 'my-test';
 
@@ -124,9 +109,8 @@ new #[Layout('layouts.app')] class extends Component {
             <blockquote class="mt-8 text-center">
                 <h5 class="text-xl">Pembayaran Berhasil</h5>
                 <h6 class="text-3xl font-semibold">
-                    Rp
                     <span>
-                        {{ number_format($test->price, 0, ',', '.') }}
+                        @currency($test->price)
                     </span>
                 </h6>
             </blockquote>
