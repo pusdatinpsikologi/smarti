@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Company;
+use App\Models\ScheduledTest;
+
+class DigitalPsychotestService
+{
+    /**
+     * Create a new class instance.
+     */
+    public function __construct()
+    {
+    }
+
+    public function getAllDigitalPsychotestByCompany($companyId)
+    {
+        $digital_psychotest_query = Company::with('scheduledTests')->where('app_id', $companyId)->get();
+
+        $digital_psychotest = $digital_psychotest_query
+            ->flatMap(function ($company) {
+                return $company->scheduledTests;
+            })
+            ->transform(
+                fn($scheduled_test) => (object) [
+                    'id' => $scheduled_test->app_id,
+                    'name' => $scheduled_test->name,
+                    'thumbnail' => $scheduled_test->thumbnail,
+                    'description' => $scheduled_test->description,
+                    'start_time' => $scheduled_test->start_date,
+                    'end_time' => $scheduled_test->end_date,
+                    'shift' => $scheduled_test->shift,
+                    'price' => $scheduled_test->basic_price,
+                    'price_category' => $scheduled_test->pricing_category,
+                ]
+            )
+            ->all();
+
+        return $digital_psychotest;
+    }
+
+    public function getTestDetailById($id)
+    {
+        $scheduled_test_query = ScheduledTest::with('tests.subtests')->where('app_id', $id)->first();
+        $scheduled_test = (object) [
+            'id' => $scheduled_test_query->app_id,
+            'name' => $scheduled_test_query->name,
+            'thumbnail' => $scheduled_test_query->thumbnail,
+            'description' => $scheduled_test_query->description,
+            'start_time' => $scheduled_test_query->start_date,
+            'end_time' => $scheduled_test_query->end_date,
+            'shift' => $scheduled_test_query->shift,
+            'price' => $scheduled_test_query->basic_price,
+            'duration' => $scheduled_test_query->duration,
+            'price_category' => $scheduled_test_query->pricing_category,
+            'subtests' => $scheduled_test_query->tests
+                ->flatMap(function ($test) {
+                    return $test->subtests;
+                })
+                ->transform(
+                    fn($subtest) => (object) [
+                        'id' => $subtest->app_id,
+                        'name' => $subtest->title,
+                    ]
+                )
+                ->all(),
+        ];
+
+        return $scheduled_test;
+    }
+}

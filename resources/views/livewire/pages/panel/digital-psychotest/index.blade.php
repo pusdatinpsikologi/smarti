@@ -2,24 +2,32 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
+use App\Services\DigitalPsychotestService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testService;
+    private $digitalPsychotestService;
+
+    #[Locked]
+    public $companyID;
+
     public $searchInput;
     public $availableTests = [];
 
-    public function boot()
+    public function boot(DigitalPsychotestService $digitalPsychotestService)
     {
         $this->testService = new MyTestServices();
+        $this->digitalPsychotestService = $digitalPsychotestService;
     }
 
     public function mount()
     {
-        $this->availableTests =
-            Session::get('available-test') ?? $this->testService->getAllTests();
+        $this->companyID = auth()->user()->companies->app_id;
+        $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotestByCompany($this->companyID);
     }
 
     #[On('search something')]
@@ -35,8 +43,6 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px] px-8">
         <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
-        <livewire:components.available-card
-            :available-tests="$this->availableTests"
-        />
+        <livewire:components.available-card :available-tests="$this->availableTests" />
     </div>
 </div>

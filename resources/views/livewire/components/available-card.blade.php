@@ -11,12 +11,13 @@
                         {{ $test->name }}
                     </h1>
                     <button
-                        {{ $this->disableFavourite ? 'disabled' : '' }}
+                        {{-- {{ $this->disableFavourite ? 'disabled' : '' }} --}}
                         wire:click="setFavoriteTest('{{ $test->id }}')"
                     >
                         <x-bookmark-svg
                             stroke="#1982D2"
-                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
+                            {{-- fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}" --}}
+                            fill="none"
                             width="20px"
                             height="20px"
                             cursor="default"
@@ -70,24 +71,23 @@
                             <div class="mb-[8px] flex">
                                 <x-icon-calendar-check-2 />
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledDate() }}
+                                    {{ $this->getScheduledDates($test->start_time) }}
                                 </p>
                             </div>
                             <div class="flex">
                                 <x-icon-clock-5 class="h-[16px] w-[16px]" />
 
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledTime() }}
+                                    {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="h-[1px] w-full bg-gray-200"></div>
 
-                    {{-- btootm --}}
                     <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <div class="{{ $test->price_status === 'free' ? 'flex h-2/3 w-full items-center' : '' }}">
-                            @if ($test->price_status === 'free')
+                        <div class="{{ $test->price_category === 'free' ? 'flex h-2/3 w-full items-center' : '' }}">
+                            @if ($test->price_category === 'free')
                                 <div>
                                     <s class="text-gray-400">
                                         @currency($test->price)

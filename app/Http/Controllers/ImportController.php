@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\CompanyScheduledTestImport;
 use App\Imports\LiteratureImport;
 use App\Imports\MeasuringImport;
 use App\Imports\Projects;
@@ -22,6 +23,7 @@ class ImportController extends Controller
         // Excel::import(new SubtestImport(), 'subtests.xlsx');
         // Excel::import(new TestImport(), 'tests.xlsx');
         // Excel::import(new Projects(), 'projects.xlsx');
+        Excel::import(new CompanyScheduledTestImport(), 'company_scheduled_tests.xlsx');
         return redirect('/')->with('success', 'Data import berhasil');
     }
 }

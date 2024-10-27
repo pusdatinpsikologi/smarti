@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -31,5 +32,19 @@ class Company extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'company_project_assignments')
+            ->using(CompanyProjectAssignment::class)
+            ->withTimestamps();
+    }
+
+    public function scheduledTests(): BelongsToMany
+    {
+        return $this->belongsToMany(ScheduledTest::class, 'company_scheduled_tests')
+            ->using(CompanyScheduledTest::class)
+            ->withTimestamps();
     }
 }

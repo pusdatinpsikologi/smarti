@@ -4,7 +4,8 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
-use App\Services\MyTestServices;
+use App\Services\DigitalPsychotestService;
+use App\Services\DateService;
 use Livewire\Attributes\Locked;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat\NumberFormatter;
 
@@ -12,19 +13,22 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
 
-    private $testServices;
+    private $dateService;
+    private $digitalPsychotestService;
     public $test;
     public $breadcrumbs = [];
 
-    public function boot()
+    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
     {
-        $this->testServices = new MyTestServices();
+        $this->digitalPsychotestService = $digitalPsychotestService;
+        $this->dateService = $dateService;
     }
 
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Tes Tersedia',
@@ -49,6 +53,16 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
     }
+
+    public function getScheduledDate($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
+    public function getScheduledTime($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
+    }
 }; ?>
 
 <section class="grid grid-cols-12 gap-10 p-5">
@@ -63,8 +77,8 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="{{ $this->test->thumbnail }}" />
-                <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - Test Intelegensi (IQ)" />
+                <source media="(width >= 0px)" srcset="{{ $test->thumbnail }}" />
+                <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - {{ $test->name }}" />
             </picture>
         </figure>
 
@@ -72,17 +86,20 @@ new #[Layout('layouts.app')] class extends Component {
             <dt class="font-semibold">Subtest</dt>
 
             <ul class="flex flex-col">
-                @foreach ($this->test->subtests as $key => $subtest)
-                    <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
+                @foreach ($test->subtests as $key => $subtest)
+                    <li
+                        class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                        wire:key="{{ $subtest->id }}"
+                    >
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                        {{ $subtest->measuring_instrument }}
+                        {{ $subtest->name }}
                     </li>
                 @endforeach
             </ul>
 
             <dt class="font-semibold">Total Waktu</dt>
 
-            <dd>± 50 menit - 1 jam</dd>
+            <dd>{{ $test->duration }} menit</dd>
         </dl>
     </article>
 
@@ -92,10 +109,7 @@ new #[Layout('layouts.app')] class extends Component {
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">
-            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan mengevaluasi berbagai aspek psikologi
-            seseorang, seperti kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya. Tujuan dari tes
-            ini adalah untuk mendapatkan informasi yang tidak bias tentang karakteristik dan potensi psikologis
-            seseorang sehingga mereka dapat lebih memahami diri mereka lebih baik.
+            {{ $test->description }}
         </p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Jadwal Tes
@@ -104,11 +118,11 @@ new #[Layout('layouts.app')] class extends Component {
         <blockquote class="inline-flex gap-x-5">
             <p class="inline-flex items-center">
                 <x-icon-calendar-check class="h-4 w-4" />
-                <span class="ml-2">{{ $this->test->start_date }}</span>
+                <span class="ml-2">{{ $this->getScheduledDate($test->start_time) }}</span>
             </p>
             <p class="inline-flex items-center">
                 <x-icon-clock-5 class="h-4 w-4" />
-                <span class="ml-2">09.00 - 10.00 WIB</span>
+                <span class="ml-2">{{ $this->getScheduledTime($test->start_time, $test->end_time) }}</span>
             </p>
 
             <x-badge name="Shift 1" class="px-3 py-1" />
@@ -138,8 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-row items-end gap-x-7">
             <blockquote class="text-left">
                 <p class="text-xl font-semibold text-blue-ui">
-                    Rp
-                    {{ number_format($test->price, 0, ',', '.') }}
+                    @currency($test->price)
                 </p>
                 <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
             </blockquote>

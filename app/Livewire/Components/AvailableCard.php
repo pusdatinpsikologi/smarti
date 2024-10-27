@@ -29,9 +29,19 @@ class AvailableCard extends Component
         return $this->dateService->getFormattedDate();
     }
 
+    public function getScheduledDates($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
     public function getScheduledTime()
     {
         return $this->dateService->getFormattedTime();
+    }
+
+    public function getScheduledTimes($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
     public function setFavoriteTest(string $testId)

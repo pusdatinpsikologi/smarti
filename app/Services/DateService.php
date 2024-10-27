@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use DateTime;
+use DateTimeZone;
 use IntlDateFormatter;
 
 class DateService
@@ -56,16 +57,20 @@ class DateService
 
     public function getFormattedDates($date)
     {
-        $formattedDate = $this->formattedDate('d MMMM yyy')->format(new DateTime($date));
+        $formattedDate = $this->formattedDate('d MMMM yyy')->format(
+            new DateTime($date, new DateTimeZone('Asia/Jakarta'))
+        );
 
         return $formattedDate;
     }
 
     public function getFormattedTimes($start_time, $end_time)
     {
-        $start_time = $this->formattedDate('HH.mm')->format(new DateTime($start_time));
+        $start_time = $this->formattedDate('HH.mm')->format(
+            new DateTime($start_time, new DateTimeZone('Asia/Jakarta'))
+        );
 
-        $end_time = $this->formattedDate('HH.mm')->format(new DateTime($end_time));
+        $end_time = $this->formattedDate('HH.mm')->format(new DateTime($end_time, new DateTimeZone('Asia/Jakarta')));
 
         return $start_time . ' - ' . $end_time . ' WIB';
     }

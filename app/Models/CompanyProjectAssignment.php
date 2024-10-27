@@ -17,6 +17,4 @@ class CompanyProjectAssignment extends Pivot
     }
 
     protected $table = 'company_project_assignments';
-
-    protected $fillable = ['company_id', 'project_id'];
 }
