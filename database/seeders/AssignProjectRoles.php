@@ -14,7 +14,7 @@ class AssignProjectRoles extends Seeder
      */
     public function run(): void
     {
-        $user = User::find(1);
+        $user = User::find(6);
         $role = Role::findByName('Manager Proyek');
         $permission = Permission::findByName('edit-project');
 
