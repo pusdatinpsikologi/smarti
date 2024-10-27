@@ -51,10 +51,10 @@ CREATE TABLE public.artistic_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT artistic_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT artistic_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT artistic_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT artistic_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT artistic_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT artistic_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT artistic_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT artistic_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -103,10 +103,10 @@ CREATE TABLE public.basic_service_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT basic_service_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT basic_service_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT basic_service_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT basic_service_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT basic_service_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT basic_service_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT basic_service_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT basic_service_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -155,10 +155,10 @@ CREATE TABLE public.business_detail_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT business_detail_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT business_detail_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT business_detail_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT business_detail_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT business_detail_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT business_detail_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT business_detail_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT business_detail_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -207,10 +207,10 @@ CREATE TABLE public.business_system_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT business_system_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT business_system_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT business_system_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT business_system_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT business_system_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT business_system_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT business_system_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT business_system_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -315,6 +315,37 @@ CREATE TABLE public.company_project_assignments (
 
 ALTER TABLE public.company_project_assignments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.company_project_assignments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: company_scheduled_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.company_scheduled_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    company_id bigint,
+    scheduled_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: company_scheduled_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.company_scheduled_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.company_scheduled_tests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -444,25 +475,25 @@ CREATE TABLE public.composite_scores (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT composite_scores_ar_category_check CHECK (((ar_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_bd_category_check CHECK (((bd_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_bv_category_check CHECK (((bv_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_by_category_check CHECK (((by_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_cr_category_check CHECK (((cr_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_dp_category_check CHECK (((dp_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_fa_category_check CHECK (((fa_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT composite_scores_hl_category_check CHECK (((hl_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_if_category_check CHECK (((if_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_mc_category_check CHECK (((mc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_mn_category_check CHECK (((mn_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_mw_category_check CHECK (((mw_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_no_category_check CHECK (((no_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_ps_category_check CHECK (((ps_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_qc_category_check CHECK (((qc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_sc_category_check CHECK (((sc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_sf_category_check CHECK (((sf_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT composite_scores_ss_category_check CHECK (((ss_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT composite_scores_ar_category_check CHECK (((ar_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_bd_category_check CHECK (((bd_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_bv_category_check CHECK (((bv_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_by_category_check CHECK (((by_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_cr_category_check CHECK (((cr_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_dp_category_check CHECK (((dp_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_fa_category_check CHECK (((fa_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT composite_scores_hl_category_check CHECK (((hl_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_if_category_check CHECK (((if_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_mc_category_check CHECK (((mc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_mn_category_check CHECK (((mn_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_mw_category_check CHECK (((mw_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_no_category_check CHECK (((no_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_ps_category_check CHECK (((ps_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_qc_category_check CHECK (((qc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_sc_category_check CHECK (((sc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_sf_category_check CHECK (((sf_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT composite_scores_ss_category_check CHECK (((ss_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -511,10 +542,10 @@ CREATE TABLE public.construction_repair_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT construction_repair_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT construction_repair_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT construction_repair_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT construction_repair_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT construction_repair_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT construction_repair_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT construction_repair_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT construction_repair_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -563,10 +594,10 @@ CREATE TABLE public.data_processing_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT data_processing_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT data_processing_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT data_processing_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT data_processing_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT data_processing_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT data_processing_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT data_processing_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT data_processing_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -649,10 +680,10 @@ CREATE TABLE public.financial_analysis_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT financial_analysis_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT financial_analysis_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT financial_analysis_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT financial_analysis_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT financial_analysis_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT financial_analysis_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT financial_analysis_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT financial_analysis_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -701,10 +732,10 @@ CREATE TABLE public.helping_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT helping_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT helping_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT helping_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT helping_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT helping_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT helping_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT helping_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT helping_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -789,10 +820,10 @@ CREATE TABLE public.influence_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT influence_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT influence_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT influence_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT influence_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT influence_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT influence_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT influence_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT influence_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1053,10 +1084,10 @@ CREATE TABLE public.managing_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT managing_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT managing_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT managing_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT managing_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT managing_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT managing_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT managing_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT managing_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1105,10 +1136,10 @@ CREATE TABLE public.manual_work_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT manual_work_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT manual_work_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT manual_work_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT manual_work_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT manual_work_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT manual_work_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT manual_work_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT manual_work_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1202,7 +1233,9 @@ CREATE TABLE public.measuring_instruments (
     updated_at timestamp(0) without time zone,
     created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
     updated_by character varying(255),
-    deleted_at timestamp(0) without time zone
+    deleted_at timestamp(0) without time zone,
+    status character varying(255) DEFAULT 'Completed'::character varying NOT NULL,
+    CONSTRAINT measuring_instruments_status_check CHECK (((status)::text = ANY ((ARRAY['Draft'::character varying, 'Completed'::character varying])::text[])))
 );
 
 
@@ -1251,10 +1284,10 @@ CREATE TABLE public.mechanical_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT mechanical_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT mechanical_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT mechanical_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT mechanical_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT mechanical_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT mechanical_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT mechanical_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT mechanical_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1356,10 +1389,10 @@ CREATE TABLE public.nature_outdoor_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT nature_outdoor_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT nature_outdoor_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT nature_outdoor_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT nature_outdoor_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT nature_outdoor_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT nature_outdoor_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT nature_outdoor_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT nature_outdoor_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1487,10 +1520,10 @@ CREATE TABLE public.personal_service_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT personal_service_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT personal_service_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT personal_service_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT personal_service_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT personal_service_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT personal_service_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT personal_service_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT personal_service_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1635,10 +1668,10 @@ CREATE TABLE public.quality_control_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT quality_control_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT quality_control_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT quality_control_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT quality_control_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT quality_control_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT quality_control_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT quality_control_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT quality_control_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1704,13 +1737,13 @@ CREATE TABLE public.question_categories (
     instruction_attachment text,
     sample_question_description text NOT NULL,
     sample_question_attachment text,
-    type character varying(255) NOT NULL,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT question_categories_type_check CHECK (((type)::text = ANY ((ARRAY['multiple choice with text'::character varying, 'multiple choice with image'::character varying, 'fill in the blank'::character varying, 'most-least'::character varying, 'likert scale'::character varying])::text[])))
+    type character varying(255) NOT NULL,
+    CONSTRAINT question_categories_type_check CHECK (((type)::text = ANY ((ARRAY['Pilihan Ganda'::character varying, 'Pilihan Ganda Bacaan'::character varying, 'Essay'::character varying, 'Most-Least'::character varying, 'Skala Likert'::character varying])::text[])))
 );
 
 
@@ -1748,7 +1781,7 @@ CREATE TABLE public.questions (
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     code text,
     section character varying(255),
-    CONSTRAINT questions_level_check CHECK (((level)::text = ANY ((ARRAY['easy'::character varying, 'medium'::character varying, 'hard'::character varying])::text[])))
+    CONSTRAINT questions_level_check CHECK (((level)::text = ANY (ARRAY[('easy'::character varying)::text, ('medium'::character varying)::text, ('hard'::character varying)::text])))
 );
 
 
@@ -1821,7 +1854,9 @@ CREATE TABLE public.roles (
     name character varying(255) NOT NULL,
     guard_name character varying(255) NOT NULL,
     created_at timestamp(0) without time zone,
-    updated_at timestamp(0) without time zone
+    updated_at timestamp(0) without time zone,
+    area character varying(255) DEFAULT 'apps'::character varying NOT NULL,
+    CONSTRAINT roles_area_check CHECK (((area)::text = ANY ((ARRAY['apps'::character varying, 'projects'::character varying])::text[])))
 );
 
 
@@ -1845,6 +1880,37 @@ ALTER SEQUENCE public.roles_id_seq OWNED BY public.roles.id;
 
 
 --
+-- Name: scheduled_test_assigments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.scheduled_test_assigments (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    test_id bigint,
+    scheduled_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: scheduled_test_assigments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.scheduled_test_assigments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.scheduled_test_assigments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: scheduled_tests; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1861,7 +1927,13 @@ CREATE TABLE public.scheduled_tests (
     created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT scheduled_tests_pricing_category_check CHECK (((pricing_category)::text = ANY ((ARRAY['free'::character varying, 'paid'::character varying])::text[])))
+    name character varying(255),
+    number_of_questions integer,
+    duration integer,
+    description text,
+    code text,
+    thumbnail text,
+    CONSTRAINT scheduled_tests_pricing_category_check CHECK (((pricing_category)::text = ANY (ARRAY[('free'::character varying)::text, ('paid'::character varying)::text])))
 );
 
 
@@ -1910,10 +1982,10 @@ CREATE TABLE public.science_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT science_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT science_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT science_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT science_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT science_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT science_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT science_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT science_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -1976,10 +2048,10 @@ CREATE TABLE public.social_facilitating_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT social_facilitating_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT social_facilitating_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT social_facilitating_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT social_facilitating_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT social_facilitating_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT social_facilitating_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT social_facilitating_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT social_facilitating_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -2028,10 +2100,10 @@ CREATE TABLE public.social_science_norms (
     created_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT social_science_norms_ap_category_check CHECK (((ap_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT social_science_norms_gender_check CHECK (((gender)::text = ANY ((ARRAY['Laki-laki'::character varying, 'Perempuan'::character varying, 'Umum'::character varying])::text[]))),
-    CONSTRAINT social_science_norms_op_category_check CHECK (((op_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[]))),
-    CONSTRAINT social_science_norms_pc_category_check CHECK (((pc_category)::text = ANY ((ARRAY['Rendah'::character varying, 'Sedang'::character varying, 'Tinggi'::character varying])::text[])))
+    CONSTRAINT social_science_norms_ap_category_check CHECK (((ap_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT social_science_norms_gender_check CHECK (((gender)::text = ANY (ARRAY[('Laki-laki'::character varying)::text, ('Perempuan'::character varying)::text, ('Umum'::character varying)::text]))),
+    CONSTRAINT social_science_norms_op_category_check CHECK (((op_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text]))),
+    CONSTRAINT social_science_norms_pc_category_check CHECK (((pc_category)::text = ANY (ARRAY[('Rendah'::character varying)::text, ('Sedang'::character varying)::text, ('Tinggi'::character varying)::text])))
 );
 
 
@@ -2236,8 +2308,9 @@ CREATE TABLE public.tests (
     created_by character varying(255),
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
-    CONSTRAINT tests_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'activated'::character varying, 'deactivated'::character varying])::text[]))),
-    CONSTRAINT tests_type_check CHECK (((type)::text = ANY ((ARRAY['online'::character varying, 'offline'::character varying])::text[])))
+    code text,
+    CONSTRAINT tests_status_check CHECK (((status)::text = ANY (ARRAY[('draft'::character varying)::text, ('activated'::character varying)::text, ('deactivated'::character varying)::text]))),
+    CONSTRAINT tests_type_check CHECK (((type)::text = ANY (ARRAY[('online'::character varying)::text, ('offline'::character varying)::text])))
 );
 
 
@@ -2287,8 +2360,8 @@ CREATE TABLE public.users (
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
     occupation character varying(255),
-    CONSTRAINT users_gender_check CHECK (((gender)::text = ANY ((ARRAY['pria'::character varying, 'wanita'::character varying])::text[]))),
-    CONSTRAINT users_type_check CHECK (((type)::text = ANY ((ARRAY['company'::character varying, 'individual'::character varying, 'practitioner'::character varying])::text[])))
+    CONSTRAINT users_gender_check CHECK (((gender)::text = ANY (ARRAY[('pria'::character varying)::text, ('wanita'::character varying)::text]))),
+    CONSTRAINT users_type_check CHECK (((type)::text = ANY (ARRAY[('company'::character varying)::text, ('individual'::character varying)::text, ('practitioner'::character varying)::text])))
 );
 
 
@@ -2531,6 +2604,22 @@ ALTER TABLE ONLY public.company_project_assignments
 
 ALTER TABLE ONLY public.company_project_assignments
     ADD CONSTRAINT company_project_assignments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: company_scheduled_tests company_scheduled_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_scheduled_tests
+    ADD CONSTRAINT company_scheduled_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: company_scheduled_tests company_scheduled_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_scheduled_tests
+    ADD CONSTRAINT company_scheduled_tests_pkey PRIMARY KEY (id);
 
 
 --
@@ -3102,6 +3191,22 @@ ALTER TABLE ONLY public.roles
 
 
 --
+-- Name: scheduled_test_assigments scheduled_test_assigments_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assigments
+    ADD CONSTRAINT scheduled_test_assigments_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: scheduled_test_assigments scheduled_test_assigments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assigments
+    ADD CONSTRAINT scheduled_test_assigments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: scheduled_tests scheduled_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3385,6 +3490,22 @@ ALTER TABLE ONLY public.company_project_assignments
 
 
 --
+-- Name: company_scheduled_tests company_scheduled_tests_company_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_scheduled_tests
+    ADD CONSTRAINT company_scheduled_tests_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+
+
+--
+-- Name: company_scheduled_tests company_scheduled_tests_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_scheduled_tests
+    ADD CONSTRAINT company_scheduled_tests_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
+
+
+--
 -- Name: interest_career_scales interest_career_scales_interest_career_dimension_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3510,6 +3631,22 @@ ALTER TABLE ONLY public.role_has_permissions
 
 ALTER TABLE ONLY public.role_has_permissions
     ADD CONSTRAINT role_has_permissions_role_id_foreign FOREIGN KEY (role_id) REFERENCES public.roles(id) ON DELETE CASCADE;
+
+
+--
+-- Name: scheduled_test_assigments scheduled_test_assigments_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assigments
+    ADD CONSTRAINT scheduled_test_assigments_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
+
+
+--
+-- Name: scheduled_test_assigments scheduled_test_assigments_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assigments
+    ADD CONSTRAINT scheduled_test_assigments_test_id_foreign FOREIGN KEY (test_id) REFERENCES public.tests(id);
 
 
 --
@@ -3660,6 +3797,17 @@ COPY public.migrations (id, migration, batch) FROM stdin;
 63	2024_10_24_063617_create_project_scheduled_test_assignments	1
 64	2024_10_24_084725_change_projects	1
 65	2024_10_24_152508_drop_column_test_id_on_scheduled_tests	2
+66	2024_10_24_160411_change_scheduled_tests	3
+67	2024_10_24_160831_create_scheduled_test_assigments	3
+68	2024_10_25_002847_change_tests	3
+69	2024_10_25_002940_change_scheduled_tests	3
+70	2024_10_25_032542_add_column_on_scheduled_tests	3
+71	2024_10_26_040426_change_enum_question_category	3
+72	2024_10_26_042853_added_new_enum_question_category	3
+75	2024_10_26_102814_add_company_scheduled_test	4
+76	2024_10_27_055413_change_column_scheduled_test	5
+77	2024_10_27_081028_add_new_column_in_table_roles	6
+79	2024_10_27_082552_add_new_column_in_table_measuring_instruments	7
 \.
 
 
@@ -3667,7 +3815,7 @@ COPY public.migrations (id, migration, batch) FROM stdin;
 -- Name: migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.migrations_id_seq', 65, true);
+SELECT pg_catalog.setval('public.migrations_id_seq', 79, true);
 
 
 --
