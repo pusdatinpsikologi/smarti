@@ -16,7 +16,7 @@ class AssignRoleToB2C extends Seeder
     {
         $this->assignRole(4);
         $this->assignRole(5);
-        $this->assignRole(6);
+        $this->assignRole(7);
     }
 
     public function assignRole(int $userId)
