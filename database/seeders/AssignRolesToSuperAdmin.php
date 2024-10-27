@@ -14,7 +14,7 @@ class AssignRolesToSuperAdmin extends Seeder
      */
     public function run(): void
     {
-        $this->assignRole(4);
+        $this->assignRole(6);
     }
 
     public function assignRole(int $userId)
