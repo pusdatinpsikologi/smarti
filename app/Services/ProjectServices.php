@@ -68,10 +68,11 @@ class ProjectServices
                             ->transform(
                                 fn($role) => (object) [
                                     'name' => $role->name,
+                                    'area' => $role->area,
                                 ]
                             )
-                            ->filter(function ($_, $index) {
-                                return $index > 0;
+                            ->filter(function ($role) {
+                                return $role->area === 'projects';
                             })
                             ->values()
                             ->all(),
