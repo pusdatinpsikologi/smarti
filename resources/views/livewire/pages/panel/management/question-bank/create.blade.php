@@ -98,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
         />
     </h2>
-    @if ($this->testType == 'multiple_choice')
+    @if ($this->testType == 'Pilihan Ganda')
         <div class="*:mb-5">
             {{-- level --}}
             <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
@@ -111,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             {{-- soal --}}
             <div class="relative w-full">
-                <p class="mb-[10px] text-[14px] font-semibold">Konten Soal (ID: SO987161)</p>
+                <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
                 <x-tiptap-editor wire:model="content"></x-tiptap-editor>
                 <button class="absolute bottom-4 right-5" wire:click="checkContent">
                     <x-icon-send class="text-[#6B7280]" />
@@ -163,19 +163,17 @@ new #[Layout('layouts.app')] class extends Component {
                     @endforeach
                 @endif
 
-                <div class="flex w-full items-center">
+                <div class="flex w-full items-center" x-data="{ isChecked: false }">
                     <label
                         for="multiple_choice_answer"
-                        class="mr-[29px] flex h-[14px] w-[14px] cursor-pointer items-center justify-center rounded-sm border bg-white has-[:checked]:bg-blue-ui"
+                        class="mx-auto my-9 flex w-fit cursor-pointer items-center gap-x-4 px-4 py-2"
                     >
                         <input
-                            type="radio"
-                            name="multiple_choice_answer"
-                            class="hidden"
                             id="multiple_choice_answer"
-                            disabled
+                            type="checkbox"
+                            x-model="isChecked"
+                            class="rounded accent-blue-ui"
                         />
-                        <x-icon-check class="h-[10px] w-[10px] text-white" />
                     </label>
                     {{-- new --}}
                     <input
@@ -183,6 +181,7 @@ new #[Layout('layouts.app')] class extends Component {
                         name="multiple_choice_text"
                         id="multiple_choice_text"
                         class="mr-5 w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                        :class='isChecked ? "bg-blue-ui border-2 border-blue-ui text-white" : ""'
                         wire:model="multipleChoiceQuestionInput"
                     />
                     <x-icon-plus
@@ -198,7 +197,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    @if ($this->testType == 'essay')
+    @if ($this->testType == 'Essay')
         <div class="*:mb-5">
             {{-- level --}}
             <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
@@ -210,7 +209,7 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </div>
             <div class="relative w-full">
-                <p class="mb-[10px] text-[14px] font-semibold">Konten Soal (ID: SO987161)</p>
+                <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
                 <x-tiptap-editor wire:model="content"></x-tiptap-editor>
                 <button class="absolute bottom-4 right-5" wire:click="checkContent">
                     <x-icon-send class="text-[#6B7280]" />
@@ -254,7 +253,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    @if ($this->testType == 'most_least')
+    @if ($this->testType == 'Most-Least')
         <div class="w-full">
             <p class="mb-[10px] text-[14px] font-semibold">Kode Group : S00197345</p>
             <div
@@ -339,7 +338,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    @if ($this->testType == 'likert_scale')
+    @if ($this->testType == 'Skala Likert')
         <div class="*:mb-5">
             <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
                 <p class="mb-[10px] text-[14px] font-semibold">Tingkat</p>
@@ -471,7 +470,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    @if ($this->testType == 'multiple_choice_reading')
+    @if ($this->testType == 'Pilihan Ganda Bacaan')
         <x-cards.project-group-card
             :title="'Bacaan'"
             :description="'Anda dapat memasukan text maupun gambar pada kontent bacaan'"
@@ -540,7 +539,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <li class="relative">
                             <span class="font-bold text-[#009F7D]">Kepribadian</span>
                             <span class="absolute left-[110%] top-0 rounded-full bg-[#CCFBF1] p-1">
-                                <x-icon-check class="text-tertiary-green h-3 w-3" />
+                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
                             </span>
                         </li>
                         <li>Reliabilitas</li>
@@ -559,7 +558,7 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </div>
                     <div class="relative mt-5 w-full">
-                        <p class="mb-[10px] text-[14px] font-semibold">Konten Soal (ID: SO987161)</p>
+                        <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
                         <x-tiptap-editor wire:model="content"></x-tiptap-editor>
                         <button class="absolute bottom-4 right-5" wire:click="checkContent">
                             <x-icon-send class="text-[#6B7280]" />

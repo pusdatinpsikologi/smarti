@@ -59,27 +59,27 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->questionTypeModalData = [
             (object) [
-                'key' => 'multiple_choice',
+                'key' => 'Pilihan Ganda',
                 'title' => 'Pilihan Ganda',
                 'icon' => 'list-line',
             ],
             (object) [
-                'key' => 'multiple_choice_reading',
+                'key' => 'Pilihan Ganda Bacaan',
                 'title' => 'Pilihan Ganda Bacaan',
                 'icon' => 'list-todo-white',
             ],
             (object) [
-                'key' => 'essay',
+                'key' => 'Essay',
                 'title' => 'Essay',
                 'icon' => 'pencil-line',
             ],
             (object) [
-                'key' => 'most_least',
+                'key' => 'Most-Least',
                 'title' => 'Most-Least',
                 'icon' => 'sparkles',
             ],
             (object) [
-                'key' => 'likert_scale',
+                'key' => 'Skala Likert',
                 'title' => 'Skala Likert',
                 'icon' => 'thumbs-up',
             ],
@@ -240,7 +240,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 :disabled="false"
-                class="block w-[246px] py-[10px] text-[14px] text-white"
+                class="block w-[246px] py-[10px] text-[14px] text-white hover:bg-blue-600"
                 wire:click="modalHandler('questionTypeModalState')"
             >
                 Buat Soal Baru
@@ -270,14 +270,14 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             @if ($this->tabSelected == 'questions_bank')
                 <x-buttons.primary-button
-                    class="px-4 py-[14px] text-[15px] text-white"
+                    class="px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
                     wire:click="modalHandler('questionTypeModalState')"
                 >
                     {{ __('Buat Soal baru') }}
                 </x-buttons.primary-button>
             @else
                 <x-buttons.primary-button
-                    class="px-4 py-[14px] text-[15px] text-white"
+                    class="px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
                     wire:click="goToMeasuringInstrumentCreatePage"
                 >
                     {{ __('Buat Alat Ukur baru') }}
