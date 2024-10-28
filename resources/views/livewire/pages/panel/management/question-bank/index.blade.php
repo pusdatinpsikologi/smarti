@@ -19,6 +19,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[Url]
     public $measuring_instrument_page = '1';
 
+    #[Url(as: 'q')]
+    public $queryParamQuestion;
+
+    #[Url(as: 'm')]
+    public $queryParamMeasuringInstrument;
+
     public $tab;
 
     #[Url(as: 't')]
@@ -195,6 +201,29 @@ new #[Layout('layouts.app')] class extends Component {
             );
         }
     }
+
+    #[On('search something')]
+    public function searchQuestionsOrMeasuringInstruments(string $query)
+    {
+        if ($this->tabSelected === 'questions_bank') {
+            $this->queryParamQuestion = $query;
+            $this->list_of_question = $this->questionService->getAllQuestions(
+                $this->page,
+                $this->questionItemsPerPage,
+                $this->queryParamQuestion,
+            );
+        }
+
+        if ($this->tabSelected === 'measuring_instruments') {
+            $this->queryParamMeasuringInstrument = $query;
+
+            $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
+                $this->measuring_instrument_page,
+                $this->measuringInstrumentItemsPerPage,
+                $this->queryParamMeasuringInstrument,
+            );
+        }
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px]">
@@ -345,7 +374,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex min-w-0 flex-1 gap-x-5">
                                     <div class="h-full shrink-0 pr-[13px]">
                                         <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-[#6B7280]">
-                                            Kode Soal
+                                            Kode Alat Ukur
                                         </p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
                                             {{ $measuring_instrument->code }}

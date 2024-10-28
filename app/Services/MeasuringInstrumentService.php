@@ -13,14 +13,16 @@ class MeasuringInstrumentService
     {
     }
 
-    public function getAllMeasuringInstruments($page, $offset)
+    public function getAllMeasuringInstruments($page, $offset, $query_params = null)
     {
-        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])->paginate(
-            $offset,
-            ['*'],
-            'page',
-            $page
-        );
+        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query
+                    ->whereLike('code', '%' . $query_params . '%')
+                    ->orWhereLike('name', '%' . $query_params . '%');
+            })
+
+            ->paginate($offset, ['*'], 'page', $page);
 
         $measurement_instrument_metadata = collect($measuring_instrument_query->items())
             ->transform(

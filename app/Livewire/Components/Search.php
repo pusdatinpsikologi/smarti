@@ -16,11 +16,6 @@ class Search extends Component
         $this->dispatch('search something', $this->query);
     }
 
-    function searchRow()
-    {
-        $this->dispatch('search  row', $this->row_query);
-    }
-
     public function render()
     {
         return view('livewire.components.search');

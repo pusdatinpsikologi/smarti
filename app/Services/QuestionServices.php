@@ -7,9 +7,15 @@ use App\Models\Question;
 
 class QuestionServices
 {
-    public function getAllQuestions($page, $offset)
+    public function getAllQuestions($page, $offset, $query_params = null)
     {
-        $list_of_question_query = Question::with('questionCategories')->paginate($offset, ['*'], 'page', $page);
+        $list_of_question_query = Question::with('questionCategories')
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query
+                    ->whereLike('code', '%' . $query_params . '%')
+                    ->orWhereLike('description', '%' . $query_params . '%');
+            })
+            ->paginate($offset, ['*'], 'page', $page);
 
         $question_metadata = collect($list_of_question_query->items())
             ->transform(
