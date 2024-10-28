@@ -120,7 +120,16 @@ new #[Layout('layouts.app')] class extends Component {
                         </a>
                     </div>
                 @else
-                    <livewire:components.available-card :available-tests="$this->myTests" :disableFavourite="true" />
+                    @if ($this->tabSelected == 'available')
+                        <livewire:components.available-card
+                            :available-tests="$this->myTests"
+                            :disableFavourite="true"
+                        />
+                    @else
+                        <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
+                            <livewire:components.feedback-card />
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>
