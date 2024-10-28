@@ -77,7 +77,6 @@ class CompanyService
     public function searchCompany(string $query)
     {
         $filtered_companies = Company::where('name', 'like', '%' . $query . '%')->paginate(5);
-        // dd($filtered_companies);
 
         $company_metadata = collect($filtered_companies->items())
             ->transform(
@@ -101,7 +100,6 @@ class CompanyService
             'last_page' => $filtered_companies->lastPage(),
             'total_company' => $filtered_companies->total(),
         ];
-        // dd($list_of_companies);
 
         return $list_of_companies;
     }

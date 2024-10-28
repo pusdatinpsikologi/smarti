@@ -126,13 +126,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->testCategoryService->createTestCategory($newTestCategory);
 
-        $this->redirectRoute('tests', navigate: true);
+        $this->redirectRoute('tests', ['t' => 'test-category'], navigate: true);
     }
 
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/tests', navigate: true);
+        $this->redirectRoute('tests', ['t' => 'test-category'], navigate: true);
     }
 }; ?>
 
@@ -180,7 +180,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
                     <div
-                        class="hover:bg-soft-red border-solid-red cursor-pointer rounded-full p-2 hover:border"
+                        class="cursor-pointer rounded-full border-solid-red p-2 hover:border hover:bg-soft-red"
                         wire:click="removeComponent({{ $index }})"
                     >
                         <x-icon-trash-2 class="text-solid-red" />

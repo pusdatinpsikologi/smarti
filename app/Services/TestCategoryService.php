@@ -32,9 +32,15 @@ class TestCategoryService
         return $newTestCategory;
     }
 
-    public function getAllTestCategory()
+    public function getAllTestCategory($offset, $query_params = null)
     {
-        $test_category_query = TestCategory::with('testComponents')->paginate(10);
+        $test_category_query = TestCategory::with('testComponents')
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query->whereLike('name', '%' . $query_params . '%');
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($offset, ['*'], 'page', 1);
+
         $test_category_metadata = collect($test_category_query->items())
             ->transform(
                 fn($category) => (object) [

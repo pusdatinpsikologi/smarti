@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use App\Services\TestCategoryService;
 use App\Services\TestComponentService;
 use App\Services\TestService;
@@ -11,9 +12,13 @@ new #[Layout('layouts.app')] class extends Component {
     private $testCategoryService;
     private $testService;
 
-    public $tabSelected;
+    #[Url(as: 't')]
+    public $tabSelected = 'test';
+
     public $tab;
-    public $data = true;
+
+    #[Url(as: 'c')]
+    public $testCategoryParams;
 
     public $itemsPerPage = 5;
     public $filter_number = [5, 10, 15, 20, 30, 50];
@@ -40,7 +45,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->list_of_test = $this->testService->getAllTests();
-        $this->testCategories = $this->testCategoryService->getAllTestCategory();
+        $this->testCategories = $this->testCategoryService->getAllTestCategory($this->itemsPerPage);
         $this->list_of_component = $this->testComponentService->getAllTestComponent();
 
         $this->tab = [
@@ -66,8 +71,6 @@ new #[Layout('layouts.app')] class extends Component {
             'id' => '',
             'name' => 'Pilih Komponen',
         ];
-
-        $this->tabSelected = $this->tab[0]->key;
     }
 
     #[On('changeTab')]
@@ -79,6 +82,13 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
+        if ($this->tabSelected === 'test-category') {
+            $this->testCategoryParams = $query;
+            $this->testCategories = $this->testCategoryService->getAllTestCategory(
+                $this->itemsPerPage,
+                $this->testCategoryParams,
+            );
+        }
     }
 
     #[On('option name changed')]
@@ -171,9 +181,9 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="relative h-[225px] w-full">
                         @if ($test->status === 'activated')
                             <div
-                                class="text-tertiary-green absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-[#CCFBF1] py-[6px] pl-2 pr-4 text-xs font-medium"
+                                class="absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-[#CCFBF1] py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
                             >
-                                <x-icon-check class="text-tertiary-green h-[12px] w-[12px]" />
+                                <x-icon-check class="h-[12px] w-[12px] text-tertiary-green" />
                                 Aktif
                             </div>
                         @endif
@@ -182,7 +192,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="flex w-full flex-1 flex-col gap-y-4 p-5">
                         <p class="text-base font-semibold">{{ $test->name }}</p>
-                        <p class="text-sm font-normal">
+                        <p class="text-justify text-sm font-normal">
                             {{ $test->description }}
                         </p>
                         <div class="flex w-full flex-1 items-end">
@@ -195,8 +205,8 @@ new #[Layout('layouts.app')] class extends Component {
                             <button
                                 @class([
                                     'rounded-lg px-3 py-2 text-[15px] font-semibold',
-                                    'text-tertiary-red bg-soft-red' => $test->status == 'activated',
-                                    'text-tertiary-green bg-[#CCFBF1]' => $test->status == 'deactivated',
+                                    'bg-soft-red text-tertiary-red' => $test->status == 'activated',
+                                    'bg-[#CCFBF1] text-tertiary-green' => $test->status == 'deactivated',
                                 ])
                             >
                                 {{ $test->status == 'activated' ? 'Deaktivasi' : 'Aktivasi' }}
@@ -209,7 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected == 'test-category')
-        <div class="flex flex-col gap-[15px] p-8">
+        <div class="flex flex-col gap-[15px] px-8">
             @foreach ($this->testCategories->categories as $index => $category)
                 <div
                     class="h-fit w-full rounded-xl border"
@@ -220,15 +230,21 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
                             <x-icon-puzzle />
                         </div>
-                        <div class="flex h-full w-full items-center p-5 hover:bg-[#FFFEF7]">
+                        <div
+                            class="flex h-full w-full cursor-pointer items-center p-5 hover:bg-[#FFFEF7]"
+                            x-on:click="isCollapsed = ! isCollapsed"
+                        >
                             <p class="flex-1 text-xl font-semibold text-[#1F2937]">{{ $category->name }}</p>
-                            <div class="flex items-center" x-on:click="isCollapsed = ! isCollapsed">
+                            <div class="flex items-center">
                                 <x-icon-list-line class="mr-2" />
                                 <p class="mr-10">{{ $category->total_component }} Komponen</p>
-                                <div :class="isCollapsed ? 'rotate-90' : 'rotate-0'">
+                                <div
+                                    class="transition-transform duration-500 ease-in-out"
+                                    :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"
+                                >
                                     <x-icon-chevron-right
                                         height="17"
-                                        class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
+                                        class="h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
                                     />
                                 </div>
                             </div>
@@ -236,7 +252,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div
-                        class="w-full rounded-xl bg-white p-[30px]"
+                        class="max-h-[500px] w-full rounded-xl bg-white p-[30px]"
                         x-show="isCollapsed"
                         wire:key="{{ $category->id }}"
                     >
