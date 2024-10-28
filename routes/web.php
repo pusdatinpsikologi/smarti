@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
-Volt::route('/', 'pages.auth.login');
+Volt::route('/', 'pages.auth.login')->middleware('logged-in-user');
 
 Route::get('/import', [ImportController::class, 'import'])->name('import');
 

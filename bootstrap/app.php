@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckB2BAdmin;
+use App\Http\Middleware\CheckIfUserLoggedIn;
 use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckUserOnboard;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'test-participants' => CheckTestParticipants::class,
             'permission' => PermissionMiddleware::class,
             'B2B Admin' => CheckB2BAdmin::class,
+            'logged-in-user' => CheckIfUserLoggedIn::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {})
