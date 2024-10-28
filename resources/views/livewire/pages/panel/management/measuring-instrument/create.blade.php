@@ -3,20 +3,24 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Attributes\Validate;
 use App\Enums\QuestionType;
 use App\Services\QuestionServices;
 use App\Services\QuestionCategoryService;
 use App\Services\MeasuringInstrumentService;
+use App\DTO\MeasuringInstrument\CreateMeasuringInstrument;
 
 new #[Layout('layouts.app')] class extends Component {
     private $measuringInstrumentService;
     private $questionCategoryService;
     private $questionService;
 
-    // reference data
+    #[Validate('required', message: 'Silahkan isi Nama Alat Ukur')]
+    public $measuringInstrumentName;
+
     public $breadcrumbs = [];
     public $questionTypeOptions;
-    public $questionsOptions;
     public $selectedInstructions = null;
     public $selectedQuestionType;
     public $list_of_instruction;
@@ -25,14 +29,20 @@ new #[Layout('layouts.app')] class extends Component {
     public $content;
     public $isTestExampleActive;
     public $isAddingQuestions = false;
+
     // modal
     public $selectInstructionsModalState = false;
     public $deleteModalState;
     public $deleteModalData;
     public $selectQuestionModalState = false;
     public $selectInstructionsArray;
-    public $selectedQuestion;
+    public $question;
     public $isCreateNewInstructions;
+    public $selectedQuestions;
+    public $list_of_question;
+
+    #[Url(as: 'q')]
+    public $queryParamQuestion;
 
     public function boot(
         MeasuringInstrumentService $measuringInstrumentService,
@@ -47,7 +57,20 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType('fill in the blank');
-        $this->questionsOptions = $this->questionService->getQuestionByCategory();
+        $this->list_of_question = $this->questionService->getQuestionByCategory();
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Alat Ukur',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Tambah Alat Ukur',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
 
         $this->questionTypeOptions = [
             (object) [
@@ -76,40 +99,44 @@ new #[Layout('layouts.app')] class extends Component {
                 'icon' => 'thumbs-up',
             ],
         ];
-
-        $this->breadcrumbs = [
-            (object) [
-                'name' => 'Alat Ukur',
-                'icon' => 'user',
-                'is_current_page' => false,
-            ],
-            (object) [
-                'name' => 'Tambah Soal',
-                'icon' => null,
-                'is_current_page' => true,
-            ],
-        ];
-
-        $this->selectInstructionsArray = [
-            (object) [
-                'isSelected' => false,
-                'title' => 'Cara Pengerjaan Reading Comprehension',
-            ],
-            (object) [
-                'isSelected' => false,
-                'title' => 'Cara Pengerjaan Induction',
-            ],
-            (object) [
-                'isSelected' => false,
-                'title' => 'Cara Pengerjaan Working memory',
-            ],
-        ];
     }
 
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
 
+        if ($this->questionType != null) {
+            $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
+                $this->questionType->value,
+            );
+
+            if (empty($this->selectedQuestions)) {
+                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
+            } else {
+                $this->list_of_question = $this->list_of_question;
+            }
+
+            $this->question = $this->list_of_question[0]; // always retrieve the first question
+        }
+    }
+
+    public function selectQuestionHandler($code)
+    {
+        $this->list_of_question = array_map(function ($item) use ($code) {
+            if ($item->code == $code) {
+                $item->isSelected = ! $item->isSelected;
+                $this->question = $item;
+            }
+            return $item;
+        }, $this->list_of_question);
+
+        $this->selectedQuestions = array_filter($this->list_of_question, function ($item) {
+            return $item->isSelected;
+        });
+    }
+
+    public function selectQuestionType()
+    {
         switch ($this->selectedQuestionType) {
             case 'multiple_choice':
                 $this->questionType = QuestionType::MULTIPLE_CHOICE_TEXT;
@@ -128,41 +155,24 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
         }
 
-        if ($this->questionType != null) {
-            $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
-                $this->questionType->value,
-            );
-
-            $this->questionsOptions = $this->questionService->getQuestionByCategory($this->questionType);
-            $this->selectedQuestion = $this->questionsOptions[0]; // retrieve the first question
-        }
-    }
-
-    public function selectQuestionHandler($code)
-    {
-        $this->questionsOptions = array_filter($this->questionsOptions, function ($item) use ($code) {
-            if ($item->kode_soal == $code) {
-                $item->isSelected = ! $item->isSelected;
-                $this->selectedQuestion = $item;
-            }
-            return $item;
-        });
+        $this->selectedQuestions = [];
+        $this->selectedInstructions = null;
     }
 
     public function displayQuestion($object)
     {
         $questionObject = json_decode($object);
-        $this->selectedQuestion = $questionObject;
+        $this->question = $questionObject;
     }
 
-    public function deleteModalHandler($data, $title)
+    public function deleteModalHandler($instructionID, $instructionTitle)
     {
-        $item = json_decode($data);
         $this->deleteModalData = (object) [
-            'title' => $title,
-            'message' => $item->title,
-            'data' => $item,
+            'title' => 'Instruksi',
+            'message' => $instructionTitle,
+            'data' => $instructionID,
         ];
+
         $this->deleteModalState = true;
     }
 
@@ -177,16 +187,63 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    #[On('search something')]
+    public function searchQuestionsOrInstructions(string $query)
+    {
+        $this->queryParamQuestion = $query;
+
+        if ($this->selectInstructionsModalState) {
+            $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
+                $this->questionType->value,
+                $this->queryParamQuestion,
+            );
+        }
+
+        $this->list_of_question = $this->questionService->getQuestionByCategory(
+            $this->questionType,
+            $this->queryParamQuestion,
+        );
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/question-bank', navigate: true);
+        $this->redirectRoute('question-bank', ['t' => 'measuring_instruments'], navigate: true);
     }
 
     public function selectInstruction($key)
     {
-        $this->selectedInstructions = $this->selectInstructionsArray[$key];
+        $this->selectedInstructions = $this->list_of_instruction[$key];
         $this->modalHandler('selectInstructionsModalState');
+    }
+
+    public function rules()
+    {
+        return [
+            'measuringInstrumentName' => 'required|min:5',
+        ];
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        $this->selectedQuestionIds = array_map(function ($item) {
+            return $item->id;
+        }, $this->selectedQuestions);
+
+        if ($this->selectedInstructions && $this->selectedQuestions) {
+            $newMeasuringInstrument = new CreateMeasuringInstrument(
+                $this->questionType->value,
+                $this->measuringInstrumentName,
+                $this->selectedInstructions->id,
+                array_values($this->selectedQuestionIds),
+            );
+
+            $this->measuringInstrumentService->createMeasuringInstrument($newMeasuringInstrument);
+
+            $this->redirectRoute('question-bank', ['t' => 'measuring_instruments'], navigate: true);
+        }
     }
 }; ?>
 
@@ -195,15 +252,18 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">Buat Alat Ukur Baru</h2>
     <div class="*:mb-[30px]">
         <div class="w-full">
-            <p class="mb-[10px] text-[14px] font-semibold">Nama Alat Ukur</p>
-            <input
+            <x-forms.input-label for="name" :value="__('Nama Alat Ukur')" class="font-semibold" />
+            <x-forms.text-input
+                wire:model="measuringInstrumentName"
+                id="name"
+                class="mt-1 block w-full"
                 type="text"
-                name="multiple_choice_text"
-                class="mr-5 w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
-                value="Reading Comprehension"
+                name="name"
+                autofocus
+                autocomplete="off"
             />
+            <x-forms.input-error :messages="$errors->get('measuringInstrumentName')" class="mt-2" />
         </div>
-        {{-- select question type --}}
         <div class="w-full">
             <p class="mb-[10px] text-[14px] font-semibold">Tipe Soal</p>
             <div class="mt-[10px] flex w-full gap-x-[10px]">
@@ -219,6 +279,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="selectedQuestionType"
                             value="{{ $item->key }}"
                             class="peer hidden"
+                            wire:click="selectQuestionType"
                         />
                         <x-dynamic-component
                             :component="'icon-' . $item->icon"
@@ -256,41 +317,29 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             </div>
 
-            {{-- Available instructions --}}
-            @if (! is_null($this->selectedInstructions))
+            @if (! is_null($selectedInstructions))
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <div class="flex w-full justify-between">
-                        <p class="text-lg font-semibold">{{ $this->selectedInstructions->title }}</p>
-                        <x-icon-trash-2
-                            class="h-6 w-6 cursor-pointer text-[#DC2626]"
-                            wire:click="deleteModalHandler('{{ json_encode($this->selectedInstructions) }}' , 'Instruksi')"
-                        />
+                        <p class="text-lg font-semibold">{{ $selectedInstructions->title }}</p>
+                        <div class="cursor-pointer rounded-full border-solid-red p-2 hover:border hover:bg-soft-red">
+                            <x-icon-trash-2
+                                class="h-6 w-6 cursor-pointer text-[#DC2626]"
+                                wire:click="deleteModalHandler('{{ $selectedInstructions->id }}' , '{{ $selectedInstructions->title }}')"
+                            />
+                        </div>
                     </div>
                     <div class="mt-5">
                         <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
-                        <ul class="list-decimal pl-5 text-[#1F2937]">
-                            <li>Perhatikan dan bacalah soal dengan teliti sebelum anda menjawabnya</li>
-                            <li>Anda hanya bisa memilih satu jawaban yang anda anggap benar</li>
-                            <li>Kerjakan dulu soal yang menurut anda paling mudah</li>
-                        </ul>
+                        {!! $selectedInstructions->description !!}
                     </div>
                     <hr class="my-5" />
                     <div class="">
                         <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
-                        <p>1. Motor - Bensin = Pelari - ...</p>
-                        <ul class="text-[#1F2937]">
-                            <li>a. Makanan</li>
-                            <li>b. Sepatu</li>
-                            <li>c. Baju</li>
-                            <li>d. Jalan</li>
-                            <li>e. Lintasan</li>
-                        </ul>
-                        <p class="mt-3">Jawaban: a. Makanan</p>
+                        {{ $selectedInstructions->sample_question_description }}
                     </div>
                 </div>
             @endif
 
-            {{-- create new instructions --}}
             @if ($this->isCreateNewInstructions)
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <p class="mb-[10px] text-lg font-semibold">Buat Instruksi baru</p>
@@ -342,7 +391,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <button
                         class="mt-5 h-fit rounded-lg border border-blue-ui px-3 py-2 text-[15px] font-semibold text-blue-ui"
                     >
-                        Simpan Insturksi
+                        Simpan Instruksi
                     </button>
                     <button
                         class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]"
@@ -356,17 +405,9 @@ new #[Layout('layouts.app')] class extends Component {
         <x-cards.project-group-card
             :classNames="['card' => ' max-h-fit flex flex-col items-center justify-center']"
             :title="'Soal'"
-            :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
+            :description="'Pilih soal-soal yang akan masukan ke dalam alat ukur ini.'"
         >
-            {{--
-                @php
-                $filteredQuestion = array_filter($this->questionsOptions, function ($item) {
-                return $item->isSelected;
-                });
-                @endphp
-            --}}
-
-            @if (empty($filteredQuestion))
+            @if (empty($selectedQuestions))
                 <x-icon-e-commerce-03 />
                 <x-buttons.primary-button
                     :disabled="$this->selectedQuestionType === null ? true : false"
@@ -378,8 +419,16 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             @else
                 <div class="w-full space-y-[15px]">
-                    @foreach ($filteredQuestion as $item)
-                        <div class="h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-[#E5E7EB]">
+                    @foreach ($selectedQuestions as $question)
+                        <div
+                            @class([
+                                'even:bg-soft-blue-sky h-fit w-full cursor-pointer rounded-xl border odd:bg-white',
+                                'hover:bg-medium-green' => $question->level === 'Easy',
+                                'hover:bg-light-yellow' => $question->level === 'Medium',
+                                'hover:bg-red-100' => $question->level === 'Hard',
+                            ])
+                            wire:key="{{ $question->id }}"
+                        >
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                                     <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
@@ -394,7 +443,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 Kode Soal
                                             </p>
                                             <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                                {{ $item->kode_soal }}
+                                                {{ $question->code }}
                                             </p>
                                         </div>
                                         <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
@@ -402,12 +451,21 @@ new #[Layout('layouts.app')] class extends Component {
                                             <p
                                                 class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                             >
-                                                {{ $item->description }}
+                                                {{ $question->description }}
                                             </p>
                                         </div>
                                         <div class="h-full shrink-0 pr-[42px]">
                                             <p class="min-w-[110px] text-xs text-[#6B7280]">Level</p>
-                                            <p class="mt-px text-[20px] font-semibold">{{ $item->level }}</p>
+                                            <p
+                                                @class([
+                                                    'mt-px text-[20px] font-semibold',
+                                                    'text-solid-green' => $question->level === 'Easy',
+                                                    'text-yellow-ui' => $question->level === 'Medium',
+                                                    'text-solid-red' => $question->level === 'Hard',
+                                                ])
+                                            >
+                                                {{ $question->level }}
+                                            </p>
                                         </div>
                                     </div>
                                     <x-icon-chevron-right
@@ -431,10 +489,15 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
         </x-cards.project-group-card>
-        <button class="mt-5 h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white">
+        <button
+            class="mt-5 h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white"
+            wire:click="save"
+        >
             Simpan Alat Ukur
         </button>
-        <button class="ml-[10px] h-fit px-3 py-3 text-[15px] text-[#6B7280]">Batal</button>
+        <button class="ml-[10px] h-fit px-3 py-3 text-[15px] text-[#6B7280]" wire:click="backToPreviousPage">
+            Batal
+        </button>
     </div>
 
     {{-- modal instructions --}}
@@ -444,20 +507,20 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
-                class="thin-scrollbar h-[75%] w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]"
+                class="thin-scrollbar h-[70%] w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]"
                 onclick="event.stopPropagation()"
             >
                 <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
                 <div class="flex w-full items-center justify-between">
                     <x-badge name="Tipe Soal: {{$this->questionType}}" class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs" />
-                    <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                    <livewire:components.search placeholder="{{ __('Cari Judul Instruksi') }}" />
                 </div>
                 <div class="mt-5 flex w-full flex-col gap-y-[15px]">
                     @foreach ($this->list_of_instruction as $index => $instruction)
                         <div
-                            wire:key="{{ $instruction->id }}"
                             x-data="{ isCollapsed: false }"
-                            class="h-fit w-full cursor-pointer rounded-xl odd:bg-white even:bg-[#ECF3F8]"
+                            wire:key="{{ $instruction->id }}"
+                            class="even:bg-soft-green hover:bg-soft-green h-fit w-full cursor-pointer rounded-xl odd:bg-white"
                         >
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFE9DA]">
@@ -509,6 +572,12 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     @endforeach
+
+                    @if (empty($this->list_of_instruction))
+                        <div>
+                            <span>Instruksi Tidak Tersedia.</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -532,29 +601,34 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="Tipe Soal: {{$this->questionType}}"
                                 class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs"
                             />
-                            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                            <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                         </div>
                         {{-- card --}}
-                        @foreach ($this->questionsOptions as $question)
+                        @foreach ($this->list_of_question as $question)
                             <div
+                                wire:key="{{ $question->id }}"
                                 class="my-[10px] flex h-[75px] w-full cursor-pointer overflow-hidden rounded-xl border shadow-sm"
                                 wire:click="displayQuestion('{{ json_encode($question) }}')"
                             >
                                 <div
-                                    {{-- class="{{ $item->isSelected ? 'bg-[#D6F2EC]' : 'bg-[#CFDEE9]' }} flex h-full w-[62px] shrink-0 items-center justify-center" --}}
-                                    class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]"
+                                    @class([
+                                        'flex h-full w-[62px] shrink-0 items-center justify-center ',
+                                        'bg-[#D6F2EC]' => $question->isSelected,
+                                        'bg-[#CFDEE9]' => $question->isSelected === false,
+                                    ])
                                 >
-                                    {{--
-                                        @if ($item->isSelected)
+                                    @if ($question->isSelected)
                                         <x-icon-check class="h-[34px] w-[34px] text-[#000000]" />
-                                        @else
+                                    @else
                                         <x-icon-file-text class="h-[34px] w-[34px] text-[#000000]" />
-                                        @endif
-                                    --}}
+                                    @endif
                                 </div>
                                 <div
-                                    {{-- class="{{ $item->isSelected ? 'bg-[#F9FFFE]' : 'bg-white' }} flex max-w-full flex-col justify-center overflow-hidden px-5" --}}
-                                    class="flex w-full max-w-full flex-col justify-center overflow-hidden bg-white px-5"
+                                    @class([
+                                        'flex w-full max-w-full flex-col justify-center overflow-hidden px-5 hover:bg-[#F9FFFE]',
+                                        'bg-white' => $question->isSelected == false,
+                                        'bg-[#F9FFFE]' => $question->isSelected,
+                                    ])
                                 >
                                     <div class="flex gap-x-10">
                                         <p class="text-xs text-[#6B7280]">
@@ -585,6 +659,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                             </div>
                         @endforeach
+
+                        @if (empty($this->list_of_question))
+                            <div class="flex h-full items-center justify-center">
+                                <span>Soal tidak tersedia.</span>
+                            </div>
+                        @endif
                     </div>
 
                     {{-- QUESTION DETAIL --}}
@@ -592,19 +672,19 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex gap-x-10">
                             <p class="text-xs text-[#6B7280]">
                                 Kode Soal
-                                <span class="font-bold text-blue-ui">{{ $this->selectedQuestion->code }}</span>
+                                <span class="font-bold text-blue-ui">{{ $this->question->code }}</span>
                             </p>
                             <p class="text-xs text-[#6B7280]">
                                 Level
                                 <span
                                     @class([
                                         'font-bold',
-                                        'text-solid-green' => $this->selectedQuestion->level === 'Easy',
-                                        'text-yellow-ui' => $this->selectedQuestion->level === 'Medium',
-                                        'text-solid-red' => $this->selectedQuestion->level === 'Hard',
+                                        'text-solid-green' => $this->question->level === 'Easy',
+                                        'text-yellow-ui' => $this->question->level === 'Medium',
+                                        'text-solid-red' => $this->question->level === 'Hard',
                                     ])
                                 >
-                                    {{ $this->selectedQuestion->level }}
+                                    {{ $this->question->level }}
                                 </span>
                             </p>
                         </div>
@@ -612,36 +692,36 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="">
                             <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
                             <p class="tex-[15px] text-[#1F2937]">
-                                {{ $this->selectedQuestion->description }}
+                                {{ $this->question->description }}
                             </p>
                         </div>
                         <hr />
 
-                        @if (empty($this->selectedQuestion->choices->items))
-                            <p>Tidak ada jawaban yang tersedia</p>
+                        @if (empty($this->question->choices->items))
+                            <p>Tidak ada Pilihan Jawaban yang tersedia.</p>
                         @endif
 
-                        @if ($this->selectedQuestion->choices->items)
-                            @foreach ($this->selectedQuestion->choices->items as $item)
+                        @if ($this->question->choices->items)
+                            @foreach ($this->question->choices->items as $item)
                                 <div wire:key="{{ $item->id }}" class="flex gap-x-10">
                                     <p>{{ $item->text }}</p>
                                 </div>
                             @endforeach
                         @endif
 
-                        @if ($this->selectedQuestion)
+                        @if ($this->question->isSelected === false)
                             <button
-                                class="h-fit rounded-lg border border-[#EF4444] px-3 py-3 text-[15px] font-semibold text-[#EF4444]"
-                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->code }}')"
+                                class="h-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                                wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
-                                Batalkan
+                                Pilih Soal Ini
                             </button>
                         @else
                             <button
-                                class="h-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
-                                wire:click="selectQuestionHandler('{{ $this->selectedQuestion->code }}')"
+                                class="h-fit rounded-lg border border-[#EF4444] px-3 py-3 text-[15px] font-semibold text-[#EF4444]"
+                                wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
-                                Pilih Soal Ini
+                                Batalkan
                             </button>
                         @endif
                     </div>

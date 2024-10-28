@@ -13,9 +13,13 @@ class QuestionCategoryService
     {
     }
 
-    public function getInstructionByQuestionType($type = null)
+    public function getInstructionByQuestionType($type = null, $query_params = null)
     {
-        $question_category_query = QuestionCategory::where('type', $type)->get();
+        $question_category_query = QuestionCategory::where('type', $type)
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query->whereLike('instruction_title', '%' . $query_params . '%');
+            })
+            ->get();
 
         $list_of_instruction = $question_category_query
             ->transform(

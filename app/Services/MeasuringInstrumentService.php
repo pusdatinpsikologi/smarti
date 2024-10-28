@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\DTO\MeasuringInstrument\CreateMeasuringInstrument;
 use App\Models\MeasuringInstrument;
+use App\Models\Question;
+use App\Models\QuestionCategory;
 
 class MeasuringInstrumentService
 {
@@ -21,7 +24,7 @@ class MeasuringInstrumentService
                     ->whereLike('code', '%' . $query_params . '%')
                     ->orWhereLike('name', '%' . $query_params . '%');
             })
-
+            ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);
 
         $measurement_instrument_metadata = collect($measuring_instrument_query->items())
@@ -80,5 +83,65 @@ class MeasuringInstrumentService
             'updated_by' => $measuring_instrument_query->updated_by,
             'updated_at' => $measuring_instrument_query->updated_at,
         ];
+    }
+
+    public function generateMeasuringInstrumentCode($questionType)
+    {
+        $prefix = null;
+        switch ($questionType) {
+            case 'Pilihan Ganda':
+                $prefix = 'MIMI';
+                break;
+            case 'Pilihan Ganda Bacaan':
+                $prefix = 'MIMC';
+                break;
+            case 'Essay':
+                $prefix = 'MIES';
+                break;
+            case 'Most-Least':
+                $prefix = 'MIML';
+                break;
+            case 'Skala Likert':
+                $prefix = 'MILS';
+                break;
+            default:
+                $prefix = 'MIMI';
+                break;
+        }
+
+        $latest_code = MeasuringInstrument::query()
+            ->whereLike('code', '%' . $prefix . '%')
+            ->latest('id')
+            ->value('code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 4);
+            $incremental_number = str_pad($number + 1, 6, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '000001';
+        }
+
+        return $prefix . $incremental_number;
+    }
+
+    public function createMeasuringInstrument(CreateMeasuringInstrument $formData)
+    {
+        $new_measuring_instrument = MeasuringInstrument::query()->create([
+            'name' => $formData->name,
+            'code' => $this->generateMeasuringInstrumentCode($formData->questionType),
+        ]);
+
+        $questionCategoryId = QuestionCategory::whereCuid($formData->questionCategoryId)->first()->id;
+
+        $questionIds = [];
+        foreach ($formData->questionsId as $id) {
+            $questionIds[] = Question::whereCuid($id)->first()->id;
+        }
+
+        $new_measuring_instrument->questionCategories()->associate($questionCategoryId);
+        $new_measuring_instrument->save();
+
+        $new_measuring_instrument->questions()->attach($questionIds);
+        return $new_measuring_instrument;
     }
 }

@@ -102,7 +102,7 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <div class="w-full space-y-[15px]">
             @foreach ($this->measuringInstrument->questions as $question)
-                <div class="h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-[#ECF3F8]">
+                <div class="even:bg-soft-blue-sky h-fit w-full cursor-pointer rounded-xl border odd:bg-white">
                     <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                         <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                             <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />

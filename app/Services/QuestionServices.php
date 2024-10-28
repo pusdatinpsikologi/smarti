@@ -15,6 +15,7 @@ class QuestionServices
                     ->whereLike('code', '%' . $query_params . '%')
                     ->orWhereLike('description', '%' . $query_params . '%');
             })
+            ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);
 
         $question_metadata = collect($list_of_question_query->items())
@@ -42,11 +43,15 @@ class QuestionServices
         return $list_of_question;
     }
 
-    public function getQuestionByCategory($type = null)
+    public function getQuestionByCategory($type = null, $query_params = null)
     {
         $question_category_query = Question::with('questionCategories')
-            ->whereHas('questionCategories', function ($query) use ($type) {
+            ->whereHas('questionCategories', function ($query) use ($type, $query_params) {
                 $query->where('type', $type);
+
+                if ($query_params) {
+                    $query->whereLike('code', '%' . $query_params . '%');
+                }
             })
             ->get();
 
@@ -58,6 +63,7 @@ class QuestionServices
                     'level' => $question->level,
                     'description' => $question->description,
                     'choices' => $question->choices,
+                    'isSelected' => false,
                 ]
             )
             ->all();
