@@ -9,6 +9,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $testStatus = false;
     public $rating = 0;
     public $feedbackData = [];
+
+    // modal
+    public $feedbackModalState = false;
     public function boot()
     {
     }
@@ -31,6 +34,10 @@ new #[Layout('layouts.app')] class extends Component {
     public function debug()
     {
         dd($this->feedbackData);
+    }
+    public function modalHandler($path)
+    {
+        $this->$path = ! $this->$path;
     }
 }; ?>
 
@@ -171,7 +178,36 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
 
-            <button class="rounded px-3 py-2 text-[15px] font-medium {{ !empty($this->feedbackData) && $this->rating ? 'bg-blue-ui text-white' : 'text-[#D1D5DB] bg-gray-100' }}">Kirim Feedback</button>
+            <button
+                class="{{ ! empty($this->feedbackData) && $this->rating ? 'bg-blue-ui text-white' : 'bg-gray-100 text-[#D1D5DB]' }} rounded px-3 py-2 text-[15px] font-medium"
+                wire:click="modalHandler('feedbackModalState')"
+            >
+                Kirim Feedback
+            </button>
         </div>
     </div>
+    @if ($this->feedbackModalState)
+        <div
+            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            wire:click="modalHandler('feedbackModalState')"
+        >
+            <div
+                class="flex h-[326px] w-[450px] flex-col items-center rounded-lg bg-white p-10"
+                onclick="event.stopPropagation()"
+            >
+                <x-icon-thumbs-up-green-bg />
+                <h1 class="mt-5 text-xl font-bold text-[#1F2937]">Terima Kasih</h1>
+                <p class="mt-[10px] text-center text-base font-medium text-[#6B7280]">
+                    Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang
+                    lebih baik lagi.
+                </p>
+                <button
+                    class="mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937]"
+                    wire:click="modalHandler('feedbackModalState')"
+                >
+                    Kembali
+                </button>
+            </div>
+        </div>
+    @endif
 </div>
