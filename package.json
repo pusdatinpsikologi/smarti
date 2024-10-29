@@ -25,6 +25,7 @@
         "@tiptap/extension-underline": "^2.8.0",
         "@tiptap/pm": "^2.8.0",
         "@tiptap/starter-kit": "^2.8.0",
+        "chart.js": "^4.4.6",
         "flatpickr": "^4.6.13",
         "js-confetti": "^0.12.0",
         "preline": "^2.3.0",
