@@ -65,7 +65,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     public function checkContent()
-
+    {
         dd($this->content);
         return $this->content;
     } // 1MB Max

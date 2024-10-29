@@ -140,8 +140,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             </div>
-                            <hr class="my-5 mx-[30px]"/>
-                            <div class="w-full flex flex-col items-center">
+                            <hr class="mx-[30px] my-5" />
+                            <div class="flex w-full flex-col items-center">
                                 <p class="text-xs text-[#6B7280]">Total Transaksi</p>
                                 <p class="text-2xl font-semibold text-blue-ui">@currency(11250000)</p>
                             </div>
