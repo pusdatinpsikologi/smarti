@@ -15,6 +15,18 @@ export default {
     ],
     theme: {
         extend: {
+            fontSize: {
+                'input/semi-bold': ['15px', {
+                    lineHeight: '18.15px',
+                    letterSpacing: '0.5%',
+                    fontWeight: '600',
+                }],
+                'input/medium': ['15px', {
+                    lineHeight: '18.15px',
+                    letterSpacing: '0.5%',
+                    fontWeight: '500',
+                }],
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
                 inter: ['Inter', ...defaultTheme.fontFamily.sans],
