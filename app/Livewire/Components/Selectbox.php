@@ -16,11 +16,9 @@ class Selectbox extends Component
     #[Reactive]
     public $selected_option;
 
-    public string $selectbox_id;
-
-    public function setOption(string $option_name, string $option_id)
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->dispatch('option name changed', $option_name, $option_id);
+        $this->dispatch('option name changed', $option_name, $option_id, $selectbox_id);
     }
 
     public function render()

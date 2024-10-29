@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Mews\Purifier\Casts\CleanHtml;
 use Parables\Cuid\GeneratesCuid;
 
 class Question extends Model
@@ -19,7 +20,7 @@ class Question extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code'];
+    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section'];
 
     protected function level(): Attribute
     {
@@ -36,6 +37,7 @@ class Question extends Model
     {
         return [
             'choices' => 'array',
+            'description' => CleanHtml::class,
         ];
     }
 

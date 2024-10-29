@@ -289,7 +289,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full flex-col gap-y-[15px]">
                 @foreach ($this->list_of_question->questions as $question)
                     <div
-                        class="odd:bg-soft-blue-sky h-fit w-full cursor-pointer rounded-xl border even:bg-white"
+                        class="h-fit w-full cursor-pointer rounded-xl border odd:bg-soft-blue-sky even:bg-white"
                         wire:key="{{ $question->id }}"
                         wire:click="redirectToQuestionDetailPage('{{ $question->id }}')"
                     >
@@ -314,18 +314,16 @@ new #[Layout('layouts.app')] class extends Component {
                                             {{ $question->code }}
                                         </p>
                                     </div>
-                                    <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
+                                    <div
+                                        class="mt-px h-full min-w-0 max-w-full shrink grow overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+                                    >
                                         <p class="text-xs text-[#6B7280]">Soal</p>
-                                        <p
-                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
-                                        >
-                                            {{ $question->description }}
-                                        </p>
+                                        {!! $question->description !!}
                                     </div>
                                     <div class="h-full min-w-[170px] shrink-0 pr-[36px]">
                                         <p class="text-xs text-[#6B7280]">Tipe Soal</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
-                                            {{ $question->type }}
+                                            {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
                                         </p>
                                     </div>
                                     <div class="h-full shrink-0 pr-[42px]">
@@ -362,7 +360,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full flex-col gap-y-[15px]">
                 @foreach ($this->list_of_measuring_instrument->measuring_instrument as $measuring_instrument)
                     <div
-                        class="odd:bg-soft-blue-sky h-fit w-full rounded-xl border even:bg-white hover:cursor-pointer"
+                        class="h-fit w-full rounded-xl border odd:bg-soft-blue-sky even:bg-white hover:cursor-pointer"
                         wire:key="{{ $measuring_instrument->id }}"
                         wire:click="redirectToMeasuringInstrumentDetailPage('{{ $measuring_instrument->id }}')"
                     >
@@ -424,7 +422,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
             wire:click="modalHandler('questionTypeModalState')"
         >
-            <div class="rouded-xl bg-soft-blue-sky rounded-xl px-[50px] py-10" onclick="event.stopPropagation()">
+            <div class="rouded-xl rounded-xl bg-soft-blue-sky px-[50px] py-10" onclick="event.stopPropagation()">
                 <p class="font-quicksand text-[30px] font-bold">Pilih Tipe Soal</p>
                 <div class="mt-[10px] flex w-full gap-x-[10px]">
                     @foreach ($this->questionTypeModalData as $item)

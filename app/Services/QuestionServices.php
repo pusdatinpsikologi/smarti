@@ -2,11 +2,22 @@
 
 namespace App\Services;
 
+use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateQuestion;
+use App\Enums\QuestionLevel;
+use App\Services\RandomizeService;
 use App\Models\Question;
+use App\Models\QuestionCategory;
 
 class QuestionServices
 {
+    private $randomizeService;
+
+    public function __construct(RandomizeService $randomizeService)
+    {
+        $this->randomizeService = $randomizeService;
+    }
+
     public function getAllQuestions($page, $offset, $query_params = null)
     {
         $list_of_question_query = Question::with('questionCategories')
@@ -24,7 +35,7 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'description' => $question->description,
-                    'type' => $question->questionCategories->type,
+                    'type' => $question->questionCategories->type ?? null,
                     'level' => $question->level,
                 ]
             )
@@ -69,6 +80,97 @@ class QuestionServices
             ->all();
 
         return $list_of_question;
+    }
+
+    public function generateMeasuringInstrumentCode($questionType)
+    {
+        $prefix = null;
+        switch ($questionType) {
+            case 'Pilihan Ganda':
+                $prefix = 'MI';
+                break;
+            case 'Pilihan Ganda Bacaan':
+                $prefix = 'MC';
+                break;
+            case 'Essay':
+                $prefix = 'ES';
+                break;
+            case 'Most-Least':
+                $prefix = 'ML';
+                break;
+            case 'Skala Likert':
+                $prefix = 'LS';
+                break;
+            default:
+                $prefix = 'MI';
+                break;
+        }
+
+        $latest_code = Question::query()
+            ->whereLike('code', '%' . $prefix . '%')
+            ->latest('id')
+            ->value('code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 2);
+            $incremental_number = str_pad($number + 1, 6, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '000001';
+        }
+
+        return $prefix . $incremental_number;
+    }
+
+    public function getQuestionLevel($level)
+    {
+        if ($level === 'Mudah') {
+            return QuestionLevel::EASY;
+        }
+        if ($level === 'Menengah') {
+            return QuestionLevel::MEDIUM;
+        }
+        if ($level === 'Susah') {
+            return QuestionLevel::HARD;
+        }
+    }
+
+    public function createMultipleChoiceQuestion(CreateMultipleChoice $formData)
+    {
+        $mapped_choices = array_map(function ($item) use ($formData) {
+            return (object) [
+                'id' => $this->randomizeService->setCuid2(15),
+                'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
+                'image_url' => $formData->choiceType === 'Teks' ? null : $item->text,
+                'checked' => $item->checked,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+            'answer' => implode(
+                ', ',
+                array_reduce(
+                    $mapped_choices,
+                    function ($carry, $item) {
+                        if ($item->checked) {
+                            $carry[] = $item->text;
+                        }
+                        return $carry;
+                    },
+                    []
+                )
+            ),
+        ];
+
+        $new_multiple_choice_question = Question::query()->create([
+            'code' => $this->generateMeasuringInstrumentCode($formData->questionType),
+            'level' => $this->getQuestionLevel($formData->questionLevel),
+            'description' => $formData->description,
+            'choices' => $choices,
+            'section' => '',
+        ]);
+
+        return $new_multiple_choice_question;
     }
 
     public function initializeQuestion()
