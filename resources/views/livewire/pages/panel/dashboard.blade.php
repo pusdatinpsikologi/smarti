@@ -201,21 +201,24 @@ new #[Layout('layouts.app')] class extends Component {
                                             ],
                                         },
                                         options: {
-                                            responsive: true, // Pastikan grafik responsif
+                                            responsive: true,
                                             maintainAspectRatio: false,
                                             scales: {
                                                 y: {
                                                     beginAtZero: true,
+                                                    ticks: {
+                                                        stepSize: 20,
+                                                    },
                                                 },
                                                 x: {
                                                     grid: {
-                                                        display: false, // Hapus garis vertikal (jika diinginkan)
+                                                        display: false,
                                                     },
                                                 },
                                             },
                                             plugins: {
                                                 legend: {
-                                                    display: false, // Menghilangkan legend
+                                                    display: false,
                                                 },
                                             },
                                         },
