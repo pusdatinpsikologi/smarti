@@ -182,7 +182,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                         </div>
-                        <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] p-5">
+                        <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] py-5 pl-[10px]">
                             <div
                                 class="thin-scrollbar h-full w-full overflow-hidden"
                                 x-data="{ chart: null }"
@@ -196,7 +196,8 @@ new #[Layout('layouts.app')] class extends Component {
                                                     data: $wire.usersData,
                                                     backgroundColor: ['#F3D400', '#6B7280', '#1982D2'],
                                                     borderWidth: 0,
-                                                    maxBarThickness: 30,
+                                                    barThickness: 30,
+                                                    categoryPercentage: 0.1,
                                                 },
                                             ],
                                         },
@@ -208,11 +209,17 @@ new #[Layout('layouts.app')] class extends Component {
                                                     beginAtZero: true,
                                                     ticks: {
                                                         stepSize: 20,
+                                                        padding: 15,
+                                                    },
+                                                    border: {
+                                                        display: false, // Menghilangkan garis dekat angka di sumbu Y
                                                     },
                                                 },
                                                 x: {
+                                                    offset: true,
                                                     grid: {
                                                         display: false,
+                                                        offset: true,
                                                     },
                                                 },
                                             },
