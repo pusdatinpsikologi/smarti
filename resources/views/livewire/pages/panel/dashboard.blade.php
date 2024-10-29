@@ -10,6 +10,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $username;
     public $isAdmin = true;
 
+    public $transactionLabel = ['paid', 'pending'];
+    public $transactionData = [60850000, 11250000];
+
+    public $usersLabel = ['B2B User', 'B2C User', 'Praktisi'];
+    public $usersData = [65, 35, 85];
+
     public array $feedbackPercentage = [];
 
     public function boot()
@@ -60,6 +66,13 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="ml-[30px] mt-5" x-data="{ transactionsDetailModal: false }">
+    @assets
+        
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+       
+        {{-- <script src="{{ asset('resource/js/chart.js') }}"></script> --}}
+    @endassets
+
     <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
         <x-icon-clipboard />
         <span class="cursor-pointer text-sm font-medium">Beranda</span>
@@ -128,25 +141,97 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="mt-5 flex h-[250px] w-full gap-x-[30px]">
                         <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] py-[30px]">
                             <div class="flex w-full gap-x-[30px] px-[22px]">
-                                <div class="h-[100px] w-[100px] rounded-full bg-black"></div>
+                                <div
+                                    class="h-[100px] w-[100px]"
+                                    x-data="{ chart: null }"
+                                    x-init="
+                                        chart = new Chart(document.getElementById('myChart').getContext('2d'), {
+                                            type: 'doughnut',
+                                            data: {
+                                                datasets: [
+                                                    {
+                                                        data: $wire.transactionData,
+                                                        backgroundColor: ['#14B8A6', '#6B7280'],
+                                                        borderWidth: 0,
+                                                    },
+                                                ],
+                                            },
+                                            options: {
+                                                plugins: {
+                                                    tooltip: {
+                                                        enabled: false,
+                                                    },
+                                                },
+                                            },
+                                        })
+                                    "
+                                >
+                                    <canvas id="myChart" width="100" height="100"></canvas>
+                                </div>
                                 <div class="flex flex-col">
                                     <div class="">
                                         <p class="text-xs text-[#6B7280]">Tagihan Lunas</p>
-                                        <p class="text-lg font-semibold text-[#14B8A6]">@currency(60850000)</p>
+                                        <p class="text-lg font-semibold text-[#14B8A6]">
+                                            @currency($this->transactionData[0])
+                                        </p>
                                     </div>
                                     <div class="mt-5">
                                         <p class="text-xs text-[#6B7280]">Tagihan Belum Lunas</p>
-                                        <p class="text-lg font-semibold">@currency(11250000)</p>
+                                        <p class="text-lg font-semibold">@currency($this->transactionData[1])</p>
                                     </div>
                                 </div>
                             </div>
-                            <hr class="my-5 mx-[30px]"/>
-                            <div class="w-full flex flex-col items-center">
+                            <hr class="mx-[30px] my-5" />
+                            <div class="flex w-full flex-col items-center">
                                 <p class="text-xs text-[#6B7280]">Total Transaksi</p>
-                                <p class="text-2xl font-semibold text-blue-ui">@currency(11250000)</p>
+                                <p class="text-2xl font-semibold text-blue-ui">
+                                    @currency($this->transactionData[0] + $this->transactionData[1])
+                                </p>
                             </div>
                         </div>
-                        <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD]"></div>
+                        <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] p-5">
+                            <div
+                                class="thin-scrollbar h-full w-full overflow-hidden"
+                                x-data="{ chart: null }"
+                                x-init="
+                                    chart = new Chart(document.getElementById('barChart').getContext('2d'), {
+                                        type: 'bar',
+                                        data: {
+                                            labels: $wire.usersLabel,
+                                            datasets: [
+                                                {
+                                                    data: $wire.usersData,
+                                                    backgroundColor: ['#F3D400', '#6B7280', '#1982D2'],
+                                                    borderWidth: 0,
+                                                    maxBarThickness: 30,
+                                                },
+                                            ],
+                                        },
+                                        options: {
+                                            responsive: true, // Pastikan grafik responsif
+                                            maintainAspectRatio: false,
+                                            scales: {
+                                                y: {
+                                                    beginAtZero: true,
+                                                },
+                                                x: {
+                                                    grid: {
+                                                        display: false, // Hapus garis vertikal (jika diinginkan)
+                                                    },
+                                                },
+                                            },
+                                            plugins: {
+                                                legend: {
+                                                    display: false, // Menghilangkan legend
+                                                },
+                                            },
+                                        },
+                                    })
+                                "
+                            >
+                                <canvas id="barChart" class="h-full w-full"></canvas>
+                            </div>
+                        </div>
                     </div>
                     <div class="mt-[50px] flex h-[100px] w-full">
                         <div class="flex grow flex-col items-center justify-center">
