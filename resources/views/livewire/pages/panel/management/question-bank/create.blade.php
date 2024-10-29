@@ -492,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
         </x-cards.project-group-card>
 
         <x-cards.project-group-card
-            :classNames="['container' => 'mt-[30px]', 'card' => 'min-h-[300px] max-h-fit flex items-center justify-center']"
+            :classNames="['container' => 'mt-[30px]', 'card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center']"
             :title="'Daftar Soal'"
             :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
         >
