@@ -1147,10 +1147,10 @@ new #[Layout('layouts.app')] class extends Component {
             </menu>
         </article>
     @else
-        <article class="col-span-12 flex items-center justify-center gap-x-11">
+        <article class="col-span-12 mt-11 grid grid-cols-12 gap-x-4 px-8">
             <label
                 for="new-participants-data-import"
-                class="mt-20 flex h-72 w-80 text-blue-ui cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
             >
                 <input
                     id="new-participants-data-import"
@@ -1169,7 +1169,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <button
                 x-on:click="showModalInputParticipants = true"
-                class="mt-20 flex h-72 w-80 text-blue-ui cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
             >
                 <x-icon-send-to-registered-user />
                 <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
@@ -1179,12 +1179,19 @@ new #[Layout('layouts.app')] class extends Component {
 
             <button
                 x-on:click="showModalInputParticipants = true"
-                class="mt-20 flex h-72 w-80 text-blue-ui cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 drop-shadow-sm"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
             >
                 <x-icon-new-participants-data-input />
                 <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
                     Input Data Peserta baru
                 </fieldset>
+            </button>
+
+            <button
+                class="text-input/semi-bold col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-blue-ui"
+            >
+                <x-icon-download class="size-3.5" />
+                Download Template
             </button>
         </article>
     @endif
