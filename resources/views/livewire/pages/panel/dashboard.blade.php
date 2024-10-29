@@ -66,13 +66,6 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="ml-[30px] mt-5" x-data="{ transactionsDetailModal: false }">
-    @assets
-        
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-       
-        {{-- <script src="{{ asset('resource/js/chart.js') }}"></script> --}}
-    @endassets
-
     <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
         <x-icon-clipboard />
         <span class="cursor-pointer text-sm font-medium">Beranda</span>
