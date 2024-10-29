@@ -48,7 +48,7 @@ document.addEventListener('alpine:init', () => {
                 this.toggleItalic = () => editor.chain().toggleItalic().focus().run();
                 this.toggleUnderline = () => editor.chain().toggleUnderline().focus().run();
                 this.toggleStrike = () => editor.chain().toggleStrike().focus().run();
-                this.setTextAligm = (alignment) => editor.commands.setTextAlign(alignment);
+                this.setTextAlign = (alignment) => editor.commands.setTextAlign(alignment);
 
                 this.setLink = () => {
                     const previousUrl = editor.getAttributes('link').href;

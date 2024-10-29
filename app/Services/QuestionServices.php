@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTO\Questions\CreateEssay;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateQuestion;
 use App\Enums\QuestionLevel;
@@ -82,7 +83,7 @@ class QuestionServices
         return $list_of_question;
     }
 
-    public function generateMeasuringInstrumentCode($questionType)
+    public function generateQuestionCode($questionType)
     {
         $prefix = null;
         switch ($questionType) {
@@ -163,7 +164,7 @@ class QuestionServices
         ];
 
         $new_multiple_choice_question = Question::query()->create([
-            'code' => $this->generateMeasuringInstrumentCode($formData->questionType),
+            'code' => $this->generateQuestionCode($formData->questionType),
             'level' => $this->getQuestionLevel($formData->questionLevel),
             'description' => $formData->description,
             'choices' => $choices,
@@ -171,6 +172,34 @@ class QuestionServices
         ]);
 
         return $new_multiple_choice_question;
+    }
+
+    public function createEssayQuestion(CreateEssay $formData)
+    {
+        $number_of_key_answers = count($formData->choices);
+
+        $single_answer = $formData->choices[0]->text;
+
+        $multiple_key_answer = array_map(function ($item) {
+            return (object) [
+                "$item->text" => $item->text,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => null,
+            'answer' => $number_of_key_answers === 1 ? $single_answer : $multiple_key_answer,
+        ];
+
+        $new_essay_question = Question::query()->create([
+            'code' => $this->generateQuestionCode($formData->questionType),
+            'level' => $this->getQuestionLevel($formData->questionLevel),
+            'description' => $formData->description,
+            'choices' => $choices,
+            'section' => '',
+        ]);
+
+        return $new_essay_question;
     }
 
     public function initializeQuestion()

@@ -9,7 +9,7 @@ use App\Services\QuestionServices;
 
 class MultipleChoiceQuestion extends Component
 {
-    private $quesstionService;
+    private $questionService;
 
     public $inputs = [];
     public $uniqueId = 0;
@@ -24,7 +24,7 @@ class MultipleChoiceQuestion extends Component
 
     public function boot(QuestionServices $questionServices)
     {
-        $this->quesstionService = $questionServices;
+        $this->questionService = $questionServices;
     }
 
     public function mount()
@@ -124,7 +124,8 @@ class MultipleChoiceQuestion extends Component
             $this->inputs
         );
 
-        $this->quesstionService->createMultipleChoiceQuestion($newQuestion);
+        $this->questionService->createMultipleChoiceQuestion($newQuestion);
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function render()

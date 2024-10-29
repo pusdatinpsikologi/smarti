@@ -79,8 +79,17 @@
                     <x-icon-ordered-list-toolbar />
                 </button>
             </div>
-            <div class="m-auto">
-                <button @click="setTextAligm('justify');">justify</button>
+            <div x-data="{ isAlignment: false }" class="m-auto">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isAlignment,
+                        'hover:bg-gray-200': !isAlignment,
+                    }"
+                    @click="setTextAlign('justify'); isAlignment = !isAlignment"
+                >
+                    <x-icon-text-align-toolbar />
+                </button>
             </div>
         </div>
 
