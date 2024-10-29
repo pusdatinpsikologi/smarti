@@ -16,16 +16,22 @@ export default {
     theme: {
         extend: {
             fontSize: {
-                'input/semi-bold': ['15px', {
-                    lineHeight: '18.15px',
-                    letterSpacing: '0.5%',
-                    fontWeight: '600',
-                }],
-                'input/medium': ['15px', {
-                    lineHeight: '18.15px',
-                    letterSpacing: '0.5%',
-                    fontWeight: '500',
-                }],
+                'input/semi-bold': [
+                    '15px',
+                    {
+                        lineHeight: '18.15px',
+                        letterSpacing: '0.5%',
+                        fontWeight: '600',
+                    },
+                ],
+                'input/medium': [
+                    '15px',
+                    {
+                        lineHeight: '18.15px',
+                        letterSpacing: '0.5%',
+                        fontWeight: '500',
+                    },
+                ],
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
@@ -57,6 +63,7 @@ export default {
                 'tertiary-red': '#991B1B',
                 'soft-blue-sky': '#ECF3F8',
                 'soft-green': '#F7FFFA',
+                'dark-green': '#009F7D',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',

@@ -64,7 +64,7 @@
                 <ul class="w-fit list-decimal pl-[20px] text-[15px]">
                     <li>Validitas</li>
                     <li class="relative">
-                        <span class="font-bold text-[#009F7D]">Kepribadian</span>
+                        <span class="text-dark-green font-bold">Kepribadian</span>
                         <span class="absolute left-[110%] top-0 rounded-full bg-[#CCFBF1] p-1">
                             <x-icon-check class="h-3 w-3 text-tertiary-green" />
                         </span>

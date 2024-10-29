@@ -8,7 +8,6 @@ use App\DTO\Questions\CreateQuestion;
 use App\Enums\QuestionLevel;
 use App\Services\RandomizeService;
 use App\Models\Question;
-use App\Models\QuestionCategory;
 
 class QuestionServices
 {
@@ -200,6 +199,24 @@ class QuestionServices
         ]);
 
         return $new_essay_question;
+    }
+
+    public function getQuestionById($id)
+    {
+        $question_query = Question::whereCuid($id)->first();
+
+        $question = (object) [
+            'id' => $question_query->app_id,
+            'code' => $question_query->code,
+            'level' => $question_query->level,
+            'type' => $question_query->questionCategories->type->value ?? '',
+            'description' => $question_query->description,
+            'choices' => $question_query->choices,
+            'attachment' => $question_query->attachment,
+            'updated_at' => $question_query->updated_at,
+        ];
+
+        return $question;
     }
 
     public function initializeQuestion()
