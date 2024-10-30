@@ -47,4 +47,11 @@ class Company extends Model
             ->using(CompanyScheduledTest::class)
             ->withTimestamps();
     }
+
+    public function purchasedTests(): BelongsToMany
+    {
+        return $this->belongsToMany(PurchasedTest::class, 'company_purchased_tests')
+            ->using(CompanyPurchasedTest::class)
+            ->withTimestamps();
+    }
 }

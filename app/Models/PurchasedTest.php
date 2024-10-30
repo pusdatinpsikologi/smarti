@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Parables\Cuid\GeneratesCuid;
+
+class PurchasedTest extends Model
+{
+    use HasFactory, GeneratesCuid, SoftDeletes;
+
+    public static function cuidColumn(): string
+    {
+        return 'app_id';
+    }
+
+    protected $casts = [
+        'subtests' => 'array',
+    ];
+
+    protected $fillable = [
+        'code',
+        'name',
+        'description',
+        'type',
+        'duration',
+        'total_score',
+        'thumbnail',
+        'is_use_camera',
+        'is_use_automatic_assessment',
+        'is_show_test_result',
+        'quantity',
+        'start_date',
+        'end_date',
+        'shift',
+        'category_name',
+        'scheduled_test_id',
+        'subtests',
+    ];
+
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class, 'company_purchased_tests')
+            ->using(CompanyPurchasedTest::class)
+            ->withTimestamps();
+    }
+}

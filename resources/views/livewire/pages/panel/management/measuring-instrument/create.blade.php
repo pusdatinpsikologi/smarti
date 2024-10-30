@@ -422,7 +422,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @foreach ($selectedQuestions as $question)
                         <div
                             @class([
-                                'even:bg-soft-blue-sky h-fit w-full cursor-pointer rounded-xl border odd:bg-white',
+                                'h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-soft-blue-sky',
                                 'hover:bg-medium-green' => $question->level === 'Easy',
                                 'hover:bg-light-yellow' => $question->level === 'Medium',
                                 'hover:bg-red-100' => $question->level === 'Hard',
@@ -446,12 +446,14 @@ new #[Layout('layouts.app')] class extends Component {
                                                 {{ $question->code }}
                                             </p>
                                         </div>
-                                        <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
+                                        <div
+                                            class="h-full min-w-0 max-w-full shrink grow overflow-hidden font-semibold text-[#1F2937]"
+                                        >
                                             <p class="text-xs text-[#6B7280]">Soal</p>
                                             <p
-                                                class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+                                                class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px]"
                                             >
-                                                {{ $question->description }}
+                                                {!! $question->description !!}
                                             </p>
                                         </div>
                                         <div class="h-full shrink-0 pr-[42px]">
@@ -520,7 +522,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div
                             x-data="{ isCollapsed: false }"
                             wire:key="{{ $instruction->id }}"
-                            class="even:bg-soft-green hover:bg-soft-green h-fit w-full cursor-pointer rounded-xl odd:bg-white"
+                            class="h-fit w-full cursor-pointer rounded-xl odd:bg-white even:bg-soft-green hover:bg-soft-green"
                         >
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFE9DA]">
@@ -654,7 +656,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p
                                         class="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                     >
-                                        {{ $question->description }}
+                                        {!! $question->description !!}
                                     </p>
                                 </div>
                             </div>
@@ -692,7 +694,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="">
                             <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
                             <p class="tex-[15px] text-[#1F2937]">
-                                {{ $this->question->description }}
+                                {!! $this->question->description !!}
                             </p>
                         </div>
                         <hr />

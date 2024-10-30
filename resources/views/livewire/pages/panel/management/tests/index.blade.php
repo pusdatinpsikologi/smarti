@@ -267,13 +267,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @endforeach
 
                             <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
-                                <div class="flex-1" x-data="{ isDropdownOpen: false }">
-                                    <livewire:components.selectbox
-                                        wire:key="{{ $component->id }}"
-                                        :data_source="$list_of_component"
-                                        :selected_option="$selected_test_component->name"
-                                    />
-                                </div>
+                                <div class="flex-1" x-data="{ isDropdownOpen: false }"></div>
                                 <x-icon-eye class="text-[#1F2937]" />
                                 <x-icon-plus
                                     class="{{ $this->selected_test_component->name === 'Pilih Komponen' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"

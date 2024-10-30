@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Mews\Purifier\Casts\CleanHtml;
 use Parables\Cuid\GeneratesCuid;
 
 class Literature extends Model
@@ -23,4 +24,8 @@ class Literature extends Model
     {
         return $this->hasMany(Question::class);
     }
+
+    protected $casts = [
+        'content' => CleanHtml::class,
+    ];
 }

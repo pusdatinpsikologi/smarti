@@ -13,9 +13,9 @@ class QuestionServices
 {
     private $randomizeService;
 
-    public function __construct(RandomizeService $randomizeService)
+    public function __construct()
     {
-        $this->randomizeService = $randomizeService;
+        $this->randomizeService = new RandomizeService();
     }
 
     public function getAllQuestions($page, $offset, $query_params = null)
