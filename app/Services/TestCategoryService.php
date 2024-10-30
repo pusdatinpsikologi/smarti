@@ -69,4 +69,29 @@ class TestCategoryService
 
         return $test_categories;
     }
+
+    public function getTestCategoryOptions()
+    {
+        $test_category_query = TestCategory::with('testComponents')->get();
+
+        $test_category = collect($test_category_query)
+            ->transform(
+                fn($category) => (object) [
+                    'id' => $category->app_id,
+                    'name' => $category->name,
+                    'components' => collect($category->testComponents)
+                        ->transform(
+                            fn($component) => (object) [
+                                'id' => $component->app_id,
+                                'name' => $component->name,
+                            ]
+                        )
+                        ->all(),
+                    'type' => 'test-category-component',
+                ]
+            )
+            ->all();
+
+        return $test_category;
+    }
 }
