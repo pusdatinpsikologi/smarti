@@ -156,7 +156,6 @@ new #[Layout('layouts.app')] class extends Component {
             :icon="'clipboard-colorfull'"
             :btnMsg="'Buat Paket Tes Baru'"
             :btnLink="'/tests/add'"
-            class="mt-9"
         />
     @endif
 
@@ -166,7 +165,6 @@ new #[Layout('layouts.app')] class extends Component {
             :icon="'multiple-questions-card'"
             :btnMsg="'Buat Paket Tes Baru'"
             :btnLink="'/test/components/add'"
-            class="mt-9"
         />
         />
     @endif
