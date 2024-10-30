@@ -25,10 +25,12 @@ new #[Layout('layouts.app')] class extends Component {
             (object) [
                 'id' => '1',
                 'name' => 'Belum Lunas',
+                'type' => 'invoice_status',
             ],
             (object) [
                 'id' => '2',
                 'name' => 'Lunas',
+                'type' => 'invoice_status',
             ],
         ];
 

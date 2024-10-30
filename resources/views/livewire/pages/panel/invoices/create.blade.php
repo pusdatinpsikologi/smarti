@@ -39,25 +39,35 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->company_temporary = [
             (object) [
+                'id' => 1,
                 'name' => 'PT Asana Indonesia',
+                'type' => 'selectbox company',
             ],
         ];
 
         $this->test_package_temporary = [
             (object) [
+                'id' => 1,
                 'name' => 'Non Paket',
+                'type' => 'selecbox test package',
             ],
             (object) [
+                'id' => 2,
                 'name' => 'Tes Farmasi Asana',
+                'type' => 'selecbox test package',
             ],
             (object) [
+                'id' => '3',
                 'name' => 'Tes Karir dan IQ',
+                'type' => 'selecbox test package',
             ],
         ];
 
         $this->test_temporary = [
             (object) [
+                'id' => 1,
                 'name' => 'Test Kemampuan Kognitif - Rp 250.000',
+                'type' => 'selecboc test',
             ],
         ];
     }
@@ -127,7 +137,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full flex-col gap-1">
                         <x-forms.input-label for="company" :value="__('Perusahaan')" class="font-semibold" />
                         <livewire:components.selectbox
-                            :selectbox_id="$selectbox_company"
                             :data_source="$company_temporary"
                             :selected_option="$selected_company"
                         />
@@ -162,7 +171,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full flex-col gap-1">
                             <x-forms.input-label for="test_package" :value="__('Paket Tes')" class="font-semibold" />
                             <livewire:components.selectbox
-                                :selectbox_id="$selectbox_test_package"
                                 :data_source="$test_package_temporary"
                                 :selected_option="$selected_test_package"
                             />
@@ -176,7 +184,6 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             <x-forms.input-label for="test_name" :value="__('Tes')" class="font-semibold" />
                             <livewire:components.selectbox
-                                :selectbox_id="$selectbox_test_name"
                                 :data_source="$test_temporary"
                                 :selected_option="$selected_test_name"
                                 :disabled="$selected_test_package === 'Pilih Paket' ? true : false"
