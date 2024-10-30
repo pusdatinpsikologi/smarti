@@ -40,4 +40,27 @@ class TestMonitoringService
 
         return $purchased_test_metadata;
     }
+
+    public function getPurchasedTestById($id)
+    {
+        $company_id = Auth::user()->company_id;
+        $purchased_test_query = PurchasedTest::with('companies')
+            ->whereHas('companies', function ($query) use ($company_id) {
+                $query->where('company_id', $company_id);
+            })
+            ->where('app_id', $id)
+            ->first();
+
+        $purchased_test = (object) [
+            'id' => $purchased_test_query->id,
+            'name' => $purchased_test_query->name,
+            'code' => $purchased_test_query->code,
+            'company_name' => $purchased_test_query->companies->first()->name,
+            'start_date' => $purchased_test_query->start_date,
+            'end_date' => $purchased_test_query->end_date,
+            'shift' => $purchased_test_query->shift,
+        ];
+
+        return $purchased_test;
+    }
 }

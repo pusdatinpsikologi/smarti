@@ -3,8 +3,19 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Locked;
+use App\Services\TestMonitoringService;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $testMonitoringService;
+    private $dateService;
+
+    #[Locked]
+    public string $purchasedTestId;
+
+    public $purchased_test;
+
     public $itemsPerPage = 5; // Jumlah item per halaman
     public $currentPage = 1; // Halaman yang sedang aktif
     public $allItems = []; // Semua data (dummy)
@@ -13,12 +24,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $dataReference;
 
-    public function boot()
+    public function boot(TestMonitoringService $testMonitoringService, DateService $dateService)
     {
+        $this->testMonitoringService = $testMonitoringService;
+        $this->dateService = $dateService;
     }
 
-    public function mount()
+    public function mount($id)
     {
+        $this->purchasedTestId = $id;
+
         $status = ['Aktif', 'Expired', 'Selesai'];
         // Membuat data dummy
         $this->allItems = collect(range(1, 100))
@@ -52,6 +67,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById($this->purchasedTestId);
         $this->dataReference = $this->allItems;
     }
 
@@ -114,29 +130,11 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section
-    {{--
-    x-data="{
-    'showModalInputParticipants': @entangle('showModalInputParticipants'),
-    'itemsPerPage': @entangle('itemsPerPage'),
-    'searchQuery': @entangle('searchQuery'),
-    'filterByStatus': @entangle('filterByStatus'),
-    'currentPage': @entangle('currentPage'),
-    'showDropdownItemsPerPage': false,
-    'showDropdownFilterByStatus': false,
-    }"
---}}
-    class="grid grid-cols-12 gap-10 px-8 py-8"
-    {{--
-    x-bind:class="{
-    'max-h-screen overflow-hidden': showModalInputParticipants,
-    }"
---}}
->
+<section class="grid grid-cols-12 gap-10 px-8 py-8">
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Tes Intelegensi (IQ)</h2>
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">{{ $purchased_test->name }}</h2>
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
@@ -148,14 +146,14 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-check-2 />
-                            19 Agustus 2024
+                            {{ $this->dateService->getFormattedDates($purchased_test->start_date) }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            09.00 - 10.00 WIB
+                            {{ $this->dateService->getFormattedTimeS($purchased_test->start_date, $purchased_test->end_date) }}
                         </li>
                     </ul>
-                    <x-badge class="px-2.5 py-1.5 text-xs" name="Shift 1" />
+                    <x-badge class="px-2.5 py-1.5 text-xs" name="Shift {{ $purchased_test->shift }}" />
                 </div>
             </li>
 
@@ -173,7 +171,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-building class="h-4 w-4" />
-                            PT. Unilever Indonesia
+                            {{ $purchased_test->company_name }}
                         </li>
                     </ul>
                 </div>
@@ -188,11 +186,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
-                            Kode Tes : 987654
+                            Kode Tes : {{ $purchased_test->code }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-users />
-                            30 Peserta
+                            0 Peserta
                         </li>
                     </ul>
                 </div>

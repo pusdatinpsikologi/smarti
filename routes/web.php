@@ -123,8 +123,8 @@ Route::middleware('auth')->group(function () {
             ->name('monitoring')
             ->middleware('permission:view-monitoring-test');
 
-        Volt::route('monitoring/detail', 'pages.panel.monitoring.detail')
-            ->name('monitoring/detail')
+        Volt::route('monitoring/{id}/detail', 'pages.panel.monitoring.detail')
+            ->name('monitoring/{id}/detail')
             ->middleware('permission:view-monitoring-test');
     });
 

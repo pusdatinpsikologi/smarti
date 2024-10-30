@@ -25,6 +25,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->list_of_purchased_test = $this->testMonitoringService->getPurchasedTestByCompanyId();
     }
+
+    public function goToPurchasedTestDetail($id)
+    {
+        $this->redirectRoute('monitoring/{id}/detail', $id, navigate: true);
+    }
 }; ?>
 
 <div class="flex h-screen flex-col overflow-y-auto p-8">
@@ -112,15 +117,14 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div class="h-fit font-bold">
-                        <a href="/monitoring/detail">
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent"
-                            >
-                                0 Peserta
-                            </x-buttons.primary-button>
-                        </a>
+                        <x-buttons.primary-button
+                            type="button"
+                            :disabled="false"
+                            wire:click="goToPurchasedTestDetail('{{ $purchased_test->id }}')"
+                            class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent"
+                        >
+                            0 Peserta
+                        </x-buttons.primary-button>
                     </div>
                 </div>
             </div>
