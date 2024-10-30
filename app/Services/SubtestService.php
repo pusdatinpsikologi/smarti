@@ -13,11 +13,15 @@ class SubtestService
     {
     }
 
-    public function getAllSubtest()
+    public function getAllSubtest($query_params = null)
     {
-        $subtest_query = Subtest::with(['measuringInstruments.questionCategories'])->paginate(20);
+        $subtest_query = Subtest::with(['measuringInstruments.questionCategories'])
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query->whereLike('title', '%' . $query_params . '%');
+            })
+            ->paginate(20);
 
-        $subtest_metadata = collect($subtest_query->items())
+        $subtests = collect($subtest_query->items())
             ->transform(
                 fn($subtest) => (object) [
                     'id' => $subtest->app_id,
@@ -37,8 +41,7 @@ class SubtestService
                         ->transform(
                             fn($measuringInstrument) => (object) [
                                 'name' => $measuringInstrument->name,
-                                'type' => $measuringInstrument->questionCategories->type,
-                                'instruction_title' => $measuringInstrument->questionCategories->instruction_title,
+                                'type' => $measuringInstrument->questionCategories->type->value,
                             ]
                         )
                         ->all(),
@@ -46,6 +49,6 @@ class SubtestService
             )
             ->all();
 
-        dd($subtest_metadata);
+        return $subtests;
     }
 }

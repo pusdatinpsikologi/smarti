@@ -3,8 +3,17 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use App\Services\SubtestService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $subtestService;
+
+    public $list_of_subtest;
+
+    #[Url(as: 's')]
+    public $queryParamSubtest;
+
     public $breadcrumbs = [];
     public $image;
     public $description;
@@ -42,8 +51,14 @@ new #[Layout('layouts.app')] class extends Component {
     // references holder
     public $subtestData;
 
+    public function boot(SubtestService $subtestService)
+    {
+        $this->subtestService = $subtestService;
+    }
+
     public function mount()
     {
+        $this->list_of_subtest = $this->subtestService->getAllSubtest();
         // base page
         $this->breadcrumbs = [
             (object) [
@@ -210,15 +225,12 @@ new #[Layout('layouts.app')] class extends Component {
             $this->updatedSelectedTestComponents($this->selectedTestComponents);
         }
     }
+
     #[On('search something')]
-    public function searchHandler($query)
+    public function searchSubtest($query)
     {
-        $filteredQuery = strtoupper(str_replace(' ', '', $query));
-        $matchingData = array_filter($this->subtestCategory, function ($query) use ($filteredQuery) {
-            $filteredData = strtoupper(str_replace(' ', '', $query->title));
-            return strpos($filteredData, $filteredQuery) !== false;
-        });
-        $this->subtestData = $matchingData;
+        $this->queryParamSubtest = $query;
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($query);
     }
 
     // add subtest modal
@@ -589,49 +601,43 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
                 <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
-                    @foreach ($this->subtestData as $index => $item)
+                    @foreach ($this->list_of_subtest as $index => $subtest)
                         <div
-                            class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"
+                            {{-- class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5" --}}
+                            class="flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"
                         >
                             <div class="flex flex-1 flex-col gap-y-5">
                                 <p class="font-quicksand text-lg font-semibold">
-                                    <span class="text-blue-ui">Subtes{{ $index + 1 }}</span>
-                                    : {{ $item->titleIn }}
+                                    <span class="text-blue-ui">{{ $subtest->title }}</span>
+                                    : {{ $subtest->measuring_instrument[0]->name }}
                                 </p>
-                                <p class="w-[65%] text-sm text-[#6B7280]">
-                                    Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
-                                    mencakup kemampuan verbal, numerik, dan spasial.
-                                </p>
+
                                 <div class="grid w-full grid-cols-4 gap-y-[20px]">
-                                    {{-- line 1 --}}
                                     <div class="">
                                         <p class="text-xs">Tipe Soal</p>
-                                        <p class="text-sm font-medium">Pilihan Ganda</p>
+                                        <p class="text-sm font-medium">
+                                            {{ $subtest->measuring_instrument[0]->type }}
+                                        </p>
                                     </div>
                                     <div class="">
                                         <p class="text-xs">Jumlah Soal</p>
-                                        <p class="text-sm font-medium">30 soal</p>
+                                        <p class="text-sm font-medium">{{ $subtest->number_of_questions }} soal</p>
                                     </div>
                                     <div class="">
                                         <p class="text-xs">Point per Soal</p>
-                                        <p class="text-sm font-medium">1 Poin</p>
+                                        <p class="text-sm font-medium">{{ $subtest->number_of_points }} Poin</p>
                                     </div>
                                     <div class="">
                                         <p class="text-xs">Total Point</p>
-                                        <p class="text-sm font-medium">20 Poin</p>
+                                        <p class="text-sm font-medium">{{ $subtest->score_maximum }} Poin</p>
                                     </div>
-                                    {{-- line 2 --}}
-                                    <div class="">
+                                    <div>
                                         <p class="text-xs">Waktu Pengerjaan</p>
-                                        <p class="text-sm font-medium">25 menit</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan</p>
-                                        <p class="text-sm font-medium">0 menit</p>
+                                        <p class="text-sm font-medium">{{ $subtest->duration }} menit</p>
                                     </div>
                                 </div>
                             </div>
-                            {{-- right --}}
+
                             <div class="flex h-full w-[300px] shrink-0 flex-col">
                                 <div class="flex w-full justify-between">
                                     <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
@@ -643,22 +649,33 @@ new #[Layout('layouts.app')] class extends Component {
                                     </button>
                                 </div>
                                 <div class="flex flex-col justify-center">
-                                    <div class="mt-5 flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Kembali ke Partanyaan Sebelumnya</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
-                                    </div>
+                                    @if ($subtest->is_random_questions)
+                                        <div class="mt-5 flex gap-x-3 py-[5px]">
+                                            <x-icon-check class="text-[#2563EB]" />
+                                            <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
+                                        </div>
+                                    @endif
+
+                                    @if ($subtest->is_back_to_previous_question)
+                                        <div class="flex gap-x-3 py-[5px]">
+                                            <x-icon-check class="text-[#2563EB]" />
+                                            <p class="text-xs text-[#1F2937]">Kembali ke Partanyaan Sebelumnya</p>
+                                        </div>
+                                    @endif
+
+                                    @if ($subtest->is_random_answers)
+                                        <div class="flex gap-x-3 py-[5px]">
+                                            <x-icon-check class="text-[#2563EB]" />
+                                            <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
+                                        </div>
+                                    @endif
+
+                                    @if ($subtest->is_have_time_limit)
+                                        <div class="flex gap-x-3 py-[5px]">
+                                            <x-icon-check class="text-[#2563EB]" />
+                                            <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
                                     <x-icon-trash-2
