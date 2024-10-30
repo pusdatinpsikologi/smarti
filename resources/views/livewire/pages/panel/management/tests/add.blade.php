@@ -11,8 +11,10 @@ new #[Layout('layouts.app')] class extends Component {
     private $subtestService;
     private $testCategoryService;
 
-    public $list_of_subtest;
+    public array $list_of_subtest;
     public $list_of_test_category;
+    public $list_of_component;
+    public $component_id;
 
     public $test_type;
     public $selected_test_type;
@@ -254,29 +256,33 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->list_of_component = collect($this->list_of_test_category)
+                ->filter(function ($test_category) use ($option_name) {
+                    return $test_category->name === $option_name;
+                })
+                ->flatMap(function ($test_category) {
+                    return collect($test_category->components)->map(function ($component) {
+                        return (object) [
+                            'id' => $component->id,
+                            'name' => $component->name,
+                            'subtest' => null,
+                        ];
+                    });
+                })
+                ->all();
         }
     }
 
-    // handler
-    public function openAccordion($index)
+    public function modalHandler($source, $secondSource = false, $index = null)
     {
-        $this->accordionCategory[$index] = ! $this->accordionCategory[$index];
-    }
-    public function modalHandler($source, $secondSource = false)
-    {
+        $this->component_id = (int) $index;
+
         if ($source) {
             $this->$source = ! $this->$source;
         }
         if ($secondSource) {
             $this->$secondSource = ! $this->$secondSource;
-        }
-    }
-    #[On('changeSelectedOption')]
-    public function selectboxHandler($value, $path)
-    {
-        data_set($this, $path, $value);
-        if ($path == 'selectedTestComponents') {
-            $this->updatedSelectedTestComponents($this->selectedTestComponents);
         }
     }
 
@@ -315,13 +321,6 @@ new #[Layout('layouts.app')] class extends Component {
         return false;
     }
 
-    public function updatedSelectedTestComponents($value)
-    {
-        $key = $this->testComponentsData[$value]->key;
-        $this->measuringLists = [$key => $this->measuringInstrumentData[$key]];
-        $this->newSubtest->measuting_instruments = $this->measuringLists;
-    }
-
     public function addModalToSubtest()
     {
         $isValid = $this->isAddSubtestValid();
@@ -332,12 +331,12 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     // selec subtest modal
-    public function selectSubtest($index)
+    public function selectSubtest($subtest)
     {
-        if ($this->subtestData[$index]->isSelected) {
-            return;
-        }
-        $this->subtestData[$index]->isSelected = true;
+        $selected_test_component = $this->list_of_component[$this->component_id];
+        $selected_test_component->subtest = json_decode($subtest);
+        $this->list_of_component[$this->component_id] = $selected_test_component;
+        $this->selectSubtestModal = false;
     }
 
     public function deleteSubtest($item)
@@ -529,84 +528,113 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="h-[1px] w-full bg-blue-ui"></span>
             </div>
 
-            @if ($this->selected_test_category->id === '')
+            @if (empty($this->list_of_component))
                 <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
                     <span class="text-gray-500">Silahkan pilih Tes Kategori</span>
                 </div>
             @endif
 
-            @if ($this->selected_test_category->id !== '')
+            @if (! empty($this->list_of_component))
                 <div class="flex w-full flex-col gap-y-[30px]">
-                    @foreach ($this->subtestData as $index => $item)
-                        <div class="w-full">
-                            <div class="flex w-full justify-between ps-[16px]">
+                    @foreach ($this->list_of_component as $index => $component)
+                        <div
+                            class="w-full"
+                            wire:key="component-{{ $component->id }}"
+                            x-data="{ isCollapsed: false }"
+                        >
+                            <div
+                                class="flex w-full cursor-pointer justify-between ps-[16px] hover:bg-inherit"
+                                x-on:click="isCollapsed = ! isCollapsed"
+                            >
                                 <p
-                                    class="{{ $item->isSelected ? 'text-blue-ui' : 'text-[#6B7280]' }} text-[15px] font-medium"
+                                    class="{{ ! empty($component->subtest) ? 'text-blue-ui' : 'text-[#6B7280]' }} text-[15px] font-medium"
                                 >
-                                    {{ $item->title }}
+                                    {{ $component->name }}
                                 </p>
-                                @if ($item->isSelected)
-                                    <x-icon-chevron-right
-                                        class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937] {{ $this->accordionCategory[$index] ? 'rotate-90' : '' }}"
-                                        wire:click="openAccordion('{{ $index }}')"
-                                    />
-                                @else
+
+                                @if (! empty($component->subtest))
+                                    <div :class="isCollapsed ?'rotate-90 ' : 'rotate-0'">
+                                        <x-icon-chevron-right
+                                            class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
+                                        />
+                                    </div>
+                                @endif
+
+                                @if (empty($component->subtest))
                                     <x-icon-plus
                                         class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
-                                        wire:click="modalHandler('selectSubtestModal')"
+                                        wire:click="modalHandler('selectSubtestModal', false, '{{ $index }}')"
                                     />
                                 @endif
                             </div>
-                            <div
-                                class="{{ $this->accordionCategory[$index] ? 'flex' : 'hidden' }} mt-5 min-h-[288px] w-full flex-col rounded-lg border border-white bg-[#E6F4FF] p-4"
-                            >
-                                <div class="flex w-full justify-between">
-                                    <div class="">
-                                        <p class="text-xs">Alat Ukur</p>
-                                        <p class="text-lg font-semibold">{{ $item->titleIn }}</p>
-                                    </div>
-                                    <div class="flex gap-x-[25px]">
-                                        <x-icon-trash-2 class="h-6 w-6 text-solid-red" />
-                                        <x-icon-pencil-line class="h-6 w-6 text-[#1F2937]" />
-                                    </div>
-                                </div>
 
-                                <div class="mt-[30px] grid w-full grid-cols-4 gap-y-[30px]">
-                                    <div class="">
-                                        <p class="text-xs">Tipe Soal</p>
-                                        <p class="text-sm font-medium">Pilihan Ganda</p>
+                            @if (! empty($component->subtest))
+                                <div
+                                    x-show="isCollapsed"
+                                    class="mt-5 min-h-[288px] w-full flex-col rounded-lg border border-white bg-[#E6F4FF] p-4"
+                                >
+                                    <div class="flex w-full justify-between">
+                                        <div>
+                                            <p class="text-xs">Alat Ukur</p>
+                                            <p class="text-lg font-semibold">{{ $component->subtest->title }}</p>
+                                        </div>
+                                        <div class="flex gap-x-[25px]">
+                                            <x-icon-trash-2
+                                                class="h-6 w-6 text-solid-red"
+                                                wire:click="deleteSubTest( {{ $index }})"
+                                            />
+                                            <x-icon-pencil-line class="h-6 w-6 text-[#1F2937]" />
+                                        </div>
                                     </div>
-                                    <div class="">
-                                        <p class="text-xs">Jumlah Soal</p>
-                                        <p class="text-sm font-medium">30 soal</p>
+
+                                    <div class="mt-[30px] grid w-full grid-cols-4 gap-y-[30px]">
+                                        <div class="">
+                                            <p class="text-xs">Tipe Soal</p>
+                                            <p class="text-sm font-medium">
+                                                {{ $component->subtest->measuring_instrument[0]->type }}
+                                            </p>
+                                        </div>
+                                        <div class="">
+                                            <p class="text-xs">Jumlah Soal</p>
+                                            <p class="text-sm font-medium">
+                                                {{ $component->subtest->number_of_questions }} soal
+                                            </p>
+                                        </div>
+                                        <div class="">
+                                            <p class="text-xs">Point per Soal</p>
+                                            <p class="text-sm font-medium">
+                                                {{ $component->subtest->number_of_points }} Poin
+                                            </p>
+                                        </div>
+                                        <div class="">
+                                            <p class="text-xs">Total Point</p>
+                                            <p class="text-sm font-medium">
+                                                {{ $component->subtest->score_maximum }} Poin
+                                            </p>
+                                        </div>
+                                        <div class="">
+                                            <p class="text-xs">Waktu Pengerjaan Subtes</p>
+                                            <p class="text-sm font-medium">
+                                                {{ $component->subtest->duration }} menit
+                                            </p>
+                                        </div>
+                                        <div class="">
+                                            <p class="text-xs">Waktu Pengerjaan Soal</p>
+                                            <p class="text-sm font-medium">0 menit</p>
+                                        </div>
                                     </div>
-                                    <div class="">
-                                        <p class="text-xs">Point per Soal</p>
-                                        <p class="text-sm font-medium">1 Poin</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Total Point</p>
-                                        <p class="text-sm font-medium">20 Poin</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan Subtes</p>
-                                        <p class="text-sm font-medium">25 menit</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan Soal</p>
-                                        <p class="text-sm font-medium">0 menit</p>
+                                    <div class="flex flex-1 items-end">
+                                        <button
+                                            type="button"
+                                            class="rounded-lg bg-[#DBEAFE] px-[16px] py-[14px] text-[15px] font-semibold text-blue-ui"
+                                        >
+                                            Detail Subtest
+                                        </button>
                                     </div>
                                 </div>
-                                <div class="flex flex-1 items-end">
-                                    <button
-                                        type="button"
-                                        class="rounded-lg bg-[#DBEAFE] px-[16px] py-[14px] text-[15px] font-semibold text-blue-ui"
-                                    >
-                                        Detail Subtest
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="mt-5 h-[1px] w-full bg-[#ADDBFF]"></div>
+                            @endif
+
+                            {{-- <div class="mt-5 h-[1px] w-full bg-[#ADDBFF]"></div> --}}
                         </div>
                     @endforeach
                 </div>
@@ -699,7 +727,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
                                     <button
                                         class="rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui"
-                                        wire:click="selectSubtest('{{ $index }}')"
+                                        wire:click="selectSubtest('{{ json_encode($subtest) }}')"
                                     >
                                         Pilih
                                     </button>
@@ -736,89 +764,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
                                     <x-icon-trash-2
                                         class="h-6 w-6 cursor-pointer text-solid-red"
-                                        wire:click="deleteSubtest('{{ json_encode($item) }}')"
+                                        wire:click="deleteSubtest('{{ json_encode($subtest) }}')"
                                     />
-                                    <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    @foreach ($this->subtestAvailable as $item)
-                        <div
-                            class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"
-                        >
-                            <div class="flex flex-1 flex-col gap-y-5">
-                                <p class="font-quicksand text-lg font-semibold">
-                                    <span class="text-blue-ui">{{ $item->test_name }}</span>
-                                    :
-                                    @foreach ($item->measuting_instruments as $key => $measuring)
-                                        {{ $key }} ,
-                                    @endforeach
-                                </p>
-                                <p class="w-[65%] text-sm text-[#6B7280]">
-                                    Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
-                                    mencakup kemampuan verbal, numerik, dan spasial.
-                                </p>
-                                <div class="grid w-full grid-cols-4 gap-y-[20px]">
-                                    {{-- line 1 --}}
-                                    <div class="">
-                                        <p class="text-xs">Tipe Soal</p>
-                                        <p class="text-sm font-medium">Pilihan Ganda</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Jumlah Soal</p>
-                                        <p class="text-sm font-medium">30 soal</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Point per Soal</p>
-                                        <p class="text-sm font-medium">1 Poin</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Total Point</p>
-                                        <p class="text-sm font-medium">20 Poin</p>
-                                    </div>
-                                    {{-- line 2 --}}
-                                    <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan</p>
-                                        <p class="text-sm font-medium">25 menit</p>
-                                    </div>
-                                    <div class="">
-                                        <p class="text-xs">Waktu Pengerjaan</p>
-                                        <p class="text-sm font-medium">0 menit</p>
-                                    </div>
-                                </div>
-                            </div>
-                            {{-- right --}}
-                            <div class="flex h-full w-[300px] shrink-0 flex-col">
-                                <div class="flex w-full justify-between">
-                                    <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
-                                    <button
-                                        class="rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui"
-                                    >
-                                        Pilih
-                                    </button>
-                                </div>
-                                <div class="flex flex-col justify-center">
-                                    <div class="mt-5 flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Kembali ke Partanyaan Sebelumnya</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
-                                    </div>
-                                    <div class="flex gap-x-3 py-[5px]">
-                                        <x-icon-check class="text-[#2563EB]" />
-                                        <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
-                                    </div>
-                                </div>
-                                <div class="flex flex-1 items-end justify-end gap-x-[25px]">
-                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
                                     <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
                                 </div>
                             </div>
@@ -832,7 +779,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- modal add subtest --}}
     @if ($this->addSubtestModal)
         <div
-            class="fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
+            class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
             wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
             x-data="{ isDropdownOpen: false }"
         >
