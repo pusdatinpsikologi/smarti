@@ -1,0 +1,265 @@
+<div class="space-y-5 pb-[100px] pr-[50px]">
+    <div class="mt-10 flex w-full gap-x-10">
+        <div class="w-[316px]">
+            <div class="flex w-full items-end justify-between">
+                <div class="flex">
+                    <x-icon-briefcase class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                    <p class="text-sm text-[#1F2937]">Proyek Terbaru</p>
+                </div>
+                <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Proyek</a>
+            </div>
+            <div class="mt-5 flex w-[316px] flex-col overflow-hidden rounded-xl">
+                <div class="h-[200px] w-full overflow-hidden rounded-xl">
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+
+                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden">
+                    <div class="mt-5">
+                        <h1 class="text-base font-semibold">
+                            {{-- {{ $test->name }} --}}
+                            Tes Minat Karir
+                        </h1>
+                        <p class="mt-[10px] text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
+                        <p class="text-xs font-normal text-[#6B7280]">Pt. Unilever Indonesia</p>
+                    </div>
+                    <p class="text-sm font-normal text-[#6B7280]">
+                        {{-- {{ $test->description }} --}}
+                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
+                        kemampuan verbal, numerik, dan spasial.
+                    </p>
+                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                    {{-- btootm --}}
+                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
+                            <x-buttons.primary-button
+                                type="button"
+                                :disabled="false"
+                                class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                            >
+                                Detil Proyek
+                            </x-buttons.primary-button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex-1">
+            <div class="flex w-full items-end justify-between">
+                <div class="flex">
+                    <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                    <p class="text-sm text-[#1F2937]">Statistik</p>
+                </div>
+            </div>
+            <div class="mt-5 flex h-[250px] w-full gap-x-[30px]">
+                <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] py-[30px]">
+                    <div class="flex w-full gap-x-[30px] px-[22px]">
+                        <div
+                            class="h-[100px] w-[100px]"
+                            x-data="{ chart: null }"
+                            x-init="
+                                chart = new Chart(document.getElementById('myChart').getContext('2d'), {
+                                    type: 'doughnut',
+                                    data: {
+                                        datasets: [
+                                            {
+                                                data: $wire.transactionData,
+                                                backgroundColor: ['#14B8A6', '#6B7280'],
+                                                borderWidth: 0,
+                                            },
+                                        ],
+                                    },
+                                    options: {
+                                        plugins: {
+                                            tooltip: {
+                                                enabled: false,
+                                            },
+                                        },
+                                    },
+                                })
+                            "
+                        >
+                            <canvas id="myChart" width="100" height="100"></canvas>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="">
+                                <p class="text-xs text-[#6B7280]">Tagihan Lunas</p>
+                                <p class="text-lg font-semibold text-[#14B8A6]">
+                                    @currency($this->transactionData[0])
+                                </p>
+                            </div>
+                            <div class="mt-5">
+                                <p class="text-xs text-[#6B7280]">Tagihan Belum Lunas</p>
+                                <p class="text-lg font-semibold">@currency($this->transactionData[1])</p>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="mx-[30px] my-5" />
+                    <div class="flex w-full flex-col items-center">
+                        <p class="text-xs text-[#6B7280]">Total Transaksi</p>
+                        <p class="text-2xl font-semibold text-blue-ui">
+                            @currency($this->transactionData[0] + $this->transactionData[1])
+                        </p>
+                    </div>
+                </div>
+                <div class="flex-1 rounded-lg border border-[#E4F2FF] bg-[#F2F8FD] py-5 pl-[10px]">
+                    <div
+                        class="thin-scrollbar h-full w-full overflow-hidden"
+                        x-data="{ chart: null }"
+                        x-init="
+                            chart = new Chart(document.getElementById('barChart').getContext('2d'), {
+                                type: 'bar',
+                                data: {
+                                    labels: $wire.usersLabel,
+                                    datasets: [
+                                        {
+                                            data: $wire.usersData,
+                                            backgroundColor: ['#F3D400', '#6B7280', '#1982D2'],
+                                            borderWidth: 0,
+                                            barThickness: 30,
+                                            categoryPercentage: 0.1,
+                                        },
+                                    ],
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: {
+                                                stepSize: 20,
+                                                padding: 15,
+                                            },
+                                            border: {
+                                                display: false, // Menghilangkan garis dekat angka di sumbu Y
+                                            },
+                                        },
+                                        x: {
+                                            offset: true,
+                                            grid: {
+                                                display: false,
+                                                offset: true,
+                                            },
+                                        },
+                                    },
+                                    plugins: {
+                                        legend: {
+                                            display: false,
+                                        },
+                                    },
+                                },
+                            })
+                        "
+                    >
+                        <canvas id="barChart" class="h-full w-full"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-[50px] flex h-[100px] w-full">
+                <div class="flex grow flex-col items-center justify-center">
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">10</h1>
+                    <p class="text-sm font-medium tracking-wider">Total Proyek</p>
+                </div>
+                <div class="flex grow flex-col items-center justify-center">
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">32</h1>
+                    <p class="text-sm font-medium tracking-wider">Total Tes</p>
+                </div>
+                <div class="flex grow flex-col items-center justify-center">
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">173</h1>
+                    <p class="text-sm font-medium tracking-wider">Total Klien</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr />
+    {{-- tes favorit --}}
+    <div class="mt-[10px] flex w-full items-end justify-between">
+        <div class="flex items-center">
+            <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+            <p class="text-sm text-[#1F2937]">Tes Favorit</p>
+        </div>
+        <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Tes</a>
+    </div>
+    <div class="flex w-full gap-x-[30px]">
+        {{-- card --}}
+        @for ($i = 0; $i < 3; $i++)
+            <div class="mt-5 flex grow flex-col overflow-hidden rounded-xl border bg-white">
+                <div class="h-[225px] w-full">
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+
+                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-5">
+                    <h1 class="text-base font-semibold">
+                        {{-- {{ $test->name }} --}}
+                        Tes Minat Karir
+                    </h1>
+
+                    <p class="text-sm font-normal text-[#6B7280]">
+                        {{-- {{ $test->description }} --}}
+                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
+                        kemampuan verbal, numerik, dan spasial.
+                    </p>
+                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                    {{-- btootm --}}
+                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
+                            <x-buttons.primary-button
+                                type="button"
+                                :disabled="false"
+                                class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                            >
+                                Detil Proyek
+                            </x-buttons.primary-button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endfor
+    </div>
+
+    {{-- feedback --}}
+    <hr />
+    <div class="mt-[10px] flex w-full items-end justify-between">
+        <div class="flex items-center">
+            <x-icon-messages-square class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+            <p class="text-sm text-[#1F2937]">Feedback</p>
+        </div>
+        <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Tes</a>
+    </div>
+
+    <div class="flex h-[100px] w-full justify-center gap-x-[60px]">
+        <div class="flex flex-col items-center justify-center">
+            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">210</h1>
+            <p class="text-sm font-medium tracking-wider">Total Responden</p>
+        </div>
+        <div class="flex flex-col items-center justify-center">
+            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">578</h1>
+            <p class="text-sm font-medium tracking-wider">Total Peserta</p>
+        </div>
+    </div>
+    @foreach ($this->feedbackPercentage as $item)
+        {{-- percentage --}}
+        <div class="w-full">
+            <div class="flex w-full justify-between">
+                <p class="text-sm text-[#1F2937]">{{ $item->title }}</p>
+                <p class="text-sm font-medium text-[#1F2937]">{{ $item->percentage }}%</p>
+            </div>
+            <div class="mt-[10px] h-[10px] w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+                <div
+                    class="h-full rounded-full bg-blue-ui"
+                    style="width: {{ $item->percentage == 0 ? 10 . 'px' : $item->percentage . '%' }}"
+                ></div>
+            </div>
+        </div>
+    @endforeach
+</div>

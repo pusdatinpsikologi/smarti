@@ -75,4 +75,10 @@ class UserService
 
         return $username[0];
     }
+
+    public function getRoleName()
+    {
+        $user = Auth::user();
+        return $user->roles->pluck('name')->all();
+    }
 }

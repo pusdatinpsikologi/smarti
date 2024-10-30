@@ -1,0 +1,428 @@
+<div>
+    <div class="mt-10 flex w-full gap-x-10 pr-5">
+        {{-- left --}}
+        <div class="">
+            <div class="mb-5 flex">
+                <x-icon-list-todo-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                <p class="text-sm text-[#1F2937]">Test Anda</p>
+            </div>
+            @if ($this->isAvailable)
+                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden border">
+                    <div class="h-[200px] w-full">
+                        <img
+                            src="/private/thumbnails/career-interest-test.jpg"
+                            alt="thumbnail test"
+                            class="h-full w-full object-cover"
+                        />
+                    </div>
+
+                    <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
+                        <div class="">
+                            <h1 class="text-base font-semibold">
+                                {{-- {{ $test->name }} --}}
+                                Tes Minat Karir
+                            </h1>
+                            <p class="text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
+                        </div>
+                        <p class="text-sm font-normal">
+                            {{-- {{ $test->description }} --}}
+                            Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
+                            mencakup kemampuan verbal, numerik, dan spasial.
+                        </p>
+                        <div class="flex items-center">
+                            <p class="text-xs font-medium">Jadwal Tes</p>
+                            <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                        </div>
+
+                        <div class="flex h-[48px] w-full items-center justify-between">
+                            <div class="">
+                                <div class="mb-[8px] flex">
+                                    <x-icon-calendar-check-2 />
+                                    <p class="ms-[8px] text-sm font-medium">
+                                        {{-- {{ $this->getScheduledDate() }} --}}
+                                        19 Agustus 2024
+                                    </p>
+                                </div>
+                                <div class="flex">
+                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                    <p class="ms-[8px] text-sm font-medium">
+                                        {{-- {{ $this->getScheduledTime() }} --}}
+                                        09.00 - 10.00 WIB
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-[1px] w-full bg-gray-200"></div>
+
+                        {{-- btootm --}}
+                        <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                            <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
+                                <x-buttons.primary-button
+                                    type="button"
+                                    :disabled="false"
+                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                >
+                                    Detail Tes
+                                </x-buttons.primary-button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div
+                    class="flex h-[543px] w-[316px] flex-col items-center justify-between overflow-hidden rounded-xl border bg-radial-gradient-sky p-7"
+                >
+                    <x-icon-header-ui class="h-[38px] w-[118px] self-start text-[#1982D2]" />
+                    <x-icon-hero-profile class="h-[213px] w-[213px]" />
+                    <a href="/digital-psychotest" wire:navigate>
+                        <x-buttons.primary-button
+                            type="button"
+                            :disabled="false"
+                            class="block min-h-10 w-[246px] py-3 text-[14px] text-white"
+                        >
+                            Lihat Psikotes Digital Lainnya
+                        </x-buttons.primary-button>
+                    </a>
+                </div>
+            @endif
+        </div>
+        {{-- right --}}
+        <div class="flex w-full flex-col gap-y-[33px]">
+            <div class="w-full shrink-0">
+                <div class="mb-5 flex w-full items-end justify-between">
+                    <div class="flex">
+                        <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                        <p class="text-sm text-[#1F2937]">Transaksi</p>
+                    </div>
+                    @if ($this->isAvailable)
+                        <a
+                            href="#"
+                            class="text-[9px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                        >
+                            Lihat Semua Transaksi
+                        </a>
+                    @endif
+                </div>
+                @if ($this->isAvailable)
+                    <div class="flex w-full flex-col gap-y-5 border-t pt-5">
+                        <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
+                        <div class="flex w-full gap-x-[60px]">
+                            <div class="shrink-0">
+                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                <p class="font-mediumt- text-sm text-[#1F2937]">12346758699</p>
+                            </div>
+                            <div class="shrink-0">
+                                <h3 class="text-xs font-normal text-[#6B7280]">Perusahaan</h3>
+                                <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
+                            </div>
+                            <div class="shrink-0">
+                                <h3 class="text-xs font-normal text-[#6B7280]">Nomor Transaksi</h3>
+                                <p class="text-sm font-medium text-[#1F2937]">123456789</p>
+                            </div>
+                            <div class="shrink-0">
+                                <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
+                                <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
+                                <input type="hidden" value="{{ 7200 }}" />
+                            </div>
+                        </div>
+                        <div class="text-xs font-normal text-[#6B7280]">
+                            <h3>Total Bayar</h3>
+                            <div class="flex gap-x-5">
+                                <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
+                                <span
+                                    class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                                >
+                                    <x-icon-hourglass class="mr-[5px]" />
+                                    Menunggu Pembayaran
+                                </span>
+                            </div>
+                        </div>
+                        <button
+                            x-on:click="transactionsDetailModal = true"
+                            class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                        >
+                            Detail Transaksi
+                        </button>
+                    </div>
+                @else
+                    <div
+                        class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
+                    >
+                        <x-icon-wallet />
+                        <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                            Anda belum memiliki
+                            <br />
+                            Transaksi Pembelian/Pembayaran
+                        </p>
+                    </div>
+                @endif
+            </div>
+
+            <div class="w-full shrink-0">
+                <div class="mb-5 flex w-full items-end justify-between">
+                    <div class="flex">
+                        <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                        <p class="text-sm text-[#1F2937]">Voucher</p>
+                    </div>
+                    @if ($this->isAvailable)
+                        <a
+                            href="#"
+                            class="text-[9px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                        >
+                            Lihat Semua Voucher
+                        </a>
+                    @endif
+                </div>
+                @if ($this->isAvailable)
+                    <div class="w-full border-t pt-[32px]">
+                        <div class="flex w-full items-start justify-between">
+                            <div class="flex">
+                                <div class="mr-[40px] flex w-[130px] flex-col items-center">
+                                    <div class="flex h-[92px] text-blue-ui">
+                                        <p
+                                            {{-- -top-[35px] --}}
+                                            class="relative -top-[14px] self-start text-[94px] font-semibold"
+                                        >
+                                            1
+                                        </p>
+                                        <span
+                                            {{-- absolute left-[115px] top-[85px] --}}
+                                            class="self-end text-sm font-light"
+                                        >
+                                            /30
+                                        </span>
+                                    </div>
+                                    <p
+                                        {{-- absolute left-[25px] top-[80px] --}}
+                                        class="mt-2 text-[10px] font-light text-[#6B7280]"
+                                    >
+                                        Voucher Tersedia
+                                    </p>
+                                </div>
+                                <div class="mr-[80px] mt-2">
+                                    <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
+                                    <div class="mt-[14px] flex gap-x-10">
+                                        <span class="shrink-0">
+                                            <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                            <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                        </span>
+                                        <span class="shrink-0">
+                                            <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                            <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                class="mt-[17px] w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                            >
+                                Distribusikan
+                            </button>
+                        </div>
+                    </div>
+                @else
+                    <div
+                        class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
+                    >
+                        <x-icon-broken-card />
+                        <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                            Anda belum memiliki
+                            <br />
+                            Voucher untuk didistribusikan
+                        </p>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+    {{-- modal --}}
+    <div
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        x-bind:class="{
+            'hidden': ! transactionsDetailModal,
+            'grid': transactionsDetailModal,
+        }"
+        x-show="transactionsDetailModal"
+    >
+        <fieldset
+            class="flex h-auto w-[1024px] gap-x-5 rounded-[20px] bg-white p-5 shadow"
+            x-on:click.away="transactionsDetailModal = false"
+        >
+            <div class="flex h-[543px] w-[350px] flex-col overflow-hidden">
+                <div class="h-[200px] w-full overflow-hidden rounded-lg">
+                    <img
+                        src="/private/thumbnails/career-interest-test.jpg"
+                        alt="thumbnail test"
+                        class="h-full w-full object-cover"
+                    />
+                </div>
+
+                <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                    <div class="">
+                        <h1 class="text-base font-semibold">
+                            {{-- {{ $test->name }} --}}
+                            Tes Minat Karir
+                        </h1>
+                        <p class="text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
+                    </div>
+                    <p class="text-sm font-normal text-[#6B7280]">
+                        {{-- {{ $test->description }} --}}
+                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
+                        kemampuan verbal, numerik, dan spasial.
+                    </p>
+                    <div class="flex items-center">
+                        <p class="text-xs font-medium">Jadwal Tes</p>
+                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    </div>
+
+                    <div class="flex h-[48px] w-full items-center justify-between">
+                        <div class="">
+                            <div class="mb-[8px] flex">
+                                <x-icon-calendar-check-2 />
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{-- {{ $this->getScheduledDate() }} --}}
+                                    19 Agustus 2024
+                                </p>
+                            </div>
+                            <div class="flex">
+                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                <p class="ms-[8px] text-sm font-medium">
+                                    {{-- {{ $this->getScheduledTime() }} --}}
+                                    09.00 - 10.00 WIB
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                    {{-- btootm --}}
+                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
+                            <x-buttons.primary-button
+                                type="button"
+                                :disabled="false"
+                                class="h-[46px] w-[102px] rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                            >
+                                Detail Tes
+                            </x-buttons.primary-button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex w-full flex-col">
+                <div class="flex w-full justify-between">
+                    <h1 class="text-2xl font-semibold text-[#1F2937]">Detail Transaksi</h1>
+                    <span
+                        class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                    >
+                        <x-icon-hourglass class="mr-[5px]" />
+                        Menunggu Pembayaran
+                    </span>
+                </div>
+                <div class="mt-5 grid w-full grid-cols-3 gap-3">
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Nama</h3>
+                        <p class="text-sm font-medium text-[#1F2937]">Dewi Ariyani</p>
+                    </div>
+                    <div class="col-span-2">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Perusahaan</h3>
+                        <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Nomor Transaksi</h3>
+                        <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Tanggal Transaksi</h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">12/08/2024</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">No Tagihan</h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">1234/TES/199827</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Channel Pembayaran</h3>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">Bank BCA</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Akun Virtual</h3>
+                        <p class="text-sm font-medium text-[#1F2937]">1234552678882</p>
+                    </div>
+                    <div class="">
+                        <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
+                        <p class="text-sm font-bold text-[#991B1B]" id="timer-modal">03:01:28</p>
+                    </div>
+                </div>
+                <hr class="mb-[29px] mt-4" />
+                <div class="flex h-full w-full flex-col items-end">
+                    <div class="w-full flex-1 rounded-2xl border">
+                        <div class="flex w-full justify-between px-4 py-3 text-base font-medium text-[#1F2937]">
+                            <p>Jumlah</p>
+                            <p>1</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Harga</p>
+                            <p>Rp 250.000</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Ppn 10%</p>
+                            <p>Rp 25.000</p>
+                        </div>
+                        <div
+                            class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
+                        >
+                            <p>Discount</p>
+                            <p>Rp 0</p>
+                        </div>
+                        <div class="flex w-full justify-between border-t bg-[#E5E7EB] px-4 py-3 font-bold">
+                            <p class="text-base text-[#1F2937]">Total Bayar</p>
+                            <p class="text-xl text-blue-ui">Rp 275.000</p>
+                        </div>
+                    </div>
+                    <button class="mt-7 rounded-xl bg-blue-ui px-3 py-3 text-white">Cek Status Pembayaran</button>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+</div>
+
+@script
+    <script>
+        const HOUR = 3600;
+        const MINUTE = 60;
+        const SECOND = 1;
+        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+        const Second = (initial) => initial * 1000;
+
+        let remainingTime = EXAMINATION_TIME;
+
+        const timer = document.getElementById('timer');
+        const timerModal = document.getElementById('timer-modal');
+
+        const showTimer = (time, type) => {
+            const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
+            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+        };
+        const stopTimer = (timerInterval) => {
+            remainingTime <= 0 && clearInterval(timerInterval);
+        };
+        const timeLeftDisplay = (currentTime) => {
+            timer.innerText = showTimer(currentTime);
+            timerModal.innerText = showTimer(currentTime);
+        };
+
+        // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+        const timerDisplayInterval = setInterval(() => {
+            remainingTime--;
+            timeLeftDisplay(remainingTime);
+            stopTimer(timerDisplayInterval);
+        }, Second(1));
+    </script>
+@endscript
