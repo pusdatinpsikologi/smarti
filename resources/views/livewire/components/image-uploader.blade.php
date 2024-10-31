@@ -16,14 +16,6 @@
         {{-- selected image --}}
         @if ($withPreview)
             <div class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]">
-                <x-icon-development-modular />
-            </div>
-        @endif
-
-        <div
-            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
-        >
-            <div class="flex h-full flex-col items-center justify-center">
                 @if ($image)
                     <figure class="h-full w-full p-2">
                         <img
@@ -33,15 +25,23 @@
                         />
                     </figure>
                 @else
-                    <figure class="w-[70px]">
-                        <x-icon-three-cover-image />
-                    </figure>
-                    <p class="mt-5 font-medium text-gray-800">
-                        Drop your files here or
-                        <span class="font-semibold text-blue-600">Browse</span>
-                    </p>
-                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                    <x-icon-development-modular />
                 @endif
+            </div>
+        @endif
+
+        <div
+            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+        >
+            <div class="flex h-full flex-col items-center justify-center">
+                <figure class="w-[70px]">
+                    <x-icon-three-cover-image />
+                </figure>
+                <p class="mt-5 font-medium text-gray-800">
+                    Drop your files here or
+                    <span class="font-semibold text-blue-600">Browse</span>
+                </p>
+                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
             </div>
         </div>
     </div>

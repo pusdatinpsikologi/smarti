@@ -191,7 +191,6 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
                 <div class="flex-1" x-data="{ isDropdownOpen: false }">
                     <livewire:components.selectbox
-                        :selectbox_id="$selectbox_test_component"
                         :data_source="$list_of_component"
                         :selected_option="$selected_test_component->name"
                     />

@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use App\Services\SubtestService;
+use App\Services\TestComponentService;
 use App\Services\TestCategoryService;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -16,10 +17,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_component;
     public $component_id;
     public $testComponentID;
+    public array $list_of_test_component = [];
 
     public $test_type;
     public $selected_test_type;
     public $selected_test_category;
+    public $selected_test_component;
 
     #[Url(as: 's')]
     public $queryParamSubtest;
@@ -28,47 +31,42 @@ new #[Layout('layouts.app')] class extends Component {
     public $image;
     public $description;
 
-    // tab
-    public $options = [];
-    public $selectedOptions;
-
-    // references
-    public $subtestCategory = [];
-    public $accordionCategory = [];
-
-    // modal state
     public $selectSubtestModal = false;
     public $addSubtestModal = false;
 
-    // modal data
-    // add subtest
     public $newSubtest;
-    public $subtestCheckboxSettings;
-    public $subtestInputSettings;
 
     public $testComponentsOptions;
     public $selectedTestComponents;
-    public $testComponentsData;
 
     public $measuringInstrumentData;
     public $selectedMeasuringInstruments;
-    public $measuringInstrumentsOptions;
-    public $measuringLists;
 
-    // select subtest
-    public $subtestAvailable = [];
-
-    // references holder
-    public $subtestData;
-
-    public function boot(TestCategoryService $testCategoryService, SubtestService $subtestService)
-    {
+    public function boot(
+        TestCategoryService $testCategoryService,
+        SubtestService $subtestService,
+        TestComponentService $testComponentService,
+    ) {
         $this->testCategoryService = $testCategoryService;
         $this->subtestService = $subtestService;
+        $this->list_of_test_component = $testComponentService->getAllTestComponent();
     }
 
     public function mount()
     {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Tes',
+                'icon' => 'file-text',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Tambah Tes',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
         $this->list_of_subtest = $this->subtestService->getAllSubtest();
         $this->list_of_test_category = $this->testCategoryService->getTestCategoryOptions();
 
@@ -97,149 +95,10 @@ new #[Layout('layouts.app')] class extends Component {
             'type' => 'test-category',
         ];
 
-        // base page
-        $this->breadcrumbs = [
-            (object) [
-                'name' => 'Tes',
-                'icon' => 'file-text',
-                'is_current_page' => false,
-            ],
-            (object) [
-                'name' => 'Tambah Tes',
-                'icon' => null,
-                'is_current_page' => true,
-            ],
+        $this->selected_test_component = (object) [
+            'id' => '',
+            'name' => 'Pilih Komponen',
         ];
-
-        for ($i = 1; $i <= 5; $i++) {
-            $this->options[] = $i;
-        }
-        $this->selectedOptions = $this->options[0];
-        // test data init
-        $this->subtestCategory = [
-            (object) [
-                'title' => 'Reading Comprehension (RC)',
-                'titleIn' => 'Reading Comprehension',
-                'isSelected' => false,
-            ],
-            (object) [
-                'title' => 'Induction (IC)',
-                'titleIn' => 'Induction',
-                'isSelected' => false,
-            ],
-            (object) [
-                'title' => 'Working Memory (WM)',
-                'titleIn' => 'Working Memory',
-                'isSelected' => false,
-            ],
-        ];
-        $this->subtestData = $this->subtestCategory;
-        foreach ($this->subtestCategory as $key => $value) {
-            $this->accordionCategory[] = false;
-        }
-        // add subtest modal data init
-        $this->subtestCheckboxSettings = [
-            (object) [
-                'title' => 'Acak Jawaban Otomatis',
-                'key' => 'auto_randomize_answers',
-                'value' => false,
-            ],
-            (object) [
-                'title' => 'Kembali ke pertanyaan sebelumnya',
-                'key' => 'back_to_prev_question',
-                'value' => false,
-            ],
-            (object) [
-                'title' => 'Acak Soal Otomatis',
-                'key' => 'auto_randomize_questions',
-                'value' => false,
-            ],
-            (object) [
-                'title' => 'Batasi Waktu Pengerjaan Subtes',
-                'key' => 'test_time_limit',
-                'value' => false,
-            ],
-        ];
-        $this->subtestInputSettings = [
-            (object) [
-                'title' => 'Jumlah Soal',
-                'key' => 'total_question',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Jumlah Poin',
-                'key' => 'total_point',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Total Skor',
-                'key' => 'total_score',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Level Mudah',
-                'key' => 'level_eazy',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Level Sedang',
-                'key' => 'level_medium',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Level Sulit',
-                'key' => 'level_hard',
-                'value' => null,
-            ],
-            (object) [
-                'title' => 'Jumlah Waktu Pengerjaan Subtes (menit)',
-                'key' => 'test_duration',
-                'value' => null,
-            ],
-        ];
-        // measuring selectbox init
-        $this->measuringInstrumentData = [
-            'Reading Comprehension' => (object) [
-                'measuring' => 'Reading Comprehension',
-                'question_type' => 'Pilihan ganda dengan bacaan',
-            ],
-            'Working Memory' => (object) [
-                'measuring' => 'Working Memory',
-                'question_type' => 'Tes ingatan',
-            ],
-            'Quantitative' => (object) [
-                'measuring' => 'Quantitative',
-                'question_type' => 'Test',
-            ],
-        ];
-        foreach ($this->measuringInstrumentData as $key => $item) {
-            $this->measuringInstrumentsOptions[] = $item->measuring;
-        }
-        $this->selectedMeasuringInstruments = $this->measuringInstrumentsOptions[0];
-
-        // components test init
-        $this->testComponentsData = [
-            'Reading Comprehension(RS)' => (object) ['key' => 'Reading Comprehension'],
-            'Working Memory(WM)' => (object) ['key' => 'Working Memory'],
-            'Quantitative(QE)' => (object) ['key' => 'Quantitative'],
-        ];
-        foreach ($this->testComponentsData as $key => $value) {
-            $this->testComponentsOptions[] = $key;
-        }
-        $this->selectedTestComponents = $this->testComponentsOptions[1];
-
-        $this->newSubtest = (object) [
-            'test_name' => null,
-            'input_settings' => $this->subtestInputSettings,
-            'checkbox_settings' => $this->subtestCheckboxSettings,
-            'test_components' => $this->selectedTestComponents,
-            'isSelected' => false,
-        ];
-
-        // measuring list init
-        $listInitKey = $this->testComponentsData[$this->selectedTestComponents]->key;
-        $this->measuringLists = [$listInitKey => $this->measuringInstrumentData[$listInitKey]];
-        $this->newSubtest->measuting_instruments = $this->measuringLists;
     }
 
     #[On('option name changed')]
@@ -273,6 +132,13 @@ new #[Layout('layouts.app')] class extends Component {
                 })
                 ->all();
         }
+
+        if ($selectbox_id === 'test-component') {
+            $this->selected_test_component = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
     }
 
     public function modalHandler($source, $secondSource = false, $index = null)
@@ -297,44 +163,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID, $query);
     }
 
-    // add subtest modal
-    public function resetSubtestData()
-    {
-        $this->newSubtest = (object) [
-            'test_name' => null,
-            'input_settings' => $this->subtestInputSettings,
-            'checkbox_settings' => $this->subtestCheckboxSettings,
-            'test_components' => $this->testComponentsOptions[1],
-        ];
-        $this->modalHandler('addSubtestModal', 'selectSubtestModal');
-    }
-
-    public function isAddSubtestValid()
-    {
-        $isNameValid = ! is_null($this->newSubtest->test_name) && trim($this->newSubtest->test_name) !== '';
-        $isInputValid = true;
-        foreach ($this->newSubtest->input_settings as $index => $item) {
-            if (empty(trim($item->value))) {
-                $isInputValid = false;
-            }
-        }
-
-        if ($isInputValid && $isNameValid) {
-            return true;
-        }
-        return false;
-    }
-
-    public function addModalToSubtest()
-    {
-        $isValid = $this->isAddSubtestValid();
-        if ($isValid) {
-            $this->subtestAvailable[] = $this->newSubtest;
-            $this->resetSubtestData();
-        }
-    }
-
-    // selec subtest modal
     public function selectSubtest($subtest)
     {
         $selected_test_component = $this->list_of_component[$this->component_id];
@@ -356,7 +184,6 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-9 pr-[56px]">
     <div class="pt-9">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-        <h1 class="mt-3 text-3xl font-bold">Kategori Tes Baru</h1>
     </div>
 
     {{-- project name --}}
@@ -372,6 +199,7 @@ new #[Layout('layouts.app')] class extends Component {
             placeholder="Test Name..."
         />
     </div>
+
     {{-- upload cover img --}}
     <div class="w-full">
         <p class="mb-[10px] text-[14px] font-semibold">Upload Cover Photo</p>
@@ -379,6 +207,7 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.image-uploader :image="$image" :withPreview="true" />
         </div>
     </div>
+
     {{-- test info --}}
     <div class="flex w-full flex-col gap-y-[15px]">
         {{-- description --}}
@@ -449,7 +278,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="hidden"
                             name="group_camera"
                             id="group_camera"
-                            wire:model.live="isSettingGroup"
+                            {{-- wire:model.live="isSettingGroup" --}}
                         />
                     </label>
                 </label>
@@ -474,7 +303,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="hidden"
                             name="group_score"
                             id="group_score"
-                            wire:model.live="isSettingGroup"
+                            {{-- wire:model.live="isSettingGroup" --}}
                         />
                     </label>
                 </label>
@@ -499,7 +328,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="hidden"
                             name="group_testResult"
                             id="group_testResult"
-                            wire:model.live="isSettingGroup"
+                            {{-- wire:model.live="isSettingGroup" --}}
                         />
                     </label>
                 </label>
@@ -637,8 +466,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             @endif
-
-                            {{-- <div class="mt-5 h-[1px] w-full bg-[#ADDBFF]"></div> --}}
                         </div>
                     @endforeach
                 </div>
@@ -785,29 +612,32 @@ new #[Layout('layouts.app')] class extends Component {
         <div
             class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
             wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
-            x-data="{ isDropdownOpen: false }"
         >
             <div
                 class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
                 <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Buat Subtest</p>
-                <p class="text-sm font-semibold text-[#1F2937]">Nama Subtest</p>
-                <input
-                    type="text"
-                    name="test_name"
-                    id="test_name"
-                    placeholder="Subtest name"
-                    wire:model="newSubtest.test_name"
-                    class="mt-[10px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                />
+                <div>
+                    <p class="text-sm font-semibold text-[#1F2937]">Nama Subtest</p>
+                    <input
+                        type="text"
+                        name="test_name"
+                        id="test_name"
+                        placeholder="Subtest name"
+                        {{-- wire:model="newSubtest.test_name" --}}
+                        class="mt-[10px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    />
+                </div>
 
                 <p class="mt-5 text-sm font-semibold text-[#1F2937]">Pilih Komponen</p>
-                <livewire:components.custom-selectbox
-                    :selectedOption="$this->selectedTestComponents"
-                    :options="$this->testComponentsOptions"
-                    :info="'selectedTestComponents'"
-                />
+                <div>
+                    <livewire:components.selectbox
+                        :data_source="$list_of_test_component"
+                        :selected_option="$selected_test_component->name"
+                    />
+                </div>
+
                 {{-- select alat ukur --}}
                 <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
                     <div class="flex w-full">
@@ -815,12 +645,13 @@ new #[Layout('layouts.app')] class extends Component {
                         <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
                     </div>
                     <div class="mt-5 flex w-full gap-x-5">
-                        <div class="flex-1" x-data="{ isDropdownOpen: false }">
-                            <livewire:components.custom-selectbox
-                                :selectedOption="$this->selectedMeasuringInstruments"
-                                :options="$this->measuringInstrumentsOptions"
-                                :info="'selectedMeasuringInstruments'"
-                            />
+                        <div class="flex-1">
+                            {{--
+                                <livewire:components.selectbox
+                                :data_source="$test_type"
+                                :selected_option="$selected_test_type->name"
+                                />
+                            --}}
                         </div>
                         <div class="flex flex-1 items-center">
                             <input
@@ -839,96 +670,105 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     {{-- list alat ukur --}}
 
-                    @foreach ($this->measuringLists as $key => $item)
+                    {{--
+                        @foreach ($this->measuringLists as $key => $item)
                         <div class="mt-[10px] flex w-full gap-x-5">
-                            <div class="flex flex-1 items-center border-b border-[#ADDBFF]">
-                                <p class="text-15 my-[14px] font-medium">
-                                    {{ $this->measuringInstrumentData[$key]->measuring }}
-                                </p>
-                            </div>
-                            <div class="flex flex-1 items-center">
-                                <div class="w-full border-b border-[#ADDBFF]">
-                                    <p class="text-15 my-[14px] font-medium text-[#6B7280]">
-                                        {{ $this->measuringInstrumentData[$key]->question_type }}
-                                    </p>
-                                </div>
-                                @if ($this->selectedTestComponents == 'Working Memory(WM)')
-                                    <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-solid-red" />
-                                @endif
-                            </div>
+                        <div class="flex flex-1 items-center border-b border-[#ADDBFF]">
+                        <p class="text-15 my-[14px] font-medium">
+                        {{ $this->measuringInstrumentData[$key]->measuring }}
+                        </p>
                         </div>
-                    @endforeach
+                        <div class="flex flex-1 items-center">
+                        <div class="w-full border-b border-[#ADDBFF]">
+                        <p class="text-15 my-[14px] font-medium text-[#6B7280]">
+                        {{ $this->measuringInstrumentData[$key]->question_type }}
+                        </p>
+                        </div>
+                        @if ($this->selectedTestComponents == 'Working Memory(WM)')
+                        <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-solid-red" />
+                        @endif
+                        </div>
+                        </div>
+                        @endforeach
+                    --}}
                 </div>
+
                 {{-- border --}}
                 <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-[#6B7280]">
                     <span class="h-[1px] w-full bg-[#6B7280]"></span>
                     <p class="text-base font-medium">Pengaturan</p>
                     <span class="h-[1px] w-full bg-[#6B7280]"></span>
                 </div>
+
                 {{-- settings --}}
-                <div class="mb-5 grid w-full grid-cols-2 gap-5">
+                {{--
+                    <div class="mb-5 grid w-full grid-cols-2 gap-5">
                     @foreach ($this->newSubtest->checkbox_settings as $index => $item)
-                        <div class="flex justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ $item->title }}</p>
-                            <label
-                                for="{{ $item->key }}"
-                                class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="{{ $item->key }}"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        name="{{ $item->key }}"
-                                        id="{{ $item->key }}"
-                                        wire:model.live="newSubtest.checkbox_settings.{{ $index }}.value"
-                                    />
-                                </label>
-                            </label>
-                        </div>
+                    <div class="flex justify-between border-b pb-5">
+                    <p class="text-[14px] font-semibold">{{ $item->title }}</p>
+                    <label
+                    for="{{ $item->key }}"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    >
+                    <label
+                    for="{{ $item->key }}"
+                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                    >
+                    <input
+                    type="checkbox"
+                    class="hidden"
+                    name="{{ $item->key }}"
+                    id="{{ $item->key }}"
+                    wire:model.live="newSubtest.checkbox_settings.{{ $index }}.value"
+                    />
+                    </label>
+                    </label>
+                    </div>
                     @endforeach
-                </div>
+                    </div>
+                --}}
+
                 {{-- input --}}
                 <div class="mt-5 flex w-full gap-x-5 border-b pb-5">
                     <div class="grid w-1/2 grid-cols-3 gap-x-[10px] gap-y-5">
-                        @foreach ($this->newSubtest->input_settings as $index => $item)
+                        {{--
+                            @foreach ($this->newSubtest->input_settings as $index => $item)
                             @if ($index <= 5)
-                                <div class="">
-                                    <p>{{ $item->title }}</p>
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="{{ $item->key }}"
-                                        id="{{ $item->key }}"
-                                        placeholder="0"
-                                        wire:model.live="newSubtest.input_settings.{{ $index }}.value"
-                                        value="20"
-                                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                                    />
-                                </div>
-                            @endif
-                        @endforeach
-                    </div>
-                    <div class="w-1/2">
-                        <p>{{ $this->newSubtest->input_settings[6]->title }}</p>
-                        <input
+                            <div class="">
+                            <p>{{ $item->title }}</p>
+                            <input
                             type="text"
                             onkeypress="return /[0-9]/i.test(event.key)"
-                            name="{{ $this->newSubtest->input_settings[6]->key }}"
-                            id="{{ $this->newSubtest->input_settings[6]->key }}"
-                            wire:model="newSubtest.input_settings.6.value"
+                            name="{{ $item->key }}"
+                            id="{{ $item->key }}"
                             placeholder="0"
+                            wire:model.live="newSubtest.input_settings.{{ $index }}.value"
+                            value="20"
                             class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                        />
+                            />
+                            </div>
+                            @endif
+                            @endforeach
+                        --}}
                     </div>
+                    {{--
+                        <div class="w-1/2">
+                        <p>{{ $this->newSubtest->input_settings[6]->title }}</p>
+                        <input
+                        type="text"
+                        onkeypress="return /[0-9]/i.test(event.key)"
+                        name="{{ $this->newSubtest->input_settings[6]->key }}"
+                        id="{{ $this->newSubtest->input_settings[6]->key }}"
+                        wire:model="newSubtest.input_settings.6.value"
+                        placeholder="0"
+                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        />
+                        </div>
+                    --}}
                 </div>
                 <div class="mt-5">
                     <x-buttons.primary-button
                         type="button"
-                        :disabled="!$this->isAddSubtestValid()"
-                        {{-- :disabled="true" --}}
                         wire:click="addModalToSubtest"
                         class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
                     >
