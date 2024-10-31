@@ -82,7 +82,7 @@ class TestCategoryService
                     'components' => collect($category->testComponents)
                         ->transform(
                             fn($component) => (object) [
-                                'id' => $component->app_id,
+                                'id' => $component->id,
                                 'name' => $component->name,
                             ]
                         )

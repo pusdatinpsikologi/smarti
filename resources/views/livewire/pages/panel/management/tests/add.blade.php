@@ -15,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_test_category;
     public $list_of_component;
     public $component_id;
+    public $testComponentID;
 
     public $test_type;
     public $selected_test_type;
@@ -278,6 +279,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->component_id = (int) $index;
 
+        $this->testComponentID = $this->list_of_component[$this->component_id]->id;
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID);
+
         if ($source) {
             $this->$source = ! $this->$source;
         }
@@ -290,7 +294,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function searchSubtest($query)
     {
         $this->queryParamSubtest = $query;
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($query);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID, $query);
     }
 
     // add subtest modal
@@ -686,7 +690,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
                     @foreach ($this->list_of_subtest as $index => $subtest)
-                        {{-- {{ dd($subtest) }} --}}
                         <div
                             {{-- class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5" --}}
                             class="flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"

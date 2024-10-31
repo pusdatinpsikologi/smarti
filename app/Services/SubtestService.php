@@ -13,11 +13,15 @@ class SubtestService
     {
     }
 
-    public function getAllSubtest($query_params = null)
+    public function getAllSubtest($component_id = null, $query_params = null)
     {
-        $subtest_query = Subtest::with(['measuringInstruments.questionCategories'])
-            ->when($query_params, function ($query) use ($query_params) {
-                return $query->whereLike('title', '%' . $query_params . '%');
+        $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories'])
+            ->whereHas('testComponents', function ($query) use ($query_params, $component_id) {
+                $query->where('test_component_id', $component_id);
+
+                if ($query_params) {
+                    $query->whereLike('title', '%' . $query_params . '%');
+                }
             })
             ->paginate(20);
 
