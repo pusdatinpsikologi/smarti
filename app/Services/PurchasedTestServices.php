@@ -6,10 +6,18 @@ use App\DTO\Tests\CreatePurchasedTest;
 use App\Enums\TestStatus;
 use App\Models\PurchasedTest;
 use App\Models\ScheduledTest;
+use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 
 class PurchasedTestServices
 {
+    private $randomizeService;
+
+    public function __construct()
+    {
+        $this->randomizeService = new RandomizeService();
+    }
+
     public function initializePurchasedTest()
     {
         $purchased_test = new CreatePurchasedTest(
@@ -67,6 +75,7 @@ class PurchasedTestServices
 
     public function createPurchasedTest(string $scheduled_test_id, int $quantity)
     {
+        $administrator_name = Auth::user()->name;
         $company_id = Auth::user()->company_id;
 
         $scheduled_test_query = ScheduledTest::with([
@@ -151,6 +160,13 @@ class PurchasedTestServices
             )
             ->all();
 
+        $new_vouchers = Voucher::query()->create([
+            'code' => $this->randomizeService->setVoucherCode(),
+            'quantity' => $quantity,
+            'expired_at' => $scheduled_test->end_date,
+            'created_by' => $administrator_name,
+        ]);
+
         $new_purchased_test = PurchasedTest::query()->create([
             'name' => $scheduled_test->name,
             'code' => $scheduled_test->code,
@@ -170,7 +186,11 @@ class PurchasedTestServices
             'category_name' => $scheduled_test->category_name,
             'scheduled_test_id' => $scheduled_test->id,
             'subtests' => $subtests,
+            'created_by' => $administrator_name,
         ]);
+
+        $new_purchased_test->vouchers()->associate($new_vouchers);
+        $new_purchased_test->save();
 
         if ($company_id) {
             $new_purchased_test->companies()->attach($company_id);

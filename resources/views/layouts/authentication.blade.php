@@ -10,7 +10,11 @@
 
             <div class="mt-5 flex w-full flex-1 overflow-hidden rounded-2xl bg-blue-ui px-6 py-6 text-white">
                 <div class="flex flex-col gap-20">
-                    <x-icon-header-ui class="h-[38px] w-[118px]" />
+                    <div class="flex justify-between">
+                        <x-icon-header-ui class="h-[38px] w-[118px]" />
+                        <x-icon-smarti-logo />
+                    </div>
+
                     <div class="flex flex-col gap-6 px-10">
                         <div class="title">
                             <span class="font-quicksand text-4xl font-bold">

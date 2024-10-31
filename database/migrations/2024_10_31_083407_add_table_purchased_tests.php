@@ -13,6 +13,8 @@ return new class extends Migration {
         Schema::create('purchased_tests', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
+            $table->unsignedBigInteger('voucher_id')->nullable();
+            $table->foreign('voucher_id')->references('id')->on('vouchers');
             $table->string('name');
             $table->string('code');
             $table->text('description');
@@ -31,6 +33,9 @@ return new class extends Migration {
             $table->string('category_name');
             $table->integer('scheduled_test_id'); // reference
             $table->jsonb('subtests');
+            $table
+                ->enum('status', ['available on condition', 'available', 'expired'])
+                ->default('available on condition');
             $table->timestamps();
             $table->string('created_by', length: 255)->nullable();
             $table->string('updated_by', length: 255)->nullable();

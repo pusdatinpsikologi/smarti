@@ -26,7 +26,7 @@ class VoucherService
         $voucher = new CreateVoucher(
             'jwanocrcs9ou8xhsr0pm99hg',
             'qvi0p83zm24o0piv6m13pr19',
-            $this->randomizeService->setUniqueCode(),
+            $this->randomizeService->setVoucherCode(),
             'Voucher Test Intelligensi',
             10,
             VoucherStatus::NOT_REDEEMED,
@@ -298,10 +298,7 @@ class VoucherService
             ->map(function ($item) {
                 $vouchers = collect($item->vouchers);
                 $transformed_vouchers = array_map(function ($voucher) {
-                    return (object) [
-                        ...get_object_vars($voucher),
-                        'status' => $voucher->status->value,
-                    ];
+                    return (object) [...get_object_vars($voucher), 'status' => $voucher->status->value];
                 }, $item->vouchers);
 
                 $redeemed_vouchers = collect($transformed_vouchers)
@@ -330,17 +327,13 @@ class VoucherService
 
     public function searchVouchers(string $query)
     {
-        $list_of_purchased_test = $this->getPurchasedTestWithVoucherByCompanyId(
-            Auth::user()->company_id
-        );
+        $list_of_purchased_test = $this->getPurchasedTestWithVoucherByCompanyId(Auth::user()->company_id);
 
-        $filtered_purchased_test = collect($list_of_purchased_test)->filter(
-            function ($item) use ($query) {
-                $test_name = stripos($item->name, $query) !== false;
+        $filtered_purchased_test = collect($list_of_purchased_test)->filter(function ($item) use ($query) {
+            $test_name = stripos($item->name, $query) !== false;
 
-                return $test_name;
-            }
-        );
+            return $test_name;
+        });
 
         return $filtered_purchased_test->all();
     }
@@ -365,10 +358,7 @@ class VoucherService
                             return (object) [
                                 ...get_object_vars($voucher),
                                 'status' => $voucher->status->value,
-                                'user' =>
-                                    $index < $users->count()
-                                        ? $users[$index]
-                                        : null,
+                                'user' => $index < $users->count() ? $users[$index] : null,
                             ];
                         },
                         $item->vouchers,
@@ -411,20 +401,14 @@ class VoucherService
                     function ($voucher, $index) use ($users) {
                         return (object) [
                             ...get_object_vars($voucher),
-                            'user' =>
-                                $index < $users->count()
-                                    ? $users[$index]
-                                    : null,
+                            'user' => $index < $users->count() ? $users[$index] : null,
                         ];
                     },
                     $item->vouchers,
                     array_keys($item->vouchers)
                 );
 
-                return (object) [
-                    ...get_object_vars($item),
-                    'vouchers' => $transformed_vouchers,
-                ];
+                return (object) [...get_object_vars($item), 'vouchers' => $transformed_vouchers];
             })
             ->first();
     }
