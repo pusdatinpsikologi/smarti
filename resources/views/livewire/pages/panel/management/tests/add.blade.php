@@ -686,6 +686,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
                     @foreach ($this->list_of_subtest as $index => $subtest)
+                        {{-- {{ dd($subtest) }} --}}
                         <div
                             {{-- class="{{ $item->isSelected ? 'bg-[#F7FBFF]' : 'bg-white' }} flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5" --}}
                             class="flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5"

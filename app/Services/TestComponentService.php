@@ -15,6 +15,7 @@ class TestComponentService
                 fn($test_component) => (object) [
                     'id' => $test_component->app_id,
                     'name' => $test_component->name,
+                    'type' => 'test-component',
                 ]
             )
             ->all();
