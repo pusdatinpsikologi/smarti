@@ -94,4 +94,11 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->notify(new ResetPassword($token));
     }
+
+    public function purchasedTests(): BelongsToMany
+    {
+        return $this->belongsToMany(PurchasedTest::class, 'purchased_test_users')
+            ->using(PurchasedTestUser::class)
+            ->withTimestamps();
+    }
 }

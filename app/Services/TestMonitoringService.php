@@ -17,7 +17,7 @@ class TestMonitoringService
     public function getPurchasedTestByCompanyId()
     {
         $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with('companies')
+        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
             })
@@ -34,6 +34,7 @@ class TestMonitoringService
                     'description' => $purchase_test->description,
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
+                    'total_participants' => $purchase_test->users->count() + $purchase_test->participantTests->count(),
                 ]
             )
             ->all();

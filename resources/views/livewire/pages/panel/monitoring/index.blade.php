@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:click="goToPurchasedTestDetail('{{ $purchased_test->id }}')"
                             class="h-[46px] w-full rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-transparent"
                         >
-                            0 Peserta
+                            {{ $purchased_test->total_participants }} Peserta
                         </x-buttons.primary-button>
                     </div>
                 </div>

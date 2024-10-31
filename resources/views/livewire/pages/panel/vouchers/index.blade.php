@@ -25,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = Auth::user()->company_id;
 
+        $this->voucherService->getPurchasedTestByCompanyId();
         $this->purchased_tests = $this->voucherService->getPurchasedTestWithVoucherByCompanyId($this->company_id);
     }
 

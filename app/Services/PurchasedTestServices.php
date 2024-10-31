@@ -76,6 +76,7 @@ class PurchasedTestServices
     public function createPurchasedTest(string $scheduled_test_id, int $quantity)
     {
         $administrator_name = Auth::user()->name;
+        $administrator_id = Auth::user()->id;
         $company_id = Auth::user()->company_id;
 
         $scheduled_test_query = ScheduledTest::with([
@@ -192,8 +193,10 @@ class PurchasedTestServices
         $new_purchased_test->vouchers()->associate($new_vouchers);
         $new_purchased_test->save();
 
+        $new_purchased_test->users()->attach($administrator_id, ['created_by' => $administrator_name]);
+
         if ($company_id) {
-            $new_purchased_test->companies()->attach($company_id);
+            $new_purchased_test->companies()->attach($company_id, ['created_by' => $administrator_name]);
         }
 
         return $new_purchased_test;
