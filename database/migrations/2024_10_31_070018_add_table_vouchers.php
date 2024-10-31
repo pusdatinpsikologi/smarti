@@ -14,7 +14,6 @@ return new class extends Migration {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
             $table->string('code', 6)->unique();
-            $table->enum('status', ['active', 'not reedemed', 'reedemed', 'expired'])->default('active');
             $table->integer('quantity');
             $table->timestamp('expired_at');
             $table->timestamps();

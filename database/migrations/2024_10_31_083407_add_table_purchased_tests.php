@@ -15,6 +15,9 @@ return new class extends Migration {
             $table->string('app_id', length: 15)->unique();
             $table->unsignedBigInteger('voucher_id')->nullable();
             $table->foreign('voucher_id')->references('id')->on('vouchers');
+            $table->unsignedBigInteger('parent_id')->nullable()->index();
+            $table->foreign('parent_id')->references('id')->on('purchased_tests');
+            $table->enum('voucher_status', ['active', 'not reedemed', 'reedemed', 'expired'])->default('active');
             $table->string('name');
             $table->string('code');
             $table->text('description');

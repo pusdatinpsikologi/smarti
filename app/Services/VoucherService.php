@@ -434,12 +434,12 @@ class VoucherService
                     'description' => $purchase_test->description,
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
+                    'total_voucher' => $purchase_test->quantity,
+                    'total_reedemed_voucher' => $purchase_test->where('voucher_status', 'reedemed')->count(),
                     'total_participants' => $purchase_test->users->count() + $purchase_test->participantTests->count(),
                 ]
             )
             ->all();
-
-        dd($purchased_test_metadata);
 
         return $purchased_test_metadata;
     }
