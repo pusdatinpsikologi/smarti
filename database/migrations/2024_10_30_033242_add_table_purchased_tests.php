@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->enum('type', ['online', 'offline']);
             $table->integer('duration');
             $table->integer('total_score');
+            $table->decimal('total_price', 30, 20);
             $table->text('thumbnail');
             $table->boolean('is_use_camera');
             $table->boolean('is_use_automatic_assessment');

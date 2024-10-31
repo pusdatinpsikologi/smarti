@@ -27,6 +27,7 @@ class PurchasedTest extends Model
         'description',
         'type',
         'duration',
+        'total_price',
         'total_score',
         'thumbnail',
         'is_use_camera',

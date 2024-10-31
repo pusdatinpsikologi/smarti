@@ -5,6 +5,8 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\DateService;
+use App\Services\UserService;
+use App\Services\PurchasedTestServices;
 use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
 
@@ -12,16 +14,26 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
 
+    private $userService;
     private $dateService;
+    public $B2BRoles;
     private $digitalPsychotestService;
+    private $purchasedTestService;
 
     public $test;
+    public $quantity;
     public $breadcrumbs = [];
 
-    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
-    {
+    public function boot(
+        DigitalPsychotestService $digitalPsychotestService,
+        DateService $dateService,
+        UserService $userService,
+        PurchasedTestServices $purchasedTestService,
+    ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
+        $this->userService = $userService;
+        $this->purchasedTestService = $purchasedTestService;
     }
 
     public function mount($id)
@@ -41,6 +53,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->quantity = 0;
+        $this->B2BRoles = array_intersect($this->userService->getRoleName(), ['B2B Admin', 'B2B User']);
     }
 
     #[On('back to previous page')]
@@ -59,8 +74,20 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
+    public function addQuantity()
+    {
+        $this->quantity++;
+    }
+
+    public function minusQuantity()
+    {
+        $this->quantity--;
+    }
+
     public function pay()
     {
+        $this->purchasedTestService->createPurchasedTest($this->testId, $this->quantity);
+
         $this->redirectRoute('digital-psychotest/{id}/detail/payment', $this->testId, navigate: true);
     }
 }; ?>
@@ -251,7 +278,30 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="flex-1">
         <p class="text-base font-medium">Rincian</p>
         <ul class="my-4 divide-y overflow-hidden rounded-xl border">
-            <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">Jumlah</li>
+            <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
+                Jumlah
+                <div class="flex gap-4">
+                    @if (! empty($B2BRoles))
+                        <div
+                            class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm"
+                            wire:click="minusQuantity"
+                        >
+                            <x-icon-minus-counter />
+                        </div>
+                    @endif
+
+                    <span>{{ $quantity }}</span>
+
+                    @if (! empty($B2BRoles))
+                        <div
+                            class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm"
+                            wire:click="addQuantity"
+                        >
+                            <x-icon-plus-counter />
+                        </div>
+                    @endif
+                </div>
+            </li>
             <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
                 Harga
                 <span>@currency($test->price)</span>

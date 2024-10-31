@@ -5,7 +5,6 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\DigitalPsychotestService;
-use App\Services\PurchasedTestServices;
 use App\Services\UserPermissionsService;
 use Livewire\Attributes\Locked;
 
@@ -15,18 +14,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $digitalPsychotestService;
     private $userPermissionService;
-    private $purchasedTestService;
 
     public $test;
     public $breadcrumbs = [];
 
-    public function boot(
-        DigitalPsychotestService $digitalPsychotestService,
-        PurchasedTestServices $purchasedTestService,
-    ) {
+    public function boot(DigitalPsychotestService $digitalPsychotestService)
+    {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->userPermissionService = new UserPermissionsService();
-        $this->purchasedTestService = $purchasedTestService;
     }
 
     public function mount($id)
@@ -58,8 +53,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $is_B2B_admin = $this->userPermissionService->checkUserRole('B2B Admin');
         $route_name = $is_B2B_admin ? 'monitoring' : 'my-test';
-
-        $this->purchasedTestService->createPurchasedTest($this->testId);
 
         $this->redirectRoute($route_name, navigate: true);
     }

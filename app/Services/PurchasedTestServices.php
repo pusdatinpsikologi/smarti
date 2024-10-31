@@ -65,7 +65,7 @@ class PurchasedTestServices
         return $purchased_test;
     }
 
-    public function createPurchasedTest(string $scheduled_test_id)
+    public function createPurchasedTest(string $scheduled_test_id, int $quantity)
     {
         $company_id = Auth::user()->company_id;
 
@@ -82,6 +82,7 @@ class PurchasedTestServices
             'id' => $scheduled_test_query->id,
             'code' => $test_query->code,
             'name' => $test_query->name,
+            'basic_price' => $scheduled_test_query->basic_price,
             'description' => $test_query->description,
             'type' => $test_query->type,
             'duration' => $test_query->duration,
@@ -155,6 +156,8 @@ class PurchasedTestServices
             'code' => $scheduled_test->code,
             'description' => $scheduled_test->description,
             'type' => $scheduled_test->type,
+            'quantity' => $quantity,
+            'total_price' => $scheduled_test->basic_price,
             'duration' => $scheduled_test->duration,
             'total_score' => $scheduled_test->total_score,
             'thumbnail' => $scheduled_test->thumbnail,
