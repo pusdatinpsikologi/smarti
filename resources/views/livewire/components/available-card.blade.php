@@ -24,7 +24,7 @@
                         />
                     </button>
                 </div>
-                <p class="text-sm font-normal">
+                <p class="text-justify text-sm font-normal">
                     {{ $test->description }}
                 </p>
                 <div class="flex items-center">
@@ -35,23 +35,22 @@
                 @if (! isset($test->price))
                     {{-- mytestcard --}}
                     <div class="flex h-[48px] w-full items-center justify-between">
-                        {{-- date & time --}}
                         <div class="">
                             <div class="mb-[8px] flex">
                                 <x-icon-calendar-check-2 />
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledDate() }}
+                                    {{ $this->getScheduledDates($test->start_time) }}
                                 </p>
                             </div>
                             <div class="flex">
                                 <x-icon-clock-5 class="h-[16px] w-[16px]" />
                                 <p class="ms-[8px] text-sm font-medium">
-                                    {{ $this->getScheduledTime() }}
+                                    {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
                                 </p>
                             </div>
                         </div>
 
-                        <x-badge name="{{$test->shift}}" class="px-3 py-1 text-xs" />
+                        <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
                     </div>
                     <div class="h-[1px] w-full bg-gray-200"></div>
 

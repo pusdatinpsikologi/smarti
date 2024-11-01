@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTO\Tests\CreatePurchasedTest;
 use App\Enums\TestStatus;
+use App\Models\PurchasedTest;
 use App\Services\DateService;
 use App\Services\SubtestServices;
 use Illuminate\Support\Facades\Auth;
@@ -159,12 +160,44 @@ class MyTestServices
 
     public function getTestById(string $id)
     {
-        $allTests = $this->getAllTests();
-        $test = collect($allTests)->first(function ($test) use ($id) {
-            return $test->id === $id;
-        });
-
-        return $test;
+        $purchased_test = PurchasedTest::with('users')->where('app_id', $id)->first();
+        $purchased_test = (object) [
+            'id' => $purchased_test->app_id,
+            'name' => $purchased_test->name,
+            'code' => $purchased_test->code,
+            'thumbnail' => $purchased_test->thumbnail,
+            'description' => $purchased_test->description,
+            'start_time' => $purchased_test->start_date,
+            'end_time' => $purchased_test->end_date,
+            'shift' => $purchased_test->shift,
+            'duration' => $purchased_test->duration,
+            'subtests' => array_map(function ($subtest) {
+                return (object) [
+                    'id' => $subtest['id'],
+                    'title' => $subtest['title'],
+                    'questions' => array_map(function ($question) {
+                        return (object) [
+                            'id' => $question['id'],
+                            'level' => $question['level'],
+                            'attachment' => $question['attachment'],
+                            'description' => $question['description'],
+                            'literature_code' => $question['literature_code'],
+                            'literature_title' => $question['literature_title'],
+                            'literature_content' => $question['literature_content'],
+                            'instruction_title' => $question['instruction_title'],
+                            'instruction_attachment' => $question['instruction_attachment'],
+                            'instruction_description' => $question['instruction_description'],
+                            'measuring_instrument_code' => $question['measuring_instrument_code'],
+                            'measuring_instrument_name' => $question['measuring_instrument_name'],
+                            'sample_question_attachment' => $question['sample_question_attachment'],
+                            'sample_question_description' => $question['sample_question_description'],
+                        ];
+                    }, $subtest['questions']),
+                ];
+            }, $purchased_test->subtests),
+        ];
+        // dd($purchased_test);
+        return $purchased_test;
     }
 
     public function getSubtestByOrder(string $testId, int $order)
@@ -230,5 +263,56 @@ class MyTestServices
         });
 
         return $searchDatas;
+    }
+
+    public function getMyTest()
+    {
+        $purchased_test_query = PurchasedTest::with('users')
+            ->whereHas('users', function ($query) {
+                $query->where('user_id', Auth::user()->id);
+            })
+            ->paginate(20);
+
+        $my_test = collect($purchased_test_query->items())
+            ->transform(
+                fn($purchased_test) => (object) [
+                    'id' => $purchased_test->app_id,
+                    'name' => $purchased_test->name,
+                    'code' => $purchased_test->code,
+                    'thumbnail' => $purchased_test->thumbnail,
+                    'description' => $purchased_test->description,
+                    'start_time' => $purchased_test->start_date,
+                    'end_time' => $purchased_test->end_date,
+                    'shift' => $purchased_test->shift,
+                    'duration' => $purchased_test->duration,
+                    'subtests' => array_map(function ($subtest) {
+                        return (object) [
+                            'id' => $subtest['id'],
+                            'title' => $subtest['title'],
+                            'questions' => array_map(function ($question) {
+                                return (object) [
+                                    'id' => $question['id'],
+                                    'level' => $question['level'],
+                                    'attachment' => $question['attachment'],
+                                    'description' => $question['description'],
+                                    'literature_code' => $question['literature_code'],
+                                    'literature_title' => $question['literature_title'],
+                                    'literature_content' => $question['literature_content'],
+                                    'instruction_title' => $question['instruction_title'],
+                                    'instruction_attachment' => $question['instruction_attachment'],
+                                    'instruction_description' => $question['instruction_description'],
+                                    'measuring_instrument_code' => $question['measuring_instrument_code'],
+                                    'measuring_instrument_name' => $question['measuring_instrument_name'],
+                                    'sample_question_attachment' => $question['sample_question_attachment'],
+                                    'sample_question_description' => $question['sample_question_description'],
+                                ];
+                            }, $subtest['questions']),
+                        ];
+                    }, $purchased_test->subtests),
+                ]
+            )
+            ->all();
+
+        return $my_test;
     }
 }

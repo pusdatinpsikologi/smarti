@@ -4,7 +4,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-
+use App\Services\DateService;
 use App\Services\MyTestServices;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -12,6 +12,8 @@ new #[Layout('layouts.app')] class extends Component {
     public string $testId;
 
     private $testServices;
+    private $dateService;
+
     public $test;
     public array $listOfSubtest;
     public array $breadcrumbs = [];
@@ -19,13 +21,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->dateService = new DateService();
     }
 
     public function mount($id)
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
-        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId($this->testId);
 
         $this->breadcrumbs = [
             (object) [
@@ -66,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
         <figure class="overflow-clip rounded-xl">
             <picture>
                 <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
-                <img src="/private/thumbnails/IQ-test.jpg/" alt="Thumbnail - Test Intelegensi (IQ)" />
+                <img src="{{ $test->thumbnail }}" alt="Thumbnail - {{ $test->name }}" />
             </picture>
         </figure>
 
@@ -74,17 +76,17 @@ new #[Layout('layouts.app')] class extends Component {
             <dt class="font-semibold">Subtest</dt>
 
             <ul class="flex flex-col">
-                @foreach ($this->listOfSubtest as $item)
+                @foreach ($this->test->subtests as $subtest)
                     <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                        {{ $item->measuring_instrument }}
+                        {{ $subtest->title }}
                     </li>
                 @endforeach
             </ul>
 
             <dt class="font-semibold">Total Waktu</dt>
 
-            <dd>± 50 menit - 1 jam</dd>
+            <dd>{{ $test->duration }} Menit</dd>
         </dl>
     </article>
 
@@ -94,10 +96,7 @@ new #[Layout('layouts.app')] class extends Component {
             <hr class="w-full" />
         </h4>
         <p>
-            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan mengevaluasi berbagai aspek psikologi
-            seseorang, seperti kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya. Tujuan dari tes
-            ini adalah untuk mendapatkan informasi yang tidak bias tentang karakteristik dan potensi psikologis
-            seseorang sehingga mereka dapat lebih memahami diri mereka lebih baik.
+            {{ $test->description }}
         </p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Jadwal Tes
@@ -106,18 +105,21 @@ new #[Layout('layouts.app')] class extends Component {
         <blockquote class="inline-flex gap-x-5">
             <p class="inline-flex items-center">
                 <x-icon-calendar-check class="h-4 w-4" />
-                <span class="ml-2">19 Agustus 2024</span>
+                <span class="ml-2">{{ $this->dateService->getFormattedDates($test->start_time) }}</span>
             </p>
             <p class="inline-flex items-center">
                 <x-icon-clock-5 class="h-4 w-4" />
-                <span class="ml-2">09.00 - 10.00 WIB</span>
+                <span class="ml-2">
+                    {{ $this->dateService->getFormattedTimes($test->start_time, $test->end_time) }}
+                </span>
             </p>
-            <x-badge name="Shift 1" class="px-3 py-1" />
+            <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Teknis Pelaksanaan
             <hr class="w-full" />
         </h4>
+
         <x-technical-implementation />
 
         <x-buttons.primary-button wire:click="next" class="px-4 py-2 text-white">Lanjut</x-buttons.primary-button>

@@ -141,7 +141,7 @@ class PurchasedTestServices
                                         $question->literatures !== null ? $question->literatures->title : null,
                                     'literature_content' =>
                                         $question->literatures !== null ? $question->literatures->content : null,
-                                    'intstruction_title' => $question->questionCategories->instruction_title,
+                                    'instruction_title' => $question->questionCategories->instruction_title,
                                     'instruction_description' => $question->questionCategories->instruction_description,
                                     'instruction_attachment' => $question->questionCategories->instruction_attachment,
                                     'sample_question_description' =>

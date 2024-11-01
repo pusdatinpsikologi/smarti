@@ -11,7 +11,7 @@
     <li>Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe, zoom..</li>
     <li>Pastikan koneksi internet dan jaringan dalam kondisi stabil.</li>
     <li>
-        iap Subtes memiliki batasan waktu. Jawaban akan auto submit dan berlanjut pada subtes berikutnya, jika waktu
+        Tiap Subtes memiliki batasan waktu. Jawaban akan auto submit dan berlanjut pada subtes berikutnya, jika waktu
         pengerjaan Subtes melewati batas waktu yang ditentukan
     </li>
 </ol>

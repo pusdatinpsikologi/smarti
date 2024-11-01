@@ -37,7 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'available',
-                'label' => 'Available',
+                'label' => 'Tersedia',
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -45,7 +45,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'done',
-                'label' => 'Done',
+                'label' => 'Selesai',
                 'icon' => 'check-square',
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
@@ -54,7 +54,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->tabSelected = $this->tab[0]->key;
 
-        $this->myTests = $this->testService->getTestByStatus($this->getMyTest(), $this->tabSelected);
+        $this->myTests = $this->testService->getMyTest();
     }
 
     #[On('changeTab')]
@@ -96,9 +96,8 @@ new #[Layout('layouts.app')] class extends Component {
         {{-- tab --}}
 
         <div class="flex flex-col gap-[30px]">
-            <div class="flex font-inter">
+            <div class="flex gap-40 font-inter">
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-
                 <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
             </div>
 
