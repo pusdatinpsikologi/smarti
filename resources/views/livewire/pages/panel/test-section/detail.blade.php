@@ -79,7 +79,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @foreach ($this->test->subtests as $subtest)
                     <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                        {{ $subtest->title }}
+                        {{ $subtest->name }}
                     </li>
                 @endforeach
             </ul>

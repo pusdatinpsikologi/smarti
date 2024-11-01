@@ -112,6 +112,7 @@ class PurchasedTestServices
                 fn($subtest) => (object) [
                     'id' => $subtest->app_id,
                     'title' => $subtest->title,
+                    'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
                     'settings' => (object) [
                         'number_of_questions' => $subtest->number_of_questions,
                         'duration' => $subtest->duration,
@@ -125,6 +126,7 @@ class PurchasedTestServices
                         'number_of_hard_questions' => $subtest->number_of_hard_questions,
                         'number_of_points' => $subtest->number_of_points,
                     ],
+                    'isComplete' => false,
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
                             fn($measuringInstrument) => ($subtest->is_random_questions

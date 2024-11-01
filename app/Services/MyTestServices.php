@@ -171,32 +171,38 @@ class MyTestServices
             'end_time' => $purchased_test->end_date,
             'shift' => $purchased_test->shift,
             'duration' => $purchased_test->duration,
-            'subtests' => array_map(function ($subtest) {
-                return (object) [
-                    'id' => $subtest['id'],
-                    'title' => $subtest['title'],
-                    'questions' => array_map(function ($question) {
-                        return (object) [
-                            'id' => $question['id'],
-                            'level' => $question['level'],
-                            'attachment' => $question['attachment'],
-                            'description' => $question['description'],
-                            'literature_code' => $question['literature_code'],
-                            'literature_title' => $question['literature_title'],
-                            'literature_content' => $question['literature_content'],
-                            'instruction_title' => $question['instruction_title'],
-                            'instruction_attachment' => $question['instruction_attachment'],
-                            'instruction_description' => $question['instruction_description'],
-                            'measuring_instrument_code' => $question['measuring_instrument_code'],
-                            'measuring_instrument_name' => $question['measuring_instrument_name'],
-                            'sample_question_attachment' => $question['sample_question_attachment'],
-                            'sample_question_description' => $question['sample_question_description'],
-                        ];
-                    }, $subtest['questions']),
-                ];
-            }, $purchased_test->subtests),
+            'subtests' => array_map(
+                function ($subtest, $index) {
+                    return (object) [
+                        'id' => $subtest['id'],
+                        'order' => $index + 1,
+                        'name' => $subtest['title'],
+                        'isComplete' => $subtest['isComplete'],
+                        'questions' => array_map(function ($question) {
+                            return (object) [
+                                'id' => $question['id'],
+                                'level' => $question['level'],
+                                'attachment' => $question['attachment'],
+                                'description' => $question['description'],
+                                'literature_code' => $question['literature_code'],
+                                'literature_title' => $question['literature_title'],
+                                'literature_content' => $question['literature_content'],
+                                'instruction_title' => $question['instruction_title'],
+                                'instruction_attachment' => $question['instruction_attachment'],
+                                'instruction_description' => $question['instruction_description'],
+                                'measuring_instrument_code' => $question['measuring_instrument_code'],
+                                'measuring_instrument_name' => $question['measuring_instrument_name'],
+                                'sample_question_attachment' => $question['sample_question_attachment'],
+                                'sample_question_description' => $question['sample_question_description'],
+                            ];
+                        }, $subtest['questions']),
+                    ];
+                },
+                $purchased_test->subtests,
+                array_keys($purchased_test->subtests)
+            ),
         ];
-        // dd($purchased_test);
+
         return $purchased_test;
     }
 
