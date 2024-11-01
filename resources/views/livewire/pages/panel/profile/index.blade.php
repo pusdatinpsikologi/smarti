@@ -1,25 +1,292 @@
 <?php
 
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
+use App\Services\CompanyService;
 
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
-    public function boot()
+    public $tab;
+    public $tabSelected;
+    public $user;
+
+    // personal data
+    public $accountType;
+    public $name;
+    public $email;
+
+    public $phoneNumber;
+    public $gender;
+    public $birthdate;
+    public $birthplace;
+
+    public $lastEducation;
+    public $major;
+    public $personalAddress;
+    public $personalProvince;
+    public $personalCity;
+
+    // company data
+    public $companyName;
+    public $positionInCompany;
+    public $sector;
+    public $companyProvince;
+    public $companyCity;
+    public $companyAddress;
+
+    public function boot(CompanyService $companyService)
     {
+        $this->user = Auth::user();
+        $this->companyService = $companyService;
     }
 
     public function mount()
     {
+        $this->tab = [
+            (object) [
+                'key' => 'documents',
+                'label' => 'Dokumen Anda',
+                'icon' => 'file',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1982D2',
+                'arrayToCount' => [31],
+            ],
+            (object) [
+                'key' => 'share',
+                'label' => 'Berbagi Dokumen ',
+                'icon' => 'share-2',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1982D2',
+                'arrayToCount' => [31],
+            ],
+        ];
+        $this->tabSelected = $this->tab[0]->key;
+        $this->setUserData();
+    }
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
     }
 
     public function goToEditPage()
     {
         $this->redirectRoute('profile/edit', navigate: true);
     }
+    function setUserData()
+    {
+        $user = $this->user;
+        $this->name = $user->name;
+        $this->email = $user->email;
+
+        $this->phoneNumber = $user->phone_number;
+        $this->gender = $user->gender;
+        $this->birthdate = $user->birthdate;
+        $this->birthplace = $user->birthplace;
+
+        $this->lastEducation = $user->education;
+        $this->major = $user->major;
+        $this->personalAddress = $user->address;
+        $this->personalProvince = $user->province;
+        $this->personalCity = $user->city;
+        $this->accountType = $user->type;
+
+        if ($this->accountType == 'company') {
+            $company = $this->companyService->getRegisteredCompanyById('v0w0gwws40wggo4');
+            $this->companyName = $company->name;
+            $this->sector = $company->sector;
+            $this->positionInCompany = $company->occupation;
+        }
+    }
 }; ?>
 
-<div class="p-8">
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8 *:mb-10">
+    <h2 class="py-8 font-quicksand text-3xl font-bold">Profile</h2>
+
+    <section class="w-full">
+        <div
+            class="relative mx-auto mb-5 flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
+        >
+            @if (true)
+                <div class="h-full w-full overflow-hidden rounded-full">
+                    <div
+                        class="h-full w-full bg-cover"
+                        style="background-image: url('/private/avatar/live-chat.png')"
+                    ></div>
+                </div>
+            @else
+                <x-icon-user class="h-20 w-20" />
+            @endif
+
+            <label
+                for="profile"
+                class="absolute bottom-0 right-0 inline-flex cursor-pointer rounded-md bg-slate-100 p-[11px] shadow-md"
+            >
+                <input type="file" name="profile" id="profile" class="hidden" />
+                <x-icon-camera />
+            </label>
+        </div>
+        <x-cards.project-group-card
+            :title="'Akun Anda'"
+            :border="true"
+            :classNames="['card' => 'bg-white flex flex-col justify-between border-[#E5E7EB]']"
+        >
+            <h3 class="text-sm font-semibold text-[#6B7280]">Nama Lengkap</h3>
+            <p class="text-lg font-bold">{{ $this->name }}</p>
+            <div class="mt-[30px] flex w-full">
+                <div class="flex-1">
+                    <h3 class="text-sm font-semibold text-[#6B7280]">Email</h3>
+                    <p class="text-lg font-bold">{{ $this->email }}</p>
+                </div>
+                <div class="flex flex-1 justify-between">
+                    <span class="">
+                        <h3 class="text-sm font-semibold text-[#6B7280]">Pasword</h3>
+                        <input type="password" class="border-none p-0 text-lg font-bold" disabled value="password" />
+                    </span>
+                    <x-buttons.primary-button
+                        type="button"
+                        wire:click="goToEditPage"
+                        class="my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-[9px] font-semibold text-white"
+                    >
+                        Ubah Password
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        </x-cards.project-group-card>
+    </section>
+
+    <x-cards.project-group-card
+        :title="'Data Anda'"
+        :border="true"
+        :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
+    >
+        <span>
+            <h3 class="text-sm font-semibold text-[#6B7280]">Nomor Ponsel</h3>
+            <p class="text-lg font-bold">{{ $this->phoneNumber ?? '-' }}</p>
+        </span>
+        <span class="border-l pl-[30px]">
+            <h3 class="text-sm font-semibold text-[#6B7280]">Jenis Kelamin</h3>
+            <p class="text-lg font-bold">{{ $this->gender ?? '-' }}</p>
+        </span>
+
+        <span>
+            <h3 class="text-sm font-semibold text-[#6B7280]">Tenpat Lahir</h3>
+            <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
+        </span>
+        <span class="border-l pl-[30px]">
+            <h3 class="text-sm font-semibold text-[#6B7280]">Tanggal Lahir</h3>
+            <p class="text-lg font-bold">{{ $this->birthdate ?? '-' }}</p>
+        </span>
+        <span>
+            <h3 class="text-sm font-semibold text-[#6B7280]">Pendidikan Terakhir</h3>
+            <p class="text-lg font-bold">{{ $this->lastEducation ?? '-' }}</p>
+        </span>
+        <span class="border-l pl-[30px]">
+            <h3 class="text-sm font-semibold text-[#6B7280]">Jurusan</h3>
+            <p class="text-lg font-bold">{{ $this->major ?? '-' }}</p>
+        </span>
+        <span class="col-span-2">
+            <h3 class="text-sm font-semibold text-[#6B7280]">Alamat Lengkap</h3>
+            <p class="text-lg font-bold">{{ $this->personalAddress ?? '-' }}</p>
+        </span>
+        <span>
+            <h3 class="text-sm font-semibold text-[#6B7280]">Provinsi</h3>
+            <p class="text-lg font-bold">{{ $this->personalProvince ?? '-' }}</p>
+        </span>
+        <span class="border-l pl-[30px]">
+            <h3 class="text-sm font-semibold text-[#6B7280]">Kota</h3>
+            <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
+        </span>
+    </x-cards.project-group-card>
+
+    @if ($this->accountType == 'company')
+        <x-cards.project-group-card
+            :title="'Perusahaan'"
+            :border="true"
+            :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
+        >
+            <span class="col-span-2">
+                <h3 class="text-sm font-semibold text-[#6B7280]">Nama Perusahaan</h3>
+                <p class="text-lg font-bold">{{ $this->companyName ?? '-' }}</p>
+            </span>
+
+            <span>
+                <h3 class="text-sm font-semibold text-[#6B7280]">Jabatan di Perusahaan</h3>
+                <p class="text-lg font-bold">{{ $this->positionInCompany ?? '-' }}</p>
+            </span>
+            <span class="border-l pl-[30px]">
+                <h3 class="text-sm font-semibold text-[#6B7280]">Industri</h3>
+                <p class="text-lg font-bold">{{ $this->sector ?? '-' }}</p>
+            </span>
+
+            <span>
+                <h3 class="text-sm font-semibold text-[#6B7280]">Provinsi</h3>
+                <p class="text-lg font-bold">Jawa barat</p>
+            </span>
+            <span class="border-l pl-[30px]">
+                <h3 class="text-sm font-semibold text-[#6B7280]">Kota</h3>
+                <p class="text-lg font-bold">Bekasi</p>
+            </span>
+            <span class="col-span-2">
+                <h3 class="text-sm font-semibold text-[#6B7280]">Alamat Lengkap</h3>
+                <p class="text-lg font-bold">Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424</p>
+            </span>
+        </x-cards.project-group-card>
+    @endif
+
+    <x-cards.project-group-card
+        :title="'Dokumen'"
+        :border="true"
+        :classNames="['card' => 'bg-white flex-col justify-between border-[#E5E7EB] px-10  gap-y-[30px]']"
+    >
+        <div class="flex w-full justify-center">
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+        </div>
+        @for ($i = 0; $i < 3; $i++)
+            <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                        <x-icon-paperclip class="h-[28px] w-[28px]" />
+                    </div>
+                    <div class="flex h-full w-full items-center overflow-hidden p-5">
+                        <div class="flex min-w-0 flex-1 gap-x-5">
+                            <div class="h-full w-[220px] shrink-0 pr-[13px]">
+                                <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-[#6B7280]">
+                                    Nama Dokumen
+                                </p>
+                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">KTP</p>
+                            </div>
+                            <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
+                                <p class="text-xs text-[#6B7280]">Nama File</p>
+                                <p
+                                    class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+                                >
+                                    Image.png
+                                </p>
+                            </div>
+                            <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
+                                <p class="text-xs text-[#6B7280]">Size</p>
+                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">30kb</p>
+                            </div>
+                            <div class="h-full w-fit shrink-0">
+                                <p class="min-w-[125px] text-xs text-[#6B7280]">Dibuat</p>
+                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">01/10/24</p>
+                            </div>
+                        </div>
+                        <x-icon-download
+                            height="17"
+                            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-blue-ui"
+                        />
+                    </div>
+                </div>
+            </div>
+        @endfor
+    </x-cards.project-group-card>
+
     <div class="bottom-0">
         <x-buttons.primary-button type="button" wire:click="goToEditPage" class="p-2 text-white">
             Edit Data Profile
