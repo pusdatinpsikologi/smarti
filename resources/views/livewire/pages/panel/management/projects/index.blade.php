@@ -55,7 +55,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('changeTab')]
-    function changeTab($tab)
+    public function changeTab($tab)
     {
         Session::put('tab-selected', $tab);
         $this->tabSelected = $tab;
@@ -65,9 +65,14 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    function goToDetail($id)
+    public function goToDetail($id)
     {
         $this->redirectRoute('projects/{id}/detail', $id, navigate: true);
+    }
+
+    public function goToProjectCreationPage()
+    {
+        $this->redirectRoute('projects/add', navigate: true);
     }
 }; ?>
 
@@ -126,11 +131,9 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     <x-icon-open-box />
                     <div class="flex flex-1 items-end">
-                        <a href="/projects/add">
-                            <x-buttons.primary-button class="px-4 py-3 text-white">
-                                Buat Proyek Baru
-                            </x-buttons.primary-button>
-                        </a>
+                        <x-buttons.primary-button class="px-4 py-3 text-white" wire:click="goToProjectCreationPage">
+                            Buat Proyek Baru
+                        </x-buttons.primary-button>
                     </div>
                 </div>
             </div>

@@ -115,9 +115,9 @@ new #[Layout('layouts.app')] class extends Component {
     public function redirectToAddHandler()
     {
         if ($this->tabSelected == 'test-category') {
-            redirect('/tests/components/add');
+            $this->redirectRoute('tests/components/add', navigate: true);
         } else {
-            redirect('/tests/add');
+            $this->redirectRoute('tests/add', navigate: true);
         }
     }
 }; ?>

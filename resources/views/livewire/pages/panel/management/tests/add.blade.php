@@ -179,6 +179,12 @@ new #[Layout('layouts.app')] class extends Component {
         });
         $this->subtestData = $newData;
     }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectRoute('tests', navigate: true);
+    }
 }; ?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-9 pr-[56px]">

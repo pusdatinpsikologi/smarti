@@ -3,10 +3,11 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
-use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
-    use WithFileUploads;
+    public $list_of_company;
+    public $selected_company;
+
     public $companies = [
         'Google',
         'Apple',
@@ -291,11 +292,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testDisable = true;
         $this->selectedTest = null;
     }
-    public function debug()
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
     {
-        // dd($this->test);
-        // dd($this->staffLists, $this->projectData);
-        dd($this->projectData);
+        $this->redirectIntended('/projects', navigate: true);
     }
 }; ?>
 
@@ -304,7 +305,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     {{-- project name --}}
     <div class="w-full">
-        <p class="mb-[10px]" wire:click="debug">Nama Proyek</p>
+        <p class="mb-[10px]">Nama Proyek</p>
         <input
             type="text"
             name=""
@@ -440,7 +441,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="flex flex-1 items-center justify-end">
                                         <div
                                             wire:click="deleteModalHandler('{{ json_encode($item) }} ',  'Staff')"
-                                            class="border-tertiary-red text-tertiary-red flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border bg-white text-xs"
+                                            class="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-tertiary-red bg-white text-xs text-tertiary-red"
                                         >
                                             -
                                         </div>
