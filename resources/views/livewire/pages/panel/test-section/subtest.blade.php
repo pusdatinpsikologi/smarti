@@ -20,6 +20,7 @@ new #[Layout('layouts.test')] class extends Component {
     private $testServices;
     public string $subtestName;
     public $testName;
+    public $subtestMeasuringInstrument;
 
     public function boot()
     {
@@ -31,14 +32,16 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
-        $this->testName = $this->testServices->getTestById($id)->name;
-        $this->subtest = $this->testServices->getSubtestById(
-            $id,
-            $this->subtestId,
-        );
+        $this->test = $this->testServices->getTestById($id);
+        $this->testName = $this->test->name;
+
+        $this->subtest = array_filter($this->test->subtests, function ($item) use ($subtestId) {
+            return $item->id === $subtestId;
+        })[0];
 
         $this->subtestOrder = $this->subtest->order;
-        $this->subtestName = $this->subtest->measuring_instrument;
+        $this->subtestName = $this->subtest->name;
+        $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
     }
 }; ?>
 
@@ -48,9 +51,7 @@ new #[Layout('layouts.test')] class extends Component {
         class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
     ></div> -->
     {{-- header --}}
-    <div
-        class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
-    >
+    <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
         <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
         <h2 class="font-quicksand text-3xl font-bold">
             {{ $subtestName }}
@@ -61,9 +62,7 @@ new #[Layout('layouts.test')] class extends Component {
         {{-- camera & timer ui --}}
 
         <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-5 text-center">
-            <figure
-                class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
-            >
+            <figure class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </figure>
             <div class="relative mt-5">
@@ -83,7 +82,7 @@ new #[Layout('layouts.test')] class extends Component {
 
         {{-- question --}}
 
-        @switch($subtestName)
+        @switch($subtestMeasuringInstrument)
             @case('Reading Comprehension')
                 <livewire:components.reading-comprehension-questions
                     :test-id="$this->testId"
@@ -174,13 +173,13 @@ new #[Layout('layouts.test')] class extends Component {
         const showTimer = (time, type) => {
             const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
             return time < HOUR ? _timer(14, 5) : _timer(11, 8);
-        }
+        };
         const stopTimer = (timerInterval) => {
             remainingTime <= 0 && clearInterval(timerInterval);
-        }
+        };
         const timeLeftDisplay = (currentTime) => {
             timer.innerText = showTimer(currentTime);
-        }
+        };
 
         // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
         const timerDisplayInterval = setInterval(() => {
@@ -195,27 +194,32 @@ new #[Layout('layouts.test')] class extends Component {
             if (!timerDisplayInterval) return false;
             currentTime <= lastTime && overlayer.classList.toggle('hidden');
             currentTime <= lastTime && clock.classList.toggle('text-red-500');
-        }
-        const theLastOneMinuteInterval = setInterval(() => {
-            displayOverlayer(remainingTime, MINUTE);
-            stopTimer(theLastOneMinuteInterval);
-        }, Second(1 * SECOND));
-        const theLastTenSecondInterval = setInterval(() => {
-            displayOverlayer(remainingTime, 10 * SECOND);
-            stopTimer(theLastTenSecondInterval);
-        }, Second((1 / 10) * SECOND));
+        };
+        const theLastOneMinuteInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, MINUTE);
+                stopTimer(theLastOneMinuteInterval);
+            },
+            Second(1 * SECOND),
+        );
+        const theLastTenSecondInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, 10 * SECOND);
+                stopTimer(theLastTenSecondInterval);
+            },
+            Second((1 / 10) * SECOND),
+        );
 
-        // ? SILAHKAN AKTIFKAN FITUR PEREKAM VIDEO BILA DIPERLUKAN
-        const videoPreview = document.getElementById('videoPreview');
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: true
-            });
-            videoPreview.srcObject = stream;
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.start();
-        } catch (error) {
-            window.alert('Error starting recording:', error);
-        }
+        //        const videoPreview = document.getElementById('videoPreview');
+        //      try {
+        //        const stream = await navigator.mediaDevices.getUserMedia({
+        //          video: true
+        //    });
+        //  videoPreview.srcObject = stream;
+        //const mediaRecorder = new MediaRecorder(stream);
+        //mediaRecorder.start();
+        //} catch (error) {
+        //  window.alert('Error starting recording:', error);
+        //    }
     </script>
 @endscript

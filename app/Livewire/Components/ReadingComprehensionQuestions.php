@@ -10,11 +10,14 @@ use Illuminate\Support\Facades\Session;
 
 class ReadingComprehensionQuestions extends Component
 {
+    public $question;
     public string $answer;
+
     public $selectedAnswer;
     public $totalQuestions;
-    public $questionsLists = [];
+    public $questionsLists;
     public $questionsParagraph;
+
     public $questionAt;
     public $questionID;
     private $testServices;
@@ -33,43 +36,17 @@ class ReadingComprehensionQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = Session::get('questionAt') ?? 1;
-        $this->questionsLists = $this->getQuestionLists();
-        $this->questionsParagraph = $this->getQuestionParagraph();
-        $this->totalQuestions = count($this->questionsLists);
-        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
+        $this->questionAt = 1;
+
+        $this->questionsLists = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+
+        $this->question = $this->questionsLists[$this->questionAt];
+
+        $this->totalQuestions = $this->subtest->settings->number_of_questions;
+
+        $this->questionID = $this->question->id;
+
         $this->getSelectedAnswer();
-    }
-
-    public function getQuestionLists()
-    {
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-        }
-        return $this->questionsLists;
-    }
-
-    public function getQuestionParagraph()
-    {
-        $this->questionsLists = $this->getQuestionLists();
-
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionsParagraph = $items->main_paragraph;
-                    break;
-                }
-            }
-        }
-        return $this->questionsParagraph;
     }
 
     public function getSelectedAnswer()
@@ -95,7 +72,7 @@ class ReadingComprehensionQuestions extends Component
 
         $this->questionAt = $value;
         $this->changeSelectedAnswer($value);
-        $this->getQuestionParagraph();
+        $this->question = $this->questionsLists[$this->questionAt];
     }
 
     public function changeSelectedAnswer(int $at)
@@ -117,39 +94,14 @@ class ReadingComprehensionQuestions extends Component
 
     public function moveToPreviousQuestion()
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-        }
-
-        if ($this->questionAt <= 1) {
-            return;
-        }
-
-        $this->changeSelectedAnswer($this->questionAt - 1);
-        $this->getQuestionParagraph();
+        $this->questionAt = $this->questionAt - 1;
+        $this->question = $this->questionsLists[$this->questionAt];
     }
 
     public function moveToNextQuestion()
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-
-            if ($this->questionAt === $this->totalQuestions) {
-                $this->calculateSubtestScore();
-                return;
-            }
-        }
-
-        if ($this->questionAt == count($this->questionsLists)) {
-            return;
-        }
-
-        $this->changeSelectedAnswer($this->questionAt + 1);
-        $this->getQuestionParagraph();
+        $this->questionAt = $this->questionAt + 1;
+        $this->question = $this->questionsLists[$this->questionAt];
     }
 
     public function saveAnswer()
@@ -182,20 +134,14 @@ class ReadingComprehensionQuestions extends Component
     public function getNextSubtestId()
     {
         $order = $this->getNextSubtestOrder();
-        $next_subtest_id = $this->testServices->getSubtestByOrder(
-            $this->testId,
-            $order
-        );
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $order);
 
         return $next_subtest_id->id;
     }
 
     public function calculateSubtestScore()
     {
-        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
-            $this->testId,
-            $this->subtestId
-        );
+        $subtestScore = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
         $this->subtest->status = 'complete';
 
         Session::forget('answer');

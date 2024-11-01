@@ -192,23 +192,28 @@ class MyTestServices
                             'duration' => $subtest['settings']['duration'],
                             'score_maximum' => $subtest['settings']['score_maximum'],
                         ],
-                        'questions' => array_map(function ($question) {
-                            return (object) [
-                                'id' => $question['id'],
-                                'level' => $question['level'],
-                                'attachment' => $question['attachment'],
-                                'description' => $question['description'],
-                                'literature_code' => $question['literature_code'],
-                                'literature_title' => $question['literature_title'],
-                                'literature_content' => $question['literature_content'],
-                                'instruction_title' => $question['instruction_title'],
-                                'instruction_attachment' => $question['instruction_attachment'],
-                                'instruction_description' => $question['instruction_description'],
-                                'sample_question_attachment' => $question['sample_question_attachment'],
-                                'sample_question_description' => $question['sample_question_description'],
-                                'choices' => json_decode(json_encode($question['choices']), false),
-                            ];
-                        }, $subtest['questions']),
+                        'questions' => array_map(
+                            function ($question, $index) {
+                                return (object) [
+                                    'id' => $question['id'],
+                                    'order' => $index + 1,
+                                    'level' => $question['level'],
+                                    'attachment' => $question['attachment'],
+                                    'description' => $question['description'],
+                                    'literature_code' => $question['literature_code'],
+                                    'literature_title' => $question['literature_title'],
+                                    'literature_content' => $question['literature_content'],
+                                    'instruction_title' => $question['instruction_title'],
+                                    'instruction_attachment' => $question['instruction_attachment'],
+                                    'instruction_description' => $question['instruction_description'],
+                                    'sample_question_attachment' => $question['sample_question_attachment'],
+                                    'sample_question_description' => $question['sample_question_description'],
+                                    'choices' => json_decode(json_encode($question['choices']), false),
+                                ];
+                            },
+                            $subtest['questions'],
+                            array_keys($subtest['questions'])
+                        ),
                     ];
                 },
                 $purchased_test->subtests,

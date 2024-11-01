@@ -29,8 +29,11 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->test = $this->testServices->getTestById($this->testId);
         $this->subtestId = $subtestId;
-        $this->allSubtest = $this->testServices->getAllSubtestbyTestId($this->testId);
-        $this->subtest = $this->testServices->getSubtestById($id, $this->subtestId);
+
+        $this->allSubtest = $this->test->subtests;
+        $this->subtest = array_filter($this->test->subtests, function ($item) use ($subtestId) {
+            return $item->id === $subtestId;
+        })[0];
 
         $this->breadcrumbs = [
             (object) [
@@ -84,7 +87,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-gray-800">
                 {{ $test->name }} -
-                {{ $this->subtest->measuring_instrument }}
+                {{ $this->subtest->name }}
             </strong>
             ” ?
         </p>
@@ -96,7 +99,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             </dd>
             <dd class="inline-flex items-center">
                 <x-icon-check class="mr-2 h-6 w-6" />
-                Waktu test ± 50 menit - 1 jam
+                Waktu test ± {{ $this->test->duration }} menit
             </dd>
             <dd class="inline-flex items-center">
                 <x-icon-check class="mr-2 h-6 w-6" />
@@ -122,27 +125,29 @@ new #[Layout('layouts.test-base')] class extends Component {
     </blockquote>
 
     <article
+        x-data="{ isCameraActive: false }"
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
         <figure class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800">
-            <video id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+            <video id="videoPreview" class="h-full w-full bg-white" autoplay x-show="isCameraActive"></video>
         </figure>
 
         <dl>
             <dt class="mt-5 text-nowrap text-base font-semibold">Total Waktu</dt>
-            <dd class="mt-4 text-base font-normal">± 50 menit - 1 jam</dd>
+            <dd class="mt-4 text-base font-normal">{{ $this->test->duration }} Menit</dd>
         </dl>
 
         <ul class="mt-8">
-            @foreach ($this->allSubtest as $item)
+            @foreach ($this->allSubtest as $subtest)
+                {{-- {{ dd($subtest) }} --}}
                 <li class="flex">
                     <hgroup class="flex flex-col items-center">
                         <div class="grid place-items-center p-2.5">
                             <span
                                 @class([
                                     'h-2 w-2 rounded-full',
-                                    'bg-badge-blue' => $this->subtestId == $item->id,
-                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $item->id,
+                                    'bg-badge-blue' => $this->subtestId == $subtest->id,
+                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $subtest->id,
                                 ])
                             ></span>
                         </div>
@@ -152,14 +157,17 @@ new #[Layout('layouts.test-base')] class extends Component {
                         <h6
                             @class([
                                 'mt-1 font-semibold',
-                                'text-badge-blue' => $this->subtestId == $item->id,
+                                'text-badge-blue' => $this->subtestId == $subtest->id,
                             ])
                         >
-                            {{ $item->measuring_instrument }}
+                            {{ $subtest->name }}
                         </h6>
 
-                        @if ($this->subtestId == $item->id)
-                            <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
+                        @if ($this->subtestId == $subtest->id)
+                            <p class="mt-1 text-tertiary-gray">
+                                {{ $subtest->settings->number_of_questions }} Soal -
+                                {{ $subtest->settings->duration }} menit
+                            </p>
                         @endif
                     </blockquote>
                 </li>
@@ -250,15 +258,17 @@ new #[Layout('layouts.test-base')] class extends Component {
 </section>
 
 @script
-    <script>
+    {{--
+        <script>
         const videoPreview = document.getElementById('videoPreview');
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            videoPreview.srcObject = stream;
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.start();
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        videoPreview.srcObject = stream;
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.start();
         } catch (error) {
-            window.alert('Error starting recording:', error);
+        window.alert('Error starting recording:', error);
         }
-    </script>
+        </script>
+    --}}
 @endscript

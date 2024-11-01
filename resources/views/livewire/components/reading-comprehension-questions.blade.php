@@ -3,17 +3,17 @@
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
             <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
 
-            <p class="h-[380px] w-full overflow-y-auto overflow-x-hidden">
-                {{ $questionsParagraph }}
-            </p>
+            <div class="h-[380px] w-full overflow-y-auto overflow-x-hidden">
+                {!! $question->literature_content !!}
+            </div>
         </div>
 
         <div class="mt-12 flex w-1/2 px-[70px]">
             <div class="flex h-[380px] w-full flex-col gap-y-5 overflow-y-auto">
                 <p>
-                    {{ $questionsLists[$this->questionAt - 1]->description ?? '' }}
+                    {!! $question->description ?? '' !!}
                 </p>
-                @foreach ($questionsLists[$this->questionAt - 1]->choices as $item)
+                @foreach ($question->choices->items as $item)
                     <label
                         for="{{ $item->id }}"
                         class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"

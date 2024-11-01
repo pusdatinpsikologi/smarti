@@ -130,7 +130,7 @@ class PurchasedTestServices
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
                             fn($measuringInstrument) => ($subtest->is_random_questions
-                                ? $measuringInstrument->questions->shuffle()
+                                ? $measuringInstrument->questions
                                 : $measuringInstrument->questions
                             )->map(
                                 fn($question) => (object) [

@@ -40,6 +40,39 @@ class DigitalPsychotestService
         return $digital_psychotest;
     }
 
+    public function reOrderSubtest($scheduled_test_query)
+    {
+        $subtestOrder = [];
+        if (str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'Intelegensi')) {
+            $subtestOrder = [
+                'Reading Comprehension',
+                'Working Memory',
+                'Quantitative',
+                'Induction',
+                'Visualization',
+                'Perceptual Speed',
+            ];
+        }
+
+        $orderMap = array_flip($subtestOrder);
+
+        return $scheduled_test_query->tests
+            ->flatMap(function ($test) {
+                return $test->subtests;
+            })
+            ->transform(
+                fn($subtest) => (object) [
+                    'id' => $subtest->app_id,
+                    'name' => $subtest->title,
+                ]
+            )
+            ->sortBy(function ($subtest) use ($orderMap) {
+                return $orderMap[$subtest->name] ?? PHP_INT_MAX;
+            })
+            ->values()
+            ->all();
+    }
+
     public function getTestDetailById($id)
     {
         $scheduled_test_query = ScheduledTest::with('tests.subtests')->where('app_id', $id)->first();
@@ -54,17 +87,7 @@ class DigitalPsychotestService
             'price' => $scheduled_test_query->basic_price,
             'duration' => $scheduled_test_query->duration,
             'price_category' => $scheduled_test_query->pricing_category,
-            'subtests' => $scheduled_test_query->tests
-                ->flatMap(function ($test) {
-                    return $test->subtests;
-                })
-                ->transform(
-                    fn($subtest) => (object) [
-                        'id' => $subtest->app_id,
-                        'name' => $subtest->title,
-                    ]
-                )
-                ->all(),
+            'subtests' => $this->reOrderSubtest($scheduled_test_query),
         ];
 
         return $scheduled_test;

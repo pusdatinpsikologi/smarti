@@ -34,10 +34,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->fullName = $this->userService->getFullName();
 
         $this->test = $this->testServices->getTestById($this->testId);
-        $this->subtest = $this->testServices->getSubtestByOrder(
-            $this->testId,
-            1, // always get the first subtest
-        );
+        $this->subtest = $this->test->subtests[0];
 
         $this->subtestId = $this->subtest->id;
 
@@ -157,7 +154,6 @@ new #[Layout('layouts.test-base')] class extends Component {
                     id="agree_check"
                     type="checkbox"
                     class="cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
-                    x-bind:disabled="!isCameraActive"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>
             </label>
