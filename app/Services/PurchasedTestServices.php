@@ -134,6 +134,7 @@ class PurchasedTestServices
                                 : $measuringInstrument->questions
                             )->map(
                                 fn($question) => (object) [
+                                    'choices' => $question->choices,
                                     'id' => $question->app_id,
                                     'measuring_instrument_name' => $measuringInstrument->name,
                                     'measuring_instrument_code' => $measuringInstrument->code,
@@ -152,7 +153,7 @@ class PurchasedTestServices
                                         $question->questionCategories->sample_question_attachment,
                                     'description' => $question->description,
                                     'attachment' => $question->attachment,
-                                    'choices' => $question->choices,
+                                    'choices' => (object) array_merge((array) $question->choices, ['userAnswer' => '']),
                                     'level' => $question->level,
                                 ]
                             )

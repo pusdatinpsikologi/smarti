@@ -1,5 +1,5 @@
 <div>
-    <div class="flex h-full items-center justify-center">
+    <div class="flex h-full items-center justify-center" wire:key="{{ $question->id }}">
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
             <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
 
@@ -13,9 +13,10 @@
                 <p>
                     {!! $question->description ?? '' !!}
                 </p>
-                @foreach ($question->choices->items as $item)
+                @foreach ($question->choices->items as $choice)
                     <label
-                        for="{{ $item->id }}"
+                        for="{{ $choice->id }}"
+                        wire:key="{{ $choice->id }}"
                         class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
                     >
                         <div
@@ -26,15 +27,15 @@
 
                         <input
                             type="radio"
-                            name="{{ $item->id }}"
-                            id="{{ $item->id }}"
-                            wire:model="selectedAnswer"
-                            value="{{ substr($item->text, 0, 1) }}"
+                            name="{{ $choice->id }}"
+                            id="{{ $choice->id }}"
+                            wire:model.defer="selectedAnswer"
+                            value="{{ substr($choice->text, 0, 1) }}"
                             class="hidden"
-                            {{ $this->selectedAnswer == substr($item->text, 0, 1) ? 'checked' : '' }}
+                            {{ $this->selectedAnswer == substr($choice->text, 0, 1) ? 'checked' : '' }}
                         />
 
-                        {{ $item->text }}
+                        {{ $choice->text }}
                     </label>
                 @endforeach
             </div>
@@ -53,7 +54,7 @@
         <fieldset class="text-center">
             <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
+            <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)

@@ -11,19 +11,23 @@ use Illuminate\Support\Facades\Session;
 class ReadingComprehensionQuestions extends Component
 {
     public $question;
+
     public string $answer;
 
     public $selectedAnswer;
+
     public $totalQuestions;
-    public $questionsLists;
+
+    public $questionList;
     public $questionsParagraph;
 
     public $questionAt;
-    public $questionID;
+    public $currentQuestionId;
     private $testServices;
     private $intelligenceTestService;
 
     public $subtest;
+
     public string $subtestId;
     public string $testId;
     public int $subtestOrder;
@@ -38,27 +42,23 @@ class ReadingComprehensionQuestions extends Component
     {
         $this->questionAt = 1;
 
-        $this->questionsLists = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        // atur ulang index array dari 1, bukan dari 0
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
-        $this->question = $this->questionsLists[$this->questionAt];
+        $this->question = $this->questionList[$this->questionAt];
 
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
-        $this->questionID = $this->question->id;
+        $this->currentQuestionId = $this->question->id;
 
-        $this->getSelectedAnswer();
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
-    public function getSelectedAnswer()
+    public function moveToPreviousQuestion()
     {
-        if (!empty(Session::get('answer'))) {
-            $allAnswer = Session::get('answer');
-            foreach ($allAnswer as $answer) {
-                if ($answer->questionId == $this->questionID) {
-                    $this->selectedAnswer = $answer->answer;
-                }
-            }
-        }
+        $this->questionAt = max(1, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     #[On('select question')]
@@ -66,42 +66,42 @@ class ReadingComprehensionQuestions extends Component
     {
         if (!empty($this->selectedAnswer)) {
             $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
+            $this->selectedAnswer = '';
         }
 
         $this->questionAt = $value;
-        $this->changeSelectedAnswer($value);
-        $this->question = $this->questionsLists[$this->questionAt];
+        $this->question = $this->questionList[$this->questionAt];
     }
 
-    public function changeSelectedAnswer(int $at)
+    public function getLatestSubtest($updated_subtest)
     {
-        $allAnswer = Session::get('answer');
-        $this->questionID = $this->questionsLists[$at - 1]->id;
-
-        $this->questionAt = $at;
-        Session::put('questionAt', $at);
-
-        if (!empty($allAnswer)) {
-            foreach ($allAnswer as $answer) {
-                if ($answer->questionId == $this->questionID) {
-                    $this->selectedAnswer = $answer->answer;
-                }
-            }
-        }
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_filter($this->subtest, function ($item) {
+            return $item->id === $this->subtestId;
+        })[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = $this->questionAt + 1;
+        $this->question = $this->questionList[$this->questionAt];
     }
 
-    public function moveToPreviousQuestion()
+    public function answerTheQuestion()
     {
-        $this->questionAt = $this->questionAt - 1;
-        $this->question = $this->questionsLists[$this->questionAt];
+        $this->currentQuestionId = $this->question->id;
+
+        $updated_subtest = $this->testServices->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->selectedAnswer
+        );
+
+        $this->getLatestSubtest($updated_subtest);
     }
 
     public function moveToNextQuestion()
     {
-        $this->questionAt = $this->questionAt + 1;
-        $this->question = $this->questionsLists[$this->questionAt];
+        $this->answerTheQuestion();
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function saveAnswer()
@@ -126,15 +126,10 @@ class ReadingComprehensionQuestions extends Component
         session(['answer' => $allAnswer]);
     }
 
-    public function getNextSubtestOrder()
-    {
-        return $this->subtestOrder + 1;
-    }
-
     public function getNextSubtestId()
     {
-        $order = $this->getNextSubtestOrder();
-        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $order);
+        $nex_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $nex_order);
 
         return $next_subtest_id->id;
     }

@@ -158,6 +158,52 @@ class MyTestServices
         return $tests;
     }
 
+    public function getSubtestObject($subtest, $index)
+    {
+        return (object) [
+            'id' => $subtest['id'],
+            'order' => $index + 1,
+            'name' => $subtest['title'],
+            'isComplete' => $subtest['isComplete'],
+            'measuring_instrument' => $subtest['measuring_instrument'],
+            'settings' => (object) [
+                'number_of_questions' => $subtest['settings']['number_of_questions'],
+                'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
+                'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
+                'is_random_questions' => $subtest['settings']['is_random_questions'],
+                'is_random_answers' => $subtest['settings']['is_random_answers'],
+                'number_of_easy_questions' => $subtest['settings']['number_of_easy_questions'],
+                'number_of_medium_questions' => $subtest['settings']['number_of_medium_questions'],
+                'number_of_hard_questions' => $subtest['settings']['number_of_hard_questions'],
+                'number_of_points' => $subtest['settings']['number_of_points'],
+                'duration' => $subtest['settings']['duration'],
+                'score_maximum' => $subtest['settings']['score_maximum'],
+            ],
+            'questions' => array_map(
+                function ($question, $index) {
+                    return (object) [
+                        'id' => $question['id'],
+                        'order' => $index + 1,
+                        'level' => $question['level'],
+                        'attachment' => $question['attachment'],
+                        'description' => $question['description'],
+                        'literature_code' => $question['literature_code'],
+                        'literature_title' => $question['literature_title'],
+                        'literature_content' => $question['literature_content'],
+                        'instruction_title' => $question['instruction_title'],
+                        'instruction_attachment' => $question['instruction_attachment'],
+                        'instruction_description' => $question['instruction_description'],
+                        'sample_question_attachment' => $question['sample_question_attachment'],
+                        'sample_question_description' => $question['sample_question_description'],
+                        'choices' => json_decode(json_encode($question['choices']), false),
+                    ];
+                },
+                $subtest['questions'],
+                array_keys($subtest['questions'])
+            ),
+        ];
+    }
+
     public function getTestById(string $id)
     {
         $purchased_test = PurchasedTest::with('users')->where('app_id', $id)->first();
@@ -173,53 +219,44 @@ class MyTestServices
             'duration' => $purchased_test->duration,
             'subtests' => array_map(
                 function ($subtest, $index) {
-                    return (object) [
-                        'id' => $subtest['id'],
-                        'order' => $index + 1,
-                        'name' => $subtest['title'],
-                        'isComplete' => $subtest['isComplete'],
-                        'measuring_instrument' => $subtest['measuring_instrument'],
-                        'settings' => (object) [
-                            'number_of_questions' => $subtest['settings']['number_of_questions'],
-                            'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
-                            'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
-                            'is_random_questions' => $subtest['settings']['is_random_questions'],
-                            'is_random_answers' => $subtest['settings']['is_random_answers'],
-                            'number_of_easy_questions' => $subtest['settings']['number_of_easy_questions'],
-                            'number_of_medium_questions' => $subtest['settings']['number_of_medium_questions'],
-                            'number_of_hard_questions' => $subtest['settings']['number_of_hard_questions'],
-                            'number_of_points' => $subtest['settings']['number_of_points'],
-                            'duration' => $subtest['settings']['duration'],
-                            'score_maximum' => $subtest['settings']['score_maximum'],
-                        ],
-                        'questions' => array_map(
-                            function ($question, $index) {
-                                return (object) [
-                                    'id' => $question['id'],
-                                    'order' => $index + 1,
-                                    'level' => $question['level'],
-                                    'attachment' => $question['attachment'],
-                                    'description' => $question['description'],
-                                    'literature_code' => $question['literature_code'],
-                                    'literature_title' => $question['literature_title'],
-                                    'literature_content' => $question['literature_content'],
-                                    'instruction_title' => $question['instruction_title'],
-                                    'instruction_attachment' => $question['instruction_attachment'],
-                                    'instruction_description' => $question['instruction_description'],
-                                    'sample_question_attachment' => $question['sample_question_attachment'],
-                                    'sample_question_description' => $question['sample_question_description'],
-                                    'choices' => json_decode(json_encode($question['choices']), false),
-                                ];
-                            },
-                            $subtest['questions'],
-                            array_keys($subtest['questions'])
-                        ),
-                    ];
+                    return $this->getSubtestObject($subtest, $index);
                 },
                 $purchased_test->subtests,
                 array_keys($purchased_test->subtests)
             ),
         ];
+        return $purchased_test;
+    }
+
+    public function answerTheQuestion(
+        string $purchasedTestId,
+        string $subtestId,
+        string $questionId,
+        string $userAnswer
+    ) {
+        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
+
+        $subtests = $purchased_test->subtests;
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+        if ($subtestKey !== false) {
+            $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
+            if ($questionKey !== false) {
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
+            }
+        }
+
+        $purchased_test->subtests = $subtests;
+
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
 
         return $purchased_test;
     }

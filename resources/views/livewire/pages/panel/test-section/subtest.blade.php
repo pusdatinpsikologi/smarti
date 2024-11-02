@@ -3,7 +3,6 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTestServices;
-use App\Services\MyTests\Subtests;
 use Livewire\Attributes\Locked;
 use Illuminate\Support\Facades\Session;
 
@@ -16,6 +15,8 @@ new #[Layout('layouts.test')] class extends Component {
 
     #[Locked]
     public int $subtestOrder;
+
+    public $subtest;
 
     private $testServices;
     public string $subtestName;
@@ -32,7 +33,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
-        $this->test = $this->testServices->getTestById($id);
+        $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
 
         $this->subtest = array_filter($this->test->subtests, function ($item) use ($subtestId) {
@@ -57,10 +58,7 @@ new #[Layout('layouts.test')] class extends Component {
             {{ $subtestName }}
         </h2>
     </div>
-    {{-- content --}}
     <div class="flex h-screen max-h-screen flex-1">
-        {{-- camera & timer ui --}}
-
         <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-5 text-center">
             <figure class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
@@ -79,8 +77,6 @@ new #[Layout('layouts.test')] class extends Component {
                 @endif
             </div>
         </div>
-
-        {{-- question --}}
 
         @switch($subtestMeasuringInstrument)
             @case('Reading Comprehension')
