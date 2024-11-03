@@ -97,9 +97,10 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </ul>
 
-            <dt class="font-semibold">Total Waktu</dt>
-
-            <dd>{{ $test->duration }} menit</dd>
+            <div>
+                <dt class="font-semibold">Total Waktu</dt>
+                <dd>{{ $test->duration }} menit</dd>
+            </div>
         </dl>
     </article>
 

@@ -21,18 +21,18 @@ class DigitalPsychotestService
     public function getAllDigitalPsychotest()
     {
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
-        $userId = Auth::user()->app_id;
-        $companyId = Auth::user()->companies->app_id;
 
         if ($roleNameIsB2C) {
-            $digital_psychotest_query = User::with('scheduledTests')->where('app_id', $userId)->first();
+            $userId = Auth::user()->app_id;
+
+            $digital_psychotest_query = User::with('scheduledTests.tests')->where('app_id', $userId)->first();
             $digital_psychotest = $digital_psychotest_query->scheduledTests
                 ->transform(
                     fn($scheduled_test) => (object) [
                         'id' => $scheduled_test->app_id,
-                        'name' => $scheduled_test->name,
-                        'thumbnail' => $scheduled_test->thumbnail,
-                        'description' => $scheduled_test->description,
+                        'name' => $scheduled_test->tests->pluck('name')->first(),
+                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
+                        'description' => $scheduled_test->tests->pluck('description')->first(),
                         'start_time' => $scheduled_test->start_date,
                         'end_time' => $scheduled_test->end_date,
                         'shift' => $scheduled_test->shift,
@@ -44,7 +44,9 @@ class DigitalPsychotestService
 
             return $digital_psychotest;
         } else {
-            $digital_psychotest_query = Company::with('scheduledTests')->where('app_id', $companyId)->get();
+            $companyId = Auth::user()->companies->app_id;
+
+            $digital_psychotest_query = Company::with('scheduledTests.tests')->where('app_id', $companyId)->get();
 
             $digital_psychotest = $digital_psychotest_query
                 ->flatMap(function ($company) {
@@ -53,9 +55,9 @@ class DigitalPsychotestService
                 ->transform(
                     fn($scheduled_test) => (object) [
                         'id' => $scheduled_test->app_id,
-                        'name' => $scheduled_test->name,
-                        'thumbnail' => $scheduled_test->thumbnail,
-                        'description' => $scheduled_test->description,
+                        'name' => $scheduled_test->tests->pluck('name')->first(),
+                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
+                        'description' => $scheduled_test->tests->pluck('description')->first(),
                         'start_time' => $scheduled_test->start_date,
                         'end_time' => $scheduled_test->end_date,
                         'shift' => $scheduled_test->shift,
@@ -106,14 +108,14 @@ class DigitalPsychotestService
         $scheduled_test_query = ScheduledTest::with('tests.subtests')->where('app_id', $id)->first();
         $scheduled_test = (object) [
             'id' => $scheduled_test_query->app_id,
-            'name' => $scheduled_test_query->name,
-            'thumbnail' => $scheduled_test_query->thumbnail,
-            'description' => $scheduled_test_query->description,
+            'name' => $scheduled_test_query->tests->pluck('name')->first(),
+            'thumbnail' => $scheduled_test_query->tests->pluck('thumbnail')->first(),
+            'description' => $scheduled_test_query->tests->pluck('description')->first(),
             'start_time' => $scheduled_test_query->start_date,
             'end_time' => $scheduled_test_query->end_date,
             'shift' => $scheduled_test_query->shift,
             'price' => $scheduled_test_query->basic_price,
-            'duration' => $scheduled_test_query->duration,
+            'duration' => $scheduled_test_query->tests->pluck('duration')->first(),
             'price_category' => $scheduled_test_query->pricing_category,
             'subtests' => $this->reOrderSubtest($scheduled_test_query),
         ];
