@@ -4,40 +4,67 @@ namespace App\Services;
 
 use App\Models\Company;
 use App\Models\ScheduledTest;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class DigitalPsychotestService
 {
+    private $userService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
+        $this->userService = new UserPermissionsService();
     }
 
-    public function getAllDigitalPsychotestByCompany($companyId)
+    public function getAllDigitalPsychotest()
     {
-        $digital_psychotest_query = Company::with('scheduledTests')->where('app_id', $companyId)->get();
+        $roleNameIsB2C = $this->userService->checkUserRole('B2C');
+        $userId = Auth::user()->app_id;
+        $companyId = Auth::user()->company_id;
 
-        $digital_psychotest = $digital_psychotest_query
-            ->flatMap(function ($company) {
-                return $company->scheduledTests;
-            })
-            ->transform(
-                fn($scheduled_test) => (object) [
-                    'id' => $scheduled_test->app_id,
-                    'name' => $scheduled_test->name,
-                    'thumbnail' => $scheduled_test->thumbnail,
-                    'description' => $scheduled_test->description,
-                    'start_time' => $scheduled_test->start_date,
-                    'end_time' => $scheduled_test->end_date,
-                    'shift' => $scheduled_test->shift,
-                    'price' => $scheduled_test->basic_price,
-                    'price_category' => $scheduled_test->pricing_category,
-                ]
-            )
-            ->all();
+        if ($roleNameIsB2C) {
+            $digital_psychotest_query = User::with('scheduledTests')->where('app_id', $userId)->first();
+            $digital_psychotest = $digital_psychotest_query->scheduledTests
+                ->transform(
+                    fn($scheduled_test) => (object) [
+                        'id' => $scheduled_test->app_id,
+                        'name' => $scheduled_test->name,
+                        'thumbnail' => $scheduled_test->thumbnail,
+                        'description' => $scheduled_test->description,
+                        'start_time' => $scheduled_test->start_date,
+                        'end_time' => $scheduled_test->end_date,
+                        'shift' => $scheduled_test->shift,
+                        'price' => $scheduled_test->basic_price,
+                        'price_category' => $scheduled_test->pricing_category,
+                    ]
+                )
+                ->all();
 
-        return $digital_psychotest;
+            return $digital_psychotest;
+        } else {
+            $digital_psychotest_query = Company::with('scheduledTests')->where('app_id', $companyId)->get();
+            $digital_psychotest = $digital_psychotest_query
+                ->flatMap(function ($company) {
+                    return $company->scheduledTests;
+                })
+                ->transform(
+                    fn($scheduled_test) => (object) [
+                        'id' => $scheduled_test->app_id,
+                        'name' => $scheduled_test->name,
+                        'thumbnail' => $scheduled_test->thumbnail,
+                        'description' => $scheduled_test->description,
+                        'start_time' => $scheduled_test->start_date,
+                        'end_time' => $scheduled_test->end_date,
+                        'shift' => $scheduled_test->shift,
+                        'price' => $scheduled_test->basic_price,
+                        'price_category' => $scheduled_test->pricing_category,
+                    ]
+                )
+                ->all();
+            return $digital_psychotest;
+        }
     }
 
     public function reOrderSubtest($scheduled_test_query)

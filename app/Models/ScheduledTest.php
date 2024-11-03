@@ -40,4 +40,11 @@ class ScheduledTest extends Model
             ->using(CompanyScheduledTest::class)
             ->withTimestamps();
     }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'scheduled_test_users')
+            ->using(ScheduledTestUser::class)
+            ->withTimestamps();
+    }
 }

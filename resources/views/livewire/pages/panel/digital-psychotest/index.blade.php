@@ -12,9 +12,6 @@ new #[Layout('layouts.app')] class extends Component {
     private $testService;
     private $digitalPsychotestService;
 
-    #[Locked]
-    public $companyID;
-
     public $searchInput;
     public $availableTests = [];
 
@@ -26,8 +23,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->companyID = auth()->user()->companies->app_id;
-        $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotestByCompany($this->companyID);
+        $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotest();
     }
 
     #[On('search something')]

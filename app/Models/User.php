@@ -101,4 +101,11 @@ class User extends Authenticatable implements MustVerifyEmail
             ->using(PurchasedTestUser::class)
             ->withTimestamps();
     }
+
+    public function scheduledTests(): BelongsToMany
+    {
+        return $this->belongsToMany(ScheduledTest::class, 'scheduled_test_users')
+            ->using(ScheduledTestUser::class)
+            ->withTimestamps();
+    }
 }
