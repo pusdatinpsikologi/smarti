@@ -80,7 +80,7 @@ class ReadingComprehensionQuestions extends Component
             return $item->id === $this->subtestId;
         })[0];
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
-        $this->questionAt = $this->questionAt + 1;
+        $this->questionAt = min($this->questionList, $this->questionAt + 1);
         $this->question = $this->questionList[$this->questionAt];
     }
 
@@ -131,7 +131,7 @@ class ReadingComprehensionQuestions extends Component
         $nex_order = $this->subtestOrder + 1;
         $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $nex_order);
 
-        return $next_subtest_id->id;
+        return $next_subtest_id;
     }
 
     public function calculateSubtestScore()
@@ -146,7 +146,16 @@ class ReadingComprehensionQuestions extends Component
 
     public function submit()
     {
-        $this->calculateSubtestScore();
+        $this->currentQuestionId = $this->question->id;
+
+        $this->testServices->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->selectedAnswer
+        );
+
+        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
         $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(

@@ -109,8 +109,9 @@ class PurchasedTestServices
 
         $subtests = $test_query->subtests
             ->transform(
-                fn($subtest) => (object) [
+                fn($subtest, $index) => (object) [
                     'id' => $subtest->app_id,
+                    'order' => $index + 1,
                     'title' => $subtest->title,
                     'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
                     'settings' => (object) [
@@ -127,15 +128,17 @@ class PurchasedTestServices
                         'number_of_points' => $subtest->number_of_points,
                     ],
                     'isComplete' => false,
+                    'totalScore' => 0,
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
                             fn($measuringInstrument) => ($subtest->is_random_questions
                                 ? $measuringInstrument->questions
                                 : $measuringInstrument->questions
                             )->map(
-                                fn($question) => (object) [
+                                fn($question, $index) => (object) [
                                     'choices' => $question->choices,
                                     'id' => $question->app_id,
+                                    'order' => $index + 1,
                                     'measuring_instrument_name' => $measuringInstrument->name,
                                     'measuring_instrument_code' => $measuringInstrument->code,
                                     'literature_code' =>
@@ -153,7 +156,10 @@ class PurchasedTestServices
                                         $question->questionCategories->sample_question_attachment,
                                     'description' => $question->description,
                                     'attachment' => $question->attachment,
-                                    'choices' => (object) array_merge((array) $question->choices, ['userAnswer' => '']),
+                                    'choices' => (object) array_merge((array) $question->choices, [
+                                        'userAnswer' => null,
+                                        'answered_at' => null,
+                                    ]),
                                     'level' => $question->level,
                                 ]
                             )

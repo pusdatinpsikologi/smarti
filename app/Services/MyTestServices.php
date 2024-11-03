@@ -7,6 +7,7 @@ use App\Enums\TestStatus;
 use App\Models\PurchasedTest;
 use App\Services\DateService;
 use App\Services\SubtestServices;
+use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
@@ -158,13 +159,14 @@ class MyTestServices
         return $tests;
     }
 
-    public function getSubtestObject($subtest, $index)
+    public function getSubtestObject($subtest)
     {
         return (object) [
             'id' => $subtest['id'],
-            'order' => $index + 1,
+            'order' => $subtest['order'],
             'name' => $subtest['title'],
             'isComplete' => $subtest['isComplete'],
+            'totalScore' => $subtest['totalScore'],
             'measuring_instrument' => $subtest['measuring_instrument'],
             'settings' => (object) [
                 'number_of_questions' => $subtest['settings']['number_of_questions'],
@@ -180,10 +182,10 @@ class MyTestServices
                 'score_maximum' => $subtest['settings']['score_maximum'],
             ],
             'questions' => array_map(
-                function ($question, $index) {
+                function ($question) {
                     return (object) [
                         'id' => $question['id'],
-                        'order' => $index + 1,
+                        'order' => $question['order'],
                         'level' => $question['level'],
                         'attachment' => $question['attachment'],
                         'description' => $question['description'],
@@ -243,6 +245,7 @@ class MyTestServices
             $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
             if ($questionKey !== false) {
                 $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');
             }
         }
 
@@ -261,32 +264,67 @@ class MyTestServices
         return $purchased_test;
     }
 
-    public function getSubtestByOrder(string $testId, int $order)
+    public function getUserAge()
     {
-        $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($order) {
-            return $subtest->order === $order;
-        });
-
-        return $subtests;
+        $userService = new UserService();
+        $userAge = $userService->getUserAge();
+        return $userAge;
     }
 
-    public function getAllSubtestbyTestId(string $testId)
+    public function getReadingComprehensionScore(int $correctAnswersCount)
     {
-        $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests);
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $readingComprehensionNorms = $norm->getAllReadingComprehensionNorms();
 
-        return $subtests->all();
+        $rawScore = $readingComprehensionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
     }
 
-    public function getSubtestById(string $testId, string $subtestId)
+    public function calculateSubtestScore(string $purchasedTestId, string $subtestId)
     {
-        $selectedTest = $this->getTestById($testId);
-        $subtests = collect($selectedTest->subtests)->first(function ($subtest) use ($subtestId) {
-            return $subtest->id === $subtestId;
-        });
+        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
 
-        return $subtests;
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $score = 0;
+        $correctAnswersCount = 0;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
+                    if ($question['choices']['answer'] === $question['choices']['userAnswer']) {
+                        $correctAnswersCount++;
+                    }
+                }
+            }
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Reading Comprehension') {
+            $score = $this->getReadingComprehensionScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->save();
+        }
+    }
+
+    public function getSubtestByOrder(string $purchasedTestId, int $order)
+    {
+        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
+        $subtest = array_filter($purchased_test->subtests, function ($item) use ($order) {
+            return $item['order'] === $order;
+        });
+        return $subtest[1]['id'];
     }
 
     public function getTestByStatus(array $my_tests, string $status, string $dataCount = null)

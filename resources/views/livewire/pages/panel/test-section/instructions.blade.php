@@ -31,9 +31,11 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->subtestId = $subtestId;
 
         $this->allSubtest = $this->test->subtests;
-        $this->subtest = array_filter($this->test->subtests, function ($item) use ($subtestId) {
-            return $item->id === $subtestId;
-        })[0];
+        $this->subtest = array_values(
+            array_filter($this->allSubtest, function ($item) use ($subtestId) {
+                return $item->id === $subtestId;
+            }),
+        )[0];
 
         $this->breadcrumbs = [
             (object) [
@@ -139,7 +141,6 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <ul class="mt-8">
             @foreach ($this->allSubtest as $subtest)
-                {{-- {{ dd($subtest) }} --}}
                 <li class="flex">
                     <hgroup class="flex flex-col items-center">
                         <div class="grid place-items-center p-2.5">
