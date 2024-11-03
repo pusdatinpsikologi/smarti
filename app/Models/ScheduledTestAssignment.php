@@ -16,5 +16,5 @@ class ScheduledTestAssignment extends Pivot
         return 'app_id';
     }
 
-    protected $table = 'scheduled_test_assigments';
+    protected $table = 'scheduled_test_assignments';
 }
