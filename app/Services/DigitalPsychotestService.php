@@ -22,7 +22,7 @@ class DigitalPsychotestService
     {
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
         $userId = Auth::user()->app_id;
-        $companyId = Auth::user()->company_id;
+        $companyId = Auth::user()->companies->app_id;
 
         if ($roleNameIsB2C) {
             $digital_psychotest_query = User::with('scheduledTests')->where('app_id', $userId)->first();
@@ -45,6 +45,7 @@ class DigitalPsychotestService
             return $digital_psychotest;
         } else {
             $digital_psychotest_query = Company::with('scheduledTests')->where('app_id', $companyId)->get();
+
             $digital_psychotest = $digital_psychotest_query
                 ->flatMap(function ($company) {
                     return $company->scheduledTests;
