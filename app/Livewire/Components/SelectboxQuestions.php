@@ -22,19 +22,19 @@ class SelectBoxQuestions extends Component
 
     function questionHasBeenAnswered($id)
     {
-        $answers = Session::get('answer');
+        // $answers = Session::get('answer');
 
-        if (!empty($answers)) {
-            $answered_question = array_filter($answers, function ($item) use ($id) {
-                return $item->questionId == $id;
-            });
+        // if (!empty($answers)) {
+        //     $answered_question = array_filter($answers, function ($item) use ($id) {
+        //         return $item->questionId == $id;
+        //     });
 
-            if ($answered_question) {
-                return true;
-            }
-        }
+        //     if ($answered_question) {
+        //         return true;
+        //     }
+        // }
 
-        return false;
+        // return false;
     }
 
     public function render()

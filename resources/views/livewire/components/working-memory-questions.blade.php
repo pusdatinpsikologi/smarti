@@ -1,5 +1,5 @@
-<section class="flex max-h-screen w-full flex-nowrap gap-0 overflow-hidden">
-    <article class="w-full scroll-m-5 scroll-p-48 overflow-y-scroll py-44 pl-12 pr-24">
+<div class="flex h-full w-full flex-nowrap gap-0 overflow-hidden">
+    <div class="w-full py-44 pl-12 pr-24">
         <div>
             <x-badge name="Working Memory" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
@@ -7,7 +7,7 @@
         <h6 class="text-base font-semibold">Instruksi</h6>
         <br />
         <p>
-            {{ $questionInstruction }}
+            {{-- {{ $questionInstruction }} --}}
         </p>
 
         <div
@@ -26,9 +26,9 @@
         >
             <p class="text-gray-800">Mulai urutkan sekarang</p>
             <br />
-            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">00:10</p>
+            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">00:05</p>
         </div>
-    </article>
+    </div>
 
     <form class="w-full pl-24 pr-12 pt-48">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
@@ -65,22 +65,22 @@
 
             <livewire:components.selectbox-questions
                 :isDisabled="true"
-                :questions="$questionsLists"
+                :questions="$questionList"
                 :question-at="$questionAt"
             />
         </fieldset>
 
-            <x-buttons.primary-button
-                id="next-button"
-                type="button"
-                wire:click="{{ $this->questionAt === $this->totalQuestions ? 'calculateSubtestScore' : 'moveToNextQuestion' }}"
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
-                disabled
-            >
-                {{ $this->questionAt === $this->totalQuestions ? 'Selesai' : 'Selanjutnya' }}
-            </x-buttons.primary-button>
+        <x-buttons.primary-button
+            id="next-button"
+            type="button"
+            wire:click="{{ $this->questionAt === $this->totalQuestions ? 'calculateSubtestScore' : 'moveToNextQuestion' }}"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
+            disabled
+        >
+            {{ $this->questionAt === $this->totalQuestions ? 'Selesai' : 'Selanjutnya' }}
+        </x-buttons.primary-button>
     </div>
-</section>
+</div>
 
 @script
     <script>
@@ -88,7 +88,7 @@
             const HOUR = 3600;
             const MINUTE = 60;
             const SECOND = 1;
-            const EXAMINATION_TIME = 10;
+            const EXAMINATION_TIME = 5;
             const Second = (x) => x * 1000;
 
             const questionDescriptionDisplayer = document.getElementById('description_displayer');

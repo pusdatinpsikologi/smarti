@@ -72,9 +72,11 @@ class ReadingComprehensionQuestions extends Component
     public function getLatestSubtest($updated_subtest)
     {
         $this->subtest = $updated_subtest;
-        $this->subtest = array_filter($this->subtest, function ($item) {
-            return $item->id === $this->subtestId;
-        })[0];
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
         $this->questionAt = min($this->questionList, $this->questionAt + 1);
         $this->question = $this->questionList[$this->questionAt];

@@ -36,9 +36,11 @@ new #[Layout('layouts.test')] class extends Component {
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
 
-        $this->subtest = array_filter($this->test->subtests, function ($item) use ($subtestId) {
-            return $item->id === $subtestId;
-        })[0];
+        $this->subtest = array_values(
+            array_filter($this->test->subtests, function ($item) use ($subtestId) {
+                return $item->id === $subtestId;
+            }),
+        )[0];
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
