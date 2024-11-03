@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Imports\Projects;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -27,11 +28,9 @@ class ScheduledTest extends Model
             ->withTimestamps();
     }
 
-    public function tests(): BelongsToMany
+    public function tests(): BelongsTo
     {
-        return $this->belongsToMany(Test::class, 'scheduled_test_assigments')
-            ->using(ScheduledTestAssignment::class)
-            ->withTimestamps();
+        return $this->belongsTo(Test::class, 'test_id');
     }
 
     public function companies(): BelongsToMany
