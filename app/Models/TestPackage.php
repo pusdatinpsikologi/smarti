@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Parables\Cuid\GeneratesCuid;
+
+class TestPackage extends Model
+{
+    use HasFactory, GeneratesCuid, SoftDeletes;
+
+    public static function cuidColumn(): string
+    {
+        return 'app_id';
+    }
+
+    protected $fillable = ['name', 'description', 'thumbnail', 'price'];
+
+    public function scheduledTests(): HasMany
+    {
+        return $this->hasMany(ScheduledTest::class);
+    }
+}
