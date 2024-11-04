@@ -6,7 +6,9 @@
                     <x-icon-briefcase class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
                     <p class="text-sm text-[#1F2937]">Proyek Terbaru</p>
                 </div>
-                <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Proyek</a>
+                <span class="cursor-pointer text-xs text-blue-ui underline" wire:click="goToProject">
+                    {{ __('Lihat Semua Proyek') }}
+                </span>
             </div>
             <div class="mt-5 flex w-[316px] flex-col overflow-hidden rounded-xl">
                 <div class="h-[200px] w-full overflow-hidden rounded-xl">
@@ -183,7 +185,9 @@
             <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
             <p class="text-sm text-[#1F2937]">Tes Favorit</p>
         </div>
-        <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Tes</a>
+        <span class="cursor-pointer text-sm text-blue-ui underline" wire:click="goToTestMonitoring">
+            {{ __('Lihat Semua Tes') }}
+        </span>
     </div>
     <div class="flex w-full gap-x-[30px]">
         {{-- card --}}
@@ -234,7 +238,9 @@
             <x-icon-messages-square class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
             <p class="text-sm text-[#1F2937]">Feedback</p>
         </div>
-        <a href="/dashboard" class="text-[9px] text-blue-ui underline">Lihat Semua Tes</a>
+        <span class="cursor-pointer text-sm text-blue-ui underline" wire:click="goToTestMonitoring">
+            {{ __('Lihat Semua Tes') }}
+        </span>
     </div>
 
     <div class="flex h-[100px] w-full justify-center gap-x-[60px]">

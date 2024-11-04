@@ -264,7 +264,7 @@ class UserPermissionsService
         return $list_of_staff;
     }
 
-    public function checkUserRole(string $role_name)
+    public function checkUserRole(string|array $role_name)
     {
         /**
          * @var \App\Models\User
