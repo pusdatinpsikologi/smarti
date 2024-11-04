@@ -96,10 +96,10 @@ new #[Layout('layouts.app')] class extends Component {
         $this->accountType = $user->type;
 
         if ($this->accountType == 'company') {
-            $company = $this->companyService->getRegisteredCompanyById('v0w0gwws40wggo4');
-            $this->companyName = $company->name;
-            $this->sector = $company->sector;
-            $this->positionInCompany = $company->occupation;
+            $company = $this->companyService->getRegisteredCompanyById($user->app_id);
+            $this->companyName = $company?->name ?? null;
+            $this->sector = $company?->sector ?? null;
+            $this->positionInCompany = $company?->occupation ?? null;
         }
     }
 }; ?>
