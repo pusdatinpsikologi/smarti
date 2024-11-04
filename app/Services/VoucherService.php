@@ -417,7 +417,7 @@ class VoucherService
     public function getPurchasedTestByCompanyId()
     {
         $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
+        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
             })
@@ -435,7 +435,10 @@ class VoucherService
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
                     'total_voucher' => $purchase_test->quantity,
-                    'total_reedemed_voucher' => $purchase_test->where('voucher_status', 'reedemed')->count(),
+                    'total_reedemed_voucher' => $purchase_test
+                        ->vouchers()
+                        ->wherePivot('voucher_status', 'reedemed')
+                        ->count(),
                     'total_participants' => $purchase_test->users->count() + $purchase_test->participantTests->count(),
                 ]
             )

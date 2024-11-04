@@ -56,6 +56,7 @@ class PurchasedTest extends Model
     {
         return $this->belongsToMany(Voucher::class, 'purchased_test_vouchers')
             ->using(PurchasedTestVoucher::class)
+            ->withPivot('voucher_status')
             ->withTimestamps();
     }
 
