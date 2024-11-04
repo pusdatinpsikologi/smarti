@@ -102,32 +102,10 @@ class ReadingComprehensionQuestions extends Component
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
-    public function saveAnswer()
-    {
-        $isUpdated = false;
-        $allAnswer = session('answer', []);
-        foreach ($allAnswer as $index => $answer) {
-            if ($answer->questionId == $this->questionID) {
-                $allAnswer[$index]->answer = $this->selectedAnswer;
-                $isUpdated = true;
-                break;
-            }
-        }
-        if (!$isUpdated) {
-            $currentAnswer = (object) [
-                'subtestId' => $this->subtestId,
-                'questionId' => $this->questionID,
-                'answer' => $this->answer,
-            ];
-            $allAnswer[] = $currentAnswer;
-        }
-        session(['answer' => $allAnswer]);
-    }
-
     public function getNextSubtestId()
     {
-        $nex_order = $this->subtestOrder + 1;
-        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $nex_order);
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
         return $next_subtest_id;
     }
@@ -140,7 +118,7 @@ class ReadingComprehensionQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->selectedAnswer
+            $this->selectedAnswer ?? ''
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);

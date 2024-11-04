@@ -32,7 +32,7 @@ class WorkingMemoryQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 1;
+        $this->questionAt = 15;
 
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
@@ -107,26 +107,33 @@ class WorkingMemoryQuestions extends Component
         $this->reset('selectedAnswer');
     }
 
-    public function saveAnswer()
+    public function getNextSubtestId()
     {
-        $isUpdated = false;
-        $allAnswer = session('answer', []);
-        foreach ($allAnswer as $index => $answer) {
-            if ($answer->currentQuestionId == $this->currentQuestionId) {
-                $allAnswer[$index]->answer = $this->selectedAnswer;
-                $isUpdated = true;
-                break;
-            }
-        }
-        if (!$isUpdated) {
-            $currentAnswer = (object) [
-                'subtestId' => $this->subtestId,
-                'currentQuestionId' => $this->currentQuestionId,
-                'answer' => $this->answer,
-            ];
-            $allAnswer[] = $currentAnswer;
-        }
-        session(['answer' => $allAnswer]);
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+
+        return $next_subtest_id;
+    }
+
+    public function submit()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->testServices->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->selectedAnswer ?? ''
+        );
+
+        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+        $next_subtest_id = $this->getNextSubtestId();
+
+        $this->redirectRoute(
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $next_subtest_id],
+            navigate: true
+        );
     }
 
     public function render()

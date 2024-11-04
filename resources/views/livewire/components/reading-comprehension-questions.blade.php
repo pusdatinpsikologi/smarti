@@ -57,21 +57,12 @@
             <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
         </fieldset>
 
-        @if ($this->questionAt === $this->totalQuestions)
-            <x-buttons.primary-button
-                type="button"
-                wire:click="submit"
-                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
-            >
-                Submit
-            </x-buttons.primary-button>
-        @else
-            <button
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="moveToNextQuestion"
-            >
-                Selanjutnya
-            </button>
-        @endif
+        <x-buttons.primary-button
+            type="button"
+            class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
+        >
+            {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
+        </x-buttons.primary-button>
     </div>
 </div>

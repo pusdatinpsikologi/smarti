@@ -288,6 +288,23 @@ class MyTestServices
         return $score;
     }
 
+    public function getWorkingMemoryScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $workingMemoryNorms = $norm->getAllWorkngMemoryNorms();
+
+        $rawScore = $workingMemoryNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
     public function calculateSubtestScore(string $purchasedTestId, string $subtestId)
     {
         $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
@@ -301,7 +318,7 @@ class MyTestServices
         if ($subtestKey !== false) {
             foreach ($subtests[$subtestKey]['questions'] as $question) {
                 if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
-                    if ($question['choices']['answer'] === $question['choices']['userAnswer']) {
+                    if (strtolower($question['choices']['answer']) === strtolower($question['choices']['userAnswer'])) {
                         $correctAnswersCount++;
                     }
                 }
@@ -316,15 +333,27 @@ class MyTestServices
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->save();
         }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
+            $score = $this->getWorkingMemoryScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->save();
+        }
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)
     {
         $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
-        $subtest = array_filter($purchased_test->subtests, function ($item) use ($order) {
-            return $item['order'] === $order;
-        });
-        return $subtest[1]['id'];
+        $subtest = array_values(
+            array_filter($purchased_test->subtests, function ($item) use ($order) {
+                return $item['order'] === $order;
+            })
+        )[0];
+
+        return $subtest['id'];
     }
 
     public function getTestByStatus(array $my_tests, string $status, string $dataCount = null)

@@ -73,11 +73,11 @@
         <x-buttons.primary-button
             id="next-button"
             type="button"
-            wire:click="{{ $this->questionAt === $this->totalQuestions ? 'calculateSubtestScore' : 'moveToNextQuestion' }}"
+            wire:click="{{ $this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion' }}"
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
             disabled
         >
-            {{ $this->questionAt === $this->totalQuestions ? 'Selesai' : 'Selanjutnya' }}
+            {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
         </x-buttons.primary-button>
     </div>
 </div>
@@ -171,7 +171,7 @@
             }
 
             document.addEventListener('start-question', (event) => {
-                const duration = Second(2.5);
+                const duration = Second(2);
 
                 const listOfString = event.detail.description.split('');
                 const amplifier = listOfString.length + 1;
