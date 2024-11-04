@@ -104,7 +104,6 @@ class PurchasedTestServices
             'end_date' => $scheduled_test_query->end_date,
             'shift' => $scheduled_test_query->shift,
             'category_name' => $test_query->testCategories->name,
-            'scheduled_test_id' => $scheduled_test_query->id,
         ];
 
         $subtests = $test_query->subtests
@@ -193,13 +192,12 @@ class PurchasedTestServices
             'end_date' => $scheduled_test->end_date,
             'shift' => $scheduled_test->shift,
             'category_name' => $scheduled_test->category_name,
-            'scheduled_test_id' => $scheduled_test->id,
             'subtests' => $subtests,
             'created_by' => $administrator_name,
         ]);
 
-        $new_purchased_test->vouchers()->associate($new_vouchers);
-        $new_purchased_test->save();
+        $new_purchased_test->scheduledTests()->attach($scheduled_test->id, ['created_by' => $administrator_name]);
+        $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
         if ($company_id) {
             $new_purchased_test->companies()->attach($company_id, ['created_by' => $administrator_name]);

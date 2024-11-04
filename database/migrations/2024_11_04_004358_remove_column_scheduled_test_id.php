@@ -21,7 +21,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('purchased_tests', function (Blueprint $table) {
-            $table->integer('scheduled_test_id');
+            $table->integer('scheduled_test_id')->nullable();
         });
     }
 };

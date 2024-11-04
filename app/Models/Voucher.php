@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
@@ -19,8 +19,10 @@ class Voucher extends Model
 
     protected $fillable = ['code', 'status', 'quantity', 'expired_at', 'created_by'];
 
-    public function purchasedTests(): HasMany
+    public function purchasedTests(): BelongsToMany
     {
-        return $this->hasMany(PurchasedTest::class);
+        return $this->belongsToMany(PurchasedTest::class, 'purchased_test_vouchers')
+            ->using(PurchasedTestVoucher::class)
+            ->withTimestamps();
     }
 }

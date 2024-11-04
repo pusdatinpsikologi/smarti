@@ -52,9 +52,11 @@ class PurchasedTest extends Model
             ->withTimestamps();
     }
 
-    public function vouchers(): BelongsTo
+    public function vouchers(): BelongsToMany
     {
-        return $this->belongsTo(Voucher::class, 'voucher_id');
+        return $this->belongsToMany(Voucher::class, 'purchased_test_vouchers')
+            ->using(PurchasedTestVoucher::class)
+            ->withTimestamps();
     }
 
     public function users(): BelongsToMany
