@@ -186,7 +186,7 @@ Route::middleware('auth')->group(function () {
         Volt::route('projects', 'pages.panel.management.projects.index')->name('projects');
 
         Volt::route('projects/add', 'pages.panel.management.projects.add')->name('projects/add');
-
+        Volt::route('projects/{id}/edit', 'pages.panel.management.projects.edit')->name('projects/{id}/edit');
         Volt::route('projects/{id}/detail', 'pages.panel.management.projects.detail')->name('projects/{id}/detail');
     });
 
