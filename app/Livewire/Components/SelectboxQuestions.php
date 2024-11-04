@@ -11,6 +11,7 @@ class SelectBoxQuestions extends Component
     #[Reactive]
     public $questionAt;
 
+    #[Reactive]
     public $questions;
 
     public $isDisabled;
@@ -18,23 +19,6 @@ class SelectBoxQuestions extends Component
     function selectQuestion(string $order_id)
     {
         $this->dispatch('select question', $order_id);
-    }
-
-    function questionHasBeenAnswered($id)
-    {
-        // $answers = Session::get('answer');
-
-        // if (!empty($answers)) {
-        //     $answered_question = array_filter($answers, function ($item) use ($id) {
-        //         return $item->questionId == $id;
-        //     });
-
-        //     if ($answered_question) {
-        //         return true;
-        //     }
-        // }
-
-        // return false;
     }
 
     public function render()

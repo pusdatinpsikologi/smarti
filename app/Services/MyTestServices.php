@@ -230,12 +230,9 @@ class MyTestServices
         return $purchased_test;
     }
 
-    public function answerTheQuestion(
-        string $purchasedTestId,
-        string $subtestId,
-        string $questionId,
-        string $userAnswer
-    ) {
+    public function answerTheQuestion(string $purchasedTestId, string $subtestId, string $questionId, array $userAnswer)
+    {
+        // dd($userAnswer);
         $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
 
         $subtests = $purchased_test->subtests;
@@ -318,7 +315,8 @@ class MyTestServices
         if ($subtestKey !== false) {
             foreach ($subtests[$subtestKey]['questions'] as $question) {
                 if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
-                    if (strtolower($question['choices']['answer']) === strtolower($question['choices']['userAnswer'])) {
+                    $userAnswer = array_map('strtolower', $question['choices']['userAnswer']);
+                    if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
                         $correctAnswersCount++;
                     }
                 }

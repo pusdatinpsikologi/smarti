@@ -2,208 +2,116 @@
 
 namespace App\Livewire\Components;
 
-use App\Services\IntelligenceTestService;
 use App\Services\MyTestServices;
-use Livewire\Component;
-
-use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
+use Livewire\Component;
 
 class QuantitativeQuestions extends Component
 {
+    private $testServices;
+    public $question;
+
+    public $description;
     public $subtest;
-    public string $answer;
-    public $questionsLists;
-    public $totalQuestions;
-    public $questionInstruction;
-    public $questionAt;
-    public $questionInfo;
+    public int $questionAt;
     public string $testId;
     public string $subtestId;
+
+    public $answer;
     public int $subtestOrder;
 
-    private $testServices;
-    private $intelligenceTestService;
-
     public $selectedAnswer;
-    public string $questionID;
+    public array $questionList = [];
+    public int $totalQuestions;
+    public string $currentQuestionId;
 
     public function boot()
     {
         $this->testServices = new MyTestServices();
-        $this->intelligenceTestService = new IntelligenceTestService();
     }
 
     public function mount()
     {
-        $this->questionAt = Session::get('questionAt') ?? 1;
-        $this->questionsLists = $this->getQuestionLists();
-        $this->questionInstruction = $this->getQuestionInstruction();
-        $this->totalQuestions = count($this->questionsLists);
+        $this->questionAt = 1;
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
-        $this->questionID = $this->questionsLists[$this->questionAt - 1]->id;
-        $this->getSelectedAnswer();
+        $this->question = $this->questionList[$this->questionAt];
+
+        $this->totalQuestions = $this->subtest->settings->number_of_questions;
+
+        $this->currentQuestionId = $this->question->id;
     }
 
-    public function getQuestionLists()
+    public function moveToPreviousQuestion()
     {
-        foreach ($this->subtest->questions as $items) {
-            $this->questionsLists = array_merge(
-                ...array_map(
-                    fn($items) => $items->detail,
-                    $this->subtest->questions
-                )
-            );
-        }
-        return $this->questionsLists;
-    }
-
-    public function getQuestionInstruction()
-    {
-        $this->questionsLists = $this->getQuestionLists();
-
-        foreach ($this->subtest->questions as $items) {
-            foreach ($items->detail as $item) {
-                if (
-                    $item->id ===
-                    $this->questionsLists[$this->questionAt - 1]->id
-                ) {
-                    $this->questionInstruction = $items->instructions;
-                    break;
-                }
-            }
-        }
-        return $this->questionInstruction;
-    }
-
-    public function getSelectedAnswer()
-    {
-        if (!empty(Session::get('answer'))) {
-            $allAnswer = Session::get('answer');
-            foreach ($allAnswer as $answer) {
-                if ($answer->questionId == $this->questionID) {
-                    $this->selectedAnswer = $answer->answer;
-                }
-            }
-        }
+        $this->questionAt = max(1, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = implode('', $this->question->choices->userAnswer) ?? [];
     }
 
     #[On('select question')]
     public function selectQuestion(int $value)
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-        }
-
         $this->questionAt = $value;
-        $this->changeSelectedAnswer($value);
-        $this->getQuestionInstruction();
+        $this->question = $this->questionList[$this->questionAt];
     }
 
-    public function changeSelectedAnswer(int $at)
+    public function getLatestSubtest($updated_subtest)
     {
-        $allAnswer = Session::get('answer');
-        $this->questionID = $this->questionsLists[$at - 1]->id;
-
-        $this->questionAt = $at;
-        Session::put('questionAt', $at);
-
-        if (!empty($allAnswer)) {
-            foreach ($allAnswer as $answer) {
-                if ($answer->questionId == $this->questionID) {
-                    $this->selectedAnswer = $answer->answer;
-                }
-            }
-        }
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt + 1);
+        $this->question = $this->questionList[$this->questionAt];
+        $this->description = strip_tags($this->question->description);
     }
 
-    public function moveToPreviousQuestion()
+    public function answerTheQuestion()
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-        }
+        $this->currentQuestionId = $this->question->id;
 
-        if ($this->questionAt <= 1) {
-            return;
-        }
-        $this->changeSelectedAnswer($this->questionAt - 1);
-        $this->getQuestionInstruction();
+        $updated_subtest = $this->testServices->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            [$this->selectedAnswer]
+        );
+
+        $this->getLatestSubtest($updated_subtest);
     }
 
     public function moveToNextQuestion()
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = [];
-
-            if ($this->questionAt === $this->totalQuestions) {
-                $this->calculateSubtestScore();
-            }
-        }
-
-        $this->changeSelectedAnswer($this->questionAt + 1);
-        $this->getQuestionInstruction();
-    }
-
-    public function saveAnswer()
-    {
-        $isUpdated = false;
-        $allAnswer = session('answer', []);
-        foreach ($allAnswer as $index => $answer) {
-            if ($answer->questionId == $this->questionID) {
-                $allAnswer[$index]->answer = $this->selectedAnswer;
-                $isUpdated = true;
-                break;
-            }
-        }
-        if (!$isUpdated) {
-            $currentAnswer = (object) [
-                'subtestId' => $this->subtestId,
-                'questionId' => $this->questionID,
-                'answer' => $this->answer,
-            ];
-            $allAnswer[] = $currentAnswer;
-        }
-        session(['answer' => $allAnswer]);
-    }
-
-    public function getNextSubtestOrder()
-    {
-        return $this->subtestOrder + 1;
+        $this->answerTheQuestion();
+        $this->selectedAnswer =
+            implode('', is_array($this->question->choices->userAnswer) ? $this->question->choices->userAnswer : []) ??
+            [];
     }
 
     public function getNextSubtestId()
     {
-        $order = $this->getNextSubtestOrder();
-        $next_subtest_id = $this->testServices->getSubtestByOrder(
-            $this->testId,
-            $order
-        );
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
-        return $next_subtest_id->id;
-    }
-
-    public function calculateSubtestScore()
-    {
-        $subtestScore = $this->intelligenceTestService->calculateSubtestScore(
-            $this->testId,
-            $this->subtestId
-        );
-        $this->subtest->status = 'complete';
-
-        Session::forget('answer');
-        Session::forget('questionAt');
-        Session::put('subtestScore', $subtestScore);
+        return $next_subtest_id;
     }
 
     public function submit()
     {
-        $this->calculateSubtestScore();
+        $this->currentQuestionId = $this->question->id;
+
+        $this->testServices->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            [$this->selectedAnswer] ?? ['']
+        );
+
+        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
         $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(

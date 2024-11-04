@@ -63,13 +63,8 @@ class WorkingMemoryQuestions extends Component
     #[On('select question')]
     public function selectQuestion(int $value)
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->saveAnswer();
-            $this->selectedAnswer = '';
-        }
-
         $this->questionAt = $value;
+        $this->question = $this->questionList[$this->questionAt];
     }
 
     public function getLatestSubtest($updated_subtest)
@@ -95,7 +90,7 @@ class WorkingMemoryQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->selectedAnswer
+            [$this->selectedAnswer]
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -123,7 +118,7 @@ class WorkingMemoryQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->selectedAnswer ?? ''
+            [$this->selectedAnswer] ?? ['']
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);

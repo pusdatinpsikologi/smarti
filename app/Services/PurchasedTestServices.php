@@ -156,7 +156,7 @@ class PurchasedTestServices
                                     'description' => $question->description,
                                     'attachment' => $question->attachment,
                                     'choices' => (object) array_merge((array) $question->choices, [
-                                        'userAnswer' => [],
+                                        'userAnswer' => null,
                                         'answered_at' => null,
                                     ]),
                                     'level' => $question->level,

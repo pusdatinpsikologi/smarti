@@ -3,24 +3,21 @@
         <div class="relative bottom-28 left-10">
             <x-badge name="Quantitative" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <img
-            src="{{ $questionsLists[$this->questionAt - 1]->description }}"
-            alt="Quantitative question image"
-            class="m-auto w-3/4"
-        />
+        <img src="{{ $question->attachment }}" alt="Quantitative question image" class="m-auto w-3/4" />
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>
-            {{ $this->questionInstruction }}
+            {!! $question->description !!}
         </p>
         <input
             type="text"
             name="answer"
             id="answer"
             onkeypress="return /[0-9]/i.test(event.key)"
+            value="{{ $this->selectedAnswer }}"
             class="no-spinner mt-5 w-full rounded-lg border-black/25"
             wire:model="selectedAnswer"
             autocomplete="off"
@@ -38,7 +35,7 @@
         <fieldset class="text-center">
             <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
+            <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
         </fieldset>
 
         @if ($this->questionAt === $this->totalQuestions)

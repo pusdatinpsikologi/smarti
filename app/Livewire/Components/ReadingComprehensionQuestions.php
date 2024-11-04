@@ -60,13 +60,9 @@ class ReadingComprehensionQuestions extends Component
     #[On('select question')]
     public function selectQuestion(int $value)
     {
-        if (!empty($this->selectedAnswer)) {
-            $this->answer = $this->selectedAnswer;
-            $this->selectedAnswer = '';
-        }
-
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function getLatestSubtest($updated_subtest)
@@ -86,11 +82,18 @@ class ReadingComprehensionQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
         $updated_subtest = $this->testServices->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->selectedAnswer
+            $array_of_answer
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -114,11 +117,18 @@ class ReadingComprehensionQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
         $this->testServices->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->selectedAnswer ?? ''
+            $array_of_answer ?? []
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);

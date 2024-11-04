@@ -177,15 +177,12 @@ new #[Layout('layouts.test-base')] class extends Component {
     </article>
 
     <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
-        <h4 class="text-nowrap font-semibold">Petunjuk Umum</h4>
-        <p class="mt-8 w-10/12 text-sm">
-            Kesamaan mengukur pemikiran logis, pembentukan konsep verbal dan penalaran abstrak verbal. Dua objek atau
-            konsep yang serupa tetapi berbeda disajikan, dan siswa diminta untuk menceritakan persamaan atau
-            perbedaannya.
-            <br />
-            <br />
-            Kesamaan adalah sub-tes inti Pemahaman Verbal tanpa batas waktu.
-        </p>
+        <h4 class="text-nowrap font-semibold">
+            {{ $this->subtest->questions[0]->instruction_title }}
+        </h4>
+        <div class="mt-8 text-sm">
+            {!! $this->subtest->questions[0]->instruction_description !!}
+        </div>
 
         <h5 class="text-nowrap font-semibold">Contoh</h5>
         <blockquote class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input">

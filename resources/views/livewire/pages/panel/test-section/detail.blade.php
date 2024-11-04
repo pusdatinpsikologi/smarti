@@ -116,11 +116,15 @@ new #[Layout('layouts.app')] class extends Component {
             <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Teknis Pelaksanaan
+            Petunjuk Umum
             <hr class="w-full" />
         </h4>
 
-        <x-technical-implementation />
+        <x-technical-implementation class="text-justify" />
+
+        <div>
+            <span class="text-tertiary-gray">Selamat Mengerjakan!</span>
+        </div>
 
         <x-buttons.primary-button wire:click="next" class="px-4 py-2 text-white">Lanjut</x-buttons.primary-button>
     </article>
