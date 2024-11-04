@@ -695,10 +695,12 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.image-uploader :image="$image" />
     </div>
     <button class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white">Update Proyek</button>
-    <hr class="my-[30px]" />
-    <div class="mx-auto">
-        <x-icon-trash-2 class="mr-[10px] inline-block h-[14px] w-[14px] text-[#EF4444]" />
-        <p class="inline-block text-[15px] font-semibold text-[#EF4444]">Hapus Proyek</p>
+    <div class="relative flex w-full items-center justify-center pt-[30px]">
+        <div class="absolute left-0 top-0 h-px w-full bg-[#E2E8F0]"></div>
+        <span class="cursor-pointer">
+            <x-icon-trash-2 class="mr-[10px] inline-block h-[14px] w-[14px] text-[#EF4444]" />
+            <p class="inline-block text-[15px] font-semibold text-[#EF4444]">Hapus Proyek</p>
+        </span>
     </div>
 
     {{-- test modal --}}
