@@ -3,28 +3,34 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\UserService;
+use App\Services\UserPermissionsService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userService;
+    private $userPermissionService;
 
     public $username;
     public $rolename;
 
     public $psychologyRoles;
     public $B2BRoles;
+    public $B2CRoles;
 
     public function boot()
     {
         $this->userService = new UserService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount()
     {
         $this->username = $this->userService->getUsername();
 
-        $this->psychologyRoles = array_intersect($this->userService->getRoleName(), ['Super Admin', 'Admin ']);
+        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin ']);
 
-        $this->B2BRoles = array_intersect($this->userService->getRoleName(), ['B2B Admin', 'B2B User']);
+        $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+
+        $this->B2CRoles = $this->userPermissionService->checkUserRole('B2C');
     }
 }; ?>
 
@@ -41,7 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.psychology-u-i-dashboard />
     @endif
 
-    @if ($B2BRoles)
-        <livewire:components.b2-b-admin-dashboard />
+    @if ($B2BRoles || $B2CRoles)
+        <livewire:components.b2-b-admin-dashboard :isB2C="$B2CRoles" :isB2B="$B2BRoles" />
     @endif
 </div>

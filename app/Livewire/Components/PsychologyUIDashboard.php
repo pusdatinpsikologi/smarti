@@ -52,6 +52,16 @@ class PsychologyUIDashboard extends Component
         ];
     }
 
+    public function goToTestMonitoring()
+    {
+        $this->redirectRoute('monitoring', navigate: true);
+    }
+
+    public function goToProject()
+    {
+        $this->redirectRoute('projects', navigate: true);
+    }
+
     public function render()
     {
         return view('livewire.components.psychology-u-i-dashboard');

@@ -1,13 +1,21 @@
 <div>
     <div class="mt-10 flex w-full gap-x-10 pr-5">
         {{-- left --}}
-        <div class="">
-            <div class="mb-5 flex">
-                <x-icon-list-todo-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                <p class="text-sm text-[#1F2937]">Test Anda</p>
+        <div>
+            <div class="mb-5 flex justify-between">
+                <div class="flex items-center">
+                    <x-icon-list-todo-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                    <span class="text-sm text-[#1F2937]">Test Anda</span>
+                </div>
+
+                <div class="flex cursor-pointer items-center" wire:click="goToTestPage">
+                    <span class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4">
+                        {{ __('Lihat Semua Tes') }}
+                    </span>
+                </div>
             </div>
             @if ($this->isAvailable)
-                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden border">
+                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border">
                     <div class="h-[200px] w-full">
                         <img
                             src="/private/thumbnails/career-interest-test.jpg"
@@ -98,9 +106,9 @@
                     @if ($this->isAvailable)
                         <a
                             href="#"
-                            class="text-[9px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                            class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
                         >
-                            Lihat Semua Transaksi
+                            {{ __('Lihat Semua Transaksi') }}
                         </a>
                     @endif
                 </div>
@@ -159,81 +167,83 @@
                 @endif
             </div>
 
-            <div class="w-full shrink-0">
-                <div class="mb-5 flex w-full items-end justify-between">
-                    <div class="flex">
-                        <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                        <p class="text-sm text-[#1F2937]">Voucher</p>
+            @if ($isB2B)
+                <div class="w-full shrink-0">
+                    <div class="mb-5 flex w-full items-end justify-between">
+                        <div class="flex">
+                            <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                            <p class="text-sm text-[#1F2937]">Voucher</p>
+                        </div>
+                        @if ($this->isAvailable)
+                            <a
+                                href="#"
+                                class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                            >
+                                {{ __('Lihat Semua Voucher') }}
+                            </a>
+                        @endif
                     </div>
                     @if ($this->isAvailable)
-                        <a
-                            href="#"
-                            class="text-[9px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                        <div class="w-full border-t pt-[32px]">
+                            <div class="flex w-full items-start justify-between">
+                                <div class="flex">
+                                    <div class="mr-[40px] flex w-[130px] flex-col items-center">
+                                        <div class="flex h-[92px] text-blue-ui">
+                                            <p
+                                                {{-- -top-[35px] --}}
+                                                class="relative -top-[14px] self-start text-[94px] font-semibold"
+                                            >
+                                                1
+                                            </p>
+                                            <span
+                                                {{-- absolute left-[115px] top-[85px] --}}
+                                                class="self-end text-sm font-light"
+                                            >
+                                                /30
+                                            </span>
+                                        </div>
+                                        <p
+                                            {{-- absolute left-[25px] top-[80px] --}}
+                                            class="mt-2 text-[10px] font-light text-[#6B7280]"
+                                        >
+                                            Voucher Tersedia
+                                        </p>
+                                    </div>
+                                    <div class="mr-[80px] mt-2">
+                                        <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
+                                        <div class="mt-[14px] flex gap-x-10">
+                                            <span class="shrink-0">
+                                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                                <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                            </span>
+                                            <span class="shrink-0">
+                                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                                <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button
+                                    class="mt-[17px] w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                                >
+                                    Distribusikan
+                                </button>
+                            </div>
+                        </div>
+                    @else
+                        <div
+                            class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
                         >
-                            Lihat Semua Voucher
-                        </a>
+                            <x-icon-broken-card />
+                            <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                                Anda belum memiliki
+                                <br />
+                                Voucher untuk didistribusikan
+                            </p>
+                        </div>
                     @endif
                 </div>
-                @if ($this->isAvailable)
-                    <div class="w-full border-t pt-[32px]">
-                        <div class="flex w-full items-start justify-between">
-                            <div class="flex">
-                                <div class="mr-[40px] flex w-[130px] flex-col items-center">
-                                    <div class="flex h-[92px] text-blue-ui">
-                                        <p
-                                            {{-- -top-[35px] --}}
-                                            class="relative -top-[14px] self-start text-[94px] font-semibold"
-                                        >
-                                            1
-                                        </p>
-                                        <span
-                                            {{-- absolute left-[115px] top-[85px] --}}
-                                            class="self-end text-sm font-light"
-                                        >
-                                            /30
-                                        </span>
-                                    </div>
-                                    <p
-                                        {{-- absolute left-[25px] top-[80px] --}}
-                                        class="mt-2 text-[10px] font-light text-[#6B7280]"
-                                    >
-                                        Voucher Tersedia
-                                    </p>
-                                </div>
-                                <div class="mr-[80px] mt-2">
-                                    <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
-                                    <div class="mt-[14px] flex gap-x-10">
-                                        <span class="shrink-0">
-                                            <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
-                                            <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
-                                        </span>
-                                        <span class="shrink-0">
-                                            <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
-                                            <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <button
-                                class="mt-[17px] w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
-                            >
-                                Distribusikan
-                            </button>
-                        </div>
-                    </div>
-                @else
-                    <div
-                        class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
-                    >
-                        <x-icon-broken-card />
-                        <p class="mt-5 text-center text-xs text-[#9CA3AF]">
-                            Anda belum memiliki
-                            <br />
-                            Voucher untuk didistribusikan
-                        </p>
-                    </div>
-                @endif
-            </div>
+            @endif
         </div>
     </div>
     {{-- modal --}}
