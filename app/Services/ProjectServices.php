@@ -84,8 +84,9 @@ class ProjectServices
                     fn($scheduled_test) => (object) [
                         'id' => $scheduled_test->app_id,
                         'code' => $scheduled_test->code,
-                        'name' => $scheduled_test->name,
-                        'description' => $scheduled_test->description,
+                        'name' => $scheduled_test->tests->pluck('name')->first(),
+                        'description' => $scheduled_test->tests->pluck('description')->first(),
+                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
                         'start_time' => $scheduled_test->start_date,
                         'end_time' => $scheduled_test->end_date,
                         'shift' => $scheduled_test->shift,
