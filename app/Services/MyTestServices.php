@@ -230,9 +230,12 @@ class MyTestServices
         return $purchased_test;
     }
 
-    public function answerTheQuestion(string $purchasedTestId, string $subtestId, string $questionId, array $userAnswer)
-    {
-        // dd($userAnswer);
+    public function answerTheQuestion(
+        string $purchasedTestId,
+        string $subtestId,
+        string $questionId,
+        array|string $userAnswer
+    ) {
         $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
 
         $subtests = $purchased_test->subtests;
@@ -315,9 +318,22 @@ class MyTestServices
         if ($subtestKey !== false) {
             foreach ($subtests[$subtestKey]['questions'] as $question) {
                 if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
-                    $userAnswer = array_map('strtolower', $question['choices']['userAnswer']);
-                    if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
-                        $correctAnswersCount++;
+                    // jawaban user bisa single atau multiple
+
+                    if (is_array($question['choices']['userAnswer'])) {
+                        // ini multiple
+                        $userAnswer = array_map('strtolower', $question['choices']['userAnswer']);
+                        if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
+                            $correctAnswersCount++;
+                        }
+                    }
+
+                    if (is_string($question['choices']['userAnswer'])) {
+                        // ini single
+                        $userAnswer = strtolower($question['choices']['userAnswer']);
+                        if (strtolower($question['choices']['answer']) == $userAnswer) {
+                            $correctAnswersCount++;
+                        }
                     }
                 }
             }

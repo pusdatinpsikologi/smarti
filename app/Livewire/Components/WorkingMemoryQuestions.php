@@ -90,7 +90,7 @@ class WorkingMemoryQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            [$this->selectedAnswer]
+            $this->selectedAnswer
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -118,7 +118,7 @@ class WorkingMemoryQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            [$this->selectedAnswer] ?? ['']
+            $this->selectedAnswer ?? ''
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
