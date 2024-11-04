@@ -80,4 +80,11 @@ class PurchasedTest extends Model
     {
         return $this->hasMany(PurchasedTest::class, 'parent_id');
     }
+
+    public function scheduledTests(): BelongsToMany
+    {
+        return $this->belongsToMany(ScheduledTest::class, 'scheduled_purchased_tests')
+            ->using(ScheduledPurchasedTest::class)
+            ->withTimestamps();
+    }
 }
