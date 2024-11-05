@@ -323,6 +323,23 @@ class MyTestServices
         return $score;
     }
 
+    public function getQuantitativeScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $workingMemoryNorms = $norm->getAllQuantitativeNorms();
+
+        $rawScore = $workingMemoryNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
     public function answerTheQuestion(
         string $purchasedTestId,
         string $subtestId,
@@ -401,6 +418,16 @@ class MyTestServices
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
             $score = $this->getWorkingMemoryScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test
+                ->users()
+                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
+            $score = $this->getQuantitativeScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
