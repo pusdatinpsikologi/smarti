@@ -40,13 +40,15 @@ class QuantitativeQuestions extends Component
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
+
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function moveToPreviousQuestion()
     {
         $this->questionAt = max(1, $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
-        $this->selectedAnswer = implode('', $this->question->choices->userAnswer) ?? [];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     #[On('select question')]
@@ -54,6 +56,7 @@ class QuantitativeQuestions extends Component
     {
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function getLatestSubtest($updated_subtest)
@@ -67,18 +70,24 @@ class QuantitativeQuestions extends Component
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
         $this->questionAt = min($this->questionList, $this->questionAt + 1);
         $this->question = $this->questionList[$this->questionAt];
-        $this->description = strip_tags($this->question->description);
     }
 
     public function answerTheQuestion()
     {
         $this->currentQuestionId = $this->question->id;
 
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
         $updated_subtest = $this->testServices->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            [$this->selectedAnswer]
+            $array_of_answer
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -87,9 +96,7 @@ class QuantitativeQuestions extends Component
     public function moveToNextQuestion()
     {
         $this->answerTheQuestion();
-        $this->selectedAnswer =
-            implode('', is_array($this->question->choices->userAnswer) ? $this->question->choices->userAnswer : []) ??
-            [];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function getNextSubtestId()
@@ -104,11 +111,18 @@ class QuantitativeQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
         $this->testServices->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            [$this->selectedAnswer] ?? ['']
+            $array_of_answer ?? []
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);

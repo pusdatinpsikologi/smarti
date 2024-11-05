@@ -275,7 +275,7 @@ class MyTestServices
                 function ($subtest, $index) {
                     return $this->getSubtestObject($subtest, $index);
                 },
-                $purchased_test->subtests,
+                $purchased_test->users()->first()->pivot->subtests,
                 array_keys($purchased_test->users()->first()->pivot->subtests)
             ),
         ];
