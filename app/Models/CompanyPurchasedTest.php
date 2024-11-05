@@ -16,5 +16,9 @@ class CompanyPurchasedTest extends Pivot
         return 'app_id';
     }
 
+    protected $casts = [
+        'subtests' => 'array',
+    ];
+
     protected $table = 'company_purchased_tests';
 }

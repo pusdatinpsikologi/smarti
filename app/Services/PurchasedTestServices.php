@@ -200,7 +200,14 @@ class PurchasedTestServices
         $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
         if ($company_id) {
-            $new_purchased_test->companies()->attach($company_id, ['created_by' => $administrator_name]);
+            $new_purchased_test
+                ->companies()
+                ->attach($company_id, [
+                    'subtests' => $subtests,
+                    'start_date' => $scheduled_test->start_date,
+                    'end_date' => $scheduled_test->end_date,
+                    'created_by' => $administrator_name,
+                ]);
         }
 
         return $new_purchased_test;

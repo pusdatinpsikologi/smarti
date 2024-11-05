@@ -52,6 +52,7 @@ class Company extends Model
     {
         return $this->belongsToMany(PurchasedTest::class, 'company_purchased_tests')
             ->using(CompanyPurchasedTest::class)
+            ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
     }
 }

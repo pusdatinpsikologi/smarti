@@ -49,6 +49,7 @@ class PurchasedTest extends Model
     {
         return $this->belongsToMany(Company::class, 'company_purchased_tests')
             ->using(CompanyPurchasedTest::class)
+            ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
     }
 
@@ -64,6 +65,7 @@ class PurchasedTest extends Model
     {
         return $this->belongsToMany(User::class, 'purchased_test_users')
             ->using(PurchasedTestUser::class)
+            ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
     }
 
@@ -71,6 +73,7 @@ class PurchasedTest extends Model
     {
         return $this->belongsToMany(ParticipantTest::class, 'participant_purchased_tests')
             ->using(ParticipantPurchasedTest::class)
+            ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
     }
 
