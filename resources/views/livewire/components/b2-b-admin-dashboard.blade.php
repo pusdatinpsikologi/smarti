@@ -1,6 +1,5 @@
 <div>
     <div class="mt-10 flex w-full gap-x-10 pr-5">
-        {{-- left --}}
         <div>
             <div class="mb-5 flex justify-between">
                 <div class="flex items-center">
@@ -9,7 +8,7 @@
                 </div>
 
                 <div class="flex cursor-pointer items-center" wire:click="goToTestPage">
-                    <span class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4">
+                    <span class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4">
                         {{ __('Lihat Semua Tes') }}
                     </span>
                 </div>
@@ -104,12 +103,13 @@
                         <p class="text-sm text-[#1F2937]">Transaksi</p>
                     </div>
                     @if ($this->isAvailable)
-                        <a
-                            href="#"
-                            class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
-                        >
-                            {{ __('Lihat Semua Transaksi') }}
-                        </a>
+                        <div wire:click="goToTransactionPage" class="cursor-pointer">
+                            <span
+                                class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                            >
+                                {{ __('Lihat Semua Transaksi') }}
+                            </span>
+                        </div>
                     @endif
                 </div>
                 @if ($this->isAvailable)
@@ -175,12 +175,13 @@
                             <p class="text-sm text-[#1F2937]">Voucher</p>
                         </div>
                         @if ($this->isAvailable)
-                            <a
-                                href="#"
-                                class="text-[10px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
-                            >
-                                {{ __('Lihat Semua Voucher') }}
-                            </a>
+                            <div wire:click="goToVoucherPage" class="cursor-pointer">
+                                <span
+                                    class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                                >
+                                    {{ __('Lihat Semua Voucher') }}
+                                </span>
+                            </div>
                         @endif
                     </div>
                     @if ($this->isAvailable)

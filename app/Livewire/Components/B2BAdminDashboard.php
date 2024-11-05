@@ -27,6 +27,16 @@ class B2BAdminDashboard extends Component
         }
     }
 
+    public function goToTransactionPage()
+    {
+        $this->redirectRoute('payments', navigate: true);
+    }
+
+    public function goToVoucherPage()
+    {
+        $this->redirectRoute('vouchers', navigate: true);
+    }
+
     public function render()
     {
         return view('livewire.components.b2-b-admin-dashboard');

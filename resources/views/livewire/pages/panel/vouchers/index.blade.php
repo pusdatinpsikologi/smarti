@@ -28,8 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = Auth::user()->company_id;
 
-        $this->voucherService->getPurchasedTestByCompanyId();
-        $this->purchased_tests = $this->voucherService->getPurchasedTestWithVoucherByCompanyId($this->company_id);
+        $this->purchased_tests = $this->voucherService->getPurchasedTestByCompanyId($this->company_id);
     }
 
     #[On('search something')]
@@ -91,10 +90,10 @@ new #[Layout('layouts.app')] class extends Component {
                             <hr />
                             <button
                                 @class([
-                                    'w-full rounded-lg border bg-transparent px-3.5 py-2.5 text-sm font-medium',
-                                    {{-- 'border-red-500 text-red-500' => $purchased_test->total_reedemed_voucher > 0, --}}
-                                    {{-- 'border-blue-500 text-blue-500' => $purchased_test->total_reedemed_voucher === 0, --}}
-                                ])
+                                                                    'w-full rounded-lg border bg-transparent px-3.5 py-2.5 text-sm font-medium',
+                                                                    {{-- 'border-red-500 text-red-500' => $purchased_test->total_reedemed_voucher > 0, --}}
+                                                                    {{-- 'border-blue-500 text-blue-500' => $purchased_test->total_reedemed_voucher === 0, --}}
+                                                                ])
                             >
                                 Jumlah Voucher Tersedia :
                                 {{-- @if ($purchased_test->total_reedemed_voucher === 0) --}}
