@@ -61,32 +61,11 @@ new #[Layout('layouts.app')] class extends Component {
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-
-        $testUnfiltered = $this->testService->getTestByStatus($this->getMyTest(), $this->tabSelected);
-        $this->myTests = collect($testUnfiltered)
-            ->unique('id')
-            ->values()
-            ->all();
     }
 
     #[On('search something')]
     function search(string $query)
     {
-        $testUnfiltered = $this->testService->getTestBySearch($query, $this->myTests);
-        if ($testUnfiltered === 'empty') {
-            $this->changeTab($this->tabSelected);
-            $this->searchFailed = false;
-            return;
-        }
-        $filteredTests = collect($testUnfiltered)
-            ->unique('id')
-            ->values()
-            ->all();
-        if ($filteredTests) {
-            $this->myTests = $filteredTests;
-        } else {
-            $this->searchFailed = true;
-        }
     }
 }; ?>
 
