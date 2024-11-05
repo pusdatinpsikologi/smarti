@@ -1,38 +1,37 @@
-<section class="flex w-full flex-nowrap gap-0">
+<div class="flex w-full flex-nowrap gap-0">
     <div class="m-auto w-full">
         <div class="relative bottom-28 left-10">
             <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <img
-            src="{{ $questionsLists[$this->questionAt - 1]->description }}"
-            alt="Induction question image"
-            class="m-auto w-3/4"
-        />
+        <img src="{{ $question->attachment }}" alt="Induction question image" class="m-auto w-3/4" />
     </div>
+
     <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
-            {{ $this->questionInstruction }}
+            {!! $question->description !!}
         </p>
         <div class="mx-auto mt-[48px] flex h-fit w-[450px] flex-wrap gap-5">
-            @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $choice)
+            @foreach ($this->question->choices->items as $choice)
                 <label
-                    for="test{{ $choice->id }}"
+                    for="induction-{{ $choice->id }}"
+                    wire:key="{{ $choice->id }}"
                     class="flex h-[130px] w-[130px] cursor-pointer select-none items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
                 >
                     <input
                         type="radio"
-                        name="test"
-                        id="test{{ $choice->id }}"
-                        value="{{ $choice->id }}"
-                        wire:model="selectedAnswer"
+                        name="induction"
+                        id="induction-{{ $choice->id }}"
+                        value="{{ explode('.', basename($choice->image_url))[0] }}"
+                        wire:model.defer="selectedAnswer"
                         class="hidden"
+                        {{ $this->selectedAnswer == explode('.', basename($choice->image_url))[0] ? 'checked' : '' }}
                     />
                     <img
                         src="{{ $choice->image_url }}"
                         class="h-1/2 w-1/2 object-contain object-center mix-blend-multiply"
-                        alt=""
+                        alt="Induction Image Options"
                     />
                 </label>
             @endforeach
@@ -48,27 +47,19 @@
         >
             Sebelumnya
         </button>
+
         <fieldset class="text-center">
             <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
 
-            <livewire:components.selectbox-questions :questions="$questionsLists" :question-at="$questionAt" />
+            <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
         </fieldset>
 
-        @if ($this->questionAt === $this->totalQuestions)
-            <x-buttons.primary-button
-                type="button"
-                wire:click="submit"
-                class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
-            >
-                Selesai
-            </x-buttons.primary-button>
-        @else
-            <button
-                class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-                wire:click="moveToNextQuestion"
-            >
-                Selanjutnya
-            </button>
-        @endif
+        <x-buttons.primary-button
+            type="button"
+            class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
+        >
+            {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
+        </x-buttons.primary-button>
     </div>
-</section>
+</div>

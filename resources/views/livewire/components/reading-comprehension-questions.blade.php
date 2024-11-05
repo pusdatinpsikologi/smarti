@@ -1,5 +1,5 @@
 <div>
-    <div class="flex h-full items-center justify-center" wire:key="{{ $question->id }}">
+    <div class="flex h-full items-center justify-center">
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
             <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
 
