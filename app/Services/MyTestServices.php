@@ -387,16 +387,27 @@ class MyTestServices
                 if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
                     // jawaban user bisa single atau multiple
 
+                    // ini multiple
                     if (is_array($question['choices']['userAnswer'])) {
-                        // ini multiple
                         $userAnswer = array_map('strtolower', $question['choices']['userAnswer']);
-                        if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
-                            $correctAnswersCount++;
+
+                        if (is_array($question['choices']['answer'])) {
+                            $all_answer_is_same = empty(array_diff($question['choices']['answer'], $userAnswer));
+
+                            if ($all_answer_is_same) {
+                                $correctAnswersCount++;
+                            }
+                        }
+
+                        if (!is_array($question['choices']['answer'])) {
+                            if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
+                                $correctAnswersCount++;
+                            }
                         }
                     }
 
+                    // ini single
                     if (is_string($question['choices']['userAnswer'])) {
-                        // ini single
                         $userAnswer = strtolower($question['choices']['userAnswer']);
                         if (strtolower($question['choices']['answer']) == $userAnswer) {
                             $correctAnswersCount++;
