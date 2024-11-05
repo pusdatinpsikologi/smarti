@@ -235,6 +235,23 @@ class MyTestServices
         return $score;
     }
 
+    public function getPerceptualSpeedScore(int $correctAnswersCount): int
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $inductionNorms = $norm->getAllPerceptualSpeedNorms();
+
+        $rawScore = $inductionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
     public function answerTheQuestion(
         string $purchasedTestId,
         string $subtestId,
@@ -357,6 +374,17 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
+            $purchased_test
+                ->users()
+                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
+            $score = $this->getPerceptualSpeedScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            dd($subtests);
             $purchased_test
                 ->users()
                 ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
