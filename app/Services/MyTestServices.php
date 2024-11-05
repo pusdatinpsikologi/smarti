@@ -2,14 +2,10 @@
 
 namespace App\Services;
 
-use App\DTO\Tests\CreatePurchasedTest;
-use App\Enums\TestStatus;
 use App\Models\PurchasedTest;
 use App\Services\DateService;
-use App\Services\SubtestServices;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
 
 class MyTestServices
 {
@@ -21,7 +17,6 @@ class MyTestServices
      */
     public function __construct()
     {
-        $this->subtestServices = new SubtestServices();
         $this->dateService = new DateService();
     }
 

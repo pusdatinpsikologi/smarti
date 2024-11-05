@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\DTO\Tests\CreatePurchasedTest;
-use App\Enums\TestStatus;
 use App\Models\PurchasedTest;
 use App\Models\ScheduledTest;
 use App\Models\Voucher;
@@ -16,61 +14,6 @@ class PurchasedTestServices
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
-    }
-
-    public function initializePurchasedTest()
-    {
-        $purchased_test = new CreatePurchasedTest(
-            'tx025cdibmxqq8tdt0to9ssh',
-            '1',
-            '/private/thumbnails/IQ-test.jpg/',
-            'Test Intelegensi (IQ)',
-            'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
-            now(),
-            now(),
-            now(),
-            now(),
-            'Shift 1',
-            TestStatus::AVAILABLE,
-            'false',
-            'false',
-            [],
-            100000,
-            'paid'
-        );
-
-        return $purchased_test;
-    }
-
-    public function create(CreatePurchasedTest $createPurchasedTest)
-    {
-        $purchase_test = collect([
-            'id' => $createPurchasedTest->id,
-            'user_id' => $createPurchasedTest->user_id,
-            'name' => $createPurchasedTest->name,
-            'description' => $createPurchasedTest->description,
-            'start_date' => $createPurchasedTest->start_date,
-            'end_date' => $createPurchasedTest->end_date,
-            'shift' => $createPurchasedTest->shift,
-            'status' => $createPurchasedTest->status,
-            'is_use_camera' => $createPurchasedTest->is_use_camera,
-            'is_back_to_previous_question' => $createPurchasedTest->is_back_to_previous_question,
-            'subtests' => $createPurchasedTest->subtests,
-            'price' => $createPurchasedTest->price,
-            'price_status' => $createPurchasedTest->price_status,
-        ]);
-
-        return $purchase_test;
-    }
-
-    public function getAll(string $id)
-    {
-        $listOfPurchasedTest = collect([$this->initializePurchasedTest()]);
-        $purchased_test = $listOfPurchasedTest->filter(function ($item) use ($id) {
-            return $item->id === $id;
-        });
-
-        return $purchased_test;
     }
 
     public function createPurchasedTest(string $scheduled_test_id, int $quantity)
@@ -200,14 +143,12 @@ class PurchasedTestServices
         $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
         if ($company_id) {
-            $new_purchased_test
-                ->companies()
-                ->attach($company_id, [
-                    'subtests' => $subtests,
-                    'start_date' => $scheduled_test->start_date,
-                    'end_date' => $scheduled_test->end_date,
-                    'created_by' => $administrator_name,
-                ]);
+            $new_purchased_test->companies()->attach($company_id, [
+                'subtests' => $subtests,
+                'start_date' => $scheduled_test->start_date,
+                'end_date' => $scheduled_test->end_date,
+                'created_by' => $administrator_name,
+            ]);
         }
 
         return $new_purchased_test;
