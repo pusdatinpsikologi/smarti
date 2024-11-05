@@ -1187,12 +1187,14 @@ new #[Layout('layouts.app')] class extends Component {
                 </fieldset>
             </button>
 
-            <button
-                class="text-input/semi-bold col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-blue-ui"
+            <a
+                href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
+                class="col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui"
+                download="Template Upload Data - Distribusi Voucher"
             >
                 <x-icon-download class="size-3.5" />
                 Download Template
-            </button>
+            </a>
         </article>
     @endif
 </section>
