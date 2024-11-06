@@ -3,14 +3,14 @@
         <div class="relative bottom-28 left-10">
             <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <img src="{{ $question->attachment }}" alt="Induction question image" class="m-auto w-3/4" />
+        <img src="{{ $this->question->attachment }}" alt="Induction question image" class="m-auto w-3/4" />
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
-            {!! $question->description !!}
+            {!! $this->question->description !!}
         </p>
         <div class="mx-auto mt-[48px] flex h-fit w-[450px] flex-wrap gap-5">
             @foreach ($this->question->choices->items as $choice)

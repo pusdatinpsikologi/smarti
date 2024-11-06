@@ -3,14 +3,14 @@
         <div class="absolute left-10 top-52">
             <x-badge name="Perceptual Speed" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <img src="{{ $question->attachment }}" alt="Perceptual Spped question image" class="m-auto w-2/5" />
+        <img src="{{ $this->question->attachment }}" alt="Perceptual Spped question image" class="m-auto w-2/5" />
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
         <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p>
-            {!! $question->description !!}
+            {!! $this->question->description !!}
         </p>
         <div class="mx-auto mt-[48px] flex h-fit w-[450px] flex-wrap gap-5">
             @foreach ($this->question->choices->items as $choice)
