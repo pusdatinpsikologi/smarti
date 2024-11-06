@@ -7,13 +7,16 @@ use Illuminate\Support\Facades\Auth;
 
 class TestMonitoringService
 {
+    private $userService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
+        $this->userService = new UserPermissionsService();
     }
 
+    // UNTUK INTERNAL PSIKOLOGI UI
     public function getPurchasedTestAllParticipant($participant = null)
     {
         $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
@@ -79,25 +82,44 @@ class TestMonitoringService
         return $purchased_test_metadata;
     }
 
-    public function getPurchasedTestById($id)
+    public function getPurchasedTestObject($purchased_test_query)
     {
-        $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with('companies')
-            ->whereHas('companies', function ($query) use ($company_id) {
-                $query->where('company_id', $company_id);
-            })
-            ->where('app_id', $id)
-            ->first();
-
-        $purchased_test = (object) [
-            'id' => $purchased_test_query->id,
+        return (object) [
+            'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
             'company_name' => $purchased_test_query->companies->first()->name,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
+            'total_participants' =>
+                $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
         ];
+    }
+
+    public function getPurchasedTestById($id)
+    {
+        $isB2BUser = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
+
+        if ($isB2BUser) {
+            $company_id = Auth::user()->company_id;
+            $purchased_test_query = PurchasedTest::with('companies')
+                ->whereHas('companies', function ($query) use ($company_id) {
+                    $query->where('company_id', $company_id);
+                })
+                ->where('app_id', $id)
+                ->first();
+
+            $purchased_test = $this->getPurchasedTestObject($purchased_test_query);
+
+            return $purchased_test;
+        }
+
+        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
+            ->where('app_id', $id)
+            ->first();
+
+        $purchased_test = $purchased_test = $this->getPurchasedTestObject($purchased_test_query);
 
         return $purchased_test;
     }
