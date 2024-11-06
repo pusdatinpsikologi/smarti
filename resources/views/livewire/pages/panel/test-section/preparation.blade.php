@@ -21,6 +21,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $fullName;
     public $subtest;
     public $breadcrumbs = [];
+    public $is_use_camera;
 
     public function boot()
     {
@@ -35,6 +36,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         $this->test = $this->testServices->getTestById($this->testId);
         $this->subtest = $this->test->subtests[0];
+        $this->is_use_camera = $this->test->is_use_camera;
 
         $this->subtestId = $this->subtest->id;
 
@@ -68,7 +70,10 @@ new #[Layout('layouts.test-base')] class extends Component {
     }
 }; ?>
 
-<section class="flex w-full flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
+<section
+    class="flex w-full flex-wrap justify-between gap-10 p-6"
+    x-data="{ isCameraActive: @entangle('is_use_camera') }"
+>
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
@@ -115,7 +120,13 @@ new #[Layout('layouts.test-base')] class extends Component {
         </dl>
 
         <label for="camera_check" class="mx-auto my-9 flex w-fit cursor-pointer items-center gap-x-4 px-4 py-2">
-            <input x-model="isCameraActive" id="camera_check" type="checkbox" class="rounded accent-blue-ui" />
+            <input
+                x-model="isCameraActive"
+                id="camera_check"
+                type="checkbox"
+                class="rounded accent-blue-ui"
+                x-bind:disabled="! isCameraActive"
+            />
             <span class="select-none font-medium text-blue-ui">Aktifkan Kamera</span>
         </label>
     </article>
@@ -161,7 +172,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-bind:disabled="!isAgree"
             wire:click="startTest"
         >

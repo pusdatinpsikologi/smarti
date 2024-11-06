@@ -26,7 +26,7 @@
                 />
 
                 @if ($index === count($inputs) - 1)
-                    <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                    <x-buttons.primary-button wire:click="addInput" class="border-none bg-blue-ui bg-transparent">
                         <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
                     </x-buttons.primary-button>
                 @else

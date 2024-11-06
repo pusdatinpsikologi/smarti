@@ -295,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div class="flex items-center justify-center">
                                             <x-buttons.primary-button
                                                 type="button"
-                                                class="px-4 py-[14px] text-white"
+                                                class="bg-blue-ui px-4 py-[14px] text-white"
                                                 wire:click="sendVoucherViaImportData"
                                             >
                                                 {{ __('Kirim Voucher') }}
@@ -340,7 +340,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex items-center justify-center">
                             <x-buttons.primary-button
                                 type="button"
-                                class="px-4 py-[14px] text-sm text-white"
+                                class="bg-blue-ui px-4 py-[14px] text-sm text-white"
                                 wire:click="addParticipant"
                             >
                                 {{ __('Tambah') }}
@@ -379,7 +379,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex items-center justify-center">
                                 <x-buttons.primary-button
                                     type="button"
-                                    class="px-4 py-[14px] text-sm text-white"
+                                    class="bg-blue-ui px-4 py-[14px] text-sm text-white"
                                     wire:click="sendVoucherViaFillData"
                                 >
                                     {{ __('Kirim Voucher') }}

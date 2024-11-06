@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\IntelligenceTest\IntelligenceCategory;
 use App\Models\IntelligenceTestResult;
-use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
 use App\Services\DateService;
 use DateTime;
@@ -69,10 +69,16 @@ class MyTestServices
         ];
     }
 
-    public function getMyTest()
+    public function getMyTest($testStatus = null, $query_params = null)
     {
         $purchased_test_query = PurchasedTestUser::with('purchasedTest')
+            ->whereHas('purchasedTest', function ($query) use ($query_params) {
+                if ($query_params) {
+                    $query->where('name', $query_params);
+                }
+            })
             ->where('user_id', Auth::user()->id)
+            ->where('status', $testStatus)
             ->paginate(20);
 
         $my_test = collect($purchased_test_query->items())
@@ -115,7 +121,17 @@ class MyTestServices
             )
             ->all();
 
-        return $my_test;
+        $list_of_test = (object) [
+            'tests' => $my_test,
+            'item_per_page' => $purchased_test_query->perPage(),
+            'current_page' => $purchased_test_query->currentPage(),
+            'last_page' => $purchased_test_query->lastPage(),
+            'total_tests' => $purchased_test_query->total(),
+            'previous_page_url' => $purchased_test_query->previousPageUrl(),
+            'next_page_url' => $purchased_test_query->nextPageUrl(),
+        ];
+
+        return $list_of_test;
     }
 
     public function getTestById(string $id)
@@ -131,6 +147,9 @@ class MyTestServices
             'start_time' => $purchased_test_user->start_date,
             'end_time' => $purchased_test_user->end_date,
             'shift' => $purchased_test_user->purchasedTest->shift,
+            'is_use_camera' => $purchased_test_user->purchasedTest->is_use_camera,
+            'is_use_automatic_assessment' => $purchased_test_user->purchasedTest->is_use_automatic_assessment,
+            'is_show_test_result' => $purchased_test_user->purchasedTest->is_show_test_result,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
@@ -145,6 +164,7 @@ class MyTestServices
                 array_keys($purchased_test_user->subtests)
             ),
             'total_score' => $purchased_test_user->testIntelligenceResults->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResults->interpretation ?? '',
         ];
 
         return $purchased_test;
@@ -280,6 +300,7 @@ class MyTestServices
 
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
         $purchased_test->save();
 
         $purchased_test = array_map(
@@ -410,9 +431,11 @@ class MyTestServices
     {
         $participant_test_name = Auth::user()->name;
         $purchased_test_user_id = $purchased_test->id;
+        $intelligence_categories = $this->getIntelligenceCategories($total_score);
 
         $new_intelligence_test_result = IntelligenceTestResult::query()->create([
             'total_score' => $total_score,
+            'interpretation' => $intelligence_categories,
             'created_by' => $participant_test_name,
         ]);
 
@@ -420,6 +443,20 @@ class MyTestServices
         $new_intelligence_test_result->save();
 
         return $new_intelligence_test_result;
+    }
+
+    public function getIntelligenceCategories(int $final_score)
+    {
+        $intelligence_categories_query = IntelligenceCategory::all()->all();
+        $intelligence_categories = '';
+
+        foreach ($intelligence_categories_query as $value) {
+            if ($value->min_score <= $final_score && $value->max_score >= $final_score) {
+                $intelligence_categories = $value->category;
+                break;
+            }
+        }
+        return $intelligence_categories;
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)

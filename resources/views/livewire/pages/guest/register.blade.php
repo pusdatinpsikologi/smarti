@@ -193,7 +193,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     </div>
                 </div>
 
-                <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
+                <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white">
                     {{ __('Kerjakan Tes') }}
                 </x-buttons.primary-button>
             </form>

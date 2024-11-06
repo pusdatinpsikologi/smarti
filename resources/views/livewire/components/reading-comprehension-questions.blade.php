@@ -59,7 +59,7 @@
 
         <x-buttons.primary-button
             type="button"
-            class="rounded-lg px-4 py-[14px] text-[15px] font-semibold text-white"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}

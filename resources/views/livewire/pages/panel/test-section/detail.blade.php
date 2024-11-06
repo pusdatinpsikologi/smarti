@@ -126,6 +126,8 @@ new #[Layout('layouts.app')] class extends Component {
             <span class="text-tertiary-gray">Selamat Mengerjakan!</span>
         </div>
 
-        <x-buttons.primary-button wire:click="next" class="px-4 py-2 text-white">Lanjut</x-buttons.primary-button>
+        <x-buttons.primary-button wire:click="next" class="bg-blue-ui px-4 py-2 text-white">
+            Lanjut
+        </x-buttons.primary-button>
     </article>
 </section>

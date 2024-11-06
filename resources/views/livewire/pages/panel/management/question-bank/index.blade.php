@@ -240,7 +240,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 :disabled="false"
-                class="block w-[246px] py-[10px] text-[14px] text-white hover:bg-blue-600"
+                class="block w-[246px] bg-blue-ui py-[10px] text-[14px] text-white hover:bg-blue-600"
                 wire:click="modalHandler('questionTypeModalState')"
             >
                 Buat Soal Baru
@@ -270,14 +270,14 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             @if ($this->tabSelected == 'questions_bank')
                 <x-buttons.primary-button
-                    class="px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+                    class="bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
                     wire:click="modalHandler('questionTypeModalState')"
                 >
                     {{ __('Buat Soal baru') }}
                 </x-buttons.primary-button>
             @else
                 <x-buttons.primary-button
-                    class="px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+                    class="bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
                     wire:click="goToMeasuringInstrumentCreatePage"
                 >
                     {{ __('Buat Alat Ukur baru') }}

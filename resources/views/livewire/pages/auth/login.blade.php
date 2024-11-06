@@ -103,7 +103,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                 --}}
 
                 <div>
-                    <x-buttons.primary-button class="w-full px-4 py-[14px] text-sm text-white">
+                    <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white">
                         {{ __('Login') }}
                     </x-buttons.primary-button>
                     <div class="pt-2">

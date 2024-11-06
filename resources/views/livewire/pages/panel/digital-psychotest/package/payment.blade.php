@@ -416,7 +416,7 @@ new #[Layout('layouts.app')] class extends Component {
         </dl>
 
         <div class="p-5">
-            <x-buttons.primary-button wire:click="checkPayment" class="px-4 py-3.5 text-white">
+            <x-buttons.primary-button wire:click="checkPayment" class="bg-blue-ui px-4 py-3.5 text-white">
                 Cek Status Pembayaran
             </x-buttons.primary-button>
         </div>

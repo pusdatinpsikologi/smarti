@@ -2,38 +2,31 @@
 use App\Services\MyTestServices;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
     public $myTests;
     private $testService;
-    public $tabSelected;
     public $tab;
 
+    public $allTestDone;
     public $searchFailed = false;
 
-    public $statusCount;
+    #[Url(as: 't')]
+    public $tabSelected = 'available';
 
     public function boot()
     {
         $this->testService = new MyTestServices();
     }
 
-    public function getMyTest()
-    {
-        if (Session::has('my-test')) {
-            return collect(Session::get('my-test'))
-                ->unique('id')
-                ->values()
-                ->all();
-        }
-
-        return [];
-    }
-
     public function mount()
     {
+        $this->myTests = $this->testService->getMyTest('available');
+        $this->allTestDone = $this->testService->getMyTest('done');
+
         $this->tab = [
             (object) [
                 'key' => 'available',
@@ -42,6 +35,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
+                'arrayToCount' => $this->myTests->total_tests,
             ],
             (object) [
                 'key' => 'done',
@@ -50,30 +44,39 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
+                'arrayToCount' => $this->allTestDone->total_tests,
             ],
         ];
-        $this->tabSelected = $this->tab[0]->key;
-
-        $this->myTests = $this->testService->getMyTest();
     }
 
     #[On('changeTab')]
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
+
+        if ($this->tabSelected === 'available') {
+            $this->myTests = $this->testService->getMyTest('available');
+        }
+        if ($this->tabSelected === 'done') {
+            $this->myTests = $this->testService->getMyTest('done');
+        }
     }
 
     #[On('search something')]
     function search(string $query)
     {
+        if ($this->tabSelected === 'available') {
+            $this->myTests = $this->testService->getMyTest('available', $query);
+        }
+        if ($this->tabSelected === 'done') {
+            $this->myTests = $this->testService->getMyTest('done', $query);
+        }
     }
 }; ?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
     <div class="px-8">
-        {{-- tab --}}
-
         <div class="flex flex-col gap-[30px]">
             <div class="flex gap-40 font-inter">
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
@@ -81,9 +84,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
-                @if ($this->searchFailed)
-                    <p>Test yang anda cari tidak tersedia!</p>
-                @elseif (empty($this->myTests))
+                @if ($this->myTests->total_tests === 0)
                     <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
                         <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Test.</p>
                         <x-icon-not-found />
@@ -91,13 +92,15 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="block w-[246px] py-[10px] text-[14px] text-white"
+                                class="block w-[246px] bg-blue-ui py-[10px] text-[14px] text-white"
                             >
                                 Lihat Test Lainnya
                             </x-buttons.primary-button>
                         </a>
                     </div>
-                @else
+                @endif
+
+                @if ($this->myTests->total_tests > 0)
                     @if ($this->tabSelected == 'available')
                         <livewire:components.available-card
                             :available-tests="$this->myTests"
@@ -105,7 +108,7 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     @else
                         <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
-                            <livewire:components.feedback-card />
+                            <livewire:components.feedback-card :myTests="$this->myTests" />
                         </div>
                     @endif
                 @endif

@@ -86,7 +86,7 @@
                         <x-buttons.primary-button
                             type="button"
                             :disabled="false"
-                            class="block min-h-10 w-[246px] py-3 text-[14px] text-white"
+                            class="block min-h-10 w-[246px] bg-blue-ui py-3 text-[14px] text-white"
                         >
                             Lihat Psikotes Digital Lainnya
                         </x-buttons.primary-button>

@@ -17,7 +17,7 @@ class IntelligenceTestResult extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['total_score', 'created_by'];
+    protected $fillable = ['total_score', 'created_by', 'interpretation'];
 
     public function purchasedTestUser(): BelongsTo
     {

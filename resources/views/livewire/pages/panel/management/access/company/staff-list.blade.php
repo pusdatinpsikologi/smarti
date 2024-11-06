@@ -195,11 +195,14 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                     <x-buttons.primary-button
                         x-on:click="showModalListStaff = true"
-                        class="ml-auto px-4 py-2.5 text-white"
+                        class="ml-auto bg-blue-ui px-4 py-2.5 text-white"
                     >
                         Lihat Peserta
                     </x-buttons.primary-button>
-                    <x-buttons.primary-button wire:click="redirectToAddStaffPage" class="ml-4 px-4 py-2.5 text-white">
+                    <x-buttons.primary-button
+                        wire:click="redirectToAddStaffPage"
+                        class="ml-4 bg-blue-ui px-4 py-2.5 text-white"
+                    >
                         Tambah Pengguna
                     </x-buttons.primary-button>
                 </hgroup>

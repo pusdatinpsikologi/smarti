@@ -79,21 +79,16 @@ new #[Layout('layouts.test-base')] class extends Component {
     <div class="col-span-6">
         <ul class="overflow-hidden rounded-xl border">
             @foreach ($this->listOfSubtest as $item)
-                <li class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
+                <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
                     <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
                         <x-icon-check class="h-4 w-4 text-teal-800" />
                     </span>
-                    <p class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui">
+                    <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
                         {{ $item->measuring_instrument }}
                         <span class="ml-auto text-xl font-semibold">
                             {{ $item->totalScore }}
                         </span>
                     </p>
-                    <span
-                        class="absolute right-4 top-1/2 ml-auto -translate-y-1/2 text-nowrap rounded-full bg-blue-100 px-[5.5px] text-[10px] font-medium text-blue-800"
-                    >
-                        Diatas Rata-rata
-                    </span>
                 </li>
             @endforeach
         </ul>
@@ -105,11 +100,11 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
             <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-            <p class="text-lg font-normal">Diatas rata-rata</p>
+            <p class="text-lg font-normal">{{ $test->interpretation }}</p>
         </fieldset>
 
         <div class="flex gap-[10px]">
-            <x-buttons.primary-button class="mt-7 px-4 py-3 text-white">
+            <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
                 {{ __('Lihat Laporan') }}
             </x-buttons.primary-button>
             <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3">

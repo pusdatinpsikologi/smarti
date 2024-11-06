@@ -122,7 +122,10 @@ new #[Layout('layouts.guest')] class extends Component {
                 Batal
             </button>
 
-            <x-buttons.primary-button class="rounded-lg px-4 py-2 text-white shadow-text-input" wire:click="startTest">
+            <x-buttons.primary-button
+                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
+                wire:click="startTest"
+            >
                 Ya, Mulai
             </x-buttons.primary-button>
         </div>

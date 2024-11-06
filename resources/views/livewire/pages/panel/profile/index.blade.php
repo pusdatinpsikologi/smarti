@@ -288,7 +288,7 @@ new #[Layout('layouts.app')] class extends Component {
     </x-cards.project-group-card>
 
     <div class="bottom-0">
-        <x-buttons.primary-button type="button" wire:click="goToEditPage" class="p-2 text-white">
+        <x-buttons.primary-button type="button" wire:click="goToEditPage" class="bg-blue-ui p-2 text-white">
             Edit Data Profile
         </x-buttons.primary-button>
     </div>

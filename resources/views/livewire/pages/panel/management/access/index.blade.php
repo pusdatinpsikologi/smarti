@@ -177,7 +177,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button
                         type="button"
                         wire:click="redirectToAddPage"
-                        class="rounded-lg px-3 py-[10px] text-[15px] font-semibold text-white"
+                        class="rounded-lg bg-blue-ui px-3 py-[10px] text-[15px] font-semibold text-white"
                     >
                         {{ __('Tambah Staff') }}
                     </x-buttons.primary-button>
@@ -223,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button
                         type="button"
                         wire:click="redirectToAddPage"
-                        class="rounded-lg px-3 py-[10px] text-[15px] font-semibold text-white"
+                        class="rounded-lg bg-blue-ui px-3 py-[10px] text-[15px] font-semibold text-white"
                     >
                         {{ __('Tambah Perusahaan') }}
                     </x-buttons.primary-button>

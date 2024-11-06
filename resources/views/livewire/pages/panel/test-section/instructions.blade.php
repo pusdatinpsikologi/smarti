@@ -18,6 +18,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public array $allSubtest;
     public $subtest;
     public $breadcrumbs = [];
+    public $is_use_camera;
 
     public function boot()
     {
@@ -36,6 +37,8 @@ new #[Layout('layouts.test-base')] class extends Component {
                 return $item->id === $subtestId;
             }),
         )[0];
+
+        $this->is_use_camera = $this->test->is_use_camera;
 
         $this->breadcrumbs = [
             (object) [
@@ -114,7 +117,10 @@ new #[Layout('layouts.test-base')] class extends Component {
                 Batal
             </button>
 
-            <x-buttons.primary-button class="rounded-lg px-4 py-2 text-white shadow-text-input" wire:click="startTest">
+            <x-buttons.primary-button
+                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
+                wire:click="startTest"
+            >
                 Ya, Mulai
             </x-buttons.primary-button>
         </div>
@@ -131,7 +137,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
         <figure class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800">
-            <video id="videoPreview" class="h-full w-full bg-white" autoplay x-show="isCameraActive"></video>
+            <video id="videoPreview" class="h-full w-full bg-white" autoplay></video>
         </figure>
 
         <dl>
@@ -247,7 +253,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="select-none px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="select-none bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test
@@ -256,17 +262,21 @@ new #[Layout('layouts.test-base')] class extends Component {
 </section>
 
 @script
-    {{--
-        <script>
+    <script>
+
         const videoPreview = document.getElementById('videoPreview');
-        try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        videoPreview.srcObject = stream;
-        const mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.start();
-        } catch (error) {
-        window.alert('Error starting recording:', error);
+
+        if ($wire.is_use_camera  === false) {
+            return;
         }
-        </script>
-    --}}
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            videoPreview.srcObject = stream;
+            const mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.start();
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
+    </script>
 @endscript

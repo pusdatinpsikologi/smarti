@@ -107,6 +107,8 @@ new #[Layout('layouts.guest')] class extends Component {
             <hr class="w-full" />
         </h4>
         <x-technical-implementation />
-        <x-buttons.primary-button wire:click="next" class="px-4 py-2 text-white">Lanjut</x-buttons.primary-button>
+        <x-buttons.primary-button wire:click="next" class="bg-blue-ui px-4 py-2 text-white">
+            Lanjut
+        </x-buttons.primary-button>
     </article>
 </section>

@@ -169,7 +169,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-bind:disabled="!isAgree"
             wire:click="startTest"
         >

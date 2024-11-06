@@ -302,7 +302,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full space-x-[10px]">
                 <x-buttons.primary-button
                     :disabled="$this->selectedQuestionType === null ? true : false"
-                    class="flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                    class="flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('selectInstructionsModalState')"
                 >
                     Pilih Instruksi
@@ -310,7 +310,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
-                    class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                    class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3  bg-blue-ui  text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('isCreateNewInstructions')"
                 >
                     Buat Instruksi Baru

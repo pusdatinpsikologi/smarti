@@ -328,7 +328,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 Batal
             </button>
-            <x-buttons.primary-button class="block px-6 py-3.5 text-white" type="button" wire:click="pay">
+            <x-buttons.primary-button class="block bg-blue-ui px-6 py-3.5 text-white" type="button" wire:click="pay">
                 Bayar
             </x-buttons.primary-button>
         </div>

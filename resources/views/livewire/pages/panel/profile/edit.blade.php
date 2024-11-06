@@ -217,7 +217,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             <x-buttons.primary-button
                                                 type="button"
                                                 wire:click="showPasswordModal"
-                                                class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 text-[10px] text-white"
+                                                class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 bg-blue-ui text-[10px] text-white"
                                             >
                                                 Ubah Password
                                             </x-buttons.primary-button>
@@ -255,7 +255,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                             </x-buttons.secondary-button>
                                                             <x-buttons.primary-button
                                                                 type="button"
-                                                                class="h-[38px] w-[75px] text-white"
+                                                                class="h-[38px] w-[75px] bg-blue-ui text-white"
                                                                 wire:click="cancelChangePassword"
                                                             >
                                                                 {{ __('Cancel') }}
@@ -331,7 +331,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                             </x-buttons.secondary-button>
                                                             <x-buttons.primary-button
                                                                 type="button"
-                                                                class="h-[38px] w-[75px] text-white"
+                                                                class="h-[38px] w-[75px] bg-blue-ui text-white"
                                                                 wire:click="cancelChangePassword"
                                                             >
                                                                 {{ __('Cancel') }}
@@ -491,7 +491,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <x-buttons.primary-button class="px-4 py-[14px] text-sm text-white">
+                <x-buttons.primary-button class="bg-blue-ui px-4 py-[14px] text-sm text-white">
                     {{ __('Perbaharui Data') }}
                 </x-buttons.primary-button>
 
