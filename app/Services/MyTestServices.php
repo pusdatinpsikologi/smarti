@@ -131,6 +131,11 @@ class MyTestServices
             'start_time' => $purchased_test_user->start_date,
             'end_time' => $purchased_test_user->end_date,
             'shift' => $purchased_test_user->purchasedTest->shift,
+            'total_question' => array_sum(
+                array_map(function ($subtest) {
+                    return $subtest['settings']['number_of_questions'] ?? 0;
+                }, $purchased_test_user->subtests)
+            ),
             'duration' => $purchased_test_user->purchasedTest->duration,
             'subtests' => array_map(
                 function ($subtest, $index) {
@@ -139,7 +144,7 @@ class MyTestServices
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
             ),
-            'total_score' => $purchased_test_user->purchasedTest->testIntelligenceResults->total_score ?? '',
+            'total_score' => $purchased_test_user->testIntelligenceResults->total_score ?? '',
         ];
 
         return $purchased_test;
@@ -260,9 +265,9 @@ class MyTestServices
         string $questionId,
         array|string $userAnswer
     ) {
-        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
 
-        $subtests = $purchased_test->users()->first()->pivot->subtests;
+        $subtests = $purchased_test->subtests;
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
         if ($subtestKey !== false) {
@@ -273,14 +278,16 @@ class MyTestServices
             }
         }
 
-        $purchased_test->users()->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->save();
 
         $purchased_test = array_map(
             function ($subtest, $index) {
                 return $this->getSubtestObject($subtest, $index);
             },
-            $purchased_test->users()->first()->pivot->subtests,
-            array_keys($purchased_test->users()->first()->pivot->subtests)
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
         );
 
         return $purchased_test;
@@ -288,8 +295,8 @@ class MyTestServices
 
     public function calculateSubtestScore(string $purchasedTestId, string $subtestId)
     {
-        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
-        $subtests = $purchased_test->users()->first()->pivot->subtests;
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
@@ -336,9 +343,9 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
@@ -346,9 +353,9 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
@@ -356,9 +363,9 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Induction') {
@@ -366,9 +373,9 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Visualization') {
@@ -376,9 +383,9 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
@@ -386,10 +393,11 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            $purchased_test->users()->updateExistingPivot($purchased_test->users()->first()->id, [
-                'subtests' => $subtests,
-                'status' => 'done',
-            ]);
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->status = 'done';
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->actual_end_date = new DateTime('now');
+            $purchased_test->save();
 
             $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
             $final_score = ceil($all_subtest_scores / 6);
@@ -401,7 +409,7 @@ class MyTestServices
     public function createIntelligenceTestResult($purchased_test, $total_score)
     {
         $participant_test_name = Auth::user()->name;
-        $purchased_test_user_id = $purchased_test->users()->first()->pivot->id;
+        $purchased_test_user_id = $purchased_test->id;
 
         $new_intelligence_test_result = IntelligenceTestResult::query()->create([
             'total_score' => $total_score,
@@ -416,9 +424,9 @@ class MyTestServices
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)
     {
-        $purchased_test = PurchasedTest::with('users')->where('app_id', $purchasedTestId)->first();
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtest = array_values(
-            array_filter($purchased_test->users()->first()->pivot->subtests, function ($item) use ($order) {
+            array_filter($purchased_test->subtests, function ($item) use ($order) {
                 return $item['order'] === $order;
             })
         )[0];

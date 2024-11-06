@@ -65,12 +65,12 @@ new #[Layout('layouts.test-base')] class extends Component {
         </ul>
 
         <p>
-            Jumlah Tes :
-            <strong class="font-semibold">60 Soal</strong>
+            Jumlah Soal :
+            <strong class="font-semibold">{{ $test->total_question }} Soal</strong>
         </p>
         <p>
             Total Waktu :
-            <strong class="font-semibold">58 menit</strong>
+            <strong class="font-semibold">{{ $test->duration }} menit</strong>
         </p>
     </article>
 

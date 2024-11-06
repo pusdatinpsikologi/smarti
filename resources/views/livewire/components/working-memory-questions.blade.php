@@ -1,18 +1,11 @@
 <div class="flex h-full w-full flex-nowrap gap-0 overflow-hidden">
-    <div class="w-full py-44 pl-12 pr-24">
-        <div>
+    <div class="m-auto w-full py-44 pl-12 pr-24">
+        <div class="absolute top-52">
             <x-badge name="Working Memory" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <br />
-        <h6 class="text-base font-semibold">Instruksi</h6>
-        <br />
-        <p>
-            {{-- {{ $questionInstruction }} --}}
-        </p>
-
         <div
             id="description_displayer"
-            class="mx-auto mt-16 grid aspect-square h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white shadow-text-input"
+            class="m-auto mt-16 grid aspect-square h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white shadow-text-input"
         >
             <p
                 id="working_memory_text"
