@@ -38,6 +38,7 @@ class DigitalPsychotestService
                         'shift' => $scheduled_test->shift,
                         'price' => $scheduled_test->basic_price,
                         'price_category' => $scheduled_test->pricing_category,
+                        'package_test_id' => $scheduled_test->package_test_id,
                     ]
                 )
                 ->all();
@@ -63,6 +64,7 @@ class DigitalPsychotestService
                         'shift' => $scheduled_test->shift,
                         'price' => $scheduled_test->basic_price,
                         'price_category' => $scheduled_test->pricing_category,
+                        'package_test_id' => $scheduled_test->package_test_id,
                     ]
                 )
                 ->all();

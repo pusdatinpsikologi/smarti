@@ -108,26 +108,15 @@
                                 <i class="block text-[9px] text-[#6B7280]">Belum termasuk Ppn 10%</i>
                             @endif
                         </div>
-                        @php
-                            $normalDetail = '/digital-psychotest/' . $test->id . '/detail';
-                            $packageDetail = '/digital-psychotest/package/' . $test->id . '/detail';
-                            $redirectRoute;
-                            if (isset($test?->package_test_id) && count($test?->package_test_id) > 0) {
-                                $redirectRoute = $packageDetail;
-                            } else {
-                                $redirectRoute = $normalDetail;
-                            }
-                        @endphp
 
-                        <a href="{{ $redirectRoute }}" wire:navigate>
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                            >
-                                Detail Tes
-                            </x-buttons.primary-button>
-                        </a>
+                        <x-buttons.primary-button
+                            type="button"
+                            :disabled="false"
+                            wire:click="moveToPageDetail('{{$test->package_test_id !== null ? 'package' : 'regular'}}', '{{$test->id}}')"
+                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                        >
+                            Detail Tes
+                        </x-buttons.primary-button>
                     </div>
                 @endif
             </div>

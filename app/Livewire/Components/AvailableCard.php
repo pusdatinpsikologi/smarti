@@ -54,4 +54,14 @@ class AvailableCard extends Component
     {
         return view('livewire.components.available-card');
     }
+
+    public function moveToPageDetail(string $testType, string $testId)
+    {
+        if ($testType === 'package') {
+            $this->redirectRoute('digital-psychotest/package/{id}/detail', [$testId], navigate: true);
+        }
+        if ($testType === 'regular') {
+            $this->redirectRoute('digital-psychotest/{id}/detail', [$testId], navigate: true);
+        }
+    }
 }
