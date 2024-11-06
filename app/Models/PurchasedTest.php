@@ -65,7 +65,7 @@ class PurchasedTest extends Model
     {
         return $this->belongsToMany(User::class, 'purchased_test_users')
             ->using(PurchasedTestUser::class)
-            ->withPivot('start_date', 'end_date', 'subtests')
+            ->withPivot('start_date', 'end_date', 'subtests', 'app_id', 'id', 'status')
             ->withTimestamps();
     }
 
@@ -75,16 +75,6 @@ class PurchasedTest extends Model
             ->using(ParticipantPurchasedTest::class)
             ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
-    }
-
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(PurchasedTest::class, 'parent_id');
-    }
-
-    public function children(): HasMany
-    {
-        return $this->hasMany(PurchasedTest::class, 'parent_id');
     }
 
     public function scheduledTests(): BelongsToMany

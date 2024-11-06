@@ -9,8 +9,8 @@ use App\Services\MyTestServices;
 new #[Layout('layouts.test-base')] class extends Component {
     private $testServices;
     public $testId;
+    public $test;
     public array $listOfSubtest;
-    public string $readingComprehensionScore;
     public $breadcrumbs = [];
 
     public function boot()
@@ -21,10 +21,8 @@ new #[Layout('layouts.test-base')] class extends Component {
     public function mount($id)
     {
         $this->testId = $id;
-        $this->listOfSubtest = $this->testServices->getAllSubtestbyTestId($this->testId);
-
-        $subtestScore = (int) Session::get('subtestScore');
-        $this->readingComprehensionScore = (string) $subtestScore;
+        $this->test = $this->testServices->getTestById($this->testId);
+        $this->listOfSubtest = $this->testServices->getTestById($this->testId)->subtests;
 
         $this->breadcrumbs = [
             (object) [
@@ -88,7 +86,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                     <p class="inline-flex w-full items-center pr-24 text-base font-medium text-black-ui">
                         {{ $item->measuring_instrument }}
                         <span class="ml-auto text-xl font-semibold">
-                            {{ $readingComprehensionScore }}
+                            {{ $item->totalScore }}
                         </span>
                     </p>
                     <span
@@ -106,7 +104,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </div>
 
         <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-            <h6 class="text-[50px] font-semibold leading-none text-blue-600">100</h6>
+            <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
             <p class="text-lg font-normal">Diatas rata-rata</p>
         </fieldset>
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTest;
 use App\Services\DateService;
 use DateTime;
@@ -123,7 +124,7 @@ class MyTestServices
         $purchased_test = PurchasedTest::with('users')->where('app_id', $id)->first();
 
         $purchased_test = (object) [
-            'id' => $purchased_test->app_id,
+            'id' => $purchased_test->users()->first()->pivot->app_id,
             'name' => $purchased_test->name,
             'code' => $purchased_test->code,
             'thumbnail' => $purchased_test->thumbnail,
@@ -139,6 +140,7 @@ class MyTestServices
                 $purchased_test->users()->first()->pivot->subtests,
                 array_keys($purchased_test->users()->first()->pivot->subtests)
             ),
+            'total_score' => $purchased_test->users()->first()->pivot->testIntelligenceResults->total_score ?? '',
         ];
         return $purchased_test;
     }
@@ -384,11 +386,32 @@ class MyTestServices
             $subtests[$subtestKey]['totalScore'] = $score;
             $subtests[$subtestKey]['isComplete'] = true;
 
-            dd($subtests);
-            $purchased_test
-                ->users()
-                ->updateExistingPivot($purchased_test->users()->first()->id, ['subtests' => $subtests]);
+            $purchased_test->users()->updateExistingPivot($purchased_test->users()->first()->id, [
+                'subtests' => $subtests,
+                'status' => 'done',
+            ]);
+
+            $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
+            $final_score = ceil($all_subtest_scores / 6);
+
+            $this->createIntelligenceTestResult($purchased_test, $final_score);
         }
+    }
+
+    public function createIntelligenceTestResult($purchased_test, $total_score)
+    {
+        $participant_test_name = Auth::user()->name;
+        $purchased_test_user_id = $purchased_test->users()->first()->pivot->id;
+
+        $new_intelligence_test_result = IntelligenceTestResult::query()->create([
+            'total_score' => $total_score,
+            'created_by' => $participant_test_name,
+        ]);
+
+        $new_intelligence_test_result->purchasedTestUser()->associate($purchased_test_user_id);
+        $new_intelligence_test_result->save();
+
+        return $new_intelligence_test_result;
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)

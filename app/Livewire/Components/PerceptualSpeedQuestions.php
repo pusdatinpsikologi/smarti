@@ -125,7 +125,7 @@ class PerceptualSpeedQuestions extends Component
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
 
-        $this->redirectRoute('my-test/{id}/instructions', [$this->testId], navigate: true);
+        $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
     }
 
     public function render()

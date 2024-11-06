@@ -10,13 +10,9 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('purchased_test_results', function (Blueprint $table) {
+        Schema::create('intelligence_test_results', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->foreign('user_id')->references('id')->on('users');
-            $table->unsignedBigInteger('participant_test_id')->nullable();
-            $table->foreign('participant_test_id')->references('id')->on('participant_tests');
             $table->unsignedBigInteger('purchased_test_user_id')->nullable();
             $table->foreign('purchased_test_user_id')->references('id')->on('purchased_test_users');
             $table->integer('total_score')->nullable();
@@ -32,6 +28,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchased_test_results');
+        Schema::dropIfExists('intelligence_test_results');
     }
 };
