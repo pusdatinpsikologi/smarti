@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,5 +27,10 @@ class PurchasedTestUser extends Pivot
     public function testIntelligenceResults(): HasOne
     {
         return $this->hasOne(IntelligenceTestResult::class, 'id');
+    }
+
+    public function purchasedTest(): BelongsTo
+    {
+        return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');
     }
 }

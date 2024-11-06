@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTest;
+use App\Models\PurchasedTestUser;
 use App\Services\DateService;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
@@ -70,24 +71,22 @@ class MyTestServices
 
     public function getMyTest()
     {
-        $purchased_test_query = PurchasedTest::with('users')
-            ->whereHas('users', function ($query) {
-                $query->where('user_id', Auth::user()->id);
-            })
+        $purchased_test_query = PurchasedTestUser::with('purchasedTest')
+            ->where('user_id', Auth::user()->id)
             ->paginate(20);
 
         $my_test = collect($purchased_test_query->items())
             ->transform(
                 fn($purchased_test) => (object) [
                     'id' => $purchased_test->app_id,
-                    'name' => $purchased_test->name,
-                    'code' => $purchased_test->code,
-                    'thumbnail' => $purchased_test->thumbnail,
-                    'description' => $purchased_test->description,
-                    'start_time' => $purchased_test->users()->first()->pivot->start_date,
-                    'end_time' => $purchased_test->users()->first()->pivot->end_date,
-                    'shift' => $purchased_test->shift,
-                    'duration' => $purchased_test->duration,
+                    'name' => $purchased_test->purchasedTest->name,
+                    'code' => $purchased_test->purchasedTest->code,
+                    'thumbnail' => $purchased_test->purchasedTest->thumbnail,
+                    'description' => $purchased_test->purchasedTest->description,
+                    'start_time' => $purchased_test->start_date,
+                    'end_time' => $purchased_test->end_date,
+                    'shift' => $purchased_test->purchasedTest->shift,
+                    'duration' => $purchased_test->purchasedTest->duration,
                     'subtests' => array_map(function ($subtest) {
                         return (object) [
                             'id' => $subtest['id'],
@@ -111,7 +110,7 @@ class MyTestServices
                                 ];
                             }, $subtest['questions']),
                         ];
-                    }, $purchased_test->users()->first()->pivot->subtests),
+                    }, $purchased_test->subtests),
                 ]
             )
             ->all();
@@ -121,27 +120,28 @@ class MyTestServices
 
     public function getTestById(string $id)
     {
-        $purchased_test = PurchasedTest::with('users')->where('app_id', $id)->first();
+        $purchased_test_user = PurchasedTestUser::with('purchasedTest')->where('app_id', $id)->first();
 
         $purchased_test = (object) [
-            'id' => $purchased_test->users()->first()->pivot->app_id,
-            'name' => $purchased_test->name,
-            'code' => $purchased_test->code,
-            'thumbnail' => $purchased_test->thumbnail,
-            'description' => $purchased_test->description,
-            'start_time' => $purchased_test->users()->first()->pivot->start_date,
-            'end_time' => $purchased_test->users()->first()->pivot->end_date,
-            'shift' => $purchased_test->shift,
-            'duration' => $purchased_test->duration,
+            'id' => $purchased_test_user->app_id,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'code' => $purchased_test_user->purchasedTest->code,
+            'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
+            'description' => $purchased_test_user->purchasedTest->description,
+            'start_time' => $purchased_test_user->start_date,
+            'end_time' => $purchased_test_user->end_date,
+            'shift' => $purchased_test_user->purchasedTest->shift,
+            'duration' => $purchased_test_user->purchasedTest->duration,
             'subtests' => array_map(
                 function ($subtest, $index) {
                     return $this->getSubtestObject($subtest, $index);
                 },
-                $purchased_test->users()->first()->pivot->subtests,
-                array_keys($purchased_test->users()->first()->pivot->subtests)
+                $purchased_test_user->subtests,
+                array_keys($purchased_test_user->subtests)
             ),
-            'total_score' => $purchased_test->users()->first()->pivot->testIntelligenceResults->total_score ?? '',
+            'total_score' => $purchased_test_user->purchasedTest->testIntelligenceResults->total_score ?? '',
         ];
+
         return $purchased_test;
     }
 

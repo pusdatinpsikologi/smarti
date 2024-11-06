@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('purchased_test_user_id')->nullable();
             $table->foreign('purchased_test_user_id')->references('id')->on('purchased_test_users');
             $table->integer('total_score')->nullable();
+            $table->enum('status', ['not_published', 'published', 'live'])->default('not_published');
             $table->timestamps();
             $table->string('created_by', length: 255)->nullable();
             $table->string('updated_by', length: 255)->nullable();
