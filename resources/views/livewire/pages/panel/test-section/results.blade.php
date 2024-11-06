@@ -76,7 +76,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     <br class="col-span-1" />
 
-    <article class="col-span-6">
+    <div class="col-span-6">
         <ul class="overflow-hidden rounded-xl border">
             @foreach ($this->listOfSubtest as $item)
                 <li class="relative flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
@@ -108,8 +108,15 @@ new #[Layout('layouts.test-base')] class extends Component {
             <p class="text-lg font-normal">Diatas rata-rata</p>
         </fieldset>
 
-        <x-buttons.primary-button class="mt-7 px-4 py-2 text-white">Lihat Laporan</x-buttons.primary-button>
-    </article>
+        <div class="flex gap-[10px]">
+            <x-buttons.primary-button class="mt-7 px-4 py-3 text-white">
+                {{ __('Lihat Laporan') }}
+            </x-buttons.primary-button>
+            <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3">
+                {{ __('Berikan Tanggapan') }}
+            </x-buttons.primary-button>
+        </div>
+    </div>
 
     <br class="col-span-1" />
 </section>

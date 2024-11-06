@@ -113,6 +113,9 @@ Route::middleware('auth')->group(function () {
         );
 
         Volt::route('my-test/{id}/results', 'pages.panel.test-section.results')->name('my-test/{id}/results');
+        Volt::route('my-test/{id}/live-results', 'pages.panel.test-section.live-results')->name(
+            'my-test/{id}/live-results'
+        );
 
         Volt::route('my-test/{id}/feedback', 'pages.panel.test-section.feedback')->name('my-test/{id}/feedback');
     });
