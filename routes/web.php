@@ -68,6 +68,10 @@ Route::middleware('auth')->group(function () {
             'digital-psychotest/{id}/detail'
         );
 
+        Volt::route('digital-psychotest/package/{id}/detail', 'pages.panel.digital-psychotest.package.detail')->name(
+            'digital-psychotest/package/{id}/detail'
+        );
+
         Volt::route('digital-psychotest/{id}/detail/confirmation', 'pages.panel.digital-psychotest.confirmation')->name(
             'digital-psychotest/{id}/detail/confirmation'
         );
@@ -76,9 +80,19 @@ Route::middleware('auth')->group(function () {
             'digital-psychotest/{id}/detail/payment'
         );
 
+        Volt::route(
+            'digital-psychotest/package/{id}/detail/payment',
+            'pages.panel.digital-psychotest.package.payment'
+        )->name('digital-psychotest/package/{id}/detail/payment');
+
         Volt::route('digital-psychotest/{id}/detail/status', 'pages.panel.digital-psychotest.status')->name(
             'digital-psychotest/{id}/detail/status'
         );
+
+        Volt::route(
+            'digital-psychotest/package/{id}/detail/status',
+            'pages.panel.digital-psychotest.package.status'
+        )->name('digital-psychotest/package/{id}/detail/status');
     });
 
     Route::middleware('permission:view-my-test')->group(function () {
