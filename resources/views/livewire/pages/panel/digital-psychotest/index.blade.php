@@ -24,6 +24,14 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotest();
+        $dummyPackage = (object) [
+            'title' => 'Tes Intelegensi (IQ)',
+            'date' => '19 Agustus 2024',
+            'time' => '09:00-10:00 WIB',
+        ];
+        foreach ($this->availableTests as $key => $item) {
+            $this->availableTests[$key]->package_test_id = [$dummyPackage, $dummyPackage];
+        }
     }
 
     #[On('search something')]
