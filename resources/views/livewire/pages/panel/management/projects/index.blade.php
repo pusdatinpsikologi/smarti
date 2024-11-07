@@ -98,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
                             style="background-image: url('{{ $project->thumbnail }}')"
                         ></div>
                         <div class="flex flex-1 flex-col px-5 py-3">
-                            <div class="text-xs font-normal text-[#6B7280]">
+                            <div class="text-xs font-normal text-secondary-gray">
                                 <h3 class="text-base font-semibold text-[#1F2937]">{{ $project->name }}</h3>
                                 <p>
                                     {{ $project->code }}

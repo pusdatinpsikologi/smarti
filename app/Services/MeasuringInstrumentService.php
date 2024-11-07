@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\DTO\MeasuringInstrument\CreateInstruction;
 use App\DTO\MeasuringInstrument\CreateMeasuringInstrument;
 use App\Models\MeasuringInstrument;
 use App\Models\Question;
 use App\Models\QuestionCategory;
+use Illuminate\Support\Facades\Auth;
 
 class MeasuringInstrumentService
 {
@@ -129,6 +131,7 @@ class MeasuringInstrumentService
         $new_measuring_instrument = MeasuringInstrument::query()->create([
             'name' => $formData->name,
             'code' => $this->generateMeasuringInstrumentCode($formData->questionType),
+            'created_by' => Auth::user()->name,
         ]);
 
         $questionCategoryId = QuestionCategory::whereCuid($formData->questionCategoryId)->first()->id;
@@ -143,5 +146,23 @@ class MeasuringInstrumentService
 
         $new_measuring_instrument->questions()->attach($questionIds);
         return $new_measuring_instrument;
+    }
+
+    public function createInstruction(CreateInstruction $formData)
+    {
+        $new_instruction = QuestionCategory::query()->create([
+            'instruction_title' => $formData->instructionTitle,
+            'instruction_description' => $formData->instructionDescription,
+            'sample_question_description' => $formData->sampleQuestionDescription,
+            'type' => $formData->questionType,
+            'created_by' => Auth::user()->name,
+        ]);
+
+        return (object) [
+            'id' => $new_instruction->app_id,
+            'title' => $new_instruction->instruction_title,
+            'description' => $new_instruction->instruction_description,
+            'sample_question_description' => $new_instruction->sample_question_description,
+        ];
     }
 }

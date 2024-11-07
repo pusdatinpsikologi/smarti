@@ -14,7 +14,7 @@ document.addEventListener('alpine:init', () => {
                 editor = new Editor({
                     editorProps: {
                         attributes: {
-                            class: 'h-auto border-t-[1px] p-2 focus:outline-none',
+                            class: 'h-auto border-t-[1px] p-2 focus:outline-none text-secondary-gray text-sm',
                         },
                     },
                     element: element,

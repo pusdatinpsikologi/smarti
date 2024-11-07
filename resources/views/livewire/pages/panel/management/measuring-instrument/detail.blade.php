@@ -62,15 +62,15 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">{{ $this->measuringInstrument->name }}</h2>
     <div class="flex w-full">
         <div class="mr-[107px]">
-            <p class="text-xs text-[#6B7280]">Kode Alat Ukur</p>
+            <p class="text-xs text-secondary-gray">Kode Alat Ukur</p>
             <p class="text-xl font-semibold">{{ $this->measuringInstrument->code }}</p>
         </div>
         <div class="mr-[30px]">
-            <p class="text-xs text-[#6B7280]">Tipe Soal</p>
+            <p class="text-xs text-secondary-gray">Tipe Soal</p>
             <p class="text-xl font-semibold">{{ $this->measuringInstrument->type }}</p>
         </div>
         <div>
-            <p class="text-xs text-[#6B7280]">Update Terakhir</p>
+            <p class="text-xs text-secondary-gray">Update Terakhir</p>
             <p class="text-xl font-semibold">
                 <span class="font-normal">{{ $this->getLastUpdatedAt($this->measuringInstrument->updated_at) }}</span>
             </p>
@@ -91,7 +91,7 @@ new #[Layout('layouts.app')] class extends Component {
             <hr class="my-5" />
             <div class="">
                 <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
-                {{ $this->measuringInstrument->sample_question_description }}
+                {!! $this->measuringInstrument->sample_question_description !!}
             </div>
         </div>
     </x-cards.project-group-card>
@@ -102,7 +102,7 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <div class="w-full space-y-[15px]">
             @foreach ($this->measuringInstrument->questions as $question)
-                <div class="even:bg-soft-blue-sky h-fit w-full cursor-pointer rounded-xl border odd:bg-white">
+                <div class="h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-soft-blue-sky">
                     <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                         <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                             <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
@@ -110,7 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex h-full w-full items-center overflow-hidden p-5">
                             <div class="flex min-w-0 flex-1 gap-x-5">
                                 <div class="h-full shrink-0 pr-[13px]">
-                                    <p class="text-xs text-[#4e586d]" class="min-w-[130px] text-xs text-[#6B7280]">
+                                    <p class="text-xs text-[#4e586d]" class="min-w-[130px] text-xs text-secondary-gray">
                                         Kode Soal
                                     </p>
                                     <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
                                 <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-                                    <p class="text-xs text-[#6B7280]">Soal</p>
+                                    <p class="text-xs text-secondary-gray">Soal</p>
                                     <div
                                         class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                     >
@@ -126,7 +126,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                                 <div class="h-full shrink-0 pr-[42px]">
-                                    <p class="min-w-[110px] text-xs text-[#6B7280]">Level</p>
+                                    <p class="min-w-[110px] text-xs text-secondary-gray">Level</p>
                                     <p class="mt-px text-[20px] font-semibold">{{ $question->level }}</p>
                                 </div>
                             </div>
@@ -141,12 +141,11 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </x-cards.project-group-card>
     <div class="flex items-center gap-x-[10px]">
-        <button
-            class="mt-5 h-fit w-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white"
-            wire:click="debug"
-        >
+        <button class="mt-5 h-fit w-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white">
             Edit Alat Ukur
         </button>
-        <button class="ml-[10px] mt-5 h-fit w-fit px-3 py-3 text-[15px] text-[#6B7280]">Kembali Ke Alat Ukur</button>
+        <button class="ml-[10px] mt-5 h-fit w-fit px-3 py-3 text-[15px] text-secondary-gray">
+            Kembali Ke Alat Ukur
+        </button>
     </div>
 </div>

@@ -27,14 +27,14 @@
                 <input
                     type="text"
                     name="multiple_choice_text"
-                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
                 />
             </div>
             <div class="col-span-7 text-sm font-medium">
                 <input
                     type="text"
                     name="multiple_choice_text"
-                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
                 />
             </div>
             <div class="flex items-center justify-center">
@@ -60,14 +60,14 @@
             <input
                 type="text"
                 name="multiple_choice_text"
-                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
             />
         </div>
         <div class="col-span-7 text-sm font-medium">
             <input
                 type="text"
                 name="multiple_choice_text"
-                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
             />
         </div>
         <div class="flex items-center justify-center">
@@ -78,5 +78,5 @@
     <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="debug">
         Simpan Soal Baru
     </button>
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]">Batal</button>
+    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
 </div>

@@ -29,7 +29,7 @@
                                 {{-- {{ $test->name }} --}}
                                 Tes Minat Karir
                             </h1>
-                            <p class="text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
+                            <p class="text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
                         </div>
                         <p class="text-sm font-normal">
                             {{-- {{ $test->description }} --}}
@@ -117,24 +117,24 @@
                         <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
                         <div class="flex w-full gap-x-[60px]">
                             <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
                                 <p class="font-mediumt- text-sm text-[#1F2937]">12346758699</p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-[#6B7280]">Perusahaan</h3>
+                                <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
                                 <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-[#6B7280]">Nomor Transaksi</h3>
+                                <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
                                 <p class="text-sm font-medium text-[#1F2937]">123456789</p>
                             </div>
                             <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
+                                <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
                                 <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
                                 <input type="hidden" value="{{ 7200 }}" />
                             </div>
                         </div>
-                        <div class="text-xs font-normal text-[#6B7280]">
+                        <div class="text-xs font-normal text-secondary-gray">
                             <h3>Total Bayar</h3>
                             <div class="flex gap-x-5">
                                 <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
@@ -205,7 +205,7 @@
                                         </div>
                                         <p
                                             {{-- absolute left-[25px] top-[80px] --}}
-                                            class="mt-2 text-[10px] font-light text-[#6B7280]"
+                                            class="mt-2 text-[10px] font-light text-secondary-gray"
                                         >
                                             Voucher Tersedia
                                         </p>
@@ -214,11 +214,11 @@
                                         <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
                                         <div class="mt-[14px] flex gap-x-10">
                                             <span class="shrink-0">
-                                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
                                                 <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
                                             </span>
                                             <span class="shrink-0">
-                                                <h3 class="text-xs font-normal text-[#6B7280]">Kode Tes</h3>
+                                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
                                                 <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
                                             </span>
                                         </div>
@@ -275,9 +275,9 @@
                             {{-- {{ $test->name }} --}}
                             Tes Minat Karir
                         </h1>
-                        <p class="text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
+                        <p class="text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
                     </div>
-                    <p class="text-sm font-normal text-[#6B7280]">
+                    <p class="text-sm font-normal text-secondary-gray">
                         {{-- {{ $test->description }} --}}
                         Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
                         kemampuan verbal, numerik, dan spasial.
@@ -335,35 +335,35 @@
                 </div>
                 <div class="mt-5 grid w-full grid-cols-3 gap-3">
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Nama</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Nama</h3>
                         <p class="text-sm font-medium text-[#1F2937]">Dewi Ariyani</p>
                     </div>
                     <div class="col-span-2">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Perusahaan</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
                         <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Nomor Transaksi</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
                         <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Tanggal Transaksi</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Tanggal Transaksi</h3>
                         <p class="font-mediumt- text-sm text-[#1F2937]">12/08/2024</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">No Tagihan</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">No Tagihan</h3>
                         <p class="font-mediumt- text-sm text-[#1F2937]">1234/TES/199827</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Channel Pembayaran</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Channel Pembayaran</h3>
                         <p class="font-mediumt- text-sm text-[#1F2937]">Bank BCA</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Akun Virtual</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Akun Virtual</h3>
                         <p class="text-sm font-medium text-[#1F2937]">1234552678882</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-[#6B7280]">Batas Waktu Pembayaran</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
                         <p class="text-sm font-bold text-[#991B1B]" id="timer-modal">03:01:28</p>
                     </div>
                 </div>

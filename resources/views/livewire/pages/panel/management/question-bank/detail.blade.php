@@ -51,17 +51,17 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="mt-[10px] pb-8 font-quicksand text-3xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
     <div class="flex w-full">
         <div class="mr-[107px]">
-            <p class="text-xs text-[#6B7280]">Level</p>
+            <p class="text-xs text-secondary-gray">Level</p>
             <p class="text-xl font-semibold">{{ $this->question->level }}</p>
         </div>
         <div class="mr-[30px]">
-            <p class="text-xs text-[#6B7280]">Tipe Soal</p>
+            <p class="text-xs text-secondary-gray">Tipe Soal</p>
             <p class="text-xl font-semibold">
                 {{ $this->question->type == '' ? 'Belum Tersedia' : $this->question->type }}
             </p>
         </div>
         <div>
-            <p class="text-xs text-[#6B7280]">Update Terakhir</p>
+            <p class="text-xs text-secondary-gray">Update Terakhir</p>
             <p class="text-xl font-semibold">
                 <span class="font-normal">
                     {{ $this->dateService->getFormattedDates($this->question->updated_at) }}
@@ -77,14 +77,14 @@ new #[Layout('layouts.app')] class extends Component {
     </x-cards.project-group-card>
     <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
         <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
-            <p class="text-xs text-[#6B7280]">Tipe</p>
+            <p class="text-xs text-secondary-gray">Tipe</p>
             <p class="text-xl font-semibold text-[#1F2937]">
                 {{ $this->question->attachment === null ? 'Text' : 'Gambar' }}
             </p>
         </div>
         <div class="flex h-fit w-full items-center rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
             @if (empty($this->question->choices->items))
-                <p class="text-dark-green relative font-bold">
+                <p class="relative font-bold text-dark-green">
                     {{ $this->question->choices->answer }}
                     <span class="absolute left-[110%] rounded-full bg-[#CCFBF1] p-1">
                         <x-icon-check class="h-3 w-3 text-tertiary-green" />
@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:key="choice-{{ $item->id }}"
                             @class([
                                 'relative',
-                                'text-dark-green font-bold' => $item->checked,
+                                'font-bold text-dark-green' => $item->checked,
                             ])
                         >
                             {{ ucfirst($item->text) }}
@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
         <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="debug">
             Edit Soal
         </button>
-        <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]" wire:click="backToPreviousPage">
+        <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray" wire:click="backToPreviousPage">
             Kembali Ke Bank Soal
         </button>
     </div>

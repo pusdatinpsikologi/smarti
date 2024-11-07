@@ -105,7 +105,7 @@
                                 <span class="text-[20px] text-blue-ui">
                                     @currency($test->price)
                                 </span>
-                                <i class="block text-[9px] text-[#6B7280]">Belum termasuk Ppn 10%</i>
+                                <i class="block text-[9px] text-secondary-gray">Belum termasuk Ppn 10%</i>
                             @endif
                         </div>
 

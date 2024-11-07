@@ -65,7 +65,7 @@
             placeholder="Deskripsikan Jawaban"
             wire:model="answer"
             {{ $this->isLockAnswer ? '' : 'disabled' }}
-            class="{{ $this->isLockAnswer ? 'text-[#6B7280]' : 'bg-[#F8FAFC] text-[#D1D5DB] shadow-sm backdrop-blur-lg' }} mr-5 w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium"
+            class="{{ $this->isLockAnswer ? 'text-secondary-gray' : 'bg-[#F8FAFC] text-[#D1D5DB] shadow-sm backdrop-blur-lg' }} mr-5 w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium"
             />
             </div>
         --}}
@@ -75,5 +75,5 @@
     <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="save">
         Simpan Soal Baru
     </button>
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]">Batal</button>
+    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
 </div>

@@ -135,16 +135,16 @@ new #[Layout('layouts.app')] class extends Component {
             :border="true"
             :classNames="['card' => 'bg-white flex flex-col justify-between border-[#E5E7EB]']"
         >
-            <h3 class="text-sm font-semibold text-[#6B7280]">Nama Lengkap</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
             <p class="text-lg font-bold">{{ $this->name }}</p>
             <div class="mt-[30px] flex w-full">
                 <div class="flex-1">
-                    <h3 class="text-sm font-semibold text-[#6B7280]">Email</h3>
+                    <h3 class="text-sm font-semibold text-secondary-gray">Email</h3>
                     <p class="text-lg font-bold">{{ $this->email }}</p>
                 </div>
                 <div class="flex flex-1 justify-between">
                     <span class="">
-                        <h3 class="text-sm font-semibold text-[#6B7280]">Pasword</h3>
+                        <h3 class="text-sm font-semibold text-secondary-gray">Pasword</h3>
                         <input type="password" class="border-none p-0 text-lg font-bold" disabled value="password" />
                     </span>
                     <x-buttons.primary-button
@@ -165,40 +165,40 @@ new #[Layout('layouts.app')] class extends Component {
         :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
     >
         <span>
-            <h3 class="text-sm font-semibold text-[#6B7280]">Nomor Ponsel</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
             <p class="text-lg font-bold">{{ $this->phoneNumber ?? '-' }}</p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-[#6B7280]">Jenis Kelamin</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Jenis Kelamin</h3>
             <p class="text-lg font-bold">{{ $this->gender ?? '-' }}</p>
         </span>
 
         <span>
-            <h3 class="text-sm font-semibold text-[#6B7280]">Tenpat Lahir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Tenpat Lahir</h3>
             <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-[#6B7280]">Tanggal Lahir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
             <p class="text-lg font-bold">{{ $this->birthdate ?? '-' }}</p>
         </span>
         <span>
-            <h3 class="text-sm font-semibold text-[#6B7280]">Pendidikan Terakhir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Pendidikan Terakhir</h3>
             <p class="text-lg font-bold">{{ $this->lastEducation ?? '-' }}</p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-[#6B7280]">Jurusan</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Jurusan</h3>
             <p class="text-lg font-bold">{{ $this->major ?? '-' }}</p>
         </span>
         <span class="col-span-2">
-            <h3 class="text-sm font-semibold text-[#6B7280]">Alamat Lengkap</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
             <p class="text-lg font-bold">{{ $this->personalAddress ?? '-' }}</p>
         </span>
         <span>
-            <h3 class="text-sm font-semibold text-[#6B7280]">Provinsi</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
             <p class="text-lg font-bold">{{ $this->personalProvince ?? '-' }}</p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-[#6B7280]">Kota</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
             <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
         </span>
     </x-cards.project-group-card>
@@ -210,29 +210,29 @@ new #[Layout('layouts.app')] class extends Component {
             :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
         >
             <span class="col-span-2">
-                <h3 class="text-sm font-semibold text-[#6B7280]">Nama Perusahaan</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
                 <p class="text-lg font-bold">{{ $this->companyName ?? '-' }}</p>
             </span>
 
             <span>
-                <h3 class="text-sm font-semibold text-[#6B7280]">Jabatan di Perusahaan</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Jabatan di Perusahaan</h3>
                 <p class="text-lg font-bold">{{ $this->positionInCompany ?? '-' }}</p>
             </span>
             <span class="border-l pl-[30px]">
-                <h3 class="text-sm font-semibold text-[#6B7280]">Industri</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Industri</h3>
                 <p class="text-lg font-bold">{{ $this->sector ?? '-' }}</p>
             </span>
 
             <span>
-                <h3 class="text-sm font-semibold text-[#6B7280]">Provinsi</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
                 <p class="text-lg font-bold">Jawa barat</p>
             </span>
             <span class="border-l pl-[30px]">
-                <h3 class="text-sm font-semibold text-[#6B7280]">Kota</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
                 <p class="text-lg font-bold">Bekasi</p>
             </span>
             <span class="col-span-2">
-                <h3 class="text-sm font-semibold text-[#6B7280]">Alamat Lengkap</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
                 <p class="text-lg font-bold">Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424</p>
             </span>
         </x-cards.project-group-card>
@@ -255,13 +255,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex h-full w-full items-center overflow-hidden p-5">
                         <div class="flex min-w-0 flex-1 gap-x-5">
                             <div class="h-full w-[220px] shrink-0 pr-[13px]">
-                                <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-[#6B7280]">
+                                <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
                                     Nama Dokumen
                                 </p>
                                 <p class="mt-px text-[20px] font-semibold text-[#1F2937]">KTP</p>
                             </div>
                             <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-                                <p class="text-xs text-[#6B7280]">Nama File</p>
+                                <p class="text-xs text-secondary-gray">Nama File</p>
                                 <p
                                     class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                 >
@@ -269,11 +269,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                             <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
-                                <p class="text-xs text-[#6B7280]">Size</p>
+                                <p class="text-xs text-secondary-gray">Size</p>
                                 <p class="mt-px text-[20px] font-semibold text-[#1F2937]">30kb</p>
                             </div>
                             <div class="h-full w-fit shrink-0">
-                                <p class="min-w-[125px] text-xs text-[#6B7280]">Dibuat</p>
+                                <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
                                 <p class="mt-px text-[20px] font-semibold text-[#1F2937]">01/10/24</p>
                             </div>
                         </div>

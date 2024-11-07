@@ -18,7 +18,7 @@ class MeasuringInstrument extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['code', 'name'];
+    protected $fillable = ['code', 'name', 'created_by', 'updated_by'];
 
     public function questionCategories(): BelongsTo
     {

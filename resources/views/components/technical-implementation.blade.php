@@ -1,4 +1,4 @@
-<ol {{ $attributes->merge(['class' => 'ml-5 list-decimal text-tertiary-gray']) }}>
+<ol {{ $attributes->merge(['class' => 'ml-5 list-decimal text-secondary-gray']) }}>
     <li>Mohon gunakan browser Mozilla Firefox atau Google Chrome versi terbaru.</li>
     <li>
         Spesifikasi minimum Laptop/PC

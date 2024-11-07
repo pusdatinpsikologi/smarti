@@ -58,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component {
             {{--
                 <div
                 x-on:click="isDropdownOpen = !isDropdownOpen"
-                class="relative flex h-[38px] cursor-pointer items-center rounded-lg border bg-white px-4 text-[15px] font-medium text-[#6B7280]"
+                class="relative flex h-[38px] cursor-pointer items-center rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
                 >
                 <p class="mr-5">{{ $this->selectedCompany }}</p>
                 <x-icon-chevrons-up-down class="h-4 w-4" />
@@ -103,8 +103,10 @@ new #[Layout('layouts.app')] class extends Component {
                             <h1 class="text-base font-semibold">
                                 {{ $purchased_test->name }}
                             </h1>
-                            <p class="text-xs font-normal text-[#6B7280]">Kode Tes: {{ $purchased_test->code }}</p>
-                            <p class="text-xs font-normal text-[#6B7280]">
+                            <p class="text-xs font-normal text-secondary-gray">
+                                Kode Tes: {{ $purchased_test->code }}
+                            </p>
+                            <p class="text-xs font-normal text-secondary-gray">
                                 {{ $purchased_test->company_name }}
                             </p>
                         </div>

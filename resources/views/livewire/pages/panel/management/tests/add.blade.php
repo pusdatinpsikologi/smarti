@@ -386,7 +386,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 x-on:click="isCollapsed = ! isCollapsed"
                             >
                                 <p
-                                    class="{{ ! empty($component->subtest) ? 'text-blue-ui' : 'text-[#6B7280]' }} text-[15px] font-medium"
+                                    class="{{ ! empty($component->subtest) ? 'text-blue-ui' : 'text-secondary-gray' }} text-[15px] font-medium"
                                 >
                                     {{ $component->name }}
                                 </p>
@@ -490,7 +490,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 :disabled="false"
-                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
             >
                 Batal
             </x-buttons.primary-button>
@@ -667,7 +667,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:model="measuringInstrumentData.{{ $this->selectedMeasuringInstruments }}.question_type"
                                 value="Pilihan ganda dengan bacaan"
                                 disabled
-                                class="w-full select-none rounded-lg border border-gray-200 bg-[#E5E7EB] px-4 py-2.5 text-[#6B7280] shadow-text-input"
+                                class="w-full select-none rounded-lg border border-gray-200 bg-[#E5E7EB] px-4 py-2.5 text-secondary-gray shadow-text-input"
                             />
                             @if ($this->selectedTestComponents == 'Working Memory(WM)')
                                 <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
@@ -686,7 +686,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <div class="flex flex-1 items-center">
                         <div class="w-full border-b border-[#ADDBFF]">
-                        <p class="text-15 my-[14px] font-medium text-[#6B7280]">
+                        <p class="text-15 my-[14px] font-medium text-secondary-gray">
                         {{ $this->measuringInstrumentData[$key]->question_type }}
                         </p>
                         </div>
@@ -700,10 +700,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 {{-- border --}}
-                <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-[#6B7280]">
-                    <span class="h-[1px] w-full bg-[#6B7280]"></span>
+                <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
                     <p class="text-base font-medium">Pengaturan</p>
-                    <span class="h-[1px] w-full bg-[#6B7280]"></span>
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
                 </div>
 
                 {{-- settings --}}
@@ -784,7 +784,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="button"
                         :disabled="false"
                         wire:click="resetSubtestData"
-                        class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+                        class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
                     >
                         Batal
                     </x-buttons.primary-button>

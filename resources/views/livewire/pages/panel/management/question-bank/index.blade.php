@@ -235,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     @if ($this->tabSelected == 'questions_bank' && empty($this->list_of_question))
         <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
-            <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Data Soal</p>
+            <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Data Soal</p>
             <x-dynamic-component :component="'icon-empty-questions'" />
             <x-buttons.primary-button
                 type="button"
@@ -307,7 +307,10 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 <div class="flex min-w-0 flex-1 gap-x-5">
                                     <div class="h-full shrink-0 pr-[13px]">
-                                        <p class="text-xs text-[#4e586d]" class="min-w-[130px] text-xs text-[#6B7280]">
+                                        <p
+                                            class="text-xs text-[#4e586d]"
+                                            class="min-w-[130px] text-xs text-secondary-gray"
+                                        >
                                             Kode Soal
                                         </p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
@@ -317,17 +320,17 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div
                                         class="mt-px h-full min-w-0 max-w-full shrink grow overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                     >
-                                        <p class="text-xs text-[#6B7280]">Soal</p>
+                                        <p class="text-xs text-secondary-gray">Soal</p>
                                         {!! $question->description !!}
                                     </div>
                                     <div class="h-full min-w-[170px] shrink-0 pr-[36px]">
-                                        <p class="text-xs text-[#6B7280]">Tipe Soal</p>
+                                        <p class="text-xs text-secondary-gray">Tipe Soal</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
                                             {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
                                         </p>
                                     </div>
                                     <div class="h-full shrink-0 pr-[42px]">
-                                        <p class="min-w-[110px] text-xs text-[#6B7280]">Level</p>
+                                        <p class="min-w-[110px] text-xs text-secondary-gray">Level</p>
                                         <p
                                             @class([
                                                 'mt-px text-[20px] font-semibold',
@@ -371,7 +374,10 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex h-full w-full items-center overflow-hidden p-5">
                                 <div class="flex min-w-0 flex-1 gap-x-5">
                                     <div class="h-full shrink-0 pr-[13px]">
-                                        <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-[#6B7280]">
+                                        <p
+                                            class="text-xs text-[#4e586d]"
+                                            class="min-w-[150px] text-xs text-secondary-gray"
+                                        >
                                             Kode Alat Ukur
                                         </p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
@@ -379,7 +385,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         </p>
                                     </div>
                                     <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-                                        <p class="text-xs text-[#6B7280]">Alat Ukur</p>
+                                        <p class="text-xs text-secondary-gray">Alat Ukur</p>
                                         <p
                                             class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                         >
@@ -387,13 +393,13 @@ new #[Layout('layouts.app')] class extends Component {
                                         </p>
                                     </div>
                                     <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
-                                        <p class="text-xs text-[#6B7280]">Total Soal</p>
+                                        <p class="text-xs text-secondary-gray">Total Soal</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
                                             {{ $measuring_instrument->total_question }}
                                         </p>
                                     </div>
                                     <div class="h-full shrink-0 pr-[42px]">
-                                        <p class="min-w-[175px] text-xs text-[#6B7280]">Update Terakhir</p>
+                                        <p class="min-w-[175px] text-xs text-secondary-gray">Update Terakhir</p>
                                         <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
                                             {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>

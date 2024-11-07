@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         <div class="flex w-fit flex-col items-center justify-center gap-y-4">
             <button
-                class="border-tertiary-red text-tertiary-red flex items-center justify-center gap-x-[10px] rounded-lg border bg-transparent px-3 py-3 text-[15px] font-medium"
+                class="flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red"
             >
                 <x-icon-trash-2 class="text-tertiary-red" />
                 Hapus Proyek
@@ -127,7 +127,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 items-center gap-x-2">
                     <x-icon-user class="h-4 w-4" />
                     <div class="">
-                        <p class="text-xs text-[#6B7280]">{{ $staff->roles[0]->name }}</p>
+                        <p class="text-xs text-secondary-gray">{{ $staff->roles[0]->name }}</p>
                         <p class="text-sm font-medium text-[#1F2937]">{{ $staff->name }}</p>
                     </div>
                 </div>
@@ -136,12 +136,12 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <table class="mt-[30px] min-w-full text-[15px] font-medium">
         <x-tables.table-header>
-            <th class="min-w-[110px] py-4 pl-5 text-start text-[#6B7280]">Kode Tes</th>
-            <th class="min-w-[283px] max-w-fit pl-4 text-start text-[#6B7280]">Nama Tes</th>
-            <th class="min-w-[140px] pl-4 text-start text-[#6B7280]">Harga</th>
-            <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Shift</th>
-            <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Jadwal Tes</th>
-            <th class="min-w-[100px] pl-4 text-start text-[#6B7280]">Status</th>
+            <th class="min-w-[110px] py-4 pl-5 text-start text-secondary-gray">Kode Tes</th>
+            <th class="min-w-[283px] max-w-fit pl-4 text-start text-secondary-gray">Nama Tes</th>
+            <th class="min-w-[140px] pl-4 text-start text-secondary-gray">Harga</th>
+            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Shift</th>
+            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Jadwal Tes</th>
+            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Status</th>
         </x-tables.table-header>
 
         <x-tables.table-body class="">

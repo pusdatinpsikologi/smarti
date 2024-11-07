@@ -7,13 +7,13 @@
         <input
             type="text"
             name="multiple_choice_text"
-            class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+            class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
         />
         <div class="relative mt-5 w-full">
             <p class="mb-[10px] text-sm font-semibold">Konten Bacaan (ID : 987161)</p>
             <x-tiptap-editor wire:model="content"></x-tiptap-editor>
             <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                <x-icon-send class="text-[#6B7280]" />
+                <x-icon-send class="text-secondary-gray" />
             </button>
         </div>
     </x-cards.project-group-card>
@@ -37,11 +37,11 @@
             <div class="w-full rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] *:mb-5">
                 <div class="flex w-full">
                     <div class="mr-[72px]">
-                        <p class="text-xs font-normal text-[#6B7280]">Kode Soal</p>
+                        <p class="text-xs font-normal text-secondary-gray">Kode Soal</p>
                         <p class="text-lg font-semibold">SO0129345</p>
                     </div>
                     <div class="">
-                        <p class="text-xs font-normal text-[#6B7280]">Level</p>
+                        <p class="text-xs font-normal text-secondary-gray">Level</p>
                         <p class="text-lg font-semibold">Mudah</p>
                     </div>
                     <div class="flex flex-1 items-center justify-end gap-x-5">
@@ -64,7 +64,7 @@
                 <ul class="w-fit list-decimal pl-[20px] text-[15px]">
                     <li>Validitas</li>
                     <li class="relative">
-                        <span class="text-dark-green font-bold">Kepribadian</span>
+                        <span class="font-bold text-dark-green">Kepribadian</span>
                         <span class="absolute left-[110%] top-0 rounded-full bg-[#CCFBF1] p-1">
                             <x-icon-check class="h-3 w-3 text-tertiary-green" />
                         </span>
@@ -88,13 +88,13 @@
                     <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
                     <x-tiptap-editor wire:model="content"></x-tiptap-editor>
                     <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                        <x-icon-send class="text-[#6B7280]" />
+                        <x-icon-send class="text-secondary-gray" />
                     </button>
                 </div>
                 <div class="mt-[24px] flex w-full items-center justify-between">
                     <div class="">
                         <p class="text-lg font-semibold">Pilihan Jawaban</p>
-                        <p class="text-xs font-normal text-[#6B7280]">
+                        <p class="text-xs font-normal text-secondary-gray">
                             Jawaban benar dapat ditandai dengan memilih salah satu.
                         </p>
                     </div>
@@ -131,7 +131,7 @@
                                     type="text"
                                     name="multiple_choice_text"
                                     id=""
-                                    class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                                    class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
                                     disabled
                                     value=""
                                 />
@@ -162,7 +162,7 @@
                                 type="text"
                                 name="multiple_choice_text"
                                 id="multiple_choice_text"
-                                class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                                class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
                                 wire:model="multipleChoiceQuestionInput"
                             />
                         @else

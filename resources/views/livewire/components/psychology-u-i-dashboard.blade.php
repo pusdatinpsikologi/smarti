@@ -25,10 +25,10 @@
                             {{-- {{ $test->name }} --}}
                             Tes Minat Karir
                         </h1>
-                        <p class="mt-[10px] text-xs font-normal text-[#6B7280]">Kode Tes: 987654</p>
-                        <p class="text-xs font-normal text-[#6B7280]">Pt. Unilever Indonesia</p>
+                        <p class="mt-[10px] text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
+                        <p class="text-xs font-normal text-secondary-gray">Pt. Unilever Indonesia</p>
                     </div>
-                    <p class="text-sm font-normal text-[#6B7280]">
+                    <p class="text-sm font-normal text-secondary-gray">
                         {{-- {{ $test->description }} --}}
                         Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
                         kemampuan verbal, numerik, dan spasial.
@@ -89,20 +89,20 @@
                         </div>
                         <div class="flex flex-col">
                             <div class="">
-                                <p class="text-xs text-[#6B7280]">Tagihan Lunas</p>
+                                <p class="text-xs text-secondary-gray">Tagihan Lunas</p>
                                 <p class="text-lg font-semibold text-[#14B8A6]">
                                     @currency($this->transactionData[0])
                                 </p>
                             </div>
                             <div class="mt-5">
-                                <p class="text-xs text-[#6B7280]">Tagihan Belum Lunas</p>
+                                <p class="text-xs text-secondary-gray">Tagihan Belum Lunas</p>
                                 <p class="text-lg font-semibold">@currency($this->transactionData[1])</p>
                             </div>
                         </div>
                     </div>
                     <hr class="mx-[30px] my-5" />
                     <div class="flex w-full flex-col items-center">
-                        <p class="text-xs text-[#6B7280]">Total Transaksi</p>
+                        <p class="text-xs text-secondary-gray">Total Transaksi</p>
                         <p class="text-2xl font-semibold text-blue-ui">
                             @currency($this->transactionData[0] + $this->transactionData[1])
                         </p>
@@ -207,7 +207,7 @@
                         Tes Minat Karir
                     </h1>
 
-                    <p class="text-sm font-normal text-[#6B7280]">
+                    <p class="text-sm font-normal text-secondary-gray">
                         {{-- {{ $test->description }} --}}
                         Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
                         kemampuan verbal, numerik, dan spasial.

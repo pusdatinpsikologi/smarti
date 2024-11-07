@@ -258,7 +258,9 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach ($category->components as $component)
                                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                                     <div class="relative flex h-full flex-1 items-center">
-                                        <p class="text-[15px] font-medium text-[#6B7280]">{{ $component->name }}</p>
+                                        <p class="text-[15px] font-medium text-secondary-gray">
+                                            {{ $component->name }}
+                                        </p>
                                         <div class="absolute bottom-0 h-[1px] w-full bg-[#ADDBFF]"></div>
                                     </div>
                                     <x-icon-eye class="text-[#1F2937]" />

@@ -27,10 +27,12 @@ class QuestionCategory extends Model
         'sample_question_description',
         'sample_question_attachment',
         'type',
+        'created_by',
     ];
 
     protected $casts = [
         'instruction_description' => CleanHtml::class,
+        'sample_question_description' => CleanHtml::class,
         'type' => QuestionType::class,
     ];
 

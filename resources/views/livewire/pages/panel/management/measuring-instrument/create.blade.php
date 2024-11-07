@@ -10,6 +10,7 @@ use App\Services\QuestionServices;
 use App\Services\QuestionCategoryService;
 use App\Services\MeasuringInstrumentService;
 use App\DTO\MeasuringInstrument\CreateMeasuringInstrument;
+use App\DTO\MeasuringInstrument\CreateInstruction;
 
 new #[Layout('layouts.app')] class extends Component {
     private $measuringInstrumentService;
@@ -26,7 +27,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_instruction;
     public $questionType;
 
-    public $content;
+    public $instructionTitle;
+    public $instructionContent;
+    public $sampleQuestionContent;
     public $isTestExampleActive;
     public $isAddingQuestions = false;
 
@@ -214,6 +217,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function selectInstruction($key)
     {
         $this->selectedInstructions = $this->list_of_instruction[$key];
+
+        if ($this->isCreateNewInstructions) {
+            $this->isCreateNewInstructions = ! $this->isCreateNewInstructions;
+        }
+
         $this->modalHandler('selectInstructionsModalState');
     }
 
@@ -244,6 +252,32 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->redirectRoute('question-bank', ['t' => 'measuring_instruments'], navigate: true);
         }
+    }
+
+    public function createNewInstruction()
+    {
+        $this->isCreateNewInstructions = ! $this->isCreateNewInstructions;
+
+        if ($this->selectedInstructions) {
+            $this->selectedInstructions = null;
+        }
+    }
+
+    public function saveInstruction()
+    {
+        $new_instruction = new CreateInstruction(
+            $this->instructionTitle,
+            $this->instructionContent,
+            $this->questionType,
+            $this->sampleQuestionContent,
+        );
+
+        $this->selectedInstructions = $this->measuringInstrumentService->createInstruction($new_instruction);
+        $this->reset('instructionTitle');
+        $this->reset('instructionContent');
+        $this->reset('sampleQuestionContent');
+        $this->isTestExampleActive = false;
+        $this->isCreateNewInstructions = false;
     }
 }; ?>
 
@@ -310,8 +344,9 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
+                    :disabled="$this->selectedQuestionType === null ? true : false"
                     class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3  bg-blue-ui  text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                    wire:click="modalHandler('isCreateNewInstructions')"
+                    wire:click="createNewInstruction"
                 >
                     Buat Instruksi Baru
                 </x-buttons.primary-button>
@@ -335,7 +370,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="my-5" />
                     <div class="">
                         <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
-                        {{ $selectedInstructions->sample_question_description }}
+                        {!! $selectedInstructions->sample_question_description !!}
                     </div>
                 </div>
             @endif
@@ -347,14 +382,12 @@ new #[Layout('layouts.app')] class extends Component {
                     <input
                         type="text"
                         name="multiple_choice_text"
-                        class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-[#6B7280]"
+                        wire:model="instructionTitle"
+                        class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
                     />
                     <div class="relative mt-5 w-full">
                         <p class="mb-[10px] text-sm font-semibold">Detil Instruksi</p>
-                        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-                        <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                            <x-icon-send class="text-[#6B7280]" />
-                        </button>
+                        <x-tiptap-editor wire:model="instructionContent"></x-tiptap-editor>
                     </div>
                     <hr class="my-5" />
                     <div class="flex w-full items-center gap-x-4">
@@ -377,22 +410,22 @@ new #[Layout('layouts.app')] class extends Component {
                         </label>
                         <p class="text-sm font-medium">Buat Contoh Soal</p>
                     </div>
+
                     @if ($this->isTestExampleActive)
                         <div class="relative my-5 w-full">
                             <p class="mb-[10px] text-sm font-semibold">Rincian Soal</p>
-                            <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-                            <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                                <x-icon-send class="text-[#6B7280]" />
-                            </button>
+                            <x-tiptap-editor wire:model="sampleQuestionContent"></x-tiptap-editor>
                         </div>
                     @endif
 
                     <hr class="mt-5" />
-                    <button
+                    <x-buttons.primary-button
+                        type="button"
+                        wire:click="saveInstruction"
                         class="mt-5 h-fit rounded-lg border border-blue-ui px-3 py-2 text-[15px] font-semibold text-blue-ui"
                     >
                         Simpan Instruksi
-                    </button>
+                    </x-buttons.primary-button>
                     <button
                         class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]"
                         wire:click="modalHandler('isCreateNewInstructions')"
@@ -402,6 +435,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endif
         </x-cards.project-group-card>
+
         <x-cards.project-group-card
             :classNames="['card' => ' max-h-fit flex flex-col items-center justify-center']"
             :title="'Soal'"
@@ -561,7 +595,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <hr />
                                 <div class="">
                                     <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
-                                    {{ $instruction->sample_question_description }}
+                                    {!! $instruction->sample_question_description !!}
                                 </div>
                                 <div class="flex w-full justify-end">
                                     <button

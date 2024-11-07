@@ -93,7 +93,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
 
-        <p class="mt-2.5 text-center font-medium text-tertiary-gray">
+        <p class="mt-2.5 text-center font-medium text-secondary-gray">
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-gray-800">
                 {{ $test->name }} -
@@ -175,7 +175,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         </h6>
 
                         @if ($this->subtestId == $item->id)
-                            <p class="mt-1 text-tertiary-gray">15 Soal - 10 menit</p>
+                            <p class="mt-1 text-secondary-gray">15 Soal - 10 menit</p>
                         @endif
                     </blockquote>
                 </li>
@@ -196,7 +196,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <h5 class="text-nowrap font-semibold">Contoh</h5>
         <blockquote class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input">
-            <p class="mt-0 text-sm text-tertiary-gray">
+            <p class="mt-0 text-sm text-secondary-gray">
                 Bagaimana kemarahan dan kegembiraan serupa?
                 <span
                     class="absolute right-5 rounded-full border border-badge-outline-blue px-4 py-2 text-badge-outline-blue"

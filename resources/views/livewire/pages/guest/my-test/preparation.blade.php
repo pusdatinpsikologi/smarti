@@ -147,7 +147,7 @@ new #[Layout('layouts.guest')] class extends Component {
         </p>
 
         <blockquote class="space-y-4 rounded-xl border bg-white p-5 shadow-text-input">
-            <p class="text-xs text-tertiary-gray">
+            <p class="text-xs text-secondary-gray">
                 Saya telah membaca, memahami, dan menyetujui semua syarat dan kondisi yang berlaku untuk mengikuti tes
                 ini. Saya menyadari bahwa ketidakpatuhan terhadap syarat dan kondisi yang telah ditetapkan dapat
                 berakibat pada pembatalan hasil tes saya.

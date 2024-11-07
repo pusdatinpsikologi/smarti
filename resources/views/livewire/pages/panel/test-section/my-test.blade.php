@@ -100,7 +100,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex h-auto w-full flex-wrap gap-y-6 font-inter">
                 @if (empty($this->myTests))
                     <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
-                        <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Test.</p>
+                        <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Test.</p>
                         <x-icon-not-found />
                         <a href="/digital-psychotest" wire:navigate>
                             <x-buttons.primary-button

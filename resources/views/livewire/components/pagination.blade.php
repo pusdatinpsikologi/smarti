@@ -1,8 +1,8 @@
-<menu class="mt-6 flex w-full items-center justify-center gap-x-2.5 text-base font-medium text-[#6B7280]">
+<menu class="mt-6 flex w-full items-center justify-center gap-x-2.5 text-base font-medium text-secondary-gray">
     <!-- Tombol Previous -->
     <li class="flex items-center">
         <button
-            class="flex cursor-pointer items-center p-1 text-[#6B7280] disabled:opacity-50"
+            class="flex cursor-pointer items-center p-1 text-secondary-gray disabled:opacity-50"
             wire:click="setPage({{ $currentPage - 1 }})"
             @if ($currentPage <= 1) disabled @endif
         >

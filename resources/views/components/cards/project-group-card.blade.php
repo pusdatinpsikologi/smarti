@@ -16,7 +16,7 @@
         @endif
 
         @if ($description)
-            <p class="text-xs font-normal text-[#6B7280]">
+            <p class="text-xs font-normal text-secondary-gray">
                 {{ $description }}
             </p>
         @endif

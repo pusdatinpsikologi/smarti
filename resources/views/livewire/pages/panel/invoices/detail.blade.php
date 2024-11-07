@@ -57,19 +57,19 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-[30px]">
                 <div class="flex w-full flex-wrap gap-40">
                     <div class="flex flex-col justify-start">
-                        <span class="font-medium text-tertiary-gray">Nama Pembeli</span>
+                        <span class="font-medium text-secondary-gray">Nama Pembeli</span>
                         <span>Dewi Ariyani</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-tertiary-gray">Perusahaan</span>
+                        <span class="font-medium text-secondary-gray">Perusahaan</span>
                         <span>01234 - PT Unilever</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-tertiary-gray">Nomor Transaksi</span>
+                        <span class="font-medium text-secondary-gray">Nomor Transaksi</span>
                         <span>12346758699</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-tertiary-gray">Tanggal Transaksi</span>
+                        <span class="font-medium text-secondary-gray">Tanggal Transaksi</span>
                         <span>12/08/2024</span>
                     </div>
                 </div>
@@ -80,11 +80,11 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <div class="flex gap-8">
                             <div>
-                                <span class="font-medium text-tertiary-gray">Kode Tes:</span>
+                                <span class="font-medium text-secondary-gray">Kode Tes:</span>
                                 <span>0987654</span>
                             </div>
                             <div>
-                                <span class="font-medium text-tertiary-gray">Jenis Paket:</span>
+                                <span class="font-medium text-secondary-gray">Jenis Paket:</span>
                                 <span>12346758699</span>
                             </div>
                         </div>
@@ -96,20 +96,20 @@ new #[Layout('layouts.app')] class extends Component {
                             <span class="text-lg font-semibold">Rincian</span>
                             <div class="flex flex-wrap gap-40">
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-tertiary-gray">Channel Pembayaran</span>
+                                    <span class="font-medium text-secondary-gray">Channel Pembayaran</span>
                                     <span>Bank BCA</span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-tertiary-gray">Akun Virtual</span>
+                                    <span class="font-medium text-secondary-gray">Akun Virtual</span>
                                     <span>1234552678882</span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-tertiary-gray">Update Terakhir</span>
+                                    <span class="font-medium text-secondary-gray">Update Terakhir</span>
                                     <span>18 Sep 2024</span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-tertiary-gray">Status Pembayaran</span>
-                                    <span class="text-tertiary-red font-bold">Belum Lunas</span>
+                                    <span class="font-medium text-secondary-gray">Status Pembayaran</span>
+                                    <span class="font-bold text-tertiary-red">Belum Lunas</span>
                                 </div>
                             </div>
                         </div>

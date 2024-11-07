@@ -221,7 +221,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full items-center justify-between">
                         <div class="">
                             <p class="text-xl font-semibold text-blue-ui">@currency($item->price)</p>
-                            <p class="text-[9px] italic text-[#6B7280]">Termasuk Ppn 10%</p>
+                            <p class="text-[9px] italic text-secondary-gray">Termasuk Ppn 10%</p>
                         </div>
                         <button
                             class="rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui"
@@ -261,11 +261,13 @@ new #[Layout('layouts.app')] class extends Component {
                         @if ($this->modalType == 'transaction_detail')
                             <div class="">
                                 <h1 class="text-base font-semibold">{{ $this->modalData->title }}</h1>
-                                <p class="text-sm font-normal text-[#6B7280]">
+                                <p class="text-sm font-normal text-secondary-gray">
                                     Kode Tes : {{ $this->modalData->test_code }}
                                 </p>
                             </div>
-                            <p class="thin-scrollbar max-h-[80px] overflow-y-auto text-sm font-normal text-[#6B7280]">
+                            <p
+                                class="thin-scrollbar max-h-[80px] overflow-y-auto text-sm font-normal text-secondary-gray"
+                            >
                                 Lorem ipsum dolor sit amet, consectetur adipisicing elit. Delectus necessitatibus quae
                                 atque ipsum illo. Quia aliquid iste consectetur cupiditate? Rem dolores, quod aspernatur
                                 aliquid nesciunt reprehenderit asperiores non neque dolorem iure, consequatur cumque
@@ -273,7 +275,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 magni eum consequuntur rerum!
                             </p>
                             <div class="flex w-full items-center gap-x-4">
-                                <p class="whitespace-nowrap text-sm font-normal text-[#6B7280]">Perkiraan Jadwal Tes</p>
+                                <p class="whitespace-nowrap text-sm font-normal text-secondary-gray">
+                                    Perkiraan Jadwal Tes
+                                </p>
                                 <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
                             </div>
                             <div class="flex h-[48px] w-full items-center justify-between">
@@ -302,7 +306,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="">
                                 @for ($i = 0; $i < 6; $i++)
                                     <ul
-                                        class="mb-2 h-fit list-disc border-b text-[#1F2937] *:text-xs *:font-medium marker:text-[#6B7280]"
+                                        class="mb-2 h-fit list-disc border-b text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
                                     >
                                         <li class="mb-2 ml-8">Similarities</li>
                                     </ul>
@@ -414,7 +418,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
                                 <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
                             </div>
-                            <p class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-[#6B7280]">
+                            <p
+                                class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
+                            >
                                 {{ $this->modalData->description }} Lorem ipsum dolor sit amet consectetur adipisicing
                                 elit. Suscipit autem soluta, placeat harum rem magnam facere alias. Quidem expedita,
                                 dolorem veritatis alias officia mollitia voluptatum veniam similique tenetur quas minima

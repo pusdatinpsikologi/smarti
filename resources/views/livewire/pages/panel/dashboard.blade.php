@@ -41,7 +41,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <h1 class="font-quicksand text-[30px] font-[600] text-[#1F2937]">Hi {{ $username }},</h1>
-    <p class="text-sm text-[#6B7280]">Ini adalah aktifitas terakhir akun Anda.</p>
+    <p class="text-sm text-secondary-gray">Ini adalah aktifitas terakhir akun Anda.</p>
 
     @if ($psychologyRoles)
         <livewire:components.psychology-u-i-dashboard />

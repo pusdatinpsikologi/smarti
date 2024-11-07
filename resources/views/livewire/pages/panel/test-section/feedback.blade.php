@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
             ></div>
             <div class="w-full space-y-4 p-5">
                 <h3 class="text-base font-semibold text-[#1F2937]">{{ $this->test->name }}</h3>
-                <p class="text-justify text-sm tracking-tighter text-[#6B7280]">
+                <p class="text-justify text-sm tracking-tighter text-secondary-gray">
                     {{ $this->test->description }}
                 </p>
                 <x-text-line text="Jadwal Test" />
@@ -93,12 +93,12 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         <div class="flex-1 space-y-5">
             <h2 class="text-lg font-semibold text-[#1F2937]">Anda Telah MengikutI Tes Ini</h2>
-            <p class="text-sm font-semibold text-[#6B7280]">
+            <p class="text-sm font-semibold text-secondary-gray">
                 Beritahu kami bagaimana pengalaman Anda melakukan tes psikologi di platform SMARTI.
             </p>
             <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
             <div class="flex w-full justify-between">
-                <p class="text-sm text-[#6B7280]">
+                <p class="text-sm text-secondary-gray">
                     Instruksi tes mudah dipahami dengan jelas dan
                     <br />
                     membantu dalam pengerjaan tes
@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
             <div class="flex w-full justify-between gap-x-[15px]">
-                <p class="text-sm text-[#6B7280]">
+                <p class="text-sm text-secondary-gray">
                     Apakah Anda terkendala gangguan teknis
                     <br />
                     saat mengerjakan tes ?
@@ -215,7 +215,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <x-icon-thumbs-up-green-bg />
                 <h1 class="mt-5 text-xl font-bold text-[#1F2937]">Terima Kasih</h1>
-                <p class="mt-[10px] text-center text-base font-medium text-[#6B7280]">
+                <p class="mt-[10px] text-center text-base font-medium text-secondary-gray">
                     Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang
                     lebih baik lagi.
                 </p>

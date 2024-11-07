@@ -16,7 +16,7 @@
     <div class="flex w-full justify-between">
         <div class="">
             <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
-            <p class="text-xs text-[#6B7280]">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
+            <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
         </div>
         <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
             <p class="text-[14px] font-semibold">Tipe</p>
@@ -68,5 +68,5 @@
         Simpan Soal Baru
     </x-buttons.primary-button>
 
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-[#6B7280]">Batal</button>
+    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
 </div>

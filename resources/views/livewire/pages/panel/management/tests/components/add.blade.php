@@ -146,7 +146,7 @@ new #[Layout('layouts.app')] class extends Component {
         <p class="mb-[10px] indent-0 leading-tight">
             <span class="font-semibold">Nama Kategori</span>
             <br />
-            <span class="text-xs text-[#6B7280]">
+            <span class="text-xs text-secondary-gray">
                 Kategori tes mendeskripsikan komponen apa saja yang wajib disertakan dalam sebuah tes.
             </span>
         </p>
@@ -164,7 +164,7 @@ new #[Layout('layouts.app')] class extends Component {
         <p class="mb-[10px] indent-0 leading-tight">
             <span class="font-semibold">List Komponen</span>
             <br />
-            <span class="text-xs leading-tight text-[#6B7280]">
+            <span class="text-xs leading-tight text-secondary-gray">
                 Komponen Tes adalah variabel yang wajib ada untuk menentukan hasil akhir suatu Tes.
                 <br />
                 Anda dapat memilih satu atau lebih komponen yang menjadi syarat terpenuhinya sebuah tes.
@@ -175,7 +175,7 @@ new #[Layout('layouts.app')] class extends Component {
             @foreach ($this->test_components as $index => $component)
                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                     <div class="relative flex h-full flex-1 items-center">
-                        <p class="text-[15px] font-medium text-[#6B7280]">{{ $component->name }}</p>
+                        <p class="text-[15px] font-medium text-secondary-gray">{{ $component->name }}</p>
                         <div class="absolute bottom-0 h-[1px] w-full bg-[#ADDBFF]"></div>
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
@@ -217,7 +217,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 :disabled="false"
-                class="w-fit rounded-md border-none bg-transparent px-2 py-2 text-[15px] font-semibold text-[#6B7280] hover:bg-transparent"
+                class="w-fit rounded-md border-none bg-transparent px-2 py-2 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
             >
                 Batal
             </x-buttons.primary-button>

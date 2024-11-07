@@ -474,14 +474,14 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             @if (! is_null($this->selectedTest))
                 <div class="flex w-full">
-                    <div class="mr-[60px] w-[410px] text-sm text-[#6B7280]">
+                    <div class="mr-[60px] w-[410px] text-sm text-secondary-gray">
                         <p>{{ $this->selectedTest->desc }}</p>
                     </div>
-                    <div class="mr-[100px] text-sm text-[#6B7280]">
+                    <div class="mr-[100px] text-sm text-secondary-gray">
                         <p>Jumlah Soal</p>
                         <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->totalQuestion }}</p>
                     </div>
-                    <div class="text-sm text-[#6B7280]">
+                    <div class="text-sm text-secondary-gray">
                         <p>Durasi</p>
                         <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
                     </div>
@@ -601,15 +601,15 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:click="deleteModalHandler('{{ json_encode($item) }} ' , 'Tes')"
                             />
                         </div>
-                        <p class="text-sm text-[#6B7280]">{{ $item->desc }}</p>
+                        <p class="text-sm text-secondary-gray">{{ $item->desc }}</p>
                         <div class="flex w-full gap-x-[30px]">
                             <div class="flex-1">
                                 <div class="mb-5">
-                                    <p class="text-xs text-[#6B7280]">Tanggal</p>
+                                    <p class="text-xs text-secondary-gray">Tanggal</p>
                                     <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->date }}</p>
                                 </div>
                                 <div class="">
-                                    <p class="text-xs text-[#6B7280]">Waktu Pengerjaan</p>
+                                    <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
                                     <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
                                         09.00 - 10.00 WIB
                                     </p>
@@ -617,11 +617,11 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="flex-1">
                                 <div class="mb-5">
-                                    <p class="text-xs text-[#6B7280]">Jumlah Soal</p>
+                                    <p class="text-xs text-secondary-gray">Jumlah Soal</p>
                                     <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->totalQuestion }}</p>
                                 </div>
                                 <div class="">
-                                    <p class="text-xs text-[#6B7280]">Durasi</p>
+                                    <p class="text-xs text-secondary-gray">Durasi</p>
                                     <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->duration }} menit</p>
                                 </div>
                             </div>
@@ -630,7 +630,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full flex-1 items-end justify-between">
                             <div class="">
                                 <p class="text-[20px] font-semibold text-blue-ui">@currency($item->price)</p>
-                                <p class="text-[9px] font-normal italic text-[#6B7280]">Belum termasuk Ppn 10%</p>
+                                <p class="text-[9px] font-normal italic text-secondary-gray">Belum termasuk Ppn 10%</p>
                             </div>
                             <div
                                 class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
@@ -671,7 +671,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="mr-16">
                     <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
                     <p class="text-[20px] font-semibold text-blue-ui">Rp 1.050.000</p>
-                    <p class="text-[9px] font-normal italic text-[#6B7280]">Harga belum termasuk Ppn 10%</p>
+                    <p class="text-[9px] font-normal italic text-secondary-gray">Harga belum termasuk Ppn 10%</p>
                 </div>
             @endif
 
@@ -730,17 +730,17 @@ new #[Layout('layouts.app')] class extends Component {
                                         <h1 class="tex-[#1F2937] font-quicksand text-[20px] font-semibold">
                                             {{ $item->title }}
                                         </h1>
-                                        <p class="text-sm text-[#6B7280]">{{ $item->desc }}</p>
+                                        <p class="text-sm text-secondary-gray">{{ $item->desc }}</p>
                                     </div>
                                     <div class="flex w-[287px] justify-between">
                                         <div class="">
-                                            <p class="text-xs text-[#6B7280]">Total Soal</p>
+                                            <p class="text-xs text-secondary-gray">Total Soal</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $item->totalQuestion }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-[#6B7280]">Durasi</p>
+                                            <p class="text-xs text-secondary-gray">Durasi</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $item->duration }} Menit
                                             </p>
