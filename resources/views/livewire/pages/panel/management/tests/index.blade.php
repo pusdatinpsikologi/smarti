@@ -170,7 +170,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected === 'test')
-        <div class="px-8">
+        <div class="flex gap-6 px-8">
             @foreach ($this->list_of_test as $test)
                 <div
                     wire:key="{{ $test->id }}"

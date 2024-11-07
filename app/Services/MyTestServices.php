@@ -79,9 +79,9 @@ class MyTestServices
             })
             ->where('user_id', Auth::user()->id)
             ->where('status', $testStatus)
-            ->paginate(20);
+            ->get();
 
-        $my_test = collect($purchased_test_query->items())
+        $my_test = $purchased_test_query
             ->transform(
                 fn($purchased_test) => (object) [
                     'id' => $purchased_test->app_id,
@@ -93,45 +93,13 @@ class MyTestServices
                     'end_time' => $purchased_test->end_date,
                     'shift' => $purchased_test->purchasedTest->shift,
                     'duration' => $purchased_test->purchasedTest->duration,
-                    'subtests' => array_map(function ($subtest) {
-                        return (object) [
-                            'id' => $subtest['id'],
-                            'title' => $subtest['title'],
-                            'questions' => array_map(function ($question) {
-                                return (object) [
-                                    'id' => $question['id'],
-                                    'level' => $question['level'],
-                                    'attachment' => $question['attachment'],
-                                    'description' => $question['description'],
-                                    'literature_code' => $question['literature_code'],
-                                    'literature_title' => $question['literature_title'],
-                                    'literature_content' => $question['literature_content'],
-                                    'instruction_title' => $question['instruction_title'],
-                                    'instruction_attachment' => $question['instruction_attachment'],
-                                    'instruction_description' => $question['instruction_description'],
-                                    'measuring_instrument_code' => $question['measuring_instrument_code'],
-                                    'measuring_instrument_name' => $question['measuring_instrument_name'],
-                                    'sample_question_attachment' => $question['sample_question_attachment'],
-                                    'sample_question_description' => $question['sample_question_description'],
-                                ];
-                            }, $subtest['questions']),
-                        ];
-                    }, $purchased_test->subtests),
                 ]
             )
             ->all();
 
-        $list_of_test = (object) [
+        return (object) [
             'tests' => $my_test,
-            'item_per_page' => $purchased_test_query->perPage(),
-            'current_page' => $purchased_test_query->currentPage(),
-            'last_page' => $purchased_test_query->lastPage(),
-            'total_tests' => $purchased_test_query->total(),
-            'previous_page_url' => $purchased_test_query->previousPageUrl(),
-            'next_page_url' => $purchased_test_query->nextPageUrl(),
         ];
-
-        return $list_of_test;
     }
 
     public function getTestById(string $id)

@@ -26,8 +26,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->myTests = $this->testService->getMyTest($this->tabSelected);
-
-        $this->allTestAvailable = $this->testService->getMyTest('available on condition');
         $this->allTestDone = $this->testService->getMyTest('done');
 
         $this->tab = [
@@ -38,7 +36,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->allTestAvailable->total_tests,
+                'arrayToCount' => count($this->myTests->tests),
             ],
             (object) [
                 'key' => 'done',
@@ -47,22 +45,20 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => $this->allTestDone->total_tests,
+                'arrayToCount' => count($this->allTestDone->tests),
             ],
         ];
+    }
+
+    public function getMyTestsProperty()
+    {
+        return $this->testService->getMyTest($this->tabSelected);
     }
 
     #[On('changeTab')]
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-
-        if ($this->tabSelected === 'available on condition') {
-            $this->myTests = $this->testService->getMyTest('available on condition');
-        }
-        if ($this->tabSelected === 'done') {
-            $this->myTests = $this->testService->getMyTest('done');
-        }
     }
 
     #[On('search something')]
@@ -87,7 +83,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
-                @if ($this->myTests->total_tests === 0)
+                @if (empty($this->myTests))
                     <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
                         <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Test.</p>
                         <x-icon-not-found />
@@ -103,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endif
 
-                @if ($this->myTests->total_tests > 0)
+                @if (! empty($this->myTests))
                     @if ($this->tabSelected == 'available on condition')
                         <livewire:components.available-card
                             :available-tests="$this->myTests"
