@@ -92,14 +92,13 @@ class MyTestServices
                     'start_time' => $purchased_test->start_date,
                     'end_time' => $purchased_test->end_date,
                     'shift' => $purchased_test->purchasedTest->shift,
+                    'status' => $purchased_test->status,
                     'duration' => $purchased_test->purchasedTest->duration,
                 ]
             )
             ->all();
 
-        return (object) [
-            'tests' => $my_test,
-        ];
+        return $my_test;
     }
 
     public function getTestById(string $id)

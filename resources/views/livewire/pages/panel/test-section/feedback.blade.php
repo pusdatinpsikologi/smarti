@@ -52,7 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/my-test', navigate: true);
+        $this->redirectRoute('my-test', ['t' => 'done'], navigate: true);
     }
 }; ?>
 

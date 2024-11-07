@@ -3,12 +3,13 @@ use App\Services\MyTestServices;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
-use Illuminate\Support\Facades\Session;
+use App\Services\DateService;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
     public $myTests;
     private $testService;
+    private $dateService;
     public $tab;
 
     public $allTestAvailable;
@@ -21,11 +22,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot()
     {
         $this->testService = new MyTestServices();
+        $this->dateService = new DateService();
     }
 
     public function mount()
     {
         $this->myTests = $this->testService->getMyTest($this->tabSelected);
+        $this->allTestAvailable = $this->testService->getMyTest('available on condition');
         $this->allTestDone = $this->testService->getMyTest('done');
 
         $this->tab = [
@@ -36,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => count($this->myTests->tests),
+                'arrayToCount' => count($this->allTestAvailable),
             ],
             (object) [
                 'key' => 'done',
@@ -45,20 +48,22 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => count($this->allTestDone->tests),
+                'arrayToCount' => count($this->allTestDone),
             ],
         ];
-    }
-
-    public function getMyTestsProperty()
-    {
-        return $this->testService->getMyTest($this->tabSelected);
     }
 
     #[On('changeTab')]
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
+
+        if ($this->tabSelected === 'available on condition') {
+            $this->myTests = $this->testService->getMyTest('available on condition');
+        }
+        if ($this->tabSelected === 'done') {
+            $this->myTests = $this->testService->getMyTest('done');
+        }
     }
 
     #[On('search something')]
@@ -71,6 +76,16 @@ new #[Layout('layouts.app')] class extends Component {
             $this->myTests = $this->testService->getMyTest('done', $query);
         }
     }
+
+    public function goToTestDetail(string $id)
+    {
+        $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
+    }
+
+    public function goToFeedbackPage($testId)
+    {
+        $this->redirectRoute('my-test/{id}/feedback', $testId, navigate: true);
+    }
 }; ?>
 
 <div>
@@ -82,7 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
             </div>
 
-            <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
+            <div class="flex h-auto w-full flex-wrap gap-y-6 font-inter">
                 @if (empty($this->myTests))
                     <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
                         <p class="text-xl font-normal text-[#6B7280]">Anda belum memiliki Test.</p>
@@ -100,16 +115,90 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 @if (! empty($this->myTests))
-                    @if ($this->tabSelected == 'available on condition')
-                        <livewire:components.available-card
-                            :available-tests="$this->myTests"
-                            :disableFavourite="true"
-                        />
-                    @else
-                        <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
-                            <livewire:components.feedback-card :myTests="$this->myTests" />
-                        </div>
-                    @endif
+                    <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
+                        @foreach ($myTests as $test)
+                            <div
+                                class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
+                                wire:key="{{ $test->id }}"
+                            >
+                                <div class="h-[200px] w-full">
+                                    <img
+                                        src="{{ $test->thumbnail }}"
+                                        alt="thumbnail test"
+                                        class="h-full w-full object-cover"
+                                    />
+                                </div>
+
+                                <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                                    <div class="flex justify-between">
+                                        <h1 class="text-base font-semibold">
+                                            {{ $test->name }}
+                                        </h1>
+                                        <button>
+                                            <x-bookmark-svg
+                                                stroke="#1982D2"
+                                                fill="none"
+                                                width="20px"
+                                                height="20px"
+                                                cursor="default"
+                                            />
+                                        </button>
+                                    </div>
+
+                                    <hr />
+                                    <p class="text-justify text-sm font-normal">
+                                        {{ $test->description }}
+                                    </p>
+
+                                    <div class="flex items-center">
+                                        <p class="text-xs font-medium">Jadwal Tes</p>
+                                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                                    </div>
+
+                                    <div class="flex h-[48px] w-full items-center justify-between">
+                                        <div class="">
+                                            <div class="mb-[8px] flex">
+                                                <x-icon-calendar-check-2 />
+                                                <p class="ms-[8px] text-sm font-medium">
+                                                    {{ $this->dateService->getFormattedDates($test->start_time) }}
+                                                </p>
+                                            </div>
+                                            <div class="flex">
+                                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                                <p class="ms-[8px] text-sm font-medium">
+                                                    {{ $this->dateService->getFormattedTimes($test->start_time, $test->end_time) }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
+                                    </div>
+
+                                    <div class="h-[1px] w-full bg-gray-200"></div>
+
+                                    @if ($test->status === 'done')
+                                        <x-buttons.primary-button
+                                            type="button"
+                                            :disabled="false"
+                                            wire:click="goToFeedbackPage('{{ $test->id }}')"
+                                            class="h-[46px] w-full rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
+                                        >
+                                            Berikan Feedback
+                                        </x-buttons.primary-button>
+                                    @else
+                                        <x-buttons.primary-button
+                                            type="button"
+                                            :disabled="false"
+                                            wire:click="goToTestDetail('{{ $test->id }}')"
+                                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                        >
+                                            Mulai Test
+                                        </x-buttons.primary-button>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 @endif
             </div>
         </div>
