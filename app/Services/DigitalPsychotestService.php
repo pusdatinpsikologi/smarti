@@ -18,6 +18,22 @@ class DigitalPsychotestService
         $this->userService = new UserPermissionsService();
     }
 
+    public function getScheduledTestObject($scheduled_test)
+    {
+        return (object) [
+            'id' => $scheduled_test->app_id,
+            'name' => $scheduled_test->tests->pluck('name')->first(),
+            'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
+            'description' => $scheduled_test->tests->pluck('description')->first(),
+            'start_time' => $scheduled_test->start_date,
+            'end_time' => $scheduled_test->end_date,
+            'shift' => $scheduled_test->shift,
+            'price' => $scheduled_test->basic_price,
+            'price_category' => $scheduled_test->pricing_category,
+            'package_test_id' => $scheduled_test->package_test_id,
+        ];
+    }
+
     public function getAllDigitalPsychotest()
     {
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
@@ -25,50 +41,57 @@ class DigitalPsychotestService
         if ($roleNameIsB2C) {
             $userId = Auth::user()->app_id;
 
-            $digital_psychotest_query = User::with('scheduledTests.tests')->where('app_id', $userId)->first();
-            $digital_psychotest = $digital_psychotest_query->scheduledTests
-                ->transform(
-                    fn($scheduled_test) => (object) [
-                        'id' => $scheduled_test->app_id,
-                        'name' => $scheduled_test->tests->pluck('name')->first(),
-                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
-                        'description' => $scheduled_test->tests->pluck('description')->first(),
-                        'start_time' => $scheduled_test->start_date,
-                        'end_time' => $scheduled_test->end_date,
-                        'shift' => $scheduled_test->shift,
-                        'price' => $scheduled_test->basic_price,
-                        'price_category' => $scheduled_test->pricing_category,
-                        'package_test_id' => $scheduled_test->package_test_id,
-                    ]
+            $digital_psychotest_query = User::with('scheduledTests.tests')->where('app_id', $userId)->paginate(20);
+
+            $digital_psychotest = collect($digital_psychotest_query->items())
+                ->flatMap(
+                    fn($company) => $company->scheduledTests
+                        ->map(function ($scheduled_test) {
+                            return $this->getScheduledTestObject($scheduled_test);
+                        })
+                        ->all()
                 )
                 ->all();
 
-            return $digital_psychotest;
+            $list_of_digital_psychotest = (object) [
+                'tests' => $digital_psychotest,
+                'item_per_page' => $digital_psychotest_query->perPage(),
+                'current_page' => $digital_psychotest_query->currentPage(),
+                'last_page' => $digital_psychotest_query->lastPage(),
+                'total_tests' => $digital_psychotest_query->total(),
+                'previous_page_url' => $digital_psychotest_query->previousPageUrl(),
+                'next_page_url' => $digital_psychotest_query->nextPageUrl(),
+            ];
+
+            return $list_of_digital_psychotest;
         } else {
             $companyId = Auth::user()->companies->app_id;
 
-            $digital_psychotest_query = Company::with('scheduledTests.tests')->where('app_id', $companyId)->get();
+            $digital_psychotest_query = Company::with('scheduledTests.tests')
+                ->where('app_id', $companyId)
+                ->paginate(20);
 
-            $digital_psychotest = $digital_psychotest_query
-                ->flatMap(function ($company) {
-                    return $company->scheduledTests;
-                })
-                ->transform(
-                    fn($scheduled_test) => (object) [
-                        'id' => $scheduled_test->app_id,
-                        'name' => $scheduled_test->tests->pluck('name')->first(),
-                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
-                        'description' => $scheduled_test->tests->pluck('description')->first(),
-                        'start_time' => $scheduled_test->start_date,
-                        'end_time' => $scheduled_test->end_date,
-                        'shift' => $scheduled_test->shift,
-                        'price' => $scheduled_test->basic_price,
-                        'price_category' => $scheduled_test->pricing_category,
-                        'package_test_id' => $scheduled_test->package_test_id,
-                    ]
+            $digital_psychotest = collect($digital_psychotest_query->items())
+                ->flatMap(
+                    fn($company) => $company->scheduledTests
+                        ->map(function ($scheduled_test) {
+                            return $this->getScheduledTestObject($scheduled_test);
+                        })
+                        ->all()
                 )
                 ->all();
-            return $digital_psychotest;
+
+            $list_of_digital_psychotest = (object) [
+                'tests' => $digital_psychotest,
+                'item_per_page' => $digital_psychotest_query->perPage(),
+                'current_page' => $digital_psychotest_query->currentPage(),
+                'last_page' => $digital_psychotest_query->lastPage(),
+                'total_tests' => $digital_psychotest_query->total(),
+                'previous_page_url' => $digital_psychotest_query->previousPageUrl(),
+                'next_page_url' => $digital_psychotest_query->nextPageUrl(),
+            ];
+
+            return $list_of_digital_psychotest;
         }
     }
 

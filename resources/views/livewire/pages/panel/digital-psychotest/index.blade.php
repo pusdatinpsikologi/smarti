@@ -39,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px] px-8">
         <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
-        @if (count($this->availableTests) > 0)
+        @if ($this->availableTests->total_tests > 0)
             <livewire:components.available-card :available-tests="$this->availableTests" />
         @endif
     </div>
