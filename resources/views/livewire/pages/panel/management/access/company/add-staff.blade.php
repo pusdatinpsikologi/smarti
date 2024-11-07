@@ -1,13 +1,14 @@
 <?php
 
+use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use App\DTO\Users\CreateUserRole;
 use App\Livewire\Forms\Access\StaffFilling;
 use App\Services\UserPermissionsService;
 use Illuminate\Support\Facades\Session;
 use Knackline\ExcelTo\ExcelTo;
-use Livewire\Volt\Component;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -16,14 +17,13 @@ new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
 
     #[Locked]
-    public $company_id;
+    public string $company_id;
 
     public $tab;
     public $tabSelected;
-    public $breadcrumbs = [];
 
     public $list_of_staff;
-    public $staffs;
+    public $list_of_available_roles;
 
     public StaffFilling $form;
 
@@ -32,9 +32,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $extracted_data = [];
     public $showModalImportStaffs = false;
 
-    public function boot()
+    public function boot(UserPermissionsService $userPermissionsService)
     {
-        $this->userPermissionsService = new UserPermissionsService();
+        $this->userPermissionsService = $userPermissionsService;
     }
 
     public function mount($id)
@@ -42,46 +42,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
 
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
+        $this->list_of_available_roles = $this->userPermissionsService->getAllRoles();
 
-        $this->setTabName();
-        $this->initBreadcrumbs();
-
-        $this->initStaff();
+        $this->initTab();
     }
 
-    private function updateStaff()
-    {
-        $this->staffs = $this->list_of_staff->users;
-    }
-
-    private function initStaff()
-    {
-        if (Session::get("staff_{$this->company_id}_list")) {
-            $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
-        } else {
-            Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
-        }
-
-        $this->updateStaff();
-    }
-
-    private function initBreadcrumbs()
-    {
-        $this->breadcrumbs = [
-            (object) [
-                'name' => 'Perusahaan',
-                'icon' => 'briefcase',
-                'is_current_page' => false,
-            ],
-            (object) [
-                'name' => $this->company_id,
-                'icon' => null,
-                'is_current_page' => true,
-            ],
-        ];
-    }
-
-    private function setTabName()
+    private function initTab()
     {
         $this->tab = [
             (object) [
@@ -98,19 +64,82 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        if (Session::get('global-add-staff-tab-selected')) {
-            $this->tabSelected = Session::get('global-add-staff-tab-selected');
+        if (Session::get('local-add-staff-tab-selected')) {
+            $this->tabSelected = Session::get('local-add-staff-tab-selected');
         } else {
-            Session::put('global-add-staff-tab-selected');
+            Session::put('local-add-staff-tab-selected');
             $this->tabSelected = $this->tab[0]->key;
         }
     }
 
-    #[On('changeTab')]
-    function changeTab($tab)
+    public function addSingleStaff()
     {
-        $this->tabSelected = $tab;
-        Session::put('global-add-staff-tab-selected', $tab);
+        $payload = new CreateUserRole(
+            $this->form->name,
+            $this->form->email,
+            $this->form->occupation,
+            $this->form->role,
+            $this->form->gender,
+            new DateTime($this->form->birthdate),
+            $this->form->birthplace,
+        );
+
+        $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
+    }
+
+    public function removeCurrentUpdatedDataHandler()
+    {
+        $this->imported_data = null;
+    }
+
+    public function updateImportedAll()
+    {
+        $importedAll = ! in_array(false, $this->selectedImport);
+
+        if ($importedAll) {
+            $this->selectedImport = array_fill(0, count($this->extracted_data), false);
+        } else {
+            $this->selectedImport = array_fill(0, count($this->extracted_data), true);
+        }
+    }
+
+    public function updateImported($id)
+    {
+        $this->selectedImport[$id] = ! $this->selectedImport[$id];
+    }
+
+    public function addManyStaff()
+    {
+        $selected_data = [];
+
+        foreach ($this->extracted_data as $key => $data) {
+            if ($this->selectedImport[$key]) {
+                array_push($selected_data, $data);
+            }
+        }
+
+        if (! $selected_data) {
+            return;
+        }
+
+        $payload = [];
+
+        foreach ($selected_data as $data) {
+            array_push(
+                $payload,
+                new CreateUserRole(
+                    $data->name,
+                    $data->email,
+                    $data->occupation,
+                    $data->role,
+                    $data->gender,
+                    new DateTime($data->birthdate),
+                    $data->birthplace,
+                ),
+            );
+        }
+
+        $this->userPermissionsService->setRoleToManyStaff($this->company_id, $payload);
     }
 
     public function uploadXlsxDataHandler()
@@ -151,68 +180,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selectedImport = array_fill(0, count($this->extracted_data), false);
     }
 
-    public function removeCurrentUpdatedDataHandler()
+    #[On('changeTab')]
+    function changeTab($tab)
     {
-        $this->imported_data = null;
-    }
-
-    public function updateImportedAll()
-    {
-        $importedAll = ! in_array(false, $this->selectedImport);
-
-        if ($importedAll) {
-            $this->selectedImport = array_fill(0, count($this->extracted_data), false);
-        } else {
-            $this->selectedImport = array_fill(0, count($this->extracted_data), true);
-        }
-    }
-
-    public function updateImported($id)
-    {
-        $this->selectedImport[$id] = ! $this->selectedImport[$id];
-    }
-
-    public function addSingleStaff()
-    {
-        $staff = (object) [
-            'name' => $this->form->name,
-            'email' => $this->form->email,
-            'occupation' => $this->form->occupation,
-            'role' => $this->form->role,
-            'level' => $this->form->level,
-            'major' => $this->form->major,
-            'gender' => $this->form->gender,
-            'birthdate' => $this->form->birthdate,
-            'birthplace' => $this->form->birthplace,
-            'province' => $this->form->province,
-            'city' => $this->form->city,
-            'address' => $this->form->address,
-        ];
-
-        array_push($this->list_of_staff->users, $staff);
-
-        Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
-    }
-
-    public function addManyStaff()
-    {
-        $selected_data = [];
-
-        foreach ($this->extracted_data as $key => $data) {
-            if ($this->selectedImport[$key]) {
-                array_push($selected_data, $data);
-            }
-        }
-
-        if (! $selected_data) {
-            return;
-        }
-
-        foreach ($selected_data as $data) {
-            array_push($this->list_of_staff->users, $data);
-
-            Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
-        }
+        $this->tabSelected = $tab;
+        Session::put('local-add-staff-tab-selected', $tab);
     }
 
     public function addStaff()
@@ -220,28 +192,37 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
         $this->showModalImportStaffs = false;
 
-        $this->redirectRoute('access/company/{id}/staff-list', $this->company_id);
+        $this->redirectRoute('access');
     }
 
     private function throwAlertError(string $title = '', string $message = '')
     {
         $this->dispatch('alert-error', title: $title, message: $message);
     }
+
+    private function clearForm()
+    {
+        $this->form->name = '';
+        $this->form->email = '';
+        $this->form->occupation = '';
+        $this->form->role = '';
+        $this->form->level = '';
+        $this->form->major = '';
+        $this->form->gender = '';
+        $this->form->birthdate = '';
+        $this->form->birthplace = '';
+        $this->form->province = '';
+        $this->form->city = '';
+        $this->form->address = '';
+    }
 }; ?>
 
-<main class="p-5" x-data="{
-    'showModalImportStaffs': @entangle('showModalImportStaffs'),
-}">
-    <hgroup class="relative flex w-full flex-col items-start pb-8 pt-4">
-        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-
-        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
-
-        <nav class="mx-auto mt-8">
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-        </nav>
-    </hgroup>
-
+<main
+    class="flex h-screen flex-col items-center"
+    x-data="{
+        'showModalImportStaffs': @entangle('showModalImportStaffs'),
+    }"
+>
     <form
         x-data="{
             selectedImport: @entangle('selectedImport'),
@@ -438,14 +419,35 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </form>
 
-    <article class="flex h-full w-full flex-col">
+    <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
+        <menu class="flex items-center gap-4 font-medium">
+            <li class="group flex items-center">
+                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
+                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
+                <h3 class="text-gray-800">Akses</h3>
+            </li>
+            <li class="group flex items-center">
+                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
+                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
+                <h3 class="text-blue-ui">Psikologi UI</h3>
+            </li>
+        </menu>
+
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
+
+        <nav class="mx-auto mt-8">
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+        </nav>
+    </hgroup>
+
+    <article class="flex w-full flex-col px-12 py-8">
         <form wire:submit="addStaff" class="space-y-4">
             @if ($this->tabSelected === 'input')
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="name" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="name" :value="__('Nama')" />
                         <x-forms.text-input
-                            placeholder="Emilia Regar"
+                            placeholder="Masukan Nama Lengkap"
                             id="name"
                             class="mt-1 block w-full"
                             name="name"
@@ -470,71 +472,44 @@ new #[Layout('layouts.app')] class extends Component {
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
-                    <label for="position" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="position" :value="__('Jabatan')" />
+                    <label for="occupation" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
                             placeholder="Pilih Jabatan"
-                            id="position"
+                            id="occupation"
                             class="mt-1 block w-full"
-                            name="position"
+                            name="occupation"
                             required
                             autofocus
-                            wire:model="form.position"
+                            wire:model="form.occupation"
                         />
                     </label>
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Peran"
-                            id="role"
-                            class="mt-1 block w-full"
-                            name="role"
-                            required
-                            autofocus
-                            wire:model="form.role"
-                        />
-                    </label>
-
-                    <label for="level" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="level" :value="__('Jenjang')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Akses"
-                            id="level"
-                            class="mt-1 block w-full"
-                            name="level"
-                            required
-                            autofocus
-                            wire:model="form.level"
-                        />
-                    </label>
-
-                    <label for="major" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="major" :value="__('Jurusan')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Akses"
-                            id="major"
-                            class="mt-1 block w-full"
-                            name="major"
-                            required
-                            autofocus
-                            wire:model="form.major"
-                        />
+                        <select
+                            wire:model="form.access"
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih Peran</option>
+                            @foreach ($list_of_available_roles as $key => $role)
+                                <option value="{{ $role->id }}">{{ $role->name }}</option>
+                            @endforeach
+                        </select>
                     </label>
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="gender" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
-                        <x-forms.text-input
-                            placeholder="Pilih Jenis Kelamin"
-                            id="gender"
-                            class="mt-1 block w-full"
-                            name="gender"
-                            required
-                            autofocus
+                        <select
                             wire:model="form.gender"
-                        />
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih Jenis Kelamin</option>
+                            <option value="pria">Pria</option>
+                            <option value="wanita">Wanita</option>
+                        </select>
                     </label>
 
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
@@ -544,6 +519,7 @@ new #[Layout('layouts.app')] class extends Component {
                             id="birthdate"
                             class="mt-1 block w-full"
                             name="birthdate"
+                            type="date"
                             required
                             autofocus
                             wire:model="form.birthdate"
@@ -560,50 +536,6 @@ new #[Layout('layouts.app')] class extends Component {
                             required
                             autofocus
                             wire:model="form.birthplace"
-                        />
-                    </label>
-                </fieldset>
-
-                <fieldset class="flex w-full justify-between gap-x-5">
-                    <label for="province" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="province" :value="__('Propinsi')" />
-                        <x-forms.text-input
-                            placeholder="Jawa Barat"
-                            id="province"
-                            class="mt-1 block w-full"
-                            name="province"
-                            required
-                            autofocus
-                            wire:model="form.province"
-                        />
-                    </label>
-
-                    <label for="city" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="city" :value="__('Kota')" />
-                        <x-forms.text-input
-                            placeholder="Depok"
-                            id="city"
-                            class="mt-1 block w-full"
-                            name="city"
-                            required
-                            autofocus
-                            wire:model="form.city"
-                        />
-                    </label>
-                </fieldset>
-
-                <fieldset class="flex w-full justify-between gap-x-5">
-                    <label for="address" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="address" :value="__('Alamat')" />
-                        <x-forms.text-area
-                            placeholder="Grand Depok Residence"
-                            id="address"
-                            class="mt-1 block w-full"
-                            name="address"
-                            required
-                            autofocus
-                            wire:model="form.address"
-                            class="h-32"
                         />
                     </label>
                 </fieldset>
