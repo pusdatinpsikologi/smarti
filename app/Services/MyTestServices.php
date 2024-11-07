@@ -191,6 +191,8 @@ class MyTestServices
 
         $score = ceil((float) $rawScore);
 
+        dd($score);
+
         return $score;
     }
 
