@@ -16,7 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $searchFailed = false;
 
     #[Url(as: 't')]
-    public $tabSelected = 'available';
+    public $tabSelected = 'available on condition';
 
     public function boot()
     {
@@ -27,12 +27,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->myTests = $this->testService->getMyTest($this->tabSelected);
 
-        $this->allTestAvailable = $this->testService->getMyTest('available');
+        $this->allTestAvailable = $this->testService->getMyTest('available on condition');
         $this->allTestDone = $this->testService->getMyTest('done');
 
         $this->tab = [
             (object) [
-                'key' => 'available',
+                'key' => 'available on condition',
                 'label' => 'Tersedia',
                 'icon' => 'clipboard-signature',
                 'counter' => true,
@@ -58,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
 
         if ($this->tabSelected === 'available') {
-            $this->myTests = $this->testService->getMyTest('available');
+            $this->myTests = $this->testService->getMyTest('available on condition');
         }
         if ($this->tabSelected === 'done') {
             $this->myTests = $this->testService->getMyTest('done');
@@ -69,7 +69,7 @@ new #[Layout('layouts.app')] class extends Component {
     function search(string $query)
     {
         if ($this->tabSelected === 'available') {
-            $this->myTests = $this->testService->getMyTest('available', $query);
+            $this->myTests = $this->testService->getMyTest('available on condition', $query);
         }
         if ($this->tabSelected === 'done') {
             $this->myTests = $this->testService->getMyTest('done', $query);
@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 @if ($this->myTests->total_tests > 0)
-                    @if ($this->tabSelected == 'available')
+                    @if ($this->tabSelected == 'available on condition')
                         <livewire:components.available-card
                             :available-tests="$this->myTests"
                             :disableFavourite="true"
