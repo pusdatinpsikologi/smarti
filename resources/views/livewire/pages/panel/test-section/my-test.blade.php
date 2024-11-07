@@ -57,7 +57,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->tabSelected = $tab;
 
-        if ($this->tabSelected === 'available on condition') {
+        if ($this->tabSelected === 'available') {
             $this->myTests = $this->testService->getMyTest('available on condition');
         }
         if ($this->tabSelected === 'done') {
@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        if ($this->tabSelected === 'available on condition') {
+        if ($this->tabSelected === 'available') {
             $this->myTests = $this->testService->getMyTest('available on condition', $query);
         }
         if ($this->tabSelected === 'done') {
