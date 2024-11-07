@@ -19,7 +19,7 @@
         >
             <p class="text-gray-800">Mulai urutkan sekarang</p>
             <br />
-            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">00:10</p>
+            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">00:05</p>
         </div>
     </div>
 
@@ -81,7 +81,7 @@
             const HOUR = 3600;
             const MINUTE = 60;
             const SECOND = 1;
-            const EXAMINATION_TIME = 10;
+            const EXAMINATION_TIME = 5;
             const Second = (x) => x * 1000;
 
             const questionDescriptionDisplayer = document.getElementById('description_displayer');
