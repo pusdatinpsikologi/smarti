@@ -72,7 +72,11 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section class="grid grid-cols-12 gap-10 p-5" x-data="{ isDetailModalOpen: false }">
+<section
+    class="grid grid-cols-12 gap-10 p-5"
+    x-data="{ isDetailModalOpen: false }"
+    :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
+>
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
@@ -219,7 +223,6 @@ new #[Layout('layouts.app')] class extends Component {
                         Teknis Pelaksanaan
                         <hr class="w-full" />
                     </h4>
-
                     <x-technical-implementation />
                 </div>
             </div>
