@@ -43,6 +43,11 @@ new #[Layout('layouts.test-base')] class extends Component {
     {
         $this->redirectIntended('/my-test', navigate: true);
     }
+
+    public function goToFeedbackPage()
+    {
+        $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
+    }
 }; ?>
 
 <section class="grid w-full grid-cols-12 gap-16 p-10">
@@ -107,7 +112,8 @@ new #[Layout('layouts.test-base')] class extends Component {
             <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
                 {{ __('Lihat Laporan') }}
             </x-buttons.primary-button>
-            <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3">
+
+            <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
                 {{ __('Berikan Tanggapan') }}
             </x-buttons.primary-button>
         </div>

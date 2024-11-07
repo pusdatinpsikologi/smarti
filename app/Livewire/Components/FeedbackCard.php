@@ -25,6 +25,11 @@ class FeedbackCard extends Component
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
+    public function goToFeedbackPage($testId)
+    {
+        $this->redirectRoute('my-test/{id}/feedback', $testId, navigate: true);
+    }
+
     public function render()
     {
         return view('livewire.components.feedback-card');

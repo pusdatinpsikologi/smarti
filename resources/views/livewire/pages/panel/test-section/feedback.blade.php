@@ -1,10 +1,17 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
+use App\Services\MyTestServices;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $testServices;
+    private $dateService;
+
     public $tab;
+    public $test;
     public $breadcrumbs = [];
     public $testStatus = false;
     public $rating = 0;
@@ -12,12 +19,17 @@ new #[Layout('layouts.app')] class extends Component {
 
     // modal
     public $feedbackModalState = false;
-    public function boot()
+
+    public function boot(MyTestServices $testServices, DateService $dateService)
     {
+        $this->testServices = $testServices;
+        $this->dateService = $dateService;
     }
 
-    public function mount()
+    public function mount($id)
     {
+        $this->test = $this->testServices->getTestById($id);
+
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Tes Anda',
@@ -31,13 +43,16 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
     }
-    public function debug()
-    {
-        dd($this->feedbackData);
-    }
+
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/my-test', navigate: true);
     }
 }; ?>
 
@@ -49,25 +64,28 @@ new #[Layout('layouts.app')] class extends Component {
             <div
                 class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
                 wire:click="debug"
-                style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+                style="background-image: url({{ $this->test->thumbnail }})"
             ></div>
             <div class="w-full space-y-4 p-5">
-                <h3 class="text-base font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
-                <p class="text-sm text-[#6B7280]">
-                    Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
-                    kemampuan verbal, numerik, dan spasial.
+                <h3 class="text-base font-semibold text-[#1F2937]">{{ $this->test->name }}</h3>
+                <p class="text-justify text-sm tracking-tighter text-[#6B7280]">
+                    {{ $this->test->description }}
                 </p>
                 <x-text-line text="Jadwal Test" />
                 <div class="flex h-[48px] w-full items-center justify-between">
                     <div class="">
                         <div class="mb-[8px] flex">
                             <x-icon-calendar-check-2 />
-                            <p class="ms-[8px] text-sm font-medium">19 Agustus 2024</p>
+                            <p class="ms-[8px] text-sm font-medium">
+                                {{ $this->dateService->getFormattedDates($this->test->start_time) }}
+                            </p>
                         </div>
                         <div class="flex">
                             <x-icon-clock-5 class="h-[16px] w-[16px]" />
 
-                            <p class="ms-[8px] text-sm font-medium">09.00 - 10.00 WIB</p>
+                            <p class="ms-[8px] text-sm font-medium">
+                                {{ $this->dateService->getFormattedTimes($this->test->start_time, $this->test->end_time) }}
+                            </p>
                         </div>
                     </div>
                 </div>

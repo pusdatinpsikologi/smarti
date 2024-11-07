@@ -19,7 +19,7 @@
                         />
                     </button>
                 </div>
-                <p class="text-justify text-sm font-normal">
+                <p class="text-justify text-sm font-normal tracking-tighter">
                     {{ $test->description }}
                 </p>
                 <div class="flex items-center">
@@ -48,15 +48,14 @@
                 <div class="h-[1px] w-full bg-gray-200"></div>
 
                 @if (true)
-                    <a href="/my-test/123/feedback" wire:navigate>
-                        <x-buttons.primary-button
-                            type="button"
-                            :disabled="false"
-                            class="h-[46px] w-full rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
-                        >
-                            Berikan Feedback
-                        </x-buttons.primary-button>
-                    </a>
+                    <x-buttons.primary-button
+                        type="button"
+                        :disabled="false"
+                        wire:click="goToFeedbackPage('{{ $test->id }}')"
+                        class="h-[46px] w-full rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
+                    >
+                        Berikan Feedback
+                    </x-buttons.primary-button>
                 @else
                     <div class="flex h-[46px] w-full items-center justify-center gap-x-[10px] *:text-[#D1D5DB]">
                         <x-icon-check />

@@ -11,6 +11,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $testService;
     public $tab;
 
+    public $allTestAvailable;
     public $allTestDone;
     public $searchFailed = false;
 
@@ -24,7 +25,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->myTests = $this->testService->getMyTest('available');
+        $this->myTests = $this->testService->getMyTest($this->tabSelected);
+
+        $this->allTestAvailable = $this->testService->getMyTest('available');
         $this->allTestDone = $this->testService->getMyTest('done');
 
         $this->tab = [
@@ -35,7 +38,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->myTests->total_tests,
+                'arrayToCount' => $this->allTestAvailable->total_tests,
             ],
             (object) [
                 'key' => 'done',
