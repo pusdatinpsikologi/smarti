@@ -32,7 +32,6 @@
                     >
                         <input
                             id="__{{ $choice->id }}"
-                            wire:change="selectLikeAndDislike"
                             wire:model="selectedLike"
                             name="like"
                             type="radio"
@@ -47,7 +46,6 @@
                     >
                         <input
                             id="{{ $choice->id }}__"
-                            wire:change="selectLikeAndDislike"
                             wire:model="selectedDislike"
                             name="dislike"
                             type="radio"
@@ -60,115 +58,13 @@
             @endforeach
         </menu>
     </div>
-    {{--
-        <section class="w-full bg-[#F7FBFF] px-16">
-        <blockquote class="mt-52 max-w-[500px] flex-1 text-gray-800">
-        <h6 class="text-base font-semibold">Instruksi</h6>
-        <br />
-        <p class="text-base font-normal">
-        Instruksi Pilih angka 1-6 mengenai seberapa suka dan yakin Anda untuk melakukan aktivitas-aktivitas
-        berikut ini:
-        </p>
-        </blockquote>
-        <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
-        <div class="mx-6 flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
-        <p class="text-center">
-        Seberapa
-        <b class="text-[#0369A1]">Suka</b>
-        <br />
-        Anda dengan aktivitas ini
-        </p>
-        <p class="text-center">
-        Seberapa
-        <b class="text-[#16A34A]">Yakin</b>
-        <br />
-        Anda dengan aktivitas ini
-        </p>
-        </div>
-        <div class="flex font-[400] text-white">
-        <div class="flex gap-x-[25px] rounded-l-xl bg-[#0369A1] px-[25px] py-1">
-        <p>1</p>
-        <p>2</p>
-        <p>3</p>
-        <p>4</p>
-        <p>5</p>
-        <p>6</p>
-        </div>
-        <div class="flex gap-x-[25px] rounded-r-xl bg-[#16A34A] px-[25px] py-1">
-        <p>1</p>
-        <p>2</p>
-        <p>3</p>
-        <p>4</p>
-        <p>5</p>
-        <p>6</p>
-        </div>
-        </div>
-        </div>
-        
-        <section class="flex w-full gap-x-[97px] pb-[150px]">
-        <div class="w-[150px h-10">
-        <h3 class="mb-[6px] text-base font-semibold text-[#374151]">Ketentuan</h3>
-        <ol class="text-[12px]" wire:click="debug">
-        <li>1 = Sangat Tidak Suka/Yakin</li>
-        <li>2 = Tidak Suka / Yakin</li>
-        <li>3 = Agak Tidak Suka / Yakin</li>
-        <li>4 = Agak Suka / Yakin</li>
-        <li>5 = Suka / Yakin</li>
-        <li>6 = Sangat Suka / Yakin</li>
-        </ol>
-        </div>
-        <div class="min-w-0 flex-1">
-        @foreach ($this->questionsLists[$this->questionAt - 1]->choices as $index => $item)
-        <div class="mb-2 flex overflow-hidden rounded-xl border">
-        <div
-        class="thin-scrollbar z-30 flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
-        >
-        {{ $item->description }}
-        </div>
-        <div class="flex w-[455px]">
-        <label
-        for="like-{{ $item->id }}"
-        class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
-        >
-        @for ($i = 0; $i < 6; $i++)
-        <input
-        type="radio"
-        name="like-{{ $item->id }}"
-        id="like-{{ $item->id }}-{{ $i }}"
-        value="{{ $i + 1 }}"
-        wire:model="like{{ $index + 1 }}"
-        />
-        @endfor
-        </label>
-        
-        <label
-        for="confident-{{ $item->id }}"
-        class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
-        >
-        @for ($i = 0; $i < 6; $i++)
-        <input
-        type="radio"
-        name="confident-{{ $item->id }}"
-        id="confident-{{ $item->id }}-{{ $i }}"
-        value="{{ $i + 1 }}"
-        wire:model="confident{{ $index + 1 }}"
-        />
-        @endfor
-        </label>
-        </div>
-        </div>
-        @endforeach
-        </div>
-        </section>
-        </section>
-    --}}
 
     <div
         class="fixed bottom-0 z-50 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
             class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            wire:click="previous"
+            wire:click="moveToPreviousQuestion"
         >
             Sebelumnya
         </button>
@@ -179,7 +75,7 @@
         </fieldset>
         <button
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            wire:click="next"
+            wire:click="moveToNextQuestion"
         >
             Selanjutnya
         </button>

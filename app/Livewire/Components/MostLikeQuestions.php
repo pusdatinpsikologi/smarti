@@ -95,16 +95,18 @@ class MostLikeQuestions extends Component
 
     public function moveToNextQuestion()
     {
+        dd($this->selectedLike, $this->selectedDislike);
+
         $this->answerTheQuestion();
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
     public function getNextSubtestId()
     {
-        $next_order = $this->subtestOrder + 1;
-        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+        // $next_order = $this->subtestOrder + 1;
+        // $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
-        return $next_subtest_id;
+        // return $next_subtest_id;
     }
 
     public function submit()
