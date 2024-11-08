@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -24,9 +24,9 @@ class PurchasedTestUser extends Pivot
 
     protected $table = 'purchased_test_users';
 
-    public function testIntelligenceResults(): HasOne
+    public function testIntelligenceResult(): HasMany
     {
-        return $this->hasOne(IntelligenceTestResult::class, 'id');
+        return $this->hasMany(IntelligenceTestResult::class, 'purchased_test_user_id');
     }
 
     public function purchasedTest(): BelongsTo

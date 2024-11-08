@@ -98,7 +98,7 @@ class MyTestServices
 
     public function getTestById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with('purchasedTest')->where('app_id', $id)->first();
+        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
 
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
@@ -125,11 +125,297 @@ class MyTestServices
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
             ),
-            'total_score' => $purchased_test_user->testIntelligenceResults->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResults->interpretation ?? '',
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
         ];
 
         return $purchased_test;
+    }
+
+    public function getUserAge()
+    {
+        $userService = new UserService();
+        $userAge = $userService->getUserAge();
+        return $userAge;
+    }
+
+    public function getReadingComprehensionScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $readingComprehensionNorms = $norm->getAllReadingComprehensionNorms();
+
+        $rawScore = $readingComprehensionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function getWorkingMemoryScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $workingMemoryNorms = $norm->getAllWorkngMemoryNorms();
+
+        $rawScore = $workingMemoryNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function getQuantitativeScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $workingMemoryNorms = $norm->getAllQuantitativeNorms();
+
+        $rawScore = $workingMemoryNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function getInductionScore(int $correctAnswersCount)
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $inductionNorms = $norm->getAllInductionNorms();
+
+        $rawScore = $inductionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function getVisualizationScore(int $correctAnswersCount): int
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $inductionNorms = $norm->getAllVisualizationNorms();
+
+        $rawScore = $inductionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function getPerceptualSpeedScore(int $correctAnswersCount): int
+    {
+        $userAge = $this->getUserAge();
+        $norm = new Norms();
+        $inductionNorms = $norm->getAllPerceptualSpeedNorms();
+
+        $rawScore = $inductionNorms
+            ->where('age', $userAge)
+            ->where('raw', $correctAnswersCount)
+            ->pluck('scores')
+            ->first();
+
+        $score = ceil((float) $rawScore);
+
+        return $score;
+    }
+
+    public function answerTheQuestion(
+        string $purchasedTestId,
+        string $subtestId,
+        string $questionId,
+        array|string $userAnswer
+    ) {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
+        $subtests = $purchased_test->subtests;
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+        if ($subtestKey !== false) {
+            $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
+            if ($questionKey !== false) {
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');
+            }
+        }
+
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
+    }
+
+    public function calculateSubtestScore(string $purchasedTestId, string $subtestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $score = 0;
+        $correctAnswersCount = 0;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['answer'], $question['choices']['userAnswer'])) {
+                    // jawaban user bisa single atau multiple
+
+                    // ini multiple
+                    if (is_array($question['choices']['userAnswer'])) {
+                        $userAnswer = array_map('strtolower', $question['choices']['userAnswer']);
+
+                        if (is_array($question['choices']['answer'])) {
+                            $all_answer_is_same = empty(array_diff($question['choices']['answer'], $userAnswer));
+
+                            if ($all_answer_is_same) {
+                                $correctAnswersCount++;
+                            }
+                        }
+
+                        if (!is_array($question['choices']['answer'])) {
+                            if (in_array(strtolower($question['choices']['answer']), $userAnswer)) {
+                                $correctAnswersCount++;
+                            }
+                        }
+                    }
+
+                    // ini single
+                    if (is_string($question['choices']['userAnswer'])) {
+                        $userAnswer = strtolower($question['choices']['userAnswer']);
+                        if (strtolower($question['choices']['answer']) == $userAnswer) {
+                            $correctAnswersCount++;
+                        }
+                    }
+                }
+            }
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Reading Comprehension') {
+            $score = $this->getReadingComprehensionScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
+            $score = $this->getWorkingMemoryScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
+            $score = $this->getQuantitativeScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Induction') {
+            $score = $this->getInductionScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Visualization') {
+            $score = $this->getVisualizationScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->save();
+        }
+
+        if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
+            $score = $this->getPerceptualSpeedScore($correctAnswersCount);
+            $subtests[$subtestKey]['totalScore'] = $score;
+            $subtests[$subtestKey]['isComplete'] = true;
+
+            $purchased_test->subtests = array_values($subtests);
+            $purchased_test->status = 'done';
+            $purchased_test->updated_at = new DateTime('now');
+            $purchased_test->actual_end_date = new DateTime('now');
+            $purchased_test->save();
+
+            $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
+            $final_score = ceil($all_subtest_scores / 6);
+
+            $intelligence_test_result = $this->createIntelligenceTestResult($final_score);
+            $purchased_test->testIntelligenceResult()->save($intelligence_test_result);
+        }
+    }
+
+    public function createIntelligenceTestResult($total_score)
+    {
+        $participant_test_name = Auth::user()->name;
+        $intelligence_categories = $this->getIntelligenceCategories($total_score);
+
+        $new_intelligence_test_result = IntelligenceTestResult::query()->create([
+            'total_score' => $total_score,
+            'interpretation' => $intelligence_categories,
+            'created_by' => $participant_test_name,
+        ]);
+
+        return $new_intelligence_test_result;
+    }
+
+    public function getIntelligenceCategories(int $final_score)
+    {
+        $intelligence_categories_query = IntelligenceCategory::all()->all();
+        $intelligence_categories = '';
+
+        foreach ($intelligence_categories_query as $value) {
+            if ($value->min_score <= $final_score && $value->max_score >= $final_score) {
+                $intelligence_categories = $value->category;
+                break;
+            }
+        }
+        return $intelligence_categories;
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)
