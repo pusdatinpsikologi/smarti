@@ -13,7 +13,7 @@
                 isDisliked: false,
                 likedAndDisliked: @entangle('likedAndDisliked'),
             }"
-            class="w-full space-y-5"
+            class="w-full max-w-screen-xl space-y-5"
         >
             <h6 class="w-full text-right">
                 <span class="inline-block w-1/5 text-center">Disukai</span>

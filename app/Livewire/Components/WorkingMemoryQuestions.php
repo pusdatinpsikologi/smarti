@@ -3,12 +3,14 @@
 namespace App\Livewire\Components;
 
 use App\Services\MyTestServices;
+use App\Services\IntelligenceTestService;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class WorkingMemoryQuestions extends Component
 {
     private $testServices;
+    private $intelligenceTestService;
     public $question;
 
     public $description;
@@ -28,6 +30,7 @@ class WorkingMemoryQuestions extends Component
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->intelligenceTestService = new IntelligenceTestService();
     }
 
     public function mount()
@@ -86,7 +89,7 @@ class WorkingMemoryQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $updated_subtest = $this->testServices->answerTheQuestion(
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -114,14 +117,14 @@ class WorkingMemoryQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $this->testServices->answerTheQuestion(
+        $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
             $this->selectedAnswer ?? ''
         );
 
-        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
         $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(

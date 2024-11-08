@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use App\Services\MyTestServices;
+use App\Services\IntelligenceTestService;
 use Livewire\Attributes\On;
 
 class VisualizationQuestions extends Component
@@ -22,6 +23,7 @@ class VisualizationQuestions extends Component
     public $questionAt;
     public $currentQuestionId;
     private $testServices;
+    private $intelligenceTestService;
 
     public $subtest;
 
@@ -32,6 +34,7 @@ class VisualizationQuestions extends Component
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->intelligenceTestService = new IntelligenceTestService();
     }
 
     public function mount()
@@ -89,7 +92,7 @@ class VisualizationQuestions extends Component
             $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
         }
 
-        $updated_subtest = $this->testServices->answerTheQuestion(
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -124,14 +127,14 @@ class VisualizationQuestions extends Component
             $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
         }
 
-        $this->testServices->answerTheQuestion(
+        $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
             $array_of_answer ?? []
         );
 
-        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
         $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(
