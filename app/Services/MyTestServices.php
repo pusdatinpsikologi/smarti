@@ -103,7 +103,7 @@ class MyTestServices
 
     public function getTestById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with('purchasedTest')->where('app_id', $id)->first();
+        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
 
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
@@ -130,8 +130,8 @@ class MyTestServices
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
             ),
-            'total_score' => $purchased_test_user->testIntelligenceResults->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResults->interpretation ?? '',
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
         ];
 
         return $purchased_test;
@@ -390,14 +390,14 @@ class MyTestServices
             $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
             $final_score = ceil($all_subtest_scores / 6);
 
-            $this->createIntelligenceTestResult($purchased_test, $final_score);
+            $intelligence_test_result = $this->createIntelligenceTestResult($final_score);
+            $purchased_test->testIntelligenceResult()->save($intelligence_test_result);
         }
     }
 
-    public function createIntelligenceTestResult($purchased_test, $total_score)
+    public function createIntelligenceTestResult($total_score)
     {
         $participant_test_name = Auth::user()->name;
-        $purchased_test_user_id = $purchased_test->id;
         $intelligence_categories = $this->getIntelligenceCategories($total_score);
 
         $new_intelligence_test_result = IntelligenceTestResult::query()->create([
@@ -405,9 +405,6 @@ class MyTestServices
             'interpretation' => $intelligence_categories,
             'created_by' => $participant_test_name,
         ]);
-
-        $new_intelligence_test_result->purchasedTestUser()->associate($purchased_test_user_id);
-        $new_intelligence_test_result->save();
 
         return $new_intelligence_test_result;
     }
