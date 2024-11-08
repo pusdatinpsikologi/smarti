@@ -161,7 +161,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if (count($this->testCategories->categories) === 0 && $this->tabSelected == 'test-category')
         <x-flex-empty-data-ui
-            :message="'Anda belum memiliki Kategor Tes'"
+            :message="'Anda belum memiliki Kategori Tes'"
             :icon="'multiple-questions-card'"
             :btnMsg="'Buat Paket Tes Baru'"
             :btnLink="'/test/components/add'"
