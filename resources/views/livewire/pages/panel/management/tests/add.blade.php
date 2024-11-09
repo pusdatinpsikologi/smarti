@@ -279,13 +279,7 @@ new #[Layout('layouts.app')] class extends Component {
                         for="group_camera"
                         class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
                     >
-                        <input
-                            type="checkbox"
-                            class="hidden"
-                            name="group_camera"
-                            id="group_camera"
-                            {{-- wire:model.live="isSettingGroup" --}}
-                        />
+                        <input type="checkbox" class="hidden" name="group_camera" id="group_camera" />
                     </label>
                 </label>
             </div>
@@ -304,13 +298,7 @@ new #[Layout('layouts.app')] class extends Component {
                         for="group_score"
                         class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
                     >
-                        <input
-                            type="checkbox"
-                            class="hidden"
-                            name="group_score"
-                            id="group_score"
-                            {{-- wire:model.live="isSettingGroup" --}}
-                        />
+                        <input type="checkbox" class="hidden" name="group_score" id="group_score" />
                     </label>
                 </label>
             </div>
@@ -623,28 +611,30 @@ new #[Layout('layouts.app')] class extends Component {
                 class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
-                <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Buat Subtest</p>
+                <div class="pb-5">
+                    <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Buat Subtest</p>
+                </div>
                 <div>
-                    <p class="text-sm font-semibold text-[#1F2937]">Nama Subtest</p>
+                    <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
                     <input
                         type="text"
-                        name="test_name"
-                        id="test_name"
-                        placeholder="Subtest name"
-                        {{-- wire:model="newSubtest.test_name" --}}
-                        class="mt-[10px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        name="subtest_name"
+                        id="subtest_name"
+                        placeholder="0"
+                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                     />
                 </div>
 
-                <p class="mt-5 text-sm font-semibold text-[#1F2937]">Pilih Komponen</p>
                 <div>
-                    <livewire:components.selectbox
-                        :data_source="$list_of_test_component"
-                        :selected_option="$selected_test_component->name"
-                    />
+                    <p class="mt-5 text-sm font-medium text-[#1F2937]">Pilih Komponen</p>
+                    <div class="z-20 mt-1">
+                        <livewire:components.selectbox
+                            :data_source="$list_of_test_component"
+                            :selected_option="$selected_test_component->name"
+                        />
+                    </div>
                 </div>
 
-                {{-- select alat ukur --}}
                 <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
                     <div class="flex w-full">
                         <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
@@ -652,30 +642,27 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="mt-5 flex w-full gap-x-5">
                         <div class="flex-1">
-                            {{--
-                                <livewire:components.selectbox
+                            <livewire:components.selectbox
                                 :data_source="$test_type"
                                 :selected_option="$selected_test_type->name"
-                                />
-                            --}}
+                            />
                         </div>
                         <div class="flex flex-1 items-center">
                             <input
                                 type="text"
                                 name="test_name"
                                 id="test_name"
-                                wire:model="measuringInstrumentData.{{ $this->selectedMeasuringInstruments }}.question_type"
                                 value="Pilihan ganda dengan bacaan"
                                 disabled
                                 class="w-full select-none rounded-lg border border-gray-200 bg-[#E5E7EB] px-4 py-2.5 text-secondary-gray shadow-text-input"
                             />
-                            @if ($this->selectedTestComponents == 'Working Memory(WM)')
+                            {{--
+                                @if ($this->selectedTestComponents == 'Working Memory(WM)')
                                 <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
-                            @endif
+                                @endif
+                            --}}
                         </div>
                     </div>
-                    {{-- list alat ukur --}}
-
                     {{--
                         @foreach ($this->measuringLists as $key => $item)
                         <div class="mt-[10px] flex w-full gap-x-5">
@@ -706,73 +693,178 @@ new #[Layout('layouts.app')] class extends Component {
                     <span class="h-[1px] w-full bg-secondary-gray"></span>
                 </div>
 
-                {{-- settings --}}
-                {{--
-                    <div class="mb-5 grid w-full grid-cols-2 gap-5">
-                    @foreach ($this->newSubtest->checkbox_settings as $index => $item)
-                    <div class="flex justify-between border-b pb-5">
-                    <p class="text-[14px] font-semibold">{{ $item->title }}</p>
-                    <label
-                    for="{{ $item->key }}"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
-                    >
-                    <label
-                    for="{{ $item->key }}"
-                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                    >
-                    <input
-                    type="checkbox"
-                    class="hidden"
-                    name="{{ $item->key }}"
-                    id="{{ $item->key }}"
-                    wire:model.live="newSubtest.checkbox_settings.{{ $index }}.value"
-                    />
-                    </label>
-                    </label>
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                        <label
+                            for="random_question_checkbox"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="random_question_checkbox"
+                                    id="random_question_checkbox"
+                                />
+                            </label>
+                        </label>
                     </div>
-                    @endforeach
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Kembali ke pertanyaan sebelumnya') }}</p>
+                        <label
+                            for="back_to_previous_question_checkbox"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="back_to_previous_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="back_to_previous_question_checkbox"
+                                    id="back_to_previous_question_checkbox"
+                                />
+                            </label>
+                        </label>
                     </div>
-                --}}
+                </div>
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                        <label
+                            for="random_answer_checkbox"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_answer_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="random_answer_checkbox"
+                                    id="random_answer_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
+                        <label
+                            for="limit_duration_checkbox"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="limit_duration_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    name="limit_duration_checkbox"
+                                    id="limit_duration_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
 
-                {{-- input --}}
-                <div class="mt-5 flex w-full gap-x-5 border-b pb-5">
-                    <div class="grid w-1/2 grid-cols-3 gap-x-[10px] gap-y-5">
-                        {{--
-                            @foreach ($this->newSubtest->input_settings as $index => $item)
-                            @if ($index <= 5)
-                            <div class="">
-                            <p>{{ $item->title }}</p>
-                            <input
+                <div class="flex gap-5">
+                    <div class="flex w-full flex-col gap-5">
+                        <div class="flex gap-[10px]">
+                            <div>
+                                <x-forms.input-label for="total_question" :value="__('Jumlah Soal')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_question"
+                                    id="total_question"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_point"
+                                    id="total_point"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_score" :value="__('Total Skor')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_score"
+                                    id="total_score"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                        </div>
+                        <div class="flex gap-[10px]">
+                            <div>
+                                <x-forms.input-label for="total_easy_questions" :value="__('Level Mudah')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_easy_questions"
+                                    id="total_easy_questions"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_medium_questions" :value="__('Level Sedang')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_medium_questions"
+                                    id="total_medium_questions"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_hard_questions" :value="__('Level Sulit')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_hard_questions"
+                                    id="total_hard_questions"
+                                    placeholder="0"
+                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full">
+                        <x-forms.input-label for="total_question" :value="__('Jumlah Soal')" />
+                        <input
                             type="text"
                             onkeypress="return /[0-9]/i.test(event.key)"
-                            name="{{ $item->key }}"
-                            id="{{ $item->key }}"
+                            name="total_question"
+                            id="total_question"
                             placeholder="0"
-                            wire:model.live="newSubtest.input_settings.{{ $index }}.value"
-                            value="20"
                             class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                            />
-                            </div>
-                            @endif
-                            @endforeach
-                        --}}
-                    </div>
-                    {{--
-                        <div class="w-1/2">
-                        <p>{{ $this->newSubtest->input_settings[6]->title }}</p>
-                        <input
-                        type="text"
-                        onkeypress="return /[0-9]/i.test(event.key)"
-                        name="{{ $this->newSubtest->input_settings[6]->key }}"
-                        id="{{ $this->newSubtest->input_settings[6]->key }}"
-                        wire:model="newSubtest.input_settings.6.value"
-                        placeholder="0"
-                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                         />
-                        </div>
-                    --}}
+                    </div>
                 </div>
-                <div class="mt-5">
+
+                <div class="py-5">
+                    <hr />
+                </div>
+
+                <div>
                     <x-buttons.primary-button
                         type="button"
                         wire:click="addModalToSubtest"
