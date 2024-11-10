@@ -11,7 +11,6 @@
             x-data="{
                 isLiked: false,
                 isDisliked: false,
-                likedAndDisliked: @entangle('likedAndDisliked'),
             }"
             class="w-full max-w-screen-xl space-y-5"
         >
