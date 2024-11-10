@@ -1,6 +1,7 @@
 <?php
 namespace App\Livewire\Components;
 use App\Services\MyTestServices;
+use App\Services\CareerInterestTestService;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
@@ -10,6 +11,7 @@ class MostLikeQuestions extends Component
     public string $subtestId;
     public $subtest;
     private $testServices;
+    private $careerInterestTestService;
 
     public $question;
     public $questionAt;
@@ -19,14 +21,14 @@ class MostLikeQuestions extends Component
     public $totalQuestions;
     public $questionsParagraph;
     public $answer;
-    public $selectedAnswer;
 
-    public $selectedLike;
-    public $selectedDislike;
+    public $mostLikeOption;
+    public $leastLikeOption;
 
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->careerInterestTestService = new CareerInterestTestService();
     }
 
     public function mount()
@@ -41,14 +43,16 @@ class MostLikeQuestions extends Component
 
         $this->currentQuestionId = $this->question->id;
 
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->mostLikeOption = $this->question->choices->userAnswer->most_like ?? null;
+        $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
     public function moveToPreviousQuestion()
     {
         $this->questionAt = max(1, $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->mostLikeOption = $this->question->choices->userAnswer->most_like ?? null;
+        $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
     #[On('select question')]
@@ -56,7 +60,8 @@ class MostLikeQuestions extends Component
     {
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->mostLikeOption = $this->question->choices->userAnswer->most_like ?? null;
+        $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
     public function getLatestSubtest($updated_subtest)
@@ -76,18 +81,12 @@ class MostLikeQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $array_of_answer = [];
-        if (is_array($this->selectedAnswer)) {
-            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
-        } else {
-            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
-        }
-
-        $updated_subtest = $this->testServices->answerTheQuestion(
+        $updated_subtest = $this->careerInterestTestService->answerIpsativeQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $array_of_answer
+            $this->mostLikeOption,
+            $this->leastLikeOption
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -95,10 +94,9 @@ class MostLikeQuestions extends Component
 
     public function moveToNextQuestion()
     {
-        dd($this->selectedLike, $this->selectedDislike);
-
         $this->answerTheQuestion();
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->mostLikeOption = $this->question->choices->userAnswer->most_like ?? null;
+        $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
     public function getNextSubtestId()
@@ -113,18 +111,12 @@ class MostLikeQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $array_of_answer = [];
-        if (is_array($this->selectedAnswer)) {
-            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
-        } else {
-            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
-        }
-
         $this->testServices->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $array_of_answer ?? []
+            $this->mostLikeOption,
+            $this->leastLikeOption
         );
 
         $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
@@ -135,17 +127,6 @@ class MostLikeQuestions extends Component
             [$this->testId, $next_subtest_id],
             navigate: true
         );
-    }
-
-    public function selectLikeAndDislike()
-    {
-        // dd($this->selectedLike, $this->selectedDislike);
-        // $like = json_decode($this->selectedLike);
-        // $dislike = json_decode($this->selectedDislike);
-
-        // $this->likedAndDisliked->isLiked[$this->questionAt - 1]->selected_choice = $like;
-
-        // $this->likedAndDisliked->isDisliked[$this->questionAt - 1]->selected_choice = $dislike;
     }
 
     public function render()

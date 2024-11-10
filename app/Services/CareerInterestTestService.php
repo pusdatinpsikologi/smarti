@@ -2,17 +2,59 @@
 
 namespace App\Services;
 
+use App\Models\PurchasedTestUser;
+use DateTime;
+use Illuminate\Support\Facades\Auth;
+
 class CareerInterestTestService
 {
+    protected $myTestServices;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
+        $this->myTestServices = new MyTestServices();
     }
 
-    public function getKeyAnswers()
-    {
+    public function answerIpsativeQuestion(
+        string $purchasedTestId,
+        string $subtestId,
+        string $questionId,
+        string $likeAnswer,
+        string $dislikeAnswer
+    ) {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
+        $subtests = $purchased_test->subtests;
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+        if ($subtestKey !== false) {
+            $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
+            if ($questionKey !== false) {
+                $userAnswer = (object) [
+                    'most_like' => $likeAnswer,
+                    'least_like' => $dislikeAnswer,
+                ];
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');
+            }
+        }
+
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->myTestServices->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
     }
 
     public function calculateNormativeScores()
@@ -47,8 +89,7 @@ class CareerInterestTestService
 
         $things_dimension_formula =
             (0.567 * ($data_processing_score + $mechanical_score) +
-                (0.491 * ($business_details_score + $nature_outdoor_score)) /
-                    190.44) *
+                (0.491 * ($business_details_score + $nature_outdoor_score)) / 190.44) *
             100;
 
         return $things_dimension_formula;
@@ -78,9 +119,7 @@ class CareerInterestTestService
 
         $ideas_dimension_formula =
             (0.546 * ($managing_score + $business_detail_score) +
-                (0.503 *
-                    ($social_facilitating_score + $data_processing_score)) /
-                    188.82) *
+                (0.503 * ($social_facilitating_score + $data_processing_score)) / 188.82) *
             100;
 
         return $ideas_dimension_formula;
@@ -97,10 +136,7 @@ class CareerInterestTestService
         $high_prestige_dimension_formula =
             (0.28 * $influence_score +
                 (0.801 *
-                    ($financial_analysis_score +
-                        $business_systems_score +
-                        $social_science_score +
-                        $science_score)) /
+                    ($financial_analysis_score + $business_systems_score + $social_science_score + $science_score)) /
                     313.56) *
             100;
 

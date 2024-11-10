@@ -1,5 +1,5 @@
 <div class="flex w-full items-center justify-center pt-24">
-    <div class="flex w-full flex-col items-center gap-x-14 px-36">
+    <div class="flex w-full flex-col items-center px-36">
         <blockquote class="w-full flex-1 text-gray-800">
             <br />
             <div id="instruction" class="space-y-5"></div>
@@ -32,12 +32,12 @@
                     >
                         <input
                             id="__{{ $choice->id }}"
-                            wire:model="selectedLike"
+                            wire:model="mostLikeOption"
                             name="like"
                             type="radio"
                             x-on:change="isLiked = '{{ $choice->id }}'"
                             x-bind:disabled="isDisliked === '{{ $choice->id }}'"
-                            value="{{ json_encode($choice) }}"
+                            value="{{ $choice->item_code }}"
                         />
                     </label>
                     <label
@@ -46,12 +46,12 @@
                     >
                         <input
                             id="{{ $choice->id }}__"
-                            wire:model="selectedDislike"
+                            wire:model="leastLikeOption"
                             name="dislike"
                             type="radio"
                             x-on:change="isDisliked = '{{ $choice->id }}'"
                             x-bind:disabled="isLiked === '{{ $choice->id }}'"
-                            value="{{ json_encode($choice) }}"
+                            value="{{ $choice->item_code }}"
                         />
                     </label>
                 </li>
