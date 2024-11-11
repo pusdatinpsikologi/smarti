@@ -140,6 +140,6 @@ class IpsativeQuestions extends Component
 
     public function render()
     {
-        return view('livewire.components.ipsative-question');
+        return view('livewire.components.ipsative-questions');
     }
 }

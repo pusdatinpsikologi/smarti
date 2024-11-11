@@ -1,0 +1,156 @@
+<?php
+namespace App\Livewire\Components;
+use App\Services\MyTestServices;
+use App\Services\CareerInterestTestService;
+use Livewire\Component;
+use Livewire\Attributes\On;
+
+class NormativeQuestions extends Component
+{
+    public string $testId;
+    public string $subtestId;
+    public $subtest;
+    private $testServices;
+    private $careerInterestTestService;
+
+    public $question;
+    public $questionAt;
+    public $currentQuestionId;
+
+    public $questionList;
+    public $totalQuestions;
+    public $questionsParagraph;
+    public $answer;
+
+    public int $subtestOrder;
+    public array $like = [];
+    public array $confident = [];
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+        $this->careerInterestTestService = new CareerInterestTestService();
+    }
+
+    public function mount()
+    {
+        $this->questionAt = 1;
+        // atur ulang index array dari 1, bukan dari 0
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+
+        $this->question = $this->questionList[$this->questionAt];
+
+        $this->totalQuestions = $this->subtest->settings->number_of_questions;
+
+        $this->subtestOrder = $this->subtest->order;
+
+        $this->currentQuestionId = $this->question->id;
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
+        }
+    }
+
+    public function moveToPreviousQuestion()
+    {
+        $this->questionAt = max(1, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
+        }
+    }
+
+    #[On('select question')]
+    public function selectQuestion(int $value)
+    {
+        $this->questionAt = $value;
+        $this->question = $this->questionList[$this->questionAt];
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
+        }
+    }
+
+    public function getLatestSubtest($updated_subtest)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt + 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
+    public function answerTheQuestion()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $updated_subtest = $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->like,
+            $this->confident
+        );
+
+        $this->getLatestSubtest($updated_subtest);
+    }
+
+    public function moveToNextQuestion()
+    {
+        $this->answerTheQuestion();
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
+        }
+    }
+
+    public function check()
+    {
+        dd($this->like, $this->confident);
+    }
+
+    public function getNextSubtestId()
+    {
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+
+        return $next_subtest_id;
+    }
+
+    public function submit()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->careerInterestTestService->answerIpsativeQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->like,
+            $this->confident
+        );
+
+        $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId);
+
+        $next_subtest_id = $this->getNextSubtestId();
+
+        $this->redirectRoute(
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $next_subtest_id],
+            navigate: true
+        );
+    }
+
+    public function render()
+    {
+        return view('livewire.components.normative-questions');
+    }
+}

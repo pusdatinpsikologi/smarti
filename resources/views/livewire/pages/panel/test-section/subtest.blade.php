@@ -76,11 +76,13 @@ new #[Layout('layouts.test')] class extends Component {
                     <span id="timer" class="px-1 empty:px-0">00:00</span>
                     <input type="hidden" value="{{ 600 }}" />
                 </div>
-                @if ($subtestName != 'Interest and Careers')
+                @if (! str_contains($this->testName, 'Minat'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
                 @endif
             </div>
         </div>
+
+        {{-- {{ dd($subtestMeasuringInstrument) }} --}}
 
         @switch($subtestMeasuringInstrument)
             @case('Reading Comprehension')
@@ -119,14 +121,6 @@ new #[Layout('layouts.test')] class extends Component {
                 />
 
                 @break
-            @case('Most-Like Ipsative-Activity preferences' || 'Most-Like Ipsative-Occupation preferences')
-                <livewire:components.ipsative-questions
-                    :test-id="$this->testId"
-                    :subtest-id="$this->subtestId"
-                    :subtest="$this->subtest"
-                />
-
-                @break
             @case('Induction')
                 <livewire:components.induction-questions
                     :test-id="$this->testId"
@@ -142,6 +136,38 @@ new #[Layout('layouts.test')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                />
+
+                @break
+            @case('Most-Like Ipsative-Activity preferences')
+                <livewire:components.ipsative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Most-Like Ipsative-Occupation preferences')
+                <livewire:components.ipsative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Likert Scale Normative-Activity Preferences & Perceived Competence')
+                <livewire:components.normative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Likert Scale Normative-Occupation Preferences')
+                <livewire:components.normative-questions
+                    :test-id="$this->testId"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
                 />
 
                 @break
