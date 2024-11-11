@@ -107,6 +107,8 @@ class NormativeQuestions extends Component
     {
         $this->answerTheQuestion();
 
+        $this->reset('like', 'confident');
+
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
             $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
@@ -130,7 +132,7 @@ class NormativeQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $this->careerInterestTestService->answerIpsativeQuestion(
+        $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -138,7 +140,7 @@ class NormativeQuestions extends Component
             $this->confident
         );
 
-        $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId);
+        $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId);
 
         $next_subtest_id = $this->getNextSubtestId();
 

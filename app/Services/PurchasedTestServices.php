@@ -71,10 +71,6 @@ class PurchasedTestServices
                     ],
                     'isComplete' => false,
                     'totalScore' => 0,
-                    'act_most_like' => null,
-                    'act_least_like' => null,
-                    'occ_most_like' => null,
-                    'occ_least_like' => null,
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
                             fn($measuringInstrument) => ($subtest->is_random_questions

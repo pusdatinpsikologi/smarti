@@ -34,7 +34,7 @@
                         </p>
                         <p class="text-center">
                             Seberapa
-                            <b class="text-[#16A34A]">Yakin</b>
+                            <b class="text-secondary-green">Yakin</b>
                             <br />
                             Anda dengan aktivitas ini
                         </p>
@@ -48,7 +48,7 @@
                             <p>5</p>
                             <p>6</p>
                         </div>
-                        <div class="flex gap-x-[25px] rounded-r-xl bg-[#16A34A] px-[25px] py-1">
+                        <div class="bg-secondary-green flex gap-x-[25px] rounded-r-xl px-[25px] py-1">
                             <p>1</p>
                             <p>2</p>
                             <p>3</p>
@@ -93,6 +93,7 @@
                                         name="confident.{{ $choice->id }}"
                                         id="confident.{{ $choice->id }}.{{ $index }}"
                                         value="{{ $index + 1 }}"
+                                        class="checked:bg-secondary-green active:bg-secondary-green accent-secondary-green"
                                         wire:model="confident.{{ $choice->item_code }}"
                                     />
                                 @endfor
@@ -125,14 +126,6 @@
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
-        </x-buttons.primary-button>
-
-        <x-buttons.primary-button
-            type="button"
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
-            wire:click="check"
-        >
-            check
         </x-buttons.primary-button>
     </div>
 </div>

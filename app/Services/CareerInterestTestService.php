@@ -321,9 +321,253 @@ class CareerInterestTestService
                     'activity' => $likeAnswer,
                     'perceived' => $confidentAnswer,
                 ];
+
                 $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
+
                 $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');
             }
+        }
+
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->myTestServices->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
+    }
+
+    public function calculateActivityAndPerceivedNormative(string $purchasedTestId, string $subtestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $artistic_score_activity = 0;
+        $business_detail_score_activity = 0;
+        $basic_service_score_activity = 0;
+        $business_systems_score_activity = 0;
+        $construction_repair_score_activity = 0;
+        $data_processing_score_activity = 0;
+        $financial_analysis_score_activity = 0;
+        $helping_score_activity = 0;
+        $influence_score_activity = 0;
+        $mechanical_score_activity = 0;
+        $managing_score_activity = 0;
+        $manual_work_score_activity = 0;
+        $nature_outdoor_score_activity = 0;
+        $personal_service_score_activity = 0;
+        $quality_control_score_activity = 0;
+        $science_score_activity = 0;
+        $social_facilitating_score_activity = 0;
+        $social_science_score_activity = 0;
+
+        $artistic_score_perceived = 0;
+        $business_detail_score_perceived = 0;
+        $basic_service_score_perceived = 0;
+        $business_systems_score_perceived = 0;
+        $construction_repair_score_perceived = 0;
+        $data_processing_score_perceived = 0;
+        $financial_analysis_score_perceived = 0;
+        $helping_score_perceived = 0;
+        $influence_score_perceived = 0;
+        $mechanical_score_perceived = 0;
+        $managing_score_perceived = 0;
+        $manual_work_score_perceived = 0;
+        $nature_outdoor_score_perceived = 0;
+        $personal_service_score_perceived = 0;
+        $quality_control_score_perceived = 0;
+        $science_score_perceived = 0;
+        $social_facilitating_score_perceived = 0;
+        $social_science_score_perceived = 0;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['userAnswer']['activity'])) {
+                    foreach ($interest_career_code as $code) {
+                        foreach ($question['choices']['userAnswer']['activity'] as $key => $value) {
+                            if (strpos($key, $code) !== false) {
+                                switch ($code) {
+                                    case 'AR':
+                                        $artistic_score_activity += $value;
+                                        break;
+                                    case 'BD':
+                                        $business_detail_score_activity += $value;
+                                        break;
+                                    case 'BV':
+                                        $basic_service_score_activity += $value;
+                                        break;
+                                    case 'BY':
+                                        $business_systems_score_activity += $value;
+                                        break;
+                                    case 'CR':
+                                        $construction_repair_score_activity += $value;
+                                        break;
+                                    case 'DP':
+                                        $data_processing_score_activity += $value;
+                                        break;
+                                    case 'FA':
+                                        $financial_analysis_score_activity += $value;
+                                        break;
+                                    case 'HL':
+                                        $helping_score_activity += $value;
+                                        break;
+                                    case 'IF':
+                                        $influence_score_activity += $value;
+                                        break;
+                                    case 'MC':
+                                        $mechanical_score_activity += $value;
+                                        break;
+                                    case 'MN':
+                                        $managing_score_activity += $value;
+                                        break;
+                                    case 'MW':
+                                        $manual_work_score_activity += $value;
+                                        break;
+                                    case 'NO':
+                                        $nature_outdoor_score_activity += $value;
+                                        break;
+                                    case 'PS':
+                                        $personal_service_score_activity += $value;
+                                        break;
+                                    case 'QC':
+                                        $quality_control_score_activity += $value;
+                                        break;
+                                    case 'SC':
+                                        $science_score_activity += $value;
+                                        break;
+                                    case 'SF':
+                                        $social_facilitating_score_activity += $value;
+                                        break;
+                                    case 'SS':
+                                        $social_science_score_activity += $value;
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (isset($question['choices']['userAnswer']['perceived'])) {
+                    foreach ($interest_career_code as $code) {
+                        foreach ($question['choices']['userAnswer']['perceived'] as $key => $value) {
+                            if (strpos($key, $code) !== false) {
+                                switch ($code) {
+                                    case 'AR':
+                                        $artistic_score_perceived += $value;
+                                        break;
+                                    case 'BD':
+                                        $business_detail_score_perceived += $value;
+                                        break;
+                                    case 'BV':
+                                        $basic_service_score_perceived += $value;
+                                        break;
+                                    case 'BY':
+                                        $business_systems_score_perceived += $value;
+                                        break;
+                                    case 'CR':
+                                        $construction_repair_score_perceived += $value;
+                                        break;
+                                    case 'DP':
+                                        $data_processing_score_perceived += $value;
+                                        break;
+                                    case 'FA':
+                                        $financial_analysis_score_perceived += $value;
+                                        break;
+                                    case 'HL':
+                                        $helping_score_perceived += $value;
+                                        break;
+                                    case 'IF':
+                                        $influence_score_perceived += $value;
+                                        break;
+                                    case 'MC':
+                                        $mechanical_score_perceived += $value;
+                                        break;
+                                    case 'MN':
+                                        $managing_score_perceived += $value;
+                                        break;
+                                    case 'MW':
+                                        $manual_work_score_perceived += $value;
+                                        break;
+                                    case 'NO':
+                                        $nature_outdoor_score_perceived += $value;
+                                        break;
+                                    case 'PS':
+                                        $personal_service_score_perceived += $value;
+                                        break;
+                                    case 'QC':
+                                        $quality_control_score_perceived += $value;
+                                        break;
+                                    case 'SC':
+                                        $science_score_perceived += $value;
+                                        break;
+                                    case 'SF':
+                                        $social_facilitating_score_perceived += $value;
+                                        break;
+                                    case 'SS':
+                                        $social_science_score_perceived += $value;
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            $activity = (object) [
+                'artistic_score' => $artistic_score_activity,
+                'business_detail_score' => $business_detail_score_activity,
+                'basic_service_score' => $basic_service_score_activity,
+                'business_systems_score' => $business_systems_score_activity,
+                'construction_repair_score' => $construction_repair_score_activity,
+                'data_processing_score' => $data_processing_score_activity,
+                'financial_analysis_score' => $financial_analysis_score_activity,
+                'helping_score' => $helping_score_activity,
+                'influence_score' => $influence_score_activity,
+                'mechanical_score' => $mechanical_score_activity,
+                'managing_score' => $managing_score_activity,
+                'manual_work_score' => $manual_work_score_activity,
+                'nature_outdoor_score' => $nature_outdoor_score_activity,
+                'personal_service_score' => $personal_service_score_activity,
+                'quality_control_score' => $quality_control_score_activity,
+                'science_score' => $science_score_activity,
+                'social_facilitating_score' => $social_facilitating_score_activity,
+                'social_science_score' => $social_science_score_activity,
+            ];
+
+            $perceived = (object) [
+                'artistic_score' => $artistic_score_perceived,
+                'business_detail_score' => $business_detail_score_perceived,
+                'basic_service_score' => $basic_service_score_perceived,
+                'business_systems_score' => $business_systems_score_perceived,
+                'construction_repair_score' => $construction_repair_score_perceived,
+                'data_processing_score' => $data_processing_score_perceived,
+                'financial_analysis_score' => $financial_analysis_score_perceived,
+                'helping_score' => $helping_score_perceived,
+                'influence_score' => $influence_score_perceived,
+                'mechanical_score' => $mechanical_score_perceived,
+                'managing_score' => $managing_score_perceived,
+                'manual_work_score' => $manual_work_score_perceived,
+                'nature_outdoor_score' => $nature_outdoor_score_perceived,
+                'personal_service_score' => $personal_service_score_perceived,
+                'quality_control_score' => $quality_control_score_perceived,
+                'science_score' => $science_score_perceived,
+                'social_facilitating_score' => $social_facilitating_score_perceived,
+                'social_science_score' => $social_science_score_perceived,
+            ];
+
+            $subtests[$subtestKey]['activity'] = $activity;
+            $subtests[$subtestKey]['perceived'] = $perceived;
         }
 
         $purchased_test->subtests = $subtests;
