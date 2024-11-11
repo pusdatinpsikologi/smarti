@@ -5,7 +5,7 @@ use App\Services\CareerInterestTestService;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
-class MostLikeQuestions extends Component
+class IpsativeQuestions extends Component
 {
     public string $testId;
     public string $subtestId;
@@ -140,6 +140,6 @@ class MostLikeQuestions extends Component
 
     public function render()
     {
-        return view('livewire.components.most-like-question');
+        return view('livewire.components.ipsative-question');
     }
 }

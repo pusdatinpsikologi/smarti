@@ -120,7 +120,7 @@ new #[Layout('layouts.test')] class extends Component {
 
                 @break
             @case('Most-Like Ipsative-Activity preferences' || 'Most-Like Ipsative-Occupation preferences')
-                <livewire:components.most-like-questions
+                <livewire:components.ipsative-questions
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
