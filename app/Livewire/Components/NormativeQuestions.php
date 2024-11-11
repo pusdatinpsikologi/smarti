@@ -115,11 +115,6 @@ class NormativeQuestions extends Component
         }
     }
 
-    public function check()
-    {
-        dd($this->like, $this->confident);
-    }
-
     public function getNextSubtestId()
     {
         $next_order = $this->subtestOrder + 1;

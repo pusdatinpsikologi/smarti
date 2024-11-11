@@ -164,7 +164,7 @@ new #[Layout('layouts.test')] class extends Component {
 
                 @break
             @case('Likert Scale Normative-Occupation Preferences')
-                <livewire:components.normative-questions
+                <livewire:components.normative-occupation-questions
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"

@@ -586,6 +586,42 @@ class CareerInterestTestService
         return $purchased_test;
     }
 
+    public function answerNormativeOccupationQuestion(
+        string $purchasedTestId,
+        string $subtestId,
+        string $questionId,
+        array $likeAnswer
+    ) {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
+        $subtests = $purchased_test->subtests;
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+        if ($subtestKey !== false) {
+            $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
+            if ($questionKey !== false) {
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $likeAnswer;
+
+                $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');
+            }
+        }
+
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->myTestServices->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
+    }
+
     public function calculateNormativeScores()
     {
     }
