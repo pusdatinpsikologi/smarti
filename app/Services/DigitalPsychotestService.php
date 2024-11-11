@@ -98,7 +98,7 @@ class DigitalPsychotestService
     public function reOrderSubtest($scheduled_test_query)
     {
         $subtestOrder = [];
-        if (str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'Intelegensi')) {
+        if (str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'Intelligence (IQ)')) {
             $subtestOrder = [
                 'Reading Comprehension',
                 'Working Memory',
@@ -106,6 +106,15 @@ class DigitalPsychotestService
                 'Induction',
                 'Visualization',
                 'Perceptual Speed',
+            ];
+        }
+
+        if (str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'Minat')) {
+            $subtestOrder = [
+                'Ipsative-Activity preferences',
+                'Ipsative-Occupation preferences',
+                'Normative-Activity Preferences & Perceived Competence',
+                'Normative-Occupation Preferences',
             ];
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Models\PurchasedTestUser;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
@@ -57,11 +58,251 @@ class CareerInterestTestService
         return $purchased_test;
     }
 
-    public function calculateNormativeScores()
+    public function calculateLikeAndDislikeIpsative(string $purchasedTestId, string $subtestId)
     {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $artistic_score_like = 0;
+        $business_detail_score_like = 0;
+        $basic_service_score_like = 0;
+        $business_systems_score_like = 0;
+        $construction_repair_score_like = 0;
+        $data_processing_score_like = 0;
+        $financial_analysis_score_like = 0;
+        $helping_score_like = 0;
+        $influence_score_like = 0;
+        $mechanical_score_like = 0;
+        $managing_score_like = 0;
+        $manual_work_score_like = 0;
+        $nature_outdoor_score_like = 0;
+        $personal_service_score_like = 0;
+        $quality_control_score_like = 0;
+        $science_score_like = 0;
+        $social_facilitating_score_like = 0;
+        $social_science_score_like = 0;
+
+        $artistic_score_dislike = 0;
+        $business_detail_score_dislike = 0;
+        $basic_service_score_dislike = 0;
+        $business_systems_score_dislike = 0;
+        $construction_repair_score_dislike = 0;
+        $data_processing_score_dislike = 0;
+        $financial_analysis_score_dislike = 0;
+        $helping_score_dislike = 0;
+        $influence_score_dislike = 0;
+        $mechanical_score_dislike = 0;
+        $managing_score_dislike = 0;
+        $manual_work_score_dislike = 0;
+        $nature_outdoor_score_dislike = 0;
+        $personal_service_score_dislike = 0;
+        $quality_control_score_dislike = 0;
+        $science_score_dislike = 0;
+        $social_facilitating_score_dislike = 0;
+        $social_science_score_dislike = 0;
+
+        $ipsative_like = null;
+        $ipsative_dislike = null;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['userAnswer']['most_like'])) {
+                    foreach ($interest_career_code as $code) {
+                        if (strpos($question['choices']['userAnswer']['most_like'], $code) !== false) {
+                            switch ($code) {
+                                case 'AR':
+                                    $artistic_score_like++;
+                                    break;
+                                case 'BD':
+                                    $business_detail_score_like++;
+                                    break;
+                                case 'BV':
+                                    $basic_service_score_like++;
+                                    break;
+                                case 'BY':
+                                    $business_systems_score_like++;
+                                    break;
+                                case 'CR':
+                                    $construction_repair_score_like++;
+                                    break;
+                                case 'DP':
+                                    $data_processing_score_like++;
+                                    break;
+                                case 'FA':
+                                    $financial_analysis_score_like++;
+                                    break;
+                                case 'HL':
+                                    $helping_score_like++;
+                                    break;
+                                case 'IF':
+                                    $influence_score_like++;
+                                    break;
+                                case 'MC':
+                                    $mechanical_score_like++;
+                                    break;
+                                case 'MN':
+                                    $managing_score_like++;
+                                    break;
+                                case 'MW':
+                                    $manual_work_score_like++;
+                                    break;
+                                case 'NO':
+                                    $nature_outdoor_score_like++;
+                                    break;
+                                case 'PS':
+                                    $personal_service_score_like++;
+                                    break;
+                                case 'QC':
+                                    $quality_control_score_like++;
+                                    break;
+                                case 'SC':
+                                    $science_score_like++;
+                                    break;
+                                case 'SF':
+                                    $social_facilitating_score_like++;
+                                    break;
+                                case 'SS':
+                                    $social_science_score_like++;
+                                    break;
+                            }
+                        }
+
+                        if (strpos($question['choices']['userAnswer']['least_like'], $code) !== false) {
+                            switch ($code) {
+                                case 'AR':
+                                    $artistic_score_dislike++;
+                                    break;
+                                case 'BD':
+                                    $business_detail_score_dislike++;
+                                    break;
+                                case 'BV':
+                                    $basic_service_score_dislike++;
+                                    break;
+                                case 'BY':
+                                    $business_systems_score_dislike++;
+                                    break;
+                                case 'CR':
+                                    $construction_repair_score_dislike++;
+                                    break;
+                                case 'DP':
+                                    $data_processing_score_dislike++;
+                                    break;
+                                case 'FA':
+                                    $financial_analysis_score_dislike++;
+                                    break;
+                                case 'HL':
+                                    $helping_score_dislike++;
+                                    break;
+                                case 'IF':
+                                    $influence_score_dislike++;
+                                    break;
+                                case 'MC':
+                                    $mechanical_score_dislike++;
+                                    break;
+                                case 'MN':
+                                    $managing_score_dislike++;
+                                    break;
+                                case 'MW':
+                                    $manual_work_score_dislike++;
+                                    break;
+                                case 'NO':
+                                    $nature_outdoor_score_dislike++;
+                                    break;
+                                case 'PS':
+                                    $personal_service_score_dislike++;
+                                    break;
+                                case 'QC':
+                                    $quality_control_score_dislike++;
+                                    break;
+                                case 'SC':
+                                    $science_score_dislike++;
+                                    break;
+                                case 'SF':
+                                    $social_facilitating_score_dislike++;
+                                    break;
+                                case 'SS':
+                                    $social_science_score_dislike++;
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $ipsative_like = (object) [
+                'artistic_score' => $artistic_score_like,
+                'business_detail_score' => $business_detail_score_like,
+                'basic_service_score' => $basic_service_score_like,
+                'business_systems_score' => $business_systems_score_like,
+                'construction_repair_score' => $construction_repair_score_like,
+                'data_processing_score' => $data_processing_score_like,
+                'financial_analysis_score' => $financial_analysis_score_like,
+                'helping_score' => $helping_score_like,
+                'influence_score' => $influence_score_like,
+                'mechanical_score' => $mechanical_score_like,
+                'managing_score' => $managing_score_like,
+                'manual_work_score' => $manual_work_score_like,
+                'nature_outdoor_score' => $nature_outdoor_score_like,
+                'personal_service_score' => $personal_service_score_like,
+                'quality_control_score' => $quality_control_score_like,
+                'science_score' => $science_score_like,
+                'social_facilitating_score' => $social_facilitating_score_like,
+                'social_science_score' => $social_science_score_like,
+            ];
+
+            $ipsative_dislike = (object) [
+                'artistic_score' => $artistic_score_dislike,
+                'business_detail_score' => $business_detail_score_dislike,
+                'basic_service_score' => $basic_service_score_dislike,
+                'business_systems_score' => $business_systems_score_dislike,
+                'construction_repair_score' => $construction_repair_score_dislike,
+                'data_processing_score' => $data_processing_score_dislike,
+                'financial_analysis_score' => $financial_analysis_score_dislike,
+                'helping_score' => $helping_score_dislike,
+                'influence_score' => $influence_score_dislike,
+                'mechanical_score' => $mechanical_score_dislike,
+                'managing_score' => $managing_score_dislike,
+                'manual_work_score' => $manual_work_score_dislike,
+                'nature_outdoor_score' => $nature_outdoor_score_dislike,
+                'personal_service_score' => $personal_service_score_dislike,
+                'quality_control_score' => $quality_control_score_dislike,
+                'science_score' => $science_score_dislike,
+                'social_facilitating_score' => $social_facilitating_score_dislike,
+                'social_science_score' => $social_science_score_dislike,
+            ];
+
+            if (str_contains($subtests[$subtestKey]['measuring_instrument'], 'Activity')) {
+                $subtests[$subtestKey]['act_most_like'] = $ipsative_like;
+                $subtests[$subtestKey]['act_least_like'] = $ipsative_dislike;
+            }
+
+            if (str_contains($subtests[$subtestKey]['measuring_instrument'], 'Occupation')) {
+                $subtests[$subtestKey]['occ_most_like'] = $ipsative_like;
+                $subtests[$subtestKey]['occ_least_like'] = $ipsative_dislike;
+            }
+        }
+
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->myTestServices->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
     }
 
-    public function calculateIpsativeScores()
+    public function calculateNormativeScores()
     {
     }
 

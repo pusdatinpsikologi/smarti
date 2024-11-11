@@ -22,6 +22,7 @@ class MostLikeQuestions extends Component
     public $questionsParagraph;
     public $answer;
 
+    public int $subtestOrder;
     public $mostLikeOption;
     public $leastLikeOption;
 
@@ -40,6 +41,8 @@ class MostLikeQuestions extends Component
         $this->question = $this->questionList[$this->questionAt];
 
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
+
+        $this->subtestOrder = $this->subtest->order;
 
         $this->currentQuestionId = $this->question->id;
 
@@ -99,19 +102,24 @@ class MostLikeQuestions extends Component
         $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
+    public function check()
+    {
+        $this->careerInterestTestService->calculateLikeAmount($this->testId, $this->subtestId);
+    }
+
     public function getNextSubtestId()
     {
-        // $next_order = $this->subtestOrder + 1;
-        // $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
-        // return $next_subtest_id;
+        return $next_subtest_id;
     }
 
     public function submit()
     {
         $this->currentQuestionId = $this->question->id;
 
-        $this->testServices->answerTheQuestion(
+        $this->careerInterestTestService->answerIpsativeQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -119,7 +127,8 @@ class MostLikeQuestions extends Component
             $this->leastLikeOption
         );
 
-        $this->testServices->calculateSubtestScore($this->testId, $this->subtestId);
+        $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId);
+
         $next_subtest_id = $this->getNextSubtestId();
 
         $this->redirectRoute(

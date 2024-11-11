@@ -62,7 +62,7 @@
         class="fixed bottom-0 z-50 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
-            class="rounded-lg bg-blue-ui px-[16px] py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
+            class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
             wire:click="moveToPreviousQuestion"
         >
             Sebelumnya
@@ -72,11 +72,13 @@
 
             <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
         </fieldset>
-        <button
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:bg-gray-200 disabled:text-current"
-            wire:click="moveToNextQuestion"
+
+        <x-buttons.primary-button
+            type="button"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+            wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
-            Selanjutnya
-        </button>
+            {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
+        </x-buttons.primary-button>
     </div>
 </div>
