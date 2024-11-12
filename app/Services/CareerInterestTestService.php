@@ -760,6 +760,8 @@ class CareerInterestTestService
         $general_norms_scores = $this->getGeneralNormScores($purchasedTestId);
         $gender_norms_scores = $this->getGenderNormScores($purchasedTestId, $gender);
 
+        $ipsative_scores = $this->getIpsaptivScore($purchasedTestId);
+
         $interest_career_scale = InterestCareerScale::all();
 
         $normative_profile = $interest_career_scale
@@ -1828,6 +1830,86 @@ class CareerInterestTestService
             'SF' => $SF_score,
             'SS' => $SS_score,
         ];
+    }
+
+    public function getIpsaptivScore($purchasedTestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $first_subtest = $subtests[0];
+        $second_subtest = $subtests[1];
+
+        $acc_most_like = $first_subtest['act_most_like'];
+        $acc_least_like = $first_subtest['act_least_like'];
+
+        $occ_most_like = $second_subtest['occ_most_like'];
+        $occ_least_like = $second_subtest['occ_least_like'];
+
+        $interest_most_like = [
+            'AR' => $acc_most_like['AR'] + $occ_most_like['AR'],
+            'BD' => $acc_most_like['BD'] + $occ_most_like['BD'],
+            'BV' => $acc_most_like['BV'] + $occ_most_like['BV'],
+            'BY' => $acc_most_like['BY'] + $occ_most_like['BY'],
+            'CR' => $acc_most_like['CR'] + $occ_most_like['CR'],
+            'DP' => $acc_most_like['DP'] + $occ_most_like['DP'],
+            'FA' => $acc_most_like['FA'] + $occ_most_like['FA'],
+            'HL' => $acc_most_like['HL'] + $occ_most_like['HL'],
+            'IF' => $acc_most_like['IF'] + $occ_most_like['IF'],
+            'MC' => $acc_most_like['MC'] + $occ_most_like['MC'],
+            'MN' => $acc_most_like['MN'] + $occ_most_like['MN'],
+            'MW' => $acc_most_like['MW'] + $occ_most_like['MW'],
+            'NO' => $acc_most_like['NO'] + $occ_most_like['NO'],
+            'PS' => $acc_most_like['PS'] + $occ_most_like['PS'],
+            'QC' => $acc_most_like['QC'] + $occ_most_like['QC'],
+            'SC' => $acc_most_like['SC'] + $occ_most_like['SC'],
+            'SF' => $acc_most_like['SF'] + $occ_most_like['SF'],
+            'SS' => $acc_most_like['SS'] + $occ_most_like['SS'],
+        ];
+
+        $interest_least_like = [
+            'AR' => $acc_least_like['AR'] + $occ_least_like['AR'],
+            'BD' => $acc_least_like['BD'] + $occ_least_like['BD'],
+            'BV' => $acc_least_like['BV'] + $occ_least_like['BV'],
+            'BY' => $acc_least_like['BY'] + $occ_least_like['BY'],
+            'CR' => $acc_least_like['CR'] + $occ_least_like['CR'],
+            'DP' => $acc_least_like['DP'] + $occ_least_like['DP'],
+            'FA' => $acc_least_like['FA'] + $occ_least_like['FA'],
+            'HL' => $acc_least_like['HL'] + $occ_least_like['HL'],
+            'IF' => $acc_least_like['IF'] + $occ_least_like['IF'],
+            'MC' => $acc_least_like['MC'] + $occ_least_like['MC'],
+            'MN' => $acc_least_like['MN'] + $occ_least_like['MN'],
+            'MW' => $acc_least_like['MW'] + $occ_least_like['MW'],
+            'NO' => $acc_least_like['NO'] + $occ_least_like['NO'],
+            'PS' => $acc_least_like['PS'] + $occ_least_like['PS'],
+            'QC' => $acc_least_like['QC'] + $occ_least_like['QC'],
+            'SC' => $acc_least_like['SC'] + $occ_least_like['SC'],
+            'SF' => $acc_least_like['SF'] + $occ_least_like['SF'],
+            'SS' => $acc_least_like['SS'] + $occ_least_like['SS'],
+        ];
+
+        $ipsative_score = [
+            'AR' => $interest_most_like['AR'] - $interest_least_like['AR'],
+            'BD' => $interest_most_like['BD'] - $interest_least_like['BD'],
+            'BV' => $interest_most_like['BV'] - $interest_least_like['BV'],
+            'BY' => $interest_most_like['BY'] - $interest_least_like['BY'],
+            'CR' => $interest_most_like['CR'] - $interest_least_like['CR'],
+            'DP' => $interest_most_like['DP'] - $interest_least_like['DP'],
+            'FA' => $interest_most_like['FA'] - $interest_least_like['FA'],
+            'HL' => $interest_most_like['HL'] - $interest_least_like['HL'],
+            'IF' => $interest_most_like['IF'] - $interest_least_like['IF'],
+            'MC' => $interest_most_like['MC'] - $interest_least_like['MC'],
+            'MN' => $interest_most_like['MN'] - $interest_least_like['MN'],
+            'MW' => $interest_most_like['MW'] - $interest_least_like['MW'],
+            'NO' => $interest_most_like['NO'] - $interest_least_like['NO'],
+            'PS' => $interest_most_like['PS'] - $interest_least_like['PS'],
+            'QC' => $interest_most_like['QC'] - $interest_least_like['QC'],
+            'SC' => $interest_most_like['SC'] - $interest_least_like['SC'],
+            'SF' => $interest_most_like['SF'] - $interest_least_like['SF'],
+            'SS' => $interest_most_like['SS'] - $interest_least_like['SS'],
+        ];
+
+        return $ipsative_score;
     }
 
     public function getPeopleDimensionScores()
