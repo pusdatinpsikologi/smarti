@@ -762,6 +762,7 @@ class CareerInterestTestService
 
         $ipsative_scores = $this->getIpsaptivScore($purchasedTestId);
         $dimension_scores = $this->getDimensionScores($purchasedTestId);
+        $validity_of_answers = $this->getValidityOfAnswers($purchasedTestId);
 
         $interest_career_scale = InterestCareerScale::all();
 
@@ -2087,22 +2088,50 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         return $high_prestige_dimension_formula;
     }
 
-    public function getValidityOfAnswers()
+    public function getValidityOfAnswers($purchasedTestId)
     {
-        $first_item = [];
-        $second_item = [];
-        $answer = 0;
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
 
-        if ($answer === 0) {
-            return 'Peserta tidak secara sungguh-sungguh mengerjakan tes. ';
+        $third_subtest = $subtests[2];
+        $forth_subtest = $subtests[3];
+
+        $first_validity = null;
+        foreach ($third_subtest['questions'] as $question) {
+            if (isset($question['choices']['userAnswer'])) {
+                foreach ($question['choices']['userAnswer'] as $value) {
+                    if (isset($question['choices']['userAnswer']['activity'])) {
+                        foreach ($question['choices']['userAnswer']['activity'] as $key => $value) {
+                            if (str_contains($key, 'validasi')) {
+                                $first_validity = $value;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        if ($answer === 1) {
+        $second_validity = null;
+        foreach ($forth_subtest['questions'] as $question) {
+            if (isset($question['choices']['userAnswer'])) {
+                foreach ($question['choices']['userAnswer'] as $key => $value) {
+                    if (str_contains($key, 'validasi')) {
+                        $second_validity = $value;
+                    }
+                }
+            }
+        }
+
+        if ($first_validity === '4' && $second_validity === '2') {
+            return 'Peserta mengerjakan tes dengan sungguh-sungguh dan memahami instruksi dengan tepat';
+        }
+
+        if ($first_validity === '4' || $first_validity === '2') {
             return 'Peserta cukup sungguh-sungguh mengerjakan tes. Masih terdapat kekeliruan dalam memahami instruksi pengerjaan.';
         }
 
-        if ($answer === 2) {
-            return 'Peserta mengerjakan tes dengan sungguh-sungguh dan memahami instruksi dengan tepat';
+        if ($first_validity !== '4' && $second_validity !== '2') {
+            return 'Peserta tidak secara sungguh-sungguh mengerjakan tes.';
         }
     }
 
