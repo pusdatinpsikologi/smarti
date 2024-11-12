@@ -3,7 +3,6 @@
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Illuminate\Support\Facades\Session;
 use App\Services\MyTestServices;
 
 new #[Layout('layouts.test-base')] class extends Component {
@@ -31,7 +30,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Tes Intelegensi (IQ)',
+                'name' => $this->test->name,
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -48,10 +47,11 @@ new #[Layout('layouts.test-base')] class extends Component {
     {
         $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
     }
-}; ?>
+};
+?>
 
 <section class="grid w-full grid-cols-12 gap-16 p-10">
-    <blockquote class="col-span-12 mb-0.5">
+    <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-px text-3xl font-bold text-black-ui">Hasil Tes</h2>
@@ -70,7 +70,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </ul>
 
         <p>
-            Jumlah Soal :
+            Jumlah Tes :
             <strong class="font-semibold">{{ $test->total_question }} Soal</strong>
         </p>
         <p>
@@ -81,43 +81,27 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     <br class="col-span-1" />
 
-    <div class="col-span-6">
-        <ul class="overflow-hidden rounded-xl border">
-            @foreach ($this->listOfSubtest as $item)
-                <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
-                    <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
-                        <x-icon-check class="h-4 w-4 text-teal-800" />
-                    </span>
-                    <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
-                        {{ $item->measuring_instrument }}
-                        <span class="ml-auto text-xl font-semibold">
-                            {{ $item->totalScore }}
-                        </span>
-                    </p>
-                </li>
-            @endforeach
-        </ul>
-
-        <div class="my-7 flex items-center gap-x-16">
-            <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+    <article class="col-span-6">
+        <div class="mb-4 flex items-center gap-x-4">
+            <h4 class="text-nowrap text-lg font-medium text-black-ui">Hasil Tes Anda</h4>
             <hr class="w-full" />
         </div>
 
-        <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-            <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-            <p class="text-lg font-normal">{{ $test->interpretation }}</p>
-        </fieldset>
-
-        <div class="flex gap-[10px]">
-            <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
-                {{ __('Lihat Laporan') }}
-            </x-buttons.primary-button>
-
-            <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
-                {{ __('Berikan Tanggapan') }}
-            </x-buttons.primary-button>
+        <div class="flex flex-col gap-7">
+            <p class="font-quicksand text-4xl font-bold">Selamat, Anda telah menyelesaikan {{ $this->test->name }}</p>
+            <p class="text-justify">
+                Hasil tes akan diinformasikan sesuai ketentuan yang berlaku dari perusahaan yang menyelenggarakan tes
+                melalui platform SMARTI.
+            </p>
+            <p>
+                Anda dapat memberikan tanggapan atau masukan terkait pengalaman Anda dalam menyelesaikan
+                {{ $this->test->name }} ini.
+            </p>
         </div>
-    </div>
+        <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+            {{ __('Berikan Tanggapan') }}
+        </x-buttons.primary-button>
+    </article>
 
     <br class="col-span-1" />
 </section>

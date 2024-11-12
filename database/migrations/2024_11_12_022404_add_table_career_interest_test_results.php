@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->jsonb('ipsative_profile')->nullable();
             $table->jsonb('dimension_profile')->nullable();
             $table->string('validity_of_answer')->nullable();
-            $table->string('consistencty_of_answer')->nullable();
+            $table->string('consistency_of_answer')->nullable();
             $table->enum('status', ['not_published', 'published', 'live'])->default('not_published');
             $table->timestamps();
             $table->string('created_by', length: 255)->nullable();

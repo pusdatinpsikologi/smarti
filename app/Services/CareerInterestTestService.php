@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CareerInterestTestResult;
 use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Models\PurchasedTestUser;
 use DateTime;
@@ -746,8 +747,10 @@ class CareerInterestTestService
         ];
     }
 
-    public function calculateAllCareerInterestScore(string $purchasedTestId, string $subtestId)
+    public function calculateAllCareerInterestScore(string $purchasedTestId)
     {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
         $name = $this->userServices->getFullName();
         $age = $this->userServices->getUserAge();
         $gender = $this->userServices->getGender();
@@ -763,6 +766,7 @@ class CareerInterestTestService
         $ipsative_scores = $this->getIpsaptivScore($purchasedTestId);
         $dimension_scores = $this->getDimensionScores($purchasedTestId);
         $validity_of_answers = $this->getValidityOfAnswers($purchasedTestId);
+        $consistency_of_answers = $this->getConsistenceyOfAnswer($purchasedTestId);
 
         $interest_career_scale = InterestCareerScale::all();
 
@@ -789,7 +793,23 @@ class CareerInterestTestService
             })
             ->all();
 
-        dd($normative_profile);
+        $new_career_interest_test_result = CareerInterestTestResult::query()->create([
+            'name' => $name,
+            'age' => $age,
+            'gender' => $gender,
+            'education' => $education,
+            'normative_profile' => $normative_profile,
+            'ipsative_profile' => $ipsative_scores,
+            'dimension_profile' => $dimension_scores,
+            'validity_of_answer' => $validity_of_answers,
+            'consistency_of_answer' => $consistency_of_answers,
+            'created_by' => $name,
+        ]);
+
+        $new_career_interest_test_result->purchasedTestUser()->associate($purchased_test->id);
+        $new_career_interest_test_result->save();
+
+        return $new_career_interest_test_result;
     }
 
     public function getDeviationScore($activity_tscores, $perceived_tscores)
@@ -2135,11 +2155,37 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         }
     }
 
-    public function getConsistenceyOfAnswer()
+    public function getConsistenceyOfAnswer($purchasedTestId)
     {
-        $first_items = [];
-        $second_items = [];
-        $same_item = 0;
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $forth_subtest = $subtests[3];
+
+        $consistency_of_answers = [];
+        foreach ($forth_subtest['questions'] as $question) {
+            if (isset($question['choices']['userAnswer'])) {
+                foreach ($question['choices']['userAnswer'] as $key => $answer) {
+                    if (str_contains($key, 'PL02')) {
+                        $consistency_of_answers[] = ['item_code' => $key, 'answer' => $answer];
+                    }
+                }
+            }
+        }
+
+        $counts = [];
+        foreach ($consistency_of_answers as $item) {
+            $id = $item['item_code'];
+            $value = $item['answer'];
+            $counts[$id][$value] = ($counts[$id][$value] ?? 0) + 1;
+        }
+
+        $results = [];
+        foreach ($counts as $id => $values) {
+            $results[$id] = array_reduce($values, fn($carry, $count) => $carry || $count > 1, false) ? 1 : 0;
+        }
+
+        $same_item = array_sum($results);
 
         if ($same_item === 0) {
             return 'Sangat Rendah';

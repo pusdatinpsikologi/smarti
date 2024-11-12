@@ -26,9 +26,15 @@ class CareerInterestTestResult extends Model
         'ipsative_profile',
         'dimension_profile',
         'validity_of_answer',
-        'consistencty_of_answer',
+        'consistency_of_answer',
         'created_by',
         'updated_by',
+    ];
+
+    protected $casts = [
+        'normative_profile' => 'array',
+        'ipsative_profile' => 'array',
+        'dimension_profile' => 'array',
     ];
 
     public function purchasedTestUser(): BelongsTo

@@ -120,9 +120,9 @@ class NormativeOccupationQuestions extends Component
             $this->like
         );
 
-        $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId, $this->subtestId);
+        $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
 
-        // $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+        $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
     }
 
     public function render()
