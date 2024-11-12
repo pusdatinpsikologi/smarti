@@ -25,7 +25,7 @@ use App\Models\InterestAndCareerTest\PersonalServiceNorm;
 use App\Models\InterestAndCareerTest\QualityControlNorm;
 use App\Models\InterestAndCareerTest\ScienceNorm;
 use App\Models\InterestAndCareerTest\SocialFacilitatingNorm;
-use App\Models\InterestAndCareerTest\SocialSciencesNorm;
+use App\Models\InterestAndCareerTest\SocialScienceNorm;
 
 class Norms
 {
@@ -153,6 +153,6 @@ class Norms
 
     public function getAllSocialScienceNorm()
     {
-        return SocialSciencesNorm::query()->get();
+        return SocialScienceNorm::query()->get();
     }
 }

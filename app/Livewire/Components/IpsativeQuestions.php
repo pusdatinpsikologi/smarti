@@ -102,11 +102,6 @@ class IpsativeQuestions extends Component
         $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
 
-    public function check()
-    {
-        $this->careerInterestTestService->calculateLikeAmount($this->testId, $this->subtestId);
-    }
-
     public function getNextSubtestId()
     {
         $next_order = $this->subtestOrder + 1;

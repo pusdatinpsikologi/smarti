@@ -109,14 +109,6 @@ class NormativeOccupationQuestions extends Component
         }
     }
 
-    public function getNextSubtestId()
-    {
-        $next_order = $this->subtestOrder + 1;
-        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
-
-        return $next_subtest_id;
-    }
-
     public function submit()
     {
         $this->currentQuestionId = $this->question->id;
@@ -128,15 +120,9 @@ class NormativeOccupationQuestions extends Component
             $this->like
         );
 
-        $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId);
+        $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId, $this->subtestId);
 
-        $next_subtest_id = $this->getNextSubtestId();
-
-        $this->redirectRoute(
-            'my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->testId, $next_subtest_id],
-            navigate: true
-        );
+        // $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
     }
 
     public function render()

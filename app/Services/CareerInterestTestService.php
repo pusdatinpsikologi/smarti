@@ -10,12 +10,15 @@ use Illuminate\Support\Facades\Auth;
 class CareerInterestTestService
 {
     protected $myTestServices;
+    protected $userServices;
+
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->myTestServices = new MyTestServices();
+        $this->userServices = new UserService();
     }
 
     public function answerIpsativeQuestion(
@@ -234,45 +237,45 @@ class CareerInterestTestService
             }
 
             $ipsative_like = (object) [
-                'artistic_score' => $artistic_score_like,
-                'business_detail_score' => $business_detail_score_like,
-                'basic_service_score' => $basic_service_score_like,
-                'business_systems_score' => $business_systems_score_like,
-                'construction_repair_score' => $construction_repair_score_like,
-                'data_processing_score' => $data_processing_score_like,
-                'financial_analysis_score' => $financial_analysis_score_like,
-                'helping_score' => $helping_score_like,
-                'influence_score' => $influence_score_like,
-                'mechanical_score' => $mechanical_score_like,
-                'managing_score' => $managing_score_like,
-                'manual_work_score' => $manual_work_score_like,
-                'nature_outdoor_score' => $nature_outdoor_score_like,
-                'personal_service_score' => $personal_service_score_like,
-                'quality_control_score' => $quality_control_score_like,
-                'science_score' => $science_score_like,
-                'social_facilitating_score' => $social_facilitating_score_like,
-                'social_science_score' => $social_science_score_like,
+                'AR' => $artistic_score_like,
+                'BD' => $business_detail_score_like,
+                'BV' => $basic_service_score_like,
+                'BY' => $business_systems_score_like,
+                'CR' => $construction_repair_score_like,
+                'DP' => $data_processing_score_like,
+                'FA' => $financial_analysis_score_like,
+                'HL' => $helping_score_like,
+                'IF' => $influence_score_like,
+                'MC' => $mechanical_score_like,
+                'MN' => $managing_score_like,
+                'MW' => $manual_work_score_like,
+                'NO' => $nature_outdoor_score_like,
+                'PS' => $personal_service_score_like,
+                'QC' => $quality_control_score_like,
+                'SC' => $science_score_like,
+                'SF' => $social_facilitating_score_like,
+                'SS' => $social_science_score_like,
             ];
 
             $ipsative_dislike = (object) [
-                'artistic_score' => $artistic_score_dislike,
-                'business_detail_score' => $business_detail_score_dislike,
-                'basic_service_score' => $basic_service_score_dislike,
-                'business_systems_score' => $business_systems_score_dislike,
-                'construction_repair_score' => $construction_repair_score_dislike,
-                'data_processing_score' => $data_processing_score_dislike,
-                'financial_analysis_score' => $financial_analysis_score_dislike,
-                'helping_score' => $helping_score_dislike,
-                'influence_score' => $influence_score_dislike,
-                'mechanical_score' => $mechanical_score_dislike,
-                'managing_score' => $managing_score_dislike,
-                'manual_work_score' => $manual_work_score_dislike,
-                'nature_outdoor_score' => $nature_outdoor_score_dislike,
-                'personal_service_score' => $personal_service_score_dislike,
-                'quality_control_score' => $quality_control_score_dislike,
-                'science_score' => $science_score_dislike,
-                'social_facilitating_score' => $social_facilitating_score_dislike,
-                'social_science_score' => $social_science_score_dislike,
+                'AR' => $artistic_score_dislike,
+                'BD' => $business_detail_score_dislike,
+                'BV' => $basic_service_score_dislike,
+                'BY' => $business_systems_score_dislike,
+                'CR' => $construction_repair_score_dislike,
+                'DP' => $data_processing_score_dislike,
+                'FA' => $financial_analysis_score_dislike,
+                'HL' => $helping_score_dislike,
+                'IF' => $influence_score_dislike,
+                'MC' => $mechanical_score_dislike,
+                'MN' => $managing_score_dislike,
+                'MW' => $manual_work_score_dislike,
+                'NO' => $nature_outdoor_score_dislike,
+                'PS' => $personal_service_score_dislike,
+                'QC' => $quality_control_score_dislike,
+                'SC' => $science_score_dislike,
+                'SF' => $social_facilitating_score_dislike,
+                'SS' => $social_science_score_dislike,
             ];
 
             if (str_contains($subtests[$subtestKey]['measuring_instrument'], 'Activity')) {
@@ -525,45 +528,45 @@ class CareerInterestTestService
             }
 
             $activity = (object) [
-                'artistic_score' => $artistic_score_activity,
-                'business_detail_score' => $business_detail_score_activity,
-                'basic_service_score' => $basic_service_score_activity,
-                'business_systems_score' => $business_systems_score_activity,
-                'construction_repair_score' => $construction_repair_score_activity,
-                'data_processing_score' => $data_processing_score_activity,
-                'financial_analysis_score' => $financial_analysis_score_activity,
-                'helping_score' => $helping_score_activity,
-                'influence_score' => $influence_score_activity,
-                'mechanical_score' => $mechanical_score_activity,
-                'managing_score' => $managing_score_activity,
-                'manual_work_score' => $manual_work_score_activity,
-                'nature_outdoor_score' => $nature_outdoor_score_activity,
-                'personal_service_score' => $personal_service_score_activity,
-                'quality_control_score' => $quality_control_score_activity,
-                'science_score' => $science_score_activity,
-                'social_facilitating_score' => $social_facilitating_score_activity,
-                'social_science_score' => $social_science_score_activity,
+                'AR' => $artistic_score_activity,
+                'BD' => $business_detail_score_activity,
+                'BV' => $basic_service_score_activity,
+                'BY' => $business_systems_score_activity,
+                'CR' => $construction_repair_score_activity,
+                'DP' => $data_processing_score_activity,
+                'FA' => $financial_analysis_score_activity,
+                'HL' => $helping_score_activity,
+                'IF' => $influence_score_activity,
+                'MC' => $mechanical_score_activity,
+                'MN' => $managing_score_activity,
+                'MW' => $manual_work_score_activity,
+                'NO' => $nature_outdoor_score_activity,
+                'PS' => $personal_service_score_activity,
+                'QC' => $quality_control_score_activity,
+                'SC' => $science_score_activity,
+                'SF' => $social_facilitating_score_activity,
+                'SS' => $social_science_score_activity,
             ];
 
             $perceived = (object) [
-                'artistic_score' => $artistic_score_perceived,
-                'business_detail_score' => $business_detail_score_perceived,
-                'basic_service_score' => $basic_service_score_perceived,
-                'business_systems_score' => $business_systems_score_perceived,
-                'construction_repair_score' => $construction_repair_score_perceived,
-                'data_processing_score' => $data_processing_score_perceived,
-                'financial_analysis_score' => $financial_analysis_score_perceived,
-                'helping_score' => $helping_score_perceived,
-                'influence_score' => $influence_score_perceived,
-                'mechanical_score' => $mechanical_score_perceived,
-                'managing_score' => $managing_score_perceived,
-                'manual_work_score' => $manual_work_score_perceived,
-                'nature_outdoor_score' => $nature_outdoor_score_perceived,
-                'personal_service_score' => $personal_service_score_perceived,
-                'quality_control_score' => $quality_control_score_perceived,
-                'science_score' => $science_score_perceived,
-                'social_facilitating_score' => $social_facilitating_score_perceived,
-                'social_science_score' => $social_science_score_perceived,
+                'AR' => $artistic_score_perceived,
+                'BD' => $business_detail_score_perceived,
+                'BV' => $basic_service_score_perceived,
+                'BY' => $business_systems_score_perceived,
+                'CR' => $construction_repair_score_perceived,
+                'DP' => $data_processing_score_perceived,
+                'FA' => $financial_analysis_score_perceived,
+                'HL' => $helping_score_perceived,
+                'IF' => $influence_score_perceived,
+                'MC' => $mechanical_score_perceived,
+                'MN' => $managing_score_perceived,
+                'MW' => $manual_work_score_perceived,
+                'NO' => $nature_outdoor_score_perceived,
+                'PS' => $personal_service_score_perceived,
+                'QC' => $quality_control_score_perceived,
+                'SC' => $science_score_perceived,
+                'SF' => $social_facilitating_score_perceived,
+                'SS' => $social_science_score_perceived,
             ];
 
             $subtests[$subtestKey]['activity'] = $activity;
@@ -622,8 +625,783 @@ class CareerInterestTestService
         return $purchased_test;
     }
 
-    public function calculateNormativeScores()
+    public function calculateOccupationNormative(string $purchasedTestId, string $subtestId)
     {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $artistic_score_occupation = 0;
+        $business_detail_score_occupation = 0;
+        $basic_service_score_occupation = 0;
+        $business_systems_score_occupation = 0;
+        $construction_repair_score_occupation = 0;
+        $data_processing_score_occupation = 0;
+        $financial_analysis_score_occupation = 0;
+        $helping_score_occupation = 0;
+        $influence_score_occupation = 0;
+        $mechanical_score_occupation = 0;
+        $managing_score_occupation = 0;
+        $manual_work_score_occupation = 0;
+        $nature_outdoor_score_occupation = 0;
+        $personal_service_score_occupation = 0;
+        $quality_control_score_occupation = 0;
+        $science_score_occupation = 0;
+        $social_facilitating_score_occupation = 0;
+        $social_science_score_occupation = 0;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['userAnswer'])) {
+                    foreach ($interest_career_code as $code) {
+                        foreach ($question['choices']['userAnswer'] as $key => $value) {
+                            if (strpos($key, $code) !== false) {
+                                switch ($code) {
+                                    case 'AR':
+                                        $artistic_score_occupation += $value;
+                                        break;
+                                    case 'BD':
+                                        $business_detail_score_occupation += $value;
+                                        break;
+                                    case 'BV':
+                                        $basic_service_score_occupation += $value;
+                                        break;
+                                    case 'BY':
+                                        $business_systems_score_occupation += $value;
+                                        break;
+                                    case 'CR':
+                                        $construction_repair_score_occupation += $value;
+                                        break;
+                                    case 'DP':
+                                        $data_processing_score_occupation += $value;
+                                        break;
+                                    case 'FA':
+                                        $financial_analysis_score_occupation += $value;
+                                        break;
+                                    case 'HL':
+                                        $helping_score_occupation += $value;
+                                        break;
+                                    case 'IF':
+                                        $influence_score_occupation += $value;
+                                        break;
+                                    case 'MC':
+                                        $mechanical_score_occupation += $value;
+                                        break;
+                                    case 'MN':
+                                        $managing_score_occupation += $value;
+                                        break;
+                                    case 'MW':
+                                        $manual_work_score_occupation += $value;
+                                        break;
+                                    case 'NO':
+                                        $nature_outdoor_score_occupation += $value;
+                                        break;
+                                    case 'PS':
+                                        $personal_service_score_occupation += $value;
+                                        break;
+                                    case 'QC':
+                                        $quality_control_score_occupation += $value;
+                                        break;
+                                    case 'SC':
+                                        $science_score_occupation += $value;
+                                        break;
+                                    case 'SF':
+                                        $social_facilitating_score_occupation += $value;
+                                        break;
+                                    case 'SS':
+                                        $social_science_score_occupation += $value;
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return (object) [
+            'AR' => $artistic_score_occupation,
+            'BD' => $business_detail_score_occupation,
+            'BV' => $basic_service_score_occupation,
+            'BY' => $business_systems_score_occupation,
+            'CR' => $construction_repair_score_occupation,
+            'DP' => $data_processing_score_occupation,
+            'FA' => $financial_analysis_score_occupation,
+            'HL' => $helping_score_occupation,
+            'IF' => $influence_score_occupation,
+            'MC' => $mechanical_score_occupation,
+            'MN' => $managing_score_occupation,
+            'MW' => $manual_work_score_occupation,
+            'NO' => $nature_outdoor_score_occupation,
+            'PS' => $personal_service_score_occupation,
+            'QC' => $quality_control_score_occupation,
+            'SC' => $science_score_occupation,
+            'SF' => $social_facilitating_score_occupation,
+            'SS' => $social_science_score_occupation,
+        ];
+    }
+
+    public function calculateAllCareerInterestScore(string $purchasedTestId, string $subtestId)
+    {
+        $name = $this->userServices->getFullName();
+        $age = $this->userServices->getUserAge();
+        $gender = $this->userServices->getGender();
+        $education = $this->userServices->getEducation();
+
+        $activity_scores = $this->getNormativeActivityAnswers($purchasedTestId, $gender);
+        $perceived_scores = $this->getNormativePerceivedAnswers($purchasedTestId, $gender);
+        $occupation_scores = $this->getNormativeOccupationAnswers($purchasedTestId, $gender);
+
+        dd($occupation_scores);
+    }
+
+    public function getArtisticScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllArtisticNorms();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getBasicServiceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getBasicServiceNorms();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getBusinessDetailScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getBusinessDetailNorms();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getBusinessSystemScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllBusinessSystemNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getConstructionRepairScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllConstructionRepairNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getDataProcessingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllDataProcessingNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getFinancialAnalysisScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllFinancialAnalysisNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getHelpingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllHelpingNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getInfluenceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllInfluenceNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getManagingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllManagingNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getManualWorkScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllManualWorkNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getMechanicalScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllMechanicalNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getNatureOutdoorScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllNatureOutdoorNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getPersonalServiceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllPersonalServiceNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getQualityControlScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllQualityControlNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getScienceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllScienceNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getSocialFacilitatingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllSocialFacilitatingNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getSocialScienceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    {
+        $norm = new Norms();
+        $artistic_norms = $norm->getAllSocialScienceNorm();
+
+        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
+
+        $tscore = $artistic_norms
+            ->where('gender', $gender)
+            ->where($raw_column, $rawScore)
+            ->pluck($tscore_column)
+            ->first();
+
+        $score = ceil((float) $tscore);
+
+        return $score;
+    }
+
+    public function getNormativeActivityAnswers(string $purchasedTestId, string $gender)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+        $third_subtest = $subtests[2];
+        $activity_scores = $third_subtest['activity'];
+
+        $AR_score = 0;
+        $BD_score = 0;
+        $BV_score = 0;
+        $BY_score = 0;
+        $CR_score = 0;
+        $DP_score = 0;
+        $FA_score = 0;
+        $HL_score = 0;
+        $IF_score = 0;
+        $MC_score = 0;
+        $MN_score = 0;
+        $MW_score = 0;
+        $NO_score = 0;
+        $PS_score = 0;
+        $QC_score = 0;
+        $SC_score = 0;
+        $SF_score = 0;
+        $SS_score = 0;
+
+        foreach ($activity_scores as $key => $value) {
+            switch ($key) {
+                case 'AR':
+                    $AR_score = $this->getArtisticScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'BD':
+                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'BV':
+                    $BV_score = $this->getBasicServiceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'BY':
+                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'CR':
+                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'DP':
+                    $DP_score = $this->getDataProcessingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'FA':
+                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'HL':
+                    $HL_score = $this->getHelpingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'IF':
+                    $IF_score = $this->getInfluenceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'MC':
+                    $MC_score = $this->getMechanicalScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'MN':
+                    $MN_score = $this->getManagingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'MW':
+                    $MW_score = $this->getManualWorkScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'NO':
+                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'PS':
+                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'QC':
+                    $QC_score = $this->getQualityControlScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'SC':
+                    $SC_score = $this->getScienceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'SF':
+                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+                case 'SS':
+                    $SS_score = $this->getSocialScienceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    break;
+            }
+        }
+
+        return (object) [
+            'AR' => $AR_score,
+            'BD' => $BD_score,
+            'BV' => $BV_score,
+            'BY' => $BY_score,
+            'CR' => $CR_score,
+            'DP' => $DP_score,
+            'FA' => $FA_score,
+            'HL' => $HL_score,
+            'IF' => $IF_score,
+            'MC' => $MC_score,
+            'MN' => $MN_score,
+            'MW' => $MW_score,
+            'NO' => $NO_score,
+            'PS' => $PS_score,
+            'QC' => $QC_score,
+            'SC' => $SC_score,
+            'SF' => $SF_score,
+            'SS' => $SS_score,
+        ];
+    }
+
+    public function getNormativePerceivedAnswers(string $purchasedTestId, string $gender)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+        $third_subtest = $subtests[2];
+        $activity_scores = $third_subtest['perceived'];
+
+        $AR_score = 0;
+        $BD_score = 0;
+        $BV_score = 0;
+        $BY_score = 0;
+        $CR_score = 0;
+        $DP_score = 0;
+        $FA_score = 0;
+        $HL_score = 0;
+        $IF_score = 0;
+        $MC_score = 0;
+        $MN_score = 0;
+        $MW_score = 0;
+        $NO_score = 0;
+        $PS_score = 0;
+        $QC_score = 0;
+        $SC_score = 0;
+        $SF_score = 0;
+        $SS_score = 0;
+
+        foreach ($activity_scores as $key => $value) {
+            switch ($key) {
+                case 'AR':
+                    $AR_score = $this->getArtisticScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'BD':
+                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'BV':
+                    $BV_score = $this->getBasicServiceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'BY':
+                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'CR':
+                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'DP':
+                    $DP_score = $this->getDataProcessingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'FA':
+                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'HL':
+                    $HL_score = $this->getHelpingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'IF':
+                    $IF_score = $this->getInfluenceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'MC':
+                    $MC_score = $this->getMechanicalScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'MN':
+                    $MN_score = $this->getManagingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'MW':
+                    $MW_score = $this->getManualWorkScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'NO':
+                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'PS':
+                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'QC':
+                    $QC_score = $this->getQualityControlScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'SC':
+                    $SC_score = $this->getScienceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'SF':
+                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+                case 'SS':
+                    $SS_score = $this->getSocialScienceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    break;
+            }
+        }
+
+        return (object) [
+            'AR' => $AR_score,
+            'BD' => $BD_score,
+            'BV' => $BV_score,
+            'BY' => $BY_score,
+            'CR' => $CR_score,
+            'DP' => $DP_score,
+            'FA' => $FA_score,
+            'HL' => $HL_score,
+            'IF' => $IF_score,
+            'MC' => $MC_score,
+            'MN' => $MN_score,
+            'MW' => $MW_score,
+            'NO' => $NO_score,
+            'PS' => $PS_score,
+            'QC' => $QC_score,
+            'SC' => $SC_score,
+            'SF' => $SF_score,
+            'SS' => $SS_score,
+        ];
+    }
+
+    public function getNormativeOccupationAnswers(string $purchasedTestId, string $gender)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+        $fourth_subtest = $subtests[3];
+
+        $occupation_scores = $this->calculateOccupationNormative($purchasedTestId, $fourth_subtest['id']);
+
+        $AR_score = 0;
+        $BD_score = 0;
+        $BV_score = 0;
+        $BY_score = 0;
+        $CR_score = 0;
+        $DP_score = 0;
+        $FA_score = 0;
+        $HL_score = 0;
+        $IF_score = 0;
+        $MC_score = 0;
+        $MN_score = 0;
+        $MW_score = 0;
+        $NO_score = 0;
+        $PS_score = 0;
+        $QC_score = 0;
+        $SC_score = 0;
+        $SF_score = 0;
+        $SS_score = 0;
+
+        foreach ($occupation_scores as $key => $value) {
+            switch ($key) {
+                case 'AR':
+                    $AR_score = $this->getArtisticScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'BD':
+                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'BV':
+                    $BV_score = $this->getBasicServiceScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'BY':
+                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'CR':
+                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'DP':
+                    $DP_score = $this->getDataProcessingScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'FA':
+                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'HL':
+                    $HL_score = $this->getHelpingScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'IF':
+                    $IF_score = $this->getInfluenceScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'MC':
+                    $MC_score = $this->getMechanicalScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'MN':
+                    $MN_score = $this->getManagingScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'MW':
+                    $MW_score = $this->getManualWorkScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'NO':
+                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'PS':
+                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'QC':
+                    $QC_score = $this->getQualityControlScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'SC':
+                    $SC_score = $this->getScienceScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'SF':
+                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+                case 'SS':
+                    $SS_score = $this->getSocialScienceScore($gender, $value, 'op_raw', 'op_t_score');
+                    break;
+            }
+        }
+
+        return (object) [
+            'AR' => $AR_score,
+            'BD' => $BD_score,
+            'BV' => $BV_score,
+            'BY' => $BY_score,
+            'CR' => $CR_score,
+            'DP' => $DP_score,
+            'FA' => $FA_score,
+            'HL' => $HL_score,
+            'IF' => $IF_score,
+            'MC' => $MC_score,
+            'MN' => $MN_score,
+            'MW' => $MW_score,
+            'NO' => $NO_score,
+            'PS' => $PS_score,
+            'QC' => $QC_score,
+            'SC' => $SC_score,
+            'SF' => $SF_score,
+            'SS' => $SS_score,
+        ];
     }
 
     public function getPeopleDimensionScores()

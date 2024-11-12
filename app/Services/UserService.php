@@ -81,4 +81,16 @@ class UserService
         $user = Auth::user();
         return $user->roles->pluck('name')->all();
     }
+
+    public function getGender()
+    {
+        $user = Auth::user();
+        return $user->gender;
+    }
+
+    public function getEducation()
+    {
+        $user = Auth::user();
+        return $user->education;
+    }
 }
