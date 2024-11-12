@@ -12,6 +12,7 @@ use App\Models\InterestAndCareerTest\ArtisticNorm;
 use App\Models\InterestAndCareerTest\BasicServiceNorm;
 use App\Models\InterestAndCareerTest\BusinessDetailNorm;
 use App\Models\InterestAndCareerTest\BusinessSystemNorm;
+use App\Models\InterestAndCareerTest\CompositeScore;
 use App\Models\InterestAndCareerTest\ConstructionRepairNorm;
 use App\Models\InterestAndCareerTest\DataProcessingNorm;
 use App\Models\InterestAndCareerTest\FinancialAnalysisNorm;
@@ -154,5 +155,10 @@ class Norms
     public function getAllSocialScienceNorm()
     {
         return SocialScienceNorm::query()->get();
+    }
+
+    public function getAllCompositeNorm()
+    {
+        return CompositeScore::query()->get();
     }
 }

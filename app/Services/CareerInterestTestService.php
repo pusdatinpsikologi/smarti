@@ -11,6 +11,7 @@ class CareerInterestTestService
 {
     protected $myTestServices;
     protected $userServices;
+    protected $careerInterstnormsService;
 
     /**
      * Create a new class instance.
@@ -19,6 +20,7 @@ class CareerInterestTestService
     {
         $this->myTestServices = new MyTestServices();
         $this->userServices = new UserService();
+        $this->careerInterstnormsService = new CareerInterestNormsService();
     }
 
     public function answerIpsativeQuestion(
@@ -751,335 +753,65 @@ class CareerInterestTestService
         $gender = $this->userServices->getGender();
         $education = $this->userServices->getEducation();
 
-        $activity_scores = $this->getNormativeActivityAnswers($purchasedTestId, $gender);
-        $perceived_scores = $this->getNormativePerceivedAnswers($purchasedTestId, $gender);
-        $occupation_scores = $this->getNormativeOccupationAnswers($purchasedTestId, $gender);
+        $activity_tscores = $this->getNormativeActivityAnswers($purchasedTestId, $gender);
+        $perceived_tscores = $this->getNormativePerceivedAnswers($purchasedTestId, $gender);
+        $occupation_tscores = $this->getNormativeOccupationAnswers($purchasedTestId, $gender);
+        $deviation_scores = $this->getDeviationScore($activity_tscores, $perceived_tscores);
+        $general_norms_scores = $this->getGeneralNormScores($purchasedTestId);
+        $gender_norms_scores = $this->getGenderNormScores($purchasedTestId, $gender);
 
-        dd($occupation_scores);
+        $interest_career_scale = InterestCareerScale::all();
+
+        $normative_profile = $interest_career_scale
+            ->map(function ($item) use (
+                $activity_tscores,
+                $perceived_tscores,
+                $occupation_tscores,
+                $deviation_scores,
+                $general_norms_scores,
+                $gender_norms_scores
+            ) {
+                return (object) [
+                    'id' => $item->app_id,
+                    'code' => $item->code,
+                    'name' => $item->name,
+                    'activity_score' => $activity_tscores[$item->code],
+                    'perceived_score' => $perceived_tscores[$item->code],
+                    'occupation_score' => $occupation_tscores[$item->code],
+                    'deviation_score' => $deviation_scores[$item->code],
+                    'general_norms_score' => $general_norms_scores[$item->code],
+                    'gender_norms_score' => $gender_norms_scores[$item->code],
+                ];
+            })
+            ->all();
+
+        dd($normative_profile);
     }
 
-    public function getArtisticScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
+    public function getDeviationScore($activity_tscores, $perceived_tscores)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllArtisticNorms();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getBasicServiceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getBasicServiceNorms();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getBusinessDetailScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getBusinessDetailNorms();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getBusinessSystemScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllBusinessSystemNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getConstructionRepairScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllConstructionRepairNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getDataProcessingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllDataProcessingNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getFinancialAnalysisScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllFinancialAnalysisNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getHelpingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllHelpingNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getInfluenceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllInfluenceNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getManagingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllManagingNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getManualWorkScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllManualWorkNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getMechanicalScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllMechanicalNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getNatureOutdoorScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllNatureOutdoorNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getPersonalServiceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllPersonalServiceNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getQualityControlScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllQualityControlNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getScienceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllScienceNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getSocialFacilitatingScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllSocialFacilitatingNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
-    }
-
-    public function getSocialScienceScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
-    {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllSocialScienceNorm();
-
-        $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
-
-        $tscore = $artistic_norms
-            ->where('gender', $gender)
-            ->where($raw_column, $rawScore)
-            ->pluck($tscore_column)
-            ->first();
-
-        $score = ceil((float) $tscore);
-
-        return $score;
+        $deviation_score = [
+            'AR' => $activity_tscores['AR'] - $perceived_tscores['AR'],
+            'BD' => $activity_tscores['BD'] - $perceived_tscores['BD'],
+            'BV' => $activity_tscores['BV'] - $perceived_tscores['BV'],
+            'BY' => $activity_tscores['BY'] - $perceived_tscores['BY'],
+            'CR' => $activity_tscores['CR'] - $perceived_tscores['CR'],
+            'DP' => $activity_tscores['DP'] - $perceived_tscores['DP'],
+            'FA' => $activity_tscores['FA'] - $perceived_tscores['FA'],
+            'HL' => $activity_tscores['HL'] - $perceived_tscores['HL'],
+            'IF' => $activity_tscores['IF'] - $perceived_tscores['IF'],
+            'MC' => $activity_tscores['MC'] - $perceived_tscores['MC'],
+            'MN' => $activity_tscores['MN'] - $perceived_tscores['MN'],
+            'MW' => $activity_tscores['MW'] - $perceived_tscores['MW'],
+            'NO' => $activity_tscores['NO'] - $perceived_tscores['NO'],
+            'PS' => $activity_tscores['PS'] - $perceived_tscores['PS'],
+            'QC' => $activity_tscores['QC'] - $perceived_tscores['QC'],
+            'SC' => $activity_tscores['SC'] - $perceived_tscores['SC'],
+            'SF' => $activity_tscores['SF'] - $perceived_tscores['SF'],
+            'SS' => $activity_tscores['SS'] - $perceived_tscores['SS'],
+        ];
+
+        return $deviation_score;
     }
 
     public function getNormativeActivityAnswers(string $purchasedTestId, string $gender)
@@ -1111,63 +843,153 @@ class CareerInterestTestService
         foreach ($activity_scores as $key => $value) {
             switch ($key) {
                 case 'AR':
-                    $AR_score = $this->getArtisticScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $AR_score = $this->careerInterstnormsService->getArtisticTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'BD':
-                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $BD_score = $this->careerInterstnormsService->getBusinessDetailTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'BV':
-                    $BV_score = $this->getBasicServiceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $BV_score = $this->careerInterstnormsService->getBasicServiceTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'BY':
-                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $BY_score = $this->careerInterstnormsService->getBusinessSystemTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'CR':
-                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $CR_score = $this->careerInterstnormsService->getConstructionRepairTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'DP':
-                    $DP_score = $this->getDataProcessingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $DP_score = $this->careerInterstnormsService->getDataProcessingTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'FA':
-                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $FA_score = $this->careerInterstnormsService->getFinancialAnalysisTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'HL':
-                    $HL_score = $this->getHelpingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $HL_score = $this->careerInterstnormsService->getHelpingTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'IF':
-                    $IF_score = $this->getInfluenceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $IF_score = $this->careerInterstnormsService->getInfluenceTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'MC':
-                    $MC_score = $this->getMechanicalScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $MC_score = $this->careerInterstnormsService->getMechanicalTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'MN':
-                    $MN_score = $this->getManagingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $MN_score = $this->careerInterstnormsService->getManagingTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'MW':
-                    $MW_score = $this->getManualWorkScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $MW_score = $this->careerInterstnormsService->getManualWorkTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'NO':
-                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $NO_score = $this->careerInterstnormsService->getNatureOutdoorTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'PS':
-                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $PS_score = $this->careerInterstnormsService->getPersonalServiceTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'QC':
-                    $QC_score = $this->getQualityControlScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $QC_score = $this->careerInterstnormsService->getQualityControlTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'SC':
-                    $SC_score = $this->getScienceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $SC_score = $this->careerInterstnormsService->getScienceTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'SF':
-                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $SF_score = $this->careerInterstnormsService->getSocialFacilitatingTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
                 case 'SS':
-                    $SS_score = $this->getSocialScienceScore($gender, $value, 'ap_raw', 'ap_t_score');
+                    $SS_score = $this->careerInterstnormsService->getSocialScienceTScore(
+                        $gender,
+                        $value,
+                        'ap_raw',
+                        'ap_t_score'
+                    );
                     break;
             }
         }
 
-        return (object) [
+        return [
             'AR' => $AR_score,
             'BD' => $BD_score,
             'BV' => $BV_score,
@@ -1194,7 +1016,7 @@ class CareerInterestTestService
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
         $third_subtest = $subtests[2];
-        $activity_scores = $third_subtest['perceived'];
+        $perceived_scores = $third_subtest['perceived'];
 
         $AR_score = 0;
         $BD_score = 0;
@@ -1215,66 +1037,156 @@ class CareerInterestTestService
         $SF_score = 0;
         $SS_score = 0;
 
-        foreach ($activity_scores as $key => $value) {
+        foreach ($perceived_scores as $key => $value) {
             switch ($key) {
                 case 'AR':
-                    $AR_score = $this->getArtisticScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $AR_score = $this->careerInterstnormsService->getArtisticTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'BD':
-                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $BD_score = $this->careerInterstnormsService->getBusinessDetailTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'BV':
-                    $BV_score = $this->getBasicServiceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $BV_score = $this->careerInterstnormsService->getBasicServiceTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'BY':
-                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $BY_score = $this->careerInterstnormsService->getBusinessSystemTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'CR':
-                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $CR_score = $this->careerInterstnormsService->getConstructionRepairTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'DP':
-                    $DP_score = $this->getDataProcessingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $DP_score = $this->careerInterstnormsService->getDataProcessingTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'FA':
-                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $FA_score = $this->careerInterstnormsService->getFinancialAnalysisTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'HL':
-                    $HL_score = $this->getHelpingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $HL_score = $this->careerInterstnormsService->getHelpingTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'IF':
-                    $IF_score = $this->getInfluenceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $IF_score = $this->careerInterstnormsService->getInfluenceTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'MC':
-                    $MC_score = $this->getMechanicalScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $MC_score = $this->careerInterstnormsService->getMechanicalTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'MN':
-                    $MN_score = $this->getManagingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $MN_score = $this->careerInterstnormsService->getManagingTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'MW':
-                    $MW_score = $this->getManualWorkScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $MW_score = $this->careerInterstnormsService->getManualWorkTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'NO':
-                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $NO_score = $this->careerInterstnormsService->getNatureOutdoorTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'PS':
-                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $PS_score = $this->careerInterstnormsService->getPersonalServiceTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'QC':
-                    $QC_score = $this->getQualityControlScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $QC_score = $this->careerInterstnormsService->getQualityControlTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'SC':
-                    $SC_score = $this->getScienceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $SC_score = $this->careerInterstnormsService->getScienceTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'SF':
-                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $SF_score = $this->careerInterstnormsService->getSocialFacilitatingTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
                 case 'SS':
-                    $SS_score = $this->getSocialScienceScore($gender, $value, 'pc_raw', 'pc_t_score');
+                    $SS_score = $this->careerInterstnormsService->getSocialScienceTScore(
+                        $gender,
+                        $value,
+                        'pc_raw',
+                        'pc_t_score'
+                    );
                     break;
             }
         }
 
-        return (object) [
+        return [
             'AR' => $AR_score,
             'BD' => $BD_score,
             'BV' => $BV_score,
@@ -1326,63 +1238,577 @@ class CareerInterestTestService
         foreach ($occupation_scores as $key => $value) {
             switch ($key) {
                 case 'AR':
-                    $AR_score = $this->getArtisticScore($gender, $value, 'op_raw', 'op_t_score');
+                    $AR_score = $this->careerInterstnormsService->getArtisticTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'BD':
-                    $BD_score = $this->getBusinessDetailScore($gender, $value, 'op_raw', 'op_t_score');
+                    $BD_score = $this->careerInterstnormsService->getBusinessDetailTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'BV':
-                    $BV_score = $this->getBasicServiceScore($gender, $value, 'op_raw', 'op_t_score');
+                    $BV_score = $this->careerInterstnormsService->getBasicServiceTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'BY':
-                    $BY_score = $this->getBusinessSystemScore($gender, $value, 'op_raw', 'op_t_score');
+                    $BY_score = $this->careerInterstnormsService->getBusinessSystemTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'CR':
-                    $CR_score = $this->getConstructionRepairScore($gender, $value, 'op_raw', 'op_t_score');
+                    $CR_score = $this->careerInterstnormsService->getConstructionRepairTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'DP':
-                    $DP_score = $this->getDataProcessingScore($gender, $value, 'op_raw', 'op_t_score');
+                    $DP_score = $this->careerInterstnormsService->getDataProcessingTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'FA':
-                    $FA_score = $this->getFinancialAnalysisScore($gender, $value, 'op_raw', 'op_t_score');
+                    $FA_score = $this->careerInterstnormsService->getFinancialAnalysisTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'HL':
-                    $HL_score = $this->getHelpingScore($gender, $value, 'op_raw', 'op_t_score');
+                    $HL_score = $this->careerInterstnormsService->getHelpingTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'IF':
-                    $IF_score = $this->getInfluenceScore($gender, $value, 'op_raw', 'op_t_score');
+                    $IF_score = $this->careerInterstnormsService->getInfluenceTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'MC':
-                    $MC_score = $this->getMechanicalScore($gender, $value, 'op_raw', 'op_t_score');
+                    $MC_score = $this->careerInterstnormsService->getMechanicalTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'MN':
-                    $MN_score = $this->getManagingScore($gender, $value, 'op_raw', 'op_t_score');
+                    $MN_score = $this->careerInterstnormsService->getManagingTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'MW':
-                    $MW_score = $this->getManualWorkScore($gender, $value, 'op_raw', 'op_t_score');
+                    $MW_score = $this->careerInterstnormsService->getManualWorkTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'NO':
-                    $NO_score = $this->getNatureOutdoorScore($gender, $value, 'op_raw', 'op_t_score');
+                    $NO_score = $this->careerInterstnormsService->getNatureOutdoorTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'PS':
-                    $PS_score = $this->getPersonalServiceScore($gender, $value, 'op_raw', 'op_t_score');
+                    $PS_score = $this->careerInterstnormsService->getPersonalServiceTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'QC':
-                    $QC_score = $this->getQualityControlScore($gender, $value, 'op_raw', 'op_t_score');
+                    $QC_score = $this->careerInterstnormsService->getQualityControlTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'SC':
-                    $SC_score = $this->getScienceScore($gender, $value, 'op_raw', 'op_t_score');
+                    $SC_score = $this->careerInterstnormsService->getScienceTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'SF':
-                    $SF_score = $this->getSocialFacilitatingScore($gender, $value, 'op_raw', 'op_t_score');
+                    $SF_score = $this->careerInterstnormsService->getSocialFacilitatingTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
                 case 'SS':
-                    $SS_score = $this->getSocialScienceScore($gender, $value, 'op_raw', 'op_t_score');
+                    $SS_score = $this->careerInterstnormsService->getSocialScienceTScore(
+                        $gender,
+                        $value,
+                        'op_raw',
+                        'op_t_score'
+                    );
                     break;
             }
         }
 
-        return (object) [
+        return [
+            'AR' => $AR_score,
+            'BD' => $BD_score,
+            'BV' => $BV_score,
+            'BY' => $BY_score,
+            'CR' => $CR_score,
+            'DP' => $DP_score,
+            'FA' => $FA_score,
+            'HL' => $HL_score,
+            'IF' => $IF_score,
+            'MC' => $MC_score,
+            'MN' => $MN_score,
+            'MW' => $MW_score,
+            'NO' => $NO_score,
+            'PS' => $PS_score,
+            'QC' => $QC_score,
+            'SC' => $SC_score,
+            'SF' => $SF_score,
+            'SS' => $SS_score,
+        ];
+    }
+
+    public function getSumActivityAndPerceivedNormative(string $purchasedTestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+
+        $third_subtest = $subtests[2];
+        $activity_scores = $third_subtest['activity'];
+        $perceived_scores = $third_subtest['perceived'];
+
+        $fourth_subtest = $subtests[3];
+        $occupation_scores = (array) $this->calculateOccupationNormative($purchasedTestId, $fourth_subtest['id']);
+
+        $sum_all_scores = [
+            'AR' => $activity_scores['AR'] + $perceived_scores['AR'] + $occupation_scores['AR'],
+            'BD' => $activity_scores['BD'] + $perceived_scores['BD'] + $occupation_scores['BD'],
+            'BV' => $activity_scores['BV'] + $perceived_scores['BV'] + $occupation_scores['BV'],
+            'BY' => $activity_scores['BY'] + $perceived_scores['BY'] + $occupation_scores['BY'],
+            'CR' => $activity_scores['CR'] + $perceived_scores['CR'] + $occupation_scores['CR'],
+            'DP' => $activity_scores['DP'] + $perceived_scores['DP'] + $occupation_scores['DP'],
+            'FA' => $activity_scores['FA'] + $perceived_scores['FA'] + $occupation_scores['FA'],
+            'HL' => $activity_scores['HL'] + $perceived_scores['HL'] + $occupation_scores['HL'],
+            'IF' => $activity_scores['IF'] + $perceived_scores['IF'] + $occupation_scores['IF'],
+            'MC' => $activity_scores['MC'] + $perceived_scores['MC'] + $occupation_scores['MC'],
+            'MN' => $activity_scores['MN'] + $perceived_scores['MN'] + $occupation_scores['MN'],
+            'MW' => $activity_scores['MW'] + $perceived_scores['MW'] + $occupation_scores['MW'],
+            'NO' => $activity_scores['NO'] + $perceived_scores['NO'] + $occupation_scores['NO'],
+            'PS' => $activity_scores['PS'] + $perceived_scores['PS'] + $occupation_scores['PS'],
+            'QC' => $activity_scores['QC'] + $perceived_scores['QC'] + $occupation_scores['QC'],
+            'SC' => $activity_scores['SC'] + $perceived_scores['SC'] + $occupation_scores['SC'],
+            'SF' => $activity_scores['SF'] + $perceived_scores['SF'] + $occupation_scores['SF'],
+            'SS' => $activity_scores['SS'] + $perceived_scores['SS'] + $occupation_scores['SS'],
+        ];
+
+        return $sum_all_scores;
+    }
+
+    public function getGeneralNormScores($purchasedTestId)
+    {
+        $sum_all_scores = $this->getSumActivityAndPerceivedNormative($purchasedTestId);
+
+        $AR_score = 0;
+        $BD_score = 0;
+        $BV_score = 0;
+        $BY_score = 0;
+        $CR_score = 0;
+        $DP_score = 0;
+        $FA_score = 0;
+        $HL_score = 0;
+        $IF_score = 0;
+        $MC_score = 0;
+        $MN_score = 0;
+        $MW_score = 0;
+        $NO_score = 0;
+        $PS_score = 0;
+        $QC_score = 0;
+        $SC_score = 0;
+        $SF_score = 0;
+        $SS_score = 0;
+
+        foreach ($sum_all_scores as $key => $value) {
+            switch ($key) {
+                case 'AR':
+                    $AR_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'ar_raw',
+                        'ar_t_score'
+                    );
+                    break;
+                case 'BD':
+                    $BD_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'bd_raw',
+                        'bd_t_score'
+                    );
+                    break;
+                case 'BV':
+                    $BV_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'bv_raw',
+                        'bv_t_score'
+                    );
+                    break;
+                case 'BY':
+                    $BY_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'oby_raw',
+                        'by_t_score'
+                    );
+                    break;
+                case 'CR':
+                    $CR_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'cr_raw',
+                        'cr_t_score'
+                    );
+                    break;
+                case 'DP':
+                    $DP_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'dp_raw',
+                        'dp_t_score'
+                    );
+                    break;
+                case 'FA':
+                    $FA_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'fa_raw',
+                        'fa_t_score'
+                    );
+                    break;
+                case 'HL':
+                    $HL_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'hl_raw',
+                        'hl_t_score'
+                    );
+                    break;
+                case 'IF':
+                    $IF_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'if_raw',
+                        'if_t_score'
+                    );
+                    break;
+                case 'MC':
+                    $MC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'mc_raw',
+                        'mc_t_score'
+                    );
+                    break;
+                case 'MN':
+                    $MN_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'mn_raw',
+                        'mn_t_score'
+                    );
+                    break;
+                case 'MW':
+                    $MW_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'mw_raw',
+                        'mw_t_score'
+                    );
+                    break;
+                case 'NO':
+                    $NO_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'no_raw',
+                        'no_t_score'
+                    );
+                    break;
+                case 'PS':
+                    $PS_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'ps_raw',
+                        'ps_t_score'
+                    );
+                    break;
+                case 'QC':
+                    $QC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'qc_raw',
+                        'qc_t_score'
+                    );
+                    break;
+                case 'SC':
+                    $SC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'sc_raw',
+                        'sc_t_score'
+                    );
+                    break;
+                case 'SF':
+                    $SF_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'sf_raw',
+                        'sf_t_score'
+                    );
+                    break;
+                case 'SS':
+                    $SS_score = $this->careerInterstnormsService->getCompositeTScore(
+                        'Umum',
+                        $value,
+                        'ss_raw',
+                        'ss_t_score'
+                    );
+                    break;
+            }
+        }
+
+        return [
+            'AR' => $AR_score,
+            'BD' => $BD_score,
+            'BV' => $BV_score,
+            'BY' => $BY_score,
+            'CR' => $CR_score,
+            'DP' => $DP_score,
+            'FA' => $FA_score,
+            'HL' => $HL_score,
+            'IF' => $IF_score,
+            'MC' => $MC_score,
+            'MN' => $MN_score,
+            'MW' => $MW_score,
+            'NO' => $NO_score,
+            'PS' => $PS_score,
+            'QC' => $QC_score,
+            'SC' => $SC_score,
+            'SF' => $SF_score,
+            'SS' => $SS_score,
+        ];
+    }
+
+    public function getGenderNormScores($purchasedTestId, $gender)
+    {
+        $sum_all_scores = $this->getSumActivityAndPerceivedNormative($purchasedTestId);
+
+        $AR_score = 0;
+        $BD_score = 0;
+        $BV_score = 0;
+        $BY_score = 0;
+        $CR_score = 0;
+        $DP_score = 0;
+        $FA_score = 0;
+        $HL_score = 0;
+        $IF_score = 0;
+        $MC_score = 0;
+        $MN_score = 0;
+        $MW_score = 0;
+        $NO_score = 0;
+        $PS_score = 0;
+        $QC_score = 0;
+        $SC_score = 0;
+        $SF_score = 0;
+        $SS_score = 0;
+
+        foreach ($sum_all_scores as $key => $value) {
+            switch ($key) {
+                case 'AR':
+                    $AR_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'ar_raw',
+                        'ar_t_score'
+                    );
+                    break;
+                case 'BD':
+                    $BD_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'bd_raw',
+                        'bd_t_score'
+                    );
+                    break;
+                case 'BV':
+                    $BV_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'bv_raw',
+                        'bv_t_score'
+                    );
+                    break;
+                case 'BY':
+                    $BY_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'oby_raw',
+                        'by_t_score'
+                    );
+                    break;
+                case 'CR':
+                    $CR_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'cr_raw',
+                        'cr_t_score'
+                    );
+                    break;
+                case 'DP':
+                    $DP_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'dp_raw',
+                        'dp_t_score'
+                    );
+                    break;
+                case 'FA':
+                    $FA_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'fa_raw',
+                        'fa_t_score'
+                    );
+                    break;
+                case 'HL':
+                    $HL_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'hl_raw',
+                        'hl_t_score'
+                    );
+                    break;
+                case 'IF':
+                    $IF_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'if_raw',
+                        'if_t_score'
+                    );
+                    break;
+                case 'MC':
+                    $MC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'mc_raw',
+                        'mc_t_score'
+                    );
+                    break;
+                case 'MN':
+                    $MN_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'mn_raw',
+                        'mn_t_score'
+                    );
+                    break;
+                case 'MW':
+                    $MW_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'mw_raw',
+                        'mw_t_score'
+                    );
+                    break;
+                case 'NO':
+                    $NO_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'no_raw',
+                        'no_t_score'
+                    );
+                    break;
+                case 'PS':
+                    $PS_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'ps_raw',
+                        'ps_t_score'
+                    );
+                    break;
+                case 'QC':
+                    $QC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'qc_raw',
+                        'qc_t_score'
+                    );
+                    break;
+                case 'SC':
+                    $SC_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'sc_raw',
+                        'sc_t_score'
+                    );
+                    break;
+                case 'SF':
+                    $SF_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'sf_raw',
+                        'sf_t_score'
+                    );
+                    break;
+                case 'SS':
+                    $SS_score = $this->careerInterstnormsService->getCompositeTScore(
+                        $gender,
+                        $value,
+                        'ss_raw',
+                        'ss_t_score'
+                    );
+                    break;
+            }
+        }
+
+        return [
             'AR' => $AR_score,
             'BD' => $BD_score,
             'BV' => $BV_score,
