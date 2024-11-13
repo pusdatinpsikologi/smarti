@@ -25,38 +25,60 @@
 
             <div>
                 <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
-                    <div class="mx-6 flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
-                        <p class="text-center">
-                            Seberapa
-                            <b class="text-[#0369A1]">Suka</b>
-                            <br />
-                            Anda dengan aktivitas ini
-                        </p>
-                        <p class="text-center">
-                            Seberapa
-                            <b class="text-secondary-green">Yakin</b>
-                            <br />
-                            Anda dengan aktivitas ini
-                        </p>
-                    </div>
-                    <div class="flex font-[400] text-white">
-                        <div class="flex gap-x-[25px] rounded-l-xl bg-[#0369A1] px-[25px] py-1">
-                            <p>1</p>
-                            <p>2</p>
-                            <p>3</p>
-                            <p>4</p>
-                            <p>5</p>
-                            <p>6</p>
+                    @if (array_search('item_validasi1', array_column($this->question->choices->items, 'item_code')) !== false)
+                        <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
+                            <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
+                                <p class="text-black-ui">Khusus pernyataan ini, ikutilah instruksi di bawah ini</p>
+                            </div>
+                            <div class="flex w-[420px] max-w-[420px]">
+                                <div
+                                    class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white"
+                                >
+                                    <p>1</p>
+                                    <p>2</p>
+                                    <p>3</p>
+                                    <p>4</p>
+                                    <p>5</p>
+                                    <p>6</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex gap-x-[25px] rounded-r-xl bg-secondary-green px-[25px] py-1">
-                            <p>1</p>
-                            <p>2</p>
-                            <p>3</p>
-                            <p>4</p>
-                            <p>5</p>
-                            <p>6</p>
+                    @endif
+
+                    @if (array_search('item_validasi1', array_column($this->question->choices->items, 'item_code')) === false)
+                        <div class="mx-6 flex gap-x-[50px] pb-[13px] font-normal text-black-ui">
+                            <p class="text-center">
+                                Seberapa
+                                <b class="text-[#0369A1]">Suka</b>
+                                <br />
+                                Anda dengan aktivitas ini
+                            </p>
+                            <p class="text-center">
+                                Seberapa
+                                <b class="text-secondary-green">Yakin</b>
+                                <br />
+                                Anda dengan aktivitas ini
+                            </p>
                         </div>
-                    </div>
+                        <div class="flex font-[400] text-white">
+                            <div class="flex gap-x-[25px] rounded-l-xl bg-[#0369A1] px-[25px] py-1">
+                                <p>1</p>
+                                <p>2</p>
+                                <p>3</p>
+                                <p>4</p>
+                                <p>5</p>
+                                <p>6</p>
+                            </div>
+                            <div class="flex gap-x-[25px] rounded-r-xl bg-secondary-green px-[25px] py-1">
+                                <p>1</p>
+                                <p>2</p>
+                                <p>3</p>
+                                <p>4</p>
+                                <p>5</p>
+                                <p>6</p>
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 @foreach ($this->question->choices->items as $key => $choice)
@@ -67,38 +89,60 @@
                         >
                             {{ $choice->text }}
                         </div>
-                        <div class="flex w-[455px]">
-                            <label
-                                for="like.{{ $choice->id }}"
-                                class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
-                            >
-                                @for ($index = 0; $index < 6; $index++)
-                                    <input
-                                        type="radio"
-                                        name="like.{{ $choice->id }}"
-                                        id="like.{{ $choice->id }}.{{ $index }}"
-                                        value="{{ $index + 1 }}"
-                                        wire:model="like.{{ $choice->item_code }}"
-                                    />
-                                @endfor
-                            </label>
 
-                            <label
-                                for="confident.{{ $choice->id }}"
-                                class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
-                            >
-                                @for ($index = 0; $index < 6; $index++)
-                                    <input
-                                        type="radio"
-                                        name="confident.{{ $choice->id }}"
-                                        id="confident.{{ $choice->id }}.{{ $index }}"
-                                        value="{{ $index + 1 }}"
-                                        class="accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
-                                        wire:model="confident.{{ $choice->item_code }}"
-                                    />
-                                @endfor
-                            </label>
-                        </div>
+                        @if (array_search('item_validasi1', array_column($this->question->choices->items, 'item_code')) !== false)
+                            <div class="flex w-[420px] max-w-[420px]">
+                                <label
+                                    for="like.{{ $choice->id }}"
+                                    class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
+                                >
+                                    @for ($index = 0; $index < 6; $index++)
+                                        <input
+                                            type="radio"
+                                            name="like.{{ $choice->id }}"
+                                            id="like.{{ $choice->id }}.{{ $index }}"
+                                            value="{{ $index + 1 }}"
+                                            wire:model="like.{{ $choice->item_code }}"
+                                        />
+                                    @endfor
+                                </label>
+                            </div>
+                        @endif
+
+                        @if (array_search('item_validasi1', array_column($this->question->choices->items, 'item_code')) === false)
+                            <div class="flex w-[455px]">
+                                <label
+                                    for="like.{{ $choice->id }}"
+                                    class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
+                                >
+                                    @for ($index = 0; $index < 6; $index++)
+                                        <input
+                                            type="radio"
+                                            name="like.{{ $choice->id }}"
+                                            id="like.{{ $choice->id }}.{{ $index }}"
+                                            value="{{ $index + 1 }}"
+                                            wire:model="like.{{ $choice->item_code }}"
+                                        />
+                                    @endfor
+                                </label>
+
+                                <label
+                                    for="confident.{{ $choice->id }}"
+                                    class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
+                                >
+                                    @for ($index = 0; $index < 6; $index++)
+                                        <input
+                                            type="radio"
+                                            name="confident.{{ $choice->id }}"
+                                            id="confident.{{ $choice->id }}.{{ $index }}"
+                                            value="{{ $index + 1 }}"
+                                            class="accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
+                                            wire:model="confident.{{ $choice->item_code }}"
+                                        />
+                                    @endfor
+                                </label>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>
