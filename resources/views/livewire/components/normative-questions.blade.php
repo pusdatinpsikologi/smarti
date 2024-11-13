@@ -12,7 +12,7 @@
             <div class="flex w-52 max-w-52 items-center justify-center">
                 <div>
                     <h3 class="text-base font-semibold text-[#374151]">Ketentuan</h3>
-                    <ol class="text-sm" wire:click="debug">
+                    <ol class="text-sm">
                         <li>1 = Sangat Tidak Suka/Yakin</li>
                         <li>2 = Tidak Suka / Yakin</li>
                         <li>3 = Agak Tidak Suka / Yakin</li>
@@ -48,7 +48,7 @@
                             <p>5</p>
                             <p>6</p>
                         </div>
-                        <div class="bg-secondary-green flex gap-x-[25px] rounded-r-xl px-[25px] py-1">
+                        <div class="flex gap-x-[25px] rounded-r-xl bg-secondary-green px-[25px] py-1">
                             <p>1</p>
                             <p>2</p>
                             <p>3</p>
@@ -93,7 +93,7 @@
                                         name="confident.{{ $choice->id }}"
                                         id="confident.{{ $choice->id }}.{{ $index }}"
                                         value="{{ $index + 1 }}"
-                                        class="checked:bg-secondary-green active:bg-secondary-green accent-secondary-green"
+                                        class="accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
                                         wire:model="confident.{{ $choice->item_code }}"
                                     />
                                 @endfor

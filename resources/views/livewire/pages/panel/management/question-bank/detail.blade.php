@@ -115,9 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </x-cards.project-group-card>
     <div class="mt-5">
-        <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="debug">
-            Edit Soal
-        </button>
+        <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Edit Soal</button>
         <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray" wire:click="backToPreviousPage">
             Kembali Ke Bank Soal
         </button>

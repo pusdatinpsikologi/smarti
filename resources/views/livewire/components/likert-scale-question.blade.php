@@ -122,8 +122,6 @@
         </div>
     </div>
     <hr />
-    <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="debug">
-        Simpan Soal Baru
-    </button>
+    <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Simpan Soal Baru</button>
     <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
 </div>

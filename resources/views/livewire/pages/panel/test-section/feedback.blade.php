@@ -63,7 +63,6 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="w-[316px]">
             <div
                 class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
-                wire:click="debug"
                 style="background-image: url({{ $this->test->thumbnail }})"
             ></div>
             <div class="w-full space-y-4 p-5">

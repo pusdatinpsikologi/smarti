@@ -7,7 +7,7 @@
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
-        <h6 class="mt-14 text-base font-semibold" wire:click="debug">Penyelesaian</h6>
+        <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
         <br />
         <p class="select-none font-[400] text-[#1F2937]">
             {!! $this->question->description !!}

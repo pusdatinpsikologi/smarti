@@ -176,14 +176,12 @@
                 </div>
                 <button
                     class="mt-5 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-blue-ui"
-                    wire:click="debug"
                 >
                     Simpan ke Daftar Soal
                 </button>
             </div>
             <button
                 class="mt-[15px] flex h-fit items-center gap-x-[10px] self-end rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-3 text-[15px] text-blue-ui"
-                wire:click="debug"
             >
                 <x-icon-plus />
                 Tambah Soal

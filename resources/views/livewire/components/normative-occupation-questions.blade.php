@@ -12,7 +12,7 @@
             <div class="flex w-52 max-w-52 items-center justify-center">
                 <div>
                     <h3 class="text-base font-semibold text-[#374151]">Ketentuan</h3>
-                    <ol class="text-sm" wire:click="debug">
+                    <ol class="text-sm">
                         <li>1 = Sangat Tidak Suka</li>
                         <li>2 = Tidak Suka</li>
                         <li>3 = Agak Tidak Suka</li>
