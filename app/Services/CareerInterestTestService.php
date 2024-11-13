@@ -764,7 +764,7 @@ class CareerInterestTestService
         $gender_norms_scores = $this->getGenderNormScores($purchasedTestId, $gender);
 
         $ipsative_scores = $this->getIpsaptivScore($purchasedTestId);
-        $dimension_scores = $this->getDimensionScores($purchasedTestId);
+        $dimension_scores = $this->getDimensionScores($purchasedTestId, $gender);
         $validity_of_answers = $this->getValidityOfAnswers($purchasedTestId);
         $consistency_of_answers = $this->getConsistenceyOfAnswer($purchasedTestId);
 
@@ -805,6 +805,11 @@ class CareerInterestTestService
             'consistency_of_answer' => $consistency_of_answers,
             'created_by' => $name,
         ]);
+
+        $purchased_test->status = 'done';
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->actual_end_date = new DateTime('now');
+        $purchased_test->save();
 
         $new_career_interest_test_result->purchasedTestUser()->associate($purchased_test->id);
         $new_career_interest_test_result->save();
@@ -1934,9 +1939,9 @@ class CareerInterestTestService
         return $ipsative_score;
     }
 
-    public function getDimensionScores($purchasedTestId)
+    public function getDimensionScores($purchasedTestId, $gender)
     {
-        $composite_raw_scores = $this->getGeneralNormScores($purchasedTestId);
+        $composite_raw_scores = $this->getGenderNormScores($purchasedTestId, $gender);
 
         $people_scores = $this->getPeopleDimensionScores(
             $composite_raw_scores['HL'],

@@ -12,7 +12,7 @@
                 isLiked: false,
                 isDisliked: false,
             }"
-            class="w-full max-w-screen-xl space-y-5"
+            class="w-[900px] max-w-[900px] space-y-5"
         >
             <h6 class="w-full text-right">
                 <span class="inline-block w-1/5 text-center">Disukai</span>
