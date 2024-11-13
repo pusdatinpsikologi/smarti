@@ -92,6 +92,21 @@ class TestMonitoringService
         return $purchased_test_metadata;
     }
 
+    public function getTestStatus($user)
+    {
+        if ($user->pivot->status == 'done') {
+            return 'Selesai';
+        }
+
+        if ($user->pivot->status == 'available') {
+            return 'Tersedia';
+        }
+
+        if ($user->pivot->status == 'expired') {
+            return 'Kadaluarsa';
+        }
+    }
+
     public function getPurchasedTestObject($purchased_test_query)
     {
         return (object) [
@@ -104,6 +119,21 @@ class TestMonitoringService
             'shift' => $purchased_test_query->shift,
             'total_participants' =>
                 $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
+            'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
+            'users' => $purchased_test_query->users
+                ->transform(
+                    fn($user) => (object) [
+                        'id' => $user->app_id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'test_status' => $this->getTestStatus($user),
+                        'actual_start_test' => $user->pivot->actual_start_date,
+                        'actual_end_test' => $user->pivot->actual_end_date,
+                        'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                        'user_test_id' => $user->pivot->app_id,
+                    ]
+                )
+                ->all(),
         ];
     }
 
@@ -113,7 +143,7 @@ class TestMonitoringService
 
         if ($isB2BUser) {
             $company_id = Auth::user()->company_id;
-            $purchased_test_query = PurchasedTest::with('companies')
+            $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
                 ->whereHas('companies', function ($query) use ($company_id) {
                     $query->where('company_id', $company_id);
                 })
@@ -125,7 +155,7 @@ class TestMonitoringService
             return $purchased_test;
         }
 
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
+        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
             ->where('app_id', $id)
             ->first();
 

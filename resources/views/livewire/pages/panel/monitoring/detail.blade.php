@@ -22,6 +22,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $filter_number = [5, 10, 15, 20, 30, 50];
     public $breadcrumbs = [];
 
+    public $list_of_participants;
+
     public $dataReference;
 
     public function boot(TestMonitoringService $testMonitoringService, DateService $dateService)
