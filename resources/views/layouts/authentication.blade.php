@@ -9,7 +9,7 @@
             </div>
 
             <div class="mt-5 flex w-full flex-1 overflow-hidden rounded-2xl bg-blue-ui px-6 py-6 text-white">
-                <div class="flex flex-col gap-20">
+                <div class="flex flex-1 flex-col gap-20">
                     <div class="flex justify-between">
                         <x-icon-header-ui class="h-[38px] w-[118px]" />
                         <x-icon-smarti-logo />
@@ -32,7 +32,7 @@
                                 lebih cerah.
                             </p>
                         </div>
-                        <div>
+                        <div class="flex items-center justify-center">
                             <x-icon-hero-img />
                         </div>
                     </div>
