@@ -49,4 +49,15 @@ class DateService
 
         return $start_time . ' - ' . $end_time . ' WIB';
     }
+
+    public function getFormattedSingleTimes($time)
+    {
+        if ($time === null) {
+            return '-';
+        }
+
+        $formatted_time = $this->formattedDate('HH.mm')->format(new DateTime($time));
+
+        return "$formatted_time WIB";
+    }
 }

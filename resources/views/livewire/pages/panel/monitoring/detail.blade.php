@@ -16,10 +16,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $purchased_test;
 
-    public $itemsPerPage = 5; // Jumlah item per halaman
-    public $currentPage = 1; // Halaman yang sedang aktif
-    public $allItems = []; // Semua data (dummy)
-    public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $itemsPerPage = 5;
+    public $currentPage = 1;
+    public $filter_number = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
     public $breadcrumbs = [];
 
     public $list_of_participants;
@@ -49,33 +48,49 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById($this->purchasedTestId);
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
+            $this->purchasedTestId,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
     #[On('search something')]
     public function searchParticipant(string $query)
     {
-        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById($this->purchasedTestId, $query);
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
+            $this->purchasedTestId,
+            $this->currentPage,
+            $this->itemsPerPage,
+            $query,
+        );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
     #[On('changeSelectedOption')]
     public function selectItemPerPage($value)
     {
-        $this->currentPage = 1;
-        $this->itemsPerPage = $value;
+        $this->itemsPerPage = (int) $value;
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
+            $this->purchasedTestId,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
+        $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
     #[On('paginate item')]
     public function setPage($page)
     {
-        $this->currentPage = max(1, min($page, $this->totalPages()));
-    }
+        $this->currentPage = $page;
+        $this->itemsPerPage = $page;
 
-    public function totalPages()
-    {
-        return ceil(count($this->dataReference) / $this->itemsPerPage);
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
+            $this->purchasedTestId,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
     }
 
     #[On('back to previous page')]
@@ -89,7 +104,6 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        {{-- {{ dd($purchased_test) }} --}}
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">{{ $purchased_test->name }}</h2>
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
@@ -106,7 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            {{ $this->dateService->getFormattedTimeS($purchased_test->start_date, $purchased_test->end_date) }}
+                            {{ $this->dateService->getFormattedTimes($purchased_test->start_date, $purchased_test->end_date) }}
                         </li>
                     </ul>
                     <x-badge class="px-2.5 py-1.5 text-xs" name="Shift {{ $purchased_test->shift }}" />
@@ -189,22 +203,29 @@ new #[Layout('layouts.app')] class extends Component {
                         <td class="px-4 py-2">{{ $participant->email }}</td>
                         <td
                             @class([
-                                'text-[#14B8A6]' => $participant->test_status == 'available on condition' || $participant->test_status == 'available',
-                                'text-[#EF4444]' => $participant->test_status == 'expired',
-                                'text-blue-ui' => $participant->test_status == 'done',
+                                'text-[#14B8A6]' => $participant->test_status == 'Tersedia',
+                                'text-[#EF4444]' => $participant->test_status == 'Kadaluarsa',
+                                'text-blue-ui' => $participant->test_status == 'Selesai',
                             ])
                         >
                             {{ $participant->test_status }}
                         </td>
 
-                        {{-- <td class="px-4 py-2">{{ $item['tes_mulai'] }}</td> --}}
-                        {{--
-                            <td class="px-4 py-2">
-                            {{ $item['tes_selesai'] ?? '-' }}
-                            </td>
-                        --}}
+                        <td class="px-4 py-2">
+                            {{ $this->dateService->getFormattedSingleTimes($participant->actual_start_test) }}
+                        </td>
+
+                        <td class="px-4 py-2">
+                            {{ $this->dateService->getFormattedSingleTimes($participant->actual_end_test) }}
+                        </td>
                     </tr>
                 @endforeach
+
+                @if (empty($this->list_of_participants))
+                    <tr>
+                        <td colspan="6" class="py-4 text-center">Peserta tidak ditemukan.</td>
+                    </tr>
+                @endif
             </x-tables.table-body>
         </table>
 
