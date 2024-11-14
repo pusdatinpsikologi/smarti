@@ -188,9 +188,10 @@ new #[Layout('layouts.app')] class extends Component {
                 <th class="min-w-[110px] py-4 pl-5 text-start">No Ujian</th>
                 <th class="min-w-[283px] max-w-fit pl-4 text-start">Nama Peserta</th>
                 <th class="min-w-[250px] pl-4 text-start">Email</th>
-                <th class="min-w-[100px] pl-4 text-start">Status Tes</th>
+                <th class="min-w-[100px] text-start">Status Tes</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Mulai</th>
                 <th class="min-w-[100px] pl-4 text-start">Tes Selesai</th>
+                <th class="pl-4 text-start">Nilai</th>
             </x-tables.table-header>
 
             <x-tables.table-body>
@@ -217,6 +218,16 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <td class="px-4 py-2">
                             {{ $this->dateService->getFormattedSingleTimes($participant->actual_end_test) }}
+                        </td>
+
+                        <td class="flex px-4 py-2">
+                            <x-buttons.primary-button
+                                type="button"
+                                disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
+                                class="bg-soft-blue block w-[60px] py-[10px] text-[14px] text-white"
+                            >
+                                <x-icon-test-result class="m-auto" />
+                            </x-buttons.primary-button>
                         </td>
                     </tr>
                 @endforeach

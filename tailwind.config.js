@@ -64,6 +64,7 @@ export default {
                 'soft-green': '#F7FFFA',
                 'dark-green': '#009F7D',
                 'secondary-green': '#16A34A',
+                'soft-blue': '#DBEAFE',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',
