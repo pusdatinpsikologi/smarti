@@ -36,26 +36,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->purchasedTestId = $id;
 
-        $status = ['Aktif', 'Expired', 'Selesai'];
-        // Membuat data dummy
-        $this->allItems = collect(range(1, 100))
-            ->map(function ($i) use ($status) {
-                return [
-                    'id' => $i,
-                    'no_ujian' => 'UJN-' . str_pad($i, 4, '0', STR_PAD_LEFT), // No ujian misalnya UJN-0001
-                    'nama_peserta' => "Peserta $i",
-                    'email' => "peserta$i@example.com",
-                    'status_tes' => $status[random_int(0, 2)], // Lulus atau Tidak Lulus secara bergantian
-                    'tes_mulai' => now()
-                        ->subDays(rand(1, 10))
-                        ->format('d/m/y'), // Random tes mulai antara 1 hingga 10 hari lalu
-                    'tes_selesai' => now()
-                        ->addHours(rand(1, 3))
-                        ->format('d/m/y'), // Random tes selesai antara 1 hingga 3 jam dari sekarang
-                ];
-            })
-            ->toArray();
-
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Monitoring Tes',
@@ -70,12 +50,14 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById($this->purchasedTestId);
-        $this->dataReference = $this->allItems;
+        $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
-    public function handleSearchUpdate($searchResult)
+    #[On('search something')]
+    public function searchParticipant(string $query)
     {
-        $this->changeArray($searchResult);
+        $this->purchased_test = $this->testMonitoringService->getPurchasedTestById($this->purchasedTestId, $query);
+        $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
     #[On('changeSelectedOption')]
@@ -85,43 +67,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->itemsPerPage = $value;
     }
 
-    public function changeArray($value)
-    {
-        $mathcingResult = [];
-        foreach ($this->allItems as $item) {
-            if (stripos($item['nama_peserta'], $value) !== false) {
-                $mathcingResult[] = $item;
-            } elseif (stripos($item['email'], $value) !== false) {
-                $mathcingResult[] = $item;
-            } elseif (stripos($item['no_ujian'], $value) !== false) {
-                $mathcingResult[] = $item;
-            }
-        }
-        if (count($mathcingResult) == 0) {
-            $this->dataReference = $this->allItems;
-            return;
-        }
-        $this->currentPage = 1;
-        $this->dataReference = $mathcingResult;
-    }
-
-    public function getRenderedItemsProperty()
-    {
-        // Mengambil data yang sudah difilter sesuai halaman
-        $start = ($this->currentPage - 1) * $this->itemsPerPage;
-        return array_slice($this->dataReference, $start, $this->itemsPerPage);
-    }
-
     #[On('paginate item')]
     public function setPage($page)
     {
-        // Mengubah halaman saat ini
         $this->currentPage = max(1, min($page, $this->totalPages()));
     }
 
     public function totalPages()
     {
-        // Menghitung total halaman
         return ceil(count($this->dataReference) / $this->itemsPerPage);
     }
 
@@ -136,6 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
+        {{-- {{ dd($purchased_test) }} --}}
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">{{ $purchased_test->name }}</h2>
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
@@ -226,32 +180,38 @@ new #[Layout('layouts.app')] class extends Component {
             </x-tables.table-header>
 
             <x-tables.table-body>
-                @foreach ($this->rendered_items as $item)
-                    <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
-                        <td class="px-4 py-4">{{ $item['no_ujian'] }}</td>
+                @foreach ($this->list_of_participants as $participant)
+                    <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white" wire:key="{{ $participant->id }}">
+                        <td class="px-4 py-4">{{ $participant->voucher_code }}</td>
                         <td class="px-4 py-2">
-                            {{ $item['nama_peserta'] }}
+                            {{ $participant->name }}
                         </td>
-                        <td class="px-4 py-2">{{ $item['email'] }}</td>
+                        <td class="px-4 py-2">{{ $participant->email }}</td>
                         <td
-                            class="{{ $item['status_tes'] == 'Aktif' ? 'text-[#14B8A6]' : ($item['status_tes'] == 'Selesai' ? 'text-[#1982D2]' : 'text-[#EF4444]') }} px-4 py-2"
+                            @class([
+                                'text-[#14B8A6]' => $participant->test_status == 'available on condition' || $participant->test_status == 'available',
+                                'text-[#EF4444]' => $participant->test_status == 'expired',
+                                'text-blue-ui' => $participant->test_status == 'done',
+                            ])
                         >
-                            {{ $item['status_tes'] }}
+                            {{ $participant->test_status }}
                         </td>
 
-                        <td class="px-4 py-2">{{ $item['tes_mulai'] }}</td>
-                        <td class="px-4 py-2">
+                        {{-- <td class="px-4 py-2">{{ $item['tes_mulai'] }}</td> --}}
+                        {{--
+                            <td class="px-4 py-2">
                             {{ $item['tes_selesai'] ?? '-' }}
-                        </td>
+                            </td>
+                        --}}
                     </tr>
                 @endforeach
             </x-tables.table-body>
         </table>
 
         <livewire:components.pagination
-            :data-reference="$this->dataReference"
             :current-page="$this->currentPage"
             :items-per-page="$this->itemsPerPage"
+            :total-page="$this->purchased_test->all_participants->total"
         />
     </div>
 </section>

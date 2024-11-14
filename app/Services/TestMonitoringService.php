@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PurchasedTest;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class TestMonitoringService
@@ -98,7 +99,7 @@ class TestMonitoringService
             return 'Selesai';
         }
 
-        if ($user->pivot->status == 'available') {
+        if ($user->pivot->status == 'available' || $user->pivot->status == 'available on condition') {
             return 'Tersedia';
         }
 
@@ -107,8 +108,44 @@ class TestMonitoringService
         }
     }
 
-    public function getPurchasedTestObject($purchased_test_query)
+    public function getPurchasedTestObject($purchased_test_query, $query_params = null)
     {
+        $users = $purchased_test_query->users;
+        $participantTests = $purchased_test_query->participantTests;
+
+        $all_participant_collections = collect($users)
+            ->merge($participantTests)
+            ->when($query_params, function ($query) use ($query_params) {
+                return $query->where('name', 'like', '%' . $query_params . '%');
+            });
+
+        $paginated_all_participants = $all_participant_collections->customPaginate($all_participant_collections, 1, 5);
+
+        $all_participants = collect($paginated_all_participants->items())
+            ->transform(
+                fn($participant) => (object) [
+                    'id' => $participant->app_id,
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'test_status' => $this->getTestStatus($participant),
+                    'actual_start_test' => $participant->pivot->actual_start_date,
+                    'actual_end_test' => $participant->pivot->actual_end_date,
+                    'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                    'user_test_id' => $participant->pivot->app_id,
+                ]
+            )
+            ->all();
+
+        $participants = (object) [
+            'participants' => $all_participants,
+            'item_per_page' => $paginated_all_participants->perPage(),
+            'current_page' => $paginated_all_participants->currentPage(),
+            'last_page' => $paginated_all_participants->lastPage(),
+            'total' => $paginated_all_participants->total(),
+            'previous_page_url' => $paginated_all_participants->previousPageUrl(),
+            'next_page_url' => $paginated_all_participants->nextPageUrl(),
+        ];
+
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
@@ -120,47 +157,45 @@ class TestMonitoringService
             'total_participants' =>
                 $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
-            'users' => $purchased_test_query->users
-                ->transform(
-                    fn($user) => (object) [
-                        'id' => $user->app_id,
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'test_status' => $this->getTestStatus($user),
-                        'actual_start_test' => $user->pivot->actual_start_date,
-                        'actual_end_test' => $user->pivot->actual_end_date,
-                        'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
-                        'user_test_id' => $user->pivot->app_id,
-                    ]
-                )
-                ->all(),
+            'all_participants' => $participants,
         ];
     }
 
-    public function getPurchasedTestById($id)
+    public function getPurchasedTestByIdForCompanies($id)
     {
-        $isB2BUser = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
+        $company_id = Auth::user()->company_id;
+        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
+            ->whereHas('companies', function ($query) use ($company_id) {
+                $query->where('company_id', $company_id);
+            })
+            ->where('app_id', $id)
+            ->first();
 
-        if ($isB2BUser) {
-            $company_id = Auth::user()->company_id;
-            $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
-                ->whereHas('companies', function ($query) use ($company_id) {
-                    $query->where('company_id', $company_id);
-                })
-                ->where('app_id', $id)
-                ->first();
+        $purchased_test = $this->getPurchasedTestObject($purchased_test_query);
+        return $purchased_test;
+    }
 
-            $purchased_test = $this->getPurchasedTestObject($purchased_test_query);
-
-            return $purchased_test;
-        }
-
+    public function getPurchasedTestByIdForPsychologyUI($id, $query_params = null)
+    {
         $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
             ->where('app_id', $id)
             ->first();
 
-        $purchased_test = $purchased_test = $this->getPurchasedTestObject($purchased_test_query);
-
+        $purchased_test = $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $query_params);
         return $purchased_test;
+    }
+
+    public function getPurchasedTestById($id, $query_params = null)
+    {
+        $isB2BUser = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
+        $isPsychologyUIUser = $this->userService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
+
+        if ($isB2BUser) {
+            return $this->getPurchasedTestByIdForCompanies($id);
+        }
+
+        if ($isPsychologyUIUser) {
+            return $this->getPurchasedTestByIdForPsychologyUI($id, $query_params);
+        }
     }
 }
