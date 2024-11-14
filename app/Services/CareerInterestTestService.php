@@ -723,28 +723,45 @@ class CareerInterestTestService
                     }
                 }
             }
+
+            $occupation = (object) [
+                'AR' => $artistic_score_occupation,
+                'BD' => $business_detail_score_occupation,
+                'BV' => $basic_service_score_occupation,
+                'BY' => $business_systems_score_occupation,
+                'CR' => $construction_repair_score_occupation,
+                'DP' => $data_processing_score_occupation,
+                'FA' => $financial_analysis_score_occupation,
+                'HL' => $helping_score_occupation,
+                'IF' => $influence_score_occupation,
+                'MC' => $mechanical_score_occupation,
+                'MN' => $managing_score_occupation,
+                'MW' => $manual_work_score_occupation,
+                'NO' => $nature_outdoor_score_occupation,
+                'PS' => $personal_service_score_occupation,
+                'QC' => $quality_control_score_occupation,
+                'SC' => $science_score_occupation,
+                'SF' => $social_facilitating_score_occupation,
+                'SS' => $social_science_score_occupation,
+            ];
+
+            $subtests[$subtestKey]['occupation'] = $occupation;
         }
 
-        return (object) [
-            'AR' => $artistic_score_occupation,
-            'BD' => $business_detail_score_occupation,
-            'BV' => $basic_service_score_occupation,
-            'BY' => $business_systems_score_occupation,
-            'CR' => $construction_repair_score_occupation,
-            'DP' => $data_processing_score_occupation,
-            'FA' => $financial_analysis_score_occupation,
-            'HL' => $helping_score_occupation,
-            'IF' => $influence_score_occupation,
-            'MC' => $mechanical_score_occupation,
-            'MN' => $managing_score_occupation,
-            'MW' => $manual_work_score_occupation,
-            'NO' => $nature_outdoor_score_occupation,
-            'PS' => $personal_service_score_occupation,
-            'QC' => $quality_control_score_occupation,
-            'SC' => $science_score_occupation,
-            'SF' => $social_facilitating_score_occupation,
-            'SS' => $social_science_score_occupation,
-        ];
+        $purchased_test->subtests = $subtests;
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->save();
+
+        $purchased_test = array_map(
+            function ($subtest, $index) {
+                return $this->myTestServices->getSubtestObject($subtest, $index);
+            },
+            $purchased_test->subtests,
+            array_keys($purchased_test->subtests)
+        );
+
+        return $purchased_test;
     }
 
     public function calculateAllCareerInterestScore(string $purchasedTestId)
@@ -1243,7 +1260,7 @@ class CareerInterestTestService
         $subtests = $purchased_test->subtests;
         $fourth_subtest = $subtests[3];
 
-        $occupation_scores = $this->calculateOccupationNormative($purchasedTestId, $fourth_subtest['id']);
+        $occupation_scores = $fourth_subtest['occupation'];
 
         $AR_score = 0;
         $BD_score = 0;
@@ -1445,7 +1462,7 @@ class CareerInterestTestService
         $perceived_scores = $third_subtest['perceived'];
 
         $fourth_subtest = $subtests[3];
-        $occupation_scores = (array) $this->calculateOccupationNormative($purchasedTestId, $fourth_subtest['id']);
+        $occupation_scores = $fourth_subtest['occupation'];
 
         $sum_all_scores = [
             'AR' => $activity_scores['AR'] + $perceived_scores['AR'] + $occupation_scores['AR'],
@@ -1524,7 +1541,7 @@ class CareerInterestTestService
                     $BY_score = $this->careerInterstnormsService->getCompositeTScore(
                         'Umum',
                         $value,
-                        'oby_raw',
+                        'by_raw',
                         'by_t_score'
                     );
                     break;
@@ -1718,7 +1735,7 @@ class CareerInterestTestService
                     $BY_score = $this->careerInterstnormsService->getCompositeTScore(
                         $gender,
                         $value,
-                        'oby_raw',
+                        'by_raw',
                         'by_t_score'
                     );
                     break;
@@ -1941,7 +1958,7 @@ class CareerInterestTestService
 
     public function getDimensionScores($purchasedTestId, $gender)
     {
-        $composite_raw_scores = $this->getGenderNormScores($purchasedTestId, $gender);
+        $composite_raw_scores = $this->getSumActivityPerceivedOccupationNormative($purchasedTestId);
 
         $people_scores = $this->getPeopleDimensionScores(
             $composite_raw_scores['HL'],
@@ -2037,7 +2054,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $first_scale = 0.55 * ($helping_score + $social_facilitating_score);
         $second_scale = 0.541 * ($managing_score + $artistic_score);
 
-        $people_dimension_formula = ceil((($first_scale + $second_scale) / 196.38) * 100);
+        $people_dimension_formula = round((($first_scale + $second_scale) / 196.38) * 100);
 
         return $people_dimension_formula;
     }
@@ -2051,7 +2068,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $first_scale = 0.567 * ($data_processing_score + $mechanical_score);
         $second_scale = 0.491 * ($business_details_score + $nature_outdoor_score);
 
-        $things_dimension_formula = ceil((($first_scale + $second_scale) / 190.44) * 100);
+        $things_dimension_formula = round((($first_scale + $second_scale) / 190.44) * 100);
 
         return $things_dimension_formula;
     }
@@ -2061,7 +2078,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $first_scale = 0.553 * ($artistic_score + $nature_outdoor_score);
         $second_scale = 0.558 * ($mechanical_score + $helping_score);
 
-        $ideas_dimension_formula = ceil((($first_scale + $second_scale) / 199.98) * 100);
+        $ideas_dimension_formula = round((($first_scale + $second_scale) / 199.98) * 100);
 
         return $ideas_dimension_formula;
     }
@@ -2075,7 +2092,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $first_scale = 0.546 * ($managing_score + $business_detail_score);
         $second_scale = 0.503 * ($social_facilitating_score + $data_processing_score);
 
-        $ideas_dimension_formula = ceil((($first_scale + $second_scale) / 188.82) * 100);
+        $ideas_dimension_formula = round((($first_scale + $second_scale) / 188.82) * 100);
 
         return $ideas_dimension_formula;
     }
@@ -2091,7 +2108,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $second_scale =
             0.801 * ($financial_analysis_score + $business_systems_score + $social_science_score + $science_score);
 
-        $high_prestige_dimension_formula = ceil((($first_scale + $second_scale) / 313.56) * 100);
+        $high_prestige_dimension_formula = round((($first_scale + $second_scale) / 313.56) * 100);
 
         return $high_prestige_dimension_formula;
     }
@@ -2108,7 +2125,7 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
             0.806 *
             ($quality_control_score + $construction_repair_score + $personal_service_score + $basic_service_score);
 
-        $high_prestige_dimension_formula = ceil((($first_scale + $second_scale) / 311.76) * 100);
+        $high_prestige_dimension_formula = round((($first_scale + $second_scale) / 311.76) * 100);
 
         return $high_prestige_dimension_formula;
     }
@@ -2148,15 +2165,15 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         }
 
         if ($first_validity === '4' && $second_validity === '2') {
-            return 'Peserta mengerjakan tes dengan sungguh-sungguh dan memahami instruksi dengan tepat';
+            return "Item pertama yang dipilih: $first_validity, Item kedua yang dipilih: $second_validity. Hasil: Peserta mengerjakan tes dengan sungguh-sungguh dan memahami instruksi dengan tepat.";
         }
 
         if ($first_validity === '4' || $first_validity === '2') {
-            return 'Peserta cukup sungguh-sungguh mengerjakan tes. Masih terdapat kekeliruan dalam memahami instruksi pengerjaan.';
+            return "Item pertama yang dipilih: $first_validity, Item kedua yang dipilih: $second_validity. Hasil: Peserta cukup sungguh-sungguh mengerjakan tes. Masih terdapat kekeliruan dalam memahami instruksi pengerjaan.";
         }
 
         if ($first_validity !== '4' && $second_validity !== '2') {
-            return 'Peserta tidak secara sungguh-sungguh mengerjakan tes.';
+            return "Item pertama yang dipilih: $first_validity, Item kedua yang dipilih: $second_validity. Hasil: Peserta tidak secara sungguh-sungguh mengerjakan tes.";
         }
     }
 
@@ -2193,13 +2210,13 @@ tingkat kesulitan yang rendah serta hanya membutuhkan pelatihan dan pendidikan y
         $same_item = array_sum($results);
 
         if ($same_item === 0) {
-            return 'Sangat Rendah';
+            return "Jumlah Item yang sama: $same_item, Hasil: Sangat Rendah";
         } elseif ($same_item > 0 && $same_item <= 2) {
-            return 'Rendah';
+            return "Jumlah Item yang sama: $same_item, Hasil: Rendah";
         } elseif ($same_item > 2 && $same_item <= 4) {
-            return 'Sedang';
+            return "Jumlah Item yang sama: $same_item, Hasil: Sedang";
         } else {
-            return 'Tinggi';
+            return "Jumlah Item yang sama: $same_item, Hasil: Tinggi";
         }
     }
 }

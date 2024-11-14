@@ -1,6 +1,5 @@
 <?php
 namespace App\Livewire\Components;
-use App\Services\MyTestServices;
 use App\Services\CareerInterestTestService;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -10,7 +9,6 @@ class NormativeOccupationQuestions extends Component
     public string $testId;
     public string $subtestId;
     public $subtest;
-    private $testServices;
     private $careerInterestTestService;
 
     public $question;
@@ -27,7 +25,6 @@ class NormativeOccupationQuestions extends Component
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
         $this->careerInterestTestService = new CareerInterestTestService();
     }
 
@@ -120,6 +117,7 @@ class NormativeOccupationQuestions extends Component
             $this->like
         );
 
+        $this->careerInterestTestService->calculateOccupationNormative($this->testId, $this->subtestId);
         $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
 
         $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
