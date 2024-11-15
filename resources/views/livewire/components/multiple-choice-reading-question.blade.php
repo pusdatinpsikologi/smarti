@@ -7,7 +7,7 @@
         <input
             type="text"
             name="multiple_choice_text"
-            class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+            class="border-soft-grey w-full flex-1 rounded-lg border text-[15px] font-medium text-secondary-gray"
         />
         <div class="relative mt-5 w-full">
             <p class="mb-[10px] text-sm font-semibold">Konten Bacaan (ID : 987161)</p>
@@ -131,7 +131,7 @@
                                     type="text"
                                     name="multiple_choice_text"
                                     id=""
-                                    class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                                    class="border-soft-grey w-full flex-1 rounded-lg border text-[15px] font-medium text-secondary-gray"
                                     disabled
                                     value=""
                                 />
@@ -162,7 +162,7 @@
                                 type="text"
                                 name="multiple_choice_text"
                                 id="multiple_choice_text"
-                                class="w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                                class="border-soft-grey w-full flex-1 rounded-lg border text-[15px] font-medium text-secondary-gray"
                                 wire:model="multipleChoiceQuestionInput"
                             />
                         @else

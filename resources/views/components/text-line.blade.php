@@ -12,5 +12,5 @@
     >
         {{ $text }}
     </p>
-    <div {{ $attributes->merge(['class' => 'h-[1px] w-full bg-[#E5E7EB] ' . $classNames->get('border')]) }}></div>
+    <div {{ $attributes->merge(['class' => 'h-[1px] w-full bg-soft-grey ' . $classNames->get('border')]) }}></div>
 </div>

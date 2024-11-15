@@ -13,9 +13,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $test;
     public $breadcrumbs = [];
-    public $testStatus = false;
+    public $isHaveTechnicalProblems = null;
     public $rating = 0;
-    public $feedbackData = [];
+    public $technical_problems = [];
+
+    public array $technical_problem_lists = [];
+    public string $addition_technical_problems;
 
     // modal
     public $feedbackModalState = false;
@@ -42,11 +45,52 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->technical_problem_lists = [
+            (object) [
+                'id' => 1,
+                'name' => 'Aplikasi Crash atau keluar tiba-tiba',
+            ],
+            (object) [
+                'id' => 2,
+                'name' => 'Layar tidak responsif (tidak bisa di-klik atau scroll)',
+            ],
+            (object) [
+                'id' => 3,
+                'name' => 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik',
+            ],
+            (object) [
+                'id' => 4,
+                'name' => 'Soal atau gambar tidak muncul dengan sempurna',
+            ],
+            (object) [
+                'id' => 5,
+                'name' => 'Kesulitan mengirim jawaban atau menyelesaikan tes',
+            ],
+            (object) [
+                'id' => 6,
+                'name' => 'Koneksi terputus atau tidak stabil',
+            ],
+            (object) [
+                'id' => 7,
+                'name' => 'Aplikasi lambat atau lemot saat membuka soal',
+            ],
+            (object) [
+                'id' => 8,
+                'name' => 'Tombol atau navigasi tidak berfungsi',
+            ],
+        ];
     }
 
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
+    }
+
+    public function save()
+    {
+        dd($this->rating, $this->technical_problems, $this->isHaveTechnicalProblems);
+        $this->feedbackModalState = false;
     }
 
     #[On('back to previous page')]
@@ -114,7 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:model.live="rating"
                             />
                             <x-icon-star
-                                class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-[#D1D5DB]' }} cursor-pointer"
+                                class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-medium-grey' }} cursor-pointer"
                             />
                         </label>
                     @endfor
@@ -127,80 +171,83 @@ new #[Layout('layouts.app')] class extends Component {
                     <br />
                     saat mengerjakan tes ?
                 </p>
-                <div class="flex gap-x-1">
+                <div class="flex gap-2">
                     <label
                         for="status1"
-                        class="flex cursor-pointer items-center gap-x-1 rounded bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="border-soft-grey flex cursor-pointer items-center gap-x-1 rounded-lg border bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
                             name="status"
                             id="status1"
                             class="peer hidden"
-                            value="{{ false }}"
-                            wire:model.live="testStatus"
+                            value="false"
+                            wire:model.live="isHaveTechnicalProblems"
                         />
                         <x-icon-smile class="peer-checked:text-blue-ui" />
                         Tidak
                     </label>
                     <label
                         for="status2"
-                        class="flex cursor-pointer items-center gap-x-1 rounded bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="border-soft-grey flex cursor-pointer items-center gap-x-1 rounded-lg border bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
                             name="status"
                             id="status2"
                             class="peer hidden"
-                            value="{{ true }}"
-                            wire:model.live="testStatus"
+                            value="true"
+                            wire:model.live="isHaveTechnicalProblems"
                         />
-                        <x-icon-smile class="peer-checked:text-blue-ui" />
+                        <x-icon-annoyed class="peer-checked:text-blue-ui" />
                         Ya
                     </label>
                 </div>
             </div>
-            @if ($this->testStatus)
+
+            @if ($this->isHaveTechnicalProblems === 'true')
                 <div class="flex flex-col gap-y-[10px]">
-                    @for ($i = 0; $i <  5; $i++)
+                    @foreach ($this->technical_problem_lists as $key => $list)
                         <label
-                            for="feedback{{ $i }}"
+                            wire:key="{{ $key }}"
+                            for="technical_problems{{ $key }}"
                             class="flex cursor-pointer items-center gap-x-[10px] rounded-lg border bg-white px-3 py-[10px]"
                         >
                             <input
                                 type="checkbox"
-                                name="feedback{{ $i }}"
-                                id="feedback{{ $i }}"
+                                name="technical_problems{{ $key }}"
+                                id="technical_problems{{ $key }}"
                                 class="peer hidden"
-                                value="feedback{{ $i }}"
-                                wire:model.live="feedbackData.{{ $i }}"
+                                value="{{ $list->name }}"
+                                wire:model.live="technical_problems"
                             />
                             <div
                                 class="flex h-4 w-4 items-center justify-center rounded-md border peer-checked:bg-blue-ui"
                             >
                                 <x-icon-check class="h-3 w-3 text-white" />
                             </div>
-                            <p class="text-base font-medium text-[#1F2937]">Aplikasi crash atau keluar tiba-tiba</p>
+                            <p class="text-base font-medium">{{ $list->name }}</p>
                         </label>
-                    @endfor
+                    @endforeach
 
                     <textarea
-                        name=""
-                        id=""
-                        cols="30"
-                        rows="10"
-                        class="rounded-lg border border-[#E5E7EB]"
+                        id="another-technical-problem"
+                        class="border-soft-grey h-[120px] rounded-lg border"
                         placeholder="Kendala Lainnya?"
                     ></textarea>
                 </div>
             @endif
 
-            <button
-                class="{{ ! empty($this->feedbackData) && $this->rating ? 'bg-blue-ui text-white' : 'bg-gray-100 text-[#D1D5DB]' }} rounded px-3 py-2 text-[15px] font-medium"
-                wire:click="modalHandler('feedbackModalState')"
+            <x-buttons.primary-button
+                @class([
+                    'rounded px-3 py-2 text-[15px] bg-blue-ui text-white',
+                    'bg-medium-gray text-medium-grey font-bold' => $this->rating === 0 || $this->isHaveTechnicalProblems === null,
+                ])
+                disabled="{{ $this->rating === 0 || $this->isHaveTechnicalProblems === null ? true : false }}"
+                wire:click="save"
             >
                 Kirim Feedback
-            </button>
+            </x-buttons.primary-button>
         </div>
     </div>
     @if ($this->feedbackModalState)

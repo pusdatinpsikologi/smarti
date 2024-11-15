@@ -244,7 +244,7 @@ new #[Layout('layouts.app')] class extends Component {
                     id=""
                     disabled
                     value="120 menit"
-                    class="w-full select-none rounded-lg border border-gray-200 bg-[#F3F4F6] px-4 py-2.5 text-[#D1D5DB] shadow-text-input"
+                    class="bg-medium-gray text-medium-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
                     Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
@@ -260,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
                     id=""
                     disabled
                     value="100"
-                    class="w-full select-none rounded-lg border border-gray-200 bg-[#F3F4F6] px-4 py-2.5 text-[#D1D5DB] shadow-text-input"
+                    class="bg-medium-gray text-medium-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
                     Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
@@ -273,7 +273,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-[14px] font-semibold">Wajib aktifkan kamera</p>
                 <label
                     for="group_camera"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_camera"
@@ -298,7 +298,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <label
                     for="group_score"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_score"
@@ -323,7 +323,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <label
                     for="group_testResult"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_testResult"
@@ -667,7 +667,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:model="measuringInstrumentData.{{ $this->selectedMeasuringInstruments }}.question_type"
                                 value="Pilihan ganda dengan bacaan"
                                 disabled
-                                class="w-full select-none rounded-lg border border-gray-200 bg-[#E5E7EB] px-4 py-2.5 text-secondary-gray shadow-text-input"
+                                class="bg-soft-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-secondary-gray shadow-text-input"
                             />
                             @if ($this->selectedTestComponents == 'Working Memory(WM)')
                                 <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
@@ -714,7 +714,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <p class="text-[14px] font-semibold">{{ $item->title }}</p>
                     <label
                     for="{{ $item->key }}"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                     >
                     <label
                     for="{{ $item->key }}"

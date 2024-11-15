@@ -27,14 +27,14 @@
                 <input
                     type="text"
                     name="multiple_choice_text"
-                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                    class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
                 />
             </div>
             <div class="col-span-7 text-sm font-medium">
                 <input
                     type="text"
                     name="multiple_choice_text"
-                    class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                    class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
                 />
             </div>
             <div class="flex items-center justify-center">
@@ -60,14 +60,14 @@
             <input
                 type="text"
                 name="multiple_choice_text"
-                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
             />
         </div>
         <div class="col-span-7 text-sm font-medium">
             <input
                 type="text"
                 name="multiple_choice_text"
-                class="h-full w-full rounded-lg border border-[#E5E7EB] text-[15px] font-medium text-secondary-gray"
+                class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
             />
         </div>
         <div class="flex items-center justify-center">

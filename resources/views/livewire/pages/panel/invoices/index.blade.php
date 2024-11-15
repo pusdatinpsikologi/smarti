@@ -115,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
             <table class="min-w-full text-[15px] font-medium">
                 <x-tables.table-header>
                     <th class="py-4 pl-4 text-start">
-                        <input type="checkbox" class="rounded-[4px] border border-[#E5E7EB]" />
+                        <input type="checkbox" class="border-soft-grey rounded-[4px] border" />
                     </th>
                     <th class="min-w-[110px] py-4 pl-4 text-start">Nomor Invoice</th>
                     <th class="min-w-[283px] pl-4 text-start">Item</th>
@@ -131,7 +131,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="{{ $item->status === 'Belum Lunas' ? 'hover:bg-light-yellow' : 'hover:bg-light-blue-ui' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                         >
                             <td class="px-4 py-4">
-                                <input type="checkbox" class="rounded-[4px] border border-[#E5E7EB]" />
+                                <input type="checkbox" class="border-soft-grey rounded-[4px] border" />
                             </td>
                             <td class="px-4 py-4">
                                 {{ $item->invoice_code }}

@@ -133,7 +133,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-cards.project-group-card
             :title="'Akun Anda'"
             :border="true"
-            :classNames="['card' => 'bg-white flex flex-col justify-between border-[#E5E7EB]']"
+            :classNames="['card' => 'bg-white flex flex-col justify-between border-soft-grey']"
         >
             <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
             <p class="text-lg font-bold">{{ $this->name }}</p>
@@ -162,7 +162,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-cards.project-group-card
         :title="'Data Anda'"
         :border="true"
-        :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
+        :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey pl-10 pr-[101px] gap-y-[30px]']"
     >
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
@@ -207,7 +207,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-cards.project-group-card
             :title="'Perusahaan'"
             :border="true"
-            :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-[#E5E7EB] pl-10 pr-[101px] gap-y-[30px]']"
+            :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey pl-10 pr-[101px] gap-y-[30px]']"
         >
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
@@ -241,7 +241,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-cards.project-group-card
         :title="'Dokumen'"
         :border="true"
-        :classNames="['card' => 'bg-white flex-col justify-between border-[#E5E7EB] px-10  gap-y-[30px]']"
+        :classNames="['card' => 'bg-white flex-col justify-between border-soft-grey px-10  gap-y-[30px]']"
     >
         <div class="flex w-full justify-center">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />

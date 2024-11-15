@@ -283,7 +283,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex gap-4">
                     @if (! empty($B2BRoles))
                         <div
-                            class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm"
+                            class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm"
                             wire:click="minusQuantity"
                         >
                             <x-icon-minus-counter />
@@ -294,7 +294,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (! empty($B2BRoles))
                         <div
-                            class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm"
+                            class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm"
                             wire:click="addQuantity"
                         >
                             <x-icon-plus-counter />

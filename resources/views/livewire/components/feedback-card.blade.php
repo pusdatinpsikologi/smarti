@@ -57,7 +57,7 @@
                         Berikan Feedback
                     </x-buttons.primary-button>
                 @else
-                    <div class="flex h-[46px] w-full items-center justify-center gap-x-[10px] *:text-[#D1D5DB]">
+                    <div class="*:text-medium-grey flex h-[46px] w-full items-center justify-center gap-x-[10px]">
                         <x-icon-check />
                         <p>Berikan Feedback</p>
                     </div>

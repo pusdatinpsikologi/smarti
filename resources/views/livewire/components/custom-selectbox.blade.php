@@ -16,7 +16,7 @@
     >
         @foreach ($options as $item)
             <li
-                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                class="transition-300 hover:bg-medium-gray w-full cursor-pointer rounded-lg px-3 py-1"
                 wire:click="selectItem('{{ $item }}')"
             >
                 {{ $item }}

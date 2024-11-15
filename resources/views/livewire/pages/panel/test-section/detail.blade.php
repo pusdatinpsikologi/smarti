@@ -124,11 +124,14 @@ new #[Layout('layouts.app')] class extends Component {
                 </span>
             </p>
             <x-badge name="Shift {{$test->shift}}" class="px-2 py-1 text-sm" />
-            <x-badge
-                name="{{__('Tes sudah dilakukan')}}"
-                class="bg-smooth-green border-none py-1 pl-2 pr-3 text-sm text-tertiary-green"
-                isUseIcon
-            ></x-badge>
+
+            @if ($this->test->status === 'done')
+                <x-badge
+                    name="{{__('Tes sudah dilakukan')}}"
+                    class="border-none bg-smooth-green py-1 pl-2 pr-3 text-sm text-tertiary-green"
+                    isUseIcon
+                />
+            @endif
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Petunjuk Umum

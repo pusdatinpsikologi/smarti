@@ -81,7 +81,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex-1">
             <div class="flex items-center gap-x-4">
                 <p class="text-sm font-medium text-[#1F2937]">Klien</p>
-                <span class="h-[1px] w-full bg-[#E5E7EB]"></span>
+                <span class="bg-soft-grey h-[1px] w-full"></span>
             </div>
             <div class="mt-[16px] flex items-center gap-x-2">
                 <x-icon-badge-check class="h-4 w-4" />
@@ -120,7 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="mt-[30px] w-full">
         <div class="mb-4 flex w-full items-center gap-x-4">
             <p class="whitespace-nowrap text-sm font-medium text-[#1F2937]">Staff Bertugas</p>
-            <span class="h-[1px] w-full bg-[#E5E7EB]"></span>
+            <span class="bg-soft-grey h-[1px] w-full"></span>
         </div>
         <div class="flex w-full gap-x-[30px]">
             @foreach ($this->project->list_of_staff as $staff)

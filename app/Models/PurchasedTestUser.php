@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -37,5 +38,10 @@ class PurchasedTestUser extends Pivot
     public function careerInterestTestResult(): HasMany
     {
         return $this->hasMany(CareerInterestTestResult::class, 'purchased_test_user_id');
+    }
+
+    public function testFeedback(): HasOne
+    {
+        return $this->hasOne(TestFeedback::class, 'purchased_test_user_id');
     }
 }

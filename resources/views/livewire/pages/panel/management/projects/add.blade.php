@@ -500,7 +500,7 @@ new #[Layout('layouts.app')] class extends Component {
                             name="date"
                             id="date"
                             {{ $this->testDisable ? 'disabled' : '' }}
-                            class="{{ $this->testDisable ? 'bg-[#F3F4F6]' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
+                            class="{{ $this->testDisable ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
                             style="{color:gray}"
                             wire:model="projectData.test.date"
                         />
@@ -569,7 +569,7 @@ new #[Layout('layouts.app')] class extends Component {
                         onkeypress="return /[0-9]/i.test(event.key)"
                         {{ $this->testDisable ? 'disabled' : '' }}
                         placeholder="Rp 0"
-                        class="texts-gray-500 {{ $this->testDisable ? 'bg-[#F3F4F6] text-[#D1D5DB]' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        class="texts-gray-500 {{ $this->testDisable ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                         wire:model="projectData.test.price"
                     />
                 </label>
@@ -578,7 +578,7 @@ new #[Layout('layouts.app')] class extends Component {
             <button
                 wire:click="addTest"
                 {{ $this->testDisable ? 'disabled' : '' }}
-                class="{{ $this->testDisable ? 'bg-slate-400/10 text-[#D1D5DB]' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
+                class="{{ $this->testDisable ? 'text-medium-grey bg-slate-400/10' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
             >
                 Tambah Tes
             </button>
@@ -651,7 +651,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
                 <label
                     for="group_test"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_test"
@@ -684,7 +684,7 @@ new #[Layout('layouts.app')] class extends Component {
                     onkeypress="return /[0-9]/i.test(event.key)"
                     placeholder="Rp 0,00"
                     {{ ! $this->isSettingGroup ? 'disabled' : '' }}
-                    class="{{ ! $this->isSettingGroup ? 'bg-[#F3F4F6] text-[#D1D5DB]' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    class="{{ ! $this->isSettingGroup ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                 />
             </div>
         </div>

@@ -220,22 +220,22 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div x-show="selectedOption !== 'Pilih Paket'" class="flex flex-col gap-[15px]">
                         <span class="font-semibold">Rincian</span>
-                        <div class="rounded-xl border border-[#E5E7EB] bg-white">
+                        <div class="border-soft-grey rounded-xl border bg-white">
                             <div class="flex justify-between border-b-[1px] px-4 py-2">
                                 <div class="flex items-center justify-center">
                                     <span>Jumlah</span>
                                 </div>
                                 <div
-                                    class="flex w-[140px] justify-between rounded-lg border border-[#E5E7EB] py-2 pl-[10px] pr-[6px]"
+                                    class="border-soft-grey flex w-[140px] justify-between rounded-lg border py-2 pl-[10px] pr-[6px]"
                                 >
                                     <div class="flex items-center justify-center">
                                         <span>20</span>
                                     </div>
                                     <div class="flex gap-[6px]">
-                                        <div class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm">
+                                        <div class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm">
                                             <x-icon-minus-counter />
                                         </div>
-                                        <div class="cursor-pointer rounded-lg border border-[#E5E7EB] p-1 shadow-sm">
+                                        <div class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm">
                                             <x-icon-plus-counter />
                                         </div>
                                     </div>
@@ -264,7 +264,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <span>Discount</span>
                                 </div>
                                 <div
-                                    class="w-[140px] justify-between rounded-lg border border-[#E5E7EB] py-2 pl-[10px] pr-[6px] text-right"
+                                    class="border-soft-grey w-[140px] justify-between rounded-lg border py-2 pl-[10px] pr-[6px] text-right"
                                 >
                                     <span>Rp 350.000</span>
                                 </div>

@@ -392,7 +392,7 @@
                             <p>Discount</p>
                             <p>Rp 0</p>
                         </div>
-                        <div class="flex w-full justify-between border-t bg-[#E5E7EB] px-4 py-3 font-bold">
+                        <div class="bg-soft-grey flex w-full justify-between border-t px-4 py-3 font-bold">
                             <p class="text-base text-[#1F2937]">Total Bayar</p>
                             <p class="text-xl text-blue-ui">Rp 275.000</p>
                         </div>

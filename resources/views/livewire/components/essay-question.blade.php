@@ -44,7 +44,7 @@
             <div class="flex w-full items-center gap-x-[26px]">
             <label
             for="lock_questions"
-            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-[#F3F4F6] p-[4px] has-[:checked]:bg-[#2563EB]"
+            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
             >
             <label
             for="lock_questions"
@@ -65,7 +65,7 @@
             placeholder="Deskripsikan Jawaban"
             wire:model="answer"
             {{ $this->isLockAnswer ? '' : 'disabled' }}
-            class="{{ $this->isLockAnswer ? 'text-secondary-gray' : 'bg-[#F8FAFC] text-[#D1D5DB] shadow-sm backdrop-blur-lg' }} mr-5 w-full flex-1 rounded-lg border border-[#E5E7EB] text-[15px] font-medium"
+            class="{{ $this->isLockAnswer ? 'text-secondary-gray' : 'bg-[#F8FAFC] text-medium-grey shadow-sm backdrop-blur-lg' }} mr-5 w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium"
             />
             </div>
         --}}

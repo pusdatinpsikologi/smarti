@@ -216,7 +216,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
                     {{-- border --}}
-                    <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                    <div class="bg-soft-grey h-[1px] w-full"></div>
 
                     <div class="flex w-full items-center justify-between">
                         <div class="">
@@ -230,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component {
                             Detil Tes
                         </button>
                     </div>
-                    <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                    <div class="bg-soft-grey h-[1px] w-full"></div>
                     <p
                         class="w-full cursor-pointer text-center text-[12px] font-medium underline"
                         wire:click="modalHandler('transaction_detail' , '{{ $item->test_code }}')"
@@ -278,7 +278,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="whitespace-nowrap text-sm font-normal text-secondary-gray">
                                     Perkiraan Jadwal Tes
                                 </p>
-                                <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                                <div class="bg-soft-grey h-[1px] w-full"></div>
                             </div>
                             <div class="flex h-[48px] w-full items-center justify-between">
                                 {{-- date & time --}}
@@ -295,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             </div>
-                            <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                            <div class="bg-soft-grey h-[1px] w-full"></div>
                             <div class="flex flex-1 items-start justify-start">
                                 <button class="rounded-md border border-blue-ui bg-transparent px-3 py-2 text-blue-ui">
                                     Detil Tes
@@ -383,7 +383,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @endif
                         </div>
 
-                        <div class="mt-[10px] h-[1px] w-full bg-[#E5E7EB]"></div>
+                        <div class="bg-soft-grey mt-[10px] h-[1px] w-full"></div>
 
                         <ul
                             class="mt-[30px] grid h-[240px] w-full grid-rows-5 overflow-hidden rounded-xl border *:border-b *:px-[16px] *:py-3"
@@ -416,7 +416,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="*:mb-5">
                             <div class="mt-6 flex w-full items-center gap-x-2">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
-                                <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                                <div class="bg-soft-grey h-[1px] w-full"></div>
                             </div>
                             <p
                                 class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
@@ -436,7 +436,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
                                     Perkiraan Jadwal Tes
                                 </p>
-                                <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                                <div class="bg-soft-grey h-[1px] w-full"></div>
                             </div>
                             <div class="flex w-full gap-x-5 *:items-center *:gap-x-2">
                                 <div class="flex">
@@ -453,7 +453,7 @@ new #[Layout('layouts.app')] class extends Component {
                             {{-- border --}}
                             <div class="gap-x-102 flex w-full items-center">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
-                                <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                                <div class="bg-soft-grey h-[1px] w-full"></div>
                             </div>
                             <x-technical-implementation class="w-[90%] flex-1" />
                         </div>

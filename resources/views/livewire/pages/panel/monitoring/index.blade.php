@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
                 x-show="isDropdownOpen"
                 >
                 <li
-                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
                 wire:model="selectedCompany"
                 wire:click="selectCompany('Semua Klien')"
                 >
@@ -76,7 +76,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </li>
                 @foreach ($this->companyDummyData as $object)
                 <li
-                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-[#F3F4F6]"
+                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
                 wire:model="selectedCompany"
                 wire:click="selectCompany('{{ $object['company']['name'] }}')"
                 >

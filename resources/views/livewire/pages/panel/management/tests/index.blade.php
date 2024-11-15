@@ -194,7 +194,7 @@ new #[Layout('layouts.app')] class extends Component {
                             {{ $test->description }}
                         </p>
                         <div class="flex w-full flex-1 items-end">
-                            <div class="h-[1px] w-full bg-[#E5E7EB]"></div>
+                            <div class="bg-soft-grey h-[1px] w-full"></div>
                         </div>
                         <div class="flex items-end gap-x-[10px]">
                             <button class="rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui">

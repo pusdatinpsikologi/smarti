@@ -260,7 +260,7 @@
                 <p class="text-sm text-[#1F2937]">{{ $item->title }}</p>
                 <p class="text-sm font-medium text-[#1F2937]">{{ $item->percentage }}%</p>
             </div>
-            <div class="mt-[10px] h-[10px] w-full overflow-hidden rounded-full bg-[#F3F4F6]">
+            <div class="bg-medium-gray mt-[10px] h-[10px] w-full overflow-hidden rounded-full">
                 <div
                     class="h-full rounded-full bg-blue-ui"
                     style="width: {{ $item->percentage == 0 ? 10 . 'px' : $item->percentage . '%' }}"
