@@ -125,6 +125,7 @@ class MyTestServices
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
             ),
+            'status' => $purchased_test_user->status,
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
         ];

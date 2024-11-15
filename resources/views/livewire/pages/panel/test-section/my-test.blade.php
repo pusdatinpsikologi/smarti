@@ -177,14 +177,24 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="h-[1px] w-full bg-gray-200"></div>
 
                                     @if ($test->status === 'done')
-                                        <x-buttons.primary-button
-                                            type="button"
-                                            :disabled="false"
-                                            wire:click="goToFeedbackPage('{{ $test->id }}')"
-                                            class="h-[46px] w-full rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
-                                        >
-                                            Berikan Feedback
-                                        </x-buttons.primary-button>
+                                        <div class="flex gap-[10px]">
+                                            <x-buttons.primary-button
+                                                type="button"
+                                                :disabled="false"
+                                                wire:click="goToTestDetail('{{ $test->id }}')"
+                                                class="h-[46px] w-[40%] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                            >
+                                                {{ __('Detil Tes') }}
+                                            </x-buttons.primary-button>
+                                            <x-buttons.primary-button
+                                                type="button"
+                                                :disabled="false"
+                                                wire:click="goToFeedbackPage('{{ $test->id }}')"
+                                                class="h-[46px] w-[60%] rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
+                                            >
+                                                {{ __('Berikan  Tanggapan') }}
+                                            </x-buttons.primary-button>
+                                        </div>
                                     @else
                                         <x-buttons.primary-button
                                             type="button"

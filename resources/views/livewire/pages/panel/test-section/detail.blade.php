@@ -48,10 +48,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('my-test/{id}/preparation', $this->testId, navigate: true);
     }
 
+    public function goToTestResultPage()
+    {
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/my-test', navigate: true);
+        if ($this->test->status === 'done') {
+            $this->redirectRoute('my-test', ['t' => 'done'], navigate: true);
+        } else {
+            $this->redirectIntended('/my-test', navigate: true);
+        }
     }
 }; ?>
 
@@ -84,9 +92,11 @@ new #[Layout('layouts.app')] class extends Component {
                 @endforeach
             </ul>
 
-            <dt class="font-semibold">Total Waktu</dt>
+            <div>
+                <dt class="font-semibold">Total Waktu</dt>
 
-            <dd>{{ $test->duration }} Menit</dd>
+                <dd>{{ $test->duration }} Menit</dd>
+            </div>
         </dl>
     </article>
 
@@ -113,7 +123,12 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ $this->dateService->getFormattedTimes($test->start_time, $test->end_time) }}
                 </span>
             </p>
-            <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
+            <x-badge name="Shift {{$test->shift}}" class="px-2 py-1 text-sm" />
+            <x-badge
+                name="{{__('Tes sudah dilakukan')}}"
+                class="bg-smooth-green border-none py-1 pl-2 pr-3 text-sm text-tertiary-green"
+                isUseIcon
+            ></x-badge>
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Petunjuk Umum
@@ -122,12 +137,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-technical-implementation class="text-justify" />
 
-        <div>
-            <span class="text-secondary-gray">Selamat Mengerjakan!</span>
-        </div>
+        @if ($this->test->status !== 'done')
+            <div>
+                <span class="text-secondary-gray">Selamat Mengerjakan!</span>
+            </div>
+        @endif
 
-        <x-buttons.primary-button wire:click="next" class="bg-blue-ui px-4 py-2 text-white">
-            Lanjut
+        <x-buttons.primary-button
+            wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
+            class="h-[46px] bg-blue-ui px-4 py-2 text-white"
+        >
+            {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
         </x-buttons.primary-button>
     </article>
 </section>
