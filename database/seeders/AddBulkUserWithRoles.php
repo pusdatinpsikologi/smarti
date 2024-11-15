@@ -131,7 +131,7 @@ class AddBulkUserWithRoles extends Seeder
             ],
             (object) [
                 'email' => 'pesertasmarti28@gmail.com',
-                'password' => 'smartite28',
+                'password' => 'smartites28',
             ],
             (object) [
                 'email' => 'pesertasmarti29@gmail.com',
