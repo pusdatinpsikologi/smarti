@@ -5,10 +5,13 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use App\Services\MyTestServices;
 use App\Services\DateService;
+use App\Services\TestFeedbackService;
+use App\DTO\Tests\CreateFeedback;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testServices;
     private $dateService;
+    private $testFeedbackService;
 
     public $tab;
     public $test;
@@ -16,22 +19,29 @@ new #[Layout('layouts.app')] class extends Component {
     public $isHaveTechnicalProblems = null;
     public $rating = 0;
     public $technical_problems = [];
+    public $feedback;
 
     public array $technical_problem_lists = [];
-    public string $addition_technical_problems;
+    public $addition_technical_problems = null;
 
     // modal
     public $feedbackModalState = false;
 
-    public function boot(MyTestServices $testServices, DateService $dateService)
-    {
+    public function boot(
+        MyTestServices $testServices,
+        DateService $dateService,
+        TestFeedbackService $testFeedbackService,
+    ) {
         $this->testServices = $testServices;
         $this->dateService = $dateService;
+        $this->testFeedbackService = $testFeedbackService;
     }
 
     public function mount($id)
     {
         $this->test = $this->testServices->getTestById($id);
+        $this->feedback = $this->testFeedbackService->get($id);
+        $this->getInitialValueForFeedbackComponent($this->feedback);
 
         $this->breadcrumbs = [
             (object) [
@@ -82,6 +92,14 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
+    public function getInitialValueForFeedbackComponent($feedback)
+    {
+        $this->rating = $feedback->test_instruction_rating ?? 0;
+        $this->isHaveTechnicalProblems = $feedback->is_have_technical_problems ?? null;
+        $this->technical_problems = $feedback->technical_problems ?? [];
+        $this->addition_technical_problems = $feedback->addition_technical_problems ?? null;
+    }
+
     public function modalHandler($path)
     {
         $this->$path = ! $this->$path;
@@ -89,8 +107,28 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        dd($this->rating, $this->technical_problems, $this->isHaveTechnicalProblems);
+        $feedback = new CreateFeedback(
+            $this->rating,
+            $this->isHaveTechnicalProblems,
+            $this->technical_problems,
+            $this->addition_technical_problems,
+        );
+
+        $this->testFeedbackService->create($this->test->id, $feedback);
+        $this->feedbackModalState = true;
+    }
+
+    public function technicalProblemCheck()
+    {
+        if ($this->isHaveTechnicalProblems === '0' && ! empty($this->technical_problems)) {
+            $this->reset('technical_problems');
+        }
+    }
+
+    public function backToListTestPage()
+    {
         $this->feedbackModalState = false;
+        $this->backToPreviousPage();
     }
 
     #[On('back to previous page')]
@@ -135,8 +173,8 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
         <div class="flex-1 space-y-5">
-            <h2 class="text-lg font-semibold text-[#1F2937]">Anda Telah MengikutI Tes Ini</h2>
-            <p class="text-sm font-semibold text-secondary-gray">
+            <h2 class="text-lg font-semibold text-[#1F2937]">Anda Telah Mengikuti Tes Ini</h2>
+            <p class="text-sm text-secondary-gray">
                 Beritahu kami bagaimana pengalaman Anda melakukan tes psikologi di platform SMARTI.
             </p>
             <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
@@ -156,6 +194,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="peer hidden"
                                 value="{{ $i }}"
                                 wire:model.live="rating"
+                                {{ $this->feedback->test_instruction_rating === $i ? 'checked' : '' }}
                             />
                             <x-icon-star
                                 class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-medium-grey' }} cursor-pointer"
@@ -164,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @endfor
                 </div>
             </div>
-            <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
+            <x-text-line text="Gangguan Teknis" :classNames="['text' => 'text-base']" />
             <div class="flex w-full justify-between gap-x-[15px]">
                 <p class="text-sm text-secondary-gray">
                     Apakah Anda terkendala gangguan teknis
@@ -181,7 +220,8 @@ new #[Layout('layouts.app')] class extends Component {
                             name="status"
                             id="status1"
                             class="peer hidden"
-                            value="false"
+                            value="0"
+                            wire:change="technicalProblemCheck"
                             wire:model.live="isHaveTechnicalProblems"
                         />
                         <x-icon-smile class="peer-checked:text-blue-ui" />
@@ -196,7 +236,8 @@ new #[Layout('layouts.app')] class extends Component {
                             name="status"
                             id="status2"
                             class="peer hidden"
-                            value="true"
+                            value="1"
+                            wire:change="technicalProblemCheck"
                             wire:model.live="isHaveTechnicalProblems"
                         />
                         <x-icon-annoyed class="peer-checked:text-blue-ui" />
@@ -205,7 +246,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
 
-            @if ($this->isHaveTechnicalProblems === 'true')
+            @if ($this->isHaveTechnicalProblems === '1' || $this->feedback->is_have_technical_problems)
                 <div class="flex flex-col gap-y-[10px]">
                     @foreach ($this->technical_problem_lists as $key => $list)
                         <label
@@ -234,6 +275,7 @@ new #[Layout('layouts.app')] class extends Component {
                         id="another-technical-problem"
                         class="border-soft-grey h-[120px] rounded-lg border"
                         placeholder="Kendala Lainnya?"
+                        wire:model="addition_technical_problems"
                     ></textarea>
                 </div>
             @endif
@@ -267,7 +309,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </p>
                 <button
                     class="mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937]"
-                    wire:click="modalHandler('feedbackModalState')"
+                    wire:click="backToListTestPage"
                 >
                     Kembali
                 </button>

@@ -89,6 +89,7 @@ class MyTestServices
                     'shift' => $purchased_test->purchasedTest->shift,
                     'status' => $purchased_test->status,
                     'duration' => $purchased_test->purchasedTest->duration,
+                    'feedback_status' => $purchased_test->testFeedback ? 'reviewed' : 'unreviewed',
                 ]
             )
             ->all();

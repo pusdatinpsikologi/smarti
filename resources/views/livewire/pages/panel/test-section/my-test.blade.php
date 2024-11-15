@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
                         @foreach ($myTests as $test)
                             <div
-                                class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
+                                class="flex w-[320px] flex-col overflow-hidden rounded-lg border bg-white"
                                 wire:key="{{ $test->id }}"
                             >
                                 <div class="h-[200px] w-full">
@@ -188,9 +188,13 @@ new #[Layout('layouts.app')] class extends Component {
                                             </x-buttons.primary-button>
                                             <x-buttons.primary-button
                                                 type="button"
-                                                :disabled="false"
+                                                disabled="{{$test->feedback_status == 'reviewed'}}"
                                                 wire:click="goToFeedbackPage('{{ $test->id }}')"
-                                                class="h-[46px] w-[60%] rounded-lg bg-[#F3D400] text-[15px] font-semibold hover:bg-[#F3D400]"
+                                                @class([
+                                                    'h-[46px] w-[60%] rounded-lg text-[15px] font-semibold',
+                                                    'bg-[#F3D400] hover:bg-[#F3D400] gap-2' => $test->feedback_status == 'unreviewed',
+                                                    'bg-white text-medium-grey' => $test->feedback_status == 'reviewed',
+                                                ])
                                             >
                                                 {{ __('Berikan  Tanggapan') }}
                                             </x-buttons.primary-button>

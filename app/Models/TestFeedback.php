@@ -26,6 +26,10 @@ class TestFeedback extends Model
         'updated_by',
     ];
 
+    protected $casts = [
+        'technical_problems' => 'array',
+    ];
+
     public function purchasedTestUser(): BelongsTo
     {
         return $this->belongsTo(PurchasedTestUser::class, 'purchased_test_user_id');

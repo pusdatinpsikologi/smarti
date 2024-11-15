@@ -13,8 +13,8 @@ return new class extends Migration {
         Schema::create('test_feedback', function (Blueprint $table) {
             $table->id()->generatedAs()->always();
             $table->string('app_id', length: 15)->unique();
-            $table->unsignedBigInteger('test_user_id')->nullable();
-            $table->foreign('test_user_id')->references('id')->on('test_users');
+            $table->unsignedBigInteger('purchased_test_user_id')->nullable();
+            $table->foreign('purchased_test_user_id')->references('id')->on('purchased_test_users');
             $table->integer('test_instruction_rating')->nullable();
             $table->boolean('is_have_technical_problems')->default(false)->nullable();
             $table->jsonb('technical_problems')->nullable();
