@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\TestMonitoringService;
 use App\Services\DateService;
@@ -17,7 +18,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $purchased_test;
 
     public $itemsPerPage = 5;
+
+    #[Url]
+    public $page = '1';
+
     public $currentPage = 1;
+
     public $filter_number = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
     public $breadcrumbs = [];
 
@@ -50,7 +56,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
-            $this->currentPage,
+            $this->page,
             $this->itemsPerPage,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
@@ -61,7 +67,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
-            $this->currentPage,
+            $this->page,
             $this->itemsPerPage,
             $query,
         );
@@ -74,7 +80,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->itemsPerPage = (int) $value;
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
-            $this->currentPage,
+            $this->page,
             $this->itemsPerPage,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
@@ -83,12 +89,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('paginate item')]
     public function setPage($page)
     {
+        $this->page = $page;
         $this->currentPage = $page;
-        $this->itemsPerPage = $page;
 
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
-            $this->currentPage,
+            $this->page,
             $this->itemsPerPage,
         );
     }
@@ -224,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
-                                class="bg-soft-blue block w-[60px] py-[10px] text-[14px] text-white"
+                                class="block w-[60px] bg-soft-blue py-[10px] text-[14px] text-white"
                             >
                                 <x-icon-test-result class="m-auto" />
                             </x-buttons.primary-button>

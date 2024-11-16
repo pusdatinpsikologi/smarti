@@ -177,7 +177,8 @@ class TestMonitoringService
             ->where('app_id', $id)
             ->first();
 
-        $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $page, $offset, $query_params);
+        $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params);
+
         return $purchased_test;
     }
 
