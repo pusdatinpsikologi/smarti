@@ -97,6 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->page,
             $this->itemsPerPage,
         );
+        $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
     #[On('back to previous page')]
