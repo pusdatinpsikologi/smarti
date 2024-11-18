@@ -35,6 +35,8 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->dispatch('prevent back to subtest');
     }
 
     #[On('back to previous page')]
@@ -110,5 +112,12 @@ new #[Layout('layouts.test-base')] class extends Component {
     <script>
         const jsConfetti = new JSConfetti();
         jsConfetti.addConfetti();
+
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test?t=done';
+        };
     </script>
 @endscript
