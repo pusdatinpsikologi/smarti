@@ -3,7 +3,6 @@
 namespace App\Livewire\Components;
 
 use Livewire\Component;
-use App\Services\MyTestServices;
 use App\Services\IntelligenceTestService;
 use Livewire\Attributes\On;
 
@@ -22,7 +21,6 @@ class PerceptualSpeedQuestions extends Component
 
     public $questionAt;
     public $currentQuestionId;
-    private $testServices;
     private $intelligenceTestService;
 
     public $subtest;
@@ -33,7 +31,6 @@ class PerceptualSpeedQuestions extends Component
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
         $this->intelligenceTestService = new IntelligenceTestService();
     }
 
@@ -89,7 +86,11 @@ class PerceptualSpeedQuestions extends Component
         if (is_array($this->selectedAnswer)) {
             $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
         } else {
-            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            if ($this->selectedAnswer === null) {
+                $array_of_answer = null;
+            } else {
+                $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            }
         }
 
         $updated_subtest = $this->intelligenceTestService->answerTheQuestion(

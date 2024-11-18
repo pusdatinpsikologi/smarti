@@ -66,7 +66,7 @@ class MyTestServices
 
     public function getMyTest($testStatus = null, $query_params = null)
     {
-        $purchased_test_query = PurchasedTestUser::with('purchasedTest')
+        $purchased_test_query = PurchasedTestUser::with(['purchasedTest', 'testFeedback'])
             ->whereHas('purchasedTest', function ($query) use ($query_params) {
                 if ($query_params) {
                     $query->where('name', $query_params);

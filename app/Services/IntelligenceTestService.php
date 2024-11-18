@@ -132,7 +132,7 @@ class IntelligenceTestService
         string $purchasedTestId,
         string $subtestId,
         string $questionId,
-        array|string $userAnswer
+        array|string|null $userAnswer
     ) {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
 

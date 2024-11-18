@@ -28,8 +28,8 @@ class CareerInterestTestService
         string $purchasedTestId,
         string $subtestId,
         string $questionId,
-        string $likeAnswer,
-        string $dislikeAnswer
+        string|null $likeAnswer,
+        string|null $dislikeAnswer
     ) {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
 

@@ -83,7 +83,11 @@ class QuantitativeQuestions extends Component
         if (is_array($this->selectedAnswer)) {
             $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
         } else {
-            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            if ($this->selectedAnswer === null) {
+                $array_of_answer = null;
+            } else {
+                $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            }
         }
 
         $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
