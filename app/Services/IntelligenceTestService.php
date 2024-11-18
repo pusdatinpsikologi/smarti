@@ -38,7 +38,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -55,7 +55,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -72,7 +72,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -89,7 +89,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -106,7 +106,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -123,7 +123,7 @@ class IntelligenceTestService
             ->pluck('scores')
             ->first();
 
-        $score = ceil((float) $rawScore);
+        $score = round((float) $rawScore);
 
         return $score;
     }
@@ -270,7 +270,7 @@ class IntelligenceTestService
             $purchased_test->save();
 
             $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
-            $final_score = ceil($all_subtest_scores / 6);
+            $final_score = round($all_subtest_scores / 6);
 
             $this->createIntelligenceTestResult($purchased_test, $final_score);
         }
