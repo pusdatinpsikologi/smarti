@@ -58,3 +58,67 @@
 .medium-scrollbar::-webkit-scrollbar-track {
     background: #f1f1f1; /* Warna track scrollbar */
 }
+
+.page {
+    position: absolute;
+    height: 95vh;
+    width: 49vw;
+    padding: 10px;
+    transform-origin: left;
+    transform-style: preserve-3d;
+    border-radius: 0 10px 10px 0;
+    box-shadow: inset 10px 9px 10px rgba(0 0 0 0.3);
+}
+
+.front {
+    color: black;
+    position: absolute;
+    top: 0;
+    backface-visibility: hidden;
+    transform: rotateY(0deg);
+}
+.left-shadow {
+    box-shadow: 22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+    -webkit-box-shadow: 22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+    -moz-box-shadow: 22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+}
+.right-shadow {
+    box-shadow: -22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+    -webkit-box-shadow: -22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+    -moz-box-shadow: -22px -4px 30px -11px rgba(0, 0, 0, 0.22) inset;
+}
+.back {
+    color: black;
+    position: absolute;
+    top: 0;
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+}
+
+.animationOpen {
+    animation: openPage 1s linear forwards;
+}
+
+.animationClose {
+    animation: closePage 1s linear;
+}
+
+@keyframes openPage {
+    0% {
+        transform: perspective(1500px) rotateY(0deg);
+        z-index: 10;
+    }
+    100% {
+        transform: perspective(1500px) rotateY(-180deg);
+    }
+}
+
+@keyframes closePage {
+    0% {
+        transform: perspective(1500px) rotateY(-180deg);
+        z-index: 10;
+    }
+    100% {
+        transform: perspective(1500px) rotateY(0deg);
+    }
+}
