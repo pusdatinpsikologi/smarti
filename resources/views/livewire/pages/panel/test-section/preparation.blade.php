@@ -125,7 +125,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 id="camera_check"
                 type="checkbox"
                 class="rounded accent-blue-ui"
-                x-bind:disabled="! isCameraActive"
+                {{-- x-bind:disabled="! isCameraActive" --}}
             />
             <span class="select-none font-medium text-blue-ui">Aktifkan Kamera</span>
         </label>
@@ -187,23 +187,22 @@ new #[Layout('layouts.test-base')] class extends Component {
         const startRecordingButton = document.getElementById('camera_check');
         let mediaRecorder;
 
+        let stream;
         startRecordingButton.addEventListener('change', async () => {
             if (startRecordingButton.checked) {
                 try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
+                    stream = await navigator.mediaDevices.getUserMedia({
                         video: true,
                     });
 
                     videoPreview.srcObject = stream;
-                    mediaRecorder = new MediaRecorder(stream);
-
-                    mediaRecorder.start();
                 } catch (error) {
                     window.alert('Error starting recording:', error);
                 }
             } else {
-                if (mediaRecorder && mediaRecorder.state === 'recording') {
-                    mediaRecorder.stop();
+                if (stream) {
+                    const tracks = stream.getTracks();
+                    tracks.forEach((track) => track.stop());
                 }
             }
         });

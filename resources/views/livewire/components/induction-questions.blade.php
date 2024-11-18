@@ -3,7 +3,7 @@
         <div class="relative bottom-28 left-10">
             <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
         </div>
-        <img src="{{ $this->question->attachment }}" alt="Induction question image" class="m-auto w-3/4" />
+        <img src="{{ $this->question->attachment }}" alt="Induction question image" class="m-auto h-3/4 w-3/4" />
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
@@ -30,7 +30,7 @@
                     />
                     <img
                         src="{{ $choice->image_url }}"
-                        class="h-1/2 w-1/2 object-contain object-center mix-blend-multiply"
+                        class="h-4/5 w-4/5 object-contain object-center"
                         alt="Induction Image Options"
                     />
                 </label>
