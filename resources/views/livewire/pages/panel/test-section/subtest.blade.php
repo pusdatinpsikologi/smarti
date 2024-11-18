@@ -184,71 +184,73 @@ new #[Layout('layouts.test')] class extends Component {
 {{-- camera & timer script --}}
 @script
     <script>
-                    const HOUR = 3600;
-                    const MINUTE = 60;
-                    const SECOND = 1;
-                    const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
-                    const Second = (initial) => initial * 1000;
+                const HOUR = 3600;
+                const MINUTE = 60;
+                const SECOND = 1;
+                const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+                const Second = (initial) => initial * 1000;
 
-                    let remainingTime = EXAMINATION_TIME;
+                let remainingTime = EXAMINATION_TIME;
 
-                    const clock = document.getElementById('clock');
-                    const timer = document.getElementById('timer');
-                    const overlayer = document.getElementById('danger-overlayer');
+                const clock = document.getElementById('clock');
+                const timer = document.getElementById('timer');
+                //const overlayer = document.getElementById('danger-overlayer');
 
-                    const showTimer = (time, type) => {
-                        const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
-                        return time < HOUR ? _timer(14, 5) : _timer(11, 8);
-                    };
-                    const stopTimer = (timerInterval) => {
-                        remainingTime <= 0 && clearInterval(timerInterval);
-                    };
-                    const timeLeftDisplay = (currentTime) => {
-                        timer.innerText = showTimer(currentTime);
-                    };
+                const showTimer = (time, type) => {
+                    const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
+                    return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+                };
+                const stopTimer = (timerInterval) => {
+                    remainingTime <= 0 && clearInterval(timerInterval);
+                };
+                const timeLeftDisplay = (currentTime) => {
+                    timer.innerText = showTimer(currentTime);
+                };
 
-                    // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
-                    const timerDisplayInterval = setInterval(() => {
-                        remainingTime--;
-                        timeLeftDisplay(remainingTime);
-                        stopTimer(timerDisplayInterval);
-                    }, Second(1));
+                // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+                const timerDisplayInterval = setInterval(() => {
+                    remainingTime--;
+                    timeLeftDisplay(remainingTime);
+                    stopTimer(timerDisplayInterval);
+                }, Second(1));
 
-                    // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
-                    // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
-                    const displayOverlayer = (currentTime, lastTime) => {
-                        if (!timerDisplayInterval) return false;
-                        currentTime <= lastTime && overlayer.classList.toggle('hidden');
-                        currentTime <= lastTime && clock.classList.toggle('text-red-500');
-                    };
-                    const theLastOneMinuteInterval = setInterval(
-                        () => {
-                            displayOverlayer(remainingTime, MINUTE);
-                            stopTimer(theLastOneMinuteInterval);
-                        },
-                        Second(1 * SECOND),
-                    );
-                    const theLastTenSecondInterval = setInterval(
-                        () => {
-                            displayOverlayer(remainingTime, 10 * SECOND);
-                            stopTimer(theLastTenSecondInterval);
-                        },
-                        Second((1 / 10) * SECOND),
-                    );
+                // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
+                // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
+                /*
+                const displayOverlayer = (currentTime, lastTime) => {
+                    if (!timerDisplayInterval) return false;
+                    currentTime <= lastTime && overlayer.classList.toggle('hidden');
+                    currentTime <= lastTime && clock.classList.toggle('text-red-500');
+                };
+                const theLastOneMinuteInterval = setInterval(
+                    () => {
+                        displayOverlayer(remainingTime, MINUTE);
+                        stopTimer(theLastOneMinuteInterval);
+                    },
+                    Second(1 * SECOND),
+                );
+                const theLastTenSecondInterval = setInterval(
+                    () => {
+                        displayOverlayer(remainingTime, 10 * SECOND);
+                        stopTimer(theLastTenSecondInterval);
+                    },
+                    Second((1 / 10) * SECOND),
+                );
+                */
 
         if ($wire.is_use_camera  === false) {
             return;
         }
-                    const videoPreview = document.getElementById('videoPreview');
-                    try {
-                        const stream = await navigator.mediaDevices.getUserMedia({
-                         video: true
-                    });
-                      videoPreview.srcObject = stream;
-                const mediaRecorder = new MediaRecorder(stream);
-                    mediaRecorder.start();
-                    } catch (error) {
-                      window.alert('Error starting recording:', error);
-                        }
+                const videoPreview = document.getElementById('videoPreview');
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                     video: true
+                });
+                  videoPreview.srcObject = stream;
+            const mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.start();
+                } catch (error) {
+                  window.alert('Error starting recording:', error);
+                    }
     </script>
 @endscript

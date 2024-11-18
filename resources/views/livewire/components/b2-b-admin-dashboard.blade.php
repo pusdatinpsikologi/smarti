@@ -62,17 +62,14 @@
                         </div>
                         <div class="h-[1px] w-full bg-gray-200"></div>
 
-                        {{-- btootm --}}
                         <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                            <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
-                                <x-buttons.primary-button
-                                    type="button"
-                                    :disabled="false"
-                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                                >
-                                    Detail Tes
-                                </x-buttons.primary-button>
-                            </a>
+                            <x-buttons.primary-button
+                                type="button"
+                                :disabled="true"
+                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                            >
+                                Detail Tes
+                            </x-buttons.primary-button>
                         </div>
                     </div>
                 </div>
@@ -147,6 +144,7 @@
                             </div>
                         </div>
                         <button
+                            disabled
                             x-on:click="transactionsDetailModal = true"
                             class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
                         >
@@ -225,6 +223,7 @@
                                     </div>
                                 </div>
                                 <button
+                                    disabled
                                     class="mt-[17px] w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
                                 >
                                     Distribusikan
@@ -392,7 +391,7 @@
                             <p>Discount</p>
                             <p>Rp 0</p>
                         </div>
-                        <div class="bg-soft-grey flex w-full justify-between border-t px-4 py-3 font-bold">
+                        <div class="flex w-full justify-between border-t bg-soft-grey px-4 py-3 font-bold">
                             <p class="text-base text-[#1F2937]">Total Bayar</p>
                             <p class="text-xl text-blue-ui">Rp 275.000</p>
                         </div>

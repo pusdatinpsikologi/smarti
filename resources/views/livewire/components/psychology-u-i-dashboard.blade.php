@@ -37,15 +37,13 @@
 
                     {{-- btootm --}}
                     <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
-                            >
-                                Detil Proyek
-                            </x-buttons.primary-button>
-                        </a>
+                        <x-buttons.primary-button
+                            type="button"
+                            :disabled="true"
+                            class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                        >
+                            Detil Proyek
+                        </x-buttons.primary-button>
                     </div>
                 </div>
             </div>
@@ -216,15 +214,13 @@
 
                     {{-- btootm --}}
                     <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
-                            >
-                                Detil Proyek
-                            </x-buttons.primary-button>
-                        </a>
+                        <x-buttons.primary-button
+                            type="button"
+                            :disabled="true"
+                            class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                        >
+                            Detil Proyek
+                        </x-buttons.primary-button>
                     </div>
                 </div>
             </div>
@@ -260,7 +256,7 @@
                 <p class="text-sm text-[#1F2937]">{{ $item->title }}</p>
                 <p class="text-sm font-medium text-[#1F2937]">{{ $item->percentage }}%</p>
             </div>
-            <div class="bg-medium-gray mt-[10px] h-[10px] w-full overflow-hidden rounded-full">
+            <div class="mt-[10px] h-[10px] w-full overflow-hidden rounded-full bg-medium-gray">
                 <div
                     class="h-full rounded-full bg-blue-ui"
                     style="width: {{ $item->percentage == 0 ? 10 . 'px' : $item->percentage . '%' }}"
