@@ -169,4 +169,16 @@ class MyTestServices
 
         return $testStatus;
     }
+
+    public function getGenderAndBirthDateStatus()
+    {
+        $authenticated_user = Auth::user();
+        $gender = $authenticated_user->gender;
+        $birth_date = $authenticated_user->birthdate;
+
+        if ($gender === null && $birth_date === null) {
+            return false;
+        }
+        return true;
+    }
 }
