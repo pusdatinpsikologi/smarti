@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\DTO\Tests\CreateFeedback;
 use App\Models\PurchasedTestUser;
-use App\Models\TestFeedback as ModelsTestFeedback;
+use App\Models\TestFeedback;
 use Illuminate\Support\Facades\Auth;
 
 class TestFeedbackService
@@ -20,7 +20,7 @@ class TestFeedbackService
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchased_test_id)->first();
 
-        $feedback = ModelsTestFeedback::query()->create([
+        $feedback = TestFeedback::query()->create([
             'test_instruction_rating' => $feedback->test_instruction_rating,
             'is_have_technical_problems' => $feedback->is_have_technical_problems,
             'technical_problems' => $feedback->technical_problems,
@@ -38,16 +38,20 @@ class TestFeedbackService
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchased_test_id)->first();
 
-        $feedback = ModelsTestFeedback::query()
+        $feedback = TestFeedback::query()
             ->where('purchased_test_user_id', $purchased_test->id)
             ->first();
 
-        return (object) [
-            'id' => $feedback->app_id,
-            'test_instruction_rating' => $feedback->test_instruction_rating,
-            'is_have_technical_problems' => $feedback->is_have_technical_problems,
-            'technical_problems' => $feedback->technical_problems,
-            'addition_technical_problems' => $feedback->addition_technical_problems,
-        ];
+        if ($feedback !== null) {
+            return (object) [
+                'id' => $feedback->app_id,
+                'test_instruction_rating' => $feedback->test_instruction_rating,
+                'is_have_technical_problems' => $feedback->is_have_technical_problems,
+                'technical_problems' => $feedback->technical_problems,
+                'addition_technical_problems' => $feedback->addition_technical_problems,
+            ];
+        }
+
+        return null;
     }
 }

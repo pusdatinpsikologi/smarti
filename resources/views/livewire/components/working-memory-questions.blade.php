@@ -19,7 +19,7 @@
         >
             <p class="text-gray-800">Mulai urutkan sekarang</p>
             <br />
-            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">00:05</p>
+            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">{{ $this->examinationTimeText }}</p>
         </div>
     </div>
 
@@ -81,7 +81,6 @@
             const HOUR = 3600;
             const MINUTE = 60;
             const SECOND = 1;
-            const EXAMINATION_TIME = 5;
             const Second = (x) => x * 1000;
 
             const questionDescriptionDisplayer = document.getElementById('description_displayer');
@@ -143,7 +142,7 @@
             }
 
             function displayQuestionDowntimer(delay, afterHandler) {
-                let counter = EXAMINATION_TIME;
+                let counter = $wire.examinationTime;
 
                 displayQuestionDowntimerTimeout = setTimeout(() => {
                     changeDisplayerVisibility();
@@ -171,7 +170,6 @@
 
                 const finishButton = document.querySelector('#finish-button');
                 const nextButton = document.querySelector('#next-button');
-                const questionSelectButton = document.querySelector('#question-select-button');
                 const answer = document.getElementById('selectedAnswer');
 
                 const disableInput = () => {
@@ -181,7 +179,6 @@
                 const disableAllButtons = () => {
                     finishButton && finishButton.setAttribute('disabled', 'disabled');
                     nextButton && nextButton.setAttribute('disabled', 'disabled');
-                    questionSelectButton.setAttribute('disabled', 'disabled');
                 };
 
                 const enableAllInputs = () => {
@@ -191,7 +188,6 @@
                 const enableAllButtons = () => {
                     finishButton && finishButton.removeAttribute('disabled');
                     nextButton && nextButton.removeAttribute('disabled');
-                    questionSelectButton.removeAttribute('disabled');
                 };
 
                 displayQuestionDescription(listOfString, duration, () => {

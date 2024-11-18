@@ -106,28 +106,19 @@ new #[Layout('layouts.authentication')] class extends Component {
                     <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white">
                         {{ __('Login') }}
                     </x-buttons.primary-button>
-                    {{--
-                        <div class="pt-2">
-                        <p class="text-center">atau Login dengan</p>
-                        </div>
-                    --}}
                 </div>
-                {{--
-                    <x-buttons.primary-button
-                    class="w-full border-gray-200 bg-white px-4 py-[14px] text-sm text-gray-800 hover:bg-gray-100"
-                    >
-                    <div class="flex justify-center gap-2">
-                    <div>
-                    <x-icon-google />
-                    </div>
-                    {{ __('Sign in with Google') }}
-                    <div class="flex items-center justify-center">
-                    <x-icon-chevron-right />
-                    </div>
-                    </div>
-                    </x-buttons.primary-button>
-                --}}
             </div>
         </form>
+    </div>
+    <div class="fixed bottom-8 flex">
+        <div>
+            <span>
+                Belum punya akun?
+                <a href="/register" wire:navigate class="font-bold text-blue-600">Daftar</a>
+            </span>
+        </div>
+        <div class="fixed bottom-5 right-10">
+            <livewire:components.need-help-button />
+        </div>
     </div>
 </div>
