@@ -4,7 +4,6 @@ namespace App\Livewire\Components;
 
 use App\Services\MyTestServices;
 use App\Services\IntelligenceTestService;
-use Livewire\Attributes\On;
 use Livewire\Component;
 
 class WorkingMemoryQuestions extends Component
@@ -12,6 +11,9 @@ class WorkingMemoryQuestions extends Component
     private $testServices;
     private $intelligenceTestService;
     public $question;
+    public $questionLevel;
+    public $examinationTimeText = '00:00';
+    public $examinationTime = 0;
 
     public $description;
     public $subtest;
@@ -40,12 +42,32 @@ class WorkingMemoryQuestions extends Component
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
         $this->question = $this->questionList[$this->questionAt];
+        $this->questionLevel = $this->question->level;
+        $this->getExaminationTime();
 
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
 
         $this->dispatchStartQuestion();
+    }
+
+    public function getExaminationTime()
+    {
+        if ($this->questionLevel === 'Easy') {
+            $this->examinationTime = 8;
+            $this->examinationTimeText = "00:0$this->examinationTime";
+        }
+
+        if ($this->questionLevel === 'Medium') {
+            $this->examinationTime = 10;
+            $this->examinationTimeText = "00:$this->examinationTime";
+        }
+
+        if ($this->questionLevel === 'Hard') {
+            $this->examinationTime = 12;
+            $this->examinationTimeText = "00:$this->examinationTime";
+        }
     }
 
     public function dispatchStartQuestion()
@@ -59,17 +81,6 @@ class WorkingMemoryQuestions extends Component
         $this->dispatch('stop-question');
     }
 
-    public function moveToPreviousQuestion()
-    {
-    }
-
-    #[On('select question')]
-    public function selectQuestion(int $value)
-    {
-        $this->questionAt = $value;
-        $this->question = $this->questionList[$this->questionAt];
-    }
-
     public function getLatestSubtest($updated_subtest)
     {
         $this->subtest = $updated_subtest;
@@ -81,8 +92,12 @@ class WorkingMemoryQuestions extends Component
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
         $this->questionAt = min($this->questionList, $this->questionAt + 1);
         $this->question = $this->questionList[$this->questionAt];
+        $this->questionLevel = $this->question->level;
         $this->description = strip_tags($this->question->description);
+
         $this->dispatch('start-question', description: $this->description, selectedAnswer: $this->selectedAnswer);
+        $this->dispatch('question level updated', $this->questionLevel);
+        $this->getExaminationTime();
     }
 
     public function answerTheQuestion()
