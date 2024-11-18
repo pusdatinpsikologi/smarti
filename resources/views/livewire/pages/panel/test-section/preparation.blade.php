@@ -70,10 +70,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     }
 }; ?>
 
-<section
-    class="flex w-full flex-wrap justify-between gap-10 p-6"
-    x-data="{ isCameraActive: @entangle('is_use_camera') }"
->
+<section class="flex w-full flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 

@@ -241,16 +241,15 @@ new #[Layout('layouts.test')] class extends Component {
         if ($wire.is_use_camera  === false) {
             return;
         }
-                const videoPreview = document.getElementById('videoPreview');
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
-                     video: true
-                });
-                  videoPreview.srcObject = stream;
-            const mediaRecorder = new MediaRecorder(stream);
-                mediaRecorder.start();
-                } catch (error) {
-                  window.alert('Error starting recording:', error);
-                    }
+
+        const videoPreview = document.getElementById('videoPreview');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: true
+            });
+            videoPreview.srcObject = stream;
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
     </script>
 @endscript
