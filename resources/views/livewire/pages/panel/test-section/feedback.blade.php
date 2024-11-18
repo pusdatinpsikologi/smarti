@@ -41,7 +41,10 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->test = $this->testServices->getTestById($id);
         $this->feedback = $this->testFeedbackService->get($id);
-        $this->getInitialValueForFeedbackComponent($this->feedback);
+
+        if ($this->feedback !== null) {
+            $this->getInitialValueForFeedbackComponent($this->feedback);
+        }
 
         $this->breadcrumbs = [
             (object) [
@@ -194,7 +197,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="peer hidden"
                                 value="{{ $i }}"
                                 wire:model.live="rating"
-                                {{ $this->feedback->test_instruction_rating === $i ? 'checked' : '' }}
+                                {{ $this->feedback && $this->feedback->test_instruction_rating === $i ? 'checked' : '' }}
                             />
                             <x-icon-star
                                 class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-medium-grey' }} cursor-pointer"
@@ -213,7 +216,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex gap-2">
                     <label
                         for="status1"
-                        class="border-soft-grey flex cursor-pointer items-center gap-x-1 rounded-lg border bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="flex cursor-pointer items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
@@ -229,7 +232,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
                     <label
                         for="status2"
-                        class="border-soft-grey flex cursor-pointer items-center gap-x-1 rounded-lg border bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="flex cursor-pointer items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
@@ -246,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
 
-            @if ($this->isHaveTechnicalProblems === '1' || $this->feedback->is_have_technical_problems)
+            @if ($this->isHaveTechnicalProblems === '1' || ($this->feedback && $this->feedback->is_have_technical_problems))
                 <div class="flex flex-col gap-y-[10px]">
                     @foreach ($this->technical_problem_lists as $key => $list)
                         <label
@@ -273,7 +276,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <textarea
                         id="another-technical-problem"
-                        class="border-soft-grey h-[120px] rounded-lg border"
+                        class="h-[120px] rounded-lg border border-soft-grey"
                         placeholder="Kendala Lainnya?"
                         wire:model="addition_technical_problems"
                     ></textarea>
