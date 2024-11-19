@@ -32,7 +32,7 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function mount($id, $subtestId)
     {
-        $isModalOpen = false;
+        $this->isModalOpen = false;
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
@@ -211,7 +211,6 @@ new #[Layout('layouts.test')] class extends Component {
     </div>
 </div>
 
-{{-- camera & timer script --}}
 @script
     <script>
         const enterFullScreen = () => {
@@ -234,6 +233,7 @@ new #[Layout('layouts.test')] class extends Component {
                 const fullScreenButton = document.getElementById('btn-fullscreen');
                 fullScreenButton.addEventListener('click', () => {
                     $wire.isModalOpen = false;
+                    $wire.dispatch('fullscreen started');
                     enterFullScreen();
                 });
             });
