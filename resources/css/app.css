@@ -5,6 +5,10 @@
 @tailwind components;
 @tailwind utilities;
 
+#literature-content p {
+    margin-top: 1em;
+    margin-bottom: 1em;
+}
 #workingMemoryText {
     @apply transition-opacity duration-1000 ease-in-out;
 }
