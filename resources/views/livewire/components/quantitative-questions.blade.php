@@ -12,16 +12,31 @@
         <p>
             {!! $question->description !!}
         </p>
-        <input
-            type="text"
-            name="answer"
-            id="answer"
-            onkeypress="return /[0-9]/i.test(event.key)"
-            value="{{ is_array($selectedAnswer) ? implode('', $selectedAnswer) : $selectedAnswer }}"
-            class="no-spinner mt-5 w-full rounded-lg border-black/25"
-            wire:model="selectedAnswer"
-            autocomplete="off"
-        />
+        <div class="flex gap-4">
+            <input
+                type="text"
+                name="answer"
+                id="answer"
+                onkeypress="return /[0-9]/i.test(event.key)"
+                value="{{ is_array($selectedAnswer) ? implode('', $selectedAnswer) : $selectedAnswer }}"
+                class="no-spinner mt-5 w-full rounded-lg border-black/25"
+                wire:model="selectedAnswer"
+                autocomplete="off"
+            />
+
+            @if ($question->level === 'Hard')
+                <input
+                    type="text"
+                    name="addition-answer"
+                    id="addition-answer"
+                    onkeypress="return /[0-9]/i.test(event.key)"
+                    value="{{ is_array($additionAnswer) ? implode('', $additionAnswer) : $additionAnswer }}"
+                    class="no-spinner mt-5 w-full rounded-lg border-black/25"
+                    wire:model="additionAnswer"
+                    autocomplete="off"
+                />
+            @endif
+        </div>
     </div>
     <div
         class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"

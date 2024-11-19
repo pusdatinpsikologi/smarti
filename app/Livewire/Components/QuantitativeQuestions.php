@@ -23,6 +23,8 @@ class QuantitativeQuestions extends Component
     public int $subtestOrder;
 
     public $selectedAnswer;
+    public $additionAnswer;
+
     public array $questionList = [];
     public int $totalQuestions;
     public string $currentQuestionId;
@@ -44,14 +46,16 @@ class QuantitativeQuestions extends Component
 
         $this->currentQuestionId = $this->question->id;
 
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->selectedAnswer = $this->question->choices->userAnswer[0] ?? null;
+        $this->additionAnswer = $this->question->choices->userAnswer[1] ?? null;
     }
 
     public function moveToPreviousQuestion()
     {
         $this->questionAt = max(1, $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->selectedAnswer = $this->question->choices->userAnswer[0] ?? null;
+        $this->additionAnswer = $this->question->choices->userAnswer[1] ?? null;
     }
 
     #[On('select question')]
@@ -59,7 +63,8 @@ class QuantitativeQuestions extends Component
     {
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->selectedAnswer = $this->question->choices->userAnswer[0] ?? null;
+        $this->additionAnswer = $this->question->choices->userAnswer[1] ?? null;
     }
 
     public function getLatestSubtest($updated_subtest)
@@ -86,7 +91,11 @@ class QuantitativeQuestions extends Component
             if ($this->selectedAnswer === null) {
                 $array_of_answer = null;
             } else {
-                $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+                if ($this->additionAnswer !== null) {
+                    $array_of_answer = array_merge([$this->selectedAnswer, $this->additionAnswer]);
+                } else {
+                    $array_of_answer[] = $this->selectedAnswer;
+                }
             }
         }
 
@@ -103,7 +112,8 @@ class QuantitativeQuestions extends Component
     public function moveToNextQuestion()
     {
         $this->answerTheQuestion();
-        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+        $this->selectedAnswer = $this->question->choices->userAnswer[0] ?? null;
+        $this->additionAnswer = $this->question->choices->userAnswer[1] ?? null;
     }
 
     public function getNextSubtestId()
@@ -122,7 +132,11 @@ class QuantitativeQuestions extends Component
         if (is_array($this->selectedAnswer)) {
             $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
         } else {
-            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            if ($this->additionAnswer !== null) {
+                $array_of_answer = array_merge([$this->selectedAnswer, $this->additionAnswer]);
+            } else {
+                $array_of_answer[] = $this->selectedAnswer;
+            }
         }
 
         $this->intelligenceTestService->answerTheQuestion(
