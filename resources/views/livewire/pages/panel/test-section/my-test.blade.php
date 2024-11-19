@@ -102,7 +102,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="h-screen w-full">
+<div class="w-full">
     <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
     <div class="px-8">
         <div class="flex flex-col gap-[30px]">
