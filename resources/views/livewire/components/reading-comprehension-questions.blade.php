@@ -3,16 +3,15 @@
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
             <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
 
-            <div class="h-[380px] w-full overflow-y-auto overflow-x-hidden">
-                {!! $question->literature_content !!}
+            <div class="h-[500px] w-full overflow-y-auto overflow-x-hidden">
+                <div id="literature-content">{!! $question->literature_content !!}</div>
             </div>
         </div>
 
         <div class="mt-12 flex w-1/2 px-[70px]">
-            <div class="flex h-[380px] w-full flex-col gap-y-5 overflow-y-auto">
-                <p>
-                    {!! $question->description ?? '' !!}
-                </p>
+            <div class="flex h-[500px] w-full flex-col gap-y-5 overflow-y-auto">
+                {!! $question->description ?? '' !!}
+
                 @foreach ($question->choices->items as $choice)
                     <label
                         for="{{ $choice->id }}"

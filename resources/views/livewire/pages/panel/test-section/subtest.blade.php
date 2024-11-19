@@ -63,8 +63,8 @@ new #[Layout('layouts.test')] class extends Component {
         </h2>
     </div>
     <div class="flex h-screen max-h-screen flex-1">
-        <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-5 text-center">
-            <figure class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
+        <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-2 text-center">
+            <figure class="grid aspect-video w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
                 <video id="videoPreview" class="h-full w-full" autoplay></video>
             </figure>
             <div class="relative mt-5">
