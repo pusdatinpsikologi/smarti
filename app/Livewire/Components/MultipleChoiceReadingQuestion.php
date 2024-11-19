@@ -17,9 +17,10 @@ class MultipleChoiceReadingQuestion extends Component
     public $selected_choice_type;
 
     public $inputs = [];
-    public $questions = [];
+    public $question;
     public $uniqueId = 0;
     public $questionUniqueId = 0;
+    public array $list_of_questions = [];
 
     public $literature_content;
     public $question_content;
@@ -49,34 +50,23 @@ class MultipleChoiceReadingQuestion extends Component
 
         $this->choiceType = [
             (object) [
-                'id' => 'Teks-$this->questionUniqueId++',
-                'name' => 'Teks-$this->questionUniqueId++',
+                'id' => 'Teks',
+                'name' => 'Teks',
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 'Gambar-$this->questionUniqueId++',
-                'name' => 'Gambar-$this->questionUniqueId++',
+                'id' => 'Gambar',
+                'name' => 'Gambar',
                 'type' => 'question-type',
             ],
         ];
+
+        $this->question = true;
 
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
             'checked' => false,
-        ];
-
-        $this->questions[] = (object) [
-            'id' => $this->questionUniqueId++,
-            'level' => $this->questionLevel,
-            'content' => $this->question_content,
-            'inputs' => [
-                (object) [
-                    'id' => $this->uniqueId++,
-                    'text' => '',
-                    'checked' => false,
-                ],
-            ],
         ];
 
         $this->selected_question_level = (object) [
@@ -127,18 +117,22 @@ class MultipleChoiceReadingQuestion extends Component
 
     public function addQuestion()
     {
-        $this->questions[] = (object) [
+        $this->question = (object) [
             'id' => $this->questionUniqueId++,
             'level' => $this->questionLevel,
             'content' => $this->question_content,
-            'inputs' => [
-                (object) [
-                    'id' => $this->questionUniqueId++,
-                    'text' => '',
-                    'checked' => false,
-                ],
-            ],
+            'inputs' => $this->inputs,
         ];
+    }
+
+    public function check()
+    {
+        dd(
+            $this->selected_question_level->name,
+            $this->selected_choice_type->name,
+            $this->question_content,
+            $this->inputs
+        );
     }
 
     public function render()

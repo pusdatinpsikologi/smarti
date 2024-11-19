@@ -31,12 +31,12 @@ class MultipleChoiceQuestion extends Component
     {
         $this->questionLevel = [
             (object) [
-                'id' => 'Mudah',
+                'id' => 1,
                 'name' => 'Mudah',
                 'type' => 'question-level',
             ],
             (object) [
-                'id' => 'Susah',
+                'id' => 2,
                 'name' => 'Susah',
                 'type' => 'question-level',
             ],
@@ -44,12 +44,12 @@ class MultipleChoiceQuestion extends Component
 
         $this->choiceType = [
             (object) [
-                'id' => 'Teks',
+                'id' => 1,
                 'name' => 'Teks',
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 'Gambar',
+                'id' => 2,
                 'name' => 'Gambar',
                 'type' => 'question-type',
             ],
@@ -58,17 +58,18 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
+            'level' => '',
             'checked' => false,
         ];
 
         $this->selected_question_level = (object) [
-            'id' => '',
+            'id' => 0,
             'name' => 'Pilih Level',
             'type' => 'question-level',
         ];
 
         $this->selected_choice_type = (object) [
-            'id' => '',
+            'id' => 0,
             'name' => 'Pilih Tipe',
             'type' => 'question-type',
         ];
@@ -97,6 +98,7 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
+            'level' => '',
             'checked' => false,
         ];
     }
@@ -116,6 +118,7 @@ class MultipleChoiceQuestion extends Component
 
     public function save()
     {
+        dd($this->inputs);
         $newQuestion = new CreateMultipleChoice(
             $this->selected_question_level->name,
             $this->content,

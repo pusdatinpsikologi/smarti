@@ -12,9 +12,6 @@
         <div class="relative mt-5 w-full">
             <p class="mb-[10px] text-sm font-semibold">Konten Bacaan</p>
             <x-tiptap-editor wire:model="literature_content"></x-tiptap-editor>
-            <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                <x-icon-send class="text-secondary-gray" />
-            </button>
         </div>
     </x-cards.project-group-card>
 
@@ -34,16 +31,12 @@
             </button>
         @else
             <div class="flex w-full flex-col gap-4">
-                @foreach ($questions as $question)
-                    <div
-                        class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]"
-                        wire:key="question-{{ $question->id }}"
-                    >
+                @if ($question)
+                    <div class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
                         <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
                             <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
                             <livewire:components.selectbox
-                                wire:key="questionLevel-{{ $question->id }}"
-                                :data_source="$question->level"
+                                :data_source="$questionLevel"
                                 :selected_option="$selected_question_level->name"
                             />
                         </div>
@@ -65,73 +58,72 @@
                                 <p class="text-lg font-semibold">Tipe</p>
 
                                 <livewire:components.selectbox
-                                    wire:key="choiceType-{{ $question->id }}"
                                     :data_source="$choiceType"
                                     :selected_option="$selected_choice_type->name"
                                 />
                             </div>
                         </div>
 
-                        {{--
-                            @if ($selected_choice_type->id === '')
+                        @if ($selected_choice_type->id === '')
                             <div
-                            class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5"
+                                class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5"
                             >
-                            <span>Silahkan pilih Tipe Soal</span>
+                                <span>Silahkan pilih Tipe Soal</span>
                             </div>
-                            @endif
-                            
-                            @if ($selected_choice_type->id !== '')
+                        @endif
+
+                        @if ($selected_choice_type->id !== '')
                             <div class="w-full">
-                            @foreach ($question->inputs as $index => $input)
-                            <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
-                            <input
-                            type="checkbox"
-                            wire:model.lazy="inputs.{{ $index }}.checked"
-                            class="h-5 w-5 rounded accent-blue-ui"
-                            />
-                            
-                            <input
-                            type="text"
-                            wire:model.defer="inputs.{{ $index }}.text"
-                            class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
-                            />
-                            
-                            @if ($index === count($inputs) - 1)
-                            <x-buttons.primary-button
-                            wire:click="addInput"
-                            class="border-none bg-transparent"
-                            >
-                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
-                            </x-buttons.primary-button>
-                            @else
-                            <x-buttons.primary-button
-                            wire:click.prevent="removeInput({{ $index }})"
-                            class="border-none bg-transparent"
-                            >
-                            <x-icon-minus-circle class="cursor-pointer text-[#EF4444]" />
-                            </x-buttons.primary-button>
-                            @endif
+                                @foreach ($this->inputs as $index => $input)
+                                    <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $index }}">
+                                        <input
+                                            type="checkbox"
+                                            wire:model.lazy="inputs.{{ $index }}.checked"
+                                            class="h-5 w-5 rounded accent-blue-ui"
+                                        />
+
+                                        <input
+                                            type="text"
+                                            wire:model.defer="inputs.{{ $index }}.text"
+                                            class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                                        />
+
+                                        @if ($index === count($this->inputs) - 1)
+                                            <x-buttons.primary-button
+                                                wire:click="addInput"
+                                                class="border-none bg-transparent"
+                                            >
+                                                <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                                            </x-buttons.primary-button>
+                                        @else
+                                            <x-buttons.primary-button
+                                                wire:click.prevent="removeInput({{ $index }})"
+                                                class="border-none bg-transparent"
+                                            >
+                                                <x-icon-minus-circle class="cursor-pointer text-[#EF4444]" />
+                                            </x-buttons.primary-button>
+                                        @endif
+                                    </div>
+                                @endforeach
                             </div>
-                            @endforeach
-                            </div>
-                            @endif
-                        --}}
+                        @endif
 
                         <div class="mt-4">
                             <hr class="py-2" />
                             <x-buttons.primary-button
+                                wire:click="check"
                                 class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                             >
                                 {{ __('Simpan Daftar Soal') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
-                @endforeach
+                @endif
 
                 <div class="flex justify-end">
                     <x-buttons.primary-button
                         wire:click="addQuestion"
+                        disabled="{{empty($this->list_of_questions)}}"
                         class="flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
                     >
                         <x-icon-plus />
