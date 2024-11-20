@@ -2,6 +2,26 @@
 
 namespace App\Services;
 
+use App\Models\InterestAndCareerTest\ArtisticNorm;
+use App\Models\InterestAndCareerTest\BasicServiceNorm;
+use App\Models\InterestAndCareerTest\BusinessDetailNorm;
+use App\Models\InterestAndCareerTest\BusinessSystemNorm;
+use App\Models\InterestAndCareerTest\CompositeScore;
+use App\Models\InterestAndCareerTest\ConstructionRepairNorm;
+use App\Models\InterestAndCareerTest\DataProcessingNorm;
+use App\Models\InterestAndCareerTest\FinancialAnalysisNorm;
+use App\Models\InterestAndCareerTest\HelpingNorm;
+use App\Models\InterestAndCareerTest\InfluenceNorm;
+use App\Models\InterestAndCareerTest\ManagingNorm;
+use App\Models\InterestAndCareerTest\ManualWorkNorm;
+use App\Models\InterestAndCareerTest\MechanicalNorm;
+use App\Models\InterestAndCareerTest\NatureOutdoorNorm;
+use App\Models\InterestAndCareerTest\PersonalServiceNorm;
+use App\Models\InterestAndCareerTest\QualityControlNorm;
+use App\Models\InterestAndCareerTest\ScienceNorm;
+use App\Models\InterestAndCareerTest\SocialFacilitatingNorm;
+use App\Models\InterestAndCareerTest\SocialScienceNorm;
+
 class CareerInterestNormsService
 {
     /**
@@ -13,9 +33,7 @@ class CareerInterestNormsService
 
     public function getArtisticTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllArtisticNorms();
-
+        $artistic_norms = ArtisticNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -31,9 +49,7 @@ class CareerInterestNormsService
 
     public function getBasicServiceTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getBasicServiceNorms();
-
+        $artistic_norms = BasicServiceNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -49,9 +65,7 @@ class CareerInterestNormsService
 
     public function getBusinessDetailTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getBusinessDetailNorms();
-
+        $artistic_norms = BusinessDetailNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -67,9 +81,7 @@ class CareerInterestNormsService
 
     public function getBusinessSystemTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllBusinessSystemNorm();
-
+        $artistic_norms = BusinessSystemNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -89,9 +101,7 @@ class CareerInterestNormsService
         string $raw_column,
         string $tscore_column
     ) {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllConstructionRepairNorm();
-
+        $artistic_norms = ConstructionRepairNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -107,9 +117,7 @@ class CareerInterestNormsService
 
     public function getDataProcessingTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllDataProcessingNorm();
-
+        $artistic_norms = DataProcessingNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -125,9 +133,7 @@ class CareerInterestNormsService
 
     public function getFinancialAnalysisTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllFinancialAnalysisNorm();
-
+        $artistic_norms = FinancialAnalysisNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -143,9 +149,7 @@ class CareerInterestNormsService
 
     public function getHelpingTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllHelpingNorm();
-
+        $artistic_norms = HelpingNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -161,9 +165,7 @@ class CareerInterestNormsService
 
     public function getInfluenceTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllInfluenceNorm();
-
+        $artistic_norms = InfluenceNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -179,9 +181,7 @@ class CareerInterestNormsService
 
     public function getManagingTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllManagingNorm();
-
+        $artistic_norms = ManagingNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -197,9 +197,7 @@ class CareerInterestNormsService
 
     public function getManualWorkTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllManualWorkNorm();
-
+        $artistic_norms = ManualWorkNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -215,9 +213,7 @@ class CareerInterestNormsService
 
     public function getMechanicalTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllMechanicalNorm();
-
+        $artistic_norms = MechanicalNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -233,9 +229,7 @@ class CareerInterestNormsService
 
     public function getNatureOutdoorTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllNatureOutdoorNorm();
-
+        $artistic_norms = NatureOutdoorNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -251,9 +245,7 @@ class CareerInterestNormsService
 
     public function getPersonalServiceTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllPersonalServiceNorm();
-
+        $artistic_norms = PersonalServiceNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -269,9 +261,7 @@ class CareerInterestNormsService
 
     public function getQualityControlTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllQualityControlNorm();
-
+        $artistic_norms = QualityControlNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -287,9 +277,7 @@ class CareerInterestNormsService
 
     public function getScienceTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllScienceNorm();
-
+        $artistic_norms = ScienceNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -309,9 +297,7 @@ class CareerInterestNormsService
         string $raw_column,
         string $tscore_column
     ) {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllSocialFacilitatingNorm();
-
+        $artistic_norms = SocialFacilitatingNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -327,9 +313,7 @@ class CareerInterestNormsService
 
     public function getSocialScienceTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllSocialScienceNorm();
-
+        $artistic_norms = SocialScienceNorm::query();
         $gender = strtolower($gender) === 'pria' ? 'Laki-laki' : 'Perempuan';
 
         $tscore = $artistic_norms
@@ -345,8 +329,7 @@ class CareerInterestNormsService
 
     public function getCompositeTScore(string $gender, int $rawScore, string $raw_column, string $tscore_column)
     {
-        $norm = new Norms();
-        $artistic_norms = $norm->getAllCompositeNorm();
+        $artistic_norms = CompositeScore::query();
 
         if ($gender === 'pria') {
             $gender = 'Laki-laki';

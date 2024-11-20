@@ -78,7 +78,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 <section
     id="fullscreen-container"
     x-data="{ isEnsure: false }"
-    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 bg-soft-blue-ui p-10"
+    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui p-10"
     :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
     <div class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md" x-show="isEnsure"></div>
