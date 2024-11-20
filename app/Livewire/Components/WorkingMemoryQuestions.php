@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\MyTestServices;
 use App\Services\IntelligenceTestService;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class WorkingMemoryQuestions extends Component
@@ -48,7 +49,11 @@ class WorkingMemoryQuestions extends Component
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
+    }
 
+    #[On('fullscreen started')]
+    public function fullscreenStarted()
+    {
         $this->dispatchStartQuestion();
     }
 

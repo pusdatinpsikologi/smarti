@@ -19,6 +19,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $subtest;
     public $breadcrumbs = [];
     public $is_use_camera;
+    public $isModalOpen;
 
     public function boot()
     {
@@ -27,7 +28,10 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function mount($id, $subtestId)
     {
+        $isModalOpen = false;
         $this->testId = $id;
+        $this->dispatch('fullscreen please', $this->openModal());
+
         $this->test = $this->testServices->getTestById($this->testId);
         $this->subtestId = $subtestId;
 
@@ -64,11 +68,17 @@ new #[Layout('layouts.test-base')] class extends Component {
     {
         $this->redirectRoute('my-test', navigate: true);
     }
+
+    public function openModal()
+    {
+        $this->isModalOpen = true;
+    }
 }; ?>
 
 <section
+    id="fullscreen-container"
     x-data="{ isEnsure: false }"
-    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
+    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 bg-soft-blue-ui p-10"
     :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
     <div class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md" x-show="isEnsure"></div>
@@ -259,22 +269,69 @@ new #[Layout('layouts.test-base')] class extends Component {
             Mulai Test
         </x-buttons.primary-button>
     </article>
+
+    <div x-data="{ isModalOpen: $wire.entangle('isModalOpen') }">
+        <div
+            x-show="isModalOpen"
+            class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+        >
+            <div
+                class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-lg font-bold">
+                    {{ __('Silahkan gunakan fullscreen sebelum memulai tes') }}
+                </p>
+                <x-buttons.primary-button
+                    id="btn-fullscreen"
+                    type="button"
+                    :disabled="false"
+                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                >
+                    {{ __('OK') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
 </section>
 
 @script
     <script>
 
-        const videoPreview = document.getElementById('videoPreview');
-
-        if ($wire.is_use_camera  === false) {
-            return;
+        const enterFullScreen = () => {
+            const container = document.getElementById('fullscreen-container');
+            if (container !== null) {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen().catch(err => {
+                        console.error(`Error attempting to enter fullscreen: ${err.message}`);
+                    });
+                } else if (container.webkitRequestFullscreen) { // Safari
+                        container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) { // IE/Edge
+                        container.msRequestFullscreen();
+                }
+            }
         }
 
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            videoPreview.srcObject = stream;
-        } catch (error) {
-            window.alert('Error starting recording:', error);
-        }
+            document.addEventListener('fullscreen please', () => {
+                const fullScreenButton = document.getElementById('btn-fullscreen');
+                    fullScreenButton.addEventListener('click', () => {
+                    $wire.isModalOpen = false;
+                    enterFullScreen();
+                });
+            });
+
+            const videoPreview = document.getElementById('videoPreview');
+
+            if ($wire.is_use_camera  === false) {
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoPreview.srcObject = stream;
+            } catch (error) {
+                window.alert('Error starting recording:', error);
+            }
     </script>
 @endscript
