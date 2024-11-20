@@ -19,7 +19,7 @@ class MultipleChoiceQuestion extends Component
     public $questionLevel = [];
     public $choiceType = [];
 
-    public $selected_question_level;
+    public $selected_question_level = [];
     public $selected_choice_type;
 
     public function boot(QuestionServices $questionServices)
@@ -62,8 +62,8 @@ class MultipleChoiceQuestion extends Component
             'checked' => false,
         ];
 
-        $this->selected_question_level = (object) [
-            'id' => 0,
+        $this->selected_question_level[] = (object) [
+            'id' => '',
             'name' => 'Pilih Level',
             'type' => 'question-level',
         ];
@@ -76,10 +76,10 @@ class MultipleChoiceQuestion extends Component
     }
 
     #[On('option name changed')]
-    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    public function setOption(int $key, string $option_name, string $option_id, string $selectbox_id)
     {
         if ($selectbox_id === 'question-level') {
-            $this->selected_question_level = (object) [
+            $this->selected_question_level[$key] = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
@@ -118,7 +118,7 @@ class MultipleChoiceQuestion extends Component
 
     public function save()
     {
-        dd($this->inputs);
+        dd($this->selected_question_level);
         $newQuestion = new CreateMultipleChoice(
             $this->selected_question_level->name,
             $this->content,
