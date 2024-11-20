@@ -2,7 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\IntelligenceTest\InductionNorm;
 use App\Models\IntelligenceTest\IntelligenceCategory;
+use App\Models\IntelligenceTest\PerceptualSpeedNorm;
+use App\Models\IntelligenceTest\QuantitativeNorm;
+use App\Models\IntelligenceTest\ReadingComprehensionNorm;
+use App\Models\IntelligenceTest\VisualizationNorm;
+use App\Models\IntelligenceTest\WorkingMemoryNorm;
 use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTestUser;
 use DateTime;
@@ -29,8 +35,7 @@ class IntelligenceTestService
     public function getReadingComprehensionScore(int $correctAnswersCount)
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $readingComprehensionNorms = $norm->getAllReadingComprehensionNorms();
+        $readingComprehensionNorms = ReadingComprehensionNorm::query();
 
         $rawScore = $readingComprehensionNorms
             ->where('age', $userAge)
@@ -46,8 +51,7 @@ class IntelligenceTestService
     public function getWorkingMemoryScore(int $correctAnswersCount)
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $workingMemoryNorms = $norm->getAllWorkngMemoryNorms();
+        $workingMemoryNorms = WorkingMemoryNorm::query();
 
         $rawScore = $workingMemoryNorms
             ->where('age', $userAge)
@@ -63,10 +67,9 @@ class IntelligenceTestService
     public function getQuantitativeScore(int $correctAnswersCount)
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $workingMemoryNorms = $norm->getAllQuantitativeNorms();
+        $quantitativeNorms = QuantitativeNorm::query();
 
-        $rawScore = $workingMemoryNorms
+        $rawScore = $quantitativeNorms
             ->where('age', $userAge)
             ->where('raw', $correctAnswersCount)
             ->pluck('scores')
@@ -80,8 +83,7 @@ class IntelligenceTestService
     public function getInductionScore(int $correctAnswersCount)
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $inductionNorms = $norm->getAllInductionNorms();
+        $inductionNorms = InductionNorm::query();
 
         $rawScore = $inductionNorms
             ->where('age', $userAge)
@@ -97,8 +99,7 @@ class IntelligenceTestService
     public function getVisualizationScore(int $correctAnswersCount): int
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $inductionNorms = $norm->getAllVisualizationNorms();
+        $inductionNorms = VisualizationNorm::query();
 
         $rawScore = $inductionNorms
             ->where('age', $userAge)
@@ -114,10 +115,9 @@ class IntelligenceTestService
     public function getPerceptualSpeedScore(int $correctAnswersCount): int
     {
         $userAge = $this->getUserAge();
-        $norm = new Norms();
-        $inductionNorms = $norm->getAllPerceptualSpeedNorms();
+        $perceptualSpeedNorms = PerceptualSpeedNorm::query();
 
-        $rawScore = $inductionNorms
+        $rawScore = $perceptualSpeedNorms
             ->where('age', $userAge)
             ->where('raw', $correctAnswersCount)
             ->pluck('scores')
