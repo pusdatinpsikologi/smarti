@@ -48,7 +48,7 @@
                     <div class="mb-2 flex overflow-hidden rounded-xl border">
                         <div
                             wire:key="choice-{{ $choice->id }}"
-                            class="thin-scrollbar z-30 flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
+                            class="thin-scrollbar flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
                         >
                             {{ $choice->text }}
                         </div>
@@ -75,7 +75,7 @@
     </div>
 
     <div
-        class="fixed bottom-0 z-50 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
+        class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
     >
         <button
             class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
