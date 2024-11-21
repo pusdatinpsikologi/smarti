@@ -3,7 +3,6 @@
 use BladeUIKit\Components;
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Components
@@ -27,7 +26,6 @@ return [
         'easy-mde' => Components\Editors\EasyMDE::class,
         'email' => Components\Forms\Inputs\Email::class,
         'error' => Components\Forms\Error::class,
-        'flat-pickr' => Components\Forms\Inputs\FlatPickr::class,
         'form' => Components\Forms\Form::class,
         'form-button' => Components\Buttons\FormButton::class,
         'html' => Components\Layouts\Html::class,
@@ -39,7 +37,7 @@ return [
         'password' => Components\Forms\Inputs\Password::class,
         'pikaday' => Components\Forms\Inputs\Pikaday::class,
         'social-meta' => Components\Layouts\SocialMeta::class,
-        'textarea' => Components\Forms\Inputs\Textarea::class,
+        'textarea' => Components\Forms\Inputs\textarea::class,
         'toc' => Components\Markdown\ToC::class,
         'trix' => Components\Editors\Trix::class,
         'unsplash' => Components\Support\Unsplash::class,
@@ -88,7 +86,6 @@ return [
     */
 
     'assets' => [
-
         'alpine' => 'https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js',
 
         'easy-mde' => [
@@ -121,11 +118,6 @@ return [
             'https://cdn.jsdelivr.net/npm/pikaday/pikaday.js',
         ],
 
-        'trix' => [
-            'https://unpkg.com/trix@1.2.3/dist/trix.css',
-            'https://unpkg.com/trix@1.2.3/dist/trix.js',
-        ],
-
+        'trix' => ['https://unpkg.com/trix@1.2.3/dist/trix.css', 'https://unpkg.com/trix@1.2.3/dist/trix.js'],
     ],
-
 ];
