@@ -42,7 +42,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             }),
         )[0];
 
-        $this->is_use_camera = $this->test->is_use_camera;
+        $this->checkCameraSettings();
 
         $this->breadcrumbs = [
             (object) [
@@ -56,6 +56,13 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+    }
+
+    public function checkCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            $this->is_use_camera = Session::get('is_camera_active');
+        }
     }
 
     public function startTest()

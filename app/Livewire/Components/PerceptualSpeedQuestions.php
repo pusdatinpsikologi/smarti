@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use App\Services\IntelligenceTestService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
 
 class PerceptualSpeedQuestions extends Component
@@ -109,6 +110,13 @@ class PerceptualSpeedQuestions extends Component
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
+    public function removeCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            Session::forget('is_camera_active');
+        }
+    }
+
     public function submit()
     {
         $this->currentQuestionId = $this->question->id;
@@ -127,8 +135,14 @@ class PerceptualSpeedQuestions extends Component
             $array_of_answer ?? []
         );
 
+        $this->dispatch('stream ended');
         $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
+    }
 
+    #[On('stream already ended')]
+    public function turnOffCamera()
+    {
+        $this->removeCameraSettings();
         $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
     }
 

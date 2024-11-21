@@ -19,7 +19,7 @@
                 id="answer"
                 onkeypress="return /[0-9]/i.test(event.key)"
                 value="{{ is_array($selectedAnswer) ? implode('', $selectedAnswer) : $selectedAnswer }}"
-                class="no-spinner mt-5 w-full rounded-lg border-black/25"
+                class="no-spinner mt-5 w-1/4 max-w-[25%] rounded-lg border-black/25"
                 wire:model="selectedAnswer"
                 autocomplete="off"
             />
@@ -31,7 +31,7 @@
                     id="addition-answer"
                     onkeypress="return /[0-9]/i.test(event.key)"
                     value="{{ is_array($additionAnswer) ? implode('', $additionAnswer) : $additionAnswer }}"
-                    class="no-spinner mt-5 w-full rounded-lg border-black/25"
+                    class="no-spinner mt-5 w-1/4 max-w-[25%] rounded-lg border-black/25"
                     wire:model="additionAnswer"
                     autocomplete="off"
                 />

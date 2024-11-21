@@ -54,6 +54,14 @@ new #[Layout('layouts.test-base')] class extends Component {
         ];
     }
 
+    #[On('camera-active')]
+    public function setCameraSettings()
+    {
+        if (! Session::has('is_camera_active')) {
+            Session::put('is_camera_active', true);
+        }
+    }
+
     public function startTest()
     {
         $this->redirectRoute(
@@ -182,9 +190,9 @@ new #[Layout('layouts.test-base')] class extends Component {
     <script>
         const videoPreview = document.getElementById('videoPreview');
         const startRecordingButton = document.getElementById('camera_check');
-        let mediaRecorder;
 
         let stream;
+
         startRecordingButton.addEventListener('change', async () => {
             if (startRecordingButton.checked) {
                 try {
@@ -193,6 +201,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                     });
 
                     videoPreview.srcObject = stream;
+                    $wire.dispatch('camera-active');
                 } catch (error) {
                     window.alert('Error starting recording:', error);
                 }
