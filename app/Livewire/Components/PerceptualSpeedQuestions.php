@@ -30,6 +30,8 @@ class PerceptualSpeedQuestions extends Component
     public string $testId;
     public int $subtestOrder;
 
+    public $isModalOpen = false;
+
     public function boot()
     {
         $this->intelligenceTestService = new IntelligenceTestService();
@@ -117,6 +119,12 @@ class PerceptualSpeedQuestions extends Component
         }
     }
 
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
+    }
+
     public function submit()
     {
         $this->currentQuestionId = $this->question->id;
@@ -135,8 +143,13 @@ class PerceptualSpeedQuestions extends Component
             $array_of_answer ?? []
         );
 
-        $this->dispatch('stream ended');
         $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
+
+        if (Session::has('is_camera_active')) {
+            $this->dispatch('stream ended');
+        } else {
+            $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+        }
     }
 
     #[On('stream already ended')]

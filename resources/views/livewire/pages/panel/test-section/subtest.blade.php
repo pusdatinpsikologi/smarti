@@ -91,7 +91,7 @@ new #[Layout('layouts.test')] class extends Component {
                 >
                     <x-icon-timer />
                     <span id="timer" class="px-1 empty:px-0">00:00</span>
-                    <input type="hidden" value="{{ 600 }}" />
+                    <input type="hidden" value="{{ 10 }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
@@ -229,13 +229,12 @@ new #[Layout('layouts.test')] class extends Component {
                     container.requestFullscreen().catch(err => {
                         console.error(`Error attempting to enter fullscreen: ${err.message}`);
                     });
-                } else if (container.webkitRequestFullscreen) { // Safari
+                } else if (container.webkitRequestFullscreen) {
                     container.webkitRequestFullscreen();
-                } else if (container.msRequestFullscreen) { // IE/Edge
+                } else if (container.msRequestFullscreen) {
                     container.msRequestFullscreen();
                 }
             }
-
             }
 
             document.addEventListener('fullscreen please', () => {
@@ -264,7 +263,10 @@ new #[Layout('layouts.test')] class extends Component {
                 return time < HOUR ? _timer(14, 5) : _timer(11, 8);
             };
             const stopTimer = (timerInterval) => {
-                remainingTime <= 0 && clearInterval(timerInterval);
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    $wire.dispatch('times up');
+                }
             };
             const timeLeftDisplay = (currentTime) => {
                 timer.innerText = showTimer(currentTime);

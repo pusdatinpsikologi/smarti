@@ -29,6 +29,8 @@ class QuantitativeQuestions extends Component
     public int $totalQuestions;
     public string $currentQuestionId;
 
+    public $isModalOpen = false;
+
     public function boot()
     {
         $this->testServices = new MyTestServices();
@@ -122,6 +124,12 @@ class QuantitativeQuestions extends Component
         $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
         return $next_subtest_id;
+    }
+
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
     }
 
     public function submit()
