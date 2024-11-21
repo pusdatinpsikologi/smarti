@@ -91,7 +91,7 @@ new #[Layout('layouts.test')] class extends Component {
                 >
                     <x-icon-timer />
                     <span id="timer" class="px-1 empty:px-0">00:00</span>
-                    <input type="hidden" value="{{ 10 }}" />
+                    <input type="hidden" value="{{ 600 }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
