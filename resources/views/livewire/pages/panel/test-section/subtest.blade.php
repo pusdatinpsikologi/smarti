@@ -24,7 +24,7 @@ new #[Layout('layouts.test')] class extends Component {
     public string $subtestName;
     public $testName;
     public $subtestMeasuringInstrument;
-    public $is_use_camera;
+    public $is_use_camera = false;
 
     public function boot()
     {
@@ -75,7 +75,7 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- header --}}
     <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
         <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
-        <h2 class="font-quicksand text-3xl font-bold">
+        <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
     </div>

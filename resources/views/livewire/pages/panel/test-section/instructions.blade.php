@@ -18,7 +18,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public array $allSubtest;
     public $subtest;
     public $breadcrumbs = [];
-    public $is_use_camera;
+    public $is_use_camera = false;
     public $isModalOpen;
 
     public function boot()
@@ -320,25 +320,25 @@ new #[Layout('layouts.test-base')] class extends Component {
             }
         }
 
-            document.addEventListener('fullscreen please', () => {
-                const fullScreenButton = document.getElementById('btn-fullscreen');
-                    fullScreenButton.addEventListener('click', () => {
-                    $wire.isModalOpen = false;
-                    enterFullScreen();
-                });
+        document.addEventListener('fullscreen please', () => {
+            const fullScreenButton = document.getElementById('btn-fullscreen');
+                fullScreenButton.addEventListener('click', () => {
+                $wire.isModalOpen = false;
+                enterFullScreen();
             });
+        });
 
-            const videoPreview = document.getElementById('videoPreview');
+        const videoPreview = document.getElementById('videoPreview');
 
-            if ($wire.is_use_camera  === false) {
-                return;
-            }
+        if ($wire.is_use_camera  === false) {
+            return;
+        }
 
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                videoPreview.srcObject = stream;
-            } catch (error) {
-                window.alert('Error starting recording:', error);
-            }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            videoPreview.srcObject = stream;
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
     </script>
 @endscript
