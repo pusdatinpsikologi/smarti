@@ -97,4 +97,29 @@
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
         </x-buttons.primary-button>
     </div>
+
+    <div x-data="{ isModalOpen: $wire.entangle('isModalOpen') }">
+        <div
+            x-show="isModalOpen"
+            class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+        >
+            <div
+                class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-lg font-bold">
+                    {{ __('Waktu sudah habis') }}
+                </p>
+                <x-buttons.primary-button
+                    id="btn-fullscreen"
+                    type="button"
+                    :disabled="false"
+                    wire:click="submit"
+                    class="h-[46px] w-full rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                >
+                    {{ __('Simpan Jawaban') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
 </div>

@@ -25,6 +25,7 @@ class NormativeQuestions extends Component
     public int $subtestOrder;
     public array $like = [];
     public array $confident = [];
+    public $isModalOpen = false;
 
     public function boot()
     {
@@ -121,6 +122,12 @@ class NormativeQuestions extends Component
         $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
         return $next_subtest_id;
+    }
+
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
     }
 
     public function submit()

@@ -4,6 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTestServices;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.test')] class extends Component {
@@ -23,7 +24,7 @@ new #[Layout('layouts.test')] class extends Component {
     public string $subtestName;
     public $testName;
     public $subtestMeasuringInstrument;
-    public $is_use_camera;
+    public $is_use_camera = false;
 
     public function boot()
     {
@@ -39,7 +40,8 @@ new #[Layout('layouts.test')] class extends Component {
         $this->dispatch('fullscreen please', $this->openModal());
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
-        $this->is_use_camera = $this->test->is_use_camera;
+        $this->is_stream_ended = false;
+        $this->checkCameraSettings();
 
         $this->subtest = array_values(
             array_filter($this->test->subtests, function ($item) use ($subtestId) {
@@ -50,6 +52,13 @@ new #[Layout('layouts.test')] class extends Component {
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
         $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
+    }
+
+    public function checkCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            $this->is_use_camera = Session::get('is_camera_active');
+        }
     }
 
     public function openModal()
@@ -66,7 +75,7 @@ new #[Layout('layouts.test')] class extends Component {
     {{-- header --}}
     <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
         <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
-        <h2 class="font-quicksand text-3xl font-bold">
+        <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
     </div>
@@ -220,13 +229,12 @@ new #[Layout('layouts.test')] class extends Component {
                     container.requestFullscreen().catch(err => {
                         console.error(`Error attempting to enter fullscreen: ${err.message}`);
                     });
-                } else if (container.webkitRequestFullscreen) { // Safari
+                } else if (container.webkitRequestFullscreen) {
                     container.webkitRequestFullscreen();
-                } else if (container.msRequestFullscreen) { // IE/Edge
+                } else if (container.msRequestFullscreen) {
                     container.msRequestFullscreen();
                 }
             }
-
             }
 
             document.addEventListener('fullscreen please', () => {
@@ -255,7 +263,10 @@ new #[Layout('layouts.test')] class extends Component {
                 return time < HOUR ? _timer(14, 5) : _timer(11, 8);
             };
             const stopTimer = (timerInterval) => {
-                remainingTime <= 0 && clearInterval(timerInterval);
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    $wire.dispatch('times up');
+                }
             };
             const timeLeftDisplay = (currentTime) => {
                 timer.innerText = showTimer(currentTime);
@@ -302,6 +313,11 @@ new #[Layout('layouts.test')] class extends Component {
                     video: true
                 });
                 videoPreview.srcObject = stream;
+
+                Livewire.on('stream ended', () => {
+                    stream.getTracks().forEach((track) => track.stop());
+                    $wire.dispatch('stream already ended');
+                });
             } catch (error) {
                 window.alert('Error starting recording:', error);
             }

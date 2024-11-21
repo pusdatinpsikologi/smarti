@@ -22,6 +22,7 @@ class NormativeOccupationQuestions extends Component
 
     public int $subtestOrder;
     public array $like = [];
+    public $isModalOpen = false;
 
     public function boot()
     {
@@ -104,6 +105,12 @@ class NormativeOccupationQuestions extends Component
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer ?? [];
         }
+    }
+
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
     }
 
     public function submit()

@@ -54,6 +54,15 @@ new #[Layout('layouts.app')] class extends Component {
                 'arrayToCount' => count($this->allTestDone),
             ],
         ];
+
+        $this->removeCameraSettings();
+    }
+
+    public function removeCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            Session::forget('is_camera_active');
+        }
     }
 
     #[On('changeTab')]

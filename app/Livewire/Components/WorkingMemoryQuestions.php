@@ -24,6 +24,7 @@ class WorkingMemoryQuestions extends Component
 
     public $answer;
     public int $subtestOrder;
+    public $isModalOpen = false;
 
     public $selectedAnswer;
     public array $questionList = [];
@@ -131,6 +132,12 @@ class WorkingMemoryQuestions extends Component
         $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
 
         return $next_subtest_id;
+    }
+
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
     }
 
     public function submit()

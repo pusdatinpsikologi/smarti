@@ -18,7 +18,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public array $allSubtest;
     public $subtest;
     public $breadcrumbs = [];
-    public $is_use_camera;
+    public $is_use_camera = false;
     public $isModalOpen;
 
     public function boot()
@@ -42,7 +42,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             }),
         )[0];
 
-        $this->is_use_camera = $this->test->is_use_camera;
+        $this->checkCameraSettings();
 
         $this->breadcrumbs = [
             (object) [
@@ -56,6 +56,13 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+    }
+
+    public function checkCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            $this->is_use_camera = Session::get('is_camera_active');
+        }
     }
 
     public function startTest()
@@ -313,25 +320,25 @@ new #[Layout('layouts.test-base')] class extends Component {
             }
         }
 
-            document.addEventListener('fullscreen please', () => {
-                const fullScreenButton = document.getElementById('btn-fullscreen');
-                    fullScreenButton.addEventListener('click', () => {
-                    $wire.isModalOpen = false;
-                    enterFullScreen();
-                });
+        document.addEventListener('fullscreen please', () => {
+            const fullScreenButton = document.getElementById('btn-fullscreen');
+                fullScreenButton.addEventListener('click', () => {
+                $wire.isModalOpen = false;
+                enterFullScreen();
             });
+        });
 
-            const videoPreview = document.getElementById('videoPreview');
+        const videoPreview = document.getElementById('videoPreview');
 
-            if ($wire.is_use_camera  === false) {
-                return;
-            }
+        if ($wire.is_use_camera  === false) {
+            return;
+        }
 
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                videoPreview.srcObject = stream;
-            } catch (error) {
-                window.alert('Error starting recording:', error);
-            }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            videoPreview.srcObject = stream;
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
     </script>
 @endscript
