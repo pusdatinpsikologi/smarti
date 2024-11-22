@@ -31,12 +31,12 @@ class MultipleChoiceQuestion extends Component
     {
         $this->questionLevel = [
             (object) [
-                'id' => 1,
+                'id' => 'Mudah',
                 'name' => 'Mudah',
                 'type' => 'question-level',
             ],
             (object) [
-                'id' => 2,
+                'id' => 'Susah',
                 'name' => 'Susah',
                 'type' => 'question-level',
             ],
@@ -44,12 +44,12 @@ class MultipleChoiceQuestion extends Component
 
         $this->choiceType = [
             (object) [
-                'id' => 1,
+                'id' => 'Teks',
                 'name' => 'Teks',
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 2,
+                'id' => 'Gambar',
                 'name' => 'Gambar',
                 'type' => 'question-type',
             ],
@@ -69,7 +69,7 @@ class MultipleChoiceQuestion extends Component
         ];
 
         $this->selected_choice_type = (object) [
-            'id' => 0,
+            'id' => '',
             'name' => 'Pilih Tipe',
             'type' => 'question-type',
         ];
