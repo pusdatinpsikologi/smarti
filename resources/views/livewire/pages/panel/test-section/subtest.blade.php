@@ -37,7 +37,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
-        //    $this->dispatch('fullscreen please', $this->openModal());
+        $this->dispatch('fullscreen please', $this->openModal());
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
         $this->is_stream_ended = false;
@@ -68,6 +68,7 @@ new #[Layout('layouts.test')] class extends Component {
 }; ?>
 
 <div class="relative flex h-screen max-h-screen flex-col bg-soft-blue-ui" id="fullscreen-container">
+    {{-- <input type="text" autofocus /> --}}
     <!-- <div
         id="danger-overlayer"
         class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
@@ -78,7 +79,6 @@ new #[Layout('layouts.test')] class extends Component {
         <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
-        <input type="text" class="border p-2" />
     </div>
     <div class="flex h-screen max-h-screen flex-1">
         <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-2 text-center">
@@ -242,7 +242,7 @@ new #[Layout('layouts.test')] class extends Component {
                 const fullScreenButton = document.getElementById('btn-fullscreen');
                 fullScreenButton.addEventListener('click', () => {
                     $wire.isModalOpen = false;
-                //    $wire.dispatch('fullscreen started');
+                    $wire.dispatch('fullscreen started');
                     enterFullScreen();
                 });
             });
