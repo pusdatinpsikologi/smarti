@@ -2,8 +2,8 @@
     <div class="flex h-full items-center justify-center">
         <div class="flex w-1/2 flex-col gap-y-5 px-14">
             <x-badge name="Reading Comprehension" class="w-fit px-3.5 py-2.5 text-xs" />
-
             <div class="h-[500px] w-full overflow-y-auto overflow-x-hidden">
+                <p class="text-center text-lg font-bold">{{ $question->literature_title }}</p>
                 <div id="literature-content">{!! $question->literature_content !!}</div>
             </div>
         </div>
@@ -58,7 +58,7 @@
 
         <x-buttons.primary-button
             type="button"
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-blue-600"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}

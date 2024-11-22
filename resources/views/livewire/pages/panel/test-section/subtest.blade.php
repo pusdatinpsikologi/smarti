@@ -37,7 +37,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
-        $this->dispatch('fullscreen please', $this->openModal());
+        //    $this->dispatch('fullscreen please', $this->openModal());
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
         $this->is_stream_ended = false;
@@ -78,6 +78,7 @@ new #[Layout('layouts.test')] class extends Component {
         <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
+        <input type="text" class="border p-2" />
     </div>
     <div class="flex h-screen max-h-screen flex-1">
         <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-2 text-center">
@@ -89,11 +90,11 @@ new #[Layout('layouts.test')] class extends Component {
                     id="clock"
                     class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
                 >
-                    <x-icon-timer />
-                    <span id="timer" class="px-1 empty:px-0">00:00</span>
+                    <x-icon-timer class="h-4 w-4" />
+                    <span id="timer" class="px-1 text-sm font-bold empty:px-0">00:00</span>
                     <input type="hidden" value="{{ 900 }}" />
                 </div>
-                @if (! str_contains($this->testName, 'Minat'))
+                @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
                 @endif
             </div>
@@ -241,7 +242,7 @@ new #[Layout('layouts.test')] class extends Component {
                 const fullScreenButton = document.getElementById('btn-fullscreen');
                 fullScreenButton.addEventListener('click', () => {
                     $wire.isModalOpen = false;
-                    $wire.dispatch('fullscreen started');
+                //    $wire.dispatch('fullscreen started');
                     enterFullScreen();
                 });
             });

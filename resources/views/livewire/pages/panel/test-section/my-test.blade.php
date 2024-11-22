@@ -227,7 +227,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             type="button"
                                             :disabled="false"
                                             wire:click="goToTestDetail('{{ $test->id }}')"
-                                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-blue-600"
                                         >
                                             Mulai Test
                                         </x-buttons.primary-button>
