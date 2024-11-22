@@ -265,7 +265,7 @@ new #[Layout('layouts.test')] class extends Component {
             const stopTimer = (timerInterval) => {
                 if (remainingTime <= 0) {
                     clearInterval(timerInterval);
-                    $wire.dispatch('times up');
+                //    $wire.dispatch('times up');
                 }
             };
             const timeLeftDisplay = (currentTime) => {
