@@ -208,6 +208,7 @@
 
                 const enableAllInputs = () => {
                     answer.removeAttribute('disabled');
+                    answer.focus();
                 };
 
                 const enableAllButtons = () => {

@@ -25,13 +25,13 @@
         </div>
     </div>
 
-    @if ($selected_choice_type->id === '')
+    @if ($selected_choice_type->id === 0)
         <div class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5">
             <span>Silahkan pilih Tipe Soal</span>
         </div>
     @endif
 
-    @if ($selected_choice_type->id !== '')
+    @if ($selected_choice_type->id > 0)
         <div class="w-full">
             @foreach ($inputs as $index => $input)
                 <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">

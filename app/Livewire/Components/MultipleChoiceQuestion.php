@@ -58,6 +58,7 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
+            'level' => '',
             'checked' => false,
         ];
 
@@ -97,6 +98,7 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
+            'level' => '',
             'checked' => false,
         ];
     }
