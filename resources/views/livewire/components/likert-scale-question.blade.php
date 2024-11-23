@@ -1,127 +1,143 @@
-<div class="*:mb-5">
-    <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-        <p class="mb-[10px] text-[14px] font-semibold">Tingkat</p>
-        <livewire:components.custom-selectbox
-            :selectedOption="'Mudah'"
-            :options="['Mudah', 'Susah']"
-            modalStyle="full"
-        />
+<div class="flex flex-col gap-5">
+    <div class="flex w-28 flex-col gap-1" x-data="{ isDropdownOpen: false }">
+        <p class="text-[14px] font-semibold">Tingkat</p>
+        <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
     </div>
     <div class="flex w-full gap-x-5">
-        <div class="flex flex-1 flex-col" x-data="{ isDropdownOpen: false }">
-            <p class="mb-[10px] text-[14px] font-semibold">Pertanyaan Tingkat 1</p>
-            <livewire:components.custom-selectbox
-                :selectedOption="'Mudah'"
-                :options="['Mudah', 'Susah']"
-                modalStyle="full"
-            />
+        <div class="flex flex-1 flex-col gap-1">
+            <x-forms.input-label for="first_level" :value="__('Pertanyaan Tingkat 1')" class="font-semibold" />
+            <x-forms.text-input type="text" name="first_level" />
         </div>
-        <div class="flex flex-1 flex-col" x-data="{ isDropdownOpen: false }">
-            <p class="mb-[10px] text-[14px] font-semibold">Pertanyaan Tingkat 2</p>
-            <livewire:components.custom-selectbox
-                :selectedOption="'Mudah'"
-                :options="['Mudah', 'Susah']"
-                modalStyle="full"
-            />
+        <div class="flex flex-1 flex-col gap-1">
+            <x-forms.input-label for="second_level" :value="__('Pertanyaan Tingkat 2')" class="font-semibold" />
+            <x-forms.text-input type="text" name="second_level" />
         </div>
     </div>
-    <p class="mb-[10px] text-[14px] font-semibold">Skala</p>
-    <div class="flex items-end gap-x-5">
-        <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-            <livewire:components.custom-selectbox
-                :selectedOption="'Mudah'"
-                :options="['Mudah', 'Susah']"
-                modalStyle="full"
-            />
-        </div>
-        <p class="self-center">s/d</p>
-        <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-            <livewire:components.custom-selectbox
-                :selectedOption="'Mudah'"
-                :options="['Mudah', 'Susah']"
-                modalStyle="full"
-            />
+    <div class="flex flex-col gap-1">
+        <p class="text-sm font-semibold">Skala</p>
+        <div class="flex gap-x-5">
+            <div class="flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
+                <livewire:components.selectbox
+                    :data_source="$minimum_scales"
+                    :selected_option="$selected_minimum_scale->name"
+                />
+            </div>
+            <p class="self-center">s/d</p>
+            <div class="flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
+                <livewire:components.selectbox
+                    :data_source="$maximum_scales"
+                    :selected_option="$selected_maximum_scale->name"
+                />
+            </div>
         </div>
     </div>
     <hr />
-    <div class="">
-        <p class="mb-[10px] text-[14px] font-semibold">Kode Group : S00197345</p>
-        <div
-            class="grid w-full grid-cols-[repeat(14,minmax(0,1fr))] gap-x-5 gap-y-[15px] rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]"
-        >
-            <div class="col-span-2 text-sm font-medium">Dimensi</div>
-            <div class="col-span-2 text-sm font-medium">Scale</div>
-            <div class="col-span-2 text-sm font-medium">Kode Item</div>
-            <div class="col-span-7 text-sm font-medium">Item</div>
-            <div class=""></div>
-            @for ($i = 0; $i < 5; $i++)
-                <div class="col-span-2 text-sm font-medium" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox
-                        :selectedOption="'Mudah'"
-                        :options="['Mudah', 'Susah']"
-                        modalStyle="full"
-                    />
-                </div>
-                <div class="col-span-2 text-sm font-medium" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox
-                        :selectedOption="'Mudah'"
-                        :options="['Mudah', 'Susah']"
-                        modalStyle="full"
-                    />
-                </div>
-                <div class="col-span-2 text-sm font-medium">
-                    <input
-                        type="text"
-                        name="multiple_choice_text"
-                        class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
-                    />
-                </div>
-                <div class="col-span-7 text-sm font-medium">
-                    <input
-                        type="text"
-                        name="multiple_choice_text"
-                        class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
-                    />
-                </div>
-                <div class="flex items-center justify-center">
-                    <x-icon-minus-circle class="cursor-pointer text-[#EF4444]" />
-                </div>
-            @endfor
+    <div class="grid w-full gap-1 rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
+        <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+            <span class="col-span-2">Dimensi</span>
+            <span class="col-span-2">Scale</span>
+            <span class="col-span-2">Kode Item</span>
+            <span>Item</span>
+        </div>
 
-            <div class="col-span-2 text-sm font-medium" x-data="{ isDropdownOpen: false }">
-                <livewire:components.custom-selectbox
-                    :selectedOption="'Mudah'"
-                    :options="['Mudah', 'Susah']"
-                    modalStyle="full"
-                />
-            </div>
-            <div class="col-span-2 text-sm font-medium" x-data="{ isDropdownOpen: false }">
-                <livewire:components.custom-selectbox
-                    :selectedOption="'Mudah'"
-                    :options="['Mudah', 'Susah']"
-                    modalStyle="full"
-                />
-            </div>
-            <div class="col-span-2 text-sm font-medium">
+        @foreach ($inputs as $index => $input)
+            <div class="mb-2 grid grid-cols-12 gap-4" wire:key="input-{{ $input->id }}">
+                <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
+                    <div
+                        x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                        class="relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                    >
+                        <p>{{ $selected_dimension[$index]->name }}</p>
+
+                        <ul
+                            class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                            x-show="isSelectBoxOpen"
+                        >
+                            @foreach ($dimensions as $item)
+                                <li
+                                    class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                    wire:click="selectDimension('{{ $index }}', '{{ $item->name }}')"
+                                >
+                                    {{ $item->name }}
+                                </li>
+                            @endforeach
+                        </ul>
+                        <x-icon-chevrons-up-down class="h-4 w-4" />
+                    </div>
+                </div>
+
+                <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
+                    <div
+                        x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                        class="relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                    >
+                        <p>{{ $selected_scales[$index]->name }}</p>
+
+                        <ul
+                            class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                            x-show="isSelectBoxOpen"
+                        >
+                            @foreach ($dimensions as $item)
+                                <li
+                                    class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                    wire:click="selectScales('{{ $index }}', '{{ $item->name }}')"
+                                >
+                                    {{ $item->name }}
+                                </li>
+                            @endforeach
+                        </ul>
+                        <x-icon-chevrons-up-down class="h-4 w-4" />
+                    </div>
+                </div>
+
                 <input
                     type="text"
-                    name="multiple_choice_text"
-                    class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
+                    wire:model.defer="inputs.{{ $index }}.item_code"
+                    class="col-span-2 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
                 />
-            </div>
-            <div class="col-span-7 text-sm font-medium">
+
                 <input
                     type="text"
-                    name="multiple_choice_text"
-                    class="border-soft-grey h-full w-full rounded-lg border text-[15px] font-medium text-secondary-gray"
+                    wire:model.defer="inputs.{{ $index }}.item_name"
+                    class="col-span-5 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
                 />
+
+                @if ($index === count($inputs) - 1)
+                    <x-buttons.primary-button
+                        wire:click="addInput"
+                        class="w-20 border-none bg-transparent"
+                        type="button"
+                    >
+                        <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                    </x-buttons.primary-button>
+                @else
+                    <x-buttons.primary-button
+                        type="button"
+                        wire:click.prevent="removeInput({{ $index }})"
+                        class="border-none bg-transparent"
+                    >
+                        <x-icon-minus-circle class="cursor-pointer text-[#EF4444]" />
+                    </x-buttons.primary-button>
+                @endif
             </div>
-            <div class="flex items-center justify-center">
-                <x-icon-plus class="h-[34px] w-[34px] cursor-pointer" />
-            </div>
-        </div>
+        @endforeach
     </div>
     <hr />
-    <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Simpan Soal Baru</button>
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
+    <div>
+        <x-buttons.primary-button
+            wire:click="save"
+            type="button"
+            class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white"
+        >
+            {{ __('Simpan Soal Baru') }}
+        </x-buttons.primary-button>
+
+        <x-buttons.primary-button
+            wire:click="cancel"
+            type="button"
+            class="h-fit border-none bg-transparent px-3 py-2 text-[15px] text-secondary-gray"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 </div>
