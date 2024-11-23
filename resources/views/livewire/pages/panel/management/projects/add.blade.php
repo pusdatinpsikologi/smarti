@@ -303,27 +303,25 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-    {{-- project name --}}
-    <div class="w-full">
-        <p class="mb-[10px]">Nama Proyek</p>
+    <div class="flex w-full flex-col gap-2">
+        <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
+
         <input
             type="text"
-            name=""
-            id=""
-            value="Proyek Initiate"
-            style="border-width: 0 0 1px"
-            class="w-full border border-[#E4E4E4] bg-transparent text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
-            placeholder="Project Name..."
+            name="project_name"
+            id="project_name"
+            value=""
+            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
         />
     </div>
-    {{-- Target --}}
+
     <x-cards.project-group-card
         :title="'Target'"
         :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
     >
         <div class="flex w-full gap-x-5">
-            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">Perusahaan</p>
+            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
+                <p>Perusahaan</p>
                 <livewire:components.projects-select-box
                     :itemSelected="$this->selectBoxInit(0)"
                     :array_selections="$this->companies"
@@ -332,8 +330,8 @@ new #[Layout('layouts.app')] class extends Component {
                     :key="'target-select-box-0'"
                 />
             </div>
-            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">PIC</p>
+            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
+                <p>PIC</p>
                 <livewire:components.projects-select-box
                     :itemSelected="$this->selectBoxInit(0)"
                     :array_selections="$this->companies"
@@ -342,8 +340,8 @@ new #[Layout('layouts.app')] class extends Component {
                     :key="'target-select-box-1'"
                 />
             </div>
-            <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">Nomer Kontak</p>
+            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
+                <p>Nomer Kontak</p>
                 <div class="flex w-full">
                     <!-- Rounded pada sisi kiri -->
                     <div class="rounded-l-lg">
@@ -366,6 +364,9 @@ new #[Layout('layouts.app')] class extends Component {
                         class="w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 bg-white px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
                     />
                 </div>
+            </div>
+            <div class="my-auto pt-7">
+                <x-icon-plus class="h-8 w-8 text-[#14B8A6]" />
             </div>
         </div>
     </x-cards.project-group-card>
@@ -578,7 +579,7 @@ new #[Layout('layouts.app')] class extends Component {
             <button
                 wire:click="addTest"
                 {{ $this->testDisable ? 'disabled' : '' }}
-                class="{{ $this->testDisable ? 'text-medium-grey bg-slate-400/10' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
+                class="{{ $this->testDisable ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
             >
                 Tambah Tes
             </button>
@@ -651,7 +652,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
                 <label
                     for="group_test"
-                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_test"
@@ -768,3 +769,9 @@ new #[Layout('layouts.app')] class extends Component {
         />
     @endif
 </div>
+
+@script
+    <script>
+        document.getElementById('project_name').focus();
+    </script>
+@endscript
