@@ -41,12 +41,6 @@
                         class="h-5 w-5 rounded accent-blue-ui"
                     />
 
-                    <livewire:components.selectbox
-                        wire:key="inputs-{{ $index }}"
-                        :data_source="$questionLevel"
-                        :selected_option="$selected_question_level->name"
-                    />
-
                     <input
                         type="text"
                         wire:model.defer="inputs.{{ $index }}.text"

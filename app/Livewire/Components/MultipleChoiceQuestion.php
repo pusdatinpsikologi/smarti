@@ -76,7 +76,7 @@ class MultipleChoiceQuestion extends Component
     }
 
     #[On('option name changed')]
-    public function setOption(int $key, string $option_name, string $option_id, string $selectbox_id)
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
         if ($selectbox_id === 'question-level') {
             $this->selected_question_level = (object) [
