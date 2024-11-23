@@ -62,7 +62,7 @@ class MostLeastQuestion extends Component
             'name' => $name,
         ];
 
-        $this->inputs[$index]->scales = $name;
+        $this->inputs[$index]->scale = $name;
     }
 
     public function addInput()
@@ -94,6 +94,11 @@ class MostLeastQuestion extends Component
 
     public function save()
     {
+    }
+
+    public function cancel()
+    {
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function render()

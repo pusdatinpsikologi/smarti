@@ -1,18 +1,18 @@
 <div class="w-full">
-    <div class="w-full gap-x-5 gap-y-[15px] rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
-        <div class="grid w-full grid-cols-[repeat(4,minmax(0,1fr))] gap-x-5 gap-y-[15px]">
-            <div class="text-sm font-medium">Dimensi</div>
-            <div class="text-sm font-medium">Scale</div>
-            <div class="text-sm font-medium">Kode Item</div>
-            <div class="text-sm font-medium">Item</div>
+    <div class="grid w-full gap-1 rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
+        <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+            <span class="col-span-2">Dimensi</span>
+            <span class="col-span-2">Scale</span>
+            <span class="col-span-2">Kode Item</span>
+            <span>Item</span>
         </div>
 
         @foreach ($inputs as $index => $input)
-            <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
-                <div x-data="{ isSelectBoxOpen: false }">
+            <div class="mb-2 grid grid-cols-12 gap-4" wire:key="input-{{ $input->id }}">
+                <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                     <div
                         x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                        class="relative flex h-[47px] w-52 items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                        class="relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
                     >
                         <p>{{ $selected_dimension[$index]->name }}</p>
 
@@ -33,10 +33,10 @@
                     </div>
                 </div>
 
-                <div x-data="{ isSelectBoxOpen: false }">
+                <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                     <div
                         x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                        class="relative flex h-[47px] w-52 items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                        class="relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
                     >
                         <p>{{ $selected_scales[$index]->name }}</p>
 
@@ -59,22 +59,27 @@
 
                 <input
                     type="text"
-                    wire:model.defer="inputs.{{ $index }}.text"
-                    class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                    wire:model.defer="inputs.{{ $index }}.item_code"
+                    class="col-span-2 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
                 />
 
                 <input
                     type="text"
-                    wire:model.defer="inputs.{{ $index }}.text"
-                    class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                    wire:model.defer="inputs.{{ $index }}.item_name"
+                    class="col-span-5 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
                 />
 
                 @if ($index === count($inputs) - 1)
-                    <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                    <x-buttons.primary-button
+                        wire:click="addInput"
+                        class="w-20 border-none bg-transparent"
+                        type="button"
+                    >
                         <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
                     </x-buttons.primary-button>
                 @else
                     <x-buttons.primary-button
+                        type="button"
                         wire:click.prevent="removeInput({{ $index }})"
                         class="border-none bg-transparent"
                     >
@@ -85,6 +90,19 @@
         @endforeach
     </div>
     <hr class="my-5" />
-    <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Simpan Soal Baru</button>
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
+    <x-buttons.primary-button
+        wire:click="save"
+        type="button"
+        class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white"
+    >
+        {{ __('Simpan Soal Baru') }}
+    </x-buttons.primary-button>
+
+    <x-buttons.primary-button
+        wire:click="cancel"
+        type="button"
+        class="h-fit border-none bg-transparent px-3 py-2 text-[15px] text-secondary-gray"
+    >
+        {{ __('Batal') }}
+    </x-buttons.primary-button>
 </div>
