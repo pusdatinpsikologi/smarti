@@ -3,10 +3,22 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Services\CompanyService;
 
 new #[Layout('layouts.app')] class extends Component {
-    public $list_of_company;
+    private $companyService;
+
+    public array $list_of_company = [];
     public $selected_company;
+
+    public $list_of_pic_name = [];
+    public $selected_pic_name;
+
+    public $list_of_country_code = [];
+    public $selected_country_code;
+
+    public $target_company = [];
+    public $pic_phone_number;
 
     public $companies = [
         'Google',
@@ -40,8 +52,36 @@ new #[Layout('layouts.app')] class extends Component {
     public $testModalData;
     public $availableTest = [];
 
+    public function boot()
+    {
+        $this->companyService = new CompanyService();
+    }
+
     public function mount()
     {
+        $this->list_of_company = $this->companyService->getListOfCompany();
+        $this->selected_company = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId(); // null at the first time bro.
+        $this->selected_pic_name = (object) [
+            'id' => '',
+            'name' => ' Pilih ',
+        ];
+
+        $this->list_of_country_code[] = (object) [
+            'id' => 'ID',
+            'name' => 'ID',
+            'type' => 'country-code-selectbox',
+        ];
+
+        $this->selected_country_code = (object) [
+            'id' => 'ID',
+            'name' => 'ID',
+        ];
+
         $this->projectData = (object) [];
         $this->projectData->test = new stdClass();
         $this->breadcrumbs = [
@@ -105,10 +145,46 @@ new #[Layout('layouts.app')] class extends Component {
             'price' => '100000',
         ];
     }
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    {
+        if ($selectbox_id === 'company-selectbox') {
+            $this->selected_company = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+            $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId($option_id);
+        }
+
+        if ($selectbox_id === 'pic-selectbox') {
+            $this->selected_pic_name = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'country-code-selectbox') {
+            $this->selected_country_code = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+    }
+
+    public function addTargetCompany()
+    {
+        $this->target_company[] = (object) [
+            'id' => $this->selected_company->id,
+            'name' => $this->selected_company->name,
+            'pic_name' => $this->selected_pic_name->name,
+            'country_code' => $this->selected_country_code->name,
+            'phone_number' => $this->pic_phone_number,
+        ];
+    }
+
     public function deleteModalHandler($data, $title)
     {
         $item = json_decode($data);
-        // dd($item['nama']);
         $this->DropdownData = (object) [
             'title' => $title,
             'message' => $item->nama ?? $item->title,
@@ -116,6 +192,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->isModalDataOpen = true;
     }
+
     #[On('delete')]
     function delete(string $title, $data = null, bool $close = false)
     {
@@ -140,6 +217,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
         $this->isModalDataOpen = false;
     }
+
     #[On('search something')]
     function search(string $query)
     {
@@ -168,8 +246,6 @@ new #[Layout('layouts.app')] class extends Component {
         if ($mode == 'array') {
             $this->projectData->$group[$item_name] = $item;
         }
-
-        // Debugging untuk melihat struktur dinamis
     }
 
     public function selectBoxInit($id)
@@ -177,17 +253,16 @@ new #[Layout('layouts.app')] class extends Component {
         $projectId = 'project-' . $id;
         return $this->projectData->target->$projectId ?? $this->companies[0];
     }
+
     public function addStaff()
     {
         if (! isset($this->projectData->staff)) {
             return; // atau bisa diinisialisasi sebagai object (stdClass) jika diperlukan
         }
         if (count($this->projectData->staff) < 3) {
-            // dd(count($this->projectData->staff));
             return;
         }
         $peran = $this->projectData->staff['peran'];
-        // dd($this->projectData->staff);
         if (! isset($this->staffLists['staff'][$peran])) {
             $this->staffLists['staff'][$peran] = [];
         }
@@ -200,14 +275,6 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
-    public function savePhoto()
-    {
-        // $this->validate([
-        //     'image' => 'image|max:1024', // Validasi file gambar maksimal 1MB
-        // ]);
-
-        dd($this->image);
-    }
     // test function
     public function testModalHandler($close = false)
     {
@@ -217,6 +284,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
         $this->isTestDropdownOpen = true;
     }
+
     public function selectTest($test)
     {
         if (! $test) {
@@ -232,6 +300,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->projectData->test->totalQuestion = $data->totalQuestion;
         $this->testModalHandler(true);
     }
+
     public function addTest()
     {
         $title = $this->projectData->test->title ?? null;
@@ -279,6 +348,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->availableTest[] = $testData;
         $this->resetTestCard();
     }
+
     public function deleteTest($test)
     {
         $newData = array_filter($this->availableTest, function ($item) use ($test) {
@@ -286,6 +356,7 @@ new #[Layout('layouts.app')] class extends Component {
         });
         $this->availableTest = $newData;
     }
+
     public function resetTestCard()
     {
         $price = $this->projectData->test = (object) [];
@@ -305,7 +376,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
-
         <input
             type="text"
             name="project_name"
@@ -319,55 +389,88 @@ new #[Layout('layouts.app')] class extends Component {
         :title="'Target'"
         :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
     >
-        <div class="flex w-full gap-x-5">
-            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
-                <p>Perusahaan</p>
-                <livewire:components.projects-select-box
-                    :itemSelected="$this->selectBoxInit(0)"
-                    :array_selections="$this->companies"
-                    :group_name="'target'"
-                    :item_name="'perusahaan'"
-                    :key="'target-select-box-0'"
-                />
-            </div>
-            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
-                <p>PIC</p>
-                <livewire:components.projects-select-box
-                    :itemSelected="$this->selectBoxInit(0)"
-                    :array_selections="$this->companies"
-                    :group_name="'target'"
-                    :item_name="'pic'"
-                    :key="'target-select-box-1'"
-                />
-            </div>
-            <div class="flex flex-1 flex-col gap-1" x-data="{ isDropdownOpen: false }">
-                <p>Nomer Kontak</p>
-                <div class="flex w-full">
-                    <!-- Rounded pada sisi kiri -->
-                    <div class="rounded-l-lg">
-                        <livewire:components.projects-select-box
-                            :itemSelected="$this->selectBoxInit(0)"
-                            :array_selections="$this->companies"
-                            :group_name="'target'"
-                            :item_name="'phone'"
-                            :key="'target-select-box-3'"
-                            :config="$this->selectBoxPhoneConfig"
-                        />
-                    </div>
-
-                    <!-- Rounded pada sisi kanan -->
-                    <input
-                        type="text"
-                        name="phone"
-                        id="phone"
-                        onkeypress="return /[0-9]/i.test(event.key)"
-                        class="w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 bg-white px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
+        <div class="flex flex-col gap-[15px]">
+            <div class="grid grid-cols-12 gap-5">
+                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                    <p>Perusahaan</p>
+                    <livewire:components.selectbox
+                        :data_source="$list_of_company"
+                        :selected_option="$selected_company->name"
                     />
                 </div>
+                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                    <p>PIC</p>
+                    <livewire:components.selectbox
+                        :data_source="$list_of_pic_name"
+                        :selected_option="$selected_pic_name->name"
+                        disabled="{{ $selected_company->id === '' ? 'disabled' : '' }}"
+                    />
+                </div>
+                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                    <p>Nomor Kontak</p>
+                    <div class="flex w-full">
+                        <div x-data="{ isSelectBoxOpen: false }">
+                            <div
+                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                class="relative z-10 flex h-[47px] items-center justify-between gap-2 rounded-l-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                            >
+                                <p>{{ $selected_country_code->name }}</p>
+
+                                <ul
+                                    class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                    x-show="isSelectBoxOpen"
+                                >
+                                    @foreach ($list_of_country_code as $item)
+                                        <li
+                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                            wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
+                                        >
+                                            {{ $item->name }}
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                <x-icon-chevrons-up-down class="h-4 w-4" />
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <input
+                                type="text"
+                                name="phone"
+                                id="phone"
+                                wire:model="pic_phone_number"
+                                onkeypress="return /[0-9]/i.test(event.key)"
+                                class="h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 bg-white px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
+                            />
+                            <div class="my-auto cursor-pointer" wire:click="addTargetCompany">
+                                <x-icon-plus class="h-8 w-8 text-[#14B8A6]" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="my-auto pt-7">
-                <x-icon-plus class="h-8 w-8 text-[#14B8A6]" />
-            </div>
+
+            @if (! empty($this->target_company))
+                @foreach ($this->target_company as $index => $company)
+                    <div class="grid grid-cols-12 gap-5">
+                        <div class="col-span-4">
+                            <p class="pl-4">{{ $company->name }}</p>
+                            <hr class="my-3 border-[#ADDBFF]" />
+                        </div>
+                        <div class="col-span-4">
+                            <p class="pl-4">{{ $company->pic_name }}</p>
+                            <hr class="my-3 border-[#ADDBFF]" />
+                        </div>
+                        <div class="col-span-3">
+                            <p class="pl-4">{{ $company->phone_number }}</p>
+                            <hr class="my-3 border-[#ADDBFF]" />
+                        </div>
+                        <div class="pl-7">
+                            <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
+                        </div>
+                    </div>
+                @endforeach
+            @endif
         </div>
     </x-cards.project-group-card>
     {{-- Staff --}}
