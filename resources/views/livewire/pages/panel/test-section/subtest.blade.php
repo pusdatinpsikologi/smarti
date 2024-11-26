@@ -25,6 +25,7 @@ new #[Layout('layouts.test')] class extends Component {
     public $testName;
     public $subtestMeasuringInstrument;
     public $is_use_camera = false;
+    public $subtest_duration = 0;
 
     public function boot()
     {
@@ -51,6 +52,7 @@ new #[Layout('layouts.test')] class extends Component {
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
+        $this->subtest_duration = $this->subtest->settings->duration * 60; // minute to second
         $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
     }
 
@@ -92,7 +94,7 @@ new #[Layout('layouts.test')] class extends Component {
                 >
                     <x-icon-timer class="h-4 w-4" />
                     <span id="timer" class="px-1 text-sm font-bold empty:px-0">00:00</span>
-                    <input type="hidden" value="{{ 900 }}" />
+                    <input type="hidden" value="{{ $this->subtest_duration }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
@@ -263,12 +265,14 @@ new #[Layout('layouts.test')] class extends Component {
                 const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
                 return time < HOUR ? _timer(14, 5) : _timer(11, 8);
             };
+
             const stopTimer = (timerInterval) => {
                 if (remainingTime <= 0) {
                     clearInterval(timerInterval);
                 //    $wire.dispatch('times up');
                 }
             };
+
             const timeLeftDisplay = (currentTime) => {
                 timer.innerText = showTimer(currentTime);
             };
