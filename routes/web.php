@@ -108,9 +108,9 @@ Route::middleware('auth')->group(function () {
             'my-test/{id}/subtest/{subtestId}/instructions'
         );
 
-        Volt::route('my-test/{id}/subtest/{subtestId}', 'pages.panel.test-section.subtest')->name(
-            'my-test/{id}/subtest/{subtestId}'
-        );
+        Volt::route('my-test/{id}/subtest/{subtestId}', 'pages.panel.test-section.subtest')
+            ->name('my-test/{id}/subtest/{subtestId}')
+            ->middleware('subtest-status');
 
         Volt::route('my-test/{id}/results', 'pages.panel.test-section.results')->name('my-test/{id}/results');
         Volt::route('my-test/{id}/live-results', 'pages.panel.test-section.live-results')->name(
