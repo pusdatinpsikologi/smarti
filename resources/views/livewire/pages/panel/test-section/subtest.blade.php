@@ -252,6 +252,13 @@ new #[Layout('layouts.test')] class extends Component {
         );
         */
 
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test';
+        };
+
         if ($wire.is_use_camera === false) {
             return;
         }
