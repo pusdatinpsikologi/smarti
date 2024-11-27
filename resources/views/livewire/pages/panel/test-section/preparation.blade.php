@@ -89,7 +89,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
         <figure
-            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-gray-800"
+            class="mx-auto mt-6 grid aspect-video w-3/5 place-items-center overflow-clip rounded-[10px] bg-gray-800"
         >
             <video x-show="isCameraActive" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
             <x-icon-camera-off x-show="!isCameraActive" class="h-6 w-6 text-yellow-ui" />
@@ -125,13 +125,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </dl>
 
         <label for="camera_check" class="mx-auto my-9 flex w-fit cursor-pointer items-center gap-x-4 px-4 py-2">
-            <input
-                x-model="isCameraActive"
-                id="camera_check"
-                type="checkbox"
-                class="rounded accent-blue-ui"
-                {{-- x-bind:disabled="! isCameraActive" --}}
-            />
+            <input x-model="isCameraActive" id="camera_check" type="checkbox" class="rounded accent-blue-ui" />
             <span class="select-none font-medium text-blue-ui">Aktifkan Kamera</span>
         </label>
     </article>

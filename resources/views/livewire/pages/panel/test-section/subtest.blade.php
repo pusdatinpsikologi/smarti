@@ -59,6 +59,20 @@ new #[Layout('layouts.test')] class extends Component {
             $this->is_use_camera = Session::get('is_camera_active');
         }
     }
+
+    public function removeCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            Session::forget('is_camera_active');
+        }
+    }
+
+    #[On('stream already ended')]
+    public function turnOffCamera()
+    {
+        $this->removeCameraSettings();
+        $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+    }
 }; ?>
 
 <div class="relative flex h-screen max-h-screen flex-col bg-soft-blue-ui" id="fullscreen-container">
@@ -74,10 +88,11 @@ new #[Layout('layouts.test')] class extends Component {
             {{ $subtestName }}
         </h2>
     </div>
-    <div class="flex h-screen max-h-screen flex-1">
+    <div class="flex h-screen max-h-screen flex-1" x-data="{ isUseCamera: $wire.entangle('is_use_camera') }">
         <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-2 text-center">
-            <figure class="grid aspect-video w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200">
-                <video id="videoPreview" class="h-full w-full" autoplay></video>
+            <figure class="grid aspect-video w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-800">
+                <video x-show="isUseCamera" id="videoPreview" class="h-full w-full" autoplay></video>
+                <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
             </figure>
             <div class="relative mt-5">
                 <div
@@ -272,7 +287,7 @@ new #[Layout('layouts.test')] class extends Component {
 
             Livewire.on('stream ended', () => {
                 stream.getTracks().forEach((track) => track.stop());
-                $wire.dispatch('stream already ended');
+                $wire.dispatchSelf('stream already ended');
             });
         } catch (error) {
             window.alert('Error starting recording:', error);

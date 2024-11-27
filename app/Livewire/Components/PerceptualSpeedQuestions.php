@@ -112,13 +112,6 @@ class PerceptualSpeedQuestions extends Component
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
-    public function removeCameraSettings()
-    {
-        if (Session::has('is_camera_active')) {
-            Session::forget('is_camera_active');
-        }
-    }
-
     #[On('times up')]
     public function openModal()
     {
@@ -150,13 +143,6 @@ class PerceptualSpeedQuestions extends Component
         } else {
             $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
         }
-    }
-
-    #[On('stream already ended')]
-    public function turnOffCamera()
-    {
-        $this->removeCameraSettings();
-        $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
     }
 
     public function render()
