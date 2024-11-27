@@ -50,11 +50,6 @@ class WorkingMemoryQuestions extends Component
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
-    }
-
-    #[On('fullscreen started')]
-    public function fullscreenStarted()
-    {
         $this->dispatchStartQuestion();
     }
 

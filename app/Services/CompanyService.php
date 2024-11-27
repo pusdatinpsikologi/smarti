@@ -134,4 +134,34 @@ class CompanyService
 
         return $new_company;
     }
+
+    public function getListOfCompany()
+    {
+        $company = Company::all();
+
+        $list_of_company = $company
+            ->map(function ($company) {
+                return (object) [
+                    'id' => $company->app_id,
+                    'name' => $company->name,
+                    'type' => 'company-selectbox',
+                ];
+            })
+            ->all();
+
+        return $list_of_company;
+    }
+
+    public function getPicNameByCompanyId(string $id = null)
+    {
+        $company = Company::whereCuid($id)->get()->all();
+
+        return array_map(function ($company) {
+            return (object) [
+                'id' => $company->pic_name,
+                'name' => $company->pic_name,
+                'type' => 'pic-selectbox',
+            ];
+        }, $company);
+    }
 }

@@ -18,8 +18,6 @@ new #[Layout('layouts.app')] class extends Component {
     public array $list_of_component = []; // array nya akan berubah sesuai pilihan user.
     public $selected_test_component;
 
-    public string $selectbox_test_component = 'selectbox test component';
-
     #[Validate('required', message: 'Silahkan isikan nama kategori')]
     public $categoryName;
 

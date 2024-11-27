@@ -192,17 +192,15 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     </div>
 
-    {{-- project name --}}
-    <div class="w-full">
-        <p class="mb-[10px]">Nama Tes</p>
+    <div class="flex w-full flex-col gap-2">
+        <x-forms.input-label for="test_name" :value="__('Nama Tes')" class="font-semibold" />
+
         <input
             type="text"
-            name=""
-            id=""
-            value="Tes Intelligence (IQ)"
-            style="border-width: 0 0 1px"
-            class="w-full border border-[#E4E4E4] bg-transparent text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
-            placeholder="Test Name..."
+            name="test_name"
+            id="test_name"
+            value=""
+            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
         />
     </div>
 
@@ -885,3 +883,9 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        document.getElementById('test_name').focus();
+    </script>
+@endscript

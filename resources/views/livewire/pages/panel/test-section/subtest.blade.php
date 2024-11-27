@@ -18,13 +18,13 @@ new #[Layout('layouts.test')] class extends Component {
     public int $subtestOrder;
 
     public $subtest;
-    public $isModalOpen;
 
     private $testServices;
     public string $subtestName;
     public $testName;
     public $subtestMeasuringInstrument;
     public $is_use_camera = false;
+    public $subtest_duration = 0;
 
     public function boot()
     {
@@ -33,11 +33,9 @@ new #[Layout('layouts.test')] class extends Component {
 
     public function mount($id, $subtestId)
     {
-        $this->isModalOpen = false;
         $this->testId = $id;
         $this->subtestId = $subtestId;
 
-        $this->dispatch('fullscreen please', $this->openModal());
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
         $this->is_stream_ended = false;
@@ -51,6 +49,7 @@ new #[Layout('layouts.test')] class extends Component {
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
+        $this->subtest_duration = $this->subtest->settings->duration * 60; // minute to second
         $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
     }
 
@@ -59,11 +58,6 @@ new #[Layout('layouts.test')] class extends Component {
         if (Session::has('is_camera_active')) {
             $this->is_use_camera = Session::get('is_camera_active');
         }
-    }
-
-    public function openModal()
-    {
-        $this->isModalOpen = true;
     }
 }; ?>
 
@@ -92,35 +86,11 @@ new #[Layout('layouts.test')] class extends Component {
                 >
                     <x-icon-timer class="h-4 w-4" />
                     <span id="timer" class="px-1 text-sm font-bold empty:px-0">00:00</span>
-                    <input type="hidden" value="{{ 900 }}" />
+                    <input type="hidden" value="{{ $this->subtest_duration }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
                 @endif
-            </div>
-        </div>
-
-        <div x-data="{ isModalOpen: $wire.entangle('isModalOpen') }">
-            <div
-                x-show="isModalOpen"
-                class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
-            >
-                <div
-                    class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
-                    onclick="event.stopPropagation()"
-                >
-                    <p class="font-quicksand text-lg font-bold">
-                        {{ __('Silahkan gunakan fullscreen untuk memulai tes') }}
-                    </p>
-                    <x-buttons.primary-button
-                        id="btn-fullscreen"
-                        type="button"
-                        :disabled="false"
-                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                    >
-                        {{ __('OK') }}
-                    </x-buttons.primary-button>
-                </div>
             </div>
         </div>
 
@@ -223,104 +193,89 @@ new #[Layout('layouts.test')] class extends Component {
 
 @script
     <script>
-        const enterFullScreen = () => {
-            const container = document.getElementById('fullscreen-container');
-            if (container !== null) {
-                if (container.requestFullscreen) {
-                    container.requestFullscreen().catch(err => {
-                        console.error(`Error attempting to enter fullscreen: ${err.message}`);
-                    });
-                } else if (container.webkitRequestFullscreen) {
-                    container.webkitRequestFullscreen();
-                } else if (container.msRequestFullscreen) {
-                    container.msRequestFullscreen();
-                }
-            }
-            }
+        const HOUR = 3600;
+        const MINUTE = 60;
+        const SECOND = 1;
+        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+        const Second = (initial) => initial * 1000;
 
-            document.addEventListener('fullscreen please', () => {
-                const fullScreenButton = document.getElementById('btn-fullscreen');
-                fullScreenButton.addEventListener('click', () => {
-                    $wire.isModalOpen = false;
-                    $wire.dispatch('fullscreen started');
-                    enterFullScreen();
-                });
+        let remainingTime = EXAMINATION_TIME;
+
+        const clock = document.getElementById('clock');
+        const timer = document.getElementById('timer');
+        //const overlayer = document.getElementById('danger-overlayer');
+
+        const showTimer = (time, type) => {
+            const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
+            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+        };
+
+        const stopTimer = (timerInterval) => {
+            if (remainingTime <= 0) {
+                clearInterval(timerInterval);
+            //    $wire.dispatch('times up');
+            }
+        };
+
+        const timeLeftDisplay = (currentTime) => {
+            timer.innerText = showTimer(currentTime);
+        };
+
+        // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
+        const timerDisplayInterval = setInterval(() => {
+            remainingTime--;
+            timeLeftDisplay(remainingTime);
+            stopTimer(timerDisplayInterval);
+        }, Second(1));
+
+        // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
+        // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
+        /*
+        const displayOverlayer = (currentTime, lastTime) => {
+            if (!timerDisplayInterval) return false;
+            currentTime <= lastTime && overlayer.classList.toggle('hidden');
+            currentTime <= lastTime && clock.classList.toggle('text-red-500');
+        };
+        const theLastOneMinuteInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, MINUTE);
+                stopTimer(theLastOneMinuteInterval);
+            },
+            Second(1 * SECOND),
+        );
+        const theLastTenSecondInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, 10 * SECOND);
+                stopTimer(theLastTenSecondInterval);
+            },
+            Second((1 / 10) * SECOND),
+        );
+        */
+
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test';
+        };
+
+        if ($wire.is_use_camera === false) {
+            return;
+        }
+
+        const videoPreview = document.getElementById('videoPreview');
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: true
             });
+            videoPreview.srcObject = stream;
 
-            const HOUR = 3600;
-            const MINUTE = 60;
-            const SECOND = 1;
-            const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
-            const Second = (initial) => initial * 1000;
-
-            let remainingTime = EXAMINATION_TIME;
-
-            const clock = document.getElementById('clock');
-            const timer = document.getElementById('timer');
-            //const overlayer = document.getElementById('danger-overlayer');
-
-            const showTimer = (time, type) => {
-                const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
-                return time < HOUR ? _timer(14, 5) : _timer(11, 8);
-            };
-            const stopTimer = (timerInterval) => {
-                if (remainingTime <= 0) {
-                    clearInterval(timerInterval);
-                //    $wire.dispatch('times up');
-                }
-            };
-            const timeLeftDisplay = (currentTime) => {
-                timer.innerText = showTimer(currentTime);
-            };
-
-            // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
-            const timerDisplayInterval = setInterval(() => {
-                remainingTime--;
-                timeLeftDisplay(remainingTime);
-                stopTimer(timerDisplayInterval);
-            }, Second(1));
-
-            // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
-            // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
-            /*
-            const displayOverlayer = (currentTime, lastTime) => {
-                if (!timerDisplayInterval) return false;
-                currentTime <= lastTime && overlayer.classList.toggle('hidden');
-                currentTime <= lastTime && clock.classList.toggle('text-red-500');
-            };
-            const theLastOneMinuteInterval = setInterval(
-                () => {
-                    displayOverlayer(remainingTime, MINUTE);
-                    stopTimer(theLastOneMinuteInterval);
-                },
-                Second(1 * SECOND),
-            );
-            const theLastTenSecondInterval = setInterval(
-                () => {
-                    displayOverlayer(remainingTime, 10 * SECOND);
-                    stopTimer(theLastTenSecondInterval);
-                },
-                Second((1 / 10) * SECOND),
-            );
-            */
-
-            if ($wire.is_use_camera === false) {
-                return;
-            }
-
-            const videoPreview = document.getElementById('videoPreview');
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: true
-                });
-                videoPreview.srcObject = stream;
-
-                Livewire.on('stream ended', () => {
-                    stream.getTracks().forEach((track) => track.stop());
-                    $wire.dispatch('stream already ended');
-                });
-            } catch (error) {
-                window.alert('Error starting recording:', error);
-            }
+            Livewire.on('stream ended', () => {
+                stream.getTracks().forEach((track) => track.stop());
+                $wire.dispatch('stream already ended');
+            });
+        } catch (error) {
+            window.alert('Error starting recording:', error);
+        }
     </script>
 @endscript
