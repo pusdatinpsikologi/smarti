@@ -141,11 +141,12 @@ new #[Layout('layouts.test-base')] class extends Component {
     </blockquote>
 
     <article
-        x-data="{ isCameraActive: false }"
+        x-data="{ isUseCamera: $wire.entangle('is_use_camera') }"
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
-        <figure class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800">
-            <video id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+        <figure class="mx-auto grid aspect-video place-items-center overflow-clip rounded-[10px] bg-gray-800">
+            <video x-show="isUseCamera" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+            <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
         </figure>
 
         <dl>
@@ -272,6 +273,13 @@ new #[Layout('layouts.test-base')] class extends Component {
 @script
     <script>
         const videoPreview = document.getElementById('videoPreview');
+
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test';
+        };
 
         if ($wire.is_use_camera  === false) {
             return;
