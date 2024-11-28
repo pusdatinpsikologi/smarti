@@ -94,13 +94,13 @@ new #[Layout('layouts.test')] class extends Component {
                 <video x-show="isUseCamera" id="videoPreview" class="h-full w-full" autoplay></video>
                 <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
             </figure>
-            <div class="relative mt-5">
+            <div class="relative mt-2">
                 <div
                     id="clock"
-                    class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
+                    class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
                 >
                     <x-icon-timer class="h-4 w-4" />
-                    <span id="timer" class="px-1 text-sm font-bold empty:px-0">00:00</span>
+                    <span id="timer" class="px-1 text-sm font-semibold empty:px-0">00:00</span>
                     <input type="hidden" value="{{ $this->subtest_duration }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
