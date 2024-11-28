@@ -99,8 +99,8 @@ new #[Layout('layouts.test')] class extends Component {
                     id="clock"
                     class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
                 >
-                    <x-icon-timer class="h-4 w-4" />
-                    <span id="timer" class="px-1 text-sm font-semibold empty:px-0">00:00</span>
+                    <x-icon-timer class="h-5 w-5" />
+                    <span id="timer" class="px-1 text-lg font-semibold empty:px-0">00:00</span>
                     <input type="hidden" value="{{ $this->subtest_duration }}" />
                 </div>
                 @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))

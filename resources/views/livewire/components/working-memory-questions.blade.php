@@ -1,43 +1,47 @@
-<div class="flex h-full w-full flex-nowrap gap-0 overflow-hidden">
-    <div class="m-auto w-full py-44 pl-12 pr-24">
-        <div class="absolute top-52">
-            <x-badge name="Working Memory" class="w-fit px-3.5 py-2.5 text-xs" />
-        </div>
-        <div
-            id="description_displayer"
-            class="m-auto mt-16 grid aspect-square h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white shadow-text-input"
-        >
-            <p
-                id="working_memory_text"
-                class="text-6xl font-medium uppercase opacity-0 transition-all duration-500"
-            ></p>
-        </div>
-
-        <div
-            id="working_memory_clock"
-            class="mx-auto mt-14 hidden w-3/4 rounded-2xl border-2 bg-white py-7 text-center shadow-text-input"
-        >
-            <p class="text-gray-800">Mulai urutkan sekarang</p>
-            <br />
-            <p id="working_memory_timer" class="text-2xl font-bold text-blue-ui">{{ $this->examinationTimeText }}</p>
-        </div>
+<div class="h-full w-full flex-nowrap gap-0 overflow-hidden">
+    <div class="absolute left-10 top-52">
+        <x-badge name="Working Memory" class="w-fit px-3.5 py-2.5 text-xs" />
     </div>
 
-    <form class="w-full pl-24 pr-12 pt-48">
-        <h6 class="mt-14 text-base font-semibold">Penyelesaian</h6>
-        <br />
-        <p>Urutkan huruf lalu angka, sesuai urutan penyajian</p>
+    <form class="flex h-screen w-full flex-col items-center justify-center gap-12">
+        <div>
+            <div
+                id="description_displayer"
+                class="m-auto grid aspect-square h-32 w-32 select-none place-items-center rounded-[20px] border-2 bg-white shadow-text-input"
+            >
+                <span
+                    id="working_memory_text"
+                    class="text-6xl font-medium uppercase opacity-0 transition-all duration-500"
+                ></span>
+            </div>
 
-        <div class="mt-12 flex select-none gap-1.5" id="answer-form">
-            <input
-                id="selectedAnswer"
-                name="selectedAnswer"
-                wire:model="selectedAnswer"
-                class="rounded-lg border-none text-center text-2xl font-semibold uppercase tracking-[0.225rem] shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
-                type="text"
-                disabled
-                autocomplete="off"
-            />
+            <div
+                id="working_memory_clock"
+                class="m-auto hidden w-[323px] rounded-2xl border-2 bg-white p-8 text-center shadow-text-input"
+            >
+                <div class="flex flex-col gap-2">
+                    <p class="text-gray-800">Mulai urutkan sekarang</p>
+                    <p id="working_memory_timer" class="text-[26px] font-bold text-blue-ui">
+                        {{ $this->examinationTimeText }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center gap-5">
+            <span class="font-bold">Urutkan huruf lalu angka, sesuai urutan penyajian</span>
+
+            <div class="flex select-none" id="answer-form">
+                <input
+                    id="selectedAnswer"
+                    name="selectedAnswer"
+                    wire:model="selectedAnswer"
+                    class="rounded-lg border-none text-center text-2xl font-semibold uppercase tracking-[0.225rem] shadow-[1px_1px_3px_0px_hsla(0,0%,0%,0.17)_inset] disabled:opacity-50"
+                    type="text"
+                    disabled
+                    autocomplete="off"
+                />
+            </div>
         </div>
     </form>
 
@@ -174,7 +178,7 @@
 
                     displayQuestionDowntimerInterval = setInterval(() => {
                         questionTimerText.innerText = showTimer(counter);
-                        if (counter <= 2) {
+                        if (counter <= 3) {
                             questionTimerText.classList.add('text-red-500');
                         }
                         if (counter === 0) {
