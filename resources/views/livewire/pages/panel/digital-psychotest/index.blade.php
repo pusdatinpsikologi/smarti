@@ -37,9 +37,16 @@ new #[Layout('layouts.app')] class extends Component {
         {{ __('Psikotes Digital') }}
     </h2>
     <div class="flex flex-col gap-[30px] px-8">
-        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+        @if ($this->availableTests->total_tests === 0)
+            <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
+                <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Tes Psikologi</p>
+                <x-icon-clipboard-colorfull />
+            </div>
+        @endif
 
         @if ($this->availableTests->total_tests > 0)
+            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+
             <livewire:components.available-card :available-tests="$this->availableTests" />
         @endif
     </div>

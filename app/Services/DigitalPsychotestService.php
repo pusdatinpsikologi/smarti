@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Company;
+use App\Models\CompanyScheduledTest;
 use App\Models\ScheduledTest;
-use App\Models\User;
+use App\Models\ScheduledTestUser;
 use Illuminate\Support\Facades\Auth;
 
 class DigitalPsychotestService
@@ -39,19 +39,15 @@ class DigitalPsychotestService
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
 
         if ($roleNameIsB2C) {
-            $userId = Auth::user()->app_id;
+            $userId = Auth::user()->id;
 
-            $digital_psychotest_query = User::with('scheduledTests.tests')->where('app_id', $userId)->paginate(20);
+            $digital_psychotest_query = ScheduledTestUser::with('scheduledTests.tests')
+                ->where('user_id', $userId)
+                ->paginate(20);
 
-            $digital_psychotest = collect($digital_psychotest_query->items())
-                ->flatMap(
-                    fn($company) => $company->scheduledTests
-                        ->map(function ($scheduled_test) {
-                            return $this->getScheduledTestObject($scheduled_test);
-                        })
-                        ->all()
-                )
-                ->all();
+            $digital_psychotest = collect($digital_psychotest_query->items())->transform(
+                fn($item) => $this->getScheduledTestObject($item->scheduledTests)
+            );
 
             $list_of_digital_psychotest = (object) [
                 'tests' => $digital_psychotest,
@@ -65,21 +61,15 @@ class DigitalPsychotestService
 
             return $list_of_digital_psychotest;
         } else {
-            $companyId = Auth::user()->companies->app_id;
+            $companyId = Auth::user()->companies->id;
 
-            $digital_psychotest_query = Company::with('scheduledTests.tests')
-                ->where('app_id', $companyId)
+            $digital_psychotest_query = CompanyScheduledTest::with('scheduledTests.tests')
+                ->where('company_id', $companyId)
                 ->paginate(20);
 
-            $digital_psychotest = collect($digital_psychotest_query->items())
-                ->flatMap(
-                    fn($company) => $company->scheduledTests
-                        ->map(function ($scheduled_test) {
-                            return $this->getScheduledTestObject($scheduled_test);
-                        })
-                        ->all()
-                )
-                ->all();
+            $digital_psychotest = collect($digital_psychotest_query->items())->transform(
+                fn($item) => $this->getScheduledTestObject($item->scheduledTests)
+            );
 
             $list_of_digital_psychotest = (object) [
                 'tests' => $digital_psychotest,

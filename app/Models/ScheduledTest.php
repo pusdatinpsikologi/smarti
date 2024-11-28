@@ -22,7 +22,7 @@ class ScheduledTest extends Model
 
     public function projects(): BelongsToMany
     {
-        return $this->belongsToMany(Projects::class, 'project_scheduled_test_assignments')
+        return $this->belongsToMany(Project::class, 'project_scheduled_test_assignments')
             ->using(ProjectScheduledTestAssignment::class)
             ->withTimestamps();
     }
