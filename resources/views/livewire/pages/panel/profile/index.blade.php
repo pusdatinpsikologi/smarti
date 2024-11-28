@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8 *:mb-10">
+<div class="flex h-screen w-full flex-col overflow-y-auto bg-white pl-8 pr-8 *:mb-10">
     <h2 class="py-8 font-quicksand text-3xl font-bold">Profile</h2>
 
     <section class="w-full">
@@ -115,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="h-full w-full overflow-hidden rounded-full">
                     <div
                         class="h-full w-full bg-cover"
-                        style="background-image: url('/private/avatar/live-chat.png')"
+                        style="background-image: url('/private/avatar/profile-avatar.png')"
                     ></div>
                 </div>
             @else
