@@ -47,6 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_test_component = (object) [
             'id' => '',
             'name' => 'Pilih Komponen',
+            'type' => 'test-component',
         ];
     }
 
@@ -72,6 +73,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_test_component = (object) [
             'id' => '',
             'name' => 'Pilih Komponen',
+            'type' => 'test-component',
         ];
 
         $filtered_list_of_component = $this->filterTestComponent();
@@ -85,6 +87,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_test_component = (object) [
             'id' => $option_id,
             'name' => $option_name,
+            'type' => 'test-component',
         ];
     }
 
