@@ -4,9 +4,13 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Services\CompanyService;
+use App\Services\UserPermissionsService;
+use App\Services\TestService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $companyService;
+    private $userPermissionService;
+    private $testService;
 
     public array $list_of_company = [];
     public $selected_company;
@@ -20,18 +24,17 @@ new #[Layout('layouts.app')] class extends Component {
     public $target_company = [];
     public $pic_phone_number;
 
-    public $companies = [
-        'Google',
-        'Apple',
-        'Microsoft',
-        'Amazon',
-        'Facebook',
-        'Tesla',
-        'Netflix',
-        'Samsung',
-        'Intel',
-        'IBM',
-    ];
+    public $list_of_role = [];
+    public $selected_role;
+
+    public $list_of_access = [];
+    public $selected_access;
+
+    public $list_of_staff_UI = [];
+    public $selected_staff_UI;
+
+    public $list_of_test = [];
+
     public $projectData;
     public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
@@ -49,16 +52,30 @@ new #[Layout('layouts.app')] class extends Component {
     public $testDisable = true;
     public $isTestDropdownOpen = false;
     public $modalDataReference;
-    public $testModalData;
     public $availableTest = [];
 
     public function boot()
     {
         $this->companyService = new CompanyService();
+        $this->userPermissionService = new UserPermissionsService();
+        $this->testService = new TestService();
     }
 
     public function mount()
     {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Proyek',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detail',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
         $this->list_of_company = $this->companyService->getListOfCompany();
         $this->selected_company = (object) [
             'id' => '',
@@ -82,25 +99,47 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => 'ID',
         ];
 
-        $this->projectData = (object) [];
-        $this->projectData->test = new stdClass();
-        $this->breadcrumbs = [
+        $this->list_of_role = $this->userPermissionService->getAllRoles();
+        $this->selected_role = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->list_of_access = [
             (object) [
-                'name' => 'Proyek',
-                'icon' => 'briefcase',
-                'is_current_page' => false,
+                'id' => 'Viewer',
+                'name' => 'Viewer',
+                'type' => 'access',
             ],
             (object) [
-                'name' => 'Detail',
-                'icon' => null,
-                'is_current_page' => true,
+                'id' => 'Editor',
+                'name' => 'Editor',
+                'type' => 'access',
             ],
         ];
+
+        $this->selected_access = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->list_of_staff_UI = $this->userPermissionService->getAllStaffUI();
+        $this->selected_staff_UI = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->list_of_test = $this->testService->getAllTests();
+
+        $this->projectData = (object) [];
+        $this->projectData->test = new stdClass();
+
         $this->selectBoxPhoneConfig = (object) [
             'border' => 'right',
             'rounded' => false,
             'icon' => true,
         ];
+
         $this->staffLists = [
             'staff' => [
                 'Microsoft' => [
@@ -117,23 +156,7 @@ new #[Layout('layouts.app')] class extends Component {
                 ],
             ],
         ];
-        $this->modalDataReference = [
-            (object) [
-                'title' => 'Tes Intelligence (IQ)',
-                'desc' =>
-                    'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
-                'totalQuestion' => '20',
-                'duration' => '120',
-            ],
-            (object) [
-                'title' => 'Tes Bakat Karir',
-                'desc' =>
-                    'Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup kemampuan verbal, numerik, dan spasial.',
-                'totalQuestion' => '20',
-                'duration' => '120',
-            ],
-        ];
-        $this->testModalData = $this->modalDataReference;
+
         $this->availableTest[] = (object) [
             'title' => 'test',
             'desc' => 'test123',
@@ -145,6 +168,7 @@ new #[Layout('layouts.app')] class extends Component {
             'price' => '100000',
         ];
     }
+
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
@@ -165,6 +189,27 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($selectbox_id === 'country-code-selectbox') {
             $this->selected_country_code = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'access') {
+            $this->selected_access = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'role') {
+            $this->selected_role = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'staff') {
+            $this->selected_staff_UI = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
@@ -196,13 +241,11 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('delete')]
     function delete(string $title, $data = null, bool $close = false)
     {
-        // dd($data, $this->staffLists);
         if ($close) {
             $this->isModalDataOpen = false;
             return;
         }
         if ($title == 'Staff') {
-            // dd($this->staffLists['staff'][$data['peran']], $data);
             $newData = [];
             foreach ($this->staffLists['staff'][$data['peran']] as $key => $item) {
                 if ($item->nama == $data['nama']) {
@@ -211,7 +254,6 @@ new #[Layout('layouts.app')] class extends Component {
                 $newData[] = $item;
             }
             $this->staffLists['staff'][$data['peran']] = $newData;
-            // dd($newData, $this->staffLists['staff'][$data['peran']]);
         } elseif ($title === 'Tes') {
             $this->deleteTest($data['title']);
         }
@@ -221,13 +263,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        $filteredQuery = strtoupper(str_replace(' ', '', $query));
-        $matchingData = array_filter($this->modalDataReference, function ($item) use ($filteredQuery) {
-            $filteredData = strtoupper(str_replace(' ', '', $item->title));
-            return strpos($filteredData, $filteredQuery) !== false;
-        });
-        $this->testModalData = $matchingData;
-        // dd($this->testModalData);
+        $this->list_of_test = $this->testService->getAllTests($query);
     }
 
     #[On('changeItem')]
@@ -246,12 +282,6 @@ new #[Layout('layouts.app')] class extends Component {
         if ($mode == 'array') {
             $this->projectData->$group[$item_name] = $item;
         }
-    }
-
-    public function selectBoxInit($id)
-    {
-        $projectId = 'project-' . $id;
-        return $this->projectData->target->$projectId ?? $this->companies[0];
     }
 
     public function addStaff()
@@ -389,7 +419,7 @@ new #[Layout('layouts.app')] class extends Component {
         :title="'Target'"
         :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
     >
-        <div class="flex flex-col gap-[15px]">
+        <div class="flex flex-col gap-[15px] font-semibold">
             <div class="grid grid-cols-12 gap-5">
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
                     <p>Perusahaan</p>
@@ -473,54 +503,44 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
     </x-cards.project-group-card>
-    {{-- Staff --}}
+
     <x-cards.project-group-card
         :title="'Staff Bertugas'"
         :description="'Pilih staff yang akan bertugas pada proyek ini.'"
     >
-        {{-- select box --}}
-        <div class="flex w-full items-end gap-x-5">
-            <div class="shrink-0 grow" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">Peran</p>
-                <livewire:components.projects-select-box
-                    :itemSelected="$this->selectBoxInit('0')"
-                    :array_selections="$this->companies"
-                    :group_name="'staff'"
-                    :item_name="'peran'"
-                    :key="'staff-select-box-0'"
-                    :mode="'array'"
+        <div class="grid grid-cols-12 gap-5 font-semibold">
+            <div class="col-span-3" x-data="{ isDropdownOpen: false }">
+                <p>Peran</p>
+                <livewire:components.selectbox :data_source="$list_of_role" :selected_option="$selected_role->name" />
+            </div>
+            <div class="col-span-3" x-data="{ isDropdownOpen: false }">
+                <p>Akses</p>
+                <livewire:components.selectbox
+                    :data_source="$list_of_access"
+                    :selected_option="$selected_access->name"
                 />
             </div>
-            <div class="shrink-0 grow" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">Akses</p>
-                <livewire:components.projects-select-box
-                    :itemSelected="$this->selectBoxInit('1')"
-                    :array_selections="$this->companies"
-                    :group_name="'staff'"
-                    :item_name="'akses'"
-                    :key="'staff-select-box-1'"
-                    :mode="'array'"
-                />
+
+            <div class="col-span-6" x-data="{ isDropdownOpen: false }">
+                <p>Nama</p>
+                <div class="flex flex-1 gap-4">
+                    <div class="w-full">
+                        <livewire:components.selectbox
+                            :data_source="$list_of_staff_UI"
+                            :selected_option="$selected_staff_UI->name"
+                        />
+                    </div>
+                    <button
+                        class="flex shrink-0 items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui"
+                        wire:click="addStaff"
+                    >
+                        <x-icon-plus class="text-[1982D2]" />
+                        Tambah Staff
+                    </button>
+                </div>
             </div>
-            <div class="shrink-0 grow-[2]" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px]">Nama</p>
-                <livewire:components.projects-select-box
-                    :itemSelected="$this->selectBoxInit('2')"
-                    :array_selections="$this->companies"
-                    :group_name="'staff'"
-                    :item_name="'nama'"
-                    :key="'staff-select-box-2'"
-                    :mode="'array'"
-                />
-            </div>
-            <button
-                class="flex h-[46px] w-[149px] shrink-0 items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui"
-                wire:click="addStaff"
-            >
-                <x-icon-plus class="text-[1982D2]" />
-                Tambah Staff
-            </button>
         </div>
+
         {{-- result --}}
         @if (! count($this->staffLists) == 0)
             <div class="mt-[15px] flex w-full flex-wrap overflow-hidden rounded-lg bg-white">
@@ -593,10 +613,8 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             <hr class="mb-[30px] mt-5" />
-            {{-- select box --}}
             <div class="flex w-full flex-wrap gap-x-5">
                 <div class="flex w-full gap-x-5">
-                    {{-- 1 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Tanggal</p>
                         <input
@@ -609,47 +627,19 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="projectData.test.date"
                         />
                     </div>
-                    {{-- 2 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
-                        <livewire:components.projects-select-box
-                            :itemSelected="$this->selectBoxInit('0')"
-                            :array_selections="$this->companies"
-                            :group_name="'test'"
-                            :item_name="'startHour'"
-                            :key="'test-select-box-0'"
-                            :disabled="$this->testDisable"
-                        />
                     </div>
-                    {{-- 3 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
-                        <livewire:components.projects-select-box
-                            :itemSelected="$this->selectBoxInit('0')"
-                            :array_selections="$this->companies"
-                            :group_name="'test'"
-                            :item_name="'endHour'"
-                            :key="'test-select-box-1'"
-                            :disabled="$this->testDisable"
-                        />
                     </div>
-                    {{-- 4 --}}
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Shift</p>
-                        <livewire:components.projects-select-box
-                            :itemSelected="$this->selectBoxInit('0')"
-                            :array_selections="$this->companies"
-                            :group_name="'test'"
-                            :item_name="'shift'"
-                            :key="'test-select-box-2'"
-                            :disabled="$this->testDisable"
-                        />
                     </div>
                 </div>
             </div>
-            {{-- radio & text input --}}
+
             <div class="mt-[30px] flex w-full gap-x-[100px]">
-                {{-- radio --}}
                 <div class="{{ $this->testDisable ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit">
                     @if ($this->testDisable)
                         <div class="absolute top-0 h-full w-full bg-transparent"></div>
@@ -687,14 +677,13 @@ new #[Layout('layouts.app')] class extends Component {
                 Tambah Tes
             </button>
         </div>
+
         @if (! empty($this->availableTest))
-            {{-- border --}}
             <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
                 <div class="h-[1px] w-full bg-[#1982D2]"></div>
                 <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
                 <div class="h-[1px] w-full bg-[#1982D2]"></div>
             </div>
-            {{-- result --}}
             <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
                 @foreach ($this->availableTest as $item)
                     <div class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
@@ -747,7 +736,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
     </x-cards.project-group-card>
-    {{-- settings --}}
+
     <x-cards.project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
         <div class="flex w-full gap-x-[40px]">
             <div class="">
@@ -793,11 +782,12 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </x-cards.project-group-card>
-    {{-- upload cover img --}}
-    <div class="">
+
+    <div>
         <p class="mb-[30px] text-lg font-semibold">Upload Cover Photo</p>
         <livewire:components.image-uploader :image="$image" />
     </div>
+
     <button class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white">Simpan Proyek</button>
 
     {{-- test modal --}}
@@ -811,44 +801,40 @@ new #[Layout('layouts.app')] class extends Component {
                     <p class="text-2xl font-semibold text-[#1F2937]">Pilih Tes</p>
                     <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                 </div>
-                @if ($this->testModalData)
+                @if ($this->list_of_test)
                     <div class="thin-scrollbar flex flex-1 flex-col gap-y-[30px] overflow-y-auto bg-white p-[30px]">
-                        {{-- card --}}
-                        @foreach ($this->testModalData as $item)
+                        @foreach ($this->list_of_test as $test)
                             <div class="flex h-fit w-full gap-x-5 border-b pb-[30px]">
-                                {{-- img --}}
                                 <div
                                     class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center"
-                                    style="background-image: url('/private/thumbnails/career-interest-test.jpg')"
+                                    style="background-image: url('{{ $test->thumbnail }}')"
                                 ></div>
-                                {{-- desc --}}
                                 <div class="flex flex-1 flex-col justify-between">
                                     <div class="w-full">
                                         <h1 class="tex-[#1F2937] font-quicksand text-[20px] font-semibold">
-                                            {{ $item->title }}
+                                            {{ $test->name }}
                                         </h1>
-                                        <p class="text-sm text-secondary-gray">{{ $item->desc }}</p>
+                                        <p class="text-sm text-secondary-gray">{{ $test->description }}</p>
                                     </div>
                                     <div class="flex w-[287px] justify-between">
                                         <div class="">
                                             <p class="text-xs text-secondary-gray">Total Soal</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $item->totalQuestion }}
+                                                {{ $test->total_questions }}
                                             </p>
                                         </div>
                                         <div class="">
                                             <p class="text-xs text-secondary-gray">Durasi</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $item->duration }} Menit
+                                                {{ $test->duration }} Menit
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-                                {{-- btn --}}
                                 <div class="flex items-center">
                                     <button
                                         class="rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui"
-                                        wire:click="selectTest('{{ json_encode($item) }}')"
+                                        wire:click="selectTest('{{ json_encode($test) }}')"
                                     >
                                         Pilih
                                     </button>

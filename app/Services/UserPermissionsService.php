@@ -257,6 +257,7 @@ class UserPermissionsService
                     'id' => $user->app_id,
                     'name' => $user->name,
                     'role' => $user->roles->pluck('name')->first(),
+                    'type' => 'staff',
                 ];
             })
             ->toArray();
@@ -281,6 +282,7 @@ class UserPermissionsService
                 return (object) [
                     'id' => $role,
                     'name' => $role,
+                    'type' => 'role',
                 ];
             })
             ->all();

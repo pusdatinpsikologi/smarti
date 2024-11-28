@@ -82,6 +82,10 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
+        if ($this->tabSelected === 'test') {
+            $this->list_of_test = $this->testService->getAllTests($query);
+        }
+
         if ($this->tabSelected === 'test-category') {
             $this->testCategoryParams = $query;
             $this->testCategories = $this->testCategoryService->getAllTestCategory(
@@ -194,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
                             {{ $test->description }}
                         </p>
                         <div class="flex w-full flex-1 items-end">
-                            <div class="bg-soft-grey h-[1px] w-full"></div>
+                            <div class="h-[1px] w-full bg-soft-grey"></div>
                         </div>
                         <div class="flex items-end gap-x-[10px]">
                             <button class="rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui">

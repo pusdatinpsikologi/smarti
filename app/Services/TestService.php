@@ -13,9 +13,14 @@ class TestService
     {
     }
 
-    public function getAllTests()
+    public function getAllTests($query_params = null)
     {
-        $test_query = Test::with('subtests')->get();
+        $test_query = Test::with('subtests')
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
+            ->get();
+
         $list_of_test = $test_query
             ->transform(function ($test) {
                 return (object) [
