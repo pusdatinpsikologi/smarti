@@ -26,7 +26,6 @@
         "@tiptap/pm": "^2.8.0",
         "@tiptap/starter-kit": "^2.8.0",
         "chart.js": "^4.4.6",
-        "js-confetti": "^0.12.0",
-        "preline": "^2.3.0"
+        "js-confetti": "^0.12.0"
     }
 }
