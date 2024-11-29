@@ -11,7 +11,7 @@
     <li>Mohon tutup aplikasi lain, seperti Microsoft Office, Adobe, zoom..</li>
     <li>Pastikan koneksi internet dan jaringan dalam kondisi stabil.</li>
     <li>Anda akan diberikan sejumlah tes yang dikerjakan menggunakan komputer.</li>
-    <li>Tes dikerjakan secara individual sesuai dengan kecepatan dan kemampuan anda.</li>
+    <li>Tes dikerjakan secara individual sesuai kemampuan Anda.</li>
     <li>
         Sebelum mulai mengerjakan setiap tes, bacalah terlebih dahulu instruksi yang ada dan istilah contoh soal yang
         disediakan.
