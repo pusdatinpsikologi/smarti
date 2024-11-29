@@ -140,6 +140,36 @@ class IpsativeQuestions extends Component
         );
     }
 
+    public function getAllInputsFilledProperty()
+    {
+        $all_answer_not_completed = 0;
+        if ($this->questionAt === $this->totalQuestions) {
+            foreach ($this->subtest->questions as $question) {
+                if ($question->choices->userAnswer == null) {
+                    $all_answer_not_completed++;
+                }
+            }
+
+            if ($all_answer_not_completed <= $this->totalQuestions) {
+                if (
+                    $all_answer_not_completed === 1 &&
+                    $this->mostLikeOption !== null &&
+                    $this->leastLikeOption !== null
+                ) {
+                    return false;
+                }
+
+                return true;
+            }
+        }
+
+        if ($this->mostLikeOption == null || $this->leastLikeOption == null) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function render()
     {
         return view('livewire.components.ipsative-questions');

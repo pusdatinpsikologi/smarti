@@ -157,6 +157,33 @@ class NormativeQuestions extends Component
 
     public function getAllInputsFilledProperty()
     {
+        $all_answer_not_completed = 0;
+        if ($this->questionAt === $this->totalQuestions) {
+            foreach ($this->subtest->questions as $question) {
+                if ($question->choices->userAnswer == null) {
+                    $all_answer_not_completed++;
+                }
+            }
+
+            if ($all_answer_not_completed <= $this->totalQuestions) {
+                if (
+                    $all_answer_not_completed === 1 &&
+                    count($this->like) === 6 &&
+                    collect($this->like)->every(fn($value) => trim($value) !== '') &&
+                    count($this->confident) === 6 &&
+                    collect($this->confident)->every(fn($value) => trim($value) !== '')
+                ) {
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+        if ($this->questionAt === 8) {
+            return count($this->like) === 1 && collect($this->like)->every(fn($value) => trim($value) !== '');
+        }
+
         return count($this->like) === 6 &&
             collect($this->like)->every(fn($value) => trim($value) !== '') &&
             count($this->confident) === 6 &&
