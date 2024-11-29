@@ -2,10 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-#literature-content p {
+/* #literature-content p {
     margin-top: 1em;
     margin-bottom: 1em;
-}
+} */
 
 .transition-300 {
     @apply transition-all duration-300;
