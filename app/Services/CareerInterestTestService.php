@@ -292,6 +292,7 @@ class CareerInterestTestService
             }
         }
 
+        $subtests[$subtestKey]['isComplete'] = true;
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = Auth::user()->name;
@@ -576,6 +577,7 @@ class CareerInterestTestService
             $subtests[$subtestKey]['perceived'] = $perceived;
         }
 
+        $subtests[$subtestKey]['isComplete'] = true;
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = Auth::user()->name;
@@ -748,6 +750,7 @@ class CareerInterestTestService
             $subtests[$subtestKey]['occupation'] = $occupation;
         }
 
+        $subtests[$subtestKey]['isComplete'] = true;
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = Auth::user()->name;

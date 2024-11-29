@@ -9,6 +9,7 @@ class NormativeOccupationQuestions extends Component
     public string $testId;
     public string $subtestId;
     public $subtest;
+    public $subtestName;
     private $careerInterestTestService;
 
     public $question;
@@ -40,6 +41,7 @@ class NormativeOccupationQuestions extends Component
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->subtestOrder = $this->subtest->order;
+        $this->subtestName = $this->subtest->name;
 
         $this->currentQuestionId = $this->question->id;
 
@@ -113,6 +115,7 @@ class NormativeOccupationQuestions extends Component
     public function openModal()
     {
         $this->isModalOpen = true;
+        $this->dispatch('redirect to test results');
     }
 
     public function submit()
