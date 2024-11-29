@@ -105,7 +105,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto bg-white pl-8 pr-8 *:mb-10">
-    <h2 class="py-8 text-3xl font-bold">Profile</h2>
+    <h2 class="py-8 font-quicksand text-3xl font-bold">Profile</h2>
 
     <section class="w-full">
         <div

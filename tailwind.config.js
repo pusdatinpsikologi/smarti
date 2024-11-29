@@ -11,7 +11,6 @@ export default {
         './storage/framework/views/*.php',
         './resources/**/*.blade.php',
         './resources/**/*.js',
-        './resources/**/*.vue',
     ],
     theme: {
         extend: {
@@ -33,11 +32,11 @@ export default {
                     },
                 ],
             },
-            // fontFamily: {
-            //     sans: ['Figtree', ...defaultTheme.fontFamily.sans],
-            //     inter: ['Inter', ...defaultTheme.fontFamily.sans],
-            //     quicksand: ['Quicksand', ...defaultTheme.fontFamily.sans],
-            // },
+            fontFamily: {
+                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                inter: ['Inter', ...defaultTheme.fontFamily.sans],
+                quicksand: ['Quicksand', ...defaultTheme.fontFamily.sans],
+            },
             colors: {
                 'black-ui': '#1F2937',
                 'purple-ui': '#9370db',
