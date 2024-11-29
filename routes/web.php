@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
-Volt::route('/', 'pages.auth.login')->middleware('logged-in-user');
+Volt::route('/', 'pages.auth.login')->name('login')->middleware('logged-in-user');
 
 Route::middleware('test-participants')->group(function () {
     Volt::route('guest/register', 'pages.guest.register')->name('guest-register');

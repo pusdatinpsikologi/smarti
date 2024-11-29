@@ -24,7 +24,7 @@ new class extends Component {
     {
         $logout();
 
-        $this->redirect('/login', navigate: true);
+        $this->redirectRoute('login', navigate: true);
     }
 }; ?>
 
