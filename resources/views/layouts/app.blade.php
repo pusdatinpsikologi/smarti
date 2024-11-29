@@ -1,8 +1,16 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <x-metadata.head />
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    <x-metadata.body>
+        <title>{{ config('app.name', 'SMARTI UI') }}</title>
+
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+
+    <body class="bg-soft-blue-ui font-inter antialiased">
         <div class="relative flex min-h-screen dark:bg-gray-900">
             <div class="absolute right-14 top-7">
                 <livewire:layout.navigation />
@@ -24,5 +32,5 @@
                 {{ $slot }}
             </div>
         </div>
-    </x-metadata.body>
+    </body>
 </html>
