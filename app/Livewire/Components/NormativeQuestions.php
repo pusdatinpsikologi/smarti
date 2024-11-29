@@ -73,6 +73,8 @@ class NormativeQuestions extends Component
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
             $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
+        } else {
+            $this->reset('like', 'confident');
         }
     }
 
@@ -151,6 +153,14 @@ class NormativeQuestions extends Component
             [$this->testId, $next_subtest_id],
             navigate: true
         );
+    }
+
+    public function getAllInputsFilledProperty()
+    {
+        return count($this->like) === 6 &&
+            collect($this->like)->every(fn($value) => trim($value) !== '') &&
+            count($this->confident) === 6 &&
+            collect($this->confident)->every(fn($value) => trim($value) !== '');
     }
 
     public function render()

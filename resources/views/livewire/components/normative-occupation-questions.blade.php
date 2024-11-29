@@ -63,7 +63,7 @@
                                         name="like.{{ $choice->id }}"
                                         id="like.{{ $choice->id }}.{{ $index }}"
                                         value="{{ $index + 1 }}"
-                                        wire:model="like.{{ $choice->item_code }}"
+                                        wire:model.live="like.{{ $choice->item_code }}"
                                     />
                                 @endfor
                             </label>
@@ -93,6 +93,7 @@
             type="button"
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
+            :disabled="!$this->allInputsFilled"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
         </x-buttons.primary-button>

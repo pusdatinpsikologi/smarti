@@ -31,7 +31,7 @@
                     >
                         <input
                             id="__{{ $choice->id }}"
-                            wire:model="mostLikeOption"
+                            wire:model.live="mostLikeOption"
                             name="like"
                             type="radio"
                             x-on:change="isLiked = '{{ $choice->id }}'"
@@ -45,7 +45,7 @@
                     >
                         <input
                             id="{{ $choice->id }}__"
-                            wire:model="leastLikeOption"
+                            wire:model.live="leastLikeOption"
                             name="dislike"
                             type="radio"
                             x-on:change="isDisliked = '{{ $choice->id }}'"
@@ -76,6 +76,7 @@
         <x-buttons.primary-button
             type="button"
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+            :disabled="$this->mostLikeOption === null || $this->leastLikeOption === null ? true:false"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}

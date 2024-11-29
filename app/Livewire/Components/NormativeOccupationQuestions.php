@@ -66,6 +66,8 @@ class NormativeOccupationQuestions extends Component
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer ?? [];
+        } else {
+            $this->reset('like');
         }
     }
 
@@ -128,6 +130,11 @@ class NormativeOccupationQuestions extends Component
         $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
 
         $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+    }
+
+    public function getAllInputsFilledProperty()
+    {
+        return count($this->like) === 6 && collect($this->like)->every(fn($value) => trim($value) !== '');
     }
 
     public function render()
