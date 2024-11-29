@@ -7,7 +7,7 @@
 
         <title>{{ config('app.name', 'SMARTI UI') }}</title>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite('resources/js/app.js')
     </head>
 
     <body class="bg-soft-blue-ui font-inter antialiased">

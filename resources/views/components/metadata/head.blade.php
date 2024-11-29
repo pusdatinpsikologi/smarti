@@ -6,7 +6,7 @@
     <title>{{ config('app.name', 'SMARTI UI') }}</title>
 
     <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/js/app.js')
 
     {{ $slot }}
 </head>
