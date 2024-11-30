@@ -1,8 +1,5 @@
 <div class="flex w-full flex-nowrap gap-0 overflow-auto">
     <div class="m-auto w-full">
-        <div class="absolute left-10 top-52">
-            <x-badge name="Visualization" class="w-fit px-3.5 py-2.5 text-xs" />
-        </div>
         <img src="{{ $this->question->attachment }}" alt="Visualization question image" class="m-auto w-1/4" />
     </div>
 

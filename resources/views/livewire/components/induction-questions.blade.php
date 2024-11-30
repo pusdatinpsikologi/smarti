@@ -1,8 +1,5 @@
 <div class="flex w-full flex-nowrap gap-0">
     <div class="m-auto w-full">
-        <div class="relative bottom-28 left-10">
-            <x-badge name="Induction" class="w-fit px-3.5 py-2.5 text-xs" />
-        </div>
         <img src="{{ $this->question->attachment }}" alt="Induction question image" class="m-auto h-3/4 w-3/4" />
     </div>
 

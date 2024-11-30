@@ -1,8 +1,4 @@
 <div class="h-full w-full flex-nowrap gap-0 overflow-hidden">
-    <div class="absolute left-10 top-52">
-        <x-badge name="Working Memory" class="w-fit px-3.5 py-2.5 text-xs" />
-    </div>
-
     <form class="flex h-screen w-full flex-col items-center justify-center gap-12">
         <div>
             <div
