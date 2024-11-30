@@ -29,7 +29,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     {
         $isModalOpen = false;
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->testServices->getTestDetailById($this->testId);
         $this->subtestId = $subtestId;
 
         $this->allSubtest = $this->test->subtests;
@@ -193,10 +193,10 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
         <h4 class="text-nowrap font-semibold">
-            {{ $this->subtest->questions[0]->instruction_title }}
+            {{ $this->subtest->instruction_title }}
         </h4>
         <div class="mt-8 text-sm">
-            {!! $this->subtest->questions[0]->instruction_description !!}
+            {!! $this->subtest->instruction_description !!}
         </div>
 
         <h5 class="text-nowrap font-semibold">Contoh</h5>

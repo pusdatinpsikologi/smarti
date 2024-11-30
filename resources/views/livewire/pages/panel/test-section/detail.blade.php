@@ -27,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->testServices->getTestDetailById($this->testId);
 
         $this->breadcrumbs = [
             (object) [
@@ -148,7 +148,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-buttons.primary-button
             wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
-            class="h-[46px] bg-blue-ui px-4 py-2 text-white"
+            class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-blue-600"
         >
             {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
         </x-buttons.primary-button>

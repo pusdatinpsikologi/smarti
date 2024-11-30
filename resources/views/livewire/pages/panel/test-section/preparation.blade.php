@@ -34,7 +34,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->fullName = $this->userService->getFullName();
 
-        $this->test = $this->testServices->getTestById($this->testId);
+        $this->test = $this->testServices->getTestDetailById($this->testId);
         $this->subtest = $this->test->subtests[0];
         $this->is_use_camera = $this->test->is_use_camera;
 

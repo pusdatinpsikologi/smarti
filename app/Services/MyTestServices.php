@@ -97,6 +97,38 @@ class MyTestServices
         return $my_test;
     }
 
+    public function getTestDetailById(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::query()->whereCuid($id)->firstOrFail();
+
+        $purchased_test = (object) [
+            'id' => $purchased_test_user->app_id,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
+            'description' => $purchased_test_user->purchasedTest->description,
+            'start_time' => $purchased_test_user->start_date,
+            'end_time' => $purchased_test_user->end_date,
+            'shift' => $purchased_test_user->purchasedTest->shift,
+            'is_use_camera' => $purchased_test_user->purchasedTest->is_use_camera,
+            'duration' => $purchased_test_user->purchasedTest->duration,
+            'subtests' => array_map(function ($subtest) {
+                return (object) [
+                    'id' => $subtest['id'],
+                    'name' => $subtest['title'],
+                    'settings' => (object) [
+                        'number_of_questions' => $subtest['settings']['number_of_questions'],
+                        'duration' => $subtest['settings']['duration'],
+                    ],
+                    'instruction_title' => $subtest['questions'][0]['instruction_title'],
+                    'instruction_description' => $subtest['questions'][0]['instruction_description'],
+                ];
+            }, $purchased_test_user->subtests),
+            'status' => $purchased_test_user->status,
+        ];
+
+        return $purchased_test;
+    }
+
     public function getTestById(string $id)
     {
         $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
