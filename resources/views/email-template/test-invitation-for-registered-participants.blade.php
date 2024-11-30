@@ -5,7 +5,7 @@
 
         <x-metadata.styles />
 
-        @vite(['resources/css/app.css'])
+        @vite(['resources/js/app.css', 'resources/css/app.js'])
     </head>
 
     <body class="bg-[#edf1f7]">

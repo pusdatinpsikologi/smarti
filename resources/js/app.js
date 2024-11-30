@@ -1,4 +1,3 @@
-import '../css/app.css';
 import JSConfetti from 'js-confetti';
 import { Chart, LinearScale, CategoryScale, ArcElement, BarController, DoughnutController, BarElement } from 'chart.js';
 import './editor';
