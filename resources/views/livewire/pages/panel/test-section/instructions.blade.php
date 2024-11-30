@@ -121,12 +121,15 @@ new #[Layout('layouts.test-base')] class extends Component {
         </dl>
 
         <div class="mt-5">
-            <button class="rounded-lg border px-4 py-2 shadow-text-input" x-on:click="isEnsure = false">
+            <button
+                class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
+                x-on:click="isEnsure = false"
+            >
                 Batal
             </button>
 
             <x-buttons.primary-button
-                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
+                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-blue-600"
                 wire:click="startTest"
             >
                 Ya, Mulai
@@ -262,7 +265,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="select-none bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="select-none bg-blue-ui px-4 py-2 text-white hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test
