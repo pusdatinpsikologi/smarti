@@ -67,7 +67,7 @@
             id="next-button"
             type="button"
             wire:click="{{ $this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion' }}"
-            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-current"
             disabled
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
