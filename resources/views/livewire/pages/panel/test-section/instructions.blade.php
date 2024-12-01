@@ -64,6 +64,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function startTest()
     {
+        $this->testServices->startActualTest($this->testId);
         $this->redirectRoute('my-test/{id}/subtest/{subtestId}', [$this->testId, $this->subtestId], navigate: true);
     }
 
