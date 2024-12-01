@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\PurchasedTestUser;
-use DateTime;
 use Illuminate\Support\Facades\Auth;
 
 class MyTestServices
@@ -165,13 +164,6 @@ class MyTestServices
         ];
 
         return $purchased_test;
-    }
-
-    public function startActualTest(string $purchasedTestId)
-    {
-        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
-        $purchased_test->actual_start_date = new DateTime('now');
-        $purchased_test->save();
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)
