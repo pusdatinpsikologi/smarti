@@ -59,15 +59,9 @@ class PurchasedTestServices
                     'settings' => (object) [
                         'number_of_questions' => $subtest->number_of_questions,
                         'duration' => $subtest->duration,
-                        'score_maximum' => $subtest->score_maximum,
                         'is_have_time_limit' => $subtest->is_have_time_limit,
-                        'is_back_to_previous_question' => $subtest->is_back_to_previous_question,
                         'is_random_questions' => $subtest->is_random_questions,
                         'is_random_answers' => $subtest->is_random_answers,
-                        'number_of_easy_questions' => $subtest->number_of_easy_questions,
-                        'number_of_medium_questions' => $subtest->number_of_medium_questions,
-                        'number_of_hard_questions' => $subtest->number_of_hard_questions,
-                        'number_of_points' => $subtest->number_of_points,
                     ],
                     'isComplete' => false,
                     'totalScore' => 0,
@@ -78,31 +72,19 @@ class PurchasedTestServices
                                 : $measuringInstrument->questions
                             )->map(
                                 fn($question, $index) => (object) [
-                                    'choices' => $question->choices,
                                     'id' => $question->app_id,
                                     'order' => $index + 1,
-                                    'measuring_instrument_name' => $measuringInstrument->name,
-                                    'measuring_instrument_code' => $measuringInstrument->code,
-                                    'literature_code' =>
-                                        $question->literatures !== null ? $question->literatures->code : null,
+                                    'level' => $question->level,
+                                    'attachment' => $question->attachment,
+                                    'description' => $question->description,
                                     'literature_title' =>
                                         $question->literatures !== null ? $question->literatures->title : null,
                                     'literature_content' =>
                                         $question->literatures !== null ? $question->literatures->content : null,
-                                    'instruction_title' => $question->questionCategories->instruction_title,
-                                    'instruction_description' => $question->questionCategories->instruction_description,
-                                    'instruction_attachment' => $question->questionCategories->instruction_attachment,
-                                    'sample_question_description' =>
-                                        $question->questionCategories->sample_question_description,
-                                    'sample_question_attachment' =>
-                                        $question->questionCategories->sample_question_attachment,
-                                    'description' => $question->description,
-                                    'attachment' => $question->attachment,
                                     'choices' => (object) array_merge((array) $question->choices, [
                                         'userAnswer' => null,
                                         'answered_at' => null,
                                     ]),
-                                    'level' => $question->level,
                                 ]
                             )
                         )
