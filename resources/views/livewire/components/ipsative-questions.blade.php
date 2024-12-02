@@ -107,7 +107,7 @@
 @script
     <script>
         Livewire.on('redirect to next subtest', () => {
-            let counter = 3;
+            let counter = 5;
             waitingText = document.getElementById('waiting-text');
 
             const redirectionInterval = setInterval(() => {
@@ -116,7 +116,7 @@
                     clearInterval(redirectionInterval);
                     $wire.submit();
                 }
-            }, 700);
+            }, 1000);
         });
     </script>
 @endscript
