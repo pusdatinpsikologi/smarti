@@ -25,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPageForCard = 5; // Jumlah item per halaman
 
     public $filter_number = [5, 10, 15, 20, 30, 50];
+    public array $breadcrumbs = [];
 
     #[Locked]
     public string $company_id;
@@ -41,6 +42,19 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akses',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Perusahaan',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
 
         $this->initStaff();
     }
@@ -59,7 +73,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function redirectToAddStaffPage()
     {
         $id = $this->company_id;
-        return $this->redirectRoute('access/company/{id}/add-staff', $id);
+        $this->redirectRoute('access/company/{id}/add-staff', $id, navigate: true);
     }
 
     #[On('changeSelectedOption')]
@@ -98,6 +112,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         // Mengubah halaman saat ini
         $this->currentPage = $this->list_of_psychology_ui->current_page;
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectRoute('access', navigate: true);
     }
 }; ?>
 
@@ -162,18 +182,8 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
-        <menu class="flex items-center gap-4 font-medium">
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-gray-800">Akses</h3>
-            </li>
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-blue-ui">Perusahaan</h3>
-            </li>
-        </menu>
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">{{ $company->name }}</h2>
     </hgroup>
 

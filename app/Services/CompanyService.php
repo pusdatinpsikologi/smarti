@@ -164,4 +164,10 @@ class CompanyService
             ];
         }, $company);
     }
+
+    public function getCompanyNameById($id)
+    {
+        $company = Company::whereCuid($id)->get()->firstOrFail();
+        return $company->name;
+    }
 }

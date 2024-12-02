@@ -6,6 +6,7 @@ use Livewire\Attributes\Locked;
 use App\DTO\Users\CreateUserRole;
 use App\Livewire\Forms\Access\StaffFilling;
 use App\Services\UserPermissionsService;
+use App\Services\CompanyService;
 use Illuminate\Support\Facades\Session;
 use Knackline\ExcelTo\ExcelTo;
 use Livewire\Attributes\On;
@@ -15,6 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
 
     private $userPermissionsService;
+    private $companyService;
 
     #[Locked]
     public string $company_id;
@@ -31,10 +33,13 @@ new #[Layout('layouts.app')] class extends Component {
     public $imported_data = null;
     public $extracted_data = [];
     public $showModalImportStaffs = false;
+    public array $breadcrumbs = [];
+    public string $companyName;
 
-    public function boot(UserPermissionsService $userPermissionsService)
+    public function boot(UserPermissionsService $userPermissionsService, CompanyService $companyService)
     {
         $this->userPermissionsService = $userPermissionsService;
+        $this->companyService = $companyService;
     }
 
     public function mount($id)
@@ -44,7 +49,31 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
         $this->list_of_available_roles = $this->userPermissionsService->getAllRoles();
 
+        $this->companyName = $this->companyService->getCompanyNameById($this->company_id);
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Akses',
+                'icon' => 'briefcase',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => "$this->companyName",
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
         $this->initTab();
+    }
+
+    public function getCompanyName()
+    {
+        if (Session::has('company_name')) {
+            $this->companyName = Session::get('company_name');
+            return $this->companyName;
+        }
+        return '';
     }
 
     private function initTab()
@@ -214,6 +243,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->form->province = '';
         $this->form->city = '';
         $this->form->address = '';
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/access', navigate: true);
     }
 }; ?>
 
@@ -419,19 +454,8 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </form>
 
-    <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
-        <menu class="flex items-center gap-4 font-medium">
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-gray-800">Akses</h3>
-            </li>
-            <li class="group flex items-center">
-                <x-icon-briefcase class="mr-2.5 hidden group-first:block" />
-                <x-icon-chevron-right class="mr-4 block group-first:hidden" />
-                <h3 class="text-blue-ui">Psikologi UI</h3>
-            </li>
-        </menu>
+    <hgroup class="flex w-full flex-col items-start px-12 py-8">
+        <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
 
@@ -582,7 +606,9 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     Simpan Staff Baru
                 </button>
-                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
+                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500" wire:click="backToPreviousPage">
+                    Batal
+                </button>
             </fieldset>
         </form>
     </article>

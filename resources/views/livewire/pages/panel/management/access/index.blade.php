@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('move to detail company page')]
     public function redirectToDetailCompanyPage(string $id)
     {
-        return $this->redirectRoute('access/company/{id}/staff-list', $id);
+        return $this->redirectRoute('access/company/{id}/staff-list', $id, navigate: true);
     }
 
     #[On('changeTab')]
