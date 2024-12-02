@@ -20,8 +20,8 @@ new #[Layout('layouts.test-base')] class extends Component {
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->testServices->getTestById($this->testId);
-        $this->listOfSubtest = $this->testServices->getTestById($this->testId)->subtests;
+        $this->test = $this->testServices->getTestResultById($this->testId);
+        $this->listOfSubtest = $this->test->subtests;
 
         $this->breadcrumbs = [
             (object) [
@@ -64,7 +64,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             @foreach ($this->listOfSubtest as $item)
                 <li class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium">
                     <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    {{ $item->measuring_instrument }}
+                    {{ $item->name }}
                 </li>
             @endforeach
         </ul>
@@ -89,9 +89,9 @@ new #[Layout('layouts.test-base')] class extends Component {
                         <x-icon-check class="h-4 w-4 text-teal-800" />
                     </span>
                     <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
-                        {{ $item->measuring_instrument }}
+                        {{ $item->name }}
                         <span class="ml-auto text-xl font-semibold">
-                            {{ $item->totalScore }}
+                            {{ $item->total_score }}
                         </span>
                     </p>
                 </li>

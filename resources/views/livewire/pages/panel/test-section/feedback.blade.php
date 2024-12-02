@@ -39,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount($id)
     {
-        $this->test = $this->testServices->getTestById($id);
+        $this->test = $this->testServices->getTestFeedbackById($id);
         $this->feedback = $this->testFeedbackService->get($id);
 
         if ($this->feedback !== null) {

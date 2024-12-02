@@ -22,15 +22,10 @@ class CheckSubtestStatus
     {
         $testId = $request->route()->parameters['id'];
         $subtestId = $request->route()->parameters['subtestId'];
-        $test = $this->myTestServices->getTestById($testId);
 
-        $subtest = array_values(
-            array_filter($test->subtests, function ($item) use ($subtestId) {
-                return $item->id === $subtestId;
-            })
-        )[0];
+        $isSubtestComplete = $this->myTestServices->getSubtestStatusById($testId, $subtestId);
 
-        if ($subtest->isComplete) {
+        if ($isSubtestComplete) {
             return redirect()->route('my-test');
         }
 

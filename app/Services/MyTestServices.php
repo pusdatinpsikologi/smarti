@@ -18,7 +18,7 @@ class MyTestServices
     {
     }
 
-    public function getSubtestObject($subtest)
+    public function getSubtestObject($subtest, $index)
     {
         return (object) [
             'id' => $subtest['id'],
@@ -30,15 +30,9 @@ class MyTestServices
             'settings' => (object) [
                 'number_of_questions' => $subtest['settings']['number_of_questions'],
                 'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
-                'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
                 'is_random_questions' => $subtest['settings']['is_random_questions'],
                 'is_random_answers' => $subtest['settings']['is_random_answers'],
-                'number_of_easy_questions' => $subtest['settings']['number_of_easy_questions'],
-                'number_of_medium_questions' => $subtest['settings']['number_of_medium_questions'],
-                'number_of_hard_questions' => $subtest['settings']['number_of_hard_questions'],
-                'number_of_points' => $subtest['settings']['number_of_points'],
                 'duration' => $subtest['settings']['duration'],
-                'score_maximum' => $subtest['settings']['score_maximum'],
             ],
             'questions' => array_map(
                 function ($question) {
@@ -48,14 +42,8 @@ class MyTestServices
                         'level' => $question['level'],
                         'attachment' => $question['attachment'],
                         'description' => $question['description'],
-                        'literature_code' => $question['literature_code'],
                         'literature_title' => $question['literature_title'],
                         'literature_content' => $question['literature_content'],
-                        'instruction_title' => $question['instruction_title'],
-                        'instruction_attachment' => $question['instruction_attachment'],
-                        'instruction_description' => $question['instruction_description'],
-                        'sample_question_attachment' => $question['sample_question_attachment'],
-                        'sample_question_description' => $question['sample_question_description'],
                         'choices' => json_decode(json_encode($question['choices']), false),
                     ];
                 },
@@ -101,7 +89,6 @@ class MyTestServices
     public function getTestDetailById(string $id)
     {
         $purchased_test_user = PurchasedTestUser::query()->whereCuid($id)->firstOrFail();
-
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
@@ -130,28 +117,20 @@ class MyTestServices
         return $purchased_test;
     }
 
+    // get test metadata for doing tests
     public function getTestById(string $id)
     {
         $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
-
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
-            'code' => $purchased_test_user->purchasedTest->code,
-            'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
-            'description' => $purchased_test_user->purchasedTest->description,
-            'start_time' => $purchased_test_user->start_date,
-            'end_time' => $purchased_test_user->end_date,
-            'shift' => $purchased_test_user->purchasedTest->shift,
             'is_use_camera' => $purchased_test_user->purchasedTest->is_use_camera,
-            'is_use_automatic_assessment' => $purchased_test_user->purchasedTest->is_use_automatic_assessment,
             'is_show_test_result' => $purchased_test_user->purchasedTest->is_show_test_result,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
                 }, $purchased_test_user->subtests)
             ),
-            'duration' => $purchased_test_user->purchasedTest->duration,
             'subtests' => array_map(
                 function ($subtest, $index) {
                     return $this->getSubtestObject($subtest, $index);
@@ -167,11 +146,90 @@ class MyTestServices
         return $purchased_test;
     }
 
+    public function getTestResultById(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
+        $purchased_test = (object) [
+            'id' => $purchased_test_user->app_id,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'duration' => $purchased_test_user->purchasedTest->duration,
+            'total_question' => array_sum(
+                array_map(function ($subtest) {
+                    return $subtest['settings']['number_of_questions'] ?? 0;
+                }, $purchased_test_user->subtests)
+            ),
+            'subtests' => array_map(
+                function ($subtest) {
+                    return (object) [
+                        'id' => $subtest['id'],
+                        'order' => $subtest['order'],
+                        'name' => $subtest['title'],
+                        'total_score' => $subtest['totalScore'],
+                    ];
+                },
+                $purchased_test_user->subtests,
+                array_keys($purchased_test_user->subtests)
+            ),
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+        ];
+
+        return $purchased_test;
+    }
+
+    public function getTestFeedbackById(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
+
+        $purchased_test = (object) [
+            'id' => $purchased_test_user->app_id,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'description' => $purchased_test_user->purchasedTest->description,
+            'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
+            'duration' => $purchased_test_user->purchasedTest->duration,
+            'start_time' => $purchased_test_user->start_date,
+            'end_time' => $purchased_test_user->end_date,
+            'shift' => $purchased_test_user->purchasedTest->shift,
+            'total_question' => array_sum(
+                array_map(function ($subtest) {
+                    return $subtest['settings']['number_of_questions'] ?? 0;
+                }, $purchased_test_user->subtests)
+            ),
+            'subtests' => array_map(
+                function ($subtest) {
+                    return (object) [
+                        'id' => $subtest['id'],
+                        'order' => $subtest['order'],
+                        'name' => $subtest['title'],
+                    ];
+                },
+                $purchased_test_user->subtests,
+                array_keys($purchased_test_user->subtests)
+            ),
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+        ];
+
+        return $purchased_test;
+    }
+
     public function startActualTest(string $purchasedTestId)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $purchased_test->actual_start_date = new DateTime('now');
         $purchased_test->save();
+    }
+
+    public function getSubtestStatusById(string $purchasedTestId, string $subtestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtest = array_values(
+            array_filter($purchased_test->subtests, function ($item) use ($subtestId) {
+                return $item['id'] === $subtestId;
+            })
+        )[0];
+
+        return $subtest['isComplete'];
     }
 
     public function getSubtestByOrder(string $purchasedTestId, int $order)
