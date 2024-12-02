@@ -77,8 +77,8 @@ class PurchasedTestServices
                                     'level' => $question->level,
                                     'attachment' => $question->attachment,
                                     'description' => $question->description,
-                                    'instruction_title' => $question->instruction_title,
-                                    'instruction_description' => $question->instruction_description,
+                                    'instruction_title' => $question->questionCategories->instruction_title,
+                                    'instruction_description' => $question->questionCategories->instruction_description,
                                     'literature_title' =>
                                         $question->literatures !== null ? $question->literatures->title : null,
                                     'literature_content' =>
