@@ -26,6 +26,7 @@ class ReadingComprehensionQuestions extends Component
     private $intelligenceTestService;
 
     public $subtest;
+    public $subtestName;
 
     public string $subtestId;
     public string $testId;
@@ -49,6 +50,7 @@ class ReadingComprehensionQuestions extends Component
         $this->question = $this->questionList[$this->questionAt];
 
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
+        $this->subtestName = $this->subtest->name;
 
         $this->currentQuestionId = $this->question->id;
 
@@ -126,6 +128,7 @@ class ReadingComprehensionQuestions extends Component
     public function openModal()
     {
         $this->isModalOpen = true;
+        $this->dispatch('redirect to next subtest');
     }
 
     public function submit()

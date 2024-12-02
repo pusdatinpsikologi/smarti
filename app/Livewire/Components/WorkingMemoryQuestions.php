@@ -18,6 +18,7 @@ class WorkingMemoryQuestions extends Component
 
     public $description;
     public $subtest;
+    public $subtestName;
     public int $questionAt;
     public string $testId;
     public string $subtestId;
@@ -47,6 +48,7 @@ class WorkingMemoryQuestions extends Component
         $this->questionLevel = $this->question->level;
         $this->getExaminationTime();
 
+        $this->subtestName = $this->subtest->name;
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
@@ -133,6 +135,7 @@ class WorkingMemoryQuestions extends Component
     public function openModal()
     {
         $this->isModalOpen = true;
+        $this->dispatch('redirect to next subtest');
     }
 
     public function submit()

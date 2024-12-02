@@ -18,6 +18,7 @@ class QuantitativeQuestions extends Component
     public int $questionAt;
     public string $testId;
     public string $subtestId;
+    public $subtestName;
 
     public $answer;
     public int $subtestOrder;
@@ -44,6 +45,7 @@ class QuantitativeQuestions extends Component
 
         $this->question = $this->questionList[$this->questionAt];
 
+        $this->subtestName = $this->subtest->name;
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
@@ -130,6 +132,7 @@ class QuantitativeQuestions extends Component
     public function openModal()
     {
         $this->isModalOpen = true;
+        $this->dispatch('redirect to next subtest');
     }
 
     public function submit()

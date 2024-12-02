@@ -25,6 +25,7 @@ class PerceptualSpeedQuestions extends Component
     private $intelligenceTestService;
 
     public $subtest;
+    public $subtestName;
 
     public string $subtestId;
     public string $testId;
@@ -46,6 +47,7 @@ class PerceptualSpeedQuestions extends Component
 
         $this->question = $this->questionList[$this->questionAt];
 
+        $this->subtestName = $this->subtest->name;
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
 
         $this->currentQuestionId = $this->question->id;
@@ -116,6 +118,7 @@ class PerceptualSpeedQuestions extends Component
     public function openModal()
     {
         $this->isModalOpen = true;
+        $this->dispatch('redirect to test results');
     }
 
     public function submit()

@@ -65,22 +65,34 @@
             class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
         >
             <div
-                class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
+                class="rouded-xl spx-[50px] flex w-1/2 flex-col gap-2 rounded-xl bg-white py-10 text-center"
                 onclick="event.stopPropagation()"
             >
-                <p class="font-quicksand text-lg font-bold">
-                    {{ __('Waktu sudah habis') }}
+                <p class="font-quicksand text-2xl font-bold">
+                    {{ __('Waktu pengerjaan :subtesName telah habis', ['subtesName' => $subtestName]) }}
                 </p>
-                <x-buttons.primary-button
-                    id="btn-fullscreen"
-                    type="button"
-                    :disabled="false"
-                    wire:click="submit"
-                    class="h-[46px] w-full rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                >
-                    {{ __('Simpan Jawaban') }}
-                </x-buttons.primary-button>
+                <p>{{ __('Jawaban Anda telah tersimpan secara otomatis. Harap lanjutkan tahap Tes berikutnya') }}</p>
+                <p id="waiting-text">
+                    {{ __('Tunggu Sebentar') }}
+                </p>
             </div>
         </div>
     </div>
 </section>
+
+@script
+    <script>
+        Livewire.on('redirect to next subtest', () => {
+            let counter = 3;
+            waitingText = document.getElementById('waiting-text');
+
+            const redirectionInterval = setInterval(() => {
+                waitingText.textContent = `Tunggu Sebentar ${counter--}`;
+                if (counter === 0) {
+                    clearInterval(redirectionInterval);
+                    $wire.submit();
+                }
+            }, 700);
+        });
+    </script>
+@endscript
