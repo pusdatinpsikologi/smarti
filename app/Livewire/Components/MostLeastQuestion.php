@@ -3,18 +3,48 @@
 namespace App\Livewire\Components;
 
 use Livewire\Component;
+use App\Services\QuestionServices;
 
 class MostLeastQuestion extends Component
 {
+    private $questionServices;
+
     public $inputs = [];
     public $uniqueId = 0;
     public $selected_dimension = [];
     public $selected_scales = [];
+    public $selected_category;
 
+    public $categories = [];
     public $dimensions = [];
+    public $scales = [];
+
+    public function boot()
+    {
+        $this->questionServices = new QuestionServices();
+    }
 
     public function mount()
     {
+        $this->categories = [
+            (object) [
+                'id' => 'Mudah',
+                'name' => 'Mudah',
+                'type' => 'question-level',
+            ],
+            (object) [
+                'id' => 'Susah',
+                'name' => 'Susah',
+                'type' => 'question-level',
+            ],
+        ];
+
+        $this->selected_category = (object) [
+            'id' => '',
+            'name' => 'Pilih Kategori',
+            'type' => 'category',
+        ];
+
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
@@ -23,16 +53,8 @@ class MostLeastQuestion extends Component
             'item_name' => '',
         ];
 
-        $this->dimensions = [
-            (object) [
-                'id' => 'Mudah',
-                'name' => 'Mudah',
-            ],
-            (object) [
-                'id' => 'Susah',
-                'name' => 'Susah',
-            ],
-        ];
+        $this->dimensions = $this->questionServices->getListOfDimension();
+        $this->scales = $this->questionServices->getListOfScales();
 
         $this->selected_dimension[] = (object) [
             'id' => '',
@@ -94,6 +116,7 @@ class MostLeastQuestion extends Component
 
     public function save()
     {
+        dd($this->inputs);
     }
 
     public function cancel()

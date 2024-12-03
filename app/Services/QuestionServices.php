@@ -5,6 +5,8 @@ namespace App\Services;
 use App\DTO\Questions\CreateEssay;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\Enums\QuestionLevel;
+use App\Models\InterestAndCareerTest\InterestCareerDimension;
+use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Services\RandomizeService;
 use App\Models\Question;
 
@@ -131,6 +133,59 @@ class QuestionServices
         if ($level === 'Susah') {
             return QuestionLevel::HARD;
         }
+    }
+
+    public function getListOfDimension()
+    {
+        $all_dimensions_query = InterestCareerDimension::all();
+        $all_dimensions = $all_dimensions_query
+            ->map(function ($item) {
+                return (object) [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                ];
+            })
+            ->all();
+
+        return $all_dimensions;
+    }
+
+    public function getListOfScales()
+    {
+        $all_scales_query = InterestCareerScale::all();
+        $all_scales = $all_scales_query
+            ->map(function ($item) {
+                return (object) [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                ];
+            })
+            ->all();
+
+        return $all_scales;
+    }
+
+    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
+    {
+        $questions = Question::query()->get()->all();
+        $all_scales = [];
+
+        foreach ($questions as $question) {
+            foreach ($question->choices->items as $item) {
+                if (
+                    isset($item->item_code) &&
+                    str_contains($item->item_code, $category_prefix) &&
+                    str_contains($item->item_code, $scale_prefix)
+                ) {
+                    $all_scales[] = $item->item_code;
+                }
+            }
+        }
+
+        natsort($all_scales);
+        $latest_prefix = end($all_scales);
+
+        return $latest_prefix;
     }
 
     public function createMultipleChoiceQuestion(CreateMultipleChoice $formData)
