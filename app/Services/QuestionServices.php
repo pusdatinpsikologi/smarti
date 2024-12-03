@@ -179,9 +179,7 @@ class QuestionServices
         $single_answer = $formData->choices[0]->text;
 
         $multiple_key_answer = array_map(function ($item) {
-            return (object) [
-                "$item->text" => $item->text,
-            ];
+            return $item->text;
         }, $formData->choices);
 
         $choices = (object) [

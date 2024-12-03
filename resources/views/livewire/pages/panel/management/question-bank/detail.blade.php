@@ -85,7 +85,16 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex h-fit w-full items-center rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
             @if (empty($this->question->choices->items))
                 <p class="relative font-bold text-dark-green">
-                    {{ $this->question->choices->answer }}
+                    @if (is_array($this->question->choices->answer))
+                        @foreach ($this->question->choices->answer as $answer)
+                            {{ $answer }}
+                        @endforeach
+                    @endif
+
+                    @if (! is_array($this->question->choices->answer))
+                        {{ $this->question->choices->answer }}
+                    @endif
+
                     <span class="absolute left-[110%] rounded-full bg-[#CCFBF1] p-1">
                         <x-icon-check class="h-3 w-3 text-tertiary-green" />
                     </span>
