@@ -93,4 +93,12 @@ class UserService
         $user = Auth::user();
         return $user->education;
     }
+
+    public function getAmountOfUsers()
+    {
+        $B2B_user = User::query()->whereNot('company_id', null)->count();
+        $B2C_user = User::query()->where('company_id', null)->count();
+
+        return (object) ['B2B' => $B2B_user, 'B2C' => $B2C_user];
+    }
 }

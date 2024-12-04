@@ -2,20 +2,33 @@
 
 namespace App\Livewire\Components;
 
+use App\Services\UserService;
 use Livewire\Component;
 
 class PsychologyUIDashboard extends Component
 {
+    private $userService;
     public $transactionLabel = ['paid', 'pending'];
     public $transactionData = [60850000, 11250000];
 
     public $usersLabel = ['B2B User', 'B2C User', 'Praktisi'];
-    public $usersData = [65, 35, 85];
+    public array $usersData;
 
     public array $feedbackPercentage = [];
 
+    public function boot()
+    {
+        $this->userService = new UserService();
+    }
+
     public function mount()
     {
+        $this->usersData = [
+            $this->userService->getAmountOfUsers()->B2B,
+            $this->userService->getAmountOfUsers()->B2C,
+            0,
+        ];
+
         $this->feedbackPercentage = [
             (object) [
                 'title' => 'Aplikasi crash atau keluar tiba-tiba',
