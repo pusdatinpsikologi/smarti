@@ -144,7 +144,7 @@ class PerceptualSpeedQuestions extends Component
         if (Session::has('is_camera_active')) {
             $this->dispatch('stream ended');
         } else {
-            $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+            $this->redirectRoute('my-test/{id}/live-results', [$this->testId], navigate: true);
         }
     }
 
