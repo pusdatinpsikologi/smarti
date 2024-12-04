@@ -1,12 +1,12 @@
 <div class="w-full">
     <div class="flex flex-col gap-4">
-        <div class="w-60">
+        <div class="w-96">
             <livewire:components.selectbox :data_source="$categories" :selected_option="$selected_category->name" />
         </div>
         <div class="grid w-full gap-1 rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
             <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
-                <span class="col-span-2">{{ __('Dimension') }}</span>
-                <span class="col-span-3">{{ __('Scale') }}</span>
+                <span class="col-span-2">{{ __('Dimensi') }}</span>
+                <span class="col-span-3">{{ __('Skala') }}</span>
                 <span class="col-span-2">{{ __('Kode Item') }}</span>
                 <span>Item</span>
             </div>
@@ -16,7 +16,11 @@
                     <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                         <div
                             x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                            class="relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                            @class([
+                                'relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray',
+                                'pointer-events-none bg-[#F8FAFC]' => $selected_category->id === '',
+                                'cursor-pointer bg-white' => $selected_category->id !== '',
+                            ])
                         >
                             <p>{{ $selected_dimension[$index]->name }}</p>
 
@@ -40,7 +44,11 @@
                     <div x-data="{ isSelectBoxOpen: false }" class="col-span-3">
                         <div
                             x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                            class="relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                            @class([
+                                'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray',
+                                'pointer-events-none bg-[#F8FAFC]' => $selected_dimension[$index]->id === '',
+                                'cursor-pointer bg-white' => $selected_dimension[$index]->id !== '',
+                            ])
                         >
                             <p>{{ $selected_scales[$index]->name }}</p>
 
@@ -63,14 +71,19 @@
 
                     <input
                         type="text"
+                        disabled
                         wire:model.defer="inputs.{{ $index }}.item_code"
-                        class="col-span-2 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-base font-medium text-gray-600"
                     />
 
                     <input
                         type="text"
                         wire:model.defer="inputs.{{ $index }}.item_name"
-                        class="col-span-4 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                        @class([
+                            'col-span-4 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600',
+                            'pointer-events-none bg-[#F8FAFC]' => $inputs[$index]->item_code === '',
+                            'bg-white' => $inputs[$index]->item_code !== '',
+                        ])
                     />
 
                     @if ($index === count($inputs) - 1)
@@ -93,6 +106,10 @@
                 </div>
             @endforeach
         </div>
+
+        @if ($isScaleNameIsSame)
+            <p class="text-sm text-solid-red">*Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda.</p>
+        @endif
     </div>
     <hr class="my-5" />
     <x-buttons.primary-button

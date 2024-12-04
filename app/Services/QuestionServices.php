@@ -150,9 +150,14 @@ class QuestionServices
         return $all_dimensions;
     }
 
-    public function getListOfScales()
+    public function getListOfScales($dimension = null)
     {
-        $all_scales_query = InterestCareerScale::all();
+        $all_scales_query = InterestCareerScale::with('interestCareerDimension')
+            ->whereHas('interestCareerDimension', function ($query) use ($dimension) {
+                $query->where('name', $dimension);
+            })
+            ->get();
+
         $all_scales = $all_scales_query
             ->map(function ($item) {
                 return (object) [
@@ -168,10 +173,15 @@ class QuestionServices
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
     {
         $questions = Question::query()->get()->all();
+        $all_category = [];
         $all_scales = [];
 
         foreach ($questions as $question) {
             foreach ($question->choices->items as $item) {
+                if (isset($item->item_code) && str_contains($item->item_code, $category_prefix)) {
+                    $all_category[] = $item->item_code;
+                }
+
                 if (
                     isset($item->item_code) &&
                     str_contains($item->item_code, $category_prefix) &&
@@ -182,10 +192,32 @@ class QuestionServices
             }
         }
 
+        natsort($all_category);
         natsort($all_scales);
-        $latest_prefix = end($all_scales);
 
-        return $latest_prefix;
+        $latest_category_prefix = end($all_category);
+        $latest_scale_prefix = end($all_scales);
+
+        $category_prefix_latest = $this->getTheNumberFromCategoryPrefix($latest_category_prefix);
+        $scale_prefix_latest = $this->getTheNumberFromScalePrefix($latest_scale_prefix, $scale_prefix);
+
+        $latest_ipsative_activity_prefix =
+            $category_prefix . $category_prefix_latest + 1 . '_' . $scale_prefix . $scale_prefix_latest + 1;
+
+        return $latest_ipsative_activity_prefix;
+    }
+
+    public function getTheNumberFromCategoryPrefix($item_code)
+    {
+        $category_prefix = substr($item_code, 2, 2);
+        return $category_prefix;
+    }
+
+    public function getTheNumberFromScalePrefix($item_code, $scale)
+    {
+        $scale_prefix_position = strpos($item_code, $scale);
+        $scale_prefix = substr($item_code, $scale_prefix_position + 2);
+        return $scale_prefix;
     }
 
     public function createMultipleChoiceQuestion(CreateMultipleChoice $formData)

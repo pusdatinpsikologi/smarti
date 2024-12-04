@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use Livewire\Component;
 use App\Services\QuestionServices;
+use Livewire\Attributes\On;
 
 class MostLeastQuestion extends Component
 {
@@ -18,6 +19,7 @@ class MostLeastQuestion extends Component
     public $categories = [];
     public $dimensions = [];
     public $scales = [];
+    public $isScaleNameIsSame;
 
     public function boot()
     {
@@ -28,14 +30,14 @@ class MostLeastQuestion extends Component
     {
         $this->categories = [
             (object) [
-                'id' => 'Mudah',
-                'name' => 'Mudah',
-                'type' => 'question-level',
+                'id' => 1,
+                'name' => 'Ipsative-Activity Preferences (AM)',
+                'type' => 'category',
             ],
             (object) [
-                'id' => 'Susah',
-                'name' => 'Susah',
-                'type' => 'question-level',
+                'id' => 2,
+                'name' => 'Ipsative-Occupation Preferences (PM)',
+                'type' => 'category',
             ],
         ];
 
@@ -65,6 +67,18 @@ class MostLeastQuestion extends Component
             'id' => '',
             'name' => 'Pilih',
         ];
+
+        $this->isScaleNameIsSame = false;
+    }
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id)
+    {
+        $this->selected_category = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+            'type' => 'category',
+        ];
     }
 
     public function selectDimension($index, string $name)
@@ -75,6 +89,7 @@ class MostLeastQuestion extends Component
         ];
 
         $this->inputs[$index]->dimension = $name;
+        $this->scales = $this->questionServices->getListOfScales($name);
     }
 
     public function selectScales($index, string $name)
@@ -83,8 +98,74 @@ class MostLeastQuestion extends Component
             'id' => $name,
             'name' => $name,
         ];
-
         $this->inputs[$index]->scale = $name;
+
+        $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+
+        $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+            $category_prefix,
+            $this->getScaleAbbrevations($this->selected_scales[$index]->name)
+        );
+    }
+
+    public function getScaleAbbrevations($scale)
+    {
+        switch ($scale) {
+            case 'Social Facilitating':
+                return 'SF';
+                break;
+            case 'Managing':
+                return 'MN';
+                break;
+            case 'Financial Analysis':
+                return 'FA';
+                break;
+            case 'Basic Service':
+                return 'BV';
+                break;
+            case 'Helping':
+                return 'HL';
+                break;
+            case 'Artistic':
+                return 'AR';
+                break;
+            case 'Social Sciences':
+                return 'SS';
+                break;
+            case 'Personal Service':
+                return 'PS';
+                break;
+            case 'Business Detail':
+                return 'BD';
+                break;
+            case 'Data Processing':
+                return 'DP';
+                break;
+            case 'Business Systems':
+                return 'BY';
+                break;
+            case 'Quality Control':
+                return 'QC';
+                break;
+            case 'Nature/Outdoor':
+                return 'NO';
+                break;
+            case 'Mechanical':
+                return 'MC';
+                break;
+            case 'Science':
+                return 'SC';
+                break;
+            case 'Construction/Repair':
+                return 'CR';
+                break;
+            case 'Influence':
+                return 'IF';
+                break;
+            case 'Manual Work':
+                return 'MW';
+                break;
+        }
     }
 
     public function addInput()
@@ -114,9 +195,19 @@ class MostLeastQuestion extends Component
         $this->inputs = array_values($this->inputs);
     }
 
+    public function checkScaleNameIsSame($inputs)
+    {
+        $values = array_map(fn($item) => $item->scale, $inputs);
+
+        if (count($values) !== count(array_unique($values))) {
+            return true;
+        }
+        return false;
+    }
+
     public function save()
     {
-        dd($this->inputs);
+        $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
     }
 
     public function cancel()

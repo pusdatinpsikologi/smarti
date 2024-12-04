@@ -16,14 +16,9 @@ class InterestCareerScale extends Model
         return 'app_id';
     }
 
-    protected $fillable = [
-        'code',
-        'name',
-        'definition',
-        'interest_career_dimension_id',
-    ];
+    protected $fillable = ['code', 'name', 'definition'];
 
-    public function interestCareerDimensions(): BelongsTo
+    public function interestCareerDimension(): BelongsTo
     {
         return $this->belongsTo(InterestCareerDimension::class);
     }
