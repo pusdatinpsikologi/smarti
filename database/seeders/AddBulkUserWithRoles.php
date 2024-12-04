@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -22,164 +21,204 @@ class AddBulkUserWithRoles extends Seeder
     {
         $list_of_users = [
             (object) [
-                'email' => 'pesertasmarti01@gmail.com',
-                'password' => 'smartites01',
+                'email' => 'pesertasmarti41@gmail.com',
+                'password' => 'smartites41',
             ],
             (object) [
-                'email' => 'pesertasmarti02@gmail.com',
-                'password' => 'smartites02',
+                'email' => 'pesertasmarti42@gmail.com',
+                'password' => 'smartites42',
             ],
             (object) [
-                'email' => 'pesertasmarti03@gmail.com',
-                'password' => 'smartites03',
+                'email' => 'pesertasmarti43@gmail.com',
+                'password' => 'smartites43',
             ],
             (object) [
-                'email' => 'pesertasmarti04@gmail.com',
-                'password' => 'smartites04',
+                'email' => 'pesertasmarti44@gmail.com',
+                'password' => 'smartites44',
             ],
             (object) [
-                'email' => 'pesertasmarti05@gmail.com',
-                'password' => 'smartites05',
+                'email' => 'pesertasmarti45@gmail.com',
+                'password' => 'smartites45',
             ],
             (object) [
-                'email' => 'pesertasmarti06@gmail.com',
-                'password' => 'smartites06',
+                'email' => 'pesertasmarti46@gmail.com',
+                'password' => 'smartites46',
             ],
             (object) [
-                'email' => 'pesertasmarti07@gmail.com',
-                'password' => 'smartites07',
+                'email' => 'pesertasmarti47@gmail.com',
+                'password' => 'smartites47',
             ],
             (object) [
-                'email' => 'pesertasmarti08@gmail.com',
-                'password' => 'smartites08',
+                'email' => 'pesertasmarti48@gmail.com',
+                'password' => 'smartites48',
             ],
             (object) [
-                'email' => 'pesertasmarti09@gmail.com',
-                'password' => 'smartites09',
+                'email' => 'pesertasmarti49@gmail.com',
+                'password' => 'smartites49',
             ],
             (object) [
-                'email' => 'pesertasmarti10@gmail.com',
-                'password' => 'smartites10',
+                'email' => 'pesertasmarti50@gmail.com',
+                'password' => 'smartites50',
             ],
             (object) [
-                'email' => 'pesertasmarti11@gmail.com',
-                'password' => 'smartites11',
+                'email' => 'pesertasmarti51@gmail.com',
+                'password' => 'smartites51',
             ],
             (object) [
-                'email' => 'pesertasmarti12@gmail.com',
-                'password' => 'smartites12',
+                'email' => 'pesertasmarti52@gmail.com',
+                'password' => 'smartites52',
             ],
             (object) [
-                'email' => 'pesertasmarti13@gmail.com',
-                'password' => 'smartites13',
+                'email' => 'pesertasmarti53@gmail.com',
+                'password' => 'smartites53',
             ],
             (object) [
-                'email' => 'pesertasmarti14@gmail.com',
-                'password' => 'smartites14',
+                'email' => 'pesertasmarti54@gmail.com',
+                'password' => 'smartites54',
             ],
             (object) [
-                'email' => 'pesertasmarti15@gmail.com',
-                'password' => 'smartites15',
+                'email' => 'pesertasmarti55@gmail.com',
+                'password' => 'smartites55',
             ],
             (object) [
-                'email' => 'pesertasmarti16@gmail.com',
-                'password' => 'smartites16',
+                'email' => 'pesertasmarti56@gmail.com',
+                'password' => 'smartites56',
             ],
             (object) [
-                'email' => 'pesertasmarti17@gmail.com',
-                'password' => 'smartites17',
+                'email' => 'pesertasmarti57@gmail.com',
+                'password' => 'smartites57',
             ],
             (object) [
-                'email' => 'pesertasmarti18@gmail.com',
-                'password' => 'smartites18',
+                'email' => 'pesertasmarti58@gmail.com',
+                'password' => 'smartites58',
             ],
             (object) [
-                'email' => 'pesertasmarti19@gmail.com',
-                'password' => 'smartites19',
+                'email' => 'pesertasmarti59@gmail.com',
+                'password' => 'smartites59',
             ],
             (object) [
-                'email' => 'pesertasmarti20@gmail.com',
-                'password' => 'smartites20',
+                'email' => 'pesertasmarti60@gmail.com',
+                'password' => 'smartites60',
             ],
             (object) [
-                'email' => 'pesertasmarti21@gmail.com',
-                'password' => 'smartites21',
+                'email' => 'pesertasmarti61@gmail.com',
+                'password' => 'smartites61',
             ],
             (object) [
-                'email' => 'pesertasmarti22@gmail.com',
-                'password' => 'smartites22',
+                'email' => 'pesertasmarti62@gmail.com',
+                'password' => 'smartites62',
             ],
             (object) [
-                'email' => 'pesertasmarti23@gmail.com',
-                'password' => 'smartites23',
+                'email' => 'pesertasmarti63@gmail.com',
+                'password' => 'smartites63',
             ],
             (object) [
-                'email' => 'pesertasmarti24@gmail.com',
-                'password' => 'smartites24',
+                'email' => 'pesertasmarti64@gmail.com',
+                'password' => 'smartites64',
             ],
             (object) [
-                'email' => 'pesertasmarti25@gmail.com',
-                'password' => 'smartites25',
+                'email' => 'pesertasmarti65@gmail.com',
+                'password' => 'smartites65',
             ],
             (object) [
-                'email' => 'pesertasmarti26@gmail.com',
-                'password' => 'smartites26',
+                'email' => 'pesertasmarti66@gmail.com',
+                'password' => 'smartites66',
             ],
             (object) [
-                'email' => 'pesertasmarti27@gmail.com',
-                'password' => 'smartites27',
+                'email' => 'pesertasmarti67@gmail.com',
+                'password' => 'smartites67',
             ],
             (object) [
-                'email' => 'pesertasmarti28@gmail.com',
-                'password' => 'smartites28',
+                'email' => 'pesertasmarti68@gmail.com',
+                'password' => 'smartites68',
             ],
             (object) [
-                'email' => 'pesertasmarti29@gmail.com',
-                'password' => 'smartites29',
+                'email' => 'pesertasmarti69@gmail.com',
+                'password' => 'smartites69',
             ],
             (object) [
-                'email' => 'pesertasmarti30@gmail.com',
-                'password' => 'smartites30',
+                'email' => 'pesertasmarti70@gmail.com',
+                'password' => 'smartites70',
             ],
             (object) [
-                'email' => 'pesertasmarti31@gmail.com',
-                'password' => 'smartites31',
+                'email' => 'pesertasmarti71@gmail.com',
+                'password' => 'smartites71',
             ],
             (object) [
-                'email' => 'pesertasmarti32@gmail.com',
-                'password' => 'smartites32',
+                'email' => 'pesertasmarti72@gmail.com',
+                'password' => 'smartites72',
             ],
             (object) [
-                'email' => 'pesertasmarti33@gmail.com',
-                'password' => 'smartites33',
+                'email' => 'pesertasmarti73@gmail.com',
+                'password' => 'smartites73',
             ],
             (object) [
-                'email' => 'pesertasmarti34@gmail.com',
-                'password' => 'smartites34',
+                'email' => 'pesertasmarti74@gmail.com',
+                'password' => 'smartites74',
             ],
             (object) [
-                'email' => 'pesertasmarti35@gmail.com',
-                'password' => 'smartites35',
+                'email' => 'pesertasmarti75@gmail.com',
+                'password' => 'smartites75',
             ],
             (object) [
-                'email' => 'pesertasmarti36@gmail.com',
-                'password' => 'smartites36',
+                'email' => 'pesertasmarti76@gmail.com',
+                'password' => 'smartites76',
             ],
             (object) [
-                'email' => 'pesertasmarti37@gmail.com',
-                'password' => 'smartites37',
+                'email' => 'pesertasmarti77@gmail.com',
+                'password' => 'smartites77',
             ],
             (object) [
-                'email' => 'pesertasmarti38@gmail.com',
-                'password' => 'smartites38',
+                'email' => 'pesertasmarti78@gmail.com',
+                'password' => 'smartites78',
             ],
             (object) [
-                'email' => 'pesertasmarti39@gmail.com',
-                'password' => 'smartites39',
+                'email' => 'pesertasmarti79@gmail.com',
+                'password' => 'smartites79',
             ],
             (object) [
-                'email' => 'pesertasmarti40@gmail.com',
-                'password' => 'smartites40',
+                'email' => 'pesertasmarti80@gmail.com',
+                'password' => 'smartites80',
+            ],
+            (object) [
+                'email' => 'pesertasmarti81@gmail.com',
+                'password' => 'smartites81',
+            ],
+            (object) [
+                'email' => 'pesertasmarti82@gmail.com',
+                'password' => 'smartites82',
+            ],
+            (object) [
+                'email' => 'pesertasmarti83@gmail.com',
+                'password' => 'smartites83',
+            ],
+            (object) [
+                'email' => 'pesertasmarti84@gmail.com',
+                'password' => 'smartites84',
+            ],
+            (object) [
+                'email' => 'pesertasmarti85@gmail.com',
+                'password' => 'smartites85',
+            ],
+            (object) [
+                'email' => 'pesertasmarti86@gmail.com',
+                'password' => 'smartites86',
+            ],
+            (object) [
+                'email' => 'pesertasmarti87@gmail.com',
+                'password' => 'smartites87',
+            ],
+            (object) [
+                'email' => 'pesertasmarti88@gmail.com',
+                'password' => 'smartites88',
+            ],
+            (object) [
+                'email' => 'pesertasmarti89@gmail.com',
+                'password' => 'smartites89',
+            ],
+            (object) [
+                'email' => 'pesertasmarti90@gmail.com',
+                'password' => 'smartites90',
             ],
         ];
 
