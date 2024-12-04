@@ -14,65 +14,123 @@
                 </div>
             </div>
             @if ($this->isAvailable)
-                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border">
-                    <div class="h-[200px] w-full">
-                        <img
-                            src="/private/thumbnails/career-interest-test.jpg"
-                            alt="thumbnail test"
-                            class="h-full w-full object-cover"
-                        />
-                    </div>
-
-                    <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
-                        <div class="">
-                            <h1 class="text-base font-semibold">
-                                {{-- {{ $test->name }} --}}
-                                Tes Minat Karir
-                            </h1>
-                            <p class="text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
-                        </div>
-                        <p class="text-sm font-normal">
-                            {{-- {{ $test->description }} --}}
-                            Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
-                            mencakup kemampuan verbal, numerik, dan spasial.
-                        </p>
-                        <div class="flex items-center">
-                            <p class="text-xs font-medium">Jadwal Tes</p>
-                            <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                @if ($isB2C)
+                    <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border">
+                        <div class="h-[200px] w-full">
+                            <img
+                                src="{{ $latest_test->thumbnail }}"
+                                alt="thumbnail test"
+                                class="h-full w-full object-cover"
+                            />
                         </div>
 
-                        <div class="flex h-[48px] w-full items-center justify-between">
+                        <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
                             <div class="">
-                                <div class="mb-[8px] flex">
-                                    <x-icon-calendar-check-2 />
-                                    <p class="ms-[8px] text-sm font-medium">
-                                        {{-- {{ $this->getScheduledDate() }} --}}
-                                        19 Agustus 2024
-                                    </p>
-                                </div>
-                                <div class="flex">
-                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                <h1 class="text-base font-semibold">
+                                    {{ $latest_test->name }}
+                                </h1>
+                            </div>
+                            <p class="text-justify text-sm font-normal">
+                                {{ $latest_test->description }}
+                            </p>
+                            <div class="flex items-center">
+                                <p class="text-xs font-medium">Jadwal Tes</p>
+                                <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                            </div>
 
-                                    <p class="ms-[8px] text-sm font-medium">
-                                        {{-- {{ $this->getScheduledTime() }} --}}
-                                        09.00 - 10.00 WIB
-                                    </p>
+                            <div class="flex h-[48px] w-full items-center justify-between">
+                                <div class="">
+                                    <div class="mb-[8px] flex">
+                                        <x-icon-calendar-check-2 />
+                                        <p class="ms-[8px] text-sm font-medium">
+                                            {{ $this->dateService->getFormattedDates($latest_test->start_time) }}
+                                        </p>
+                                    </div>
+                                    <div class="flex">
+                                        <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                        <p class="ms-[8px] text-sm font-medium">
+                                            {{ $this->dateService->getFormattedTimes($latest_test->start_time, $latest_test->end_time) }}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="h-[1px] w-full bg-gray-200"></div>
+                            <div class="h-[1px] w-full bg-gray-200"></div>
 
-                        <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="true"
-                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-                            >
-                                Detail Tes
-                            </x-buttons.primary-button>
+                            <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                                <x-buttons.primary-button
+                                    type="button"
+                                    wire:click="goToTestDetail('{{ $latest_test->id }}')"
+                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                >
+                                    Detail Tes
+                                </x-buttons.primary-button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                @endif
+
+                @if ($isB2B)
+                    <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border">
+                        <div class="h-[200px] w-full">
+                            <img
+                                src="/private/thumbnails/career-interest-test.jpg"
+                                alt="thumbnail test"
+                                class="h-full w-full object-cover"
+                            />
+                        </div>
+
+                        <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-[20px]">
+                            <div class="">
+                                <h1 class="text-base font-semibold">
+                                    {{-- {{ $test->name }} --}}
+                                    Tes Minat Karir
+                                </h1>
+                                <p class="text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
+                            </div>
+                            <p class="text-sm font-normal">
+                                {{-- {{ $test->description }} --}}
+                                Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang
+                                mencakup kemampuan verbal, numerik, dan spasial.
+                            </p>
+                            <div class="flex items-center">
+                                <p class="text-xs font-medium">Jadwal Tes</p>
+                                <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                            </div>
+
+                            <div class="flex h-[48px] w-full items-center justify-between">
+                                <div class="">
+                                    <div class="mb-[8px] flex">
+                                        <x-icon-calendar-check-2 />
+                                        <p class="ms-[8px] text-sm font-medium">
+                                            {{-- {{ $this->getScheduledDate() }} --}}
+                                            19 Agustus 2024
+                                        </p>
+                                    </div>
+                                    <div class="flex">
+                                        <x-icon-clock-5 class="h-[16px] w-[16px]" />
+
+                                        <p class="ms-[8px] text-sm font-medium">
+                                            {{-- {{ $this->getScheduledTime() }} --}}
+                                            09.00 - 10.00 WIB
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="h-[1px] w-full bg-gray-200"></div>
+
+                            <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                                <x-buttons.primary-button
+                                    type="button"
+                                    :disabled="true"
+                                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                >
+                                    Detail Tes
+                                </x-buttons.primary-button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             @else
                 <div
                     class="flex h-[543px] w-[316px] flex-col items-center justify-between overflow-hidden rounded-xl border bg-radial-gradient-sky p-7"
