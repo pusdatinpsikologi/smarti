@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
