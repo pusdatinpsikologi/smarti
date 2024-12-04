@@ -313,7 +313,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         >
                                             Kode Soal
                                         </p>
-                                        <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
+                                        <p class="mt-px font-semibold text-[#1F2937]">
                                             {{ $question->code }}
                                         </p>
                                     </div>
@@ -321,11 +321,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="mt-px h-full min-w-0 max-w-full shrink grow overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
                                     >
                                         <p class="text-xs text-secondary-gray">Soal</p>
-                                        {!! $question->description !!}
+                                        <div class="text-base">{!! $question->description !!}</div>
                                     </div>
                                     <div class="h-full min-w-[170px] shrink-0 pr-[36px]">
                                         <p class="text-xs text-secondary-gray">Tipe Soal</p>
-                                        <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
+                                        <p class="mt-px font-semibold text-[#1F2937]">
                                             {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
                                         </p>
                                     </div>
@@ -333,7 +333,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <p class="min-w-[110px] text-xs text-secondary-gray">Level</p>
                                         <p
                                             @class([
-                                                'mt-px text-[20px] font-semibold',
+                                                'mt-px font-semibold',
                                                 'text-solid-green' => $question->level === 'Easy',
                                                 'text-yellow-ui' => $question->level === 'Medium',
                                                 'text-solid-red' => $question->level === 'Hard',
@@ -380,27 +380,27 @@ new #[Layout('layouts.app')] class extends Component {
                                         >
                                             Kode Alat Ukur
                                         </p>
-                                        <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
+                                        <p class="mt-px font-semibold text-[#1F2937]">
                                             {{ $measuring_instrument->code }}
                                         </p>
                                     </div>
                                     <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
                                         <p class="text-xs text-secondary-gray">Alat Ukur</p>
                                         <p
-                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-[#1F2937]"
                                         >
                                             {{ $measuring_instrument->name }}
                                         </p>
                                     </div>
                                     <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
                                         <p class="text-xs text-secondary-gray">Total Soal</p>
-                                        <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
+                                        <p class="mt-px font-semibold text-[#1F2937]">
                                             {{ $measuring_instrument->total_question }}
                                         </p>
                                     </div>
                                     <div class="h-full shrink-0 pr-[42px]">
                                         <p class="min-w-[175px] text-xs text-secondary-gray">Update Terakhir</p>
-                                        <p class="mt-px text-[20px] font-semibold text-[#1F2937]">
+                                        <p class="mt-px font-semibold text-[#1F2937]">
                                             {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>
                                     </div>

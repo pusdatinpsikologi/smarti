@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Questions\CreateEssay;
+use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\Enums\QuestionLevel;
 use App\Models\InterestAndCareerTest\InterestCareerDimension;
@@ -283,6 +284,29 @@ class QuestionServices
         ]);
 
         return $new_essay_question;
+    }
+
+    public function createMostLeastQuestion(CreateMostLeast $formData)
+    {
+        $mapped_choices = array_map(function ($item) {
+            return (object) [
+                'id' => $this->randomizeService->setCuid2(15),
+                'text' => $item->item_name,
+                'item_code' => $item->item_code,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+        ];
+
+        $new_mostleast_question = Question::query()->create([
+            'code' => $this->generateQuestionCode($formData->questionType),
+            'choices' => $choices,
+            'description' => '',
+        ]);
+
+        return $new_mostleast_question;
     }
 
     public function getQuestionById($id)

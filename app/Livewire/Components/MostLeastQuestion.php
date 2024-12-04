@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\DTO\Questions\CreateMostLeast;
 use Livewire\Component;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
@@ -15,6 +16,7 @@ class MostLeastQuestion extends Component
     public $selected_dimension = [];
     public $selected_scales = [];
     public $selected_category;
+    public $questionType;
 
     public $categories = [];
     public $dimensions = [];
@@ -47,6 +49,16 @@ class MostLeastQuestion extends Component
             'type' => 'category',
         ];
 
+        $this->selected_dimension[] = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->selected_scales[] = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
@@ -58,6 +70,23 @@ class MostLeastQuestion extends Component
         $this->dimensions = $this->questionServices->getListOfDimension();
         $this->scales = $this->questionServices->getListOfScales();
 
+        $this->isScaleNameIsSame = false;
+    }
+
+    public function resetFilledInput()
+    {
+        $this->inputs = [];
+        $this->selected_dimension = [];
+        $this->selected_scales = [];
+
+        $this->inputs[] = (object) [
+            'id' => 0,
+            'dimension' => '',
+            'scale' => '',
+            'item_code' => '',
+            'item_name' => '',
+        ];
+
         $this->selected_dimension[] = (object) [
             'id' => '',
             'name' => 'Pilih',
@@ -67,8 +96,6 @@ class MostLeastQuestion extends Component
             'id' => '',
             'name' => 'Pilih',
         ];
-
-        $this->isScaleNameIsSame = false;
     }
 
     #[On('option name changed')]
@@ -79,6 +106,10 @@ class MostLeastQuestion extends Component
             'name' => $option_name,
             'type' => 'category',
         ];
+
+        if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
+            $this->resetFilledInput();
+        }
     }
 
     public function selectDimension($index, string $name)
@@ -208,6 +239,11 @@ class MostLeastQuestion extends Component
     public function save()
     {
         $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
+
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
+
+        $this->questionServices->createMostLeastQuestion($newQuestion);
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function cancel()
