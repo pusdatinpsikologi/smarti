@@ -93,79 +93,79 @@
         </div>
         {{-- right --}}
         <div class="flex w-full flex-col gap-y-[33px]">
-            <div class="w-full shrink-0">
-                <div class="mb-5 flex w-full items-end justify-between">
-                    <div class="flex">
-                        <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                        <p class="text-sm text-[#1F2937]">Transaksi</p>
+            @if ($isB2B)
+                <div class="w-full shrink-0">
+                    <div class="mb-5 flex w-full items-end justify-between">
+                        <div class="flex">
+                            <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
+                            <p class="text-sm text-[#1F2937]">Transaksi</p>
+                        </div>
+                        @if ($this->isAvailable)
+                            <div wire:click="goToTransactionPage" class="cursor-pointer">
+                                <span
+                                    class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                                >
+                                    {{ __('Lihat Semua Transaksi') }}
+                                </span>
+                            </div>
+                        @endif
                     </div>
                     @if ($this->isAvailable)
-                        <div wire:click="goToTransactionPage" class="cursor-pointer">
-                            <span
-                                class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                        <div class="flex w-full flex-col gap-y-5 border-t pt-5">
+                            <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
+                            <div class="flex w-full gap-x-[60px]">
+                                <div class="shrink-0">
+                                    <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
+                                    <p class="font-mediumt- text-sm text-[#1F2937]">12346758699</p>
+                                </div>
+                                <div class="shrink-0">
+                                    <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
+                                    <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
+                                </div>
+                                <div class="shrink-0">
+                                    <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
+                                    <p class="text-sm font-medium text-[#1F2937]">123456789</p>
+                                </div>
+                                <div class="shrink-0">
+                                    <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
+                                    <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
+                                    <input type="hidden" value="{{ 7200 }}" />
+                                </div>
+                            </div>
+                            <div class="text-xs font-normal text-secondary-gray">
+                                <h3>Total Bayar</h3>
+                                <div class="flex gap-x-5">
+                                    <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
+                                    <span
+                                        class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                                    >
+                                        <x-icon-hourglass class="mr-[5px]" />
+                                        Menunggu Pembayaran
+                                    </span>
+                                </div>
+                            </div>
+                            <button
+                                disabled
+                                x-on:click="transactionsDetailModal = true"
+                                class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
                             >
-                                {{ __('Lihat Semua Transaksi') }}
-                            </span>
+                                Detail Transaksi
+                            </button>
+                        </div>
+                    @else
+                        <div
+                            class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
+                        >
+                            <x-icon-wallet />
+                            <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                                Anda belum memiliki
+                                <br />
+                                Transaksi Pembelian/Pembayaran
+                            </p>
                         </div>
                     @endif
                 </div>
-                @if ($this->isAvailable)
-                    <div class="flex w-full flex-col gap-y-5 border-t pt-5">
-                        <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
-                        <div class="flex w-full gap-x-[60px]">
-                            <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
-                                <p class="font-mediumt- text-sm text-[#1F2937]">12346758699</p>
-                            </div>
-                            <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
-                                <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
-                            </div>
-                            <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
-                                <p class="text-sm font-medium text-[#1F2937]">123456789</p>
-                            </div>
-                            <div class="shrink-0">
-                                <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
-                                <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
-                                <input type="hidden" value="{{ 7200 }}" />
-                            </div>
-                        </div>
-                        <div class="text-xs font-normal text-secondary-gray">
-                            <h3>Total Bayar</h3>
-                            <div class="flex gap-x-5">
-                                <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
-                                <span
-                                    class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
-                                >
-                                    <x-icon-hourglass class="mr-[5px]" />
-                                    Menunggu Pembayaran
-                                </span>
-                            </div>
-                        </div>
-                        <button
-                            disabled
-                            x-on:click="transactionsDetailModal = true"
-                            class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
-                        >
-                            Detail Transaksi
-                        </button>
-                    </div>
-                @else
-                    <div
-                        class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
-                    >
-                        <x-icon-wallet />
-                        <p class="mt-5 text-center text-xs text-[#9CA3AF]">
-                            Anda belum memiliki
-                            <br />
-                            Transaksi Pembelian/Pembayaran
-                        </p>
-                    </div>
-                @endif
-            </div>
 
-            @if ($isB2B)
                 <div class="w-full shrink-0">
                     <div class="mb-5 flex w-full items-end justify-between">
                         <div class="flex">
@@ -188,25 +188,10 @@
                                 <div class="flex">
                                     <div class="mr-[40px] flex w-[130px] flex-col items-center">
                                         <div class="flex h-[92px] text-blue-ui">
-                                            <p
-                                                {{-- -top-[35px] --}}
-                                                class="relative -top-[14px] self-start text-[94px] font-semibold"
-                                            >
-                                                1
-                                            </p>
-                                            <span
-                                                {{-- absolute left-[115px] top-[85px] --}}
-                                                class="self-end text-sm font-light"
-                                            >
-                                                /30
-                                            </span>
+                                            <p class="relative -top-[14px] self-start text-[94px] font-semibold">1</p>
+                                            <span class="self-end text-sm font-light">/30</span>
                                         </div>
-                                        <p
-                                            {{-- absolute left-[25px] top-[80px] --}}
-                                            class="mt-2 text-[10px] font-light text-secondary-gray"
-                                        >
-                                            Voucher Tersedia
-                                        </p>
+                                        <p class="mt-2 text-[10px] font-light text-secondary-gray">Voucher Tersedia</p>
                                     </div>
                                     <div class="mr-[80px] mt-2">
                                         <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
@@ -307,7 +292,6 @@
                     </div>
                     <div class="h-[1px] w-full bg-gray-200"></div>
 
-                    {{-- btootm --}}
                     <div class="flex flex-1 items-end justify-between gap-2 font-bold">
                         <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
                             <x-buttons.primary-button
