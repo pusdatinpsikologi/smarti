@@ -2,65 +2,80 @@
 
 namespace App\Livewire\Components;
 
-use App\Services\UserService;
+use App\Services\Dashboard;
 use Livewire\Component;
 
 class PsychologyUIDashboard extends Component
 {
-    private $userService;
+    private $dashboardService;
     public $transactionLabel = ['paid', 'pending'];
     public $transactionData = [60850000, 11250000];
 
     public $usersLabel = ['B2B User', 'B2C User', 'Praktisi'];
     public array $usersData;
-
-    public array $feedbackPercentage = [];
+    public int $total_projects;
+    public int $total_tests;
+    public $latest_project;
+    public $total_client;
+    public $total_respondents;
+    public $total_participants;
+    public $feedbackList;
+    public $feedbackPercentage;
 
     public function boot()
     {
-        $this->userService = new UserService();
+        $this->dashboardService = new Dashboard();
     }
 
     public function mount()
     {
         $this->usersData = [
-            $this->userService->getAmountOfUsers()->B2B,
-            $this->userService->getAmountOfUsers()->B2C,
+            $this->dashboardService->getAmountOfUsers()->B2B,
+            $this->dashboardService->getAmountOfUsers()->B2C,
             0,
         ];
 
-        $this->feedbackPercentage = [
+        $this->total_projects = $this->dashboardService->getTotalProjects();
+        $this->total_tests = $this->dashboardService->getTotalTests();
+
+        $this->latest_project = $this->dashboardService->getLatestProject();
+        $this->total_client = $this->dashboardService->getTotalClient();
+        $this->total_respondents = $this->dashboardService->getTotalRespondents();
+        $this->total_participants = $this->dashboardService->getTotalParticipants();
+        $this->feedbackPercentage = $this->dashboardService->getFeedbackPercentage();
+
+        $this->feedbackList = [
             (object) [
                 'title' => 'Aplikasi crash atau keluar tiba-tiba',
-                'percentage' => 0,
+                'percentage' => $this->feedbackPercentage[0],
             ],
             (object) [
                 'title' => 'Layar tidak responsif (tidak bisa di-klik atau scroll)',
-                'percentage' => 0,
+                'percentage' => $this->feedbackPercentage[1],
             ],
             (object) [
                 'title' => 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik',
-                'percentage' => 0,
+                'percentage' => $this->feedbackPercentage[2],
             ],
             (object) [
                 'title' => 'Soal atau gambar tidak muncul dengan sempurna',
-                'percentage' => 30,
+                'percentage' => $this->feedbackPercentage[3],
             ],
             (object) [
                 'title' => 'Kesulitan mengirim jawaban atau menyelesaikan tes',
-                'percentage' => 10,
+                'percentage' => $this->feedbackPercentage[4],
             ],
             (object) [
                 'title' => 'Koneksi terputus atau tidak stabil',
-                'percentage' => 80,
+                'percentage' => $this->feedbackPercentage[5],
             ],
             (object) [
                 'title' => 'Aplikasi lambat saat membuka soal',
-                'percentage' => 20,
+                'percentage' => $this->feedbackPercentage[6],
             ],
             (object) [
                 'title' => 'Tombol atau navigasi tidak berfungsi',
-                'percentage' => 0,
+                'percentage' => $this->feedbackPercentage[7],
             ],
         ];
     }
@@ -73,6 +88,11 @@ class PsychologyUIDashboard extends Component
     public function goToProject()
     {
         $this->redirectRoute('projects', navigate: true);
+    }
+
+    public function goToProjectDetail($id)
+    {
+        $this->redirectRoute('projects/{id}/detail', $id, navigate: true);
     }
 
     public function render()

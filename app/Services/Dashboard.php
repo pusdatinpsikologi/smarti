@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CompanyScheduledTest;
+use App\Models\ParticipantPurchasedTest;
+use App\Models\Project;
+use App\Models\PurchasedTestUser;
+use App\Models\Test;
+use App\Models\TestFeedback;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+
+class Dashboard
+{
+    /**
+     * Create a new class instance.
+     */
+    public function __construct()
+    {
+    }
+
+    public function getAmountOfUsers()
+    {
+        $B2B_user = User::query()->whereNot('company_id', null)->count();
+        $B2C_user = User::query()->where('company_id', null)->count();
+
+        if ($B2B_user > 0 && $B2C_user > 0) {
+            return (object) ['B2B' => $B2B_user, 'B2C' => $B2C_user];
+        }
+
+        return null;
+    }
+
+    public function getTotalProjects()
+    {
+        $total_projects = Project::query()->count();
+        if ($total_projects > 0) {
+            return $total_projects;
+        }
+        return 0;
+    }
+
+    public function getTotalTests()
+    {
+        $total_tests = Test::query()->count();
+
+        if ($total_tests > 0) {
+            return $total_tests;
+        }
+
+        return 0;
+    }
+
+    public function getLatestProject()
+    {
+        $latest_project = Project::query()->latest()->first();
+
+        if ($latest_project != null) {
+            return (object) [
+                'id' => $latest_project->app_id,
+                'thumbnail' => $latest_project->thumbnail,
+                'name' => $latest_project->name,
+                'code' => $latest_project->code,
+                'company' => $latest_project->companies
+                    ->transform(
+                        fn($company) => (object) [
+                            'id' => $company->app_id,
+                            'name' => $company->name,
+                        ]
+                    )
+                    ->all(),
+            ];
+        }
+
+        return null;
+    }
+
+    public function getLatestTest()
+    {
+        $participant = Auth::user();
+
+        $latest_test = PurchasedTestUser::with('purchasedTest')
+            ->whereNot('status', 'done')
+            ->where('user_id', $participant->id)
+            ->latest()
+            ->first();
+
+        if ($latest_test != null) {
+            return (object) [
+                'id' => $latest_test->app_id,
+                'thumbnail' => $latest_test->purchasedTest->thumbnail,
+                'name' => $latest_test->purchasedTest->name,
+                'description' => $latest_test->purchasedTest->description,
+                'start_time' => $latest_test->purchasedTest->start_date,
+                'end_time' => $latest_test->purchasedTest->end_date,
+            ];
+        }
+
+        return null;
+    }
+
+    public function getLatestDigitalPsychotest()
+    {
+        $companyId = Auth::user()->companies->id;
+        $digital_psychotest_query = CompanyScheduledTest::with('scheduledTests.tests')
+            ->where('company_id', $companyId)
+            ->latest()
+            ->first();
+
+        if ($digital_psychotest_query != null) {
+            return (object) [
+                'id' => $digital_psychotest_query->app_id,
+                'thumbnail' => $digital_psychotest_query->scheduledTests->tests->pluck('thumbnail')->first(),
+                'name' => $digital_psychotest_query->scheduledTests->tests->pluck('name')->first(),
+                'description' => $digital_psychotest_query->scheduledTests->tests->pluck('description')->first(),
+                'start_time' => $digital_psychotest_query->scheduledTests->start_date,
+                'end_time' => $digital_psychotest_query->scheduledTests->end_date,
+            ];
+        }
+
+        return null;
+    }
+
+    public function getTotalClient()
+    {
+        $all_client = User::query()->count();
+        if ($all_client > 0) {
+            return $all_client;
+        }
+        return 0;
+    }
+
+    public function getTotalRespondents()
+    {
+        $all_respondents = TestFeedback::query()->count();
+        if ($all_respondents > 0) {
+            return $all_respondents;
+        }
+        return 0;
+    }
+
+    public function getTotalParticipants()
+    {
+        $purchased_test_user_query = PurchasedTestUser::query()->count();
+        $participant_purchased_test_query = ParticipantPurchasedTest::query()->count();
+
+        $total_participants = $purchased_test_user_query + $participant_purchased_test_query;
+
+        if ($total_participants > 0) {
+            return $total_participants;
+        }
+
+        return 0;
+    }
+
+    public function countFeedbackName($feedback_list, $feedback_name)
+    {
+        $count = array_reduce(
+            $feedback_list,
+            function ($carry, $array) use ($feedback_name) {
+                return $carry + count(array_filter($array, fn($value) => $value === $feedback_name));
+            },
+            0
+        );
+
+        if ($count > 0) {
+            return $count;
+        }
+
+        return 0;
+    }
+
+    public function getFeedbackPercentage()
+    {
+        $feedback_list = TestFeedback::query()->pluck('technical_problems')->all();
+        return [
+            $this->countFeedbackName($feedback_list, 'Aplikasi Crash atau keluar tiba-tiba'),
+            $this->countFeedbackName($feedback_list, 'Layar tidak responsif (tidak bisa di-klik atau scroll)'),
+            $this->countFeedbackName($feedback_list, 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik'),
+            $this->countFeedbackName($feedback_list, 'Soal atau gambar tidak muncul dengan sempurna'),
+            $this->countFeedbackName($feedback_list, 'Kesulitan mengirim jawaban atau menyelesaikan tes'),
+            $this->countFeedbackName($feedback_list, 'Koneksi terputus atau tidak stabil'),
+            $this->countFeedbackName($feedback_list, 'Aplikasi lambat saat membuka soal'),
+            $this->countFeedbackName($feedback_list, 'Tombol atau navigasi tidak berfungsi'),
+        ];
+    }
+}

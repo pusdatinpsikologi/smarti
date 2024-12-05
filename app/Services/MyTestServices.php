@@ -279,24 +279,4 @@ class MyTestServices
         }
         return true;
     }
-
-    public function getLatestTest()
-    {
-        $participant = Auth::user();
-
-        $latest_test = PurchasedTestUser::with('purchasedTest')
-            ->whereNot('status', 'done')
-            ->where('user_id', $participant->id)
-            ->latest()
-            ->first();
-
-        return (object) [
-            'id' => $latest_test->app_id,
-            'thumbnail' => $latest_test->purchasedTest->thumbnail,
-            'name' => $latest_test->purchasedTest->name,
-            'description' => $latest_test->purchasedTest->description,
-            'start_time' => $latest_test->purchasedTest->start_date,
-            'end_time' => $latest_test->purchasedTest->end_date,
-        ];
-    }
 }

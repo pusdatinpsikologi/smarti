@@ -4,49 +4,52 @@
             <div class="flex w-full items-end justify-between">
                 <div class="flex">
                     <x-icon-briefcase class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                    <p class="text-sm text-[#1F2937]">Proyek Terbaru</p>
+                    <p class="text-sm text-[#1F2937]">{{ __('Proyek Terbaru') }}</p>
                 </div>
                 <span class="cursor-pointer text-xs text-blue-ui underline" wire:click="goToProject">
                     {{ __('Lihat Semua Proyek') }}
                 </span>
             </div>
-            <div class="mt-5 flex w-[316px] flex-col overflow-hidden rounded-xl">
-                <div class="h-[200px] w-full overflow-hidden rounded-xl">
-                    <img
-                        src="/private/thumbnails/career-interest-test.jpg"
-                        alt="thumbnail test"
-                        class="h-full w-full object-cover"
-                    />
-                </div>
 
-                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden">
-                    <div class="mt-5">
-                        <h1 class="text-base font-semibold">
-                            {{-- {{ $test->name }} --}}
-                            Tes Minat Karir
-                        </h1>
-                        <p class="mt-[10px] text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
-                        <p class="text-xs font-normal text-secondary-gray">Pt. Unilever Indonesia</p>
+            @if ($this->latest_project !== null)
+                <div class="mt-5 flex w-[316px] flex-col overflow-hidden rounded-xl">
+                    <div class="h-[200px] w-full overflow-hidden rounded-xl">
+                        <img
+                            src="{{ $this->latest_project->thumbnail }}"
+                            alt="thumbnail test"
+                            class="h-full w-full object-cover"
+                        />
                     </div>
-                    <p class="text-sm font-normal text-secondary-gray">
-                        {{-- {{ $test->description }} --}}
-                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
-                        kemampuan verbal, numerik, dan spasial.
-                    </p>
-                    <div class="h-[1px] w-full bg-gray-200"></div>
 
-                    {{-- btootm --}}
-                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <x-buttons.primary-button
-                            type="button"
-                            :disabled="true"
-                            class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
-                        >
-                            Detil Proyek
-                        </x-buttons.primary-button>
+                    <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden">
+                        <div class="mt-5">
+                            <h1 class="text-base font-semibold">
+                                {{ $this->latest_project->name }}
+                            </h1>
+                            <p class="mt-[10px] text-sm font-normal text-secondary-gray">
+                                {{ $this->latest_project->code }}
+                            </p>
+                            @foreach ($latest_project->company as $company)
+                                <p class="text-sm text-secondary-gray" wire:key="{{ $company->id }}">
+                                    {{ $company->name }}
+                                </p>
+                            @endforeach
+                        </div>
+
+                        <div class="h-[1px] w-full bg-gray-200"></div>
+
+                        <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                            <x-buttons.primary-button
+                                type="button"
+                                wire:click="goToProjectDetail('{{ $latest_project->id }}')"
+                                class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                            >
+                                Detil Proyek
+                            </x-buttons.primary-button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
         </div>
         <div class="flex-1">
             <div class="flex w-full items-end justify-between">
@@ -162,16 +165,22 @@
             </div>
             <div class="mt-[50px] flex h-[100px] w-full">
                 <div class="flex grow flex-col items-center justify-center">
-                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">10</h1>
-                    <p class="text-sm font-medium tracking-wider">Total Proyek</p>
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
+                        {{ $total_projects }}
+                    </h1>
+                    <p class="text-sm font-medium tracking-wider">{{ __('Total Proyek') }}</p>
                 </div>
                 <div class="flex grow flex-col items-center justify-center">
-                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">32</h1>
-                    <p class="text-sm font-medium tracking-wider">Total Tes</p>
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
+                        {{ $total_tests }}
+                    </h1>
+                    <p class="text-sm font-medium tracking-wider">{{ __('Total Tes') }}</p>
                 </div>
                 <div class="flex grow flex-col items-center justify-center">
-                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">173</h1>
-                    <p class="text-sm font-medium tracking-wider">Total Klien</p>
+                    <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
+                        {{ $total_client }}
+                    </h1>
+                    <p class="text-sm font-medium tracking-wider">{{ __('Total Klien') }}</p>
                 </div>
             </div>
         </div>
@@ -241,16 +250,19 @@
 
     <div class="flex h-[100px] w-full justify-center gap-x-[60px]">
         <div class="flex flex-col items-center justify-center">
-            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">210</h1>
-            <p class="text-sm font-medium tracking-wider">Total Responden</p>
+            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
+                {{ $total_respondents }}
+            </h1>
+            <p class="text-sm font-medium tracking-wider">{{ __('Total Responden') }}</p>
         </div>
         <div class="flex flex-col items-center justify-center">
-            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">578</h1>
+            <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
+                {{ $total_participants }}
+            </h1>
             <p class="text-sm font-medium tracking-wider">Total Peserta</p>
         </div>
     </div>
-    @foreach ($this->feedbackPercentage as $item)
-        {{-- percentage --}}
+    @foreach ($this->feedbackList as $item)
         <div class="w-full">
             <div class="flex w-full justify-between">
                 <p class="text-sm text-[#1F2937]">{{ $item->title }}</p>
@@ -259,7 +271,7 @@
             <div class="mt-[10px] h-[10px] w-full overflow-hidden rounded-full bg-medium-gray">
                 <div
                     class="h-full rounded-full bg-blue-ui"
-                    style="width: {{ $item->percentage == 0 ? 10 . 'px' : $item->percentage . '%' }}"
+                    style="width: {{ $item->percentage == 0 ? 0 . 'px' : $item->percentage . '%' }}"
                 ></div>
             </div>
         </div>

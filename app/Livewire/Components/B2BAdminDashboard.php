@@ -3,12 +3,12 @@
 namespace App\Livewire\Components;
 
 use App\Services\DateService;
-use App\Services\MyTestServices;
+use App\Services\Dashboard;
 use Livewire\Component;
 
 class B2BAdminDashboard extends Component
 {
-    private $myTestServices;
+    private $dashboardService;
     private $dateService;
 
     public $isB2B;
@@ -19,14 +19,24 @@ class B2BAdminDashboard extends Component
 
     public function boot()
     {
-        $this->myTestServices = new MyTestServices();
+        $this->dashboardService = new Dashboard();
         $this->dateService = new DateService();
     }
 
     public function mount()
     {
-        $this->latest_test = $this->myTestServices->getLatestTest();
-        $this->isAvailable = true;
+        $this->getLatestTest();
+    }
+
+    public function getLatestTest()
+    {
+        if ($this->isB2B) {
+            $this->latest_test = $this->dashboardService->getLatestDigitalPsychotest();
+        }
+
+        if ($this->isB2C) {
+            $this->latest_test = $this->dashboardService->getLatestTest();
+        }
     }
 
     public function goToTestPage()
@@ -52,7 +62,13 @@ class B2BAdminDashboard extends Component
 
     public function goToTestDetail($id)
     {
-        $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
+        if ($this->isB2B) {
+            $this->redirectRoute('digital-psychotest', navigate: true);
+        }
+
+        if ($this->isB2C) {
+            $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
+        }
     }
 
     public function render()
