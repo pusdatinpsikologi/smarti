@@ -76,13 +76,6 @@
                                             },
                                         ],
                                     },
-                                    options: {
-                                        plugins: {
-                                            tooltip: {
-                                                enabled: false,
-                                            },
-                                        },
-                                    },
                                 })
                             "
                         >
@@ -148,11 +141,6 @@
                                                 display: false,
                                                 offset: true,
                                             },
-                                        },
-                                    },
-                                    plugins: {
-                                        legend: {
-                                            display: false,
                                         },
                                     },
                                 },
