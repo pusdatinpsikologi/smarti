@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Questions\CreateEssay;
+use App\DTO\Questions\CreateLikertScale;
 use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\Enums\QuestionLevel;
@@ -171,7 +172,7 @@ class QuestionServices
         return $all_scales;
     }
 
-    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
+    public function getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)
     {
         $questions = Question::query()->get()->all();
         $all_category = [];
@@ -183,12 +184,24 @@ class QuestionServices
                     $all_category[] = $item->item_code;
                 }
 
-                if (
-                    isset($item->item_code) &&
-                    str_contains($item->item_code, $category_prefix) &&
-                    str_contains($item->item_code, $scale_prefix)
-                ) {
-                    $all_scales[] = $item->item_code;
+                if (strlen($category_prefix) === 1) {
+                    if (
+                        isset($item->item_code) &&
+                        substr($item->item_code, -1) === 'L' &&
+                        str_contains($item->item_code, $scale_prefix)
+                    ) {
+                        $all_scales[] = $item->item_code;
+                    }
+                }
+
+                if (strlen($category_prefix) === 2) {
+                    if (
+                        isset($item->item_code) &&
+                        str_contains($item->item_code, $category_prefix) &&
+                        str_contains($item->item_code, $scale_prefix)
+                    ) {
+                        $all_scales[] = $item->item_code;
+                    }
                 }
             }
         }
@@ -202,10 +215,43 @@ class QuestionServices
         $category_prefix_latest = $this->getTheNumberFromCategoryPrefix($latest_category_prefix);
         $scale_prefix_latest = $this->getTheNumberFromScalePrefix($latest_scale_prefix, $scale_prefix);
 
+        return (object) [
+            'category' => $category_prefix_latest,
+            'scale' => $scale_prefix_latest,
+        ];
+    }
+
+    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
+    {
+        $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
+        $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
+
         $latest_ipsative_activity_prefix =
             $category_prefix . $category_prefix_latest + 1 . '_' . $scale_prefix . $scale_prefix_latest + 1;
 
         return $latest_ipsative_activity_prefix;
+    }
+
+    public function getLatestNormativeActivityPerceivedPrefix($category_prefix, $scale_prefix)
+    {
+        $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
+        $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
+
+        $latest_normative_activity_perceived_prefix =
+            $category_prefix . $category_prefix_latest + 1 . '_' . $scale_prefix . $scale_prefix_latest + 1 . '_L';
+
+        return $latest_normative_activity_perceived_prefix;
+    }
+
+    public function getLatestNormativeOccupationPrefix($category_prefix, $scale_prefix)
+    {
+        $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
+        $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
+
+        $latest_normative_occupation_prefix =
+            $category_prefix . $category_prefix_latest + 1 . '_' . $scale_prefix . $scale_prefix_latest + 1;
+
+        return $latest_normative_occupation_prefix;
     }
 
     public function getTheNumberFromCategoryPrefix($item_code)
@@ -218,6 +264,12 @@ class QuestionServices
     {
         $scale_prefix_position = strpos($item_code, $scale);
         $scale_prefix = substr($item_code, $scale_prefix_position + 2);
+
+        if (strlen($scale_prefix) > 1) {
+            $scale_prefix = substr($scale_prefix, 0, 1);
+            return $scale_prefix;
+        }
+
         return $scale_prefix;
     }
 
@@ -304,6 +356,30 @@ class QuestionServices
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
             'description' => '',
+        ]);
+
+        return $new_mostleast_question;
+    }
+
+    public function createLikertScaleQuestion(CreateLikertScale $formData)
+    {
+        $mapped_choices = array_map(function ($item) {
+            return (object) [
+                'id' => $this->randomizeService->setCuid2(15),
+                'text' => $item->item_name,
+                'item_code' => $item->item_code,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+        ];
+
+        $new_mostleast_question = Question::query()->create([
+            'code' => $this->generateQuestionCode($formData->questionType),
+            'choices' => $choices,
+            'description' => '',
+            'settings' => $formData->settings,
         ]);
 
         return $new_mostleast_question;

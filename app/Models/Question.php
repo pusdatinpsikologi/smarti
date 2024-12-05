@@ -20,7 +20,7 @@ class Question extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section'];
+    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section', 'settings'];
 
     protected function level(): Attribute
     {
@@ -37,6 +37,7 @@ class Question extends Model
     {
         return [
             'choices' => 'array',
+            'settings' => 'array',
             'description' => CleanHtml::class,
         ];
     }
