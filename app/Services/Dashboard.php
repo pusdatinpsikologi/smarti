@@ -6,6 +6,7 @@ use App\Models\CompanyScheduledTest;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\Project;
 use App\Models\PurchasedTestUser;
+use App\Models\ScheduledTest;
 use App\Models\Test;
 use App\Models\TestFeedback;
 use App\Models\User;
@@ -129,6 +130,32 @@ class Dashboard
             return $all_client;
         }
         return 0;
+    }
+
+    public function getFavoriteTest()
+    {
+        $favorite_test_query = ScheduledTest::with(['users', 'companies', 'tests'])
+            ->whereHas('users', function ($query) {
+                $query->where('is_favorite', true);
+            })
+            ->orWhereHas('companies', function ($query) {
+                $query->where('is_favorite', true);
+            })
+            ->get()
+            ->all();
+
+        if ($favorite_test_query !== null) {
+            $favorite_test = array_map(function ($favorite_test) {
+                return (object) [
+                    'id' => $favorite_test->app_id,
+                    'thumbnail' => $favorite_test->tests->first()->thumbnail,
+                    'name' => $favorite_test->tests->first()->name,
+                    'description' => $favorite_test->tests->first()->description,
+                ];
+            }, $favorite_test_query);
+
+            return $favorite_test;
+        }
     }
 
     public function getTotalRespondents()

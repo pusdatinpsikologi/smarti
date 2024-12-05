@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CompanyScheduledTest;
 use App\Models\ScheduledTest;
 use App\Models\ScheduledTestUser;
+use COM;
 use Illuminate\Support\Facades\Auth;
 
 class DigitalPsychotestService
@@ -18,10 +19,11 @@ class DigitalPsychotestService
         $this->userService = new UserPermissionsService();
     }
 
-    public function getScheduledTestObject($scheduled_test)
+    public function getScheduledTestObject($scheduled_test_id, $scheduled_test, $is_favorite)
     {
         return (object) [
-            'id' => $scheduled_test->app_id,
+            'id' => $scheduled_test_id,
+            'scheduled_parent_test_id' => $scheduled_test->app_id,
             'name' => $scheduled_test->tests->pluck('name')->first(),
             'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
             'description' => $scheduled_test->tests->pluck('description')->first(),
@@ -31,6 +33,7 @@ class DigitalPsychotestService
             'price' => $scheduled_test->basic_price,
             'price_category' => $scheduled_test->pricing_category,
             'package_test_id' => $scheduled_test->package_test_id,
+            'is_favorite' => $is_favorite,
         ];
     }
 
@@ -43,10 +46,11 @@ class DigitalPsychotestService
 
             $digital_psychotest_query = ScheduledTestUser::with('scheduledTests.tests')
                 ->where('user_id', $userId)
+                ->orderBy('updated_at', 'desc')
                 ->paginate(20);
 
             $digital_psychotest = collect($digital_psychotest_query->items())->transform(
-                fn($item) => $this->getScheduledTestObject($item->scheduledTests)
+                fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
             );
 
             $list_of_digital_psychotest = (object) [
@@ -65,10 +69,11 @@ class DigitalPsychotestService
 
             $digital_psychotest_query = CompanyScheduledTest::with('scheduledTests.tests')
                 ->where('company_id', $companyId)
+                ->orderBy('updated_at', 'desc')
                 ->paginate(20);
 
             $digital_psychotest = collect($digital_psychotest_query->items())->transform(
-                fn($item) => $this->getScheduledTestObject($item->scheduledTests)
+                fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
             );
 
             $list_of_digital_psychotest = (object) [
@@ -145,5 +150,23 @@ class DigitalPsychotestService
         ];
 
         return $scheduled_test;
+    }
+
+    public function setFavoriteTest($scheduled_test_id)
+    {
+        $companyId = Auth::user()->companies->id;
+
+        if ($companyId) {
+            $company_scheduled_test = CompanyScheduledTest::query()
+                ->where('company_id', $companyId)
+                ->where('app_id', $scheduled_test_id)
+                ->first();
+
+            $company_scheduled_test->update(['is_favorite' => !$company_scheduled_test->is_favorite]);
+            if ($company_scheduled_test->is_favorite) {
+                return true;
+            }
+            return false;
+        }
     }
 }

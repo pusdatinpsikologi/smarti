@@ -184,45 +184,70 @@
             {{ __('Lihat Semua Tes') }}
         </span>
     </div>
-    <div class="flex w-full gap-x-[30px]">
-        {{-- card --}}
-        @for ($i = 0; $i < 3; $i++)
-            <div class="mt-5 flex grow flex-col overflow-hidden rounded-xl border bg-white">
-                <div class="h-[225px] w-full">
-                    <img
-                        src="/private/thumbnails/career-interest-test.jpg"
-                        alt="thumbnail test"
-                        class="h-full w-full object-cover"
-                    />
-                </div>
 
-                <div class="flex flex-1 flex-col gap-y-[16px] overflow-hidden p-5">
-                    <h1 class="text-base font-semibold">
-                        {{-- {{ $test->name }} --}}
-                        Tes Minat Karir
-                    </h1>
+    @if (! empty($favorite_test))
+        <div class="flex h-auto w-full flex-wrap gap-y-6 font-inter">
+            <div class="flex h-auto w-full flex-wrap gap-x-[30px] gap-y-6 font-inter">
+                @foreach ($favorite_test as $favorite_test)
+                    <div
+                        class="flex w-[320px] flex-col overflow-hidden rounded-lg border bg-white"
+                        wire:key="{{ $favorite_test->id }}"
+                    >
+                        <div class="h-[200px] w-full">
+                            <img
+                                src="{{ $favorite_test->thumbnail }}"
+                                alt="thumbnail test"
+                                class="h-full w-full object-cover"
+                            />
+                        </div>
 
-                    <p class="text-sm font-normal text-secondary-gray">
-                        {{-- {{ $test->description }} --}}
-                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
-                        kemampuan verbal, numerik, dan spasial.
-                    </p>
-                    <div class="h-[1px] w-full bg-gray-200"></div>
+                        <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                            <div class="flex justify-between">
+                                <h1 class="text-base font-semibold">
+                                    {{ $favorite_test->name }}
+                                </h1>
+                            </div>
 
-                    {{-- btootm --}}
-                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <x-buttons.primary-button
-                            type="button"
-                            :disabled="true"
-                            class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
-                        >
-                            Detil Proyek
-                        </x-buttons.primary-button>
+                            <hr />
+                            <p class="text-justify text-sm font-normal">
+                                {{ $favorite_test->description }}
+                            </p>
+
+                            <div class="h-[1px] w-full bg-gray-200"></div>
+
+                            <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                                <x-buttons.primary-button
+                                    type="button"
+                                    wire:click="goToTestMonitoring"
+                                    class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
+                                >
+                                    {{ __('Detil Tes') }}
+                                </x-buttons.primary-button>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                @endforeach
             </div>
-        @endfor
-    </div>
+        </div>
+    @endif
+
+    @if (empty($favorite_test))
+        <div
+            class="flex h-[450px] w-[316px] flex-col items-center justify-between overflow-hidden rounded-xl border bg-radial-gradient-sky p-7"
+        >
+            <x-icon-header-ui class="h-[38px] w-[118px] self-start text-[#1982D2]" />
+            <x-icon-hero-profile class="h-[213px] w-[213px]" />
+            <a href="/monitoring" wire:navigate>
+                <x-buttons.primary-button
+                    type="button"
+                    :disabled="false"
+                    class="block min-h-10 w-[246px] bg-blue-ui py-3 text-[14px] text-white"
+                >
+                    Lihat Monitoring Tes
+                </x-buttons.primary-button>
+            </a>
+        </div>
+    @endif
 
     {{-- feedback --}}
     <hr />

@@ -27,47 +27,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->favoriteTests = $this->favorite_test_service->getFavoriteTest();
         $this->tabSelected = 'all';
         $this->renderedTests = $this->tabSelected == 'all' ? Session::get('favorite-test') : [];
-        $this->tab = [
-            (object) [
-                'key' => 'all',
-                'label' => 'Semua Tes',
-                'icon' => 'list-todo-white',
-                'counter' => false,
-            ],
-            (object) [
-                'key' => 'available',
-                'label' => 'Available',
-                'icon' => 'clipboard-signature',
-                'counter' => true,
-                'counterColor' => '#DBEAFE',
-                'textCounterColor' => '#1E40AF',
-            ],
-            (object) [
-                'key' => 'done',
-                'label' => 'Done',
-                'icon' => 'check-square',
-                'counter' => true,
-                'counterColor' => '#CCFBF1',
-                'textCounterColor' => '#115E59',
-            ],
-        ];
-        $this->tabSelected = $this->tab[0]->key;
-    }
-
-    #[On('changeTab')]
-    public function changeTab($value)
-    {
-        $this->tabSelected = $value;
-        if ($this->favoriteTests == null) {
-            return;
-        }
-        if ($value == 'all') {
-            $this->renderedTests = $this->favoriteTests;
-            return;
-        }
-        $this->renderedTests = array_filter($this->favoriteTests, function ($test) use ($value) {
-            return $test->status->name == strtoupper($value);
-        });
     }
 
     #[On('search something')]
@@ -76,7 +35,6 @@ new #[Layout('layouts.app')] class extends Component {
         $filteredTests = $this->testService->getTestBySearch($query, $this->favoriteTests);
 
         if ($filteredTests === 'empty') {
-            $this->changeTab($this->selectedTab);
             $this->searchFailed = false;
             return;
         }
@@ -91,13 +49,8 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8">
     <div>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Tes Favorite Anda</h2>
-        {{-- header --}}
         <div class="flex h-auto w-full">
-            {{-- search --}}
             <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-
-            {{-- tab container --}}
-            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </div>
     </div>
     <main class="h-full w-full flex-1">
@@ -111,7 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
         @elseif ($this->searchFailed)
             <p>Test yang anda cari tidak tersedia!</p>
         @else
-            <livewire:components.available-card :available-tests="$this->renderedTests" :inFavourite="true" />
+            {{-- <livewire:components.available-card :available-tests="$this->renderedTests" :inFavourite="true" /> --}}
         @endif
     </main>
 </div>

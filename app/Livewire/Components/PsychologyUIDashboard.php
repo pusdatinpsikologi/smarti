@@ -17,6 +17,7 @@ class PsychologyUIDashboard extends Component
     public int $total_tests;
     public $latest_project;
     public $total_client;
+    public $favorite_test;
     public $total_respondents;
     public $total_participants;
     public $feedbackList;
@@ -40,6 +41,7 @@ class PsychologyUIDashboard extends Component
 
         $this->latest_project = $this->dashboardService->getLatestProject();
         $this->total_client = $this->dashboardService->getTotalClient();
+        $this->favorite_test = $this->dashboardService->getFavoriteTest();
         $this->total_respondents = $this->dashboardService->getTotalRespondents();
         $this->total_participants = $this->dashboardService->getTotalParticipants();
         $this->feedbackPercentage = $this->dashboardService->getFeedbackPercentage();

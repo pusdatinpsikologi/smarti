@@ -32,11 +32,11 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
+<div class="flex h-screen w-full flex-col overflow-y-auto">
     <h2 class="p-8 font-quicksand text-3xl font-bold">
         {{ __('Psikotes Digital') }}
     </h2>
-    <div class="flex flex-col gap-[30px] px-8">
+    <div class="flex h-full w-full flex-1 flex-col gap-[30px] px-8">
         @if ($this->availableTests->total_tests === 0)
             <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
                 <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Tes Psikologi</p>
@@ -47,7 +47,11 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->availableTests->total_tests > 0)
             <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
 
-            <livewire:components.available-card :available-tests="$this->availableTests" />
+            <div class="flex gap-[30px]">
+                @foreach ($this->availableTests->tests as $test)
+                    <livewire:components.available-card :test="$test" />
+                @endforeach
+            </div>
         @endif
     </div>
 </div>

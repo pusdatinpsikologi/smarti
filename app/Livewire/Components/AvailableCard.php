@@ -3,25 +3,32 @@
 namespace App\Livewire\Components;
 
 use App\Services\DateService;
-use App\Services\FavoriteTestService;
+use App\Services\DigitalPsychotestService;
 use Livewire\Component;
 use Livewire\Attributes\Reactive;
 
 class AvailableCard extends Component
 {
-    private $favorite_test_service;
+    private $digital_psychotest_service;
     private $dateService;
 
     #[Reactive]
-    public $availableTests = [];
+    public $test;
 
     public $inFavourite = false;
     public $disableFavourite = false;
 
+    public $fillColor;
+
     public function boot()
     {
-        $this->favorite_test_service = new FavoriteTestService();
+        $this->digital_psychotest_service = new DigitalPsychotestService();
         $this->dateService = new DateService();
+    }
+
+    public function mount()
+    {
+        $this->fillColor = $this->test->is_favorite ? '#1982D2' : 'none';
     }
 
     public function getScheduledDate()
@@ -46,8 +53,8 @@ class AvailableCard extends Component
 
     public function setFavoriteTest(string $testId)
     {
-        $this->favorite_test_service->setFavoriteTest($testId);
-        $this->js('window.location.reload()');
+        $isFavorite = $this->digital_psychotest_service->setFavoriteTest($testId);
+        $this->fillColor = $isFavorite ? '#1982D2' : 'none';
     }
 
     public function render()
