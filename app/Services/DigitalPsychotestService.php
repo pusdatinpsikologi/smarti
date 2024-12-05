@@ -37,7 +37,7 @@ class DigitalPsychotestService
         ];
     }
 
-    public function getAllDigitalPsychotest()
+    public function getAllDigitalPsychotest($query_params = null)
     {
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
 
@@ -45,6 +45,11 @@ class DigitalPsychotestService
             $userId = Auth::user()->id;
 
             $digital_psychotest_query = ScheduledTestUser::with('scheduledTests.tests')
+                ->when($query_params, function ($query) use ($query_params) {
+                    $query->whereHas('scheduledTests.tests', function ($query) use ($query_params) {
+                        $query->whereLike('name', '%' . $query_params . '%');
+                    });
+                })
                 ->where('user_id', $userId)
                 ->orderBy('updated_at', 'desc')
                 ->paginate(20);
@@ -68,6 +73,11 @@ class DigitalPsychotestService
             $companyId = Auth::user()->companies->id;
 
             $digital_psychotest_query = CompanyScheduledTest::with('scheduledTests.tests')
+                ->when($query_params, function ($query) use ($query_params) {
+                    $query->whereHas('scheduledTests.tests', function ($query) use ($query_params) {
+                        $query->whereLike('name', '%' . $query_params . '%');
+                    });
+                })
                 ->where('company_id', $companyId)
                 ->orderBy('updated_at', 'desc')
                 ->paginate(20);
@@ -154,16 +164,29 @@ class DigitalPsychotestService
 
     public function setFavoriteTest($scheduled_test_id)
     {
-        $companyId = Auth::user()->companies->id;
+        $user_query = Auth::user();
 
-        if ($companyId) {
+        if ($user_query->companies !== null) {
             $company_scheduled_test = CompanyScheduledTest::query()
-                ->where('company_id', $companyId)
+                ->where('company_id', $user_query->companies->id)
                 ->where('app_id', $scheduled_test_id)
                 ->first();
 
             $company_scheduled_test->update(['is_favorite' => !$company_scheduled_test->is_favorite]);
             if ($company_scheduled_test->is_favorite) {
+                return true;
+            }
+            return false;
+        }
+
+        if ($user_query->companies === null) {
+            $scheduled_test_user = ScheduledTestUser::query()
+                ->where('user_id', $user_query->id)
+                ->where('app_id', $scheduled_test_id)
+                ->first();
+
+            $scheduled_test_user->update(['is_favorite' => !$scheduled_test_user->is_favorite]);
+            if ($scheduled_test_user->is_favorite) {
                 return true;
             }
             return false;

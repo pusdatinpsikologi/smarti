@@ -5,7 +5,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use App\Services\DateService;
-use App\Services\UserService;
+use App\Services\UserPermissionsService;
 use App\Services\PurchasedTestServices;
 use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
@@ -14,7 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public string $testId;
 
-    private $userService;
+    private $userPermissionService;
     private $dateService;
     public $B2BRoles;
     private $digitalPsychotestService;
@@ -27,12 +27,12 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot(
         DigitalPsychotestService $digitalPsychotestService,
         DateService $dateService,
-        UserService $userService,
+        UserPermissionsService $userPermissionService,
         PurchasedTestServices $purchasedTestService,
     ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
-        $this->userService = $userService;
+        $this->userPermissionService = $userPermissionService;
         $this->purchasedTestService = $purchasedTestService;
     }
 
@@ -54,8 +54,8 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->quantity = 0;
-        $this->B2BRoles = array_intersect($this->userService->getRoleName(), ['B2B Admin', 'B2B User']);
+        $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $this->quantity = $this->B2BRoles ? 0 : 1;
     }
 
     #[On('back to previous page')]
@@ -283,7 +283,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex gap-4">
                     @if (! empty($B2BRoles))
                         <div
-                            class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm"
+                            class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
                             wire:click="minusQuantity"
                         >
                             <x-icon-minus-counter />
@@ -294,7 +294,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (! empty($B2BRoles))
                         <div
-                            class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm"
+                            class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
                             wire:click="addQuantity"
                         >
                             <x-icon-plus-counter />

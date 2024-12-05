@@ -55,7 +55,7 @@ class MyTestServices
 
     public function getMyTest($testStatus = null, $query_params = null)
     {
-        $purchased_test_query = PurchasedTestUser::with(['purchasedTest', 'testFeedback'])
+        $purchased_test_query = PurchasedTestUser::with(['purchasedTest.scheduledTests.users', 'testFeedback'])
             ->whereHas('purchasedTest', function ($query) use ($query_params) {
                 if ($query_params) {
                     $query->where('name', $query_params);
@@ -79,6 +79,8 @@ class MyTestServices
                     'status' => $purchased_test->status,
                     'duration' => $purchased_test->purchasedTest->duration,
                     'feedback_status' => $purchased_test->testFeedback ? 'reviewed' : 'unreviewed',
+                    'is_favorite' => $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
+                        ->is_favorite,
                 ]
             )
             ->all();

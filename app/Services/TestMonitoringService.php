@@ -152,11 +152,14 @@ class TestMonitoringService
             'next_page_url' => $paginated_all_participants->nextPageUrl(),
         ];
 
+        $company_name =
+            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
+
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
-            'company_name' => $purchased_test_query->companies->first()->name,
+            'company_name' => $company_name,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,

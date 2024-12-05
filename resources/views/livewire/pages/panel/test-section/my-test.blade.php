@@ -157,10 +157,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         <h1 class="text-base font-semibold">
                                             {{ $test->name }}
                                         </h1>
-                                        <button>
+                                        <button disabled>
                                             <x-bookmark-svg
                                                 stroke="#1982D2"
-                                                fill="none"
+                                                fill="{{$test->is_favorite ? '#1982D2' : 'none'}}"
                                                 width="20px"
                                                 height="20px"
                                                 cursor="default"

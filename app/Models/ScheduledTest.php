@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Imports\Projects;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -45,6 +44,7 @@ class ScheduledTest extends Model
     {
         return $this->belongsToMany(User::class, 'scheduled_test_users')
             ->using(ScheduledTestUser::class)
+            ->withPivot('is_favorite')
             ->withTimestamps();
     }
 

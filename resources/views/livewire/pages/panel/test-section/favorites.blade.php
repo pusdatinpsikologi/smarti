@@ -6,65 +6,219 @@ use Illuminate\Support\Facades\Session;
 use App\Services\FavoriteTestService;
 use App\Services\MyTestServices;
 use Livewire\Attributes\On;
+use App\Services\DateService;
+use App\Services\DigitalPsychotestService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $favorite_test_service;
-    private $testService;
     public $favoriteTests = [];
-    public $renderedTests = [];
-    public $tab;
-    public $tabSelected;
-    public $searchFailed = false;
+    public $fillColor = [];
 
     public function boot()
     {
         $this->favorite_test_service = new FavoriteTestService();
-        $this->testService = new MyTestServices();
+        $this->digital_psychotest_service = new DigitalPsychotestService();
+        $this->dateService = new DateService();
     }
 
     public function mount()
     {
-        $this->favoriteTests = $this->favorite_test_service->getFavoriteTest();
-        $this->tabSelected = 'all';
-        $this->renderedTests = $this->tabSelected == 'all' ? Session::get('favorite-test') : [];
+        $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();
+        $this->setFillFavorite();
+    }
+
+    public function setFillFavorite()
+    {
+        if (! empty($this->favoriteTests->tests)) {
+            foreach ($this->favoriteTests->tests as $index => $test) {
+                $this->fillColor[$index] = $test->is_favorite ? '#1982D2' : 'none';
+            }
+        }
     }
 
     #[On('search something')]
     function search(string $query)
     {
-        $filteredTests = $this->testService->getTestBySearch($query, $this->favoriteTests);
+        $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest($query);
+    }
 
-        if ($filteredTests === 'empty') {
-            $this->searchFailed = false;
-            return;
+    public function getScheduledDates($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
+    public function getScheduledTimes($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
+    }
+
+    public function setFavoriteTest(string $testId)
+    {
+        $isFavorite = $this->digital_psychotest_service->setFavoriteTest($testId);
+        $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();
+        $this->setFillFavorite();
+    }
+
+    public function moveToPageDetail(string $testType, string $testId)
+    {
+        if ($testType === 'package') {
+            $this->redirectRoute('digital-psychotest/package/{id}/detail', [$testId], navigate: true);
         }
-        if ($filteredTests) {
-            $this->renderedTests = $filteredTests;
-        } else {
-            $this->searchFailed = true;
+        if ($testType === 'regular') {
+            $this->redirectRoute('digital-psychotest/{id}/detail', [$testId], navigate: true);
         }
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8">
+<div class="flex h-screen w-full flex-col gap-[30px] overflow-y-auto pl-8">
     <div>
-        <h2 class="py-8 font-quicksand text-3xl font-bold">Tes Favorite Anda</h2>
+        <h2 class="py-8 font-quicksand text-3xl font-bold">{{ __('Tes Favorite Anda') }}</h2>
         <div class="flex h-auto w-full">
             <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
         </div>
     </div>
-    <main class="h-full w-full flex-1">
-        @if (empty($this->renderedTests))
+
+    <main class="flex h-full w-full flex-1 flex-col">
+        @if (empty($this->favoriteTests->tests))
             <x-flex-empty-data-ui
                 :message="'Anda belum memiliki Psikotes Digital Favorit.'"
                 :icon="'not-found'"
                 :btnMsg="'Lihat Psikotes Digital Lainnya'"
                 :btnLink="'/digital-psychotest'"
             />
-        @elseif ($this->searchFailed)
-            <p>Test yang anda cari tidak tersedia!</p>
-        @else
-            {{-- <livewire:components.available-card :available-tests="$this->renderedTests" :inFavourite="true" /> --}}
+        @endif
+
+        @if (! empty($this->favoriteTests->tests))
+            <div class="flex gap-[30px]">
+                @foreach ($this->favoriteTests->tests as $index => $test)
+                    <div
+                        class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
+                        wire:key="{{ $test->id }}"
+                    >
+                        <div class="h-[200px] w-full">
+                            <img
+                                src="{{ $test->thumbnail }}"
+                                alt="thumbnail test"
+                                class="h-full w-full object-cover"
+                            />
+                        </div>
+
+                        <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
+                            <div class="flex justify-between">
+                                <h1 class="text-base font-semibold">
+                                    {{ $test->name }}
+                                </h1>
+                                <button wire:click="setFavoriteTest('{{ $test->id }}')">
+                                    <x-bookmark-svg
+                                        stroke="#1982D2"
+                                        fill="{{ $fillColor[$index] }}"
+                                        width="20px"
+                                        height="20px"
+                                        cursor="default"
+                                    />
+                                </button>
+                            </div>
+
+                            @if (isset($test?->package_test_id) && count($test?->package_test_id) > 0)
+                                <p class="text-sm font-normal">
+                                    Paket Psikotest untuk {{ $test->name }} ini terdiri dari
+                                    {{ count($test->package_test_id) }} jenis tes.
+                                </p>
+                                @foreach ($test?->package_test_id as $item)
+                                    <div
+                                        class="mb-[5px] w-full overflow-hidden rounded-lg bg-[#F7FBFF] px-3 py-[5px] outline-none outline outline-[#D4E5F5]"
+                                    >
+                                        <p class="mb-[5px] truncate text-sm font-medium">{{ $item->title }}</p>
+                                        <div class="inline-flex items-center">
+                                            <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
+                                            <p class="ms-[5px] text-[10px] font-medium text-[#9CA3AF]">
+                                                {{ $this->getScheduledDates($test->start_time) }}
+                                            </p>
+                                        </div>
+                                        <div class="ms-[15px] inline-flex items-center">
+                                            <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
+                                            <p class="ms-[5px] text-[10px] font-medium text-[#9CA3AF]">
+                                                {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                <hr />
+                            @else
+                                <p class="text-justify text-sm font-normal">
+                                    {{ $test->description }}
+                                </p>
+                                <div class="flex items-center">
+                                    <p class="text-xs font-medium">Jadwal Tes</p>
+                                    <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                                </div>
+                                {{-- mytestcard --}}
+                                <div class="flex h-[48px] w-full items-center justify-between">
+                                    <div class="">
+                                        <div class="mb-[8px] flex">
+                                            <x-icon-calendar-check-2 />
+                                            <p class="ms-[8px] text-sm font-medium">
+                                                {{ $this->getScheduledDates($test->start_time) }}
+                                            </p>
+                                        </div>
+                                        <div class="flex">
+                                            <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                            <p class="ms-[8px] text-sm font-medium">
+                                                {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
+                                </div>
+                                <div class="h-[1px] w-full bg-gray-200"></div>
+                            @endif
+
+                            @if (! isset($test->price))
+                                <a href="/my-test/{{ $test->id }}/detail" wire:navigate>
+                                    <x-buttons.primary-button
+                                        type="button"
+                                        :disabled="false"
+                                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-blue-600"
+                                    >
+                                        Mulai Test
+                                    </x-buttons.primary-button>
+                                </a>
+                            @else
+                                <div class="flex flex-1 items-end justify-between gap-2 font-bold">
+                                    <div
+                                        class="{{ $test->price_category === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
+                                    >
+                                        @if ($test->price_category === 'free')
+                                            <div>
+                                                <s class="text-gray-400">
+                                                    @currency($test->price)
+                                                </s>
+                                                <span>Gratis</span>
+                                            </div>
+                                        @else
+                                            <span class="text-[20px] text-blue-ui">
+                                                @currency($test->price)
+                                            </span>
+                                            <i class="block text-[9px] text-secondary-gray">Belum termasuk Ppn 10%</i>
+                                        @endif
+                                    </div>
+
+                                    <x-buttons.primary-button
+                                        type="button"
+                                        :disabled="false"
+                                        wire:click="moveToPageDetail('{{$test->package_test_id !== null ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
+                                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-blue-600"
+                                    >
+                                        Detail Tes
+                                    </x-buttons.primary-button>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         @endif
     </main>
 </div>
