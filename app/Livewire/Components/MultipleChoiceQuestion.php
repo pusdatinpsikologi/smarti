@@ -6,9 +6,12 @@ use App\DTO\Questions\CreateMultipleChoice;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
+use Livewire\WithFileUploads;
 
 class MultipleChoiceQuestion extends Component
 {
+    use WithFileUploads;
+
     private $questionService;
 
     public $inputs = [];
@@ -58,7 +61,7 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
-            'level' => '',
+            'image' => '',
             'checked' => false,
         ];
 
@@ -98,7 +101,7 @@ class MultipleChoiceQuestion extends Component
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
-            'level' => '',
+            'image' => '',
             'checked' => false,
         ];
     }
@@ -116,8 +119,19 @@ class MultipleChoiceQuestion extends Component
         ];
     }
 
+    public function getImageFileName()
+    {
+        return array_map(function ($input) {
+            $input->image = $input->image->getClientOriginalName();
+        }, $this->inputs);
+    }
+
     public function save()
     {
+        if ($this->selected_choice_type->name === 'Gambar') {
+            $this->getImageFileName();
+        }
+
         $newQuestion = new CreateMultipleChoice(
             $this->selected_question_level->name,
             $this->content,

@@ -25,13 +25,13 @@
         </div>
     </div>
 
-    @if ($selected_choice_type->id === 0)
+    @if ($selected_choice_type->id === '')
         <div class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5">
             <span>Silahkan pilih Tipe Soal</span>
         </div>
     @endif
 
-    @if ($selected_choice_type->id > 0)
+    @if ($selected_choice_type->id === 'Teks')
         <div class="w-full">
             @foreach ($inputs as $index => $input)
                 <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
@@ -62,6 +62,77 @@
                 </div>
             @endforeach
         </div>
+    @endif
+
+    @if ($selected_choice_type->id === 'Gambar')
+        @foreach ($inputs as $index => $input)
+            <label for="image-uploader-{{ $index }}" class="flex w-full flex-col justify-between">
+                <input
+                    id="image-uploader-{{ $index }}"
+                    name="image-uploader-{{ $index }}"
+                    type="file"
+                    hidden
+                    class="hidden"
+                    accept="image/jpg, image/jpeg, image/png"
+                    wire:model="inputs.{{ $index }}.image"
+                />
+
+                <div class="flex gap-5">
+                    <div class="m-auto">
+                        <input
+                            type="checkbox"
+                            wire:model.lazy="inputs.{{ $index }}.checked"
+                            class="h-5 w-5 rounded accent-blue-ui"
+                        />
+                    </div>
+                    <div class="mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
+                        <div class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-white">
+                            @if ($inputs[$index]->image)
+                                <figure class="h-full w-full p-2">
+                                    <img
+                                        src="{{ $inputs[$index]->image->temporaryUrl() }}"
+                                        alt="Image Preview"
+                                        class="h-full w-full rounded-lg object-cover"
+                                    />
+                                </figure>
+                            @else
+                                <x-icon-multiple-choice-empty />
+                            @endif
+                        </div>
+
+                        <div
+                            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                        >
+                            <div class="flex h-full flex-col items-center justify-center">
+                                <figure class="w-[70px]">
+                                    <x-icon-three-cover-image />
+                                </figure>
+                                <p class="mt-5 font-medium text-gray-800">
+                                    Drop your files here or
+                                    <span class="font-semibold text-blue-600">Browse</span>
+                                </p>
+                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="m-auto">
+                        @if ($index === count($inputs) - 1)
+                            <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                                <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                            </x-buttons.primary-button>
+                        @else
+                            <x-buttons.primary-button
+                                wire:click.prevent="removeInput({{ $index }})"
+                                class="border-none bg-transparent"
+                            >
+                                <x-icon-trash-2 class="h-[34px] w-[34px] text-solid-red" />
+                            </x-buttons.primary-button>
+                        @endif
+                    </div>
+                </div>
+            </label>
+        @endforeach
     @endif
 
     <x-buttons.primary-button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="save">
