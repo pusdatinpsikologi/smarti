@@ -147,11 +147,10 @@ new #[Layout('layouts.app')] class extends Component {
                     <h1 class="text-base font-semibold">
                         {{ $test->name }}
                     </h1>
-                    <div class="" wire:click="setFavoriteTest('{{ $test->id }}')">
+                    <div>
                         <x-bookmark-svg
                             stroke="#1982D2"
-                            {{-- fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}" --}}
-                            fill="none"
+                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
                             width="20px"
                             height="20px"
                         />
@@ -219,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
                             <li
-                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                                class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2"
                                 wire:key="{{ $subtest->id }}"
                             >
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
@@ -229,7 +228,6 @@ new #[Layout('layouts.app')] class extends Component {
                     </ul>
 
                     <dt class="font-semibold">Total Waktu</dt>
-
                     <dd>{{ $test->duration }} menit</dd>
                 </dl>
             </div>
@@ -328,7 +326,11 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 Batal
             </button>
-            <x-buttons.primary-button class="block bg-blue-ui px-6 py-3.5 text-white" type="button" wire:click="pay">
+            <x-buttons.primary-button
+                class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-blue-600"
+                type="button"
+                wire:click="pay"
+            >
                 Bayar
             </x-buttons.primary-button>
         </div>

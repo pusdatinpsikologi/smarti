@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\PurchasedTest;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class TestMonitoringService
@@ -18,9 +17,12 @@ class TestMonitoringService
     }
 
     // UNTUK INTERNAL PSIKOLOGI UI
-    public function getPurchasedTestAllParticipant($participant = null)
+    public function getPurchasedTestAllParticipant($query_params = null, $participant = null)
     {
         $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
             ->when($participant, function ($query) use ($participant) {
                 $query
                     ->whereHas('companies', function ($query) use ($participant) {
@@ -60,12 +62,15 @@ class TestMonitoringService
         return $purchased_test_metadata;
     }
 
-    public function getPurchasedTestByCompanyId()
+    public function getPurchasedTestByCompanyId($query_params = null)
     {
         $company_id = Auth::user()->company_id;
         $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
+            })
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
             })
             ->paginate(20);
 
