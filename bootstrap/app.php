@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckB2BAdmin;
 use App\Http\Middleware\CheckIfUserLoggedIn;
+use App\Http\Middleware\CheckSubtestIdOnProgress;
 use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckUserOnboard;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'B2B Admin' => CheckB2BAdmin::class,
             'logged-in-user' => CheckIfUserLoggedIn::class,
             'subtest-status' => CheckSubtestStatus::class,
+            'subtest-on-progress' => CheckSubtestIdOnProgress::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {})

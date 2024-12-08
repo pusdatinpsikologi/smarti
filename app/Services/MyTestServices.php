@@ -234,6 +234,24 @@ class MyTestServices
         return $subtest['isComplete'];
     }
 
+    public function getSubtestIdInProgress(string $purchasedTestId)
+    {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
+        $isEachSubtestComplete = array_filter($purchased_test->subtests, function ($item) {
+            return $item['isComplete'] === true;
+        });
+
+        if (!empty($isEachSubtestComplete)) {
+            foreach ($purchased_test->subtests as $subtest) {
+                if ($subtest['isComplete'] === false) {
+                    return $subtest['id'];
+                }
+            }
+        }
+        return null;
+    }
+
     public function getSubtestByOrder(string $purchasedTestId, int $order)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
