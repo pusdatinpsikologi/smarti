@@ -16,10 +16,14 @@
             <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
                 <p class="text-[14px] font-semibold">Tipe</p>
 
-                <livewire:components.selectbox
-                    :data_source="$questionTypes"
-                    :selected_option="$selected_question_type->name"
-                />
+                <div class="w-[140px]">
+                    <livewire:components.selectbox
+                        :data_source="$questionTypes"
+                        :selected_option="$selected_question_type->name"
+                        :isUseIcon="true"
+                        :disabled="$this->selected_question_level->id === ''"
+                    />
+                </div>
             </div>
         </div>
     </div>
@@ -91,7 +95,14 @@
         <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
             <p class="text-[14px] font-semibold">Tipe</p>
 
-            <livewire:components.selectbox :data_source="$choiceType" :selected_option="$selected_choice_type->name" />
+            <div class="w-[140px]">
+                <livewire:components.selectbox
+                    :data_source="$choiceType"
+                    :selected_option="$selected_choice_type->name"
+                    :isUseIcon="true"
+                    :disabled="$this->selected_question_level->id === ''"
+                />
+            </div>
         </div>
     </div>
 

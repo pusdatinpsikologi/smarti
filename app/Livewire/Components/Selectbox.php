@@ -13,6 +13,8 @@ class Selectbox extends Component
     #[Reactive]
     public $disabled;
 
+    public bool $isUseIcon = false;
+
     #[Reactive]
     public $selected_option;
 
