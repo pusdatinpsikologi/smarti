@@ -279,7 +279,7 @@ class QuestionServices
             return (object) [
                 'id' => $this->randomizeService->setCuid2(15),
                 'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
-                'image_url' => $formData->choiceType === 'Teks' ? null : $item->text,
+                'image_url' => $formData->choiceType === 'Teks' ? null : $item->image,
                 'checked' => $item->checked,
             ];
         }, $formData->choices);
@@ -305,6 +305,7 @@ class QuestionServices
             'code' => $this->generateQuestionCode($formData->questionType),
             'level' => $this->getQuestionLevel($formData->questionLevel),
             'description' => $formData->description,
+            'attachment' => $formData->attachment,
             'choices' => $choices,
             'section' => '',
         ]);

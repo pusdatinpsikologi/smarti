@@ -8,13 +8,83 @@
         />
     </div>
 
-    <div class="relative w-full">
-        <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
-        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+    <div class="w-full">
+        <div class="flex justify-between">
+            <div class="flex items-center justify-center">
+                <p class="text-sm font-semibold">Konten Soal</p>
+            </div>
+            <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold">Tipe</p>
+
+                <livewire:components.selectbox
+                    :data_source="$questionTypes"
+                    :selected_option="$selected_question_type->name"
+                />
+            </div>
+        </div>
     </div>
 
+    @if ($selected_question_type->id === '')
+        <div
+            class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5 text-sm text-black-ui"
+        >
+            <span>Silahkan pilih Tipe Soal</span>
+        </div>
+    @endif
+
+    @if ($selected_question_type->id === 'Teks')
+        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+    @endif
+
+    @if ($selected_question_type->id === 'Gambar')
+        <label for="image-uploader" class="flex w-full flex-col justify-between">
+            <input
+                id="image-uploader"
+                name="image-uploader"
+                type="file"
+                hidden
+                class="hidden"
+                accept="image/jpg, image/jpeg, image/png"
+                wire:model="attachment"
+            />
+
+            <div class="flex gap-5">
+                <div class="mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
+                    <div class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-white">
+                        @if ($attachment)
+                            <figure class="h-full w-full p-2">
+                                <img
+                                    src="{{ $attachment->temporaryUrl() }}"
+                                    alt="Image Preview"
+                                    class="h-full w-full rounded-lg object-cover"
+                                />
+                            </figure>
+                        @else
+                            <x-icon-multiple-choice-empty />
+                        @endif
+                    </div>
+
+                    <div
+                        class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                    >
+                        <div class="flex h-full flex-col items-center justify-center">
+                            <figure class="w-[70px]">
+                                <x-icon-three-cover-image />
+                            </figure>
+                            <p class="mt-5 font-medium text-gray-800">
+                                Drop your files here or
+                                <span class="font-semibold text-blue-600">Browse</span>
+                            </p>
+                            <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </label>
+    @endif
+
     <div class="flex w-full justify-between">
-        <div class="">
+        <div>
             <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
             <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
         </div>
@@ -26,8 +96,10 @@
     </div>
 
     @if ($selected_choice_type->id === '')
-        <div class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5">
-            <span>Silahkan pilih Tipe Soal</span>
+        <div
+            class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5 text-sm text-black-ui"
+        >
+            <span>Silahkan pilih Tipe Jawaban</span>
         </div>
     @endif
 

@@ -17,12 +17,15 @@ class MultipleChoiceQuestion extends Component
     public $inputs = [];
     public $uniqueId = 0;
     public $content;
+    public $attachment;
     public $questionType;
 
     public $questionLevel = [];
+    public $questionTypes = [];
     public $choiceType = [];
 
     public $selected_question_level;
+    public $selected_question_type;
     public $selected_choice_type;
 
     public function boot(QuestionServices $questionServices)
@@ -45,7 +48,7 @@ class MultipleChoiceQuestion extends Component
             ],
         ];
 
-        $this->choiceType = [
+        $this->questionTypes = [
             (object) [
                 'id' => 'Teks',
                 'name' => 'Teks',
@@ -55,6 +58,19 @@ class MultipleChoiceQuestion extends Component
                 'id' => 'Gambar',
                 'name' => 'Gambar',
                 'type' => 'question-type',
+            ],
+        ];
+
+        $this->choiceType = [
+            (object) [
+                'id' => 'Teks',
+                'name' => 'Teks',
+                'type' => 'choice-type',
+            ],
+            (object) [
+                'id' => 'Gambar',
+                'name' => 'Gambar',
+                'type' => 'choice-type',
             ],
         ];
 
@@ -71,10 +87,16 @@ class MultipleChoiceQuestion extends Component
             'type' => 'question-level',
         ];
 
-        $this->selected_choice_type = (object) [
+        $this->selected_question_type = (object) [
             'id' => '',
             'name' => 'Pilih Tipe',
             'type' => 'question-type',
+        ];
+
+        $this->selected_choice_type = (object) [
+            'id' => '',
+            'name' => 'Pilih Tipe',
+            'type' => 'choice-type',
         ];
     }
 
@@ -89,6 +111,13 @@ class MultipleChoiceQuestion extends Component
         }
 
         if ($selectbox_id === 'question-type') {
+            $this->selected_question_type = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'choice-type') {
             $this->selected_choice_type = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
@@ -134,10 +163,11 @@ class MultipleChoiceQuestion extends Component
 
         $newQuestion = new CreateMultipleChoice(
             $this->selected_question_level->name,
-            $this->content,
+            $this->content ?? '',
             $this->questionType,
             $this->selected_choice_type->name,
-            $this->inputs
+            $this->inputs,
+            $this->attachment->getClientOriginalName() ?? null
         );
 
         $this->questionService->createMultipleChoiceQuestion($newQuestion);

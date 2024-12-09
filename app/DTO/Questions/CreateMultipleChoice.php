@@ -12,7 +12,8 @@ class CreateMultipleChoice
         public string $description,
         public string $questionType,
         public string $choiceType,
-        public array $choices
+        public array $choices,
+        public ?string $attachment = null
     ) {
     }
 }
