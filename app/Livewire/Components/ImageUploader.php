@@ -12,12 +12,19 @@ class ImageUploader extends Component
     use WithFileUploads;
 
     public $withPreview = false;
+
     #[Validate('image|max:5000')]
     public $image;
 
     public function uploadedImageTemporary()
     {
         $this->dispatch('the thumbnail is not empty', $this->image->getClientOriginalName());
+    }
+
+    #[On('please upload test thumbnail')]
+    public function storeTestThumbnail()
+    {
+        $this->image->storeAs('private/thumbnails', $this->image->getClientOriginalName());
     }
 
     #[On('please upload image to minio')]

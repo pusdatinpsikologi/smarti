@@ -198,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <label for="image-uploader" class="flex flex-1 flex-col gap-1 text-sm">
                 {{ __('Logo Perusahaan') }}
-                <livewire:components.image-uploader :image="$image" />
+                <livewire:components.image-uploader :image="$image" :withPreview="true" />
             </label>
 
             <fieldset class="!mt-8">

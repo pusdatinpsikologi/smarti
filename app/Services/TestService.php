@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\DTO\Tests\CreateTest;
+use App\Models\Subtest;
 use App\Models\Test;
+use App\Models\TestCategory;
 
 class TestService
 {
@@ -38,5 +41,50 @@ class TestService
             ->all();
 
         return $list_of_test;
+    }
+
+    public function generateTestCode()
+    {
+        $latest_code = Test::query()
+            ->whereLike('code', '%' . 'TST' . '%')
+            ->latest('id')
+            ->value('code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 3);
+            $incremental_number = str_pad($number + 1, 6, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '000001';
+        }
+
+        return 'TST' . $incremental_number;
+    }
+
+    public function createTest(CreateTest $formdata)
+    {
+        $new_test = Test::query()->create([
+            'code' => $this->generateTestCode(),
+            'name' => $formdata->test_name,
+            'thumbnail' => '/private/thumbnails/' . $formdata->test_thumbnail,
+            'description' => $formdata->test_description,
+            'duration' => $formdata->test_duration,
+            'total_score' => $formdata->total_score,
+            'is_use_camera' => $formdata->is_use_camera,
+            'is_use_automatic_assessment' => $formdata->is_use_automatic_assessment,
+            'is_show_test_result' => $formdata->is_show_test_result,
+            'status' => 'activated',
+        ]);
+
+        $testCategory = TestCategory::whereCuid($formdata->test_category_id)
+            ->get()
+            ->first();
+        $new_test->testCategories()->associate($testCategory->id);
+        $new_test->save();
+
+        foreach ($formdata->list_of_subtest as $subtest) {
+            $subtest = Subtest::whereCuid($subtest)->get()->first();
+            $new_test->subtests()->attach($subtest->id);
+        }
+        return $new_test;
     }
 }

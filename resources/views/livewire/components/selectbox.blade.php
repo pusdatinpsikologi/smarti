@@ -10,11 +10,11 @@
             x-show="isSelectBoxOpen"
         >
             @foreach ($data_source as $item)
-                <div class="transition-300 flex cursor-pointer gap-2 rounded-lg hover:bg-medium-gray">
-                    <li
-                        wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
-                        class="flex items-center justify-center gap-2 px-3 py-1"
-                    >
+                <div
+                    class="transition-300 flex cursor-pointer gap-2 rounded-lg hover:bg-medium-gray"
+                    wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
+                >
+                    <li class="flex items-center justify-center gap-2 px-3 py-1">
                         @if ($isUseIcon)
                             @if ($item->name == 'Gambar')
                                 <x-icon-image-type class="h-4 w-4" />

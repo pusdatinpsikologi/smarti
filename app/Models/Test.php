@@ -15,6 +15,7 @@ class Test extends Model
     use HasFactory, GeneratesCuid, SoftDeletes;
 
     protected $fillable = [
+        'code',
         'name',
         'description',
         'status',

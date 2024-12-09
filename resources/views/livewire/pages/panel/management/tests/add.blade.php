@@ -4,11 +4,14 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use App\DTO\Tests\CreateTest;
+use App\Services\TestService;
 use App\Services\SubtestService;
 use App\Services\TestComponentService;
 use App\Services\TestCategoryService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $testService;
     private $subtestService;
     private $testCategoryService;
 
@@ -28,8 +31,15 @@ new #[Layout('layouts.app')] class extends Component {
     public $queryParamSubtest;
 
     public $breadcrumbs = [];
+
+    public string $test_name;
+    public string $test_description;
     public $image;
-    public $description;
+    public int $test_duration;
+    public int $total_score;
+    public bool $is_use_camera;
+    public bool $is_use_automatic_assessment;
+    public bool $is_show_test_result;
 
     public $selectSubtestModal = false;
     public $addSubtestModal = false;
@@ -43,10 +53,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedMeasuringInstruments;
 
     public function boot(
+        TestService $testService,
         TestCategoryService $testCategoryService,
         SubtestService $subtestService,
         TestComponentService $testComponentService,
     ) {
+        $this->testService = $testService;
         $this->testCategoryService = $testCategoryService;
         $this->subtestService = $subtestService;
         $this->list_of_test_component = $testComponentService->getAllTestComponent();
@@ -66,6 +78,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->test_name = '';
+        $this->test_description = '';
+        $this->test_duration = 0;
+        $this->total_score = 0;
 
         $this->list_of_subtest = $this->subtestService->getAllSubtest();
         $this->list_of_test_category = $this->testCategoryService->getTestCategoryOptions();
@@ -167,19 +184,83 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $selected_test_component = $this->list_of_component[$this->component_id];
         $selected_test_component->subtest = json_decode($subtest);
+
+        $this->addTestDuration($this->list_of_component[$this->component_id]->subtest->duration);
+        $this->addTotalScore($this->list_of_component[$this->component_id]->subtest->score_maximum);
+
         $this->list_of_component[$this->component_id] = $selected_test_component;
         $this->selectSubtestModal = false;
     }
 
-    public function deleteSubtest($item)
+    public function addTestDuration($subtest_time)
     {
-        $parsedItem = json_decode($item);
-        $newData = array_filter($this->subtestData, function ($data) use ($parsedItem) {
-            return $data->title != $parsedItem->title;
-        });
-        $this->subtestData = $newData;
+        $this->test_duration += $subtest_time;
+        return $this->test_duration;
     }
 
+    public function addTotalScore($subtest_score)
+    {
+        $this->total_score += $subtest_score;
+        return $this->total_score;
+    }
+
+    public function subtractTestDuration($subtest_time)
+    {
+        $this->test_duration -= $subtest_time;
+        return $this->test_duration;
+    }
+
+    public function substractTotalScore($subtest_score)
+    {
+        $this->total_score -= $subtest_score;
+        return $this->total_score;
+    }
+
+    public function deleteSubtest($index)
+    {
+        if (isset($this->list_of_component[$index])) {
+            $this->subtractTestDuration($this->list_of_component[$index]->subtest->duration);
+            $this->substractTotalScore($this->list_of_component[$index]->subtest->score_maximum);
+            return $this->list_of_component[$index]->subtest = null;
+        }
+    }
+
+    #[On('the thumbnail is not empty')]
+    public function uploadedImageTemporary($thumbnail)
+    {
+        $this->image = $thumbnail;
+    }
+
+    public function save()
+    {
+        $list_of_subtest_id = [];
+        if (! empty($this->list_of_component)) {
+            foreach ($this->list_of_component as $component) {
+                $list_of_subtest_id[] = $component->subtest->id;
+            }
+        }
+
+        if ($this->image !== null) {
+            $this->dispatch('please upload test thumbnail');
+        }
+
+        $new_test = new CreateTest(
+            $this->selected_test_category->id,
+            $this->test_name,
+            $this->image,
+            $this->test_description,
+            $this->selected_test_type->name,
+            $this->test_duration,
+            $this->total_score,
+            $this->is_use_camera,
+            $this->is_use_automatic_assessment,
+            $this->is_show_test_result,
+            $list_of_subtest_id,
+        );
+
+        $new_test = $this->testService->createTest($new_test);
+        $this->redirectRoute('tests', navigate: true);
+    }
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -194,74 +275,70 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="test_name" :value="__('Nama Tes')" class="font-semibold" />
-
         <input
             type="text"
             name="test_name"
             id="test_name"
-            value=""
+            wire:model="test_name"
             class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
         />
     </div>
 
-    {{-- upload cover img --}}
     <div class="w-full">
         <p class="mb-[10px] text-[14px] font-semibold">Upload Cover Photo</p>
-        <div class="">
+        <div>
             <livewire:components.image-uploader :image="$image" :withPreview="true" />
         </div>
     </div>
 
-    {{-- test info --}}
     <div class="flex w-full flex-col gap-y-[15px]">
-        {{-- description --}}
         <div class="h-fit">
             <p class="mb-[10px] text-[14px] font-semibold">Deskripsi Tes</p>
             <textarea
-                name=""
+                name="test_description"
                 class="h-[120px] max-h-[120px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                id=""
+                id="test_description"
                 cols="30"
                 rows="10"
-                wire:model="description"
+                wire:model="test_description"
             ></textarea>
         </div>
-        {{-- tyoe --}}
+
         <div class="flex w-full gap-x-5 pb-5">
             <div class="flex-1" x-data="{ isDropdownOpen: false }">
-                <p class="mb-[10px] text-[14px] font-semibold">Jenis Tes</p>
+                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Jenis Tes') }}</p>
 
                 <livewire:components.selectbox :data_source="$test_type" :selected_option="$selected_test_type->name" />
             </div>
             <div class="flex-1">
-                <p class="mb-[10px] text-[14px] font-semibold">Jenis Tes</p>
+                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Durasi Tes') }}</p>
 
                 <input
                     type="text"
-                    name=""
-                    id=""
+                    name="total_duration_input"
+                    id="total_duration_input"
                     disabled
-                    value="120 menit"
-                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-medium-grey shadow-text-input"
+                    value="{{ $this->test_duration }} menit"
+                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-secondary-gray shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
-                    Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
+                    {{ __('Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes') }}
                 </p>
             </div>
             <div class="flex-1">
-                <p class="mb-[10px] text-[14px] font-semibold">Jenis Tes</p>
+                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Total Skor') }}</p>
 
                 <input
                     onkeypress="return /[0-9]/i.test(event.key)"
                     type="text"
-                    name=""
-                    id=""
+                    name="total_score_input"
+                    id="total_score_input"
                     disabled
-                    value="100"
-                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-medium-grey shadow-text-input"
+                    value="{{ $total_score }}"
+                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-secondary-gray shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
-                    Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
+                    {{ __('Total skor tes terakumulasi berdasarkan kalkulasi skor subtes') }}
                 </p>
             </div>
         </div>
@@ -277,7 +354,13 @@ new #[Layout('layouts.app')] class extends Component {
                         for="group_camera"
                         class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
                     >
-                        <input type="checkbox" class="hidden" name="group_camera" id="group_camera" />
+                        <input
+                            type="checkbox"
+                            class="hidden"
+                            name="group_camera"
+                            id="group_camera"
+                            wire:model="is_use_camera"
+                        />
                     </label>
                 </label>
             </div>
@@ -296,7 +379,13 @@ new #[Layout('layouts.app')] class extends Component {
                         for="group_score"
                         class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
                     >
-                        <input type="checkbox" class="hidden" name="group_score" id="group_score" />
+                        <input
+                            type="checkbox"
+                            class="hidden"
+                            name="group_score"
+                            id="group_score"
+                            wire:model="is_use_automatic_assessment"
+                        />
                     </label>
                 </label>
             </div>
@@ -320,7 +409,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="hidden"
                             name="group_testResult"
                             id="group_testResult"
-                            {{-- wire:model.live="isSettingGroup" --}}
+                            wire:model="is_show_test_result"
                         />
                     </label>
                 </label>
@@ -328,7 +417,6 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 
-    {{-- tes category --}}
     <div class="w-full">
         <p class="text-lg font-semibold">Kategori Tes</p>
         <p class="mt-[10px] text-xs text-[#1F2937]">
@@ -346,7 +434,6 @@ new #[Layout('layouts.app')] class extends Component {
                 :selected_option="$selected_test_category->name"
             />
 
-            {{-- border --}}
             <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-blue-ui">
                 <span class="h-[1px] w-full bg-blue-ui"></span>
                 <p class="text-base font-medium">Subtes</p>
@@ -405,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         </div>
                                         <div class="flex gap-x-[25px]">
                                             <x-icon-trash-2
-                                                class="h-6 w-6 text-solid-red"
+                                                class="h-6 w-6 cursor-pointer text-solid-red"
                                                 wire:click="deleteSubtest( {{ $index }})"
                                             />
                                             <x-icon-pencil-line class="h-6 w-6 text-[#1F2937]" />
@@ -467,20 +554,19 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="mb-[182px]">
         <x-buttons.primary-button
             type="button"
-            :disabled="true"
+            wire:click="save"
             class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
         >
             Simpan Tes Baru
         </x-buttons.primary-button>
-        <a href="/tests">
-            <x-buttons.primary-button
-                type="button"
-                :disabled="false"
-                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
-            >
-                Batal
-            </x-buttons.primary-button>
-        </a>
+        <x-buttons.primary-button
+            type="button"
+            :disabled="false"
+            wire:click="cancel"
+            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+        >
+            Batal
+        </x-buttons.primary-button>
     </div>
 
     {{-- modal select subtest --}}
@@ -490,7 +576,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('selectSubtestModal')"
         >
             <div
-                class="flex h-[90%] w-[80%] flex-col rounded-[20px] bg-white px-[30px] py-[30px]"
+                class="flex h-auto w-[80%] flex-col rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
                 <div class="mb-[28px] flex w-full items-center justify-between">
@@ -587,7 +673,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex flex-1 items-end justify-end gap-x-[25px]">
                                     <x-icon-trash-2
                                         class="h-6 w-6 cursor-pointer text-solid-red"
-                                        wire:click="deleteSubtest('{{ json_encode($subtest) }}')"
+                                        {{-- wire:click="deleteSubtest('{{ json_encode($subtest) }}')" --}}
                                     />
                                     <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
                                 </div>
