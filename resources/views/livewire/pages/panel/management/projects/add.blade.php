@@ -33,10 +33,23 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_staff_UI = [];
     public $selected_staff_UI;
 
+    public $list_of_start_time = [];
+    public $selected_start_time;
+
+    public $list_of_end_time = [];
+    public $selected_end_time;
+
+    public $list_of_shift = [];
+    public $selected_shift;
+
     public $list_of_test = [];
+    public $list_of_scheduled_test = [];
+
+    public $test_date;
+    public $price_type;
+    public $test_price;
 
     public $projectData;
-    public $selectBoxPhoneConfig;
     public $breadcrumbs = [];
 
     public $isSettingGroup;
@@ -129,16 +142,175 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => 'Pilih',
         ];
 
+        $this->list_of_start_time = [
+            (object) [
+                'id' => 7,
+                'name' => '7.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 8,
+                'name' => '8.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 9,
+                'name' => '9.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 11,
+                'name' => '11.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 12,
+                'name' => '12.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 13,
+                'name' => '13.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 14,
+                'name' => '14.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 16,
+                'name' => '16.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 17,
+                'name' => '17.00',
+                'type' => 'start-time',
+            ],
+            (object) [
+                'id' => 18,
+                'name' => '18.00',
+                'type' => 'start-time',
+            ],
+        ];
+
+        $this->list_of_end_time = [
+            (object) [
+                'id' => 7,
+                'name' => '7.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 8,
+                'name' => '8.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 9,
+                'name' => '9.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 11,
+                'name' => '11.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 12,
+                'name' => '12.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 13,
+                'name' => '13.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 14,
+                'name' => '14.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 16,
+                'name' => '16.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 17,
+                'name' => '17.00',
+                'type' => 'end-time',
+            ],
+            (object) [
+                'id' => 18,
+                'name' => '18.00',
+                'type' => 'end-time',
+            ],
+        ];
+
+        $this->list_of_shift = [
+            (object) [
+                'id' => 1,
+                'name' => 'Shift 1',
+                'type' => 'shift',
+            ],
+            (object) [
+                'id' => 2,
+                'name' => 'Shift 2',
+                'type' => 'shift',
+            ],
+            (object) [
+                'id' => 3,
+                'name' => 'Shift 3',
+                'type' => 'shift',
+            ],
+            (object) [
+                'id' => 4,
+                'name' => 'Shift 4',
+                'type' => 'shift',
+            ],
+        ];
+
+        $this->selected_start_time = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->selected_end_time = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->selected_shift = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
         $this->list_of_test = $this->testService->getAllTests();
+        $this->list_of_scheduled_test = [];
 
         $this->projectData = (object) [];
         $this->projectData->test = new stdClass();
-
-        $this->selectBoxPhoneConfig = (object) [
-            'border' => 'right',
-            'rounded' => false,
-            'icon' => true,
-        ];
 
         $this->staffLists = [
             'staff' => [
@@ -214,10 +386,123 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $option_name,
             ];
         }
+
+        if ($selectbox_id === 'start-time') {
+            $this->selected_start_time = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->selected_end_time = (object) [
+                'id' => 'end-time',
+                'name' => 'Pilih',
+                'type' => 'end-time',
+            ];
+
+            $this->list_of_end_time = [
+                (object) [
+                    'id' => 7,
+                    'name' => '7.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 8,
+                    'name' => '8.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 9,
+                    'name' => '9.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 10,
+                    'name' => '10.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 11,
+                    'name' => '11.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 12,
+                    'name' => '12.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 13,
+                    'name' => '13.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 14,
+                    'name' => '14.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 15,
+                    'name' => '15.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 16,
+                    'name' => '16.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 17,
+                    'name' => '17.00',
+                    'type' => 'end-time',
+                ],
+                (object) [
+                    'id' => 18,
+                    'name' => '18.00',
+                    'type' => 'end-time',
+                ],
+            ];
+
+            $filtered_end_time = array_filter($this->list_of_end_time, function ($item) use ($option_id) {
+                return isset($item->id) && $item->id > (int) $option_id;
+            });
+
+            $this->list_of_end_time = $filtered_end_time;
+        }
+
+        if ($selectbox_id === 'end-time') {
+            $this->selected_end_time = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'shift') {
+            $this->selected_shift = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+    }
+
+    public function resetTargetCompany()
+    {
+        $this->selected_company = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+        $this->selected_pic_name = (object) [
+            'id' => '',
+            'name' => ' Pilih ',
+        ];
+        $this->reset('pic_phone_number');
     }
 
     public function addTargetCompany()
     {
+        if ($this->selected_company->id === '') {
+            return;
+        }
+
         $this->target_company[] = (object) [
             'id' => $this->selected_company->id,
             'name' => $this->selected_company->name,
@@ -225,15 +510,23 @@ new #[Layout('layouts.app')] class extends Component {
             'country_code' => $this->selected_country_code->name,
             'phone_number' => $this->pic_phone_number,
         ];
+
+        $this->resetTargetCompany();
     }
 
-    public function deleteModalHandler($data, $title)
+    public function deleteCompany($index)
     {
-        $item = json_decode($data);
+        if (isset($this->target_company[$index])) {
+            unset($this->target_company[$index]);
+        }
+    }
+
+    public function deleteModalHandler($index, $modal_title, $message)
+    {
         $this->DropdownData = (object) [
-            'title' => $title,
-            'message' => $item->nama ?? $item->title,
-            'data' => $item,
+            'title' => $modal_title,
+            'message' => $message,
+            'data' => $index,
         ];
         $this->isModalDataOpen = true;
     }
@@ -255,7 +548,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
             $this->staffLists['staff'][$data['peran']] = $newData;
         } elseif ($title === 'Tes') {
-            $this->deleteTest($data['title']);
+            $this->deleteTest($data);
         }
         $this->isModalDataOpen = false;
     }
@@ -305,7 +598,6 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
-    // test function
     public function testModalHandler($close = false)
     {
         if ($close == true) {
@@ -315,76 +607,37 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isTestDropdownOpen = true;
     }
 
-    public function selectTest($test)
+    public function selectTest($test_name, $test_description, $duration, $total_questions)
     {
-        if (! $test) {
-            $this->testModalHandler(true);
-            return;
-        }
-        $data = json_decode($test);
-        $this->selectedTest = $data;
-        $this->testDisable = false;
-        $this->projectData->test->title = $data->title;
-        $this->projectData->test->desc = $data->desc;
-        $this->projectData->test->duration = $data->duration;
-        $this->projectData->test->totalQuestion = $data->totalQuestion;
+        $this->selectedTest = (object) [
+            'title' => $test_name,
+            'desc' => $test_description,
+            'duration' => $duration,
+            'totalQuestion' => $total_questions,
+        ];
+
         $this->testModalHandler(true);
     }
 
-    public function addTest()
+    public function addScheduledTest()
     {
-        $title = $this->projectData->test->title ?? null;
-        $desc = $this->projectData->test->desc ?? null;
-        $duration = $this->projectData->test->duration ?? null;
-        $totalQuestion = $this->projectData->test->totalQuestion ?? null;
-        $date = $this->projectData->test->date ?? null;
-        $shift = $this->projectData->test->shift ?? null;
-        $type = $this->projectData->test->type ?? null;
-        $price = $this->projectData->test->price ?? null;
-
-        if (
-            empty($title) ||
-            empty($desc) ||
-            empty($duration) ||
-            empty($totalQuestion) ||
-            empty($date) ||
-            empty($shift) ||
-            empty($type) ||
-            empty($price)
-        ) {
-            dd('not yet g');
-        }
-        // check duplicate
-        if (! empty($this->availableTest)) {
-            $filteredQuery = strtoupper(str_replace(' ', '', $title));
-            $matchingData = array_filter($this->availableTest, function ($item) use ($filteredQuery) {
-                $filteredData = strtoupper(str_replace(' ', '', $item->title));
-                return strpos($filteredData, $filteredQuery) !== false;
-            });
-            if ($matchingData) {
-                return;
-            }
-        }
-        $testData = (object) [
-            'title' => $title,
-            'desc' => $desc,
-            'date' => $date,
-            'duration' => $duration,
-            'totalQuestion' => $totalQuestion,
-            'shift' => $shift,
-            'type' => $type,
-            'price' => $price,
+        $formatted_test_price = str_replace(',', '', $this->test_price);
+        $this->list_of_scheduled_test[] = (object) [
+            'title' => $this->selectedTest->title,
+            'desc' => $this->selectedTest->desc,
+            'date' => $this->test_date,
+            'duration' => $this->selectedTest->duration,
+            'totalQuestion' => $this->selectedTest->totalQuestion,
+            'price' => (int) $formatted_test_price,
+            'shift' => $this->selected_shift->name,
         ];
-        $this->availableTest[] = $testData;
-        $this->resetTestCard();
     }
 
-    public function deleteTest($test)
+    public function deleteTest($index)
     {
-        $newData = array_filter($this->availableTest, function ($item) use ($test) {
-            return $item->title != $test;
-        });
-        $this->availableTest = $newData;
+        if (isset($this->list_of_scheduled_test[$index])) {
+            unset($this->list_of_scheduled_test[$index]);
+        }
     }
 
     public function resetTestCard()
@@ -419,17 +672,17 @@ new #[Layout('layouts.app')] class extends Component {
         :title="'Target'"
         :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
     >
-        <div class="flex flex-col gap-[15px] font-semibold">
+        <div class="flex flex-col gap-[15px]">
             <div class="grid grid-cols-12 gap-5">
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p>Perusahaan</p>
+                    <p class="font-semibold">Perusahaan</p>
                     <livewire:components.selectbox
                         :data_source="$list_of_company"
                         :selected_option="$selected_company->name"
                     />
                 </div>
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p>PIC</p>
+                    <p class="font-semibold">PIC</p>
                     <livewire:components.selectbox
                         :data_source="$list_of_pic_name"
                         :selected_option="$selected_pic_name->name"
@@ -437,12 +690,12 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                 </div>
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p>Nomor Kontak</p>
+                    <p class="font-semibold">Nomor Kontak</p>
                     <div class="flex w-full">
                         <div x-data="{ isSelectBoxOpen: false }">
                             <div
                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                class="relative z-10 flex h-[47px] items-center justify-between gap-2 rounded-l-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                                class="relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
                             >
                                 <p>{{ $selected_country_code->name }}</p>
 
@@ -469,11 +722,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="phone"
                                 id="phone"
                                 wire:model="pic_phone_number"
+                                autocomplete="off"
                                 onkeypress="return /[0-9]/i.test(event.key)"
                                 class="h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 bg-white px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
                             />
-                            <div class="my-auto cursor-pointer" wire:click="addTargetCompany">
-                                <x-icon-plus class="h-8 w-8 text-[#14B8A6]" />
+                            <div class="my-auto" wire:click="addTargetCompany">
+                                <x-icon-plus
+                                    class="{{ $this->selected_company->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-8 w-8 text-[#14B8A6]"
+                                />
                             </div>
                         </div>
                     </div>
@@ -495,7 +751,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <p class="pl-4">{{ $company->phone_number }}</p>
                             <hr class="my-3 border-[#ADDBFF]" />
                         </div>
-                        <div class="pl-7">
+                        <div class="pl-7" wire:click="deleteCompany({{ $index }})">
                             <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
                         </div>
                     </div>
@@ -531,10 +787,10 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </div>
                     <button
-                        class="flex shrink-0 items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui"
+                        class="flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui"
                         wire:click="addStaff"
                     >
-                        <x-icon-plus class="text-[1982D2]" />
+                        <x-icon-plus class="h-6 w-6" />
                         Tambah Staff
                     </button>
                 </div>
@@ -579,18 +835,17 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
     </x-cards.project-group-card>
 
-    {{-- test --}}
     <x-cards.project-group-card :title="'Buat Paket'">
         <p>Pilih Tes</p>
         <div class="mt-[15px] w-full overflow-y-visible rounded-lg border bg-white p-6">
             <div class="flex w-full justify-between">
                 @if (is_null($this->selectedTest))
-                    <p>Anda harus memilih tes terlebih dahulu</p>
+                    <p class="font-semibold">Anda harus memilih tes terlebih dahulu</p>
                 @else
                     <p>{{ $this->selectedTest->title }}</p>
                 @endif
                 <button
-                    class="shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-[800] text-blue-ui"
+                    class="shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui"
                     wire:click="testModalHandler"
                 >
                     Pilih Tes
@@ -621,36 +876,48 @@ new #[Layout('layouts.app')] class extends Component {
                             type="date"
                             name="date"
                             id="date"
-                            {{ $this->testDisable ? 'disabled' : '' }}
-                            class="{{ $this->testDisable ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
-                            style="{color:gray}"
-                            wire:model="projectData.test.date"
+                            {{ $this->selectedTest === null ? 'disabled' : '' }}
+                            class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
+                            wire:model="test_date"
                         />
                     </div>
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
+                        <livewire:components.selectbox
+                            :data_source="$list_of_start_time"
+                            :selected_option="$selected_start_time->name"
+                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                        />
                     </div>
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
+                        <livewire:components.selectbox
+                            :data_source="$list_of_end_time"
+                            :selected_option="$selected_end_time->name"
+                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                        />
                     </div>
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Shift</p>
+                        <livewire:components.selectbox
+                            :data_source="$list_of_shift"
+                            :selected_option="$selected_shift->name"
+                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                        />
                     </div>
                 </div>
             </div>
 
             <div class="mt-[30px] flex w-full gap-x-[100px]">
-                <div class="{{ $this->testDisable ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit">
-                    @if ($this->testDisable)
-                        <div class="absolute top-0 h-full w-full bg-transparent"></div>
-                    @endif
-
+                <div
+                    class="{{ $this->selectedTest == null ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit"
+                >
                     <label for="free" class="flex items-center gap-x-4">
-                        <input type="radio" name="type" id="free" value="free" wire:model="projectData.test.type" />
+                        <input type="radio" name="type" id="free" value="free" wire:model.live="price_type" />
                         <p>Gratis</p>
                     </label>
                     <label for="paid" class="mt-[10px] flex items-center gap-x-4">
-                        <input type="radio" name="type" id="paid" value="paid" wire:model="projectData.test.type" />
+                        <input type="radio" name="type" id="paid" value="paid" wire:model.live="price_type" />
                         <p>Berbayar</p>
                     </label>
                 </div>
@@ -660,46 +927,47 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         name="price"
                         id="price"
+                        autocomplete="off"
+                        x-mask:dynamic="$money($input)"
                         onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ $this->testDisable ? 'disabled' : '' }}
-                        placeholder="Rp 0"
-                        class="texts-gray-500 {{ $this->testDisable ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                        wire:model="projectData.test.price"
+                        {{ $selectedTest === null || $price_type === null || $price_type === 'free' ? 'disabled' : '' }}
+                        class="texts-gray-500 {{ $selectedTest === null || $price_type === null || $price_type === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        wire:model="test_price"
                     />
                 </label>
             </div>
             <hr class="mb-[30px] mt-5" />
             <button
-                wire:click="addTest"
-                {{ $this->testDisable ? 'disabled' : '' }}
-                class="{{ $this->testDisable ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
+                wire:click="addScheduledTest"
+                {{ $selectedTest === null ? 'disabled' : '' }}
+                class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
             >
                 Tambah Tes
             </button>
         </div>
 
-        @if (! empty($this->availableTest))
+        @if (! empty($this->list_of_scheduled_test))
             <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
                 <div class="h-[1px] w-full bg-[#1982D2]"></div>
                 <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
                 <div class="h-[1px] w-full bg-[#1982D2]"></div>
             </div>
             <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
-                @foreach ($this->availableTest as $item)
+                @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
                     <div class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
                         <div class="flex w-full justify-between">
-                            <p class="text-[16px] font-semibold text-[#1F2937]">{{ $item->title }}</p>
+                            <p class="text-[16px] font-semibold text-[#1F2937]">{{ $scheduled_test->title }}</p>
                             <x-icon-trash-2
                                 class="cursor-pointer text-[#EF4444]"
-                                wire:click="deleteModalHandler('{{ json_encode($item) }} ' , 'Tes')"
+                                wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
                             />
                         </div>
-                        <p class="text-sm text-secondary-gray">{{ $item->desc }}</p>
+                        <p class="text-sm text-secondary-gray">{{ $scheduled_test->desc }}</p>
                         <div class="flex w-full gap-x-[30px]">
                             <div class="flex-1">
                                 <div class="mb-5">
                                     <p class="text-xs text-secondary-gray">Tanggal</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->date }}</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">{{ $scheduled_test->date }}</p>
                                 </div>
                                 <div class="">
                                     <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
@@ -711,24 +979,30 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex-1">
                                 <div class="mb-5">
                                     <p class="text-xs text-secondary-gray">Jumlah Soal</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->totalQuestion }}</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ $scheduled_test->totalQuestion }}
+                                    </p>
                                 </div>
                                 <div class="">
                                     <p class="text-xs text-secondary-gray">Durasi</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">{{ $item->duration }} menit</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ $scheduled_test->duration }} menit
+                                    </p>
                                 </div>
                             </div>
                         </div>
                         <hr />
                         <div class="flex w-full flex-1 items-end justify-between">
                             <div class="">
-                                <p class="text-[20px] font-semibold text-blue-ui">@currency($item->price)</p>
+                                <p class="text-[20px] font-semibold text-blue-ui">
+                                    @currency($scheduled_test->price)
+                                </p>
                                 <p class="text-[9px] font-normal italic text-secondary-gray">Belum termasuk Ppn 10%</p>
                             </div>
                             <div
                                 class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
                             >
-                                Shift {{ $item->shift }}
+                                Shift {{ $scheduled_test->shift }}
                             </div>
                         </div>
                     </div>
@@ -834,7 +1108,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex items-center">
                                     <button
                                         class="rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui"
-                                        wire:click="selectTest('{{ json_encode($test) }}')"
+                                        wire:click="selectTest('{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
                                         Pilih
                                     </button>

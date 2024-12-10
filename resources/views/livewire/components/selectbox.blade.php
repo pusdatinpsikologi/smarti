@@ -1,12 +1,12 @@
 <div x-data="{ isSelectBoxOpen: false }">
     <div
         x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-        class="{{ $disabled ? 'pointer-events-none bg-[#F8FAFC]' : 'cursor-pointer bg-white' }} relative z-10 flex h-[47px] items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray"
+        class="{{ $disabled ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[47px] items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray"
     >
         <p>{{ $selected_option }}</p>
 
         <ul
-            class="medium-scrollbar absolute left-0 top-[45px] z-40 flex max-h-[250px] min-h-fit w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+            class="medium-scrollbar absolute left-0 top-[45px] z-40 flex h-fit max-h-52 w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
             x-show="isSelectBoxOpen"
         >
             @foreach ($data_source as $item)
