@@ -103,13 +103,13 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="mb-[5px] truncate text-sm font-medium">{{ $subtest->title }}</p>
                         <div class="inline-flex items-center">
                             <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
-                            <p class="ms-[5px] text-[10px] font-medium text-[#9CA3AF]">
+                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
                                 {{ $subtest->date }}
                             </p>
                         </div>
                         <div class="ms-[15px] inline-flex items-center">
                             <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
-                            <p class="ms-[5px] text-[10px] font-medium text-[#9CA3AF]">
+                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
                                 {{ $subtest->time }}
                             </p>
                         </div>

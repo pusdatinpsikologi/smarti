@@ -151,7 +151,7 @@
                             class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
                         >
                             <x-icon-wallet />
-                            <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                            <p class="text-light-grey mt-5 text-center text-xs">
                                 Anda belum memiliki
                                 <br />
                                 Transaksi Pembelian/Pembayaran
@@ -214,7 +214,7 @@
                             class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
                         >
                             <x-icon-broken-card />
-                            <p class="mt-5 text-center text-xs text-[#9CA3AF]">
+                            <p class="text-light-grey mt-5 text-center text-xs">
                                 Anda belum memiliki
                                 <br />
                                 Voucher untuk didistribusikan

@@ -383,7 +383,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         name="multiple_choice_text"
                         wire:model="instructionTitle"
-                        class="border-soft-grey w-full flex-1 rounded-lg border text-[15px] font-medium text-secondary-gray"
+                        class="w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium text-secondary-gray"
                     />
                     <div class="relative mt-5 w-full">
                         <p class="mb-[10px] text-sm font-semibold">Detil Instruksi</p>
@@ -393,7 +393,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full items-center gap-x-4">
                         <label
                             for="test_example_check"
-                            class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                         >
                             <label
                                 for="test_example_check"
@@ -754,7 +754,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </button>
                         @else
                             <button
-                                class="h-fit rounded-lg border border-[#EF4444] px-3 py-3 text-[15px] font-semibold text-[#EF4444]"
+                                class="h-fit rounded-lg border border-soft-red px-3 py-3 text-[15px] font-semibold text-soft-red"
                                 wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
                                 Batalkan

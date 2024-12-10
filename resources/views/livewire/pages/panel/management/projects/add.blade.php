@@ -6,11 +6,13 @@ use Livewire\Attributes\On;
 use App\Services\CompanyService;
 use App\Services\UserPermissionsService;
 use App\Services\TestService;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $companyService;
     private $userPermissionService;
     private $testService;
+    private $dateService;
 
     public array $list_of_company = [];
     public $selected_company;
@@ -45,6 +47,11 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_test = [];
     public $list_of_scheduled_test = [];
 
+    public $list_of_project_manager = [];
+    public $list_of_psychology_user = [];
+    public $list_of_supervisor = [];
+    public $list_of_support = [];
+
     public $test_date;
     public $price_type;
     public $test_price;
@@ -52,26 +59,21 @@ new #[Layout('layouts.app')] class extends Component {
     public $projectData;
     public $breadcrumbs = [];
 
-    public $isSettingGroup;
+    public $isTestPackage;
     public $image;
-    public $DropdownData;
+    public $modalMetadata;
     public $isModalDataOpen = false;
+    public $content;
 
-    // staff data
-    public $staffLists = [];
-
-    // test data
     public $selectedTest = null;
-    public $testDisable = true;
     public $isTestDropdownOpen = false;
-    public $modalDataReference;
-    public $availableTest = [];
 
     public function boot()
     {
         $this->companyService = new CompanyService();
         $this->userPermissionService = new UserPermissionsService();
         $this->testService = new TestService();
+        $this->dateService = new DateService();
     }
 
     public function mount()
@@ -112,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => 'ID',
         ];
 
-        $this->list_of_role = $this->userPermissionService->getAllRoles();
+        $this->list_of_role = $this->userPermissionService->getProjectRoles();
         $this->selected_role = (object) [
             'id' => '',
             'name' => 'Pilih',
@@ -309,35 +311,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_test = $this->testService->getAllTests();
         $this->list_of_scheduled_test = [];
 
-        $this->projectData = (object) [];
-        $this->projectData->test = new stdClass();
-
-        $this->staffLists = [
-            'staff' => [
-                'Microsoft' => [
-                    (object) [
-                        'peran' => 'Microsoft',
-                        'akses' => 'Samsung',
-                        'nama' => 'Apple',
-                    ],
-                    (object) [
-                        'peran' => 'Microsoft',
-                        'akses' => 'Samsung',
-                        'nama' => 'Joko',
-                    ],
-                ],
+        $this->list_of_project_manager = [
+            (object) [
+                'name' => auth()->user()->name,
+                'access' => 'Editor',
             ],
-        ];
-
-        $this->availableTest[] = (object) [
-            'title' => 'test',
-            'desc' => 'test123',
-            'date' => '17 Oktober',
-            'duration' => '200',
-            'totalQuestion' => '50',
-            'shift' => '1',
-            'type' => 'paid',
-            'price' => '100000',
         ];
     }
 
@@ -521,35 +499,48 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function deleteModalHandler($index, $modal_title, $message)
+    public function deleteModalHandler($index, $modal_title, $message, $role = null)
     {
-        $this->DropdownData = (object) [
+        $this->modalMetadata = (object) [
             'title' => $modal_title,
             'message' => $message,
             'data' => $index,
+            'role' => $role,
         ];
+
         $this->isModalDataOpen = true;
     }
 
     #[On('delete')]
-    function delete(string $title, $data = null, bool $close = false)
+    function delete(string $title, $data = null, bool $close = false, $role = null)
     {
         if ($close) {
             $this->isModalDataOpen = false;
             return;
         }
+
         if ($title == 'Staff') {
-            $newData = [];
-            foreach ($this->staffLists['staff'][$data['peran']] as $key => $item) {
-                if ($item->nama == $data['nama']) {
-                    continue;
-                }
-                $newData[] = $item;
+            if ($this->modalMetadata->role == 'Manager Proyek') {
+                $this->deleteProjectManager($data);
             }
-            $this->staffLists['staff'][$data['peran']] = $newData;
-        } elseif ($title === 'Tes') {
+
+            if ($this->modalMetadata->role == 'Psikolog') {
+                $this->deletePsychologyUser($data);
+            }
+
+            if ($this->modalMetadata->role == 'Supervisor') {
+                $this->deleteSupervisor($data);
+            }
+
+            if ($this->modalMetadata->role == 'Support') {
+                $this->deleteSupport($data);
+            }
+        }
+
+        if ($title === 'Tes') {
             $this->deleteTest($data);
         }
+
         $this->isModalDataOpen = false;
     }
 
@@ -559,43 +550,81 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_test = $this->testService->getAllTests($query);
     }
 
-    #[On('changeItem')]
-    public function selectItemCheckBox($item, $group, $item_name, $mode)
+    public function addStaff()
     {
-        if (! isset($this->projectData->$group) && $mode == 'array') {
-            $this->projectData->$group = [];
-        } elseif (! isset($this->projectData->$group)) {
-            $this->projectData->$group = (object) [];
+        if ($this->selected_role->name === 'Manager Proyek') {
+            $this->list_of_project_manager[] = (object) [
+                'name' => $this->selected_staff_UI->name,
+                'access' => $this->selected_access->name,
+            ];
         }
 
-        // Set $item_name dalam $group tertentu
-        if ($mode == 'object') {
-            $this->projectData->$group->$item_name = $item;
+        if ($this->selected_role->name === 'Psikolog') {
+            $this->list_of_psychology_user[] = (object) [
+                'name' => $this->selected_staff_UI->name,
+                'access' => $this->selected_access->name,
+            ];
         }
-        if ($mode == 'array') {
-            $this->projectData->$group[$item_name] = $item;
+
+        if ($this->selected_role->name === 'Supervisor') {
+            $this->list_of_supervisor[] = (object) [
+                'name' => $this->selected_staff_UI->name,
+                'access' => $this->selected_access->name,
+            ];
+        }
+
+        if ($this->selected_role->name === 'Support') {
+            $this->list_of_support[] = (object) [
+                'name' => $this->selected_staff_UI->name,
+                'access' => $this->selected_access->name,
+            ];
+        }
+
+        $this->resetStaffInputs();
+    }
+
+    public function resetStaffInputs()
+    {
+        $this->selected_role = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+        $this->selected_access = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+        $this->selected_staff_UI = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+    }
+
+    public function deleteProjectManager($index)
+    {
+        if (isset($this->list_of_project_manager[$index])) {
+            unset($this->list_of_project_manager[$index]);
         }
     }
 
-    public function addStaff()
+    public function deletePsychologyUser($index)
     {
-        if (! isset($this->projectData->staff)) {
-            return; // atau bisa diinisialisasi sebagai object (stdClass) jika diperlukan
+        if (isset($this->list_of_psychology_user[$index])) {
+            unset($this->list_of_psychology_user[$index]);
         }
-        if (count($this->projectData->staff) < 3) {
-            return;
-        }
-        $peran = $this->projectData->staff['peran'];
-        if (! isset($this->staffLists['staff'][$peran])) {
-            $this->staffLists['staff'][$peran] = [];
-        }
+    }
 
-        // Tambahkan staff baru ke dalam array peran
-        $this->staffLists['staff'][$peran][] = (object) [
-            'peran' => $this->projectData->staff['peran'],
-            'akses' => $this->projectData->staff['akses'],
-            'nama' => $this->projectData->staff['nama'],
-        ];
+    public function deleteSupervisor($index)
+    {
+        if (isset($this->list_of_supervisor[$index])) {
+            unset($this->list_of_supervisor[$index]);
+        }
+    }
+
+    public function deleteSupport($index)
+    {
+        if (isset($this->list_of_support[$index])) {
+            unset($this->list_of_support[$index]);
+        }
     }
 
     public function testModalHandler($close = false)
@@ -622,12 +651,15 @@ new #[Layout('layouts.app')] class extends Component {
     public function addScheduledTest()
     {
         $formatted_test_price = str_replace(',', '', $this->test_price);
+
         $this->list_of_scheduled_test[] = (object) [
             'title' => $this->selectedTest->title,
             'desc' => $this->selectedTest->desc,
             'date' => $this->test_date,
             'duration' => $this->selectedTest->duration,
             'totalQuestion' => $this->selectedTest->totalQuestion,
+            'start_time' => $this->selected_start_time->name,
+            'end_time' => $this->selected_end_time->name,
             'price' => (int) $formatted_test_price,
             'shift' => $this->selected_shift->name,
         ];
@@ -638,13 +670,6 @@ new #[Layout('layouts.app')] class extends Component {
         if (isset($this->list_of_scheduled_test[$index])) {
             unset($this->list_of_scheduled_test[$index]);
         }
-    }
-
-    public function resetTestCard()
-    {
-        $price = $this->projectData->test = (object) [];
-        $this->testDisable = true;
-        $this->selectedTest = null;
     }
 
     #[On('back to previous page')]
@@ -786,53 +811,124 @@ new #[Layout('layouts.app')] class extends Component {
                             :selected_option="$selected_staff_UI->name"
                         />
                     </div>
-                    <button
-                        class="flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui"
+
+                    <x-buttons.primary-button
                         wire:click="addStaff"
+                        type="button"
+                        :disabled="$this->selected_role->id === '' || $this->selected_access->id === '' || $this->selected_staff_UI->id === '' ? true : false"
+                        class="flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
                     >
                         <x-icon-plus class="h-6 w-6" />
+
                         Tambah Staff
-                    </button>
+                    </x-buttons.primary-button>
                 </div>
             </div>
         </div>
 
-        {{-- result --}}
-        @if (! count($this->staffLists) == 0)
-            <div class="mt-[15px] flex w-full flex-wrap overflow-hidden rounded-lg bg-white">
-                @foreach ($this->staffLists['staff'] as $groupName => $group)
-                    <div class="w-[50%] p-5">
-                        <p class="mr-2 whitespace-nowrap">
-                            {{ $groupName }}
-                        </p>
-                        <hr class="block w-full text-center" />
-                        <div class="mt-5 flex w-full flex-col gap-y-[10px]">
-                            @foreach ($group as $item)
-                                <div class="flex w-full gap-x-[10px]">
-                                    <x-icon-user class="h-4 w-4" />
-                                    <p class="text-sm font-medium text-[#1F2937]">
-                                        {{ $item->nama }}
-                                    </p>
-                                    <div
-                                        class="flex items-center justify-center rounded-3xl bg-blue-ui px-[6px] py-[1px] text-center text-[10px] font-medium text-white"
-                                    >
-                                        {{ $item->akses }}
-                                    </div>
-                                    <div class="flex flex-1 items-center justify-end">
-                                        <div
-                                            wire:click="deleteModalHandler('{{ json_encode($item) }} ',  'Staff')"
-                                            class="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-tertiary-red bg-white text-xs text-tertiary-red"
-                                        >
-                                            -
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+        <div class="mt-[15px] flex w-full flex-wrap overflow-hidden rounded-lg bg-white">
+            <div class="w-1/2 space-y-5 p-5">
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2">
+                        <p class="text-light-grey w-32 max-w-32 text-xs font-medium">Manager Proyek</p>
+                        <hr class="m-auto block w-full" />
                     </div>
-                @endforeach
+                    @if (isset($this->list_of_project_manager))
+                        @foreach ($this->list_of_project_manager as $index => $project_manager)
+                            <div wire:key="{{ $index }}" class="flex justify-between">
+                                <div class="flex gap-2">
+                                    <x-icon-user class="my-auto h-4 w-4" />
+                                    <p class="my-auto text-sm font-medium">{{ $project_manager->name }}</p>
+                                    <x-badge
+                                        name="{{ $project_manager->access }}"
+                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                    />
+                                </div>
+                                <x-icon-minus-circle
+                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
+                                />
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2">
+                        <p class="text-light-grey w-16 max-w-16 text-xs font-medium">Psikolog</p>
+                        <hr class="m-auto block w-full" />
+                    </div>
+                    @if (isset($this->list_of_psychology_user))
+                        @foreach ($this->list_of_psychology_user as $index => $psychology_user)
+                            <div wire:key="{{ $index }}" class="flex justify-between">
+                                <div class="flex gap-2">
+                                    <x-icon-user class="my-auto h-4 w-4" />
+                                    <p class="my-auto text-sm font-medium">{{ $psychology_user->name }}</p>
+                                    <x-badge
+                                        name="{{ $psychology_user->access }}"
+                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                    />
+                                </div>
+
+                                <x-icon-minus-circle
+                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $psychology_user->name }}', 'Psikolog')"
+                                />
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
             </div>
-        @endif
+            <div class="w-1/2 space-y-5 p-5">
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2">
+                        <p class="text-light-grey w-20 max-w-20 text-xs font-medium">Supervisor</p>
+                        <hr class="m-auto block w-full" />
+                    </div>
+                    @if (isset($this->list_of_supervisor))
+                        @foreach ($this->list_of_supervisor as $index => $supervisor)
+                            <div wire:key="{{ $index }}" class="flex justify-between">
+                                <div class="flex gap-2">
+                                    <x-icon-user class="my-auto h-4 w-4" />
+                                    <p class="my-auto text-sm font-medium">{{ $supervisor->name }}</p>
+                                    <x-badge
+                                        name="{{ $supervisor->access }}"
+                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                    />
+                                </div>
+                                <x-icon-minus-circle
+                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $supervisor->name }}', 'Supervisor')"
+                                />
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2">
+                        <p class="text-light-grey w-14 max-w-14 text-xs font-medium">Support</p>
+                        <hr class="m-auto block w-full" />
+                    </div>
+                    @if (isset($this->list_of_support))
+                        @foreach ($this->list_of_support as $index => $support)
+                            <div wire:key="{{ $index }}" class="flex justify-between">
+                                <div class="flex gap-2">
+                                    <x-icon-user class="my-auto h-4 w-4" />
+                                    <p class="my-auto text-sm font-medium">{{ $support->name }}</p>
+                                    <x-badge
+                                        name="{{ $support->access }}"
+                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                    />
+                                </div>
+                                <x-icon-minus-circle
+                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $support->name }}', 'Support')"
+                                />
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+            </div>
+        </div>
     </x-cards.project-group-card>
 
     <x-cards.project-group-card :title="'Buat Paket'">
@@ -952,13 +1048,14 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
                 <div class="h-[1px] w-full bg-[#1982D2]"></div>
             </div>
+
             <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
                 @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
                     <div class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
                         <div class="flex w-full justify-between">
                             <p class="text-[16px] font-semibold text-[#1F2937]">{{ $scheduled_test->title }}</p>
                             <x-icon-trash-2
-                                class="cursor-pointer text-[#EF4444]"
+                                class="cursor-pointer text-soft-red"
                                 wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
                             />
                         </div>
@@ -967,12 +1064,14 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex-1">
                                 <div class="mb-5">
                                     <p class="text-xs text-secondary-gray">Tanggal</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">{{ $scheduled_test->date }}</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
+                                    </p>
                                 </div>
                                 <div class="">
                                     <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
                                     <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
-                                        09.00 - 10.00 WIB
+                                        {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
                                     </p>
                                 </div>
                             </div>
@@ -1002,7 +1101,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div
                                 class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
                             >
-                                Shift {{ $scheduled_test->shift }}
+                                {{ $scheduled_test->shift }}
                             </div>
                         </div>
                     </div>
@@ -1012,54 +1111,65 @@ new #[Layout('layouts.app')] class extends Component {
     </x-cards.project-group-card>
 
     <x-cards.project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
-        <div class="flex w-full gap-x-[40px]">
-            <div class="">
-                <h1 class="text-sm font-semibold text-[#1F2937]">Kelompokan Tes menjadi Paket Tes</h1>
-                <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
-                <label
-                    for="group_test"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                >
+        <div class="flex flex-col gap-[15px]">
+            <div class="flex w-full gap-x-[40px]">
+                <div class="">
+                    <h1 class="text-sm font-semibold text-[#1F2937]">Kelompokan Tes menjadi Paket Tes</h1>
+                    <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
                     <label
                         for="group_test"
-                        class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                     >
-                        <input
-                            type="checkbox"
-                            class="hidden"
-                            name="group_test"
-                            id="group_test"
-                            wire:model.live="isSettingGroup"
-                        />
+                        <label
+                            for="group_test"
+                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                        >
+                            <input
+                                type="checkbox"
+                                class="hidden"
+                                name="group_test"
+                                id="group_test"
+                                wire:model.live="isTestPackage"
+                            />
+                        </label>
                     </label>
-                </label>
-            </div>
-            @if ($this->isSettingGroup)
-                <div class="mr-16">
-                    <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
-                    <p class="text-[20px] font-semibold text-blue-ui">Rp 1.050.000</p>
-                    <p class="text-[9px] font-normal italic text-secondary-gray">Harga belum termasuk Ppn 10%</p>
                 </div>
-            @endif
+                @if ($this->isTestPackage)
+                    <div class="space-y-2">
+                        <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
+                        <div>
+                            <p class="text-[20px] font-semibold text-blue-ui">Rp 1.050.000</p>
+                            <p class="text-[9px] font-normal italic text-secondary-gray">
+                                Harga belum termasuk Ppn 10%
+                            </p>
+                        </div>
+                    </div>
+                @endif
 
-            <div class="flex-1">
-                <p>Harga Paket</p>
-                <input
-                    type="text"
-                    name="price"
-                    id="price"
-                    onkeypress="return /[0-9]/i.test(event.key)"
-                    placeholder="Rp 0,00"
-                    {{ ! $this->isSettingGroup ? 'disabled' : '' }}
-                    class="{{ ! $this->isSettingGroup ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                />
+                <div class="flex flex-1 flex-col gap-2">
+                    <p class="text-sm font-semibold">Harga Paket</p>
+                    <input
+                        type="text"
+                        name="price"
+                        id="price"
+                        x-mask:dynamic="$money($input)"
+                        onkeypress="return /[0-9]/i.test(event.key)"
+                        {{ ! $this->isTestPackage ? 'disabled' : '' }}
+                        class="{{ ! $this->isTestPackage ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    />
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <p class="text-sm font-semibold">Deskripsi Paket</p>
+                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
             </div>
         </div>
     </x-cards.project-group-card>
 
     <div>
         <p class="mb-[30px] text-lg font-semibold">Upload Cover Photo</p>
-        <livewire:components.image-uploader :image="$image" />
+        <livewire:components.image-uploader :image="$image" :withPreview="true" />
     </div>
 
     <button class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white">Simpan Proyek</button>
@@ -1126,9 +1236,9 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- Warning Modal --}}
     @if ($this->isModalDataOpen)
         <livewire:components.delete-modal
-            :title="$DropdownData->title"
-            :data="$DropdownData->data"
-            :message="$DropdownData->message"
+            :title="$modalMetadata->title"
+            :data="$modalMetadata->data"
+            :message="$modalMetadata->message"
         />
     @endif
 </div>

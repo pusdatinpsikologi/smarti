@@ -973,7 +973,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
                     wire:click="deleteUser({{ json_encode(array_map(null, array_map(fn ($item) => $item->id, $this->rendered_items), $this->selectedItems)) }})"
                 >
-                    <x-icon-trash-2 class="h-5 w-5 text-[#EF4444]" />
+                    <x-icon-trash-2 class="h-5 w-5 text-soft-red" />
                 </button>
             </fieldset>
 

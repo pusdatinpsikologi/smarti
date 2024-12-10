@@ -578,7 +578,7 @@ new #[Layout('layouts.app')] class extends Component {
             <button
                 wire:click="addTest"
                 {{ $this->testDisable ? 'disabled' : '' }}
-                class="{{ $this->testDisable ? 'text-medium-grey bg-slate-400/10' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
+                class="{{ $this->testDisable ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
             >
                 Tambah Tes
             </button>
@@ -597,7 +597,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full justify-between">
                             <p class="text-[16px] font-semibold text-[#1F2937]">{{ $item->title }}</p>
                             <x-icon-trash-2
-                                class="cursor-pointer text-[#EF4444]"
+                                class="cursor-pointer text-soft-red"
                                 wire:click="deleteModalHandler('{{ json_encode($item) }} ' , 'Tes')"
                             />
                         </div>
@@ -651,7 +651,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
                 <label
                     for="group_test"
-                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_test"
@@ -698,8 +698,8 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="relative flex w-full items-center justify-center pt-[30px]">
         <div class="absolute left-0 top-0 h-px w-full bg-[#E2E8F0]"></div>
         <span class="cursor-pointer">
-            <x-icon-trash-2 class="mr-[10px] inline-block h-[14px] w-[14px] text-[#EF4444]" />
-            <p class="inline-block text-[15px] font-semibold text-[#EF4444]">Hapus Proyek</p>
+            <x-icon-trash-2 class="mr-[10px] inline-block h-[14px] w-[14px] text-soft-red" />
+            <p class="inline-block text-[15px] font-semibold text-soft-red">Hapus Proyek</p>
         </span>
     </div>
 

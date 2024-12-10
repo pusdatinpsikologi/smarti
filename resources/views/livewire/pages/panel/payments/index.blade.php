@@ -193,30 +193,30 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     {{-- border --}}
                     <div class="item flex w-full items-center gap-x-4">
-                        <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Detil Transaksi</p>
+                        <p class="text-light-grey whitespace-nowrap text-xs font-medium">Detil Transaksi</p>
                         <div class="h-[1px] w-full bg-slate-200"></div>
                     </div>
                     {{-- test info --}}
                     <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
                         <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Jadwal Test</p>
+                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Jadwal Test</p>
                             <p class="text-sm font-medium">9 Agustus 2024</p>
                         </div>
                         <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Waktu Pengerjaan</p>
+                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Waktu Pengerjaan</p>
                             <p class="text-sm font-medium">{{ $item->test_date }}</p>
                         </div>
                         <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Nomor Transaksi</p>
+                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nomor Transaksi</p>
                             <p class="text-sm font-medium">{{ $item->transaction_number }}</p>
                         </div>
                         <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Tanggal Transaksi</p>
+                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Tanggal Transaksi</p>
                             <p class="text-sm font-medium">{{ $item->transaction_data }}</p>
                         </div>
                     </div>
                     {{-- border --}}
-                    <div class="bg-soft-grey h-[1px] w-full"></div>
+                    <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
                         <div class="">
@@ -230,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component {
                             Detil Tes
                         </button>
                     </div>
-                    <div class="bg-soft-grey h-[1px] w-full"></div>
+                    <div class="h-[1px] w-full bg-soft-grey"></div>
                     <p
                         class="w-full cursor-pointer text-center text-[12px] font-medium underline"
                         wire:click="modalHandler('transaction_detail' , '{{ $item->test_code }}')"
@@ -278,7 +278,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="whitespace-nowrap text-sm font-normal text-secondary-gray">
                                     Perkiraan Jadwal Tes
                                 </p>
-                                <div class="bg-soft-grey h-[1px] w-full"></div>
+                                <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
                             <div class="flex h-[48px] w-full items-center justify-between">
                                 {{-- date & time --}}
@@ -295,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             </div>
-                            <div class="bg-soft-grey h-[1px] w-full"></div>
+                            <div class="h-[1px] w-full bg-soft-grey"></div>
                             <div class="flex flex-1 items-start justify-start">
                                 <button class="rounded-md border border-blue-ui bg-transparent px-3 py-2 text-blue-ui">
                                     Detil Tes
@@ -338,44 +338,44 @@ new #[Layout('layouts.app')] class extends Component {
                         {{-- grid --}}
                         <div class="grid h-[184px] w-full grid-cols-3 gap-y-3 py-[10px]">
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Nama</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nama</p>
                                 <p class="text-sm font-medium">Joko</p>
                             </div>
                             <div class="col-span-2">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Perusahaan</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Perusahaan</p>
                                 <p class="text-sm font-medium">PT.Monsterdata Asia</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Nomor Transaksi</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nomor Transaksi</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Tanggal Transaksi</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Tanggal Transaksi</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">No Tagihan</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">No Tagihan</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Channel Pembayaran</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Channel Pembayaran</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">Akun Virtual</p>
+                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Akun Virtual</p>
                                 <p class="text-sm font-medium">4243324</p>
                             </div>
 
                             @if ($this->modalData->status = 'paid')
                                 <div class="">
-                                    <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">
+                                    <p class="text-light-grey whitespace-nowrap text-xs font-medium">
                                         Tanggal Pembayaran
                                     </p>
                                     <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
                                 </div>
                             @else
                                 <div class="">
-                                    <p class="whitespace-nowrap text-xs font-medium text-[#9CA3AF]">
+                                    <p class="text-light-grey whitespace-nowrap text-xs font-medium">
                                         Batas Waktu Pembayaran
                                     </p>
                                     <p class="text-sm font-medium">Joko</p>
@@ -383,7 +383,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @endif
                         </div>
 
-                        <div class="bg-soft-grey mt-[10px] h-[1px] w-full"></div>
+                        <div class="mt-[10px] h-[1px] w-full bg-soft-grey"></div>
 
                         <ul
                             class="mt-[30px] grid h-[240px] w-full grid-rows-5 overflow-hidden rounded-xl border *:border-b *:px-[16px] *:py-3"
@@ -416,7 +416,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="*:mb-5">
                             <div class="mt-6 flex w-full items-center gap-x-2">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
-                                <div class="bg-soft-grey h-[1px] w-full"></div>
+                                <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
                             <p
                                 class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
@@ -436,7 +436,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
                                     Perkiraan Jadwal Tes
                                 </p>
-                                <div class="bg-soft-grey h-[1px] w-full"></div>
+                                <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
                             <div class="flex w-full gap-x-5 *:items-center *:gap-x-2">
                                 <div class="flex">
@@ -453,7 +453,7 @@ new #[Layout('layouts.app')] class extends Component {
                             {{-- border --}}
                             <div class="gap-x-102 flex w-full items-center">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
-                                <div class="bg-soft-grey h-[1px] w-full"></div>
+                                <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
                             <x-technical-implementation class="w-[90%] flex-1" />
                         </div>

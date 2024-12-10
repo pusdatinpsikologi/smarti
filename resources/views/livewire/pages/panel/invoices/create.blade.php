@@ -195,19 +195,19 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="pl-4" x-show="selectedOption !== 'Non Paket' && selectedOption !== 'Pilih Paket'">
                         <ul class="list-disc space-y-3">
-                            <li class="text-[#9CA3AF]">
+                            <li class="text-light-grey">
                                 <span class="text-black">
                                     Tes Intelligence (IQ) -
                                     <span class="font-bold">Rp 250.000</span>
                                 </span>
                             </li>
-                            <li class="text-[#9CA3AF]">
+                            <li class="text-light-grey">
                                 <span class="text-black">
                                     Tes Minat Karir -
                                     <span class="font-bold">Rp 200.000</span>
                                 </span>
                             </li>
-                            <li class="text-[#9CA3AF]">
+                            <li class="text-light-grey">
                                 <span class="text-black">
                                     Tes Cognitif -
                                     <span class="font-bold">Rp 300.000</span>
@@ -220,22 +220,22 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div x-show="selectedOption !== 'Pilih Paket'" class="flex flex-col gap-[15px]">
                         <span class="font-semibold">Rincian</span>
-                        <div class="border-soft-grey rounded-xl border bg-white">
+                        <div class="rounded-xl border border-soft-grey bg-white">
                             <div class="flex justify-between border-b-[1px] px-4 py-2">
                                 <div class="flex items-center justify-center">
                                     <span>Jumlah</span>
                                 </div>
                                 <div
-                                    class="border-soft-grey flex w-[140px] justify-between rounded-lg border py-2 pl-[10px] pr-[6px]"
+                                    class="flex w-[140px] justify-between rounded-lg border border-soft-grey py-2 pl-[10px] pr-[6px]"
                                 >
                                     <div class="flex items-center justify-center">
                                         <span>20</span>
                                     </div>
                                     <div class="flex gap-[6px]">
-                                        <div class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm">
+                                        <div class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm">
                                             <x-icon-minus-counter />
                                         </div>
-                                        <div class="border-soft-grey cursor-pointer rounded-lg border p-1 shadow-sm">
+                                        <div class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm">
                                             <x-icon-plus-counter />
                                         </div>
                                     </div>
@@ -264,7 +264,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <span>Discount</span>
                                 </div>
                                 <div
-                                    class="border-soft-grey w-[140px] justify-between rounded-lg border py-2 pl-[10px] pr-[6px] text-right"
+                                    class="w-[140px] justify-between rounded-lg border border-soft-grey py-2 pl-[10px] pr-[6px] text-right"
                                 >
                                     <span>Rp 350.000</span>
                                 </div>
