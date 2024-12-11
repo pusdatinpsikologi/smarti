@@ -97,7 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
+<div class="h-screen w-full">
     <h2 class="p-8 font-quicksand text-3xl font-bold">Monitoring</h2>
     <div class="flex flex-col gap-[30px] px-8">
         <div class="flex flex-1 gap-2">
@@ -113,9 +113,9 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         @if (empty($this->list_of_purchased_test))
-            <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
-                <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Tes Psikologi</p>
-                <x-icon-clipboard-colorfull />
+            <div class="flex flex-col items-center gap-y-10 py-[10px]">
+                <p class="text-xl font-normal text-secondary-gray">{{ __('Tes Psikologi belum tersedia.') }}</p>
+                <x-icon-test-monitoring-empty />
             </div>
         @endif
 

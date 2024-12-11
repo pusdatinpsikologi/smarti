@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTO\Projects\CreateProject;
 use App\Models\Project;
 
 class ProjectServices
@@ -98,5 +99,10 @@ class ProjectServices
         ];
 
         return $project;
+    }
+
+    public function createProject(CreateProject $formdata)
+    {
+        dd($formdata);
     }
 }

@@ -7,13 +7,17 @@ use App\Services\CompanyService;
 use App\Services\UserPermissionsService;
 use App\Services\TestService;
 use App\Services\DateService;
+use App\DTO\Projects\CreateProject;
+use App\Services\ProjectServices;
 
 new #[Layout('layouts.app')] class extends Component {
     private $companyService;
     private $userPermissionService;
     private $testService;
     private $dateService;
+    private $projectService;
 
+    public string $project_name;
     public array $list_of_company = [];
     public $selected_company;
 
@@ -60,6 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $breadcrumbs = [];
 
     public $isTestPackage;
+    public $package_price;
     public $image;
     public $modalMetadata;
     public $isModalDataOpen = false;
@@ -74,6 +79,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->userPermissionService = new UserPermissionsService();
         $this->testService = new TestService();
         $this->dateService = new DateService();
+        $this->projectService = new ProjectServices();
     }
 
     public function mount()
@@ -90,6 +96,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->project_name = '';
 
         $this->list_of_company = $this->companyService->getListOfCompany();
         $this->selected_company = (object) [
@@ -313,6 +321,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_project_manager = [
             (object) [
+                'id' => auth()->user()->app_id,
                 'name' => auth()->user()->name,
                 'access' => 'Editor',
             ],
@@ -554,6 +563,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($this->selected_role->name === 'Manager Proyek') {
             $this->list_of_project_manager[] = (object) [
+                'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
                 'access' => $this->selected_access->name,
             ];
@@ -672,6 +682,26 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function addProject()
+    {
+        $new_project = new CreateProject(
+            $this->project_name,
+            $this->target_company,
+            $this->list_of_project_manager,
+            $this->list_of_psychology_user,
+            $this->list_of_supervisor,
+            $this->list_of_support,
+            $this->list_of_scheduled_test,
+            $this->isTestPackage,
+            $this->content,
+            $this->package_price,
+            $this->image,
+        );
+
+        $this->projectService->createProject($new_project);
+        //$this->redirectRoute('projects', navigate: true);
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -688,7 +718,8 @@ new #[Layout('layouts.app')] class extends Component {
             type="text"
             name="project_name"
             id="project_name"
-            value=""
+            wire:model="project_name"
+            autocomplete="off"
             class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
         />
     </div>
@@ -830,7 +861,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="w-1/2 space-y-5 p-5">
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="text-light-grey w-32 max-w-32 text-xs font-medium">Manager Proyek</p>
+                        <p class="w-32 max-w-32 text-xs font-medium text-light-grey">Manager Proyek</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_project_manager))
@@ -854,7 +885,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="text-light-grey w-16 max-w-16 text-xs font-medium">Psikolog</p>
+                        <p class="w-16 max-w-16 text-xs font-medium text-light-grey">Psikolog</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_psychology_user))
@@ -881,7 +912,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="w-1/2 space-y-5 p-5">
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="text-light-grey w-20 max-w-20 text-xs font-medium">Supervisor</p>
+                        <p class="w-20 max-w-20 text-xs font-medium text-light-grey">Supervisor</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_supervisor))
@@ -905,7 +936,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="text-light-grey w-14 max-w-14 text-xs font-medium">Support</p>
+                        <p class="w-14 max-w-14 text-xs font-medium text-light-grey">Support</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_support))
@@ -1152,6 +1183,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         name="price"
                         id="price"
+                        wire:model="package_price"
                         x-mask:dynamic="$money($input)"
                         onkeypress="return /[0-9]/i.test(event.key)"
                         {{ ! $this->isTestPackage ? 'disabled' : '' }}
@@ -1172,7 +1204,12 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.image-uploader :image="$image" :withPreview="true" />
     </div>
 
-    <button class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white">Simpan Proyek</button>
+    <x-buttons.primary-button
+        wire:click="addProject"
+        class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+    >
+        {{ __('Simpan Proyek') }}
+    </x-buttons.primary-button>
 
     {{-- test modal --}}
     @if ($this->isTestDropdownOpen)
