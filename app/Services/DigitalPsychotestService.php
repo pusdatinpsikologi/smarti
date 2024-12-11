@@ -159,7 +159,10 @@ class DigitalPsychotestService
             'duration' => $scheduled_test_query->tests->pluck('duration')->first(),
             'price_category' => $scheduled_test_query->pricing_category,
             'subtests' => $this->reOrderSubtest($scheduled_test_query),
-            'is_favorite' => $scheduled_test_query->users->first()->pivot->is_favorite,
+            'is_favorite' =>
+                $scheduled_test_query->users->first() === null
+                    ? false
+                    : $scheduled_test_query->users->first()->pivot->is_favorite,
         ];
 
         return $scheduled_test;

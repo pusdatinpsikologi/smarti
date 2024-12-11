@@ -3,9 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\PurchasedTest;
-use App\Models\PurchasedTestUser;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CreateBulkPurchasedTestUsers extends Seeder

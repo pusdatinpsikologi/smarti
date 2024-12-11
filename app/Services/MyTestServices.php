@@ -79,8 +79,11 @@ class MyTestServices
                     'status' => $purchased_test->status,
                     'duration' => $purchased_test->purchasedTest->duration,
                     'feedback_status' => $purchased_test->testFeedback ? 'reviewed' : 'unreviewed',
-                    'is_favorite' => $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
-                        ->is_favorite,
+                    'is_favorite' =>
+                        $purchased_test->purchasedTest->scheduledTests->first()->users()->first() === null
+                            ? false
+                            : $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
+                                ->is_favorite,
                 ]
             )
             ->all();
