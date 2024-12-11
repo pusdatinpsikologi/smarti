@@ -57,7 +57,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_support = [];
 
     public $test_date;
-    public $price_type;
+    public $pricing_category;
     public $test_price;
 
     public $projectData;
@@ -106,6 +106,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId(); // null at the first time bro.
+
         $this->selected_pic_name = (object) [
             'id' => '',
             'name' => ' Pilih ',
@@ -336,6 +337,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->selected_pic_name = (object) [
+                'id' => '',
+                'name' => 'Pilih',
+            ];
+            $this->pic_phone_number = '';
             $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId($option_id);
         }
 
@@ -344,6 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->pic_phone_number = $this->list_of_pic_name[0]->phone;
         }
 
         if ($selectbox_id === 'country-code-selectbox') {
@@ -646,9 +653,10 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isTestDropdownOpen = true;
     }
 
-    public function selectTest($test_name, $test_description, $duration, $total_questions)
+    public function selectTest($test_id, $test_name, $test_description, $duration, $total_questions)
     {
         $this->selectedTest = (object) [
+            'id' => $test_id,
             'title' => $test_name,
             'desc' => $test_description,
             'duration' => $duration,
@@ -663,6 +671,7 @@ new #[Layout('layouts.app')] class extends Component {
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
         $this->list_of_scheduled_test[] = (object) [
+            'id' => $this->selectedTest->id,
             'title' => $this->selectedTest->title,
             'desc' => $this->selectedTest->desc,
             'date' => $this->test_date,
@@ -692,7 +701,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_supervisor,
             $this->list_of_support,
             $this->list_of_scheduled_test,
-            $this->isTestPackage,
+            $this->pricing_category,
             $this->content,
             $this->package_price,
             $this->image,
@@ -751,7 +760,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div x-data="{ isSelectBoxOpen: false }">
                             <div
                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                class="relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border bg-white px-4 text-[15px] font-medium text-secondary-gray"
+                                class="{{ $selected_pic_name->id === '' ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border px-4 text-[15px] font-medium text-secondary-gray"
                             >
                                 <p>{{ $selected_country_code->name }}</p>
 
@@ -779,8 +788,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 id="phone"
                                 wire:model="pic_phone_number"
                                 autocomplete="off"
+                                value="{{ $pic_phone_number }}"
                                 onkeypress="return /[0-9]/i.test(event.key)"
-                                class="h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 bg-white px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
+                                {{ $selected_pic_name->id === '' ? 'disabled' : '' }}
+                                class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
                             />
                             <div class="my-auto" wire:click="addTargetCompany">
                                 <x-icon-plus
@@ -1040,11 +1051,11 @@ new #[Layout('layouts.app')] class extends Component {
                     class="{{ $this->selectedTest == null ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit"
                 >
                     <label for="free" class="flex items-center gap-x-4">
-                        <input type="radio" name="type" id="free" value="free" wire:model.live="price_type" />
+                        <input type="radio" name="type" id="free" value="free" wire:model.live="pricing_category" />
                         <p>Gratis</p>
                     </label>
                     <label for="paid" class="mt-[10px] flex items-center gap-x-4">
-                        <input type="radio" name="type" id="paid" value="paid" wire:model.live="price_type" />
+                        <input type="radio" name="type" id="paid" value="paid" wire:model.live="pricing_category" />
                         <p>Berbayar</p>
                     </label>
                 </div>
@@ -1057,8 +1068,8 @@ new #[Layout('layouts.app')] class extends Component {
                         autocomplete="off"
                         x-mask:dynamic="$money($input)"
                         onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ $selectedTest === null || $price_type === null || $price_type === 'free' ? 'disabled' : '' }}
-                        class="texts-gray-500 {{ $selectedTest === null || $price_type === null || $price_type === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'disabled' : '' }}
+                        class="texts-gray-500 {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                         wire:model="test_price"
                     />
                 </label>
@@ -1255,7 +1266,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex items-center">
                                     <button
                                         class="rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui"
-                                        wire:click="selectTest('{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
+                                        wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
                                         Pilih
                                     </button>

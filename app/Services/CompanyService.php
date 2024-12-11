@@ -140,6 +140,9 @@ class CompanyService
         $company = Company::all();
 
         $list_of_company = $company
+            ->filter(function ($company) {
+                return $company->name !== 'Psikologi UI';
+            })
             ->map(function ($company) {
                 return (object) [
                     'id' => $company->app_id,
@@ -160,6 +163,7 @@ class CompanyService
             return (object) [
                 'id' => $company->pic_name,
                 'name' => $company->pic_name,
+                'phone' => $company->phone_number,
                 'type' => 'pic-selectbox',
             ];
         }, $company);

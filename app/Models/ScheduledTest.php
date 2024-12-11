@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -17,7 +18,7 @@ class ScheduledTest extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['pricing_category', 'basic_price', 'start_date', 'end_date', 'shift'];
+    protected $fillable = ['pricing_category', 'basic_price', 'start_date', 'end_date', 'shift', 'code', 'created_by'];
 
     public function projects(): BelongsToMany
     {
@@ -53,5 +54,10 @@ class ScheduledTest extends Model
         return $this->belongsToMany(PurchasedTest::class, 'scheduled_purchased_tests')
             ->using(ScheduledPurchasedTest::class)
             ->withTimestamps();
+    }
+
+    public function testPackages(): BelongsTo
+    {
+        return $this->belongsTo(TestPackage::class, 'package_test_id');
     }
 }

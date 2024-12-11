@@ -17,7 +17,7 @@ class Project extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['name', 'thumbnail', 'is_collective', 'price', 'code'];
+    protected $fillable = ['name', 'thumbnail', 'is_collective', 'code', 'created_by'];
 
     public function companies(): BelongsToMany
     {
