@@ -174,8 +174,8 @@ new #[Layout('layouts.app')] class extends Component {
                         text="{{ $item->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                         icon="{{ $item->status == 'paid' ? 'check' : 'hourglass' }}"
                         :classNames="[
-                            'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-[#854D0E]'),
-                            'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-[#CCFBF1] text-tertiary-green' : 'bg-[#FEF9C3] text-[#854D0E]')
+                            'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
+                            'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
                         ]"
                     />
                 </div>
@@ -193,25 +193,25 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     {{-- border --}}
                     <div class="item flex w-full items-center gap-x-4">
-                        <p class="text-light-grey whitespace-nowrap text-xs font-medium">Detil Transaksi</p>
+                        <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detil Transaksi</p>
                         <div class="h-[1px] w-full bg-slate-200"></div>
                     </div>
                     {{-- test info --}}
                     <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
                         <div class="">
-                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Jadwal Test</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
                             <p class="text-sm font-medium">9 Agustus 2024</p>
                         </div>
                         <div class="">
-                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Waktu Pengerjaan</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
                             <p class="text-sm font-medium">{{ $item->test_date }}</p>
                         </div>
                         <div class="">
-                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nomor Transaksi</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
                             <p class="text-sm font-medium">{{ $item->transaction_number }}</p>
                         </div>
                         <div class="">
-                            <p class="text-light-grey whitespace-nowrap text-xs font-medium">Tanggal Transaksi</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
                             <p class="text-sm font-medium">{{ $item->transaction_data }}</p>
                         </div>
                     </div>
@@ -328,8 +328,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 text="{{ $this->modalData->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                                 icon="{{ $this->modalData->status == 'paid' ? 'check' : 'hourglass' }}"
                                 :classNames="[
-                                    'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-[#854D0E]'),
-                                    'container' => '' . ($this->modalData->status == 'paid' ? 'bg-[#CCFBF1] text-tertiary-green' : 'bg-[#FEF9C3] text-[#854D0E]')
+                                    'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
+                                    'container' => '' . ($this->modalData->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
                                 ]"
                             />
                         @endif
@@ -338,44 +338,44 @@ new #[Layout('layouts.app')] class extends Component {
                         {{-- grid --}}
                         <div class="grid h-[184px] w-full grid-cols-3 gap-y-3 py-[10px]">
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nama</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nama</p>
                                 <p class="text-sm font-medium">Joko</p>
                             </div>
                             <div class="col-span-2">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Perusahaan</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Perusahaan</p>
                                 <p class="text-sm font-medium">PT.Monsterdata Asia</p>
                             </div>
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Nomor Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
                             </div>
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Tanggal Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
                             </div>
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">No Tagihan</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">No Tagihan</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p>
                             </div>
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Channel Pembayaran</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Channel Pembayaran</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p>
                             </div>
                             <div class="">
-                                <p class="text-light-grey whitespace-nowrap text-xs font-medium">Akun Virtual</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>
                                 <p class="text-sm font-medium">4243324</p>
                             </div>
 
                             @if ($this->modalData->status = 'paid')
                                 <div class="">
-                                    <p class="text-light-grey whitespace-nowrap text-xs font-medium">
+                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Tanggal Pembayaran
                                     </p>
                                     <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
                                 </div>
                             @else
                                 <div class="">
-                                    <p class="text-light-grey whitespace-nowrap text-xs font-medium">
+                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Batas Waktu Pembayaran
                                     </p>
                                     <p class="text-sm font-medium">Joko</p>

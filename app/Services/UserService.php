@@ -60,6 +60,14 @@ class UserService
         return $userAge;
     }
 
+    public function getUserAgeByBirthdate($birthdate)
+    {
+        $yearOfBirth = (int) $birthdate->format('Y');
+        $userAge = date('Y') - $yearOfBirth;
+
+        return $userAge;
+    }
+
     public function getFullName()
     {
         $user = Auth::user();

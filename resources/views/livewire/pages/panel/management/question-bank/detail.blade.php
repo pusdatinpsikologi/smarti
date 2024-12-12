@@ -95,7 +95,7 @@ new #[Layout('layouts.app')] class extends Component {
                         {{ $this->question->choices->answer }}
                     @endif
 
-                    <span class="absolute left-[110%] rounded-full bg-[#CCFBF1] p-1">
+                    <span class="absolute left-[110%] rounded-full bg-smooth-green p-1">
                         <x-icon-check class="h-3 w-3 text-tertiary-green" />
                     </span>
                 </p>
@@ -113,7 +113,7 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             {{ ucfirst($item->text) }}
                             @if ($item->checked)
-                                <span class="absolute left-[110%] rounded-full bg-[#CCFBF1] p-1">
+                                <span class="absolute left-[110%] rounded-full bg-smooth-green p-1">
                                     <x-icon-check class="h-3 w-3 text-tertiary-green" />
                                 </span>
                             @endif

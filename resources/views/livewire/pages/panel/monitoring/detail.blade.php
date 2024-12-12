@@ -100,6 +100,15 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
+    public function redirectToResults($testId)
+    {
+        $this->redirectRoute(
+            'monitoring/{id}/detail/{testId}/results',
+            [$this->purchasedTestId, $testId],
+            navigate: true,
+        );
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -230,10 +239,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <td class="flex px-4 py-2">
                             <x-buttons.primary-button
                                 type="button"
+                                wire:click="redirectToResults('{{ $participant->user_test_id }}')"
                                 disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
-                                class="block w-[60px] bg-soft-blue py-[10px] text-[14px] text-white"
+                                class="block w-[60px] bg-soft-blue py-2 text-[14px] text-white"
                             >
-                                <x-icon-test-result class="m-auto" />
+                                <x-icon-test-result class="m-auto h-5 w-5" />
                             </x-buttons.primary-button>
                         </td>
                     </tr>

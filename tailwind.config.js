@@ -70,6 +70,8 @@ export default {
                 'light-grey': '#9CA3AF',
                 'soft-grey': '#E5E7EB',
                 'medium-grey': '#D1D5DB',
+                'soft-yellow': '#FEF9C3',
+                'medium-chocolate': '#854D0E',
             },
             boxShadow: {
                 'ui-yellow-horizon': '0px 4px 24px 0px #00000040',

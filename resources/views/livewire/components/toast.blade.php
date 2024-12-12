@@ -1,5 +1,5 @@
 <div
-    class="transition-300 {{ $this->status ? 'top-5' : '-top-full' }} {{ $this->classNames->get('container') }} absolute left-1/2 flex h-[82px] min-w-[475px] max-w-fit -translate-x-1/2 gap-x-5 rounded-xl border-t-[2px] border-[#14B8A6] bg-[#CCFBF1] p-4"
+    class="transition-300 {{ $this->status ? 'top-5' : '-top-full' }} {{ $this->classNames->get('container') }} absolute left-1/2 flex h-[82px] min-w-[475px] max-w-fit -translate-x-1/2 gap-x-5 rounded-xl border-t-[2px] border-[#14B8A6] bg-smooth-green p-4"
 >
     <x-dynamic-component :component="'icon-' . $this->icon" />
     <div class="flex flex-col">

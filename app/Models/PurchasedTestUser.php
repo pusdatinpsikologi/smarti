@@ -35,6 +35,11 @@ class PurchasedTestUser extends Pivot
         return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function careerInterestTestResult(): HasMany
     {
         return $this->hasMany(CareerInterestTestResult::class, 'purchased_test_user_id');

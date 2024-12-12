@@ -115,6 +115,10 @@ Route::middleware('auth')->group(function () {
         Volt::route('my-test/{id}/feedback', 'pages.panel.test-section.feedback')->name('my-test/{id}/feedback');
     });
 
+    Volt::route('monitoring/{id}/test/{testId}/feedback', 'pages.panel.test-section.feedback-readonly')->name(
+        'monitoring/{id}/test/{testId}/feedback'
+    ); // untuk admin UI.
+
     Volt::route('payments', 'pages.panel.payments.index')->middleware('permission:view-payments')->name('payments');
 
     Route::middleware('permission:view-vouchers')->group(function () {
@@ -138,6 +142,10 @@ Route::middleware('auth')->group(function () {
 
         Volt::route('monitoring/{id}/detail', 'pages.panel.monitoring.detail')
             ->name('monitoring/{id}/detail')
+            ->middleware('permission:view-monitoring-test');
+
+        Volt::route('monitoring/{id}/detail/{testId}/results', 'pages.panel.monitoring.test-results')
+            ->name('monitoring/{id}/detail/{testId}/results')
             ->middleware('permission:view-monitoring-test');
     });
 

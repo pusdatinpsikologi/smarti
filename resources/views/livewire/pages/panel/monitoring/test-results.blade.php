@@ -1,0 +1,268 @@
+<?php
+
+use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Attributes\Locked;
+use App\Services\MyTestServices;
+use App\Services\DateService;
+
+new #[Layout('layouts.app')] class extends Component {
+    private $testServices;
+    private $dateService;
+    private $testMonitoringService;
+
+    #[Locked]
+    public string $purchasedTestId;
+
+    #[Locked]
+    public string $testId;
+
+    public $test;
+    public $subtest;
+    public $content;
+    public $breadcrumbs = [];
+
+    public function boot()
+    {
+        $this->testServices = new MyTestServices();
+        $this->dateService = new DateService();
+    }
+
+    public function mount($id, $testId)
+    {
+        $this->purchasedTestId = $id;
+        $this->testId = $testId;
+
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Monitoring Tes',
+                'icon' => 'clipboard',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detail',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
+        $this->test = $this->testServices->getTestResultDetailById($this->testId);
+        $this->subtest = $this->test->subtests;
+    }
+
+    public function redirectToResults($testId)
+    {
+        $this->redirectRoute(
+            'monitoring/{id}/detail/{testId}/results',
+            [$this->purchasedTestId, $testId],
+            navigate: true,
+        );
+    }
+
+    public function updateTestResult()
+    {
+    }
+
+    public function cancel()
+    {
+        $this->redirectRoute('monitoring/{id}/detail', [$this->purchasedTestId], navigate: true);
+    }
+
+    public function goToFeedbackPage()
+    {
+        $this->redirectRoute(
+            'monitoring/{id}/test/{testId}/feedback',
+            [$this->purchasedTestId, $this->testId],
+            navigate: true,
+        );
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/monitoring', navigate: true);
+    }
+}; ?>
+
+<div class="flex flex-col gap-4 px-8 py-8">
+    <section class="grid grid-cols-12 gap-10">
+        <blockquote class="col-span-12 space-y-2">
+            <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
+            <div>
+                <div class="flex w-full gap-4">
+                    <h2 class="leading text-3xl font-bold text-black-ui">{{ ucfirst($test->user_name) }}</h2>
+                    <div class="flex items-center">
+                        <x-badge
+                            name="{{ ucfirst($test->user_gender) }} - {{$test->user_age}} Tahun"
+                            class="border-none bg-soft-blue px-2 py-[6px] text-xs"
+                        />
+                    </div>
+                </div>
+                <menu class="mt-6 flex items-start gap-x-16">
+                    <li class="flex-1 space-y-4">
+                        <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
+                            {{ __('Detil Informasi') }}
+                            <hr class="ml-4 w-full" />
+                        </h6>
+
+                        <div class="flex items-center justify-between">
+                            <ul class="space-y-2">
+                                <li class="flex items-center gap-x-2 text-sm">
+                                    <x-icon-file-check-2 />
+                                    Kode Tes : {{ $test->code }}
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="flex-1 space-y-4">
+                        <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
+                            {{ __('Jadwal Tes') }}
+                            <hr class="ml-4 w-full" />
+                        </h6>
+
+                        <div class="flex items-center justify-between">
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-center gap-x-2">
+                                    <x-icon-calendar-check-2 />
+                                    {{ $this->dateService->getFormattedDates($test->start_date) }}
+                                </li>
+                                <li class="flex items-center gap-x-2">
+                                    <x-icon-clock-5 />
+                                    Mulai: {{ $this->dateService->getFormattedSingleTimes($test->actual_start_time) }}
+                                </li>
+                                <li class="flex items-center gap-x-2">
+                                    <x-icon-clock-5 />
+                                    Selesai: {{ $this->dateService->getFormattedSingleTimes($test->actual_end_time) }}
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="flex-1 space-y-4">
+                        <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
+                            {{ __('Status') }}
+                            <hr class="ml-4 w-full" />
+                        </h6>
+
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center gap-x-2 border-b border-gray-200 pb-2 text-sm">
+                                <x-icon-done-badge />
+                                {{ __('Telah Mengerjakan') }}
+                            </div>
+                            <x-buttons.primary-button
+                                type="button"
+                                :disabled="$test->feedback_id === null"
+                                class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-lg border-none px-4 py-2 text-sm font-semibold"
+                                wire:click="goToFeedbackPage"
+                            >
+                                <x-icon-subtitles class="h-5 w-5" />
+                                {{ $test->feedback_id === null ? __('Belum Ada Tanggapan ') : __('Lihat Tanggapan') }}
+                            </x-buttons.primary-button>
+                        </div>
+                    </li>
+                    <li class="flex-1 space-y-4">
+                        <x-buttons.primary-button
+                            type="button"
+                            class="flex items-center justify-center rounded-lg border-none bg-smooth-green px-4 py-[14px] text-sm font-semibold text-tertiary-green"
+                            {{-- wire:click="goToFeedbackPage" --}}
+                        >
+                            <x-icon-send-test class="h-4 w-4" />
+                            {{ __('Publikasikan') }}
+                        </x-buttons.primary-button>
+                        <p class="text-sm text-secondary-gray">
+                            Hasil laporan akan dipublikasikan kepada akun peserta yang bersangkutan.
+                        </p>
+                    </li>
+                </menu>
+            </div>
+        </blockquote>
+        <hr class="col-span-12" />
+    </section>
+    <div class="flex w-full flex-1 gap-4">
+        <div class="flex flex-col gap-y-4">
+            <p class="text-base font-semibold">Subtest</p>
+            <div class="px-2">
+                <ul class="space-y-2">
+                    @foreach ($this->subtest as $item)
+                        <li class="flex w-[200px] items-center gap-2 border-b px-4 py-2 text-xs font-medium">
+                            <p class="h-2 w-2 rounded-full bg-gray-400"></p>
+                            {{ $item->name }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+            <p class="text-base">
+                Jumlah Soal:
+                <span class="font-semibold">{{ $this->test->total_question }} Soal</span>
+            </p>
+            <p class="text-base">
+                Total Waktu:
+                <span class="font-semibold">{{ $this->test->duration }} menit</span>
+            </p>
+        </div>
+        <div class="flex w-full flex-col gap-y-4">
+            <div class="rounded-xl border border-soft-grey bg-white">
+                <ul class="space-y-2 rounded-xl">
+                    @foreach ($this->subtest as $item)
+                        <li
+                            class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
+                        >
+                            <div class="flex gap-2">
+                                <div class="my-auto rounded-full bg-teal-100 p-[5px]">
+                                    <x-icon-check class="h-4 w-4 text-teal-800" />
+                                </div>
+                                <div class="my-auto">
+                                    <span>{{ $item->name }}</span>
+                                </div>
+                            </div>
+                            <div class="my-auto">
+                                <span class="text-xl font-semibold">{{ $item->total_score }}</span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="my-7 flex items-center gap-x-4">
+        <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+        <hr class="w-full" />
+    </div>
+
+    <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+        <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
+        <p class="text-lg font-normal">{{ $test->interpretation }}</p>
+    </fieldset>
+
+    <div class="my-3 flex items-center gap-x-4">
+        <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
+        <hr class="w-full" />
+    </div>
+
+    <div class="flex flex-col gap-y-2">
+        <p class="text-sm text-black-ui">Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini</p>
+        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+    </div>
+
+    <div class="flex gap-2">
+        <x-buttons.primary-button
+            type="button"
+            wire:click="save"
+            class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+        >
+            {{ __('Update Hasil Tes') }}
+        </x-buttons.primary-button>
+        <x-buttons.primary-button
+            type="button"
+            :disabled="false"
+            wire:click="cancel"
+            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
+</div>

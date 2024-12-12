@@ -131,7 +131,7 @@
                                 <div class="flex gap-x-5">
                                     <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
                                     <span
-                                        class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                                        class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-3xl pl-[6px] pr-[15px]"
                                     >
                                         <x-icon-hourglass class="mr-[5px]" />
                                         Menunggu Pembayaran
@@ -151,7 +151,7 @@
                             class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
                         >
                             <x-icon-wallet />
-                            <p class="text-light-grey mt-5 text-center text-xs">
+                            <p class="mt-5 text-center text-xs text-light-grey">
                                 Anda belum memiliki
                                 <br />
                                 Transaksi Pembelian/Pembayaran
@@ -214,7 +214,7 @@
                             class="flex w-full flex-col items-center justify-center rounded-xl border border-[#E4F2FF] bg-[#F2F8FD] py-[27px]"
                         >
                             <x-icon-broken-card />
-                            <p class="text-light-grey mt-5 text-center text-xs">
+                            <p class="mt-5 text-center text-xs text-light-grey">
                                 Anda belum memiliki
                                 <br />
                                 Voucher untuk didistribusikan
@@ -304,7 +304,7 @@
                 <div class="flex w-full justify-between">
                     <h1 class="text-2xl font-semibold text-[#1F2937]">Detail Transaksi</h1>
                     <span
-                        class="flex items-center justify-center rounded-3xl bg-[#FEF9C3] pl-[6px] pr-[15px] text-[#854D0E]"
+                        class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-3xl pl-[6px] pr-[15px]"
                     >
                         <x-icon-hourglass class="mr-[5px]" />
                         Menunggu Pembayaran

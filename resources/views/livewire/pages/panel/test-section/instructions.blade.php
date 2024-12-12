@@ -90,7 +90,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </button>
 
         <div
-            class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-[#FEF9C3] text-[#854D0E]"
+            class="bg-soft-yellow text-medium-chocolate -mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8]"
         >
             <x-icon-alert-triangle />
         </div>

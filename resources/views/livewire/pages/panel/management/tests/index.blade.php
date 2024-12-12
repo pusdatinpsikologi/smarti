@@ -183,7 +183,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="relative h-[225px] w-full">
                         @if ($test->status === 'activated')
                             <div
-                                class="absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-[#CCFBF1] py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
+                                class="absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-smooth-green py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
                             >
                                 <x-icon-check class="h-[12px] w-[12px] text-tertiary-green" />
                                 Aktif
@@ -208,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @class([
                                     'rounded-lg px-3 py-2 text-[15px] font-semibold',
                                     'bg-soft-red text-tertiary-red' => $test->status == 'activated',
-                                    'bg-[#CCFBF1] text-tertiary-green' => $test->status == 'deactivated',
+                                    'bg-smooth-green text-tertiary-green' => $test->status == 'deactivated',
                                 ])
                             >
                                 {{ $test->status == 'activated' ? 'Deaktivasi' : 'Aktivasi' }}

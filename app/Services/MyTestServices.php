@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 class MyTestServices
 {
     public array $tests;
+    protected $userServices;
     protected $subtestServices;
     protected $dateService;
     /**
@@ -16,6 +17,7 @@ class MyTestServices
      */
     public function __construct()
     {
+        $this->userServices = new UserService();
     }
 
     public function getSubtestObject($subtest, $index)
@@ -177,6 +179,49 @@ class MyTestServices
             ),
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+        ];
+
+        return $purchased_test;
+    }
+
+    public function getTestResultDetailById(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::with(['user', 'testIntelligenceResult', 'testFeedback'])
+            ->whereCuid($id)
+            ->firstOrFail();
+
+        $purchased_test = (object) [
+            'id' => $purchased_test_user->app_id,
+            'code' => $purchased_test_user->purchasedTest->code,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'user_name' => $purchased_test_user->user->name,
+            'user_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->user->birthdate),
+            'user_gender' => $purchased_test_user->user->gender,
+            'duration' => $purchased_test_user->purchasedTest->duration,
+            'start_date' => $purchased_test_user->start_date,
+            'end_date' => $purchased_test_user->end_date,
+            'actual_start_time' => $purchased_test_user->actual_start_date,
+            'actual_end_time' => $purchased_test_user->actual_end_date,
+            'total_question' => array_sum(
+                array_map(function ($subtest) {
+                    return $subtest['settings']['number_of_questions'] ?? 0;
+                }, $purchased_test_user->subtests)
+            ),
+            'subtests' => array_map(
+                function ($subtest) {
+                    return (object) [
+                        'id' => $subtest['id'],
+                        'order' => $subtest['order'],
+                        'name' => $subtest['title'],
+                        'total_score' => $subtest['totalScore'],
+                    ];
+                },
+                $purchased_test_user->subtests,
+                array_keys($purchased_test_user->subtests)
+            ),
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+            'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
         ];
 
         return $purchased_test;
