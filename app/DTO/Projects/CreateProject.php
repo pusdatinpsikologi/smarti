@@ -15,7 +15,6 @@ class CreateProject
         public array $list_of_supervisor,
         public array $list_of_support,
         public array $list_of_scheduled_test,
-        public string $pricing_category,
         public string $package_description,
         public ?string $package_price = null,
         public ?string $package_thumbnail = null,

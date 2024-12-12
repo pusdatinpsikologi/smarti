@@ -578,6 +578,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->selected_role->name === 'Psikolog') {
             $this->list_of_psychology_user[] = (object) [
+                'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
                 'access' => $this->selected_access->name,
             ];
@@ -585,6 +586,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->selected_role->name === 'Supervisor') {
             $this->list_of_supervisor[] = (object) [
+                'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
                 'access' => $this->selected_access->name,
             ];
@@ -592,6 +594,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->selected_role->name === 'Support') {
             $this->list_of_support[] = (object) [
+                'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
                 'access' => $this->selected_access->name,
             ];
@@ -680,7 +683,8 @@ new #[Layout('layouts.app')] class extends Component {
             'start_time' => $this->selected_start_time->name,
             'end_time' => $this->selected_end_time->name,
             'price' => (int) $formatted_test_price,
-            'shift' => $this->selected_shift->name,
+            'pricing_category' => $this->pricing_category,
+            'shift' => $this->selected_shift->id,
         ];
     }
 
@@ -691,8 +695,18 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    #[On('the thumbnail is not empty')]
+    public function uploadedImageTemporary($thumbnail)
+    {
+        $this->image = $thumbnail;
+    }
+
     public function addProject()
     {
+        if ($this->image !== null) {
+            $this->dispatch('please upload project thumbnail');
+        }
+
         $new_project = new CreateProject(
             $this->project_name,
             $this->target_company,
@@ -701,14 +715,13 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_supervisor,
             $this->list_of_support,
             $this->list_of_scheduled_test,
-            $this->pricing_category,
             $this->content,
             $this->package_price,
             $this->image,
         );
 
         $this->projectService->createProject($new_project);
-        //$this->redirectRoute('projects', navigate: true);
+        $this->redirectRoute('projects', navigate: true);
     }
 
     #[On('back to previous page')]
@@ -1143,7 +1156,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div
                                 class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
                             >
-                                {{ $scheduled_test->shift }}
+                                Shift {{ $scheduled_test->shift }}
                             </div>
                         </div>
                     </div>

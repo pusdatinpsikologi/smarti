@@ -10,6 +10,8 @@ use App\Models\TestPackage;
 use App\Models\User;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class ProjectServices
 {
@@ -66,7 +68,7 @@ class ProjectServices
                     ]
                 )
                 ->all(),
-            'list_of_staff' => collect($project_query->users)
+            'list_of_staff' => collect($project_query->users()->distinct('user_id')->get())
                 ->transform(
                     fn($user) => (object) [
                         'id' => $user->app_id,
@@ -149,13 +151,12 @@ class ProjectServices
 
     public function createProject(CreateProject $formdata)
     {
-        dd($formdata);
         $administrator_email = Auth::user()->email;
 
         $new_project = Project::query()->create([
             'name' => $formdata->project_name,
             'code' => $this->generateProjectCode(),
-            'thumbnail' => $formdata->package_thumbnail,
+            'thumbnail' => '/private/projects/' . $formdata->package_thumbnail,
             'is_collective' => $formdata->isTestPackage,
             'created_by' => $administrator_email,
         ]);
@@ -164,7 +165,7 @@ class ProjectServices
             $new_test_package = TestPackage::query()->create([
                 'name' => $formdata->project_name,
                 'description' => $formdata->package_description,
-                'thumbnail' => $formdata->package_thumbnail,
+                'thumbnail' => '/private/projects/' . $formdata->package_thumbnail,
                 'price' => $formdata->package_price,
                 'created_by' => $administrator_email,
             ]);
@@ -184,7 +185,9 @@ class ProjectServices
             if ($formdata->isTestPackage) {
                 $new_scheduled_test->testPackages()->associate($new_test_package);
             }
-            $new_scheduled_test->tests()->attach($scheduled_test->test_id);
+
+            $new_scheduled_test->tests()->attach($scheduled_test->id);
+            $new_project->scheduledTests()->attach($new_scheduled_test->id);
         }
 
         foreach ($formdata->company_target as $company_target) {
@@ -196,5 +199,61 @@ class ProjectServices
 
             $new_project->companies()->attach($company->pluck('id'));
         }
+
+        if (isset($formdata->list_of_project_manager)) {
+            foreach ($formdata->list_of_project_manager as $project_manager) {
+                $user = User::whereCuid($project_manager->id)->firstOrFail();
+                $role = Role::findByName('Manager Proyek');
+                $permission = Permission::findByName(
+                    $project_manager->access === 'Editor' ? 'edit-project' : 'view-project'
+                );
+                $role->givePermissionTo($permission);
+                $user->assignRole($role);
+
+                $new_project->users()->attach($user->id);
+            }
+        }
+
+        if (isset($formdata->list_of_psychology_user)) {
+            foreach ($formdata->list_of_psychology_user as $psychology_user) {
+                $user = User::whereCuid($psychology_user->id)->firstOrFail();
+                $role = Role::findByName('Psikolog');
+                $permission = Permission::findByName(
+                    $psychology_user->access === 'Editor' ? 'edit-project' : 'view-project'
+                );
+                $role->givePermissionTo($permission);
+                $user->assignRole($role);
+
+                $new_project->users()->attach($user->id);
+            }
+        }
+
+        if (isset($formdata->list_of_supervisor)) {
+            foreach ($formdata->list_of_supervisor as $supervisor) {
+                $user = User::whereCuid($supervisor->id)->firstOrFail();
+                $role = Role::findByName('Supervisor');
+                $permission = Permission::findByName(
+                    $supervisor->access === 'Editor' ? 'edit-project' : 'view-project'
+                );
+                $role->givePermissionTo($permission);
+                $user->assignRole($role);
+
+                $new_project->users()->attach($user->id);
+            }
+        }
+
+        if (isset($formdata->list_of_support)) {
+            foreach ($formdata->list_of_support as $support) {
+                $user = User::whereCuid($support->id)->firstOrFail();
+                $role = Role::findByName('Support');
+                $permission = Permission::findByName($support->access === 'Editor' ? 'edit-project' : 'view-project');
+                $role->givePermissionTo($permission);
+                $user->assignRole($role);
+
+                $new_project->users()->attach($user->id);
+            }
+        }
+
+        return $new_project;
     }
 }

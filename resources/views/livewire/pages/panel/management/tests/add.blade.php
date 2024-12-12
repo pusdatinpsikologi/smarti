@@ -258,7 +258,7 @@ new #[Layout('layouts.app')] class extends Component {
             $list_of_subtest_id,
         );
 
-        $new_test = $this->testService->createTest($new_test);
+        $this->testService->createTest($new_test);
         $this->redirectRoute('tests', navigate: true);
     }
     #[On('back to previous page')]

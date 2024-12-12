@@ -27,6 +27,12 @@ class ImageUploader extends Component
         $this->image->storeAs('private/thumbnails', $this->image->getClientOriginalName());
     }
 
+    #[On('please upload project thumbnail')]
+    public function storeProjectThumbnail()
+    {
+        $this->image->storeAs('private/projects', $this->image->getClientOriginalName());
+    }
+
     #[On('please upload image to minio')]
     public function storeImageToMinioStorage()
     {
