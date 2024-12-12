@@ -166,7 +166,7 @@ class ProjectServices
                 'name' => $formdata->project_name,
                 'description' => $formdata->package_description,
                 'thumbnail' => '/private/projects/' . $formdata->package_thumbnail,
-                'price' => $formdata->package_price,
+                'price' => (int) $formdata->package_price,
                 'created_by' => $administrator_email,
             ]);
         }

@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use App\Services\CompanyService;
 use App\Services\UserPermissionsService;
 use App\Services\TestService;
@@ -56,9 +57,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_supervisor = [];
     public $list_of_support = [];
 
+    #[Validate('required', message: 'Silahkan isi')]
     public $test_date;
+
     public $pricing_category;
     public $test_price;
+    public $total_initial_price;
 
     public $projectData;
     public $breadcrumbs = [];
@@ -319,6 +323,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_test = $this->testService->getAllTests();
         $this->list_of_scheduled_test = [];
+        $this->total_initial_price = 0;
 
         $this->list_of_project_manager = [
             (object) [
@@ -671,6 +676,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addScheduledTest()
     {
+        $this->validate();
+
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
         $this->list_of_scheduled_test[] = (object) [
@@ -686,12 +693,35 @@ new #[Layout('layouts.app')] class extends Component {
             'pricing_category' => $this->pricing_category,
             'shift' => $this->selected_shift->id,
         ];
+
+        $this->total_initial_price = $this->addScheduledTestPrice((int) $formatted_test_price);
     }
 
     public function deleteTest($index)
     {
         if (isset($this->list_of_scheduled_test[$index])) {
+            $this->total_initial_price = $this->subtractScheduledTestPrice($this->list_of_scheduled_test[$index]);
             unset($this->list_of_scheduled_test[$index]);
+        }
+    }
+
+    public function addScheduledTestPrice($price)
+    {
+        if (isset($this->list_of_scheduled_test)) {
+            foreach ($this->list_of_scheduled_test as $scheduled_test) {
+                $this->total_initial_price += $price;
+                return $this->total_initial_price;
+            }
+        }
+    }
+
+    public function subtractScheduledTestPrice($scheduled_test)
+    {
+        if (isset($scheduled_test)) {
+            foreach ($this->list_of_scheduled_test as $scheduled_test) {
+                $this->total_initial_price -= $scheduled_test->price;
+                return $this->total_initial_price;
+            }
         }
     }
 
@@ -707,6 +737,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dispatch('please upload project thumbnail');
         }
 
+        $formatted_package_price = str_replace(',', '', $this->package_price);
+
         $new_project = new CreateProject(
             $this->project_name,
             $this->target_company,
@@ -716,8 +748,9 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_support,
             $this->list_of_scheduled_test,
             $this->content,
-            $this->package_price,
+            $formatted_package_price,
             $this->image,
+            $this->isTestPackage,
         );
 
         $this->projectService->createProject($new_project);
@@ -1031,6 +1064,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
                             wire:model="test_date"
                         />
+                        <x-forms.input-error :messages="$errors->get('test_date')" class="mt-2" />
                     </div>
                     <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                         <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
@@ -1110,7 +1144,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full justify-between">
                             <p class="text-[16px] font-semibold text-[#1F2937]">{{ $scheduled_test->title }}</p>
                             <x-icon-trash-2
-                                class="cursor-pointer text-soft-red"
+                                class="cursor-pointer text-solid-red"
                                 wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
                             />
                         </div>
@@ -1193,7 +1227,9 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="space-y-2">
                         <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
                         <div>
-                            <p class="text-[20px] font-semibold text-blue-ui">Rp 1.050.000</p>
+                            <p class="text-[20px] font-semibold text-blue-ui">
+                                @currency($this->total_initial_price)
+                            </p>
                             <p class="text-[9px] font-normal italic text-secondary-gray">
                                 Harga belum termasuk Ppn 10%
                             </p>
