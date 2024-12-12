@@ -900,7 +900,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
                                 />
                             </div>
@@ -925,7 +925,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
 
                                 <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $psychology_user->name }}', 'Psikolog')"
                                 />
                             </div>
@@ -951,7 +951,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $supervisor->name }}', 'Supervisor')"
                                 />
                             </div>
@@ -975,7 +975,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-soft-red"
+                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $support->name }}', 'Support')"
                                 />
                             </div>

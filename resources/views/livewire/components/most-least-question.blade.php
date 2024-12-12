@@ -99,9 +99,7 @@
                             type="button"
                             wire:click.prevent="removeInput({{ $index }})"
                             class="border-none bg-transparent"
-                        >
-                            <x-icon-minus-circle class="cursor-pointer text-soft-red" />
-                        </x-buttons.primary-button>
+                        ></x-buttons.primary-button>
                     @endif
                 </div>
             @endforeach

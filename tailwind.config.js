@@ -59,7 +59,7 @@ export default {
                 'light-yellow': '#FEFDF5',
                 'tertiary-green': '#115E59',
                 'tertiary-red': '#991B1B',
-                'soft-red': '#EF4444',
+                'medium-red': '#EF4444',
                 'soft-blue-sky': '#ECF3F8',
                 'soft-green': '#F7FFFA',
                 'dark-green': '#009F7D',

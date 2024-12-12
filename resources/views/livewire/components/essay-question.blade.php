@@ -34,7 +34,7 @@
                         wire:click.prevent="removeInput({{ $index }})"
                         class="border-none bg-transparent"
                     >
-                        <x-icon-minus-circle class="cursor-pointer text-soft-red" />
+                        <x-icon-minus-circle class="text-medium-red cursor-pointer" />
                     </x-buttons.primary-button>
                 @endif
             </div>
