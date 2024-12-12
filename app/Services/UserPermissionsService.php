@@ -290,6 +290,25 @@ class UserPermissionsService
         return $transformed_roles;
     }
 
+    public function getAllUIRoles()
+    {
+        $roles = Role::all()->pluck('name');
+        $transformed_roles = $roles
+            ->filter(function ($_, $index) {
+                return $index <= 2;
+            })
+            ->transform(function ($role) {
+                return (object) [
+                    'id' => $role,
+                    'name' => $role,
+                    'type' => 'role',
+                ];
+            })
+            ->all();
+
+        return $transformed_roles;
+    }
+
     public function getProjectRoles()
     {
         $roles = Role::all()->pluck('name');

@@ -145,7 +145,7 @@ new #[Layout('layouts.app')] class extends Component {
                         'tr' => 'flex flex-row',
                     ]"
                 >
-                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Nama Staff</th>
+                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Nama</th>
                     <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Email</th>
                     <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
                         Jenis Kelamin
@@ -226,10 +226,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'tr' => 'flex flex-row',
                         ]"
                     >
-                        <th class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap p-4 text-left">No</th>
-                        <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">
-                            Nama Staff
-                        </th>
+                        <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">Nama</th>
                         <th class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap p-4 text-left">
                             Email
                         </th>
@@ -237,27 +234,16 @@ new #[Layout('layouts.app')] class extends Component {
                             Jabatan
                         </th>
                         <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
-                            Peran
-                        </th>
-                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
                             Jenis Kelamin
                         </th>
-                        <th class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap p-4 text-right">
-                            Tanggal Lahir
-                        </th>
-                        <th class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap p-4 text-right">
-                            Tempat Lahir
+                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                            Peran
                         </th>
                     </x-tables.table-header>
 
                     <x-tables.table-body>
                         @foreach ($staffs as $key => $staff)
                             <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
-                                <td
-                                    class="line-clamp-1 min-w-16 max-w-16 whitespace-nowrap text-nowrap px-4 py-4 text-left"
-                                >
-                                    {{ $key + 1 }}
-                                </td>
                                 <td
                                     class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap px-4 py-4 text-left"
                                 >
@@ -276,22 +262,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->role ?? 'N/A' }}
+                                    {{ $staff->gender ?? 'N/A' }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->gender ?? 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap px-4 py-4 text-right"
-                                >
-                                    {{ $staff->birthdate ?? 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-64 max-w-64 whitespace-nowrap text-nowrap px-4 py-4 text-right"
-                                >
-                                    {{ $staff->birthplace ?? 'N/A' }}
+                                    {{ $staff->role ?? 'N/A' }}
                                 </td>
                             </tr>
                         @endforeach

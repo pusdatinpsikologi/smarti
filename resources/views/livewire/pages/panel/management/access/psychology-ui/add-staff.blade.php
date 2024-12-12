@@ -43,7 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
 
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
-        $this->list_of_available_roles = $this->userPermissionsService->getAllRoles();
+        $this->list_of_available_roles = $this->userPermissionsService->getAllUIRoles();
 
         $this->breadcrumbs = [
             (object) [
@@ -212,22 +212,6 @@ new #[Layout('layouts.app')] class extends Component {
     private function throwAlertError(string $title = '', string $message = '')
     {
         $this->dispatch('alert-error', title: $title, message: $message);
-    }
-
-    private function clearForm()
-    {
-        $this->form->name = '';
-        $this->form->email = '';
-        $this->form->occupation = '';
-        $this->form->role = '';
-        $this->form->level = '';
-        $this->form->major = '';
-        $this->form->gender = '';
-        $this->form->birthdate = '';
-        $this->form->birthplace = '';
-        $this->form->province = '';
-        $this->form->city = '';
-        $this->form->address = '';
     }
 
     #[On('back to previous page')]
@@ -462,6 +446,7 @@ new #[Layout('layouts.app')] class extends Component {
                             name="name"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.name"
                         />
                     </label>
@@ -475,6 +460,7 @@ new #[Layout('layouts.app')] class extends Component {
                             name="email"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.email"
                         />
                     </label>
@@ -490,6 +476,7 @@ new #[Layout('layouts.app')] class extends Component {
                             name="occupation"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.occupation"
                         />
                     </label>
@@ -497,7 +484,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
                         <select
-                            wire:model="form.access"
+                            wire:model="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih Peran</option>
@@ -544,6 +531,7 @@ new #[Layout('layouts.app')] class extends Component {
                             name="birthplace"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.birthplace"
                         />
                     </label>
