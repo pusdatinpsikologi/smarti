@@ -9,15 +9,18 @@ use App\Services\TestService;
 use App\Services\SubtestService;
 use App\Services\TestComponentService;
 use App\Services\TestCategoryService;
+use App\Services\MeasuringInstrumentService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testService;
     private $subtestService;
     private $testCategoryService;
+    private $measuringInstrumentService;
 
     public array $list_of_subtest;
     public $list_of_test_category;
     public $list_of_component;
+    public $list_of_measuring_instrument;
     public $component_id;
     public $testComponentID;
     public array $list_of_test_component = [];
@@ -26,6 +29,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_test_type;
     public $selected_test_category;
     public $selected_test_component;
+    public $selected_measuring_instrument;
+    public $question_type;
 
     #[Url(as: 's')]
     public $queryParamSubtest;
@@ -57,11 +62,13 @@ new #[Layout('layouts.app')] class extends Component {
         TestCategoryService $testCategoryService,
         SubtestService $subtestService,
         TestComponentService $testComponentService,
+        MeasuringInstrumentService $measuringInstrumentService,
     ) {
         $this->testService = $testService;
         $this->testCategoryService = $testCategoryService;
         $this->subtestService = $subtestService;
         $this->list_of_test_component = $testComponentService->getAllTestComponent();
+        $this->measuringInstrumentService = $measuringInstrumentService;
     }
 
     public function mount()
@@ -83,9 +90,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->test_description = '';
         $this->test_duration = 0;
         $this->total_score = 0;
+        $this->question_type = '';
 
         $this->list_of_subtest = $this->subtestService->getAllSubtest();
         $this->list_of_test_category = $this->testCategoryService->getTestCategoryOptions();
+        $this->list_of_measuring_instrument = $this->measuringInstrumentService->getListOfMeasuringInstrument();
 
         $this->test_type = [
             (object) [
@@ -115,6 +124,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_test_component = (object) [
             'id' => '',
             'name' => 'Pilih Komponen',
+        ];
+
+        $this->selected_measuring_instrument = (object) [
+            'id' => '',
+            'name' => 'Pilih Alat Ukur',
         ];
     }
 
@@ -155,6 +169,26 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->selected_measuring_instrument = (object) [
+                'id' => '',
+                'name' => 'Pilih Alat Ukur',
+            ];
+            $this->reset('question_type');
+        }
+
+        if ($selectbox_id === 'measuring-instrument') {
+            $this->selected_measuring_instrument = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $measuring_instrument_index = array_search(
+                $option_id,
+                array_column($this->list_of_measuring_instrument, 'id'),
+            );
+
+            $this->question_type = $this->list_of_measuring_instrument[$measuring_instrument_index]->question_category;
         }
     }
 
@@ -704,7 +738,6 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         name="subtest_name"
                         id="subtest_name"
-                        placeholder="0"
                         class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                     />
                 </div>
@@ -719,58 +752,33 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
 
-                <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
-                    <div class="flex w-full">
-                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
-                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
-                    </div>
-                    <div class="mt-5 flex w-full gap-x-5">
-                        <div class="flex-1">
-                            <livewire:components.selectbox
-                                :data_source="$test_type"
-                                :selected_option="$selected_test_type->name"
-                            />
+                @if ($this->selected_test_component->id !== '')
+                    <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
+                        <div class="flex w-full">
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
                         </div>
-                        <div class="flex flex-1 items-center">
-                            <input
-                                type="text"
-                                name="test_name"
-                                id="test_name"
-                                value="Pilihan ganda dengan bacaan"
-                                disabled
-                                class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-secondary-gray shadow-text-input"
-                            />
-                            {{--
-                                @if ($this->selectedTestComponents == 'Working Memory(WM)')
-                                <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
-                                @endif
-                            --}}
+                        <div class="mt-2 flex w-full gap-x-5">
+                            <div class="flex-1">
+                                <livewire:components.selectbox
+                                    :data_source="$list_of_measuring_instrument"
+                                    :selected_option="$selected_measuring_instrument->name"
+                                />
+                            </div>
+                            <div class="flex flex-1 items-center">
+                                <input
+                                    type="text"
+                                    name="test_name"
+                                    id="test_name"
+                                    disabled
+                                    wire:model="question_type"
+                                    class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-secondary-gray shadow-text-input"
+                                />
+                            </div>
                         </div>
                     </div>
-                    {{--
-                        @foreach ($this->measuringLists as $key => $item)
-                        <div class="mt-[10px] flex w-full gap-x-5">
-                        <div class="flex flex-1 items-center border-b border-[#ADDBFF]">
-                        <p class="text-15 my-[14px] font-medium">
-                        {{ $this->measuringInstrumentData[$key]->measuring }}
-                        </p>
-                        </div>
-                        <div class="flex flex-1 items-center">
-                        <div class="w-full border-b border-[#ADDBFF]">
-                        <p class="text-15 my-[14px] font-medium text-secondary-gray">
-                        {{ $this->measuringInstrumentData[$key]->question_type }}
-                        </p>
-                        </div>
-                        @if ($this->selectedTestComponents == 'Working Memory(WM)')
-                        <x-icon-trash-2 class="ml-5 h-6 w-6 cursor-pointer text-solid-red" />
-                        @endif
-                        </div>
-                        </div>
-                        @endforeach
-                    --}}
-                </div>
+                @endif
 
-                {{-- border --}}
                 <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
                     <span class="h-[1px] w-full bg-secondary-gray"></span>
                     <p class="text-base font-medium">Pengaturan</p>
