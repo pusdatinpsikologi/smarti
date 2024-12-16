@@ -854,15 +854,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="grid grid-cols-12 gap-5">
                         <div class="col-span-4">
                             <p class="pl-4">{{ $company->name }}</p>
-                            <hr class="my-3 border-[#ADDBFF]" />
+                            <hr class="border-light-blue my-3" />
                         </div>
                         <div class="col-span-4">
                             <p class="pl-4">{{ $company->pic_name }}</p>
-                            <hr class="my-3 border-[#ADDBFF]" />
+                            <hr class="border-light-blue my-3" />
                         </div>
                         <div class="col-span-3">
                             <p class="pl-4">{{ $company->phone_number }}</p>
-                            <hr class="my-3 border-[#ADDBFF]" />
+                            <hr class="border-light-blue my-3" />
                         </div>
                         <div class="pl-7" wire:click="deleteCompany({{ $index }})">
                             <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
@@ -933,7 +933,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
+                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
                                 />
                             </div>
@@ -958,7 +958,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
 
                                 <x-icon-minus-circle
-                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
+                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $psychology_user->name }}', 'Psikolog')"
                                 />
                             </div>
@@ -984,7 +984,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
+                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $supervisor->name }}', 'Supervisor')"
                                 />
                             </div>
@@ -1008,7 +1008,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
                                 <x-icon-minus-circle
-                                    class="text-medium-red my-auto h-6 w-6 cursor-pointer"
+                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
                                     wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $support->name }}', 'Support')"
                                 />
                             </div>

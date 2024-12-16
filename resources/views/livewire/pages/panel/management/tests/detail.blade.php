@@ -244,7 +244,7 @@ new #[Layout('layouts.app')] class extends Component {
                     id=""
                     disabled
                     value="120 menit"
-                    class="bg-medium-gray text-medium-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-medium-grey shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
                     Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
@@ -260,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
                     id=""
                     disabled
                     value="100"
-                    class="bg-medium-gray text-medium-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-medium-grey shadow-text-input"
                 />
                 <p class="mt-[10px] text-xs text-[#1F2937]">
                     Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes
@@ -273,7 +273,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-[14px] font-semibold">Wajib aktifkan kamera</p>
                 <label
                     for="group_camera"
-                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_camera"
@@ -298,7 +298,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <label
                     for="group_score"
-                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_score"
@@ -323,7 +323,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <label
                     for="group_testResult"
-                    class="transition-300 bg-medium-gray relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl p-[4px] has-[:checked]:bg-[#2563EB]"
+                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                 >
                     <label
                         for="group_testResult"
@@ -350,7 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
         </p>
 
         <div
-            class="mt-[20px] h-fit w-full border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]"
+            class="border-light-blue mt-[20px] h-fit w-full border bg-[#D9ECFB] p-[30px]"
             x-data="{ isDropdownOpen: false }"
         >
             <p class="mb-[10px] text-[14px] font-semibold">Pilih Kategori</p>
@@ -645,7 +645,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 {{-- select alat ukur --}}
-                <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
+                <div class="border-light-blue mt-5 w-full shrink-0 rounded-2xl border bg-[#D9ECFB] p-5">
                     <div class="flex w-full">
                         <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
                         <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
@@ -667,7 +667,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:model="measuringInstrumentData.{{ $this->selectedMeasuringInstruments }}.question_type"
                                 value="Pilihan ganda dengan bacaan"
                                 disabled
-                                class="bg-soft-grey w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-secondary-gray shadow-text-input"
+                                class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-secondary-gray shadow-text-input"
                             />
                             @if ($this->selectedTestComponents == 'Working Memory(WM)')
                                 <x-icon-plus class="ml-5 h-6 w-6 cursor-pointer text-[#14B8A6]" />
@@ -679,13 +679,13 @@ new #[Layout('layouts.app')] class extends Component {
                     {{--
                         @foreach ($this->measuringLists as $key => $item)
                         <div class="mt-[10px] flex w-full gap-x-5">
-                        <div class="flex flex-1 items-center border-b border-[#ADDBFF]">
+                        <div class="flex flex-1 items-center border-b border-light-blue">
                         <p class="text-15 my-[14px] font-medium">
                         {{ $this->measuringInstrumentData[$key]->measuring }}
                         </p>
                         </div>
                         <div class="flex flex-1 items-center">
-                        <div class="w-full border-b border-[#ADDBFF]">
+                        <div class="w-full border-b border-light-blue">
                         <p class="text-15 my-[14px] font-medium text-secondary-gray">
                         {{ $this->measuringInstrumentData[$key]->question_type }}
                         </p>

@@ -66,7 +66,7 @@
 
                         @if ($selected_choice_type->id === '')
                             <div
-                                class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5"
+                                class="border-light-blue flex items-center justify-center rounded-lg border-2 border-dotted p-5"
                             >
                                 <span>Silahkan pilih Tipe Soal</span>
                             </div>
@@ -100,7 +100,7 @@
                                                 wire:click.prevent="removeInput({{ $index }})"
                                                 class="border-none bg-transparent"
                                             >
-                                                <x-icon-minus-circle class="text-medium-red cursor-pointer" />
+                                                <x-icon-minus-circle class="cursor-pointer text-medium-red" />
                                             </x-buttons.primary-button>
                                         @endif
                                     </div>

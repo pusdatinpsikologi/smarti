@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Validate;
 use App\DTO\Tests\CreateTest;
 use App\Services\TestService;
 use App\Services\SubtestService;
@@ -56,6 +57,39 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $measuringInstrumentData;
     public $selectedMeasuringInstruments;
+
+    public $subtest_name;
+    public $is_random_answers = false;
+    public $is_random_questions = false;
+    public $is_back_to_previous_question = false;
+    public $is_have_time_limit = false;
+
+    #[Validate]
+    public $subtest_total_question;
+
+    public $subtest_total_point;
+    public $subtest_total_score;
+    public $total_subtest_duration;
+    public $total_subtest_easy_questions;
+    public $total_subtest_medium_questions;
+    public $total_subtest_hard_questions;
+
+    public array $targeted_measuring_instrument = [];
+
+    protected function rules()
+    {
+        return [
+            'subtest_total_question' => 'required|numeric|max:5',
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'subtest_total_question.required' => 'Silahkan isi',
+            'subtest_total_question.max' => 'Jumlah soal maksimal adalah 5',
+        ];
+    }
 
     public function boot(
         TestService $testService,
@@ -129,6 +163,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_measuring_instrument = (object) [
             'id' => '',
             'name' => 'Pilih Alat Ukur',
+            'question_type' => '',
         ];
     }
 
@@ -173,22 +208,24 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_measuring_instrument = (object) [
                 'id' => '',
                 'name' => 'Pilih Alat Ukur',
+                'question_type' => '',
             ];
             $this->reset('question_type');
         }
 
         if ($selectbox_id === 'measuring-instrument') {
-            $this->selected_measuring_instrument = (object) [
-                'id' => $option_id,
-                'name' => $option_name,
-            ];
-
             $measuring_instrument_index = array_search(
                 $option_id,
                 array_column($this->list_of_measuring_instrument, 'id'),
             );
 
             $this->question_type = $this->list_of_measuring_instrument[$measuring_instrument_index]->question_category;
+
+            $this->selected_measuring_instrument = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'question_type' => $this->question_type,
+            ];
         }
     }
 
@@ -259,10 +296,48 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function addTargetMeasuringInstrument()
+    {
+        $this->targeted_measuring_instrument[] = (object) [
+            'id' => $this->selected_measuring_instrument->id,
+            'name' => $this->selected_measuring_instrument->name,
+            'question_type' => $this->selected_measuring_instrument->question_type,
+        ];
+
+        $this->selected_measuring_instrument = (object) [
+            'id' => '',
+            'name' => 'Pilih Alat Ukur',
+            'question_type' => '',
+        ];
+        $this->reset('question_type');
+    }
+
     #[On('the thumbnail is not empty')]
     public function uploadedImageTemporary($thumbnail)
     {
         $this->image = $thumbnail;
+    }
+
+    public function saveSubtest()
+    {
+        dd(
+            $this->subtest_name,
+            $this->selected_test_component->id,
+            $this->targeted_measuring_instrument,
+            $this->is_random_answers,
+            $this->is_random_questions,
+            $this->is_back_to_previous_question,
+            $this->is_have_time_limit,
+            $this->subtest_total_question,
+            $this->subtest_total_point,
+            $this->subtest_total_score,
+            $this->total_subtest_duration,
+            $this->total_subtest_easy_questions,
+            $this->total_subtest_medium_questions,
+            $this->total_subtest_hard_questions,
+        );
+        $this->addSubtestModal = false;
+        $this->selectSubtestModal = true;
     }
 
     public function save()
@@ -295,6 +370,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testService->createTest($new_test);
         $this->redirectRoute('tests', navigate: true);
     }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -458,7 +534,7 @@ new #[Layout('layouts.app')] class extends Component {
         </p>
 
         <div
-            class="mt-[20px] h-fit w-full border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]"
+            class="border-light-blue mt-[20px] h-fit w-full border bg-[#D9ECFB] p-[30px]"
             x-data="{ isDropdownOpen: false }"
         >
             <p class="mb-[10px] text-[14px] font-semibold">Pilih Kategori</p>
@@ -738,6 +814,8 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         name="subtest_name"
                         id="subtest_name"
+                        autocomplete="off"
+                        wire:model="subtest_name"
                         class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                     />
                 </div>
@@ -753,7 +831,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @if ($this->selected_test_component->id !== '')
-                    <div class="mt-5 w-full shrink-0 rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-5">
+                    <div class="border-light-blue mt-5 w-full shrink-0 rounded-2xl border bg-[#D9ECFB] p-5">
                         <div class="flex w-full">
                             <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
                             <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
@@ -765,7 +843,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     :selected_option="$selected_measuring_instrument->name"
                                 />
                             </div>
-                            <div class="flex flex-1 items-center">
+                            <div class="flex flex-1 items-center gap-2">
                                 <input
                                     type="text"
                                     name="test_name"
@@ -774,8 +852,28 @@ new #[Layout('layouts.app')] class extends Component {
                                     wire:model="question_type"
                                     class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-secondary-gray shadow-text-input"
                                 />
+
+                                <x-icon-plus
+                                    class="h-8 w-8 cursor-pointer text-[#14B8A6]"
+                                    wire:click="addTargetMeasuringInstrument"
+                                />
                             </div>
                         </div>
+
+                        @if ($this->targeted_measuring_instrument)
+                            @foreach ($this->targeted_measuring_instrument as $measuring_instrument)
+                                <div class="mt-4 flex w-full gap-x-5">
+                                    <div class="w-full">
+                                        <p class="pl-4">{{ $measuring_instrument->name }}</p>
+                                        <hr class="border-light-blue my-3" />
+                                    </div>
+                                    <div class="w-full">
+                                        <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                        <hr class="border-light-blue my-3" />
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
                     </div>
                 @endif
 
@@ -790,7 +888,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
                         <label
                             for="random_question_checkbox"
-                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                         >
                             <label
                                 for="random_question_checkbox"
@@ -799,6 +897,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <input
                                     type="checkbox"
                                     class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_answers"
                                     name="random_question_checkbox"
                                     id="random_question_checkbox"
                                 />
@@ -809,7 +909,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[14px] font-semibold">{{ __('Kembali ke pertanyaan sebelumnya') }}</p>
                         <label
                             for="back_to_previous_question_checkbox"
-                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                         >
                             <label
                                 for="back_to_previous_question_checkbox"
@@ -818,6 +918,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <input
                                     type="checkbox"
                                     class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_back_to_previous_question"
                                     name="back_to_previous_question_checkbox"
                                     id="back_to_previous_question_checkbox"
                                 />
@@ -830,7 +932,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
                         <label
                             for="random_answer_checkbox"
-                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                         >
                             <label
                                 for="random_answer_checkbox"
@@ -839,6 +941,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <input
                                     type="checkbox"
                                     class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_questions"
                                     name="random_answer_checkbox"
                                     id="random_answer_checkbox"
                                 />
@@ -849,7 +953,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
                         <label
                             for="limit_duration_checkbox"
-                            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                         >
                             <label
                                 for="limit_duration_checkbox"
@@ -858,6 +962,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <input
                                     type="checkbox"
                                     class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_have_time_limit"
                                     name="limit_duration_checkbox"
                                     id="limit_duration_checkbox"
                                 />
@@ -877,8 +983,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_question"
                                     id="total_question"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model.live="subtest_total_question"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
+                                <x-forms.input-error :messages="$errors->get('subtest_total_question')" class="mt-2" />
                             </div>
                             <div>
                                 <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
@@ -888,7 +998,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_point"
                                     id="total_point"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    wire:model="subtest_total_point"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
                             </div>
                             <div>
@@ -899,7 +1012,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_score"
                                     id="total_score"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    wire:model="subtest_total_score"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
                             </div>
                         </div>
@@ -912,7 +1028,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_easy_questions"
                                     id="total_easy_questions"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="total_subtest_easy_questions"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
                             </div>
                             <div>
@@ -923,7 +1042,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_medium_questions"
                                     id="total_medium_questions"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="total_subtest_medium_questions"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
                             </div>
                             <div>
@@ -934,20 +1056,29 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="total_hard_questions"
                                     id="total_hard_questions"
                                     placeholder="0"
-                                    class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                    autocomplete="off"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="total_subtest_hard_questions"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                 />
                             </div>
                         </div>
                     </div>
                     <div class="w-full">
-                        <x-forms.input-label for="total_question" :value="__('Jumlah Soal')" />
+                        <x-forms.input-label
+                            for="total_question"
+                            :value="__('Jumlah Waktu Pengerjaan Subtes (menit)')"
+                        />
                         <input
                             type="text"
                             onkeypress="return /[0-9]/i.test(event.key)"
-                            name="total_question"
-                            id="total_question"
+                            name="total_duration"
+                            id="total_duration"
                             placeholder="0"
-                            class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            autocomplete="off"
+                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                            wire:model="total_subtest_duration"
+                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                         />
                     </div>
                 </div>
@@ -959,7 +1090,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div>
                     <x-buttons.primary-button
                         type="button"
-                        wire:click="addModalToSubtest"
+                        wire:click="saveSubtest"
                         class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
                     >
                         Simpan Subtes

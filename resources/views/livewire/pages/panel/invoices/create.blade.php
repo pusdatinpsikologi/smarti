@@ -159,7 +159,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div
-                    class="flex flex-col gap-[15px] rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]"
+                    class="border-light-blue flex flex-col gap-[15px] rounded-2xl border bg-[#D9ECFB] p-[30px]"
                     x-data="{ selectedOption: $wire.entangle('selected_test_package') }"
                 >
                     <div class="flex flex-col gap-[10px]">

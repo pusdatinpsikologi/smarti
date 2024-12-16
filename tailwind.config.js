@@ -50,6 +50,7 @@ export default {
                 'pastel-dot-sky': '#94CEFF',
                 'chill-blue-ui': '#3F99DE',
                 'light-blue-ui': '#BBE1FE',
+                'light-blue': '#ADDBFF',
                 'secondary-gray': '#6B7280',
                 'pg-primary': colors.blue,
                 'solid-red': '#DC2626',

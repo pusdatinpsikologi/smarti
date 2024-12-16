@@ -22,7 +22,7 @@
         @endif
     </div>
     <div
-        {{ $attributes->merge(['class' => 'flex w-full rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-6' . ' ' . ($classNames->get('card') ? $classNames->get('card') : 'flex-col')]) }}
+        {{ $attributes->merge(['class' => 'flex w-full rounded-2xl border border-light-blue bg-[#D9ECFB] p-6' . ' ' . ($classNames->get('card') ? $classNames->get('card') : 'flex-col')]) }}
     >
         {{ $slot }}
     </div>

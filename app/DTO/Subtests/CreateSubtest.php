@@ -8,10 +8,9 @@ class CreateSubtest
      * Create a new class instance.
      */
     public function __construct(
-        public string $id,
         public string $name,
-        public string $measuring_instrument,
-        public string $component,
+        public string $component_id,
+        public string $measuring_instrument_id,
         public Settings $settings
     ) {
     }

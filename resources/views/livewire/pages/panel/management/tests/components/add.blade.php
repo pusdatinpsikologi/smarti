@@ -172,12 +172,12 @@ new #[Layout('layouts.app')] class extends Component {
             </span>
         </p>
 
-        <div class="h-fit w-full rounded-xl border border-[#ADDBFF] bg-[#D9ECFB] px-[30px] pt-[15px]">
+        <div class="border-light-blue h-fit w-full rounded-xl border bg-[#D9ECFB] px-[30px] pt-[15px]">
             @foreach ($this->test_components as $index => $component)
                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                     <div class="relative flex h-full flex-1 items-center">
                         <p class="text-[15px] font-medium text-secondary-gray">{{ $component->name }}</p>
-                        <div class="absolute bottom-0 h-[1px] w-full bg-[#ADDBFF]"></div>
+                        <div class="bg-light-blue absolute bottom-0 h-[1px] w-full"></div>
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
                     <div

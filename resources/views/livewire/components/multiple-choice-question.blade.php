@@ -30,7 +30,7 @@
 
     @if ($selected_question_type->id === '')
         <div
-            class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5 text-sm text-black-ui"
+            class="border-light-blue flex items-center justify-center rounded-lg border-2 border-dotted p-5 text-sm text-black-ui"
         >
             <span>Silahkan pilih Tipe Soal</span>
         </div>
@@ -108,7 +108,7 @@
 
     @if ($selected_choice_type->id === '')
         <div
-            class="flex items-center justify-center rounded-lg border-2 border-dotted border-[#ADDBFF] p-5 text-sm text-black-ui"
+            class="border-light-blue flex items-center justify-center rounded-lg border-2 border-dotted p-5 text-sm text-black-ui"
         >
             <span>Silahkan pilih Tipe Jawaban</span>
         </div>
@@ -139,7 +139,7 @@
                             wire:click.prevent="removeInput({{ $index }})"
                             class="border-none bg-transparent"
                         >
-                            <x-icon-minus-circle class="text-medium-red cursor-pointer" />
+                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
                         </x-buttons.primary-button>
                     @endif
                 </div>

@@ -50,7 +50,7 @@
                 disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
             />
         </div>
-        <div class="grid w-full gap-1 rounded-lg border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
+        <div class="border-light-blue grid w-full gap-1 rounded-lg border bg-[#D9ECFB] p-[30px]">
             <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
                 <span class="col-span-2">{{ __('Dimensi') }}</span>
                 <span class="col-span-3">{{ __('Skala') }}</span>
@@ -147,7 +147,7 @@
                             wire:click.prevent="removeInput({{ $index }})"
                             class="border-none bg-transparent"
                         >
-                            <x-icon-minus-circle class="text-medium-red cursor-pointer" />
+                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
                         </x-buttons.primary-button>
                     @endif
                 </div>

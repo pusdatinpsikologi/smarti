@@ -73,7 +73,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <span>12/08/2024</span>
                     </div>
                 </div>
-                <div class="flex flex-col gap-[15px] rounded-2xl border border-[#ADDBFF] bg-[#D9ECFB] p-[30px]">
+                <div class="border-light-blue flex flex-col gap-[15px] rounded-2xl border bg-[#D9ECFB] p-[30px]">
                     <div class="flex flex-col gap-5">
                         <div>
                             <span class="text-xl font-bold">Tes Kemampuan Kognitif</span>
@@ -115,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
 
                         <div class="flex flex-col gap-[15px]">
-                            <div class="border-soft-grey rounded-xl border bg-white">
+                            <div class="rounded-xl border border-soft-grey bg-white">
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
                                         <span>Jumlah</span>
