@@ -120,6 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             $this->question = $this->list_of_question[0]; // always retrieve the first question
+            $this->queryParamQuestion = '';
         }
     }
 
@@ -543,7 +544,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
-                class="thin-scrollbar h-[70%] w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]"
+                class="thin-scrollbar h-[55%] w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]"
                 onclick="event.stopPropagation()"
             >
                 <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
@@ -629,7 +630,6 @@ new #[Layout('layouts.app')] class extends Component {
                 onclick="event.stopPropagation()"
             >
                 <div class="flex w-full flex-1 overflow-hidden">
-                    {{-- left --}}
                     <div class="thin-scrollbar w-1/2 overflow-y-auto bg-[#F5F5F5] px-[30px] pt-[30px]">
                         <h2 class="font-quicksand text-3xl font-bold">Pilih Bank Soal</h2>
                         <div class="flex w-full items-center justify-between">
@@ -639,7 +639,6 @@ new #[Layout('layouts.app')] class extends Component {
                             />
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                         </div>
-                        {{-- card --}}
                         @foreach ($this->list_of_question as $question)
                             <div
                                 wire:key="{{ $question->id }}"
@@ -687,11 +686,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     <hr class="my-[5px]" />
 
-                                    <p
-                                        class="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                    <div
+                                        class="question-desc overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                     >
                                         {!! $question->description !!}
-                                    </p>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -727,22 +726,32 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr />
                         <div class="">
                             <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
-                            <p class="tex-[15px] text-[#1F2937]">
+                            <div class="question-desc text-[#1F2937]">
                                 {!! $this->question->description !!}
-                            </p>
+                            </div>
                         </div>
                         <hr />
 
                         @if (empty($this->question->choices->items))
-                            <p>Tidak ada Pilihan Jawaban yang tersedia.</p>
+                            <p class="text-sm">Tidak ada Pilihan Jawaban yang tersedia.</p>
                         @endif
 
                         @if ($this->question->choices->items)
-                            @foreach ($this->question->choices->items as $item)
-                                <div wire:key="{{ $item->id }}" class="flex gap-x-10">
-                                    <p>{{ $item->text }}</p>
-                                </div>
-                            @endforeach
+                            <div class="flex flex-wrap gap-x-5 gap-y-5 text-sm">
+                                @foreach ($this->question->choices->items as $item)
+                                    @if ($item->text !== null)
+                                        <div wire:key="{{ $item->id }}">
+                                            <p>{{ $item->text }}</p>
+                                        </div>
+                                    @endif
+
+                                    @if ($item->text === null)
+                                        <div wire:key="{{ $item->id }}">
+                                            <img src="{{ $item->image_url }}" alt="image" class="h-20 w-20" />
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
                         @endif
 
                         @if ($this->question->isSelected === false)
@@ -754,7 +763,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </button>
                         @else
                             <button
-                                class="h-fit rounded-lg border border-soft-red px-3 py-3 text-[15px] font-semibold text-soft-red"
+                                class="h-fit rounded-lg border border-medium-red px-3 py-3 text-[15px] font-semibold text-medium-red"
                                 wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
                                 Batalkan

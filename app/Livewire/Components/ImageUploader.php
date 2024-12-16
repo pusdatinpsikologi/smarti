@@ -21,6 +21,12 @@ class ImageUploader extends Component
         $this->dispatch('the thumbnail is not empty', $this->image->getClientOriginalName());
     }
 
+    #[On('please upload question image')]
+    public function storeQuestionImage()
+    {
+        $this->image->storeAs('private/questions', $this->image->getClientOriginalName());
+    }
+
     #[On('please upload test thumbnail')]
     public function storeTestThumbnail()
     {

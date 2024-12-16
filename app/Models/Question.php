@@ -30,7 +30,7 @@ class Question extends Model
     // accessor
     protected function description(): Attribute
     {
-        return Attribute::make(get: fn(string $value) => $value === '' ? '-' : $value);
+        return Attribute::make(get: fn(string $value) => $value === '' ? 'Tidak Tersedia' : $value);
     }
 
     protected function casts(): array

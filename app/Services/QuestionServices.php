@@ -67,6 +67,7 @@ class QuestionServices
                     $query->whereLike('code', '%' . $query_params . '%');
                 }
             })
+            ->orDoesntHave('questionCategories')
             ->get();
 
         $list_of_question = $question_category_query

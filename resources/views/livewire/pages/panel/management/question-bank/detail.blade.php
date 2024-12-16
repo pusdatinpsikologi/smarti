@@ -74,7 +74,13 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="my-[30px]" />
     <x-cards.project-group-card :title="'Konten Soal'">
         <div class="flex h-fit w-full rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
-            {!! $this->question->description !!}
+            @if ($this->question->description !== 'Tidak Tersedia')
+                {!! $this->question->description !!}
+            @endif
+
+            @if ($this->question->description === 'Tidak Tersedia' && $this->question->attachment !== null)
+                <img src="{{ $this->question->attachment }}" alt="image" class="h-24 w-24 rounded-lg object-cover" />
+            @endif
         </div>
     </x-cards.project-group-card>
     <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">

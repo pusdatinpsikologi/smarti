@@ -138,7 +138,13 @@ class MeasuringInstrumentService
 
         $questionIds = [];
         foreach ($formData->questionsId as $id) {
-            $questionIds[] = Question::whereCuid($id)->first()->id;
+            $question = Question::whereCuid($id)->first();
+            $questionIds[] = $question->id;
+
+            if ($question->question_category_id === null) {
+                $question->questionCategories()->associate($questionCategoryId);
+                $question->save();
+            }
         }
 
         $new_measuring_instrument->questionCategories()->associate($questionCategoryId);

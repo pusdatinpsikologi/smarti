@@ -7,6 +7,10 @@
     margin-bottom: 1em;
 }
 
+.question-desc > p {
+    font-size: 14px;
+}
+
 .transition-300 {
     @apply transition-all duration-300;
 }

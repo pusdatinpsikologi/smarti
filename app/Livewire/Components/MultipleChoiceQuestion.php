@@ -148,15 +148,26 @@ class MultipleChoiceQuestion extends Component
         ];
     }
 
+    #[On('the thumbnail is not empty')]
+    public function uploadedImageTemporary($thumbnail)
+    {
+        $this->attachment = $thumbnail;
+    }
+
     public function getImageFileName()
     {
         return array_map(function ($input) {
-            $input->image = $input->image->getClientOriginalName();
+            $input->image->storeAs('private/questions/choices', $input->image->getClientOriginalName());
+            $input->image = '/private/questions/choices/' . $input->image->getClientOriginalName();
         }, $this->inputs);
     }
 
     public function save()
     {
+        if ($this->selected_question_type->name === 'Gambar') {
+            $this->dispatch('please upload question image');
+        }
+
         if ($this->selected_choice_type->name === 'Gambar') {
             $this->getImageFileName();
         }
@@ -167,7 +178,7 @@ class MultipleChoiceQuestion extends Component
             $this->questionType,
             $this->selected_choice_type->name,
             $this->inputs,
-            $this->attachment->getClientOriginalName() ?? null
+            '/private/questions/' . $this->attachment ?? null
         );
 
         $this->questionService->createMultipleChoiceQuestion($newQuestion);
