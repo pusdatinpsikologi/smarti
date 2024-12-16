@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\DTO\Subtests\CreateSubtest;
+use App\Models\MeasuringInstrument;
 use App\Models\Subtest;
 
 class SubtestService
@@ -11,6 +13,34 @@ class SubtestService
      */
     public function __construct()
     {
+    }
+
+    public function createSubtest(CreateSubtest $formData)
+    {
+        $new_subtest = Subtest::query()->create([
+            'title' => $formData->name,
+            'number_of_questions' => $formData->settings->number_of_questions,
+            'number_of_easy_questions' => $formData->settings->number_of_easy_questions,
+            'number_of_medium_questions' => $formData->settings->number_of_medium_questions,
+            'number_of_hard_questions' => $formData->settings->number_of_hard_questions,
+            'number_of_points' => $formData->settings->number_of_points,
+            'score_maximum' => $formData->settings->score_maximum,
+            'duration' => $formData->settings->duration,
+            'is_random_questions' => $formData->settings->is_random_questions,
+            'is_back_to_previous_question' => $formData->settings->is_back_to_previous_question,
+            'is_random_answers' => $formData->settings->is_random_answers,
+            'is_have_time_limit' => $formData->settings->is_have_time_limit,
+        ]);
+
+        $new_subtest->testComponents()->associate($formData->component_id);
+        $new_subtest->save();
+
+        foreach ($formData->measuring_instrument_id as $id) {
+            $measuring_instrument_id = MeasuringInstrument::whereCuid($id)->first()->id;
+            $new_subtest->measuringInstruments()->attach($measuring_instrument_id);
+        }
+
+        return $new_subtest;
     }
 
     public function getAllSubtest($component_id = null, $query_params = null)

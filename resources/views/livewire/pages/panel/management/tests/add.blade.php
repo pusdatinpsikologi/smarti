@@ -11,10 +11,13 @@ use App\Services\SubtestService;
 use App\Services\TestComponentService;
 use App\Services\TestCategoryService;
 use App\Services\MeasuringInstrumentService;
+use App\DTO\Subtests\CreateSubtest;
+use App\DTO\Subtests\Settings;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testService;
     private $subtestService;
+    private $testComponentService;
     private $testCategoryService;
     private $measuringInstrumentService;
 
@@ -70,26 +73,17 @@ new #[Layout('layouts.app')] class extends Component {
     public $subtest_total_point;
     public $subtest_total_score;
     public $total_subtest_duration;
+
+    #[Validate]
     public $total_subtest_easy_questions;
+
+    #[Validate]
     public $total_subtest_medium_questions;
+
+    #[Validate]
     public $total_subtest_hard_questions;
 
     public array $targeted_measuring_instrument = [];
-
-    protected function rules()
-    {
-        return [
-            'subtest_total_question' => 'required|numeric|max:5',
-        ];
-    }
-
-    protected function messages()
-    {
-        return [
-            'subtest_total_question.required' => 'Silahkan isi',
-            'subtest_total_question.max' => 'Jumlah soal maksimal adalah 5',
-        ];
-    }
 
     public function boot(
         TestService $testService,
@@ -101,7 +95,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testService = $testService;
         $this->testCategoryService = $testCategoryService;
         $this->subtestService = $subtestService;
-        $this->list_of_test_component = $testComponentService->getAllTestComponent();
+        $this->testComponentService = $testComponentService;
         $this->measuringInstrumentService = $measuringInstrumentService;
     }
 
@@ -163,7 +157,108 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_measuring_instrument = (object) [
             'id' => '',
             'name' => 'Pilih Alat Ukur',
+            'total_question' => '',
             'question_type' => '',
+        ];
+    }
+
+    public function reduceTotalQuestion()
+    {
+        if (isset($this->targeted_measuring_instrument)) {
+            if (count($this->targeted_measuring_instrument) === 1) {
+                return $this->targeted_measuring_instrument[0]->total_question;
+            }
+
+            if (count($this->targeted_measuring_instrument) > 1) {
+                return array_reduce(
+                    $this->targeted_measuring_instrument,
+                    function ($carry, $item) {
+                        return $carry + $item->total_question;
+                    },
+                    0,
+                );
+            }
+        }
+    }
+
+    public function reduceTotalEasyQuestion()
+    {
+        if (isset($this->targeted_measuring_instrument)) {
+            if (count($this->targeted_measuring_instrument) === 1) {
+                return $this->targeted_measuring_instrument[0]->total_easy_questions;
+            }
+
+            if (count($this->targeted_measuring_instrument) > 1) {
+                return array_reduce(
+                    $this->targeted_measuring_instrument,
+                    function ($carry, $item) {
+                        return $carry + $item->total_easy_questions;
+                    },
+                    0,
+                );
+            }
+        }
+    }
+
+    public function reduceTotalMediumQuestion()
+    {
+        if (isset($this->targeted_measuring_instrument)) {
+            if (count($this->targeted_measuring_instrument) === 1) {
+                return $this->targeted_measuring_instrument[0]->total_medium_questions;
+            }
+
+            if (count($this->targeted_measuring_instrument) > 1) {
+                return array_reduce(
+                    $this->targeted_measuring_instrument,
+                    function ($carry, $item) {
+                        return $carry + $item->total_medium_questions;
+                    },
+                    0,
+                );
+            }
+        }
+    }
+
+    public function reduceTotalHardQuestion()
+    {
+        if (isset($this->targeted_measuring_instrument)) {
+            if (count($this->targeted_measuring_instrument) === 1) {
+                return $this->targeted_measuring_instrument[0]->total_hard_questions;
+            }
+
+            if (count($this->targeted_measuring_instrument) > 1) {
+                return array_reduce(
+                    $this->targeted_measuring_instrument,
+                    function ($carry, $item) {
+                        return $carry + $item->total_hard_questions;
+                    },
+                    0,
+                );
+            }
+        }
+    }
+
+    protected function rules()
+    {
+        return [
+            'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
+            'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
+            'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
+            'total_subtest_hard_questions' => "required|numeric|max:{$this->reduceTotalHardQuestion()}",
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'subtest_total_question.required' => 'Silahkan isi',
+            'subtest_total_question.max' => "Jumlah soal maksimal adalah {$this->reduceTotalQuestion()}",
+            'total_subtest_easy_questions.required' => 'Silahkan isi',
+            'total_subtest_easy_questions.max' => "Jumlah soal maksimal adalah {$this->reduceTotalEasyQuestion()}",
+            'total_subtest_medium_questions.required' => 'Silahkan isi',
+            'total_subtest_medium_questions.max' => "Jumlah soal  maksimal adalah {$this->reduceTotalMediumQuestion()}",
+            'total_subtest_hard_questions.required' => 'Silahkan isi',
+            'total_subtest_hard_questions.max' => "Jumlah soal maksimal adalah {$this->reduceTotalHardQuestion()}",
         ];
     }
 
@@ -208,6 +303,10 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_measuring_instrument = (object) [
                 'id' => '',
                 'name' => 'Pilih Alat Ukur',
+                'total_question' => '',
+                'total_easy_questions' => '',
+                'total_medium_questions' => '',
+                'total_hard_questions' => '',
                 'question_type' => '',
             ];
             $this->reset('question_type');
@@ -220,10 +319,21 @@ new #[Layout('layouts.app')] class extends Component {
             );
 
             $this->question_type = $this->list_of_measuring_instrument[$measuring_instrument_index]->question_category;
+            $total_questions = $this->list_of_measuring_instrument[$measuring_instrument_index]->total_questions;
+            $total_easy_questions =
+                $this->list_of_measuring_instrument[$measuring_instrument_index]->total_easy_questions;
+            $total_medium_questions =
+                $this->list_of_measuring_instrument[$measuring_instrument_index]->total_medium_questions;
+            $total_hard_questions =
+                $this->list_of_measuring_instrument[$measuring_instrument_index]->total_hard_questions;
 
             $this->selected_measuring_instrument = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
+                'total_question' => $total_questions,
+                'total_easy_questions' => $total_easy_questions,
+                'total_medium_questions' => $total_medium_questions,
+                'total_hard_questions' => $total_hard_questions,
                 'question_type' => $this->question_type,
             ];
         }
@@ -235,6 +345,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->testComponentID = $this->list_of_component[$this->component_id]->id;
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID);
+        $this->list_of_test_component = $this->testComponentService->getAllTestComponent($this->testComponentID);
 
         if ($source) {
             $this->$source = ! $this->$source;
@@ -301,12 +412,20 @@ new #[Layout('layouts.app')] class extends Component {
         $this->targeted_measuring_instrument[] = (object) [
             'id' => $this->selected_measuring_instrument->id,
             'name' => $this->selected_measuring_instrument->name,
+            'total_question' => $this->selected_measuring_instrument->total_question,
+            'total_easy_questions' => $this->selected_measuring_instrument->total_easy_questions,
+            'total_medium_questions' => $this->selected_measuring_instrument->total_medium_questions,
+            'total_hard_questions' => $this->selected_measuring_instrument->total_hard_questions,
             'question_type' => $this->selected_measuring_instrument->question_type,
         ];
 
         $this->selected_measuring_instrument = (object) [
             'id' => '',
             'name' => 'Pilih Alat Ukur',
+            'total_question' => '',
+            'total_easy_questions' => '',
+            'total_medium_questions' => '',
+            'total_hard_questions' => '',
             'question_type' => '',
         ];
         $this->reset('question_type');
@@ -318,12 +437,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->image = $thumbnail;
     }
 
+    public function getMeasuringInstrumentID()
+    {
+        if (isset($this->targeted_measuring_instrument)) {
+            return array_map(function ($item) {
+                return $item->id;
+            }, $this->targeted_measuring_instrument);
+        }
+    }
+
     public function saveSubtest()
     {
-        dd(
-            $this->subtest_name,
-            $this->selected_test_component->id,
-            $this->targeted_measuring_instrument,
+        $subtest_settings = new Settings(
             $this->is_random_answers,
             $this->is_random_questions,
             $this->is_back_to_previous_question,
@@ -336,6 +461,17 @@ new #[Layout('layouts.app')] class extends Component {
             $this->total_subtest_medium_questions,
             $this->total_subtest_hard_questions,
         );
+
+        $new_subtest = new CreateSubtest(
+            $this->subtest_name,
+            $this->testComponentID,
+            $this->getMeasuringInstrumentID(),
+            $subtest_settings,
+        );
+
+        $this->subtestService->createSubtest($new_subtest);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID);
+
         $this->addSubtestModal = false;
         $this->selectSubtestModal = true;
     }
@@ -686,7 +822,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('selectSubtestModal')"
         >
             <div
-                class="flex h-auto w-[80%] flex-col rounded-[20px] bg-white px-[30px] py-[30px]"
+                class="{{ count($this->list_of_subtest) <= 2 ? 'h-auto' : 'h-[90%]' }} flex w-[80%] flex-col rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
                 <div class="mb-[28px] flex w-full items-center justify-between">
@@ -1030,8 +1166,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     placeholder="0"
                                     autocomplete="off"
                                     {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                    wire:model="total_subtest_easy_questions"
+                                    wire:model.live="total_subtest_easy_questions"
                                     class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                                <x-forms.input-error
+                                    :messages="$errors->get('total_subtest_easy_questions')"
+                                    class="mt-2"
                                 />
                             </div>
                             <div>
@@ -1044,8 +1184,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     placeholder="0"
                                     autocomplete="off"
                                     {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                    wire:model="total_subtest_medium_questions"
+                                    wire:model.live="total_subtest_medium_questions"
                                     class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                                <x-forms.input-error
+                                    :messages="$errors->get('total_subtest_medium_questions')"
+                                    class="mt-2"
                                 />
                             </div>
                             <div>
@@ -1058,8 +1202,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     placeholder="0"
                                     autocomplete="off"
                                     {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                    wire:model="total_subtest_hard_questions"
+                                    wire:model.live="total_subtest_hard_questions"
                                     class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                />
+                                <x-forms.input-error
+                                    :messages="$errors->get('total_subtest_hard_questions')"
+                                    class="mt-2"
                                 />
                             </div>
                         </div>

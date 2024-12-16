@@ -168,7 +168,7 @@ class MeasuringInstrumentService
 
     public function getListOfMeasuringInstrument()
     {
-        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories'])
+        $measuring_instrument_query = MeasuringInstrument::with(['questionCategories', 'questions'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->all();
@@ -178,6 +178,10 @@ class MeasuringInstrumentService
                 'id' => $measuring_instrument->app_id,
                 'name' => $measuring_instrument->name . ' ' . '(' . $measuring_instrument->code . ')',
                 'question_category' => $measuring_instrument->questionCategories->type->value,
+                'total_questions' => $measuring_instrument->questions->count(),
+                'total_easy_questions' => $measuring_instrument->questions->where('level', 'Easy')->count(),
+                'total_medium_questions' => $measuring_instrument->questions->where('level', 'Medium')->count(),
+                'total_hard_questions' => $measuring_instrument->questions->where('level', 'Hard')->count(),
                 'type' => 'measuring-instrument',
             ];
         }, $measuring_instrument_query);

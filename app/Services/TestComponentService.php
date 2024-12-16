@@ -6,9 +6,9 @@ use App\Models\TestComponent;
 
 class TestComponentService
 {
-    public function getAllTestComponent()
+    public function getAllTestComponent($component_id = null)
     {
-        $list_of_test_component_query = TestComponent::all();
+        $list_of_test_component_query = TestComponent::query()->where('id', $component_id)->get();
 
         $list_of_test_component = $list_of_test_component_query
             ->transform(
