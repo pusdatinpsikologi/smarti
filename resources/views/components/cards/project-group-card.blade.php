@@ -9,8 +9,8 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'w-full ' . $classNames->get('container')]) }}>
-    <div class="mb-5">
-        <p class="text-lg font-semibold">{{ $title }}</p>
+    <div class="mb-2">
+        <p class="text-sm font-semibold">{{ $title }}</p>
         @if ($border)
             <hr class="mb-5 mt-[10px]" />
         @endif

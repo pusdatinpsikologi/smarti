@@ -786,14 +786,14 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-[15px]">
             <div class="grid grid-cols-12 gap-5">
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="font-semibold">Perusahaan</p>
+                    <p class="text-sm font-semibold">Perusahaan</p>
                     <livewire:components.selectbox
                         :data_source="$list_of_company"
                         :selected_option="$selected_company->name"
                     />
                 </div>
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="font-semibold">PIC</p>
+                    <p class="text-sm font-semibold">PIC</p>
                     <livewire:components.selectbox
                         :data_source="$list_of_pic_name"
                         :selected_option="$selected_pic_name->name"
@@ -801,7 +801,7 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                 </div>
                 <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="font-semibold">Nomor Kontak</p>
+                    <p class="text-sm font-semibold">Nomor Kontak</p>
                     <div class="flex w-full">
                         <div x-data="{ isSelectBoxOpen: false }">
                             <div
@@ -879,11 +879,11 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <div class="grid grid-cols-12 gap-5 font-semibold">
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
-                <p>Peran</p>
+                <p class="text-sm">Peran</p>
                 <livewire:components.selectbox :data_source="$list_of_role" :selected_option="$selected_role->name" />
             </div>
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
-                <p>Akses</p>
+                <p class="text-sm">Akses</p>
                 <livewire:components.selectbox
                     :data_source="$list_of_access"
                     :selected_option="$selected_access->name"
@@ -891,7 +891,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="col-span-6" x-data="{ isDropdownOpen: false }">
-                <p>Nama</p>
+                <p class="text-sm">Nama</p>
                 <div class="flex flex-1 gap-4">
                     <div class="w-full">
                         <livewire:components.selectbox
@@ -1024,7 +1024,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="mt-[15px] w-full overflow-y-visible rounded-lg border bg-white p-6">
             <div class="flex w-full justify-between">
                 @if (is_null($this->selectedTest))
-                    <p class="font-semibold">Anda harus memilih tes terlebih dahulu</p>
+                    <p class="text-sm font-semibold">Anda harus memilih tes terlebih dahulu</p>
                 @else
                     <p>{{ $this->selectedTest->title }}</p>
                 @endif

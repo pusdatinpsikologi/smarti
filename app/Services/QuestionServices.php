@@ -399,6 +399,7 @@ class QuestionServices
             'choices' => $question_query->choices,
             'attachment' => $question_query->attachment,
             'updated_at' => $question_query->updated_at,
+            'updated_by' => $question_query->updated_by,
         ];
 
         return $question;

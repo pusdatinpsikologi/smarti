@@ -48,43 +48,45 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-    <h2 class="mt-[10px] pb-8 font-quicksand text-3xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
+    <h2 class="mt-[10px] pb-8 font-quicksand text-2xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
     <div class="flex w-full">
         <div class="mr-[107px]">
             <p class="text-xs text-secondary-gray">Level</p>
-            <p class="text-xl font-semibold">{{ $this->question->level }}</p>
+            <p class="text-sm font-semibold">{{ $this->question->level }}</p>
         </div>
         <div class="mr-[30px]">
             <p class="text-xs text-secondary-gray">Tipe Soal</p>
-            <p class="text-xl font-semibold">
+            <p class="text-sm font-semibold">
                 {{ $this->question->type == '' ? 'Belum Tersedia' : $this->question->type }}
             </p>
         </div>
         <div>
             <p class="text-xs text-secondary-gray">Update Terakhir</p>
-            <p class="text-xl font-semibold">
+            <p class="text-sm font-semibold">
+                <span>{{ $this->question->updated_by }}</span>
+                -
                 <span class="font-normal">
-                    {{ $this->dateService->getFormattedDates($this->question->updated_at) }}
+                    {{ date_format(new DateTime($this->question->updated_at), 'd/m/y') }}
                 </span>
             </p>
         </div>
     </div>
     <hr class="my-[30px]" />
     <x-cards.project-group-card :title="'Konten Soal'">
-        <div class="flex h-fit w-full rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
+        <div class="flex h-fit w-full rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
             {!! $this->question->description !!}
         </div>
     </x-cards.project-group-card>
     <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
         <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
             <p class="text-xs text-secondary-gray">Tipe</p>
-            <p class="text-xl font-semibold text-[#1F2937]">
+            <p class="text-sm font-semibold text-[#1F2937]">
                 {{ $this->question->attachment === null ? 'Text' : 'Gambar' }}
             </p>
         </div>
-        <div class="flex h-fit w-full items-center rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
-            @if (empty($this->question->choices->items))
-                <p class="relative font-bold text-dark-green">
+        @if (empty($this->question->choices->items))
+            <div class="flex h-fit w-full gap-2 rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
+                <div class="font-bold text-dark-green">
                     @if (is_array($this->question->choices->answer))
                         @foreach ($this->question->choices->answer as $answer)
                             {{ $answer }}
@@ -94,34 +96,73 @@ new #[Layout('layouts.app')] class extends Component {
                     @if (! is_array($this->question->choices->answer))
                         {{ $this->question->choices->answer }}
                     @endif
+                </div>
+                <div class="my-auto rounded-full bg-smooth-green p-1">
+                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                </div>
+            </div>
+        @endif
 
-                    <span class="absolute left-[110%] rounded-full bg-smooth-green p-1">
-                        <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                    </span>
-                </p>
-            @endif
+        @if (! empty($this->question->choices->items))
+            <div class="h-fit w-full rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
+                @if ($this->question->choices->answer !== null)
+                    @if ($this->question->attachment !== null)
+                        <div class="flex gap-x-4">
+                            @foreach ($this->question->choices->items as $item)
+                                <div class="flex flex-col gap-y-2">
+                                    <div
+                                        class="{{ $item->checked ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                    >
+                                        <img
+                                            src="{{ $item->image_url }}"
+                                            alt="image"
+                                            class="h-24 w-24 rounded-lg object-cover"
+                                        />
+                                    </div>
 
-            @if (! empty($this->question->choices->items))
-                <ul class="w-fit list-decimal pl-[20px] text-[15px]">
-                    @foreach ($this->question->choices->items as $item)
-                        <li
-                            wire:key="choice-{{ $item->id }}"
-                            @class([
-                                'relative',
-                                'font-bold text-dark-green' => $item->checked,
-                            ])
-                        >
-                            {{ ucfirst($item->text) }}
-                            @if ($item->checked)
-                                <span class="absolute left-[110%] rounded-full bg-smooth-green p-1">
-                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                </span>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
+                                    <div class="m-auto">
+                                        @if ($item->checked)
+                                            <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
+                                                <x-icon-check class="h-5 w-5 text-tertiary-green" />
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if ($this->question->attachment === null)
+                        <div class="flex flex-col gap-y-2">
+                            @foreach ($this->question->choices->items as $item)
+                                <div class="flex w-full gap-x-2">
+                                    <div
+                                        wire:key="choice-{{ $item->id }}"
+                                        @class([
+                                            'text-sm',
+                                            'font-bold text-dark-green' => $item->checked,
+                                        ])
+                                    >
+                                        {{ ucfirst($item->text) }}
+                                    </div>
+                                    <div>
+                                        @if ($item->checked)
+                                            <p class="rounded-full bg-smooth-green p-1">
+                                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
+
+                @if ($this->question->choices->answer === null)
+                    <span class="text-sm">Tidak tersedia</span>
+                @endif
+            </div>
+        @endif
     </x-cards.project-group-card>
     <div class="mt-5">
         <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Edit Soal</button>
