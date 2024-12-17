@@ -237,7 +237,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
     <div class="my-7 flex items-center gap-x-4">
-        <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+        <h4 class="text-nowrap text-lg font-medium">Hasil Tes</h4>
         <hr class="w-full" />
     </div>
 
@@ -246,31 +246,33 @@ new #[Layout('layouts.app')] class extends Component {
         <p class="text-lg font-normal">{{ $test->interpretation }}</p>
     </fieldset>
 
-    <div class="my-3 flex items-center gap-x-4">
-        <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
-        <hr class="w-full" />
-    </div>
+    @if ($this->UIAdmin)
+        <div class="my-3 flex items-center gap-x-4">
+            <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
+            <hr class="w-full" />
+        </div>
 
-    <div class="flex flex-col gap-y-2">
-        <p class="text-sm text-black-ui">Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini</p>
-        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-    </div>
+        <div class="flex flex-col gap-y-2">
+            <p class="text-sm text-black-ui">Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini</p>
+            <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+        </div>
 
-    <div class="flex gap-2">
-        <x-buttons.primary-button
-            type="button"
-            wire:click="save"
-            class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
-        >
-            {{ __('Update Hasil Tes') }}
-        </x-buttons.primary-button>
-        <x-buttons.primary-button
-            type="button"
-            :disabled="false"
-            wire:click="cancel"
-            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
-        >
-            {{ __('Batal') }}
-        </x-buttons.primary-button>
-    </div>
+        <div class="flex gap-2">
+            <x-buttons.primary-button
+                type="button"
+                wire:click="save"
+                class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+            >
+                {{ __('Update Hasil Tes') }}
+            </x-buttons.primary-button>
+            <x-buttons.primary-button
+                type="button"
+                :disabled="false"
+                wire:click="cancel"
+                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+            >
+                {{ __('Batal') }}
+            </x-buttons.primary-button>
+        </div>
+    @endif
 </div>
