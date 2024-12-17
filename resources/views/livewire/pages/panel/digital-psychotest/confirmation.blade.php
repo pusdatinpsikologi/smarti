@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
 use App\Services\DateService;
 use App\Services\UserPermissionsService;
 use App\Services\PurchasedTestServices;
@@ -28,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
         DigitalPsychotestService $digitalPsychotestService,
         DateService $dateService,
         UserPermissionsService $userPermissionService,
-        PurchasedTestServices $purchasedTestService,
+        PurchasedTestServices $purchasedTestService
     ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
@@ -90,7 +89,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->redirectRoute('digital-psychotest/{id}/detail/payment', $this->testId, navigate: true);
     }
-}; ?>
+};
+?>
 
 <section
     x-data="{ isDetailModalOpen: false }"

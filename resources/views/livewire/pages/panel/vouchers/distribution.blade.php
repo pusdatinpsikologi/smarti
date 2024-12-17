@@ -4,7 +4,6 @@ use Livewire\Volt\Component;
 use App\Imports\UsersImport;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Services\DateService;
@@ -120,8 +119,8 @@ new #[Layout('layouts.app')] class extends Component {
                     $this->purchased_test->schedule,
                     $this->purchased_test->company_name,
                     url('guest/register?test_id=' . $this->purchased_test_id . '&test_code=' . $voucher_code),
-                    $voucher_code,
-                ),
+                    $voucher_code
+                )
             );
             Log::info('Email sent to: ' . $participant->email);
         }
@@ -191,7 +190,8 @@ new #[Layout('layouts.app')] class extends Component {
         }
         $this->resetValidation();
     }
-}; ?>
+};
+?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Distribusi Voucher</h2>

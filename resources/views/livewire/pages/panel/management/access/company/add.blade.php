@@ -1,10 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Validate;
 use App\Livewire\Forms\NewCompany;
 use App\Services\CompanyService;
 use Livewire\WithFileUploads;
@@ -72,7 +70,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->form->pic_name,
             $this->form->email,
             '',
-            $this->form->thumbnail,
+            $this->form->thumbnail
         );
 
         $this->companyService->addNewCompany($companyDTO);
@@ -86,7 +84,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/access', navigate: true);
     }
-}; ?>
+};
+?>
 
 <section class="flex h-screen flex-col gap-[30px] p-8" x-data="{ navigation: 'second-nav' }">
     <div>

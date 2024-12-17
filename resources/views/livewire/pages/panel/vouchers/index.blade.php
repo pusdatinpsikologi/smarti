@@ -2,7 +2,6 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
 use App\Services\VoucherService;
 use App\Services\DateService;
 use Livewire\Attributes\Locked;
@@ -41,7 +40,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('vouchers/{id}/detail', $voucherCode, navigate: true);
     }
-}; ?>
+};
+?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>

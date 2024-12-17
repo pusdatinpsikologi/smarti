@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestServices;
 use App\Services\DateService;
@@ -63,7 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/detail/{testId}/results',
             [$this->purchasedTestId, $testId],
-            navigate: true,
+            navigate: true
         );
     }
 
@@ -81,7 +80,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/test/{testId}/feedback',
             [$this->purchasedTestId, $this->testId],
-            navigate: true,
+            navigate: true
         );
     }
 
@@ -90,7 +89,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/monitoring', navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="flex flex-col gap-4 px-8 py-8">
     <section class="grid grid-cols-12 gap-10">

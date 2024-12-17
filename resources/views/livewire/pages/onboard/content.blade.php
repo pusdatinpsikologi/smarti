@@ -1,10 +1,6 @@
 <?php
 
-use App\Services\MyTestServices;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\On;
-use Livewire\Attributes\Url;
-use App\Services\DateService;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.test')] class extends Component {
@@ -31,7 +27,8 @@ Efektivitas Organisasi',
             ],
         ];
     }
-}; ?>
+};
+?>
 
 <div class="">
     <div id="flipbook" class="relative flex h-screen w-full items-center justify-end overflow-hidden px-5">

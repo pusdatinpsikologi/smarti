@@ -3,7 +3,6 @@
 use App\DTO\Users\UpdateUser;
 use App\Services\UserService;
 use App\Livewire\Forms\ProfileFilling;
-use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -57,7 +56,7 @@ new #[Layout('layouts.profile')] class extends Component {
             $this->form->address,
             $this->form->province,
             $this->form->city,
-            $this->form->phone_number,
+            $this->form->phone_number
         );
 
         $this->userService->update($appId, $userDTO);
@@ -72,7 +71,8 @@ new #[Layout('layouts.profile')] class extends Component {
         $user->save();
         $this->redirect('/profile', navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="mx-auto my-28 flex w-[478px] flex-col gap-8">
     @if ($step === 2)

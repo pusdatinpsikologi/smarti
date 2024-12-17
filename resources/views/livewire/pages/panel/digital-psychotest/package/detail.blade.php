@@ -3,11 +3,9 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
 use App\Services\DigitalPsychotestService;
 use App\Services\DateService;
 use Livewire\Attributes\Locked;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat\NumberFormatter;
 
 new #[Layout('layouts.app')] class extends Component {
     #[Locked]
@@ -70,7 +68,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
-}; ?>
+};
+?>
 
 <section
     class="grid grid-cols-12 gap-10 p-5"

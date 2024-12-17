@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Reactive;
 use App\Services\UserPermissionsService;
 use App\Services\TestMonitoringService;
 use App\Services\DateService;
@@ -26,7 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
         TestMonitoringService $testMonitoringService,
         DateService $dateService,
         UserPermissionsService $userPermissionService,
-        CompanyService $companyService,
+        CompanyService $companyService
     ) {
         $this->testMonitoringService = $testMonitoringService;
         $this->dateService = $dateService;
@@ -59,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => 'all',
                 'name' => 'Semua Klien',
                 'type' => 'company-selectbox',
-            ],
+            ]
         );
     }
 
@@ -72,7 +71,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->list_of_purchased_test = $this->testMonitoringService->getPurchasedTestAllParticipant(
             null,
-            $option_id === 'all' ? null : $option_name,
+            $option_id === 'all' ? null : $option_name
         );
     }
 
@@ -86,7 +85,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->isUIRoles) {
             $this->list_of_purchased_test = $this->testMonitoringService->getPurchasedTestAllParticipant(
                 $query,
-                $this->selected_company->name === 'Semua Klien' ? null : $this->selected_company->name,
+                $this->selected_company->name === 'Semua Klien' ? null : $this->selected_company->name
             );
         }
     }
@@ -95,7 +94,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('monitoring/{id}/detail', $id, navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="w-full">
     <h2 class="p-8 font-quicksand text-3xl font-bold">Monitoring</h2>

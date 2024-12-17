@@ -1,11 +1,8 @@
 <?php
 
-use App\Models\User;
 use App\Services\UserService;
-use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use Illuminate\Validation\Rule;
 use App\Livewire\Forms\Profile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -132,7 +129,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->dispatch('password-updated');
     }
-}; ?>
+};
+?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>

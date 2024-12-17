@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
 use App\Services\DateService;
 use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
@@ -68,7 +67,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('digital-psychotest/package/{id}/detail/status', $this->testId, navigate: true);
     }
-}; ?>
+};
+?>
 
 <section
     x-data="{ isDetailModalOpen: false }"

@@ -2,10 +2,7 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
-use App\Services\MyTestServices;
 use App\Services\DigitalPsychotestService;
 use App\Services\FavoriteTestService;
 use App\Services\DateService;
@@ -32,7 +29,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setFillFavorite()
     {
-        if (! empty($this->availableTests->tests)) {
+        if (!empty($this->availableTests->tests)) {
             foreach ($this->availableTests->tests as $index => $test) {
                 $this->fillColor[$index] = $test->is_favorite ? '#1982D2' : 'none';
             }
@@ -72,7 +69,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->redirectRoute('digital-psychotest/{id}/detail', [$testId], navigate: true);
         }
     }
-}; ?>
+};
+?>
 
 <div class="flex h-screen w-full flex-col gap-[30px] overflow-y-auto pl-8">
     <div>

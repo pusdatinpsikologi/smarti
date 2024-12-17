@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -25,7 +24,8 @@ new #[Layout('layouts.authentication')] class extends Component {
                 break;
         }
     }
-}; ?>
+};
+?>
 
 <div class="flex h-full place-items-center">
     <div class="mx-auto my-28 w-[400px]">

@@ -2,7 +2,6 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use App\Services\ProjectServices;
 use App\Services\DateService;
@@ -30,17 +29,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->mapped_companies = implode(
             ', ',
-            array_map(fn ($company) => $company->name, $this->project->list_of_company),
+            array_map(fn($company) => $company->name, $this->project->list_of_company)
         );
 
         $this->mapped_pic_name = implode(
             ', ',
-            array_map(fn ($company) => $company->pic_name, $this->project->list_of_company),
+            array_map(fn($company) => $company->pic_name, $this->project->list_of_company)
         );
 
         $this->mapped_pic_phone_number = implode(
             ', ',
-            array_map(fn ($company) => $company->pic_phone_number, $this->project->list_of_company),
+            array_map(fn($company) => $company->pic_phone_number, $this->project->list_of_company)
         );
 
         $this->breadcrumbs = [
@@ -63,7 +62,8 @@ new #[Layout('layouts.app')] class extends Component {
         $time = $this->dateService->getFormattedTimes($start_time, $end_time);
         return $date . ' ' . $time;
     }
-}; ?>
+};
+?>
 
 <div
     class="flex h-screen w-full flex-col overflow-y-auto pb-10 pl-8 pr-[38px] pt-10"

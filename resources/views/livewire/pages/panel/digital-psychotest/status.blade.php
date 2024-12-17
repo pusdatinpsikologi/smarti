@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Session;
 use App\Services\DigitalPsychotestService;
 use App\Services\UserPermissionsService;
 use Livewire\Attributes\Locked;
@@ -56,7 +55,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->redirectRoute($route_name, navigate: true);
     }
-}; ?>
+};
+?>
 
 <section
     x-data="{ isDetailModalOpen: false }"
