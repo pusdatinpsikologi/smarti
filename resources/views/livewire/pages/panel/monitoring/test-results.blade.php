@@ -7,10 +7,12 @@ use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestServices;
 use App\Services\DateService;
+use App\Services\UserPermissionsService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testServices;
     private $dateService;
+    private $userPermissionService;
     private $testMonitoringService;
 
     #[Locked]
@@ -24,10 +26,13 @@ new #[Layout('layouts.app')] class extends Component {
     public $content;
     public $breadcrumbs = [];
 
+    public $UIAdmin;
+
     public function boot()
     {
         $this->testServices = new MyTestServices();
         $this->dateService = new DateService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount($id, $testId)
@@ -50,6 +55,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->test = $this->testServices->getTestResultDetailById($this->testId);
         $this->subtest = $this->test->subtests;
+        $this->UIAdmin = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
     }
 
     public function redirectToResults($testId)
@@ -156,7 +162,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="$test->feedback_id === null"
-                                class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-lg border-none px-4 py-2 text-sm font-semibold"
+                                class="flex items-center justify-center rounded-lg border-none bg-soft-yellow px-4 py-2 text-sm font-semibold text-medium-chocolate"
                                 wire:click="goToFeedbackPage"
                             >
                                 <x-icon-subtitles class="h-5 w-5" />
@@ -164,19 +170,21 @@ new #[Layout('layouts.app')] class extends Component {
                             </x-buttons.primary-button>
                         </div>
                     </li>
-                    <li class="flex-1 space-y-4">
-                        <x-buttons.primary-button
-                            type="button"
-                            class="flex items-center justify-center rounded-lg border-none bg-smooth-green px-4 py-[14px] text-sm font-semibold text-tertiary-green"
-                            {{-- wire:click="goToFeedbackPage" --}}
-                        >
-                            <x-icon-send-test class="h-4 w-4" />
-                            {{ __('Publikasikan') }}
-                        </x-buttons.primary-button>
-                        <p class="text-sm text-secondary-gray">
-                            Hasil laporan akan dipublikasikan kepada akun peserta yang bersangkutan.
-                        </p>
-                    </li>
+
+                    @if ($this->UIAdmin)
+                        <li class="flex-1 space-y-4">
+                            <x-buttons.primary-button
+                                type="button"
+                                class="flex items-center justify-center rounded-lg border-none bg-smooth-green px-4 py-[14px] text-sm font-semibold text-tertiary-green"
+                            >
+                                <x-icon-send-test class="h-4 w-4" />
+                                {{ __('Publikasikan') }}
+                            </x-buttons.primary-button>
+                            <p class="text-sm text-secondary-gray">
+                                Hasil laporan akan dipublikasikan kepada akun peserta yang bersangkutan.
+                            </p>
+                        </li>
+                    @endif
                 </menu>
             </div>
         </blockquote>
