@@ -21,7 +21,6 @@ class UserPermissionsService
         $permissions = [
             Permission::findByName('view-payments'),
             Permission::findByName('view-vouchers'),
-            Permission::findByName('view-invoices'),
             Permission::findByName('view-digital-psychotest'),
             Permission::findByName('view-favorite-tests'),
             Permission::findByName('view-monitoring-test'),
