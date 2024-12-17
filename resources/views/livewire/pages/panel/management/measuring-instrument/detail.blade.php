@@ -144,7 +144,10 @@ new #[Layout('layouts.app')] class extends Component {
         <button class="mt-5 h-fit w-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] font-semibold text-white">
             Edit Alat Ukur
         </button>
-        <button class="ml-[10px] mt-5 h-fit w-fit px-3 py-3 text-[15px] text-secondary-gray">
+        <button
+            class="ml-[10px] mt-5 h-fit w-fit px-3 py-3 text-[15px] text-secondary-gray"
+            wire:click="backToPreviousPage"
+        >
             Kembali Ke Alat Ukur
         </button>
     </div>
