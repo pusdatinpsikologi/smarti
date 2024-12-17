@@ -103,6 +103,7 @@
                                             id="like.{{ $choice->id }}.{{ $index }}"
                                             value="{{ $index + 1 }}"
                                             wire:model.live="like.{{ $choice->item_code }}"
+                                            class="cursor-pointer"
                                         />
                                     @endfor
                                 </label>
@@ -122,6 +123,7 @@
                                             id="like.{{ $choice->id }}.{{ $index }}"
                                             value="{{ $index + 1 }}"
                                             wire:model.live="like.{{ $choice->item_code }}"
+                                            class="cursor-pointer"
                                         />
                                     @endfor
                                 </label>
@@ -136,7 +138,7 @@
                                             name="confident.{{ $choice->id }}"
                                             id="confident.{{ $choice->id }}.{{ $index }}"
                                             value="{{ $index + 1 }}"
-                                            class="accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
+                                            class="cursor-pointer accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
                                             wire:model.live="confident.{{ $choice->item_code }}"
                                         />
                                     @endfor
@@ -166,6 +168,7 @@
 
         <x-buttons.primary-button
             type="button"
+            wire:loading.attr="disabled"
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-blue-600"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
             :disabled="!$this->allInputsFilled"

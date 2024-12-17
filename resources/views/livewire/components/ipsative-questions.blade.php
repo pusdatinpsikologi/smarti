@@ -37,6 +37,7 @@
                             x-on:change="isLiked = '{{ $choice->id }}'"
                             x-bind:disabled="isDisliked === '{{ $choice->id }}'"
                             value="{{ $choice->item_code }}"
+                            class="cursor-pointer"
                         />
                     </label>
                     <label
@@ -51,6 +52,7 @@
                             x-on:change="isDisliked = '{{ $choice->id }}'"
                             x-bind:disabled="isLiked === '{{ $choice->id }}'"
                             value="{{ $choice->item_code }}"
+                            class="cursor-pointer"
                         />
                     </label>
                 </li>
@@ -75,6 +77,7 @@
 
         <x-buttons.primary-button
             type="button"
+            wire:loading.attr="disabled"
             class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-blue-600"
             :disabled="$this->allInputsFilled"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
