@@ -25,11 +25,6 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
-    public function modalHandler($path)
-    {
-        $this->$path = ! $this->$path;
-    }
-
     #[On('back to previous page')]
     public function backToPreviousPage()
     {

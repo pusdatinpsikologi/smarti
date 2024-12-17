@@ -30,7 +30,7 @@
 
     @if ($selected_question_type->id === '')
         <div
-            class="border-light-blue flex items-center justify-center rounded-lg border-2 border-dotted p-5 text-sm text-black-ui"
+            class="flex items-center justify-center rounded-lg border-2 border-dotted border-light-blue p-5 text-sm text-black-ui"
         >
             <span>Silahkan pilih Tipe Soal</span>
         </div>
@@ -38,6 +38,7 @@
 
     @if ($selected_question_type->id === 'Teks')
         <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+        <x-forms.input-error :messages="$errors->get('content')" class="mt-2" />
     @endif
 
     @if ($selected_question_type->id === 'Gambar')
@@ -65,7 +66,7 @@
 
     @if ($selected_choice_type->id === '')
         <div
-            class="border-light-blue flex items-center justify-center rounded-lg border-2 border-dotted p-5 text-sm text-black-ui"
+            class="flex items-center justify-center rounded-lg border-2 border-dotted border-light-blue p-5 text-sm text-black-ui"
         >
             <span>Silahkan pilih Tipe Jawaban</span>
         </div>

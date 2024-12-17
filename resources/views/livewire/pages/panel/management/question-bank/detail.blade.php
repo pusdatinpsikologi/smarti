@@ -11,7 +11,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $dateService;
 
     public $breadcrumbs = [];
-    private $id;
+    public $id;
     public $question;
 
     public function boot(QuestionServices $questionService, DateService $dateService)
@@ -37,6 +37,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->id = $id;
         $this->question = $this->questionService->getQuestionById($id);
+    }
+
+    public function goToEditPage()
+    {
+        if (str_contains($this->question->code, 'MI')) {
+            $this->redirectRoute('question/{id}/update/{code}', [$this->id, $this->question->code], navigate: true);
+        }
     }
 
     #[On('back to previous page')]
@@ -171,7 +178,9 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
     </x-cards.project-group-card>
     <div class="mt-5">
-        <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white">Edit Soal</button>
+        <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="goToEditPage">
+            Edit Soal
+        </button>
         <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray" wire:click="backToPreviousPage">
             Kembali Ke Bank Soal
         </button>

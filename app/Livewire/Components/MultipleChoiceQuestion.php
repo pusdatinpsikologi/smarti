@@ -6,6 +6,7 @@ use App\DTO\Questions\CreateMultipleChoice;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
+use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
 
 class MultipleChoiceQuestion extends Component
@@ -16,7 +17,10 @@ class MultipleChoiceQuestion extends Component
 
     public $inputs = [];
     public $uniqueId = 0;
+
+    #[Validate]
     public $content;
+
     public $attachment;
     public $questionType;
 
@@ -145,6 +149,14 @@ class MultipleChoiceQuestion extends Component
     {
         return [
             'questionLevel' => 'required',
+            'content' => 'required',
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'content.required' => 'Silahkan isi',
         ];
     }
 
@@ -164,6 +176,8 @@ class MultipleChoiceQuestion extends Component
 
     public function save()
     {
+        $this->validate();
+
         if ($this->selected_question_type->name === 'Gambar') {
             $this->dispatch('please upload question image');
         }

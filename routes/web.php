@@ -170,6 +170,14 @@ Route::middleware('auth')->group(function () {
             ->name('question/{type}/create')
             ->middleware('permission:view-question-bank');
 
+        Volt::route('question/{id}/update/{code}', 'pages.panel.management.question-bank.multiple-choice')
+            ->name('question/{id}/update/{code}')
+            ->middleware('permission:view-question-bank');
+
+        Volt::route('question/{type}/create', 'pages.panel.management.question-bank.create')
+            ->name('question/{type}/create')
+            ->middleware('permission:view-question-bank');
+
         Volt::route('question/{id}/detail', 'pages.panel.management.question-bank.detail')
             ->name('question/{id}/detail')
             ->middleware('permission:view-question-bank');
