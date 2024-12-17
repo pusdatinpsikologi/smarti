@@ -6,6 +6,7 @@ class CreateSubtest
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $measuring_instrument_id
      */
     public function __construct(
         public string $name,

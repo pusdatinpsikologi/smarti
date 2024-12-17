@@ -8,6 +8,7 @@ class CreatePurchasedTest
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $subtests
      */
     public function __construct(
         public string $id,

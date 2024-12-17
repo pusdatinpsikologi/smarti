@@ -8,6 +8,8 @@ class ViewPurchasedTest
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $vouchers
+     * @param array<int,mixed> $users
      */
     public function __construct(
         public string $app_id,

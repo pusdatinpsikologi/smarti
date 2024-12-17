@@ -6,6 +6,7 @@ class CreateFeedback
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $technical_problems
      */
     public function __construct(
         public int $test_instruction_rating,

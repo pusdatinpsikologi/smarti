@@ -6,6 +6,7 @@ class CreateTest
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $list_of_subtest
      */
     public function __construct(
         public string $test_category_id,

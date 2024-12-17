@@ -6,6 +6,12 @@ class CreateProject
 {
     /**
      * Create a new class instance.
+     * @param array<int,mixed> $company_target
+     * @param array<int,mixed> $list_of_project_manager
+     * @param array<int,mixed> $list_of_psychology_user
+     * @param array<int,mixed> $list_of_supervisor
+     * @param array<int,mixed> $list_of_support
+     * @param array<int,mixed> $list_of_scheduled_test
      */
     public function __construct(
         public string $project_name,

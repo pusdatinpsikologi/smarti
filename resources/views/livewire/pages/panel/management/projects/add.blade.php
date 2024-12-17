@@ -67,7 +67,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $projectData;
     public $breadcrumbs = [];
 
-    public $isTestPackage;
+    public $isTestPackage = false;
     public $package_price;
     public $image;
     public $modalMetadata;
@@ -327,7 +327,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_project_manager = [
             (object) [
-                'id' => auth()->user()->app_id,
+                'id' => auth()->user()->app_id ?? '',
                 'name' => auth()->user()->name,
                 'access' => 'Editor',
             ],
@@ -750,7 +750,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->content,
             $formatted_package_price,
             $this->image,
-            $this->isTestPackage,
+            $this->isTestPackage
         );
 
         $this->projectService->createProject($new_project);
@@ -762,7 +762,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/projects', navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
