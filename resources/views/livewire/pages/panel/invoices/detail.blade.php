@@ -38,7 +38,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/invoices', navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="m-8">
     <div class="flex flex-col gap-[26px]">
@@ -96,7 +97,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <span class="text-lg font-semibold">Rincian</span>
                             <div class="flex flex-wrap gap-40">
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-secondary-gray">Channel Pembayaran</span>
+                                    <span class="font-medium text-secondary-gray">Metode Pembayaran</span>
                                     <span>Bank BCA</span>
                                 </div>
                                 <div class="flex flex-col">
@@ -142,7 +143,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
-                                        <span>Discount</span>
+                                        <span>Diskon</span>
                                     </div>
                                     <div>
                                         <span>Rp 350.000</span>

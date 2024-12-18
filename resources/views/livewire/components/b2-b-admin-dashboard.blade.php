@@ -332,7 +332,7 @@
                         <p class="font-mediumt- text-sm text-[#1F2937]">1234/TES/199827</p>
                     </div>
                     <div class="">
-                        <h3 class="text-xs font-normal text-secondary-gray">Channel Pembayaran</h3>
+                        <h3 class="text-xs font-normal text-secondary-gray">Metode Pembayaran</h3>
                         <p class="font-mediumt- text-sm text-[#1F2937]">Bank BCA</p>
                     </div>
                     <div class="">

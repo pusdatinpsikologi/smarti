@@ -156,8 +156,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <div class="flex flex-col gap-2">
                             <div class="flex items-center gap-x-2 border-b border-gray-200 pb-2 text-sm">
-                                <x-icon-done-badge />
-                                {{ __('Telah Mengerjakan') }}
+                                @if($this->test->status == 'done')
+                                    <x-icon-done-badge />
+                                    {{ __('Telah Mengerjakan') }}
+                                @else
+                                    <x-icon-not-done-badge />
+                                    {{ __('Tidak Mengerjakan') }}
+                                @endif
                             </div>
                             <x-buttons.primary-button
                                 type="button"

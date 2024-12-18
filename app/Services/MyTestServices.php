@@ -230,6 +230,7 @@ class MyTestServices
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
             'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
+            'status' => $purchased_test_user->status,
         ];
 
         return $purchased_test;

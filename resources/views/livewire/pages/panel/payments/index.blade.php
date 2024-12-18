@@ -138,7 +138,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function modalHandler($type = null, $test_code = null)
     {
-        $this->detailModalState = ! $this->detailModalState;
+        $this->detailModalState = !$this->detailModalState;
         $this->modalType = $type;
         if (is_null($type)) {
             $this->modalType = $type;
@@ -151,7 +151,8 @@ new #[Layout('layouts.app')] class extends Component {
             }
         });
     }
-}; ?>
+};
+?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pl-9 pr-[56px]">
     <h2 class="mb-6 pt-9 font-quicksand text-3xl font-bold">Transaksi</h2>
@@ -358,7 +359,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Channel Pembayaran</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p>
                             </div>
                             <div class="">

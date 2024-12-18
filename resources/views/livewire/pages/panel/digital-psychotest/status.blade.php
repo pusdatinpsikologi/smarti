@@ -155,7 +155,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <strong class="text-lg font-bold">09:44:06</strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">Channel Pembayaran</p>
+                                    <p class="text-xs font-normal">Metode Pembayaran</p>
                                     <strong class="text-lg font-bold">BCA</strong>
                                 </dd>
                             </li>
