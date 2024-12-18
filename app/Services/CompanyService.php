@@ -9,6 +9,22 @@ use Illuminate\Support\Facades\Auth;
 
 class CompanyService
 {
+    public function generateCompanyCode()
+    {
+        $latest_code = Company::query()
+            ->whereLike('code', '%' . 'SMUI' . '%')
+            ->latest('id')
+            ->value('code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 4);
+            $incremental_number = str_pad($number + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '0001';
+        }
+        return 'SMUI' . $incremental_number;
+    }
+
     public function getRegisteredCompanyById($id)
     {
         $companies = Company::all();
@@ -33,6 +49,7 @@ class CompanyService
     public function create(CreateCompany $formData)
     {
         return Company::query()->create([
+            'code' => $this->generateCompanyCode(),
             'name' => $formData->name,
             'sector' => $formData->sector,
             'occupation' => $formData->occupation,
@@ -109,6 +126,7 @@ class CompanyService
         $administrator = Auth::user();
 
         $new_company = Company::query()->create([
+            'code' => $this->generateCompanyCode(),
             'name' => $formData->name,
             'sector' => $formData->sector,
             'pic_name' => $formData->pic_name,
