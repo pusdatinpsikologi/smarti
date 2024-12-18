@@ -18,7 +18,17 @@ class Company extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['pic_name', 'email', 'password', 'name', 'sector', 'occupation', 'thumbnail', 'created_by'];
+    protected $fillable = [
+        'code',
+        'pic_name',
+        'email',
+        'password',
+        'name',
+        'sector',
+        'occupation',
+        'thumbnail',
+        'created_by',
+    ];
 
     protected $hidden = ['password'];
 

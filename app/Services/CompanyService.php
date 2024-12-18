@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\Auth;
 
 class CompanyService
 {
+    private $randomizeService;
+
+    public function __construct()
+    {
+        $this->randomizeService = new RandomizeService();
+    }
+
     public function generateCompanyCode()
     {
         $latest_code = Company::query()
@@ -123,6 +130,7 @@ class CompanyService
 
     public function addNewCompany(CreateCompany $formData)
     {
+        dd($this->randomizeService->generateUserCode());
         $administrator = Auth::user();
 
         $new_company = Company::query()->create([
@@ -138,6 +146,7 @@ class CompanyService
         ]);
 
         $company_staff = User::query()->create([
+            'code' => $this->randomizeService->generateUserCode(),
             'name' => $new_company->pic_name,
             'email' => $new_company->email,
             'password' => bcrypt('12345678'),

@@ -12,6 +12,13 @@ use Spatie\Permission\Models\Role;
 
 class UserPermissionsService
 {
+    private $randomizeService;
+
+    public function __construct()
+    {
+        $this->randomizeService = new RandomizeService();
+    }
+
     public function assignRoleToB2BAdmin(string $app_id)
     {
         $user = User::whereCuid($app_id)->firstOrFail();
@@ -174,6 +181,7 @@ class UserPermissionsService
         $administrator = Auth::user();
 
         $new_staff = User::query()->create([
+            'code' => $this->randomizeService->generateUserCode(),
             'name' => $formData->name,
             'email' => $formData->email,
             'occupation' => $formData->occupation,

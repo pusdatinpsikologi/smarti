@@ -5,14 +5,23 @@ namespace App\Services;
 use App\DTO\Users\CreateUser;
 use App\DTO\Users\UpdateUser;
 use App\Models\User;
+use Illuminate\Database\Concerns\TValue;
 use Illuminate\Support\Facades\Auth;
 
 class UserService
 {
+    private $randomizeService;
+
+    public function __construct()
+    {
+        $this->randomizeService = new RandomizeService();
+    }
+
     // mass assignment
     public function create(CreateUser $formData): User
     {
         return User::query()->create([
+            'code' => $this->randomizeService->generateUserCode(),
             'name' => $formData->name,
             'email' => $formData->email,
             'password' => $formData->password,
@@ -23,7 +32,7 @@ class UserService
     }
 
     // mass update
-    public function update($appId, UpdateUser $formData)
+    public function update($appId, UpdateUser $formData): int
     {
         return User::query()
             ->where('app_id', $appId)
@@ -41,17 +50,21 @@ class UserService
     }
 
     // single delete
-    public function delete($appId)
+    public function delete($appId): mixed
     {
         return User::query()->when($appId)->delete();
     }
-
-    public function getUserbyAppId($appId)
+    /**
+     * @return ?TValue
+     */
+    public function getUserbyAppId($appId): ?TValue
     {
         return User::query()->where('app_id', $appId)->first();
     }
-
-    public function getUserAge()
+    /**
+     * @return int
+     */
+    public function getUserAge(): int
     {
         $user = Auth::user();
         $yearOfBirth = (int) $user->birthdate->format('Y');
@@ -59,8 +72,10 @@ class UserService
 
         return $userAge;
     }
-
-    public function getUserAgeByBirthdate($birthdate)
+    /**
+     * @return int
+     */
+    public function getUserAgeByBirthdate($birthdate): int
     {
         $yearOfBirth = (int) $birthdate->format('Y');
         $userAge = date('Y') - $yearOfBirth;
@@ -75,8 +90,10 @@ class UserService
 
         return $fullName;
     }
-
-    public function getUsername()
+    /**
+     * @return string[]|bool
+     */
+    public function getUsername(): string
     {
         $user = Auth::user();
         $username = explode(' ', $user->name);
