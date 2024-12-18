@@ -236,15 +236,18 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
-    <div class="my-7 flex items-center gap-x-4">
-        <h4 class="text-nowrap text-lg font-medium">Hasil Tes</h4>
-        <hr class="w-full" />
-    </div>
 
-    <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-        <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-        <p class="text-lg font-normal">{{ $test->interpretation }}</p>
-    </fieldset>
+    @if ($this->test->total_valid_subtest == $this->test->total_component)
+        <div class="my-7 flex items-center gap-x-4">
+            <h4 class="text-nowrap text-lg font-medium">Hasil Tes</h4>
+            <hr class="w-full" />
+        </div>
+
+        <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+            <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
+            <p class="text-lg font-normal">{{ $test->interpretation }}</p>
+        </fieldset>
+    @endif
 
     @if ($this->UIAdmin)
         <div class="my-3 flex items-center gap-x-4">

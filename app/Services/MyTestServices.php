@@ -190,6 +190,12 @@ class MyTestServices
             ->whereCuid($id)
             ->firstOrFail();
 
+        $filtered_subtest = array_values(
+            array_filter($purchased_test_user->subtests, function ($subtest) {
+                return $subtest['totalScore'] > 0;
+            })
+        );
+
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'code' => $purchased_test_user->purchasedTest->code,
@@ -216,9 +222,11 @@ class MyTestServices
                         'total_score' => $subtest['totalScore'],
                     ];
                 },
-                $purchased_test_user->subtests,
-                array_keys($purchased_test_user->subtests)
+                $filtered_subtest,
+                array_keys($filtered_subtest)
             ),
+            'total_valid_subtest' => count($filtered_subtest),
+            'total_component' => count($purchased_test_user->subtests),
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
             'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
