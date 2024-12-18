@@ -129,7 +129,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-check-2 />
@@ -150,11 +150,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-badge-check />
-                            ID : 120924UL
+                            ID : {{ $purchased_test->company_code }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-building class="h-4 w-4" />
@@ -169,7 +169,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />

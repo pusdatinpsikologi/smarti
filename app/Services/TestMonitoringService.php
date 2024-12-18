@@ -160,11 +160,15 @@ class TestMonitoringService
         $company_name =
             $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
 
+        $company_code =
+            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->code;
+
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
             'company_name' => $company_name,
+            'company_code' => $company_code,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
