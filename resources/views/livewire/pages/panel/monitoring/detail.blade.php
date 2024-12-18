@@ -57,7 +57,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage,
+            $this->itemsPerPage
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -69,7 +69,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->purchasedTestId,
             $this->page,
             $this->itemsPerPage,
-            $query,
+            $query
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -81,7 +81,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage,
+            $this->itemsPerPage
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -95,7 +95,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage,
+            $this->itemsPerPage
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -105,7 +105,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/detail/{testId}/results',
             [$this->purchasedTestId, $testId],
-            navigate: true,
+            navigate: true
         );
     }
 
@@ -114,7 +114,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/monitoring', navigate: true);
     }
-}; ?>
+};
+?>
 
 <section class="grid grid-cols-12 gap-10 px-8 py-8">
     <blockquote class="col-span-12">
@@ -220,7 +221,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <td class="px-4 py-2">{{ $participant->email }}</td>
                         <td
                             @class([
-                                'text-[#14B8A6]' => $participant->test_status == 'Tersedia',
+                                'text-[#14B8A6]' => $participant->test_status == 'Aktif',
                                 'text-soft-red' => $participant->test_status == 'Kadaluarsa',
                                 'text-blue-ui' => $participant->test_status == 'Selesai',
                             ])

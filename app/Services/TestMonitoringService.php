@@ -105,7 +105,7 @@ class TestMonitoringService
         }
 
         if ($user->pivot->status == 'available' || $user->pivot->status == 'available on condition') {
-            return 'Tersedia';
+            return 'Aktif';
         }
 
         if ($user->pivot->status == 'expired') {
