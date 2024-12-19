@@ -200,7 +200,7 @@ new #[Layout('layouts.app')] class extends Component {
             <p class="text-base font-semibold">Subtest</p>
             <div class="px-2">
                 <ul class="space-y-2">
-                    @foreach ($this->subtest as $item)
+                    @foreach ($this->test->list_of_subtest as $item)
                         <li class="flex w-[200px] items-center gap-2 border-b px-4 py-2 text-xs font-medium">
                             <p class="h-2 w-2 rounded-full bg-gray-400"></p>
                             {{ $item->name }}
@@ -217,29 +217,40 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="font-semibold">{{ $this->test->duration }} menit</span>
             </p>
         </div>
-        <div class="flex w-full flex-col gap-y-4">
-            <div class="rounded-xl border border-soft-grey bg-white">
-                <ul class="space-y-2 rounded-xl">
-                    @foreach ($this->subtest as $item)
-                        <li
-                            class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
-                        >
-                            <div class="flex gap-2">
-                                <div class="my-auto rounded-full bg-teal-100 p-[5px]">
-                                    <x-icon-check class="h-4 w-4 text-teal-800" />
+        @if ($this->test->total_valid_subtest === 0)
+            <div class="flex w-full flex-col gap-y-4 bg-white rounded-[20px] border border-soft-grey items-center justify-center text-black-ui">
+                <p class="text-2xl ">Nilai Tes tidak tersedia</p>
+                <p class="text-secondary-gray w-[371px] max-w-[371px] text-center">
+                    Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan penilaiannya.
+                </p>
+            </div>
+        @endif
+
+        @if($this->test->total_valid_subtest > 0)
+            <div class="flex w-full flex-col gap-y-4">
+                <div class="rounded-xl border border-soft-grey bg-white">
+                    <ul class="space-y-2 rounded-xl">
+                        @foreach ($this->subtest as $item)
+                            <li
+                                class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
+                            >
+                                <div class="flex gap-2">
+                                    <div class="my-auto rounded-full bg-teal-100 p-[5px]">
+                                        <x-icon-check class="h-4 w-4 text-teal-800" />
+                                    </div>
+                                    <div class="my-auto">
+                                        <span>{{ $item->name }}</span>
+                                    </div>
                                 </div>
                                 <div class="my-auto">
-                                    <span>{{ $item->name }}</span>
+                                    <span class="text-xl font-semibold">{{ $item->total_score }}</span>
                                 </div>
-                            </div>
-                            <div class="my-auto">
-                                <span class="text-xl font-semibold">{{ $item->total_score }}</span>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             </div>
-        </div>
+        @endif
     </div>
 
     @if ($this->test->total_valid_subtest == $this->test->total_component)

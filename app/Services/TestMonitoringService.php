@@ -72,6 +72,7 @@ class TestMonitoringService
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
+            ->orderBy('created_at', 'desc')
             ->paginate(20);
 
         $purchased_test_metadata = collect($purchased_test_query->items())
