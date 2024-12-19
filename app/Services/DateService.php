@@ -8,7 +8,7 @@ use IntlDateFormatter;
 
 class DateService
 {
-    public function formattedDate(string $format)
+    public function formattedDate(string $format): IntlDateFormatter
     {
         $formatter = new IntlDateFormatter(
             'id_ID',
@@ -50,7 +50,7 @@ class DateService
         return $start_time . ' - ' . $end_time . ' WIB';
     }
 
-    public function getFormattedSingleTimes($time)
+    public function getFormattedSingleTimes($time): string
     {
         if ($time === null) {
             return '-';
@@ -59,5 +59,13 @@ class DateService
         $formatted_time = $this->formattedDate('HH.mm')->format(new DateTime($time));
 
         return "$formatted_time WIB";
+    }
+
+    public function getFormattedDateWithTimezone($date, $custom_format): string
+    {
+        $today = new DateTime($date, new DateTimeZone('Asia/Jakarta'));
+        $today->setTimezone(new DateTimeZone('UTC'));
+        $formatted_date = $today->format($custom_format);
+        return $formatted_date;
     }
 }

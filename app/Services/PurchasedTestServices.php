@@ -10,14 +10,17 @@ use Illuminate\Support\Facades\Auth;
 class PurchasedTestServices
 {
     private $randomizeService;
+    private $testPaymentService;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
+        $this->testPaymentService = new TestPaymentService();
     }
 
     public function createPurchasedTest(string $scheduled_test_id, int $quantity)
     {
+        dd($this->testPaymentService->buyScheduledTest());
         $administrator_name = Auth::user()->name;
         $user_id = Auth::user()->id;
         $company_id = Auth::user()->company_id;
