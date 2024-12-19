@@ -65,6 +65,7 @@ class MyTestServices
             })
             ->where('user_id', Auth::user()->id)
             ->where('status', $testStatus)
+            ->orderBy('created_at', 'desc')
             ->get();
 
         $my_test = $purchased_test_query
@@ -196,6 +197,13 @@ class MyTestServices
             })
         );
 
+        $list_of_subtest = array_map(function ($subtest) {
+            return (object) [
+                'id' => $subtest['id'],
+                'name' => $subtest['title'],
+            ];
+        }, $purchased_test_user->subtests);
+
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'code' => $purchased_test_user->purchasedTest->code,
@@ -213,6 +221,7 @@ class MyTestServices
                     return $subtest['settings']['number_of_questions'] ?? 0;
                 }, $purchased_test_user->subtests)
             ),
+            'list_of_subtest' => $list_of_subtest,
             'subtests' => array_map(
                 function ($subtest) {
                     return (object) [
