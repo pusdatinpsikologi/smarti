@@ -389,7 +389,7 @@ class QuestionServices
 
     public function getQuestionById($id)
     {
-        $question_query = Question::whereCuid($id)->first();
+        $question_query = Question::with('measuringInstruments')->whereCuid($id)->first();
 
         $question = (object) [
             'id' => $question_query->app_id,
@@ -399,6 +399,13 @@ class QuestionServices
             'description' => $question_query->description,
             'choices' => $question_query->choices,
             'attachment' => $question_query->attachment,
+            'measuring_instruments' => array_map(function ($measuring_instrument) {
+                return (object) [
+                    'id' => $measuring_instrument->app_id,
+                    'name' => $measuring_instrument->name,
+                    'code' => $measuring_instrument->code,
+                ];
+            }, $question_query->measuringInstruments->all()),
             'updated_at' => $question_query->updated_at,
             'updated_by' => $question_query->updated_by,
         ];
