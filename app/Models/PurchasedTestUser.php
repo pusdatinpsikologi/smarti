@@ -24,22 +24,30 @@ class PurchasedTestUser extends Pivot
     ];
 
     protected $table = 'purchased_test_users';
-
+    /**
+     * @return HasMany<IntelligenceTestResult,PurchasedTestUser>
+     */
     public function testIntelligenceResult(): HasMany
     {
         return $this->hasMany(IntelligenceTestResult::class, 'purchased_test_user_id');
     }
-
+    /**
+     * @return BelongsTo<PurchasedTest,PurchasedTestUser>
+     */
     public function purchasedTest(): BelongsTo
     {
         return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');
     }
-
+    /**
+     * @return BelongsTo<User,PurchasedTestUser>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-
+    /**
+     * @return HasMany<CareerInterestTestResult,PurchasedTestUser>
+     */
     public function careerInterestTestResult(): HasMany
     {
         return $this->hasMany(CareerInterestTestResult::class, 'purchased_test_user_id');
@@ -48,5 +56,13 @@ class PurchasedTestUser extends Pivot
     public function testFeedback(): HasOne
     {
         return $this->hasOne(TestFeedback::class, 'purchased_test_user_id');
+    }
+
+    /**
+     * @return HasMany<TestPayment,PurchasedTestUser>
+     */
+    public function testPayments(): HasMany
+    {
+        return $this->hasMany(TestPayment::class, 'purchased_test_user_id');
     }
 }
