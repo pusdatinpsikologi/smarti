@@ -51,7 +51,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectIntended('/question-bank', navigate: true);
     }
-}; ?>
+};
+?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
