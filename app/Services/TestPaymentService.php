@@ -110,7 +110,8 @@ class TestPaymentService
                 ]
             );
 
-            Log::info('responze from bill creation', $response);
+            dd($response);
+            dd($response->json());
 
             if ($response->successful()) {
                 return [
