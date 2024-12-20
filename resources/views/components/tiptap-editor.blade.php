@@ -96,6 +96,20 @@
         <div x-ref="editor"></div>
 
         <div class="flex space-x-1 px-1 pb-1 pt-7" id="toolbar-footer">
+            <div x-data="{ isImage: false }">
+                <button
+                    class="rounded-full"
+                    :class="{
+                        'bg-gray-300': isImage,
+                        'hover:bg-gray-200': !isImage,
+                    }"
+                    @click="$refs.hiddenInput.click()"
+                >
+                    <x-icon-attachment-toolbar />
+                </button>
+
+                <input type="file" x-ref="hiddenInput" class='hidden' @change="handleFile($event)"/>
+            </div>
             <div x-data="{ isClearContent: false }">
                 <button
                     class="rounded-full hover:bg-gray-200"
