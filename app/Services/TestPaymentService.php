@@ -39,7 +39,9 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', $response['data']);
+                    Log::error('pembelian test tidak berhasil', [
+                        'data' => $response['data'],
+                    ]);
                 }
             }
 
@@ -50,7 +52,9 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', $response['data']);
+                    Log::error('pembelian test tidak berhasil', [
+                        'data' => $response['data'],
+                    ]);
                 }
             }
         }
@@ -68,7 +72,9 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', $response['data']);
+                    Log::error('pembelian test tidak berhasil', [
+                        'data' => $response['data'],
+                    ]);
                 }
             }
 
@@ -79,7 +85,9 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', $response['data']);
+                    Log::error('pembelian test tidak berhasil', [
+                        'data' => $response['data'],
+                    ]);
                 }
             }
         }
@@ -109,8 +117,6 @@ class TestPaymentService
                     ],
                 ]
             );
-
-            dd($response->json());
 
             if ($response->successful()) {
                 return [
