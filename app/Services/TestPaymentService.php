@@ -110,7 +110,6 @@ class TestPaymentService
                 ]
             );
 
-            dd($response);
             dd($response->json());
 
             if ($response->successful()) {
