@@ -37,12 +37,20 @@ class TestPaymentService
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
                 }
+
+                if ($response['status'] === 'failed') {
+                    Log::error('pembelian test tidak berhasil');
+                }
             }
 
             if ($company_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+                }
+
+                if ($response['status'] === 'failed') {
+                    Log::error('pembelian test tidak berhasil');
                 }
             }
         }
@@ -58,12 +66,20 @@ class TestPaymentService
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
                 }
+
+                if ($response['status'] === 'failed') {
+                    Log::error('pembelian test tidak berhasil');
+                }
             }
 
             if ($user_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+                }
+
+                if ($response['status'] === 'failed') {
+                    Log::error('pembelian test tidak berhasil');
                 }
             }
         }
@@ -72,12 +88,15 @@ class TestPaymentService
     public function createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
     {
         try {
-            $response = Http::withBasicAuth(env('BILLER_USERNAME'), env('BILLER_PASSWORD'))->post(
+            $hashed_password = hash('sha256', env('BILLER_PASSWORD'));
+            $current_date = date('Ymd');
+            $full_hashed_password = hash('sha256', $hashed_password . $current_date);
+
+            $response = Http::withBasicAuth(env('BILLER_USERNAME'), $full_hashed_password)->post(
                 env('BILLER_URL') . '/bill/checkout',
                 [
                     'name' => $user->name,
                     'bill_key_value' => $user->code,
-                    'biller_code' => env('BILLER_USERNAME'),
                     'bill_upload_list' => [
                         (object) [
                             'account_code' => 'BCA',
@@ -115,7 +134,11 @@ class TestPaymentService
     public function createNewBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
     {
         try {
-            $response = Http::withBasicAuth(env('BILLER_USERNAME'), env('BILLER_PASSWORD'))->post(
+            $hashed_password = hash('sha256', env('BILLER_PASSWORD'));
+            $current_date = date('Ymd');
+            $full_hashed_password = hash('sha256', $hashed_password . $current_date);
+
+            $response = Http::withBasicAuth(env('BILLER_USERNAME'), $full_hashed_password)->post(
                 env('BILLER_URL') . '/bill_component',
                 [
                     'create_by' => $user->name,

@@ -86,7 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function pay()
     {
         $this->purchasedTestService->createPurchasedTest($this->testId, $this->quantity);
-
+        return;
         $this->redirectRoute('digital-psychotest/{id}/detail/payment', $this->testId, navigate: true);
     }
 };
