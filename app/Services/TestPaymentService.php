@@ -29,8 +29,7 @@ class TestPaymentService
         $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\TH:i:s\Z');
 
         if ($company_id !== null) {
-            $company = CompanyPurchasedTest::with('testPayments')->where('company_id', $company_id)->first();
-            $company_purchased_test = $company->testPayments->first();
+            $company_purchased_test = CompanyPurchasedTest::query()->where('company_id', $company_id)->first();
 
             if ($company_purchased_test === null) {
                 $response = $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
@@ -60,10 +59,9 @@ class TestPaymentService
         }
 
         if ($company_id === null) {
-            $user = PurchasedTestUser::with('testPayments')
+            $user_purchased_test = PurchasedTestUser::query()
                 ->where('user_id', $user->id)
                 ->first();
-            $user_purchased_test = $user->testPayments->first();
 
             if ($user_purchased_test === null) {
                 $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
