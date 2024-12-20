@@ -20,7 +20,8 @@ class PurchasedTestServices
 
     public function createPurchasedTest(string $scheduled_test_id, int $quantity)
     {
-        dd($this->testPaymentService->buyScheduledTest());
+        $this->testPaymentService->buyScheduledTest(5000);
+        return;
         $administrator_name = Auth::user()->name;
         $user_id = Auth::user()->id;
         $company_id = Auth::user()->company_id;
