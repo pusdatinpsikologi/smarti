@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
+
+Route::post('/api/payment-callback', [PaymentController::class, 'callme'])->name('payments.callback');
 
 Volt::route('/', 'pages.auth.login')->name('login')->middleware('logged-in-user');
 

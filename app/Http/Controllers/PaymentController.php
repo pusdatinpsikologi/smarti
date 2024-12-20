@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class PaymentController extends Controller
+{
+    public function callme(Request $request)
+    {
+        $callback_signature = $request->header('X-IDN-CS');
+
+        $value = env('BILLER_USERNAME') . ':' . $request->input('ref_number');
+        $key = env('BILLER_PASSWORD');
+        $calculated_signature = hash_hmac('sha256', $value, $key);
+
+        if (!hash_equals($callback_signature, $callback_signature)) {
+            return response()->json(['message' => 'Invalid signature'], 403);
+        }
+
+        return response()->json(['message' => 'Callback success'], 200);
+    }
+}
