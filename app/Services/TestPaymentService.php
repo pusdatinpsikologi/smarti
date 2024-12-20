@@ -39,7 +39,7 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil');
+                    Log::error('pembelian test tidak berhasil', $response['data']);
                 }
             }
 
@@ -50,7 +50,7 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil');
+                    Log::error('pembelian test tidak berhasil', $response['data']);
                 }
             }
         }
@@ -68,7 +68,7 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil');
+                    Log::error('pembelian test tidak berhasil', $response['data']);
                 }
             }
 
@@ -79,7 +79,7 @@ class TestPaymentService
                 }
 
                 if ($response['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil');
+                    Log::error('pembelian test tidak berhasil', $response['data']);
                 }
             }
         }
