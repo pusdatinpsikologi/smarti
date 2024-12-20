@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Company;
-use App\Models\User;
+use App\Models\CompanyPurchasedTest;
+use App\Models\PurchasedTestUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class TestPaymentService
 {
@@ -18,7 +19,7 @@ class TestPaymentService
         $this->dateService = new DateService();
     }
 
-    public function buyScheduledTest($amount): void
+    public function buyScheduledTest($amount)
     {
         $user = Auth::user();
         $company_id = $user->company_id;
@@ -28,39 +29,41 @@ class TestPaymentService
         $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\TH:i:s\Z');
 
         if ($company_id !== null) {
-            $company = Company::with('purchasedTests')->find($company_id);
-            $company_purchased_test = $company->purchasedTests->first();
+            $company = CompanyPurchasedTest::with('testPayments')->where('company_id', $company_id)->first();
+            $company_purchased_test = $company->testPayments->first();
 
-            if ($company_purchased_test !== null) {
+            if ($company_purchased_test === null) {
                 $response = $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
-                    dd('pembelian tes sukses');
+                    Log::info('pembelian test berhasil');
                 }
             }
 
             if ($company_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
-                    dd('pembelian tes sukses');
+                    Log::info('pembelian test berhasil');
                 }
             }
         }
 
         if ($company_id === null) {
-            $user = User::with('purchasedTests')->find($user->id);
-            $user_purchased_test = $user->purchasedTests->first();
+            $user = PurchasedTestUser::with('testPayments')
+                ->where('user_id', $user->id)
+                ->first();
+            $user_purchased_test = $user->testPayments->first();
 
             if ($user_purchased_test === null) {
                 $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
-                    dd('pembelian tes sukses');
+                    Log::info('pembelian test berhasil');
                 }
             }
 
             if ($user_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
-                    dd('pembelian tes sukses');
+                    Log::info('pembelian test berhasil');
                 }
             }
         }
@@ -104,6 +107,7 @@ class TestPaymentService
                 ];
             }
         } catch (\Exception $e) {
+            Log::error('ada yang salah dari proses pembuatan bill dan student');
             return $e->getMessage();
         }
     }
@@ -142,6 +146,7 @@ class TestPaymentService
                 ];
             }
         } catch (\Exception $e) {
+            Log::error('ada yang salah dari proses pembuatan bill');
             return $e->getMessage();
         }
     }

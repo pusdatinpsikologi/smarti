@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -17,6 +18,7 @@ class PaymentController extends Controller
         if (!hash_equals($callback_signature, $callback_signature)) {
             return response()->json(['message' => 'Invalid signature'], 403);
         }
+        Log::info('callback success', $request->all());
 
         return response()->json(['message' => 'Callback success'], 200);
     }

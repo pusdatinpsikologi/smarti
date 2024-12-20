@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -21,4 +22,12 @@ class CompanyPurchasedTest extends Pivot
     ];
 
     protected $table = 'company_purchased_tests';
+
+    /**
+     * @return HasMany<TestPayment,PurchasedTestUser>
+     */
+    public function testPayments(): HasMany
+    {
+        return $this->hasMany(TestPayment::class, 'company_purchased_test_id');
+    }
 }
