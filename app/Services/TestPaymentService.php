@@ -110,6 +110,8 @@ class TestPaymentService
                 ]
             );
 
+            Log::info('responze from bill creation', $response);
+
             if ($response->successful()) {
                 return [
                     'status' => 'success',
