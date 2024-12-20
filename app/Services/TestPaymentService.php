@@ -25,7 +25,7 @@ class TestPaymentService
 
         $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\TH:i:s\Z');
         $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T00:00:00\Z');
-        $due_date = $this->dateService->getFormattedDateWithTimezone('+1 hour', 'Y-m-d\TH:i:s\Z');
+        $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\TH:i:s\Z');
 
         if ($company_id !== null) {
             $company = Company::with('purchasedTests')->find($company_id);
