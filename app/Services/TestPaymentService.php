@@ -32,11 +32,17 @@ class TestPaymentService
             $company_purchased_test = $company->purchasedTests->first();
 
             if ($company_purchased_test !== null) {
-                $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $response = $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
+                if ($response['status'] === 'success') {
+                    dd('pembelian tes sukses');
+                }
             }
 
             if ($company_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
+                if ($response['status'] === 'success') {
+                    dd('pembelian tes sukses');
+                }
             }
         }
 
@@ -46,10 +52,16 @@ class TestPaymentService
 
             if ($user_purchased_test === null) {
                 $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
+                if ($response['status'] === 'success') {
+                    dd('pembelian tes sukses');
+                }
             }
 
             if ($user_purchased_test !== null) {
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
+                if ($response['status'] === 'success') {
+                    dd('pembelian tes sukses');
+                }
             }
         }
     }
