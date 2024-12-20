@@ -16,7 +16,7 @@
     </x-cards.project-group-card>
 
     <x-cards.project-group-card
-        :classNames="['container' => 'mt-[30px]', 'card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center']"
+        :classNames="['container' => 'mt-[30px]', 'card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
         :title="'Daftar Soal'"
         :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
     >
@@ -30,6 +30,15 @@
                 Tambah Soal
             </button>
         @else
+
+        @if(!empty($this->list_of_questions))
+           @foreach($this->list_of_questions as $index =>$question)
+            <div wire:key="question-{{ $index }}" class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
+                <p>{{ $question->level }}</p>
+            </div>
+           @endforeach
+        @endif
+
             <div class="flex w-full flex-col gap-4">
                 @if ($question)
                     <div class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">

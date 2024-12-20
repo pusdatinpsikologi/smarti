@@ -127,12 +127,12 @@ class MultipleChoiceReadingQuestion extends Component
 
     public function check()
     {
-        dd(
-            $this->selected_question_level->name,
-            $this->selected_choice_type->name,
-            $this->question_content,
-            $this->inputs
-        );
+        $this->list_of_questions[] = (object) [
+            'level' => $this->selected_question_level->name,
+            'content' => $this->question_content,
+            'choice_type' => $this->selected_choice_type->name,
+            'inputs' => $this->inputs,
+        ];
     }
 
     public function render()
