@@ -46,4 +46,13 @@ class RandomizeService
         $cuid = new Cuid2($length);
         return $cuid->toString();
     }
+
+    public function getBillerPasswordHash(): string
+    {
+        $hashed_password = hash('sha256', env('BILLER_PASSWORD'));
+        $current_date = date('Ymd');
+        $full_hashed_password = hash('sha256', $hashed_password . $current_date);
+
+        return $full_hashed_password;
+    }
 }

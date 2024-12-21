@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\Log;
 class TestPaymentService
 {
     private $dateService;
+    private $randomizeService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->dateService = new DateService();
+        $this->randomizeService = new RandomizeService();
     }
 
     public function buyScheduledTest($amount)
@@ -94,27 +96,23 @@ class TestPaymentService
     public function createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
     {
         try {
-            $hashed_password = hash('sha256', env('BILLER_PASSWORD'));
-            $current_date = date('Ymd');
-            $full_hashed_password = hash('sha256', $hashed_password . $current_date);
-
-            $response = Http::withBasicAuth(env('BILLER_USERNAME'), $full_hashed_password)->post(
-                env('BILLER_URL') . '/bill/checkout',
-                [
-                    'name' => $user->name,
-                    'bill_key_value' => $user->code,
-                    'bill_upload_list' => [
-                        (object) [
-                            'account_code' => 'BCA',
-                            'bill_component_name' => 'Beli Tes Psikologi',
-                            'expiry_date' => $expiry_date,
-                            'due_date' => $due_date,
-                            'active_date' => $active_date,
-                            'amount' => $amount,
-                        ],
+            $response = Http::withBasicAuth(
+                env('BILLER_USERNAME'),
+                $this->randomizeService->getBillerPasswordHash()
+            )->post(env('BILLER_URL') . '/bill/checkout', [
+                'name' => $user->name,
+                'bill_key_value' => $user->code,
+                'bill_upload_list' => [
+                    (object) [
+                        'account_code' => 'BCA',
+                        'bill_component_name' => 'Beli Tes Psikologi',
+                        'expiry_date' => $expiry_date,
+                        'due_date' => $due_date,
+                        'active_date' => $active_date,
+                        'amount' => $amount,
                     ],
-                ]
-            );
+                ],
+            ]);
 
             if ($response->successful()) {
                 return [
@@ -140,24 +138,20 @@ class TestPaymentService
     public function createNewBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
     {
         try {
-            $hashed_password = hash('sha256', env('BILLER_PASSWORD'));
-            $current_date = date('Ymd');
-            $full_hashed_password = hash('sha256', $hashed_password . $current_date);
-
-            $response = Http::withBasicAuth(env('BILLER_USERNAME'), $full_hashed_password)->post(
-                env('BILLER_URL') . '/bill_component',
-                [
-                    'create_by' => $user->name,
-                    'biller_code' => env('BILLER_USERNAME'),
-                    'bill_key' => $user->code,
-                    'account_code' => 'BCA',
-                    'bill_component_name' => 'Beli Tes Psikologi',
-                    'expiry_date' => $expiry_date,
-                    'due_date' => $due_date,
-                    'active_date' => $active_date,
-                    'amount' => $amount,
-                ]
-            );
+            $response = Http::withBasicAuth(
+                env('BILLER_USERNAME'),
+                $this->randomizeService->getBillerPasswordHash()
+            )->post(env('BILLER_URL') . '/bill_component', [
+                'create_by' => $user->name,
+                'biller_code' => env('BILLER_USERNAME'),
+                'bill_key' => $user->code,
+                'account_code' => 'BCA',
+                'bill_component_name' => 'Beli Tes Psikologi',
+                'expiry_date' => $expiry_date,
+                'due_date' => $due_date,
+                'active_date' => $active_date,
+                'amount' => $amount,
+            ]);
 
             if ($response->successful()) {
                 return [
