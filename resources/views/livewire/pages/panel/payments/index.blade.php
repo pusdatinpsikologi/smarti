@@ -12,17 +12,11 @@ new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $tabSelected;
 
-    // modal
     public $detailModalState = false;
-    public $modalData;
+    public $modalData = [];
     public $modalType = 'test_detail';
 
-    // reference
     public $list_of_test = [];
-    public $fakeData;
-    public $paidData;
-    public $pendingData;
-    public $homePageData;
 
     public function boot()
     {
@@ -30,20 +24,10 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dateService = new DateService();
     }
 
-    public function divedArrayByStatus($status)
-    {
-        return array_filter($this->fakeData, function ($item) use ($status) {
-            return $item->status === $status;
-        });
-    }
-
     public function mount()
     {
         $this->list_of_test = $this->testPaymentService->getAllCompanyPurchasedTest();
-        $this->paidData = $this->divedArrayByStatus('paid');
-        $this->pendingData = $this->divedArrayByStatus('process');
-        $this->homePageData = $this->fakeData;
-        $this->modalData = $this->fakeData[0];
+
         $this->tab = [
             (object) [
                 'key' => 'all',
@@ -58,7 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->pendingData,
+                'arrayToCount' => 0,
             ],
             (object) [
                 'key' => 'settled',
@@ -67,32 +51,22 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => $this->paidData,
+                'arrayToCount' => 0,
             ],
         ];
+
         $this->tabSelected = $this->tab[0]->key;
     }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-        if ($tab == 'payment_process') {
-            $this->homePageData = $this->pendingData;
-        } elseif ($tab == 'settled') {
-            $this->homePageData = $this->paidData;
-        } else {
-            $this->homePageData = $this->fakeData;
-        }
     }
+
     #[On('search something')]
     function search($query)
     {
-        $filteredQuery = strtoupper(str_replace(' ', '', $query));
-        $matchingData = array_filter($this->fakeData, function ($query) use ($filteredQuery) {
-            $filteredData = strtoupper(str_replace(' ', '', $query->title));
-            return strpos($filteredData, $filteredQuery) !== false;
-        });
-        $this->homePageData = $matchingData;
     }
 
     public function modalHandler($type = null, $test_id = null)
@@ -197,7 +171,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="h-[1px] w-full bg-soft-grey"></div>
                     <p
                         class="w-full cursor-pointer text-center text-[12px] font-medium underline"
-                        {{-- wire:click="modalHandler('transaction_detail' , '{{ $item->test_code }}')" --}}
+                        wire:click="modalHandler('transaction_detail' , '{{ $item->id }}')"
                     >
                         Detail Transaksi
                     </p>
@@ -228,104 +202,92 @@ new #[Layout('layouts.app')] class extends Component {
                                     Kode Tes : {{ $this->modalData->code }}
                                 </p>
                             </div>
-                            <p
-                                class="thin-scrollbar max-h-[80px] overflow-y-auto text-sm font-normal text-secondary-gray"
-                            >
-                                Lorem ipsum dolor sit amet, consectetur adipisicing elit. Delectus necessitatibus quae
-                                atque ipsum illo. Quia aliquid iste consectetur cupiditate? Rem dolores, quod aspernatur
-                                aliquid nesciunt reprehenderit asperiores non neque dolorem iure, consequatur cumque
-                                minima, voluptatum numquam ipsa nulla quas iusto. Nihil assumenda quas nemo ipsam id
-                                magni eum consequuntur rerum!
-                            </p>
                             <div class="flex w-full items-center gap-x-4">
-                                <p class="whitespace-nowrap text-sm font-normal text-secondary-gray">
-                                    Perkiraan Jadwal Tes
-                                </p>
-                                <div class="h-[1px] w-full bg-soft-grey"></div>
+                                <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                                <hr class="h-[1px] w-full bg-soft-grey" />
                             </div>
-                            <div class="flex h-[48px] w-full items-center justify-between">
-                                <div class="">
-                                    <div class="mb-[8px] flex">
-                                        <x-icon-calendar-check-2 />
-                                        <p class="ms-[8px] text-sm font-medium">
-                                            {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
-                                        </p>
-                                    </div>
-                                    <div class="flex">
-                                        <x-icon-clock-5 class="h-[16px] w-[16px]" />
-                                        <p class="ms-[8px] text-sm font-medium">
-                                            {{ $this->modalData->start_date }}
-                                        </p>
-                                    </div>
-                                </div>
+                            <div>
+                                @foreach ($this->modalData->subtests as $subtest)
+                                    <ul
+                                        wire:key="subtest-{{ $subtest->id }}"
+                                        class="mb-2 h-fit list-disc text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
+                                    >
+                                        <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                                    </ul>
+                                @endforeach
                             </div>
-                            <div class="h-[1px] w-full bg-soft-grey"></div>
-                            <div class="flex flex-1 items-start justify-start">
-                                <button class="rounded-md border border-blue-ui bg-transparent px-3 py-2 text-blue-ui">
-                                    Detil Tes
-                                </button>
+                            <div class="flex w-full items-center gap-x-4">
+                                <p class="whitespace-nowrap text-xs font-normal">Total Waktu</p>
+                                <hr class="h-[1px] w-full bg-soft-grey" />
                             </div>
+
+                            <p class="text-sm font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
                         @else
                             <p class="text-base font-semibold">Subtest</p>
-                            <div class="">
-                                @for ($i = 0; $i < 6; $i++)
+                            <div>
+                                @foreach ($this->modalData->subtests as $subtest)
                                     <ul
+                                        wire:key="subtest-{{ $subtest->id }}"
                                         class="mb-2 h-fit list-disc border-b text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
                                     >
-                                        <li class="mb-2 ml-8">Similarities</li>
+                                        <li class="mb-2 ml-8">{{ $subtest->name }}</li>
                                     </ul>
-                                @endfor
+                                @endforeach
                             </div>
-                            <p class="text-base font-semibold">Total Waktu</p>
-                            <p class="text-base text-[#1F2937]">± 50 menit - 1 jam</p>
+                            <p class="text-base">Total Waktu</p>
+                            <p class="font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
                         @endif
                     </div>
                 </div>
+
                 <div class="flex flex-1 flex-col">
                     <div class="flex w-full items-center justify-between">
                         <p class="font-quicksand text-[30px] font-semibold">
                             {{ $this->modalType == 'transaction_detail' ? 'Detil Transaksi' : $this->modalData->name }}
                         </p>
                         @if ($this->modalType == 'transaction_detail')
-                            <x-badge-icon
+                            {{--
+                                <x-badge-icon
                                 text="{{ $this->modalData->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                                 icon="{{ $this->modalData->status == 'paid' ? 'check' : 'hourglass' }}"
                                 :classNames="[
-                                    'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
-                                    'container' => '' . ($this->modalData->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
+                                'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
+                                'container' => '' . ($this->modalData->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
                                 ]"
-                            />
+                                />
+                            --}}
                         @endif
                     </div>
+
                     @if ($this->modalType == 'transaction_detail')
                         <div class="grid h-[184px] w-full grid-cols-3 gap-y-3 py-[10px]">
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nama</p>
-                                <p class="text-sm font-medium">Joko</p>
+                                <p class="text-sm font-medium">{{ $this->modalData->user_name }}</p>
                             </div>
                             <div class="col-span-2">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Perusahaan</p>
-                                <p class="text-sm font-medium">PT.Monsterdata Asia</p>
+                                <p class="text-sm font-medium">{{ $this->modalData->company_name }}</p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
+                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p> --}}
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
+                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p> --}}
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">No Tagihan</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p>
+                                {{-- <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p> --}}
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p>
+                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p> --}}
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>
-                                <p class="text-sm font-medium">4243324</p>
+                                {{-- <p class="text-sm font-medium">4243324</p> --}}
                             </div>
 
                             @if ($this->modalData->status = 'paid')
@@ -333,46 +295,50 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Tanggal Pembayaran
                                     </p>
-                                    <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p>
+                                    {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p> --}}
                                 </div>
                             @else
                                 <div class="">
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Batas Waktu Pembayaran
                                     </p>
-                                    <p class="text-sm font-medium">Joko</p>
+                                    {{-- <p class="text-sm font-medium">Joko</p> --}}
                                 </div>
                             @endif
                         </div>
 
                         <div class="mt-[10px] h-[1px] w-full bg-soft-grey"></div>
 
-                        <ul
-                            class="mt-[30px] grid h-[240px] w-full grid-rows-5 overflow-hidden rounded-xl border *:border-b *:px-[16px] *:py-3"
-                        >
-                            <li class="flex justify-between">
-                                <p>Jumlah</p>
-                                <p>1</p>
-                            </li>
-                            <li class="flex justify-between">
-                                <p>Harga</p>
-                                <p>@currency(250000)</p>
-                            </li>
-                            <li class="flex justify-between">
-                                <p>Ppn 10%</p>
-                                <p>@currency(25000)</p>
-                            </li>
-                            <li class="flex justify-between">
-                                <p>Discount</p>
-                                <p>@currency(0)</p>
-                            </li>
-                            <li class="flex justify-between border-b-0 bg-[#F8FAFC] px-[16px] py-3 font-bold">
-                                <p>Total Bayar</p>
-                                <p class="text-[20px] text-blue-ui">@currency(275000)</p>
-                            </li>
-                        </ul>
-                        <div class="flex flex-1 items-end justify-end font-bold">
-                            <button class="rounded-lg bg-blue-ui px-3 py-2 text-white">Cek Status Pembayaran</button>
+                        <div class="flex flex-col gap-4">
+                            <ul
+                                class="mt-[30px] grid h-[240px] w-full grid-rows-5 overflow-hidden rounded-xl border *:border-b *:px-[16px] *:py-3"
+                            >
+                                <li class="flex justify-between">
+                                    <p>Jumlah</p>
+                                    <p>1</p>
+                                </li>
+                                <li class="flex justify-between">
+                                    <p>Harga</p>
+                                    <p>@currency(250000)</p>
+                                </li>
+                                <li class="flex justify-between">
+                                    <p>Ppn 10%</p>
+                                    <p>@currency(25000)</p>
+                                </li>
+                                <li class="flex justify-between">
+                                    <p>Discount</p>
+                                    <p>@currency(0)</p>
+                                </li>
+                                <li class="flex justify-between border-b-0 bg-[#F8FAFC] px-[16px] py-3 font-bold">
+                                    <p>Total Bayar</p>
+                                    <p class="text-[20px] text-blue-ui">@currency(275000)</p>
+                                </li>
+                            </ul>
+                            <div class="flex w-full items-end justify-end font-bold">
+                                <button class="rounded-lg bg-blue-ui px-3 py-2 text-white">
+                                    Cek Status Pembayaran
+                                </button>
+                            </div>
                         </div>
                     @else
                         <div class="*:mb-5">

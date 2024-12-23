@@ -297,6 +297,9 @@ class TestPaymentService
     public function getAllCompanyPurchasedTest($query_params = null)
     {
         $company_id = Auth::user()->company_id;
+        $user_name = Auth::user()->name;
+        $company_name = Auth::user()->companies->name;
+
         $purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.scheduledTests.companies'])
             ->whereHas('purchasedTest', function ($query) use ($query_params) {
                 if ($query_params) {
@@ -329,6 +332,14 @@ class TestPaymentService
                                 ->first()
                                 ->companies()
                                 ->firstWhere('company_id', $company_id)->pivot->is_favorite,
+                    'subtests' => array_map(function ($subtest) {
+                        return (object) [
+                            'id' => $subtest['id'],
+                            'name' => $subtest['title'],
+                        ];
+                    }, $purchased_test->subtests),
+                    'user_name' => $user_name,
+                    'company_name' => $company_name,
                 ]
             )
             ->all();
