@@ -27,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
         DigitalPsychotestService $digitalPsychotestService,
         DateService $dateService,
         UserPermissionsService $userPermissionService,
-        PurchasedTestServices $purchasedTestService
+        PurchasedTestServices $purchasedTestService,
     ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
@@ -85,8 +85,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function pay()
     {
-        $this->purchasedTestService->createPurchasedTest($this->testId, $this->quantity);
-        return;
+        $purchased_test_response = $this->purchasedTestService->createPurchasedTest($this->testId, $this->quantity);
+
+        if ($purchased_test_response === 'Payment Failed!') {
+            $this->dispatch('payment failed');
+            return;
+        }
+
         $this->redirectRoute('digital-psychotest/{id}/detail/payment', $this->testId, navigate: true);
     }
 };
@@ -336,3 +341,11 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </article>
 </section>
+
+@script
+    <script>
+        Livewire.on('payment failed', () => {
+            alert('Tes tidak dapat dibeli.');
+        });
+    </script>
+@endscript

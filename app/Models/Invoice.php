@@ -23,6 +23,7 @@ class Invoice extends Model
         'due_date',
         'active_date',
         'amount',
+        'description',
         'created_by',
         'updated_by',
     ];

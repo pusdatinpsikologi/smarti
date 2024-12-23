@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\DTO\Invoices\CreateInvoice;
 use App\Models\CompanyPurchasedTest;
+use App\Models\Invoice;
 use App\Models\PurchasedTestUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -37,25 +39,67 @@ class TestPaymentService
                 $response = $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+
+                    $invoice_metadata = new CreateInvoice(
+                        $expiry_date,
+                        $due_date,
+                        $active_date,
+                        $amount,
+                        'Beli Tes Psikologi'
+                    );
+                    $new_invoice = $this->createInvoice($invoice_metadata);
+
+                    return (object) [
+                        'status' => 'success',
+                        'message' => 'Tes berhasil dibeli.',
+                        'invoice_id' => $new_invoice->id,
+                    ];
                 }
 
                 if ($response['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
                         'data' => $response['data'],
                     ]);
+
+                    return (object) [
+                        'status' => 'failed',
+                        'message' => 'Tes tidak dapat dibeli.',
+                        'data' => $response['data'],
+                    ];
                 }
             }
 
             if ($company_purchased_test !== null) {
-                $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $response = $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+
+                    $invoice_metadata = new CreateInvoice(
+                        $expiry_date,
+                        $due_date,
+                        $active_date,
+                        $amount,
+                        'Beli Tes Psikologi'
+                    );
+                    $new_invoice = $this->createInvoice($invoice_metadata);
+
+                    return (object) [
+                        'status' => 'success',
+                        'message' => 'Tes berhasil dibeli.',
+                        'invoice_id' => $new_invoice->id,
+                    ];
                 }
 
                 if ($response['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
                         'data' => $response['data'],
                     ]);
+
+                    return (object) [
+                        'status' => 'failed',
+                        'message' => 'Tes tidak dapat dibeli.',
+                        'data' => $response['data'],
+                    ];
                 }
             }
         }
@@ -69,12 +113,33 @@ class TestPaymentService
                 $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+
+                    $invoice_metadata = new CreateInvoice(
+                        $expiry_date,
+                        $due_date,
+                        $active_date,
+                        $amount,
+                        'Beli Tes Psikologi'
+                    );
+                    $new_invoice = $this->createInvoice($invoice_metadata);
+
+                    return (object) [
+                        'status' => 'success',
+                        'message' => 'Tes berhasil dibeli.',
+                        'invoice_id' => $new_invoice->id,
+                    ];
                 }
 
                 if ($response['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
                         'data' => $response['data'],
                     ]);
+
+                    return (object) [
+                        'status' => 'failed',
+                        'message' => 'Tes tidak dapat dibeli.',
+                        'data' => $response['data'],
+                    ];
                 }
             }
 
@@ -82,12 +147,33 @@ class TestPaymentService
                 $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
+
+                    $invoice_metadata = new CreateInvoice(
+                        $expiry_date,
+                        $due_date,
+                        $active_date,
+                        $amount,
+                        'Beli Tes Psikologi'
+                    );
+                    $new_invoice = $this->createInvoice($invoice_metadata);
+
+                    return (object) [
+                        'status' => 'success',
+                        'message' => 'Tes berhasil dibeli.',
+                        'invoice_id' => $new_invoice->id,
+                    ];
                 }
 
                 if ($response['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
                         'data' => $response['data'],
                     ]);
+
+                    return (object) [
+                        'status' => 'failed',
+                        'message' => 'Tes tidak dapat dibeli.',
+                        'data' => $response['data'],
+                    ];
                 }
             }
         }
@@ -172,5 +258,39 @@ class TestPaymentService
             Log::error('ada yang salah dari proses pembuatan bill');
             return $e->getMessage();
         }
+    }
+
+    public function generateInvoiceCode(): string
+    {
+        $date = date('m/d');
+
+        $latest_code = Invoice::query()
+            ->whereLike('transaction_number', '%' . 'INV' . '%')
+            ->latest('id')
+            ->value('transaction_number');
+
+        if ($latest_code) {
+            $number = explode('/', $latest_code)[1];
+            $incremental_number = str_pad($number + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '0001';
+        }
+
+        return 'INV' . '/' . $incremental_number . '/' . $date;
+    }
+
+    public function createInvoice(CreateInvoice $invoice)
+    {
+        $new_invoice = Invoice::query()->create([
+            'transaction_number' => $this->generateInvoiceCode(),
+            'expired_at' => $invoice->expired_at,
+            'due_date' => $invoice->due_date,
+            'active_date' => $invoice->active_date,
+            'amount' => $invoice->amount,
+            'description' => $invoice->description,
+            'created_by' => Auth::user()->name,
+        ]);
+
+        return $new_invoice;
     }
 }
