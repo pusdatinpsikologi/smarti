@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'subtest-status' => CheckSubtestStatus::class,
             'subtest-on-progress' => CheckSubtestIdOnProgress::class,
         ]);
+        $middleware->validateCsrfTokens(
+            except: ['/api/payment-callback', 'https://online.psikologi.ui.ac.id/api/payment-callback']
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {})
     ->create();
