@@ -4,9 +4,11 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Services\TestPaymentService;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testPaymentService;
+    private $dateService;
     public $tab;
     public $tabSelected;
 
@@ -25,6 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot()
     {
         $this->testPaymentService = new TestPaymentService();
+        $this->dateService = new DateService();
     }
 
     public function divedArrayByStatus($status)
@@ -37,63 +40,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->list_of_test = $this->testPaymentService->getAllCompanyPurchasedTest();
-        //dd($this->list_of_test);
-        $this->fakeData = [
-            (object) [
-                'title' => 'Tes Minat Karir',
-                'description' =>
-                    'Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatum quo asperiores sint quisquam et eveniet repudiandae voluptate corrupti labore earum!',
-                'test_code' => '1020301',
-                'isBooked' => false,
-                'price' => '100000',
-                'bill_number' => '31233131',
-                'transaction_number' => '123321123',
-                'transaction_channel' => 'Bank BCA',
-                'transaction_data' => '12/08/2024',
-                'test_date' => '09.00 - 10.00 WIB',
-                'status' => 'paid',
-            ],
-            (object) [
-                'title' => 'Tes Kecerdasan Emosional',
-                'description' =>
-                    'Lorem ipsum dolor sit amet consectetur adipisicing elit. Praesentium veritatis sequi quibusdam reiciendis.',
-                'test_code' => '1020302',
-                'isBooked' => false,
-                'price' => '150000',
-                'bill_number' => '31233132',
-                'transaction_number' => '123321124',
-                'transaction_channel' => 'Bank BRI',
-                'transaction_data' => '15/08/2024',
-                'test_date' => '10.00 - 11.00 WIB',
-                'status' => 'process',
-            ],
-            (object) [
-                'title' => 'Tes Kepribadian',
-                'description' => 'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Maxime, commodi!',
-                'test_code' => '1020303',
-                'isBooked' => true,
-                'price' => '120000',
-                'bill_number' => '31233133',
-                'transaction_number' => '123321125',
-                'transaction_channel' => 'Bank Mandiri',
-                'transaction_data' => '20/08/2024',
-                'test_date' => '11.00 - 12.00 WIB',
-                'status' => 'process',
-            ],
-            (object) [
-                'title' => 'Tes Bakat dan Minat',
-                'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Fugit, rem.',
-                'test_code' => '1020304',
-                'isBooked' => false,
-                'price' => '130000',
-                'bill_number' => '31233134',
-                'transaction_number' => '123321126',
-                'transaction_channel' => 'Bank BNI',
-                'transaction_data' => '25/08/2024',
-                'test_date' => '13.00 - 14.00 WIB',
-                'status' => 'paid',
-            ],
-        ];
         $this->paidData = $this->divedArrayByStatus('paid');
         $this->pendingData = $this->divedArrayByStatus('process');
         $this->homePageData = $this->fakeData;
@@ -148,17 +94,19 @@ new #[Layout('layouts.app')] class extends Component {
         });
         $this->homePageData = $matchingData;
     }
-    public function modalHandler($type = null, $test_code = null)
+
+    public function modalHandler($type = null, $test_id = null)
     {
         $this->detailModalState = ! $this->detailModalState;
+
         $this->modalType = $type;
         if (is_null($type)) {
             $this->modalType = $type;
             return;
         }
 
-        array_filter($this->fakeData, function ($item) use ($test_code) {
-            if ($item->test_code === $test_code) {
+        array_filter($this->list_of_test, function ($item) use ($test_id) {
+            if ($item->id === $test_id) {
                 $this->modalData = $item;
             }
         });
@@ -174,29 +122,34 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <div class="mt-10 flex w-full flex-1 flex-wrap gap-[30px] pb-5">
-        @foreach ($this->homePageData as $item)
-            <div class="max-h-fit min-h-[500px] w-[316px] shrink-0 overflow-hidden rounded-lg border bg-white">
-                {{-- img --}}
+        @foreach ($this->list_of_test as $item)
+            {{-- @dd($item) --}}
+            <div
+                class="max-h-fit min-h-[500px] w-[316px] shrink-0 overflow-hidden rounded-lg border bg-white"
+                wire:key="{{ $item->id }}"
+            >
                 <div
                     class="relative h-[200px] w-full bg-cover bg-center"
-                    style="background-image: url(/private/thumbnails/career-interest-test.jpg)"
+                    style="background-image: url('{{ $item->thumbnail }}')"
                 >
-                    <x-badge-icon
+                    {{--
+                        <x-badge-icon
                         text="{{ $item->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
                         icon="{{ $item->status == 'paid' ? 'check' : 'hourglass' }}"
                         :classNames="[
-                            'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
-                            'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
+                        'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
+                        'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
                         ]"
-                    />
+                        />
+                    --}}
                 </div>
                 <div class="flex w-full flex-col gap-y-4 p-5">
                     <div class="flex w-full items-center justify-between">
-                        <p class="text-base font-semibold">{{ $item->title }}</p>
+                        <p class="text-base font-semibold">{{ $item->name }}</p>
                         <x-bookmark-svg
                             width="20px"
                             height="20px"
-                            fill="{{ $item->isBooked ? '#1982D2' : '#FFFF' }}"
+                            fill="{{ $item->is_favorite ? '#1982D2' : '#FFFF' }}"
                             cursor="cursor-default"
                             stroke="#1982D2"
                         />
@@ -208,31 +161,35 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
-                            <p class="text-sm font-medium">9 Agustus 2024</p>
+                            <p class="text-[13px] font-medium">
+                                {{ $this->dateService->getFormattedDates($item->start_time) }}
+                            </p>
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
-                            <p class="text-sm font-medium">{{ $item->test_date }}</p>
+                            <p class="text-[13px] font-medium">
+                                {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
+                            </p>
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
-                            <p class="text-sm font-medium">{{ $item->transaction_number }}</p>
+                            {{-- <p class="text-sm font-medium">{{ $item->transaction_number }}</p> --}}
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
-                            <p class="text-sm font-medium">{{ $item->transaction_data }}</p>
+                            {{-- <p class="text-sm font-medium">{{ $item->transaction_data }}</p> --}}
                         </div>
                     </div>
                     <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
                         <div class="">
-                            <p class="text-xl font-semibold text-blue-ui">@currency($item->price)</p>
+                            {{-- <p class="text-xl font-semibold text-blue-ui">@currency($item->price)</p> --}}
                             <p class="text-[9px] italic text-secondary-gray">Termasuk Ppn 10%</p>
                         </div>
                         <button
                             class="rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui"
-                            wire:click="modalHandler('test_detail' , '{{ $item->test_code }}')"
+                            wire:click="modalHandler('test_detail' , '{{ $item->id }}')"
                         >
                             Detil Tes
                         </button>
@@ -240,7 +197,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="h-[1px] w-full bg-soft-grey"></div>
                     <p
                         class="w-full cursor-pointer text-center text-[12px] font-medium underline"
-                        wire:click="modalHandler('transaction_detail' , '{{ $item->test_code }}')"
+                        {{-- wire:click="modalHandler('transaction_detail' , '{{ $item->test_code }}')" --}}
                     >
                         Detail Transaksi
                     </p>
@@ -255,20 +212,20 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler()"
         >
             <div
-                class="thin-scrollbar flex h-[90%] w-[90%] gap-x-5 overflow-y-auto rounded-lg bg-white p-5"
+                class="thin-scrollbar flex h-fit w-[1024px] max-w-[1024px] gap-x-5 overflow-y-auto rounded-lg bg-white p-5"
                 onclick="event.stopPropagation()"
             >
                 <div class="flex h-full w-[330px] flex-col overflow-hidden rounded-lg">
                     <div
                         class="relative h-[200px] w-full bg-cover bg-center"
-                        style="background-image: url(/private/thumbnails/career-interest-img.jpg)"
+                        style="background-image: url('{{ $this->modalData->thumbnail }}')"
                     ></div>
                     <div class="flex flex-1 flex-col gap-y-4 p-5">
                         @if ($this->modalType == 'transaction_detail')
                             <div class="">
-                                <h1 class="text-base font-semibold">{{ $this->modalData->title }}</h1>
+                                <h1 class="text-base font-semibold">{{ $this->modalData->name }}</h1>
                                 <p class="text-sm font-normal text-secondary-gray">
-                                    Kode Tes : {{ $this->modalData->test_code }}
+                                    Kode Tes : {{ $this->modalData->code }}
                                 </p>
                             </div>
                             <p
@@ -290,12 +247,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="">
                                     <div class="mb-[8px] flex">
                                         <x-icon-calendar-check-2 />
-                                        <p class="ms-[8px] text-sm font-medium">19 Augustus 2024</p>
+                                        <p class="ms-[8px] text-sm font-medium">
+                                            {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                        </p>
                                     </div>
                                     <div class="flex">
                                         <x-icon-clock-5 class="h-[16px] w-[16px]" />
                                         <p class="ms-[8px] text-sm font-medium">
-                                            {{ $this->modalData->test_date }}
+                                            {{ $this->modalData->start_date }}
                                         </p>
                                     </div>
                                 </div>
@@ -325,7 +284,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 flex-col">
                     <div class="flex w-full items-center justify-between">
                         <p class="font-quicksand text-[30px] font-semibold">
-                            {{ $this->modalType == 'transaction_detail' ? 'Detil Transaksi' : $this->modalData->title }}
+                            {{ $this->modalType == 'transaction_detail' ? 'Detil Transaksi' : $this->modalData->name }}
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge-icon
@@ -424,15 +383,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <p
                                 class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
                             >
-                                {{ $this->modalData->description }} Lorem ipsum dolor sit amet consectetur adipisicing
-                                elit. Suscipit autem soluta, placeat harum rem magnam facere alias. Quidem expedita,
-                                dolorem veritatis alias officia mollitia voluptatum veniam similique tenetur quas minima
-                                voluptate optio corrupti sit atque illum voluptatem repudiandae iure distinctio libero!
-                                Laboriosam assumenda recusandae dolorum sequi non provident ullam in, ab porro
-                                aspernatur impedit blanditiis vitae ratione eius eligendi id rem. Blanditiis corrupti
-                                vel minus iste sapiente ullam doloremque assumenda, natus delectus, omnis cum accusamus
-                                labore quae vero. Optio rem quos eum velit fuga, voluptate vitae nihil esse tempora quam
-                                in maiores totam, dignissimos culpa explicabo cupiditate repudiandae consectetur sed.
+                                {{ $this->modalData->description }}
                             </p>
                             <div class="gap-x-102 flex w-full items-center">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
@@ -443,12 +394,14 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex w-full gap-x-5 *:items-center *:gap-x-2">
                                 <div class="flex">
                                     <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
-                                    <p class="text-sm font-medium">19 Augustus 2024</p>
+                                    <p class="text-sm font-medium">
+                                        {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                    </p>
                                 </div>
                                 <div class="flex">
                                     <x-icon-clock-5 class="h-[16px] w-[16px]" />
                                     <p class="text-sm font-medium">
-                                        {{ $this->modalData->test_date }}
+                                        {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
                                     </p>
                                 </div>
                             </div>
@@ -456,7 +409,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
                                 <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
-                            <x-technical-implementation class="w-[90%] flex-1" />
+                            <x-technical-implementation class="w-[90%] flex-1 text-sm" />
                         </div>
                     @endif
                 </div>
