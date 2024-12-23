@@ -26,7 +26,8 @@ class MultipleChoiceReadingQuestion extends Component
     public $question_content;
 
     public $image;
-    public $isAddingQuestions = true;
+    public $dontWannaAddQuestion = true;
+    public $isQuestionListReady = false;
 
     public function boot(QuestionServices $questionServices)
     {
@@ -115,8 +116,16 @@ class MultipleChoiceReadingQuestion extends Component
         $this->inputs = array_values($this->inputs);
     }
 
+    public function wannaAddQuestion()
+    {
+        $this->dontWannaAddQuestion = false;
+    }
+
     public function addQuestion()
     {
+        $this->dontWannaAddQuestion = false;
+        $this->isQuestionListReady = false;
+
         $this->question = (object) [
             'id' => $this->questionUniqueId++,
             'level' => $this->questionLevel,
@@ -125,7 +134,31 @@ class MultipleChoiceReadingQuestion extends Component
         ];
     }
 
-    public function check()
+    public function resetQuestionForm()
+    {
+        $this->reset('question_content');
+
+        $this->reset('inputs');
+        $this->inputs[] = (object) [
+            'id' => $this->uniqueId++,
+            'text' => '',
+            'checked' => false,
+        ];
+
+        $this->selected_question_level = (object) [
+            'id' => '',
+            'name' => 'Pilih Level',
+            'type' => 'question-level',
+        ];
+
+        $this->selected_choice_type = (object) [
+            'id' => '',
+            'name' => 'Pilih Tipe',
+            'type' => 'question-type',
+        ];
+    }
+
+    public function addTemporaryQuestion()
     {
         $this->list_of_questions[] = (object) [
             'level' => $this->selected_question_level->name,
@@ -133,6 +166,9 @@ class MultipleChoiceReadingQuestion extends Component
             'choice_type' => $this->selected_choice_type->name,
             'inputs' => $this->inputs,
         ];
+        $this->resetQuestionForm();
+        $this->dontWannaAddQuestion = true;
+        $this->isQuestionListReady = true;
     }
 
     public function render()
