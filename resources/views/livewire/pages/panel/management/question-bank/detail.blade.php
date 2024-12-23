@@ -57,18 +57,18 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <h2 class="mt-[10px] pb-8 font-quicksand text-2xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
-    <div class="flex w-full">
-        <div class="mr-[107px]">
+    <div class="flex w-full gap-10">
+        <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">Level</p>
             <p class="text-sm font-semibold">{{ $this->question->level }}</p>
         </div>
-        <div class="mr-[30px]">
+        <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">Tipe Soal</p>
             <p class="text-sm font-semibold">
                 {{ $this->question->type == '' ? 'Belum Tersedia' : $this->question->type }}
             </p>
         </div>
-        <div>
+        <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">Update Terakhir</p>
             <p class="text-sm font-semibold">
                 <span>{{ $this->question->updated_by }}</span>
@@ -77,6 +77,20 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ date_format(new DateTime($this->question->updated_at), 'd/m/y') }}
                 </span>
             </p>
+        </div>
+        <div class="flex flex-1 flex-col gap-y-1">
+            <p class="text-xs text-secondary-gray">Alat Ukur</p>
+            @if (empty($this->question->measuring_instruments))
+                <span>-</span>
+            @endif
+
+            @if (! empty($this->question->measuring_instruments))
+                @foreach ($this->question->measuring_instruments as $measuring_instrument)
+                    <span class="text-xs font-semibold">
+                        {{ $measuring_instrument->name }} - {{ $measuring_instrument->code }}
+                    </span>
+                @endforeach
+            @endif
         </div>
     </div>
     <hr class="my-[30px]" />
