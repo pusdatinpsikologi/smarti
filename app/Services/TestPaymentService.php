@@ -293,4 +293,46 @@ class TestPaymentService
 
         return $new_invoice;
     }
+
+    public function getAllCompanyPurchasedTest($query_params = null)
+    {
+        $company_id = Auth::user()->company_id;
+        $purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.scheduledTests.companies'])
+            ->whereHas('purchasedTest', function ($query) use ($query_params) {
+                if ($query_params) {
+                    $query->where('name', $query_params);
+                }
+            })
+            ->where('company_id', $company_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $my_test = $purchased_test_query
+            ->transform(
+                fn($purchased_test) => (object) [
+                    'id' => $purchased_test->app_id,
+                    'name' => $purchased_test->purchasedTest->name,
+                    'code' => $purchased_test->purchasedTest->code,
+                    'thumbnail' => $purchased_test->purchasedTest->thumbnail,
+                    'description' => $purchased_test->purchasedTest->description,
+                    'start_time' => $purchased_test->start_date,
+                    'end_time' => $purchased_test->end_date,
+                    'shift' => $purchased_test->purchasedTest->shift,
+                    'duration' => $purchased_test->purchasedTest->duration,
+                    'is_favorite' =>
+                        $purchased_test->purchasedTest->scheduledTests
+                            ->first()
+                            ->companies()
+                            ->firstWhere('company_id', $company_id) === null
+                            ? false
+                            : $purchased_test->purchasedTest->scheduledTests
+                                ->first()
+                                ->companies()
+                                ->firstWhere('company_id', $company_id)->pivot->is_favorite,
+                ]
+            )
+            ->all();
+
+        return $my_test;
+    }
 }

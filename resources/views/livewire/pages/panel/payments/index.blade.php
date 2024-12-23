@@ -3,8 +3,10 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Services\TestPaymentService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $testPaymentService;
     public $tab;
     public $tabSelected;
 
@@ -14,18 +16,28 @@ new #[Layout('layouts.app')] class extends Component {
     public $modalType = 'test_detail';
 
     // reference
+    public $list_of_test = [];
     public $fakeData;
     public $paidData;
     public $pendingData;
     public $homePageData;
+
+    public function boot()
+    {
+        $this->testPaymentService = new TestPaymentService();
+    }
+
     public function divedArrayByStatus($status)
     {
         return array_filter($this->fakeData, function ($item) use ($status) {
             return $item->status === $status;
         });
     }
+
     public function mount()
     {
+        $this->list_of_test = $this->testPaymentService->getAllCompanyPurchasedTest();
+        //dd($this->list_of_test);
         $this->fakeData = [
             (object) [
                 'title' => 'Tes Minat Karir',
@@ -138,7 +150,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
     public function modalHandler($type = null, $test_code = null)
     {
-        $this->detailModalState = !$this->detailModalState;
+        $this->detailModalState = ! $this->detailModalState;
         $this->modalType = $type;
         if (is_null($type)) {
             $this->modalType = $type;
@@ -157,12 +169,10 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col overflow-y-auto pl-9 pr-[56px]">
     <h2 class="mb-6 pt-9 font-quicksand text-3xl font-bold">Transaksi</h2>
     <div class="flex h-auto w-full">
-        {{-- search --}}
         <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-
-        {{-- tab container --}}
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
+
     <div class="mt-10 flex w-full flex-1 flex-wrap gap-[30px] pb-5">
         @foreach ($this->homePageData as $item)
             <div class="max-h-fit min-h-[500px] w-[316px] shrink-0 overflow-hidden rounded-lg border bg-white">
@@ -180,7 +190,6 @@ new #[Layout('layouts.app')] class extends Component {
                         ]"
                     />
                 </div>
-                {{-- card body container --}}
                 <div class="flex w-full flex-col gap-y-4 p-5">
                     <div class="flex w-full items-center justify-between">
                         <p class="text-base font-semibold">{{ $item->title }}</p>
@@ -192,12 +201,10 @@ new #[Layout('layouts.app')] class extends Component {
                             stroke="#1982D2"
                         />
                     </div>
-                    {{-- border --}}
                     <div class="item flex w-full items-center gap-x-4">
                         <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detil Transaksi</p>
                         <div class="h-[1px] w-full bg-slate-200"></div>
                     </div>
-                    {{-- test info --}}
                     <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
@@ -216,7 +223,6 @@ new #[Layout('layouts.app')] class extends Component {
                             <p class="text-sm font-medium">{{ $item->transaction_data }}</p>
                         </div>
                     </div>
-                    {{-- border --}}
                     <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
@@ -252,7 +258,6 @@ new #[Layout('layouts.app')] class extends Component {
                 class="thin-scrollbar flex h-[90%] w-[90%] gap-x-5 overflow-y-auto rounded-lg bg-white p-5"
                 onclick="event.stopPropagation()"
             >
-                {{-- left --}}
                 <div class="flex h-full w-[330px] flex-col overflow-hidden rounded-lg">
                     <div
                         class="relative h-[200px] w-full bg-cover bg-center"
@@ -282,7 +287,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="h-[1px] w-full bg-soft-grey"></div>
                             </div>
                             <div class="flex h-[48px] w-full items-center justify-between">
-                                {{-- date & time --}}
                                 <div class="">
                                     <div class="mb-[8px] flex">
                                         <x-icon-calendar-check-2 />
@@ -318,7 +322,6 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
                 </div>
-                {{-- right --}}
                 <div class="flex flex-1 flex-col">
                     <div class="flex w-full items-center justify-between">
                         <p class="font-quicksand text-[30px] font-semibold">
@@ -336,7 +339,6 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
                     @if ($this->modalType == 'transaction_detail')
-                        {{-- grid --}}
                         <div class="grid h-[184px] w-full grid-cols-3 gap-y-3 py-[10px]">
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nama</p>
@@ -432,7 +434,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 labore quae vero. Optio rem quos eum velit fuga, voluptate vitae nihil esse tempora quam
                                 in maiores totam, dignissimos culpa explicabo cupiditate repudiandae consectetur sed.
                             </p>
-                            {{-- border --}}
                             <div class="gap-x-102 flex w-full items-center">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
                                     Perkiraan Jadwal Tes
@@ -451,7 +452,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
                             </div>
-                            {{-- border --}}
                             <div class="gap-x-102 flex w-full items-center">
                                 <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
                                 <div class="h-[1px] w-full bg-soft-grey"></div>
