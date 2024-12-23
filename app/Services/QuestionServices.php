@@ -6,11 +6,13 @@ use App\DTO\Questions\CreateEssay;
 use App\DTO\Questions\CreateLikertScale;
 use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
+use App\DTO\Questions\CreateMultipleChoiceReading;
 use App\Enums\QuestionLevel;
 use App\Models\InterestAndCareerTest\InterestCareerDimension;
 use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Services\RandomizeService;
 use App\Models\Question;
+use App\Models\Literature;
 
 class QuestionServices
 {
@@ -21,7 +23,7 @@ class QuestionServices
         $this->randomizeService = new RandomizeService();
     }
 
-    public function getAllQuestions($page, $offset, $query_params = null)
+    public function getAllQuestions($page, $offset, $query_params = null): object
     {
         $list_of_question_query = Question::with('questionCategories')
             ->when($query_params, function ($query) use ($query_params) {
@@ -57,7 +59,7 @@ class QuestionServices
         return $list_of_question;
     }
 
-    public function getQuestionByCategory($type = null, $query_params = null)
+    public function getQuestionByCategory($type = null, $query_params = null): array
     {
         $question_category_query = Question::with('questionCategories')
             ->whereHas('questionCategories', function ($query) use ($type, $query_params) {
@@ -86,7 +88,7 @@ class QuestionServices
         return $list_of_question;
     }
 
-    public function generateQuestionCode($questionType)
+    public function generateQuestionCode($questionType): string
     {
         $prefix = null;
         switch ($questionType) {
@@ -125,7 +127,7 @@ class QuestionServices
         return $prefix . $incremental_number;
     }
 
-    public function getQuestionLevel($level)
+    public function getQuestionLevel($level): QuestionLevel
     {
         if ($level === 'Mudah') {
             return QuestionLevel::EASY;
@@ -138,7 +140,7 @@ class QuestionServices
         }
     }
 
-    public function getListOfDimension()
+    public function getListOfDimension(): array
     {
         $all_dimensions_query = InterestCareerDimension::all();
         $all_dimensions = $all_dimensions_query
@@ -153,7 +155,7 @@ class QuestionServices
         return $all_dimensions;
     }
 
-    public function getListOfScales($dimension = null)
+    public function getListOfScales($dimension = null): array
     {
         $all_scales_query = InterestCareerScale::with('interestCareerDimension')
             ->whereHas('interestCareerDimension', function ($query) use ($dimension) {
@@ -173,7 +175,7 @@ class QuestionServices
         return $all_scales;
     }
 
-    public function getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)
+    public function getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix): object
     {
         $questions = Question::query()->get()->all();
         $all_category = [];
@@ -222,7 +224,7 @@ class QuestionServices
         ];
     }
 
-    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
+    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix): int
     {
         $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
         $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
@@ -244,7 +246,7 @@ class QuestionServices
         return $latest_normative_activity_perceived_prefix;
     }
 
-    public function getLatestNormativeOccupationPrefix($category_prefix, $scale_prefix)
+    public function getLatestNormativeOccupationPrefix($category_prefix, $scale_prefix): int
     {
         $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
         $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
@@ -274,7 +276,7 @@ class QuestionServices
         return $scale_prefix;
     }
 
-    public function createMultipleChoiceQuestion(CreateMultipleChoice $formData)
+    public function createMultipleChoiceQuestion(CreateMultipleChoice $formData): Question
     {
         $mapped_choices = array_map(function ($item) use ($formData) {
             return (object) [
@@ -314,7 +316,74 @@ class QuestionServices
         return $new_multiple_choice_question;
     }
 
-    public function createEssayQuestion(CreateEssay $formData)
+    public function generateLiteratureCode(): string
+    {
+        $latest_code = Literature::query()
+            ->whereLike('code', '%' . 'PR' . '%')
+            ->latest('id')
+            ->value('code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 2);
+            $incremental_number = str_pad($number + 1, 6, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '000001';
+        }
+        return 'PR' . $incremental_number;
+    }
+
+    public function createMultipleChoiceReadingQuestion(CreateMultipleChoiceReading $formData)
+    {
+        $new_literature = Literature::query()->create([
+            'code' => $this->generateLiteratureCode(),
+            'title' => $formData->literature_title,
+            'content' => $formData->literature_content,
+        ]);
+
+        foreach ($formData->questions as $question) {
+            $mapped_choices = array_map(function ($item) use ($question) {
+                return (object) [
+                    'id' => $this->randomizeService->setCuid2(15),
+                    'text' => $question->choice_type === 'Gambar' ? null : $item->text,
+                    'image_url' => null,
+                    'checked' => $item->checked,
+                ];
+            }, $question->inputs);
+
+            $choices = (object) [
+                'items' => $mapped_choices,
+                'answer' => implode(
+                    ', ',
+                    array_reduce(
+                        $mapped_choices,
+                        function ($carry, $item) {
+                            if ($item->checked) {
+                                $carry[] = $item->text;
+                            }
+                            return $carry;
+                        },
+                        []
+                    )
+                ),
+            ];
+
+            $new_multiple_choice_question = Question::query()->create([
+                'code' => $this->generateQuestionCode($formData->questionType),
+                'level' => $this->getQuestionLevel($question->level),
+                'description' => $question->content,
+                'attachment' => null,
+                'choices' => $choices,
+                'section' => '',
+            ]);
+
+            $new_multiple_choice_question->literatures()->associate($new_literature);
+            $new_multiple_choice_question->save();
+        }
+
+        return $new_literature;
+    }
+
+    public function createEssayQuestion(CreateEssay $formData): Question
     {
         $number_of_key_answers = count($formData->choices);
 
@@ -340,7 +409,7 @@ class QuestionServices
         return $new_essay_question;
     }
 
-    public function createMostLeastQuestion(CreateMostLeast $formData)
+    public function createMostLeastQuestion(CreateMostLeast $formData): Question
     {
         $mapped_choices = array_map(function ($item) {
             return (object) [
@@ -363,7 +432,7 @@ class QuestionServices
         return $new_mostleast_question;
     }
 
-    public function createLikertScaleQuestion(CreateLikertScale $formData)
+    public function createLikertScaleQuestion(CreateLikertScale $formData): Question
     {
         $mapped_choices = array_map(function ($item) {
             return (object) [
@@ -387,7 +456,7 @@ class QuestionServices
         return $new_mostleast_question;
     }
 
-    public function getQuestionById($id)
+    public function getQuestionById($id): object
     {
         $question_query = Question::with('measuringInstruments')->whereCuid($id)->first();
 

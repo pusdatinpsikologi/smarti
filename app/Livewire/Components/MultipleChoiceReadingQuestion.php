@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\DTO\Questions\CreateMultipleChoiceReading;
 use Livewire\Component;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
@@ -22,6 +23,8 @@ class MultipleChoiceReadingQuestion extends Component
     public $questionUniqueId = 0;
     public array $list_of_questions = [];
 
+    public $questionType;
+    public $literature_title;
     public $literature_content;
     public $question_content;
 
@@ -169,6 +172,25 @@ class MultipleChoiceReadingQuestion extends Component
         $this->resetQuestionForm();
         $this->dontWannaAddQuestion = true;
         $this->isQuestionListReady = true;
+    }
+
+    public function save()
+    {
+        $new_multiple_choice_reading = new CreateMultipleChoiceReading(
+            $this->questionType,
+            $this->literature_title,
+            $this->literature_content,
+            $this->list_of_questions
+        );
+
+        $this->questionService->createMultipleChoiceReadingQuestion($new_multiple_choice_reading);
+
+        $this->redirectRoute('question-bank', navigate: true);
+    }
+
+    public function cancel()
+    {
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function render()

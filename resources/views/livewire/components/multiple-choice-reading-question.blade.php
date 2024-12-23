@@ -1,4 +1,4 @@
-<div>
+<div class="flex flex-col gap-5">
     <x-cards.project-group-card
         :title="'Bacaan'"
         :description="'Anda dapat memasukan text maupun gambar pada kontent bacaan'"
@@ -6,7 +6,9 @@
         <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
         <input
             type="text"
-            name="multiple_choice_text"
+            name="literature_title"
+            wire:model="literature_title"
+            autocomplete="off"
             class="w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium text-secondary-gray"
         />
         <div class="relative mt-5 w-full">
@@ -16,7 +18,7 @@
     </x-cards.project-group-card>
 
     <x-cards.project-group-card
-        :classNames="['container' => 'mt-[30px]', 'card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
+        :classNames="['card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
         :title="'Daftar Soal'"
         :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
     >
@@ -183,4 +185,19 @@
             </div>
        @endif
     </x-cards.project-group-card>
+
+    <div class="flex gap-4">
+        <x-buttons.primary-button
+            wire:click="save"
+            class="bg-blue-ui hover:bg-blue-600 px-3 py-3 text-white"
+        >
+            {{ __('Simpan Soal Baru') }}
+        </x-buttons.primary-button>
+        <x-buttons.primary-button
+            wire:click="cancel"
+            class="bg-transparent px-2 py-2 text-secondary-gray border-none"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 </div>

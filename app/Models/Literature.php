@@ -18,7 +18,7 @@ class Literature extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['title', 'content'];
+    protected $fillable = ['title', 'content', 'code'];
 
     public function questions(): HasMany
     {
