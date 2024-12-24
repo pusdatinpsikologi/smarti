@@ -27,6 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $breadcrumbs = [];
     public $list_of_banks;
     public $list_of_applications;
+    public $selected_merchant = null;
 
     public function boot(
         DigitalPsychotestService $digitalPsychotestService,
@@ -63,22 +64,22 @@ new #[Layout('layouts.app')] class extends Component {
         $this->initialFirstAmount = $this->test->price + $this->test->price / 10;
         $this->totalAmount = $this->initialFirstAmount;
         $this->list_of_banks = [
-            'mandiri' => 'mandiri',
-            'bsi' => 'bsi',
-            'bca' => 'bca',
-            'danamon' => 'danamon',
-            'bni' => 'bni',
-            'bri' => 'bri',
+            'Mandiri' => 'mandiri',
+            'BSI' => 'bsi',
+            'BCA' => 'bca',
+            'Danamon' => 'danamon',
+            'BNI' => 'bni',
+            'BRI' => 'bri',
         ];
         $this->list_of_applications = [
-            'gopay' => 'gopay',
-            'tokped' => 'tokped',
-            'dana' => 'dana',
-            'blibli' => 'blibli',
-            'linkaja' => 'linkaja',
-            'bayarind' => 'bayarind',
-            'kaspro' => 'kaspro',
-            'mobilepulsa' => 'mobilepulsa',
+            'GOPAY' => 'gopay',
+            'Tokopedia' => 'tokped',
+            'DANA' => 'dana',
+            'BliBli' => 'blibli',
+            'LINK AJA' => 'linkaja',
+            'Bayarind' => 'bayarind',
+            'KASPRO' => 'kaspro',
+            'Mobile Pulsa' => 'mobilepulsa',
         ];
     }
 
@@ -119,9 +120,20 @@ new #[Layout('layouts.app')] class extends Component {
         $this->toggleModal = true;
     }
 
+    public function setMerchant($merchant)
+    {
+        $this->selected_merchant = $merchant;
+        $this->toggleModal = false;
+    }
+
     public function pay()
     {
-        $purchased_test_response = $this->purchasedTestService->createPurchasedTest($this->testId, $this->quantity);
+        $purchased_test_response = $this->purchasedTestService->createPurchasedTest(
+            $this->testId,
+            $this->quantity,
+            $this->selected_merchant,
+            $this->totalAmount
+        );
 
         if ($purchased_test_response === 'Payment Failed!') {
             $this->dispatch('payment failed');
@@ -360,7 +372,15 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-2">
             <p class="text-base font-medium">Pilih Pembayaran</p>
             <div class="flex gap-4">
-                <div class="rounded-md border bg-white px-4 py-3.5 shadow-text-input flex-1">Akun Virtual - Bank BCA</div>
+
+                <div class="rounded-md border bg-white px-4 py-3.5 shadow-text-input flex-1">
+                    @if ($selected_merchant == null)
+                        <span class="text-secondary-gray">Belum dipilih</span>
+                    @endif
+                    @if ($selected_merchant != null)
+                        <span>Akun Virtual - {{$selected_merchant}}</span>
+                    @endif
+                </div>
                 <div class="flex justify-center items-center m-auto">
                     <x-buttons.primary-button
                         wire:click="choosePaymentMethod"
@@ -375,11 +395,12 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
             <button
                 x-on:click="history.back()"
-                class="block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
+                class="block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200 transition-300"
             >
                 Batal
             </button>
             <x-buttons.primary-button
+                disabled="{{$selected_merchant == null}}"
                 class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-blue-600"
                 type="button"
                 wire:click="pay"
@@ -399,12 +420,13 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="font-quicksand text-2xl font-bold text-center">
                     {{ __('Pilih Metode Pembayaran') }}
                 </p>
-
                 <div class="flex flex-col gap-[30px]">
                     <div class="flex gap-5">
                         <div class="flex flex-col gap-1">
                             <p>QR Code</p>
-                            <div class="px-5 py-5 rounded-xl cursor-pointer
+                            <div
+                                wire:click="setMerchant('QRIS')"
+                                class="px-5 py-5 rounded-xl cursor-pointer
                                 hover:border-blue-ui transition-300 hover:bg-blue-100
                                 border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
                                 <x-icon-qris class="w-40 h-40"/>
@@ -413,12 +435,16 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-col gap-1">
                             <p>Retail</p>
                             <div class="flex gap-3">
-                                <div class="px-5 py-5 rounded-xl cursor-pointer
+                                <div
+                                    wire:click="setMerchant('Indomart')"
+                                    class="px-5 py-5 rounded-xl cursor-pointer
                                     hover:border-blue-ui transition-300 hover:bg-blue-100
                                     border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
-                                    <x-icon-indomart class="w-40 h-40"/>
+                                    <x-icon-indomart class="w-40 h-40" value="indomart"/>
                                 </div>
-                                <div class="px-5 py-5 rounded-xl cursor-pointer
+                                <div
+                                    wire:click="setMerchant('Alfamart')"
+                                    class="px-5 py-5 rounded-xl cursor-pointer
                                     hover:border-blue-ui transition-300 hover:bg-blue-100
                                     border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
                                     <x-icon-alfamart class="w-40 h-40"/>
@@ -431,9 +457,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <p>Bank</p>
                             <div class="flex gap-3 flex-wrap">
                                 @foreach ($list_of_banks as $key => $bank)
-                                    <div class="px-5 py-5 rounded-xl cursor-pointer
+                                    <div
+                                        wire:key="{{ $key }}"
+                                        wire:click="setMerchant('{{ $key }}')"
+                                        class="px-5 py-5 rounded-xl cursor-pointer
                                         hover:border-blue-ui transition-300 hover:bg-blue-100
-                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px]
+                                        w-[152px] h-[112px] flex justify-center items-center">
                                             <x-dynamic-component
                                                 :component="'icon-' . $bank"
                                                 class="w-40 h-40"
@@ -448,9 +478,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <p>Aplikasi</p>
                             <div class="flex gap-3 flex-wrap">
                                 @foreach ($list_of_applications as $key => $application)
-                                    <div class="px-5 py-5 rounded-xl cursor-pointer
+                                    <div
+                                        wire:key="{{ $key }}"
+                                        wire:click="setMerchant('{{ $key }}')"
+                                        class="px-5 py-5 rounded-xl cursor-pointer
                                         hover:border-blue-ui transition-300 hover:bg-blue-100
-                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px]
+                                        w-[152px] h-[112px] flex justify-center items-center">
                                             <x-dynamic-component
                                                 :component="'icon-' . $application"
                                                 class="w-40 h-40"

@@ -23,7 +23,7 @@ class TestPaymentService
         $this->randomizeService = new RandomizeService();
     }
 
-    public function buyScheduledTest($amount)
+    public function buyScheduledTest(string $merchant_name, int $amount)
     {
         $user = Auth::user();
         $company_id = $user->company_id;
@@ -36,7 +36,14 @@ class TestPaymentService
             $company_purchased_test = CompanyPurchasedTest::query()->where('company_id', $company_id)->first();
 
             if ($company_purchased_test === null) {
-                $response = $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $response = $this->createNewStudentAndBill(
+                    $user,
+                    $expiry_date,
+                    $due_date,
+                    $active_date,
+                    $merchant_name,
+                    $amount
+                );
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
@@ -70,7 +77,7 @@ class TestPaymentService
             }
 
             if ($company_purchased_test !== null) {
-                $response = $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $response = $this->createNewBill($user, $expiry_date, $due_date, $active_date, $merchant_name, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
@@ -110,7 +117,7 @@ class TestPaymentService
                 ->first();
 
             if ($user_purchased_test === null) {
-                $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $this->createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $merchant_name, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
@@ -144,7 +151,7 @@ class TestPaymentService
             }
 
             if ($user_purchased_test !== null) {
-                $this->createNewBill($user, $expiry_date, $due_date, $active_date, $amount);
+                $this->createNewBill($user, $expiry_date, $due_date, $active_date, $merchant_name, $amount);
                 if ($response['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
@@ -179,8 +186,14 @@ class TestPaymentService
         }
     }
 
-    public function createNewStudentAndBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
-    {
+    public function createNewStudentAndBill(
+        $user,
+        $expiry_date,
+        $due_date,
+        $active_date,
+        $merchant_name,
+        $amount
+    ): array|string {
         try {
             $response = Http::withBasicAuth(
                 env('BILLER_USERNAME'),
@@ -221,7 +234,7 @@ class TestPaymentService
         }
     }
 
-    public function createNewBill($user, $expiry_date, $due_date, $active_date, $amount): array|string
+    public function createNewBill($user, $expiry_date, $due_date, $active_date, $merchant_name, $amount): array|string
     {
         try {
             $response = Http::withBasicAuth(

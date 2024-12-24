@@ -18,9 +18,9 @@ class PurchasedTestServices
         $this->testPaymentService = new TestPaymentService();
     }
 
-    public function createPurchasedTest(string $scheduled_test_id, int $quantity)
+    public function createPurchasedTest(string $scheduled_test_id, int $quantity, string $merchant_name, int $amount)
     {
-        $payment_response = $this->testPaymentService->buyScheduledTest(5000);
+        $payment_response = $this->testPaymentService->buyScheduledTest($merchant_name, $amount);
 
         if ($payment_response->status === 'failed') {
             return 'Payment Failed!';
