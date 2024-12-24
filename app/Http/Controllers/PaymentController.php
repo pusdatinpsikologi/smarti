@@ -51,7 +51,7 @@ class PaymentController extends Controller
             'transaction_id' => $request->input('bill_component_list.0.bill_component_id'),
             'transaction_date' => $request->input('bill_component_list.0.active_date'),
             'payment_method' => 'BCA',
-            'amount' => $request->input('total_bill_amount'),
+            'amount' => $request->input('bill_component_list.0.amount_paid'),
             'payment_date' => $request->input('paid_date'),
             'created_by' => $request->input('bill_name'),
         ]);

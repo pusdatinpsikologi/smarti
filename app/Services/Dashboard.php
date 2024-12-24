@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\CompanyScheduledTest;
+use App\Models\Invoice;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\Project;
 use App\Models\PurchasedTestUser;
 use App\Models\ScheduledTest;
 use App\Models\Test;
 use App\Models\TestFeedback;
+use App\Models\TestPayment;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -75,6 +77,21 @@ class Dashboard
         }
 
         return null;
+    }
+
+    public function getPaymentTransaction()
+    {
+        $paid_bills = TestPayment::whereHas('invoice', function ($query) {
+            $query->where('status', 'paid');
+        })->sum('amount');
+
+        $unpaid_bills = Invoice::query()->where('status', 'provisioned')->sum('amount');
+
+        return (object) [
+            'paid_bills' => $paid_bills,
+            'unpaid_bills' => $unpaid_bills,
+            'total_bills' => $paid_bills + $unpaid_bills,
+        ];
     }
 
     public function getLatestTest()

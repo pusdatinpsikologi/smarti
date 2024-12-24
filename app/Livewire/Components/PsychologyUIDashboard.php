@@ -8,14 +8,16 @@ use Livewire\Component;
 class PsychologyUIDashboard extends Component
 {
     private $dashboardService;
-    public $transactionLabel = ['paid', 'pending'];
-    public $transactionData = [60850000, 11250000];
+    public $transactionChartData = [];
 
     public $usersLabel = ['B2B User', 'B2C User', 'Praktisi'];
     public array $usersData;
     public int $total_projects;
     public int $total_tests;
     public $latest_project;
+    public $paid_bills;
+    public $unpaid_bills;
+    public $total_bills;
     public $total_client;
     public $favorite_test;
     public $total_respondents;
@@ -40,6 +42,10 @@ class PsychologyUIDashboard extends Component
         $this->total_tests = $this->dashboardService->getTotalTests();
 
         $this->latest_project = $this->dashboardService->getLatestProject();
+        $this->paid_bills = $this->dashboardService->getPaymentTransaction()->paid_bills;
+        $this->unpaid_bills = $this->dashboardService->getPaymentTransaction()->unpaid_bills;
+        $this->total_bills = $this->dashboardService->getPaymentTransaction()->total_bills;
+        $this->transactionChartData = [$this->paid_bills, $this->unpaid_bills];
         $this->total_client = $this->dashboardService->getTotalClient();
         $this->favorite_test = $this->dashboardService->getFavoriteTest();
         $this->total_respondents = $this->dashboardService->getTotalRespondents();

@@ -203,7 +203,7 @@ class TestPaymentService
                 'bill_key_value' => $user->code,
                 'bill_upload_list' => [
                     (object) [
-                        'account_code' => 'BCA',
+                        'account_code' => $merchant_name,
                         'bill_component_name' => 'Beli Tes Psikologi',
                         'expiry_date' => $expiry_date,
                         'due_date' => $due_date,
@@ -244,7 +244,7 @@ class TestPaymentService
                 'create_by' => $user->name,
                 'biller_code' => env('BILLER_USERNAME'),
                 'bill_key' => $user->code,
-                'account_code' => 'BCA',
+                'account_code' => $merchant_name,
                 'bill_component_name' => 'Beli Tes Psikologi',
                 'expiry_date' => $expiry_date,
                 'due_date' => $due_date,

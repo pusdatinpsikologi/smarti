@@ -70,7 +70,7 @@
                                     data: {
                                         datasets: [
                                             {
-                                                data: $wire.transactionData,
+                                                data: $wire.transactionChartData,
                                                 backgroundColor: ['#14B8A6', '#6B7280'],
                                                 borderWidth: 0,
                                             },
@@ -85,12 +85,12 @@
                             <div class="">
                                 <p class="text-xs text-secondary-gray">Tagihan Lunas</p>
                                 <p class="text-lg font-semibold text-[#14B8A6]">
-                                    @currency($this->transactionData[0])
+                                    @currency($this->paid_bills)
                                 </p>
                             </div>
                             <div class="mt-5">
                                 <p class="text-xs text-secondary-gray">Tagihan Belum Lunas</p>
-                                <p class="text-lg font-semibold">@currency($this->transactionData[1])</p>
+                                <p class="text-lg font-semibold">@currency($this->unpaid_bills)</p>
                             </div>
                         </div>
                     </div>
@@ -98,7 +98,7 @@
                     <div class="flex w-full flex-col items-center">
                         <p class="text-xs text-secondary-gray">Total Transaksi</p>
                         <p class="text-2xl font-semibold text-blue-ui">
-                            @currency($this->transactionData[0] + $this->transactionData[1])
+                            @currency($total_bills)
                         </p>
                     </div>
                 </div>
