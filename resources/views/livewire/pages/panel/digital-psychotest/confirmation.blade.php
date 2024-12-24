@@ -21,13 +21,18 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $test;
     public $quantity;
+    public $initialFirstAmount;
+    public $totalAmount;
+    public $toggleModal;
     public $breadcrumbs = [];
+    public $list_of_banks;
+    public $list_of_applications;
 
     public function boot(
         DigitalPsychotestService $digitalPsychotestService,
         DateService $dateService,
         UserPermissionsService $userPermissionService,
-        PurchasedTestServices $purchasedTestService,
+        PurchasedTestServices $purchasedTestService
     ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
@@ -54,7 +59,27 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
-        $this->quantity = $this->B2BRoles ? 0 : 1;
+        $this->quantity = 1;
+        $this->initialFirstAmount = $this->test->price + $this->test->price / 10;
+        $this->totalAmount = $this->initialFirstAmount;
+        $this->list_of_banks = [
+            'mandiri' => 'mandiri',
+            'bsi' => 'bsi',
+            'bca' => 'bca',
+            'danamon' => 'danamon',
+            'bni' => 'bni',
+            'bri' => 'bri',
+        ];
+        $this->list_of_applications = [
+            'gopay' => 'gopay',
+            'tokped' => 'tokped',
+            'dana' => 'dana',
+            'blibli' => 'blibli',
+            'linkaja' => 'linkaja',
+            'bayarind' => 'bayarind',
+            'kaspro' => 'kaspro',
+            'mobilepulsa' => 'mobilepulsa',
+        ];
     }
 
     #[On('back to previous page')]
@@ -76,11 +101,22 @@ new #[Layout('layouts.app')] class extends Component {
     public function addQuantity()
     {
         $this->quantity++;
+        $this->totalAmount = $this->initialFirstAmount * $this->quantity;
     }
 
     public function minusQuantity()
     {
+        if ($this->quantity === 1) {
+            return;
+        }
+
+        $this->totalAmount -= $this->initialFirstAmount;
         $this->quantity--;
+    }
+
+    public function choosePaymentMethod()
+    {
+        $this->toggleModal = true;
     }
 
     public function pay()
@@ -316,13 +352,25 @@ new #[Layout('layouts.app')] class extends Component {
             <li class="flex justify-between bg-slate-50 px-4 py-3 text-base font-bold">
                 Total Bayar
                 <span class="text-xl text-blue-ui">
-                    @currency($test->price + $test->price / 10)
+                    @currency($totalAmount)
                 </span>
             </li>
         </ul>
 
-        <p class="text-base font-medium">Pilih Pembayaran</p>
-        <div class="mt-4 rounded-md border bg-white px-4 py-3.5 shadow-text-input">Akun Virtual - Bank BCA</div>
+        <div class="flex flex-col gap-2">
+            <p class="text-base font-medium">Pilih Pembayaran</p>
+            <div class="flex gap-4">
+                <div class="rounded-md border bg-white px-4 py-3.5 shadow-text-input flex-1">Akun Virtual - Bank BCA</div>
+                <div class="flex justify-center items-center m-auto">
+                    <x-buttons.primary-button
+                        wire:click="choosePaymentMethod"
+                        class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                    >
+                        Pilih Metode
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        </div>
 
         <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
             <button
@@ -340,7 +388,85 @@ new #[Layout('layouts.app')] class extends Component {
             </x-buttons.primary-button>
         </div>
     </article>
+    @if ($this->toggleModal)
+        <div
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-0"
+        >
+            <div
+                class="rouded-xl flex flex-col gap-5 rounded-xl bg-white px-[50px] py-10 w-[70%] max-w-[70%] h-[75%] overflow-auto thin-scrollbar"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-2xl font-bold text-center">
+                    {{ __('Pilih Metode Pembayaran') }}
+                </p>
+
+                <div class="flex flex-col gap-[30px]">
+                    <div class="flex gap-5">
+                        <div class="flex flex-col gap-1">
+                            <p>QR Code</p>
+                            <div class="px-5 py-5 rounded-xl cursor-pointer
+                                hover:border-blue-ui transition-300 hover:bg-blue-100
+                                border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                <x-icon-qris class="w-40 h-40"/>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p>Retail</p>
+                            <div class="flex gap-3">
+                                <div class="px-5 py-5 rounded-xl cursor-pointer
+                                    hover:border-blue-ui transition-300 hover:bg-blue-100
+                                    border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                    <x-icon-indomart class="w-40 h-40"/>
+                                </div>
+                                <div class="px-5 py-5 rounded-xl cursor-pointer
+                                    hover:border-blue-ui transition-300 hover:bg-blue-100
+                                    border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                    <x-icon-alfamart class="w-40 h-40"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-5">
+                        <div class="flex flex-col gap-1 flex-wrap">
+                            <p>Bank</p>
+                            <div class="flex gap-3 flex-wrap">
+                                @foreach ($list_of_banks as $key => $bank)
+                                    <div class="px-5 py-5 rounded-xl cursor-pointer
+                                        hover:border-blue-ui transition-300 hover:bg-blue-100
+                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                            <x-dynamic-component
+                                                :component="'icon-' . $bank"
+                                                class="w-40 h-40"
+                                            />
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-5">
+                        <div class="flex flex-col gap-1 flex-wrap">
+                            <p>Aplikasi</p>
+                            <div class="flex gap-3 flex-wrap">
+                                @foreach ($list_of_applications as $key => $application)
+                                    <div class="px-5 py-5 rounded-xl cursor-pointer
+                                        hover:border-blue-ui transition-300 hover:bg-blue-100
+                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
+                                            <x-dynamic-component
+                                                :component="'icon-' . $application"
+                                                class="w-40 h-40"
+                                            />
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </section>
+
+
 
 @script
     <script>
