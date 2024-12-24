@@ -60,13 +60,13 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     x-data="{ isDetailModalOpen: false }"
-    class="flex w-full flex-wrap gap-x-9 gap-y-16 p-5"
+    class="flex w-full flex-wrap gap-x-9 gap-y-12 p-5"
     :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Selesai</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Selesai</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">

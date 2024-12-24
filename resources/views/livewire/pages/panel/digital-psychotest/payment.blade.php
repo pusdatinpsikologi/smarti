@@ -66,13 +66,13 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     x-data="{ isDetailModalOpen: false }"
-    class="flex w-full flex-wrap gap-x-9 gap-y-16 p-5"
+    class="flex w-full flex-wrap gap-x-9 gap-y-12 p-5"
     :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Proses Bayar</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Proses Bayar</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -109,33 +109,49 @@ new #[Layout('layouts.app')] class extends Component {
     </blockquote>
 
     <article class="w-fit">
-        <div class="flex w-80 flex-col overflow-hidden rounded-lg border bg-white" wire:key="{{ $test->id }}">
+        <div class="flex w-80 flex-col overflow-hidden rounded-lg" wire:key="{{ $test->id }}">
             <div class="h-[200px] w-full">
                 <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />
             </div>
 
             <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
                 <div class="flex justify-between">
-                    <h1 class="text-base font-semibold">
-                        {{ $test->name }}
-                    </h1>
+                    <div>
+                        <h1 class="text-base font-semibold">
+                            {{ $test->name }}
+                        </h1>
+                        <p class="text-sm font-normal text-secondary-gray">Kode Tes : {{ $test->code }}</p>
+                    </div>
                     <div class="" wire:click="setFavoriteTest('{{ $test->id }}')">
                         <x-bookmark-svg
                             stroke="#1982D2"
-                            {{-- fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}" --}}
-                            fill="none"
+                            fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
                             width="20px"
                             height="20px"
                         />
                     </div>
                 </div>
-                <p class="text-justify text-sm font-normal">
-                    {{ $test->description }}
-                </p>
-                <div class="flex items-center">
-                    <p class="text-xs font-medium">Jadwal Tes</p>
-                    <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                <div class="flex w-full items-center gap-x-4">
+                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                    <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
+
+                <div>
+                    @foreach ($test->subtests as $subtest)
+                        <ul
+                            wire:key="subtest-{{ $subtest->id }}"
+                            class="mb-2 h-fit list-disc text-[#1F2937] *:text-sm *:font-medium marker:text-secondary-gray"
+                        >
+                            <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                        </ul>
+                    @endforeach
+                </div>
+
+                <div class="flex w-full items-center gap-x-4">
+                    <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                    <hr class="h-[1px] w-full bg-soft-grey" />
+                </div>
+
                 <div class="flex h-[48px] w-full items-center justify-between">
                     <div class="">
                         <div class="mb-[8px] flex">
@@ -153,7 +169,8 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
                 </div>
-                <div class="h-[1px] w-full bg-gray-200"></div>
+
+                <hr class="h-[1px] w-full bg-gray-200" />
 
                 <div class="flex flex-1 items-end justify-between gap-2 font-bold">
                     <button
@@ -191,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
                             <li
-                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
+                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2 text-sm"
                                 wire:key="{{ $subtest->id }}"
                             >
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
@@ -200,14 +217,15 @@ new #[Layout('layouts.app')] class extends Component {
                         @endforeach
                     </ul>
 
-                    <dt class="font-semibold">Total Waktu</dt>
-
-                    <dd>{{ $test->duration }} menit</dd>
+                    <div>
+                        <dt class="font-semibold">Total Waktu</dt>
+                        <dd>{{ $test->duration }} menit</dd>
+                    </div>
                 </dl>
             </div>
 
             <div class="col-span-8">
-                <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+                <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">
                     {{ $test->name }}
                 </h2>
 
@@ -216,14 +234,14 @@ new #[Layout('layouts.app')] class extends Component {
                         Detil Tes
                         <hr class="w-full" />
                     </h4>
-                    <p class="text-gray-500">
+                    <p class="text-[15px] text-gray-500">
                         {{ $test->description }}
                     </p>
-                    <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                    <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-[15px] text-lg font-medium">
                         Jadwal Tes
                         <hr class="w-full" />
                     </h4>
-                    <blockquote class="inline-flex gap-x-5">
+                    <blockquote class="inline-flex gap-x-5 text-[15px]">
                         <p class="inline-flex items-center">
                             <x-icon-calendar-check class="h-4 w-4" />
                             <span class="ml-2">
@@ -240,7 +258,7 @@ new #[Layout('layouts.app')] class extends Component {
                         Teknis Pelaksanaan
                         <hr class="w-full" />
                     </h4>
-                    <x-technical-implementation />
+                    <x-technical-implementation class="text-[15px]" />
                 </div>
             </div>
         </div>

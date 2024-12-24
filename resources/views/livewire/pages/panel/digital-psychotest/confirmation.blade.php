@@ -33,7 +33,7 @@ new #[Layout('layouts.app')] class extends Component {
         DigitalPsychotestService $digitalPsychotestService,
         DateService $dateService,
         UserPermissionsService $userPermissionService,
-        PurchasedTestServices $purchasedTestService
+        PurchasedTestServices $purchasedTestService,
     ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
@@ -132,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->testId,
             $this->quantity,
             $this->selected_merchant,
-            $this->totalAmount
+            $this->totalAmount,
         );
 
         if ($purchased_test_response === 'Payment Failed!') {
@@ -153,7 +153,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Konfirmasi</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Konfirmasi</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -190,16 +190,19 @@ new #[Layout('layouts.app')] class extends Component {
     </blockquote>
 
     <article class="w-fit">
-        <div class="flex w-80 flex-col overflow-hidden rounded-lg border bg-white" wire:key="{{ $test->id }}">
+        <div class="flex w-80 flex-col overflow-hidden rounded-lg" wire:key="{{ $test->id }}">
             <div class="h-[200px] w-full">
                 <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />
             </div>
 
             <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
                 <div class="flex justify-between">
-                    <h1 class="text-base font-semibold">
-                        {{ $test->name }}
-                    </h1>
+                    <div>
+                        <h1 class="text-base font-semibold">
+                            {{ $test->name }}
+                        </h1>
+                        <p class="text-sm font-normal text-secondary-gray">Kode Tes : {{ $test->code }}</p>
+                    </div>
                     <div>
                         <x-bookmark-svg
                             stroke="#1982D2"
@@ -209,13 +212,28 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </div>
                 </div>
-                <p class="text-justify text-sm font-normal">
-                    {{ $test->description }}
-                </p>
-                <div class="flex items-center">
-                    <p class="text-xs font-medium">Jadwal Tes</p>
-                    <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+
+                <div class="flex w-full items-center gap-x-4">
+                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                    <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
+
+                <div>
+                    @foreach ($test->subtests as $subtest)
+                        <ul
+                            wire:key="subtest-{{ $subtest->id }}"
+                            class="mb-2 h-fit list-disc text-[#1F2937] *:text-sm *:font-medium marker:text-secondary-gray"
+                        >
+                            <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                        </ul>
+                    @endforeach
+                </div>
+
+                <div class="flex w-full items-center gap-x-4">
+                    <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                    <hr class="h-[1px] w-full bg-soft-grey" />
+                </div>
+
                 <div class="flex h-[48px] w-full items-center justify-between">
                     <div class="">
                         <div class="mb-[8px] flex">
@@ -233,7 +251,8 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
                 </div>
-                <div class="h-[1px] w-full bg-gray-200"></div>
+
+                <hr class="h-[1px] w-full bg-gray-200" />
 
                 <div class="flex flex-1 items-end justify-between gap-2 font-bold">
                     <button
@@ -271,7 +290,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
                             <li
-                                class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2"
+                                class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
                                 wire:key="{{ $subtest->id }}"
                             >
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
@@ -280,13 +299,15 @@ new #[Layout('layouts.app')] class extends Component {
                         @endforeach
                     </ul>
 
-                    <dt class="font-semibold">Total Waktu</dt>
-                    <dd>{{ $test->duration }} menit</dd>
+                    <div>
+                        <dt class="font-semibold">Total Waktu</dt>
+                        <dd class="text-sm">{{ $test->duration }} menit</dd>
+                    </div>
                 </dl>
             </div>
 
             <div class="col-span-8">
-                <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+                <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">
                     {{ $test->name }}
                 </h2>
 
@@ -295,14 +316,14 @@ new #[Layout('layouts.app')] class extends Component {
                         Detil Tes
                         <hr class="w-full" />
                     </h4>
-                    <p class="text-gray-500">
+                    <p class="text-[15px] text-gray-500">
                         {{ $test->description }}
                     </p>
                     <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
                         Jadwal Tes
                         <hr class="w-full" />
                     </h4>
-                    <blockquote class="inline-flex gap-x-5">
+                    <blockquote class="inline-flex gap-x-5 text-[15px]">
                         <p class="inline-flex items-center">
                             <x-icon-calendar-check class="h-4 w-4" />
                             <span class="ml-2">
@@ -320,7 +341,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="w-full" />
                     </h4>
 
-                    <x-technical-implementation />
+                    <x-technical-implementation class="text-[15px]" />
                 </div>
             </div>
         </div>
@@ -372,16 +393,16 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-2">
             <p class="text-base font-medium">Pilih Pembayaran</p>
             <div class="flex gap-4">
-
-                <div class="rounded-md border bg-white px-4 py-3.5 shadow-text-input flex-1">
+                <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
                     @if ($selected_merchant == null)
                         <span class="text-secondary-gray">Belum dipilih</span>
                     @endif
+
                     @if ($selected_merchant != null)
-                        <span>Akun Virtual - {{$selected_merchant}}</span>
+                        <span>Akun Virtual - {{ $selected_merchant }}</span>
                     @endif
                 </div>
-                <div class="flex justify-center items-center m-auto">
+                <div class="m-auto flex items-center justify-center">
                     <x-buttons.primary-button
                         wire:click="choosePaymentMethod"
                         class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
@@ -395,7 +416,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
             <button
                 x-on:click="history.back()"
-                class="block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200 transition-300"
+                class="transition-300 block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
             >
                 Batal
             </button>
@@ -409,15 +430,16 @@ new #[Layout('layouts.app')] class extends Component {
             </x-buttons.primary-button>
         </div>
     </article>
+
     @if ($this->toggleModal)
         <div
             class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-0"
         >
             <div
-                class="rouded-xl flex flex-col gap-5 rounded-xl bg-white px-[50px] py-10 w-[70%] max-w-[70%] h-[75%] overflow-auto thin-scrollbar"
+                class="rouded-xl thin-scrollbar flex h-[75%] w-[70%] max-w-[70%] flex-col gap-5 overflow-auto rounded-xl bg-white px-[50px] py-10"
                 onclick="event.stopPropagation()"
             >
-                <p class="font-quicksand text-2xl font-bold text-center">
+                <p class="text-center font-quicksand text-2xl font-bold">
                     {{ __('Pilih Metode Pembayaran') }}
                 </p>
                 <div class="flex flex-col gap-[30px]">
@@ -426,10 +448,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <p>QR Code</p>
                             <div
                                 wire:click="setMerchant('QRIS')"
-                                class="px-5 py-5 rounded-xl cursor-pointer
-                                hover:border-blue-ui transition-300 hover:bg-blue-100
-                                border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
-                                <x-icon-qris class="w-40 h-40"/>
+                                class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                            >
+                                <x-icon-qris class="h-40 w-40" />
                             </div>
                         </div>
                         <div class="flex flex-col gap-1">
@@ -437,58 +458,46 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex gap-3">
                                 <div
                                     wire:click="setMerchant('Indomart')"
-                                    class="px-5 py-5 rounded-xl cursor-pointer
-                                    hover:border-blue-ui transition-300 hover:bg-blue-100
-                                    border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
-                                    <x-icon-indomart class="w-40 h-40" value="indomart"/>
+                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                >
+                                    <x-icon-indomart class="h-40 w-40" value="indomart" />
                                 </div>
                                 <div
                                     wire:click="setMerchant('Alfamart')"
-                                    class="px-5 py-5 rounded-xl cursor-pointer
-                                    hover:border-blue-ui transition-300 hover:bg-blue-100
-                                    border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px] w-[152px] h-[112px] flex justify-center items-center">
-                                    <x-icon-alfamart class="w-40 h-40"/>
+                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                >
+                                    <x-icon-alfamart class="h-40 w-40" />
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="flex gap-5">
-                        <div class="flex flex-col gap-1 flex-wrap">
+                        <div class="flex flex-col flex-wrap gap-1">
                             <p>Bank</p>
-                            <div class="flex gap-3 flex-wrap">
+                            <div class="flex flex-wrap gap-3">
                                 @foreach ($list_of_banks as $key => $bank)
                                     <div
                                         wire:key="{{ $key }}"
                                         wire:click="setMerchant('{{ $key }}')"
-                                        class="px-5 py-5 rounded-xl cursor-pointer
-                                        hover:border-blue-ui transition-300 hover:bg-blue-100
-                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px]
-                                        w-[152px] h-[112px] flex justify-center items-center">
-                                            <x-dynamic-component
-                                                :component="'icon-' . $bank"
-                                                class="w-40 h-40"
-                                            />
+                                        class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                    >
+                                        <x-dynamic-component :component="'icon-' . $bank" class="h-40 w-40" />
                                     </div>
                                 @endforeach
                             </div>
                         </div>
                     </div>
                     <div class="flex gap-5">
-                        <div class="flex flex-col gap-1 flex-wrap">
+                        <div class="flex flex-col flex-wrap gap-1">
                             <p>Aplikasi</p>
-                            <div class="flex gap-3 flex-wrap">
+                            <div class="flex flex-wrap gap-3">
                                 @foreach ($list_of_applications as $key => $application)
                                     <div
                                         wire:key="{{ $key }}"
                                         wire:click="setMerchant('{{ $key }}')"
-                                        class="px-5 py-5 rounded-xl cursor-pointer
-                                        hover:border-blue-ui transition-300 hover:bg-blue-100
-                                        border-2 border-[#EBF0EE] bg-[#FCFCFC] max-w-[152px]
-                                        w-[152px] h-[112px] flex justify-center items-center">
-                                            <x-dynamic-component
-                                                :component="'icon-' . $application"
-                                                class="w-40 h-40"
-                                            />
+                                        class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                    >
+                                        <x-dynamic-component :component="'icon-' . $application" class="h-40 w-40" />
                                     </div>
                                 @endforeach
                             </div>
@@ -499,8 +508,6 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 </section>
-
-
 
 @script
     <script>

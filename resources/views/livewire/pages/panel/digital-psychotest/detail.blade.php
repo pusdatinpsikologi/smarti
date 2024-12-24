@@ -87,7 +87,7 @@ new #[Layout('layouts.app')] class extends Component {
             <ul class="flex flex-col">
                 @foreach ($test->subtests as $key => $subtest)
                     <li
-                        class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2"
+                        class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
                         wire:key="{{ $subtest->id }}"
                     >
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
@@ -103,7 +103,7 @@ new #[Layout('layouts.app')] class extends Component {
         </dl>
     </article>
 
-    <article class="col-span-8 space-y-7">
+    <article class="col-span-8 space-y-5">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Detil Tes
             <hr class="w-full" />

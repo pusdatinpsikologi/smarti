@@ -168,6 +168,7 @@ class DigitalPsychotestService
 
         $scheduled_test = (object) [
             'id' => $scheduled_test_query->app_id,
+            'code' => $scheduled_test_query->code,
             'name' => $scheduled_test_query->tests->pluck('name')->first(),
             'thumbnail' => $scheduled_test_query->tests->pluck('thumbnail')->first(),
             'description' => $scheduled_test_query->tests->pluck('description')->first(),
