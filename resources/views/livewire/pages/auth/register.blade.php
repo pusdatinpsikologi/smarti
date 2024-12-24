@@ -32,25 +32,25 @@ new #[Layout('layouts.authentication')] class extends Component {
         <h2 class="text-2xl font-medium">Buat Akun</h2>
         <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
         <div>
-            <div class="mt-10 flex items-center justify-center gap-x-8">
+            <div class="mt-10 flex items-center justify-center gap-x-[10px]">
                 <label
-                    for="compnay"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                    for="company"
+                    class="transition-300 flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-y-4 rounded-lg border-2 border-transparent bg-white text-center text-sm text-black-ui shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
                 >
                     <input
                         type="radio"
-                        id="compnay"
+                        id="company"
                         name="account_type"
                         wire:model="account_type"
                         class="hidden"
                         value="company"
                     />
-                    <x-icon-building class="h-6 w-6" />
+                    <x-icon-building-2 class="h-9 w-9" />
                     Perusahaan
                 </label>
                 <label
                     for="personal"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                    class="transition-300 flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-y-4 rounded-lg border-2 border-transparent bg-white text-center text-sm text-black-ui shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
                 >
                     <input
                         type="radio"
@@ -60,27 +60,25 @@ new #[Layout('layouts.authentication')] class extends Component {
                         class="hidden"
                         value="personal"
                     />
-                    <x-icon-user class="h-6 w-6" />
+                    <x-icon-user class="h-9 w-9" />
                     Personal
                 </label>
-                {{-- hidden temporarily --}}
-                {{--
-                    <label
+
+                <label
                     for="practitioners"
-                    class="flex h-32 w-32 flex-col items-center justify-center rounded-lg border-2 border-transparent text-center shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
-                    >
+                    class="transition-300 flex h-32 w-32 cursor-pointer flex-col items-center justify-center gap-y-4 rounded-lg border-2 border-transparent bg-white text-center text-sm text-black-ui shadow-account-type has-[:checked]:border-blue-ui has-[:checked]:text-blue-ui"
+                >
                     <input
-                    type="radio"
-                    id="practitioners"
-                    name="account_type"
-                    wire:model="account_type"
-                    class="hidden"
-                    value="practitioner"
+                        type="radio"
+                        id="practitioners"
+                        name="account_type"
+                        wire:model="account_type"
+                        class="hidden"
+                        value="practitioner"
                     />
-                    <x-icon-stethoscope class="h-6 w-6" />
+                    <x-icon-stethoscope class="h-9 w-9" />
                     Praktisi
-                    </label>
-                --}}
+                </label>
             </div>
 
             <div class="mt-10 flex items-center justify-end">
