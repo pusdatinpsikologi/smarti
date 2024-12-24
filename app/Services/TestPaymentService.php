@@ -292,9 +292,27 @@ class TestPaymentService
         return 'INV' . '/' . $incremental_number . '/' . $date;
     }
 
+    public function generateTransactionCode(): string
+    {
+        $latest_code = Invoice::query()
+            ->whereLike('transaction_code', '%' . 'TRX' . '%')
+            ->latest('id')
+            ->value('transaction_code');
+
+        if ($latest_code) {
+            $number = (int) substr($latest_code, 4);
+            $incremental_number = str_pad($number + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $incremental_number = '0001';
+        }
+
+        return 'TRX' . $incremental_number . $this->randomizeService->setVoucherCode(3);
+    }
+
     public function createInvoice(CreateInvoice $invoice)
     {
         $new_invoice = Invoice::query()->create([
+            'transaction_code' => $this->generateTransactionCode(),
             'transaction_number' => $this->generateInvoiceCode(),
             'expired_at' => $invoice->expired_at,
             'due_date' => $invoice->due_date,

@@ -41,6 +41,19 @@ class RandomizeService
         return $randomString;
     }
 
+    public function setRandomCharacter($length = 6)
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $charactersLength = strlen($characters);
+        $randomString = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
+        }
+
+        return $randomString;
+    }
+
     public function setCuid2($length)
     {
         $cuid = new Cuid2($length);
