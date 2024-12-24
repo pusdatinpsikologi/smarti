@@ -71,7 +71,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function modalHandler($type = null, $test_id = null)
     {
-        $this->detailModalState = ! $this->detailModalState;
+        $this->detailModalState = !$this->detailModalState;
 
         $this->modalType = $type;
         if (is_null($type)) {
@@ -217,11 +217,24 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endforeach
                             </div>
                             <div class="flex w-full items-center gap-x-4">
-                                <p class="whitespace-nowrap text-xs font-normal">Total Waktu</p>
+                                <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
                                 <hr class="h-[1px] w-full bg-soft-grey" />
                             </div>
 
-                            <p class="text-sm font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
+                            <div class="flex flex-col w-full gap-y-2">
+                                <div class="flex gap-2">
+                                    <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
+                                    <p class="text-sm font-medium">
+                                        {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                    </p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                    <p class="text-sm font-medium">
+                                        {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
+                                    </p>
+                                </div>
+                            </div>
                         @else
                             <p class="text-base font-semibold">Subtest</p>
                             <div>

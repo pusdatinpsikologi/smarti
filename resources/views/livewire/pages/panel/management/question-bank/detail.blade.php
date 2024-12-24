@@ -81,15 +81,16 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-1 flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">Alat Ukur</p>
             @if (empty($this->question->measuring_instruments))
-                <span>-</span>
+                <span class="text-sm">Tidak Tersedia</span>
             @endif
 
             @if (! empty($this->question->measuring_instruments))
-                @foreach ($this->question->measuring_instruments as $measuring_instrument)
-                    <span class="text-xs font-semibold">
-                        {{ $measuring_instrument->name }} - {{ $measuring_instrument->code }}
-                    </span>
-                @endforeach
+                <div class="flex gap-[10px]">
+                    @foreach ($this->question->measuring_instruments as $measuring_instrument)
+                     <x-badge name="{{ $measuring_instrument->name }} - {{ $measuring_instrument->code }}"
+                        class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs border-none text-blue-ui font-medium" />
+                    @endforeach
+                </div>
             @endif
         </div>
     </div>
