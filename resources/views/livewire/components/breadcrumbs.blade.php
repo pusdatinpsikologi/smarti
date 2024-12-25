@@ -2,10 +2,7 @@
     @foreach ($breadcrumbs as $item)
         <div class="inline-flex items-center gap-x-2.5">
             @if ($item->icon !== null)
-                <x-dynamic-component
-                    :component="'icon-' . $item->icon"
-                    class="h-4 w-4 text-blue-ui"
-                />
+                <x-dynamic-component :component="'icon-' . $item->icon" class="h-5 w-5 text-blue-ui" />
             @endif
 
             <span

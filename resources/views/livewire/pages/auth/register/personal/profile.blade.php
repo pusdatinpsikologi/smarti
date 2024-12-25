@@ -95,14 +95,14 @@ new #[Layout('layouts.authentication')] class extends Component {
 ?>
 
 <div class="grid h-full place-items-center">
-    <div class="mx-auto my-28 flex h-full w-[400px] flex-col justify-start gap-12 pt-10">
-        <a href="/register" wire:navigate class="w-fit rounded bg-white p-4 shadow-chevron-button">
-            <x-icon-chevron-left />
+    <div class="flex h-full w-[400px] flex-col justify-center gap-8">
+        <a href="/register" wire:navigate class="w-fit rounded-lg border bg-white px-3 py-[10px] shadow-chevron-button">
+            <x-icon-chevron-left class="h-4 w-4" />
         </a>
 
         <div>
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-            <h1 class="mt-3 text-3xl font-bold">Profile Anda</h1>
+            <h1 class="mt-3 font-quicksand text-3xl font-bold">Profile Anda</h1>
         </div>
 
         <form wire:submit="register" class="flex flex-col gap-[30px]">
@@ -110,14 +110,13 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-forms.input-label for="form.name" :value="__('Nama Lengkap')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.name"
-                    placeholder="Emilia"
                     id="form.name"
                     class="mt-1 block w-full"
                     type="text"
                     name="form.name"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="off"
                 />
                 <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
             </div>
@@ -126,19 +125,18 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-forms.input-label for="form.email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.email"
-                    placeholder="me@emailia.com"
                     id="form.email"
                     class="mt-1 block w-full"
                     type="email"
                     name="form.email"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="off"
                 />
                 <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
 
-            <div class="mt-4">
+            <div>
                 <x-forms.input-label for="form.password" :value="__('Password')" class="font-semibold" />
 
                 <x-forms.text-input-toggle-password
@@ -147,7 +145,6 @@ new #[Layout('layouts.authentication')] class extends Component {
                     identifier="hs_toggle_password"
                     class="mt-1 block w-full"
                     type="password"
-                    placeholder="Password"
                     name="form.password"
                     required
                     autocomplete="current-password"
@@ -168,11 +165,9 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-forms.input-error :messages="$errors->get('form.password')" class="mt-2" />
             </div>
 
-            <div class="mt-10">
-                <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white">
-                    Lanjut
-                </x-buttons.primary-button>
-            </div>
+            <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-blue-600">
+                Lanjut
+            </x-buttons.primary-button>
         </form>
     </div>
 </div>

@@ -13,15 +13,16 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         session()->put('account_type', $this->account_type);
 
-        switch ($this->account_type) {
-            case 'company':
-                return $this->redirect('/register/company/user-profile', navigate: true);
-            case 'personal':
-                return $this->redirect('register/personal/user-profile', navigate: true);
-            case 'practitioner':
-                break;
-            default:
-                break;
+        if ($this->account_type === 'company') {
+            return $this->redirect('register/company/profile', navigate: true);
+        }
+
+        if ($this->account_type === 'personal') {
+            return $this->redirect('register/personal/profile', navigate: true);
+        }
+
+        if ($this->account_type === 'practitioner') {
+            return $this->redirect('register/practitioner/profile', navigate: true);
         }
     }
 };
@@ -84,7 +85,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <div class="mt-10 flex items-center justify-end">
                 <x-buttons.primary-button
                     wire:click="register"
-                    class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white"
+                    class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-blue-600"
                 >
                     {{ __('Lanjutkan') }}
                 </x-buttons.primary-button>
