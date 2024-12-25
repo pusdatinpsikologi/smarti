@@ -10,6 +10,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $testId;
     public $test;
     public array $listOfSubtest;
+    public array $dimension_profile;
     public $breadcrumbs = [];
 
     public function boot()
@@ -22,6 +23,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->test = $this->testServices->getTestResultById($this->testId);
         $this->listOfSubtest = $this->test->subtests;
+        $this->dimension_profile = $this->test->dimension_profile;
 
         $this->breadcrumbs = [
             (object) [
@@ -30,7 +32,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Tes Intelegensi (IQ)',
+                'name' => $this->test->name,
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -50,76 +52,124 @@ new #[Layout('layouts.test-base')] class extends Component {
 };
 ?>
 
-<section class="grid w-full grid-cols-12 gap-16 p-10">
+<section class="flex w-full flex-col gap-8 p-10">
     <blockquote class="col-span-12 mb-0.5">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-px text-3xl font-bold text-black-ui">Hasil Tes</h2>
     </blockquote>
 
-    <article class="col-span-3 flex flex-col items-start justify-start gap-4">
-        <h4 class="text-base font-semibold">Subtest</h4>
+    <div class="flex gap-20">
+        <article class="flex w-[25%] max-w-[25%] flex-col gap-4 pt-8">
+            <h4 class="text-base font-semibold">Subtest</h4>
 
-        <ul class="w-full">
-            @foreach ($this->listOfSubtest as $item)
-                <li class="inline-flex w-full items-center border-b px-4 py-2 text-xs font-medium">
-                    <span class="mr-2 h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                    {{ $item->name }}
-                </li>
-            @endforeach
-        </ul>
-
-        <p>
-            Jumlah Soal :
-            <strong class="font-semibold">{{ $test->total_question }} Soal</strong>
-        </p>
-        <p>
-            Total Waktu :
-            <strong class="font-semibold">{{ $test->duration }} menit</strong>
-        </p>
-    </article>
-
-    <br class="col-span-1" />
-
-    <div class="col-span-6">
-        <ul class="overflow-hidden rounded-xl border">
-            @foreach ($this->listOfSubtest as $item)
-                <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
-                    <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
-                        <x-icon-check class="h-4 w-4 text-teal-800" />
-                    </span>
-                    <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
+            <ul class="w-full">
+                @foreach ($this->listOfSubtest as $item)
+                    <li class="w-full items-center border-b px-4 py-2 text-sm font-medium">
+                        <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                         {{ $item->name }}
-                        <span class="ml-auto text-xl font-semibold">
-                            {{ $item->total_score }}
-                        </span>
-                    </p>
-                </li>
-            @endforeach
-        </ul>
+                    </li>
+                @endforeach
+            </ul>
 
-        <div class="my-7 flex items-center gap-x-16">
-            <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
-            <hr class="w-full" />
-        </div>
+            <p>
+                Jumlah Soal :
+                <strong class="font-semibold">{{ $test->total_question }} Soal</strong>
+            </p>
+            <p>
+                Total Waktu :
+                <strong class="font-semibold">{{ $test->duration }} menit</strong>
+            </p>
+        </article>
 
-        <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-            <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-            <p class="text-lg font-normal">{{ $test->interpretation }}</p>
-        </fieldset>
+        @if (str_contains($this->test->name, 'IQ'))
+            <div class="w-[50%] max-w-[50%]">
+                <ul class="overflow-hidden rounded-xl border">
+                    @foreach ($this->listOfSubtest as $item)
+                        <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
+                            <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
+                                <x-icon-check class="h-4 w-4 text-teal-800" />
+                            </span>
+                            <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
+                                {{ $item->name }}
+                                <span class="ml-auto text-xl font-semibold">
+                                    {{ $item->total_score }}
+                                </span>
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
 
-        <div class="flex gap-[10px]">
-            <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
-                {{ __('Lihat Laporan') }}
-            </x-buttons.primary-button>
+                <div class="my-7 flex items-center gap-x-16">
+                    <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+                    <hr class="w-full" />
+                </div>
 
-            <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
-                {{ __('Berikan Tanggapan') }}
-            </x-buttons.primary-button>
-        </div>
+                <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+                    <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
+                    <p class="text-lg font-normal">{{ $test->interpretation }}</p>
+                </fieldset>
+
+                <div class="flex gap-[10px]">
+                    <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
+                        {{ __('Lihat Laporan') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+                        {{ __('Berikan Tanggapan') }}
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        @endif
+
+        @if (str_contains($this->test->name, 'Minat'))
+            <div class="w-[60%] max-w-[60%]">
+                <div class="rounded-xl border border-soft-grey">
+                    @foreach ($this->dimension_profile as $item)
+                        <div
+                            class="grid grid-cols-12 gap-x-4 px-4 py-3 first:rounded-tl-xl first:rounded-tr-xl last:rounded-bl-xl last:rounded-br-xl odd:bg-white even:bg-gray-50"
+                        >
+                            <div class="col-span-8">
+                                <div class="flex gap-2">
+                                    <div class="rounded-full bg-teal-100 p-[5px]">
+                                        <x-icon-check class="h-4 w-4 text-teal-800" />
+                                    </div>
+                                    <p class="w-full items-center text-lg font-medium text-black-ui">
+                                        {{ $item->name }}
+                                    </p>
+                                </div>
+                                <p class="pl-9 text-justify text-sm tracking-tight text-secondary-gray">
+                                    {{ $item->description }}
+                                </p>
+                            </div>
+                            <div class="my-auto mr-5 h-16 border-r"></div>
+                            <div
+                                class="col-span-2 my-auto h-4 w-full overflow-hidden rounded-full border border-[#C9E0F2] bg-[#E2F2FF]"
+                            >
+                                <div
+                                    class="h-full w-[50%] rounded-full bg-blue-ui"
+                                    style="width: {{ $item->score == 0 ? 0 . 'px' : $item->score . '%' }}"
+                                ></div>
+                            </div>
+                            <p class="m-auto text-xl font-semibold">
+                                {{ $item->score }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex gap-[10px]">
+                    <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
+                        {{ __('Lihat Laporan') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+                        {{ __('Berikan Tanggapan') }}
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        @endif
     </div>
-
-    <br class="col-span-1" />
 </section>
 
 @script

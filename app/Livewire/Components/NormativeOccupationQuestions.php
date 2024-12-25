@@ -24,6 +24,7 @@ class NormativeOccupationQuestions extends Component
     public int $subtestOrder;
     public array $like = [];
     public $isModalOpen = false;
+    public $is_show_test_result;
 
     public function boot()
     {
@@ -132,7 +133,11 @@ class NormativeOccupationQuestions extends Component
         $this->careerInterestTestService->calculateOccupationNormative($this->testId, $this->subtestId);
         $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
 
-        $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+        if ($this->is_show_test_result) {
+            $this->redirectRoute('my-test/{id}/live-results', [$this->testId], navigate: true);
+        } else {
+            $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+        }
     }
 
     public function getAllInputsFilledProperty()

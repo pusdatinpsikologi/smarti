@@ -25,6 +25,7 @@ new #[Layout('layouts.test')] class extends Component {
     public $subtestMeasuringInstrument;
     public $is_use_camera = false;
     public $subtest_duration = 0;
+    public $is_show_test_result = false;
 
     public function boot()
     {
@@ -38,6 +39,7 @@ new #[Layout('layouts.test')] class extends Component {
 
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
+        $this->is_show_test_result = $this->test->is_show_test_result;
         $this->is_stream_ended = false;
         $this->checkCameraSettings();
 
@@ -193,6 +195,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :test-id="$this->testId"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break

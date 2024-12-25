@@ -156,7 +156,19 @@ class MyTestServices
 
     public function getTestResultById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
+        $purchased_test_user = PurchasedTestUser::with(['testIntelligenceResult', 'careerInterestTestResult'])
+            ->whereCuid($id)
+            ->firstOrFail();
+
+        $mapped_dimension_profile = array_map(function ($item) {
+            return (object) [
+                'id' => $item['name'],
+                'name' => $item['name'],
+                'score' => $item['scores'],
+                'description' => $item['description'],
+            ];
+        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
@@ -180,6 +192,7 @@ class MyTestServices
             ),
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+            'dimension_profile' => $mapped_dimension_profile ?? '',
         ];
 
         return $purchased_test;
