@@ -30,7 +30,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
 <div class="flex h-full place-items-center">
     <div class="mx-auto my-28 w-[400px]">
-        <h2 class="text-2xl font-medium">Buat Akun</h2>
+        <h2 class="font-quicksand text-3xl font-bold">Buat Akun</h2>
         <p class="mt-2">Pilih jenis akun sesuai kebutuhan Anda</p>
         <div>
             <div class="mt-10 flex items-center justify-center gap-x-[10px]">

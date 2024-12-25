@@ -32,32 +32,28 @@ new #[Layout('layouts.authentication')] class extends Component {
     }
 }; ?>
 
-<div>
-    <div class="mx-auto my-28 flex w-[400px] flex-col gap-12">
-        <h1 class="text-3xl font-bold">Login</h1>
-
-        <!-- Session Status -->
+<div class="flex flex-1 flex-col">
+    <div class="flex flex-1 flex-col items-center justify-center">
         <x-auth-session-status class="mb-4" :status="session('status')" />
 
-        <form wire:submit="login" class="flex flex-col gap-4">
-            <!-- Email Address -->
+        <form wire:submit="login" class="flex w-[400px] flex-col gap-4">
+            <h1 class="mb-5 font-quicksand text-3xl font-bold">Login</h1>
+
             <div>
                 <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="form.email"
-                    placeholder="nama@email.com"
                     id="email"
                     class="mt-1 block w-full"
                     type="email"
                     name="email"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="off"
                 />
                 <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
             </div>
 
-            <!-- Password -->
             <div class="mt-4">
                 <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
 
@@ -67,7 +63,6 @@ new #[Layout('layouts.authentication')] class extends Component {
                     identifier="hs_toggle_password"
                     class="mt-1 block w-full"
                     type="password"
-                    placeholder="Password"
                     name="password"
                     required
                     autocomplete="current-password"
@@ -110,7 +105,8 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
         </form>
     </div>
-    <div class="fixed bottom-8 flex">
+
+    <div class="fixed bottom-8">
         <div>
             <span>
                 Belum punya akun?
