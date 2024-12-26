@@ -33,7 +33,7 @@ class CompanyPurchasedTest extends Pivot
     }
 
     /**
-     * @return HasMany<TestPayment,PurchasedTestUser>
+     * @return HasMany<TestPayment,CompanyPurchasedTest>
      */
     public function testPayments(): HasMany
     {

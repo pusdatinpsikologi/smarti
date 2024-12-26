@@ -3,8 +3,10 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Services\InvoiceService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $invoiceService;
     public $itemsPerPage = 5;
     public $currentPage = 1;
     public $filter_number = [5, 10, 15, 20, 30, 50];
@@ -13,10 +15,11 @@ new #[Layout('layouts.app')] class extends Component {
     public string $selected_invoice_status = 'Pilih Status';
     public string $selectbox_invoice_status = 'selectbox invoice';
 
-    public array $list_of_invoice;
+    public $invoices;
 
     public function boot()
     {
+        $this->invoiceService = new InvoiceService();
     }
 
     public function mount()
@@ -34,32 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->list_of_invoice = [
-            (object) [
-                'id' => '1',
-                'invoice_code' => 'INV879/09/24',
-                'item_name' => 'Tes Intelligence Perusahaan',
-                'amount' => 360000,
-                'company_name' => 'PT. Air Mancur',
-                'status' => 'Belum Lunas',
-            ],
-            (object) [
-                'id' => '2',
-                'invoice_code' => 'INV879/09/24',
-                'item_name' => 'Tes Minat Karir',
-                'amount' => 1000000000,
-                'company_name' => 'PT. Unilever',
-                'status' => 'Belum Lunas',
-            ],
-            (object) [
-                'id' => '3',
-                'invoice_code' => 'INV879/09/24',
-                'item_name' => 'Tes Asesmen Kelompok',
-                'amount' => 1640000000,
-                'company_name' => 'PT. Pertamina',
-                'status' => 'Belum Lunas',
-            ],
-        ];
+        $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
     }
 
     #[On('changeSelectedOption')]
@@ -73,9 +51,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('invoices/create', navigate: true);
     }
 
-    public function gotoInvoiceDetailPage(string $index)
+    public function gotoInvoiceDetailPage(string $id)
     {
-        $this->redirectRoute('invoices/{id}/detail', $index, navigate: true);
+        $this->redirectRoute('invoices/{id}/detail', $id, navigate: true);
     }
 };
 ?>
@@ -102,61 +80,94 @@ new #[Layout('layouts.app')] class extends Component {
                     :selected_option="$selected_invoice_status"
                 />
             </div>
-            <div>
+            <div class="flex gap-2">
                 <x-buttons.primary-button
                     type="button"
                     wire:click="goToInvoiceCreatePage"
                     class="rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
                 >
-                    Buat Invoice
+                    {{ __('Buat Invoice') }}
+                </x-buttons.primary-button>
+                <x-buttons.primary-button class="bg-yellow-ui px-4 py-3 font-semibold" wire:click="goToFeedbackPage">
+                    {{ __('Export Data') }}
                 </x-buttons.primary-button>
             </div>
         </div>
-        <div>
-            <table class="min-w-full text-[15px] font-medium">
-                <x-tables.table-header>
-                    <th class="min-w-[110px] py-4 pl-4 text-start">Nomor Invoice</th>
-                    <th class="min-w-[283px] pl-4 text-start">Item</th>
-                    <th class="min-w-[150px] pl-2 text-start">Nominal</th>
-                    <th class="min-w-[200px] pl-4 text-start">Perusahaan</th>
-                    <th class="min-w-[100px] pl-4 text-start">Status</th>
-                </x-tables.table-header>
 
-                <x-tables.table-body>
-                    @foreach ($this->list_of_invoice as $item)
-                        <tr
-                            wire:click="gotoInvoiceDetailPage({{ $item->id }})"
-                            class="{{ $item->status === 'Belum Lunas' ? 'hover:bg-light-yellow' : 'hover:bg-light-blue-ui' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
-                        >
-                            <td class="px-4 py-4">
-                                {{ $item->invoice_code }}
-                            </td>
-                            <td class="px-4 py-4">{{ $item->item_name }}</td>
-                            <td class="px-2 py-4">
-                                @currency($item->amount)
-                            </td>
-                            <td class="px-4 py-4">
-                                {{ $item->company_name }}
-                            </td>
-                            <td class="px-4 py-4">
-                                <div
-                                    class="w-auto rounded-[40px] border border-yellow-ui bg-[#FFF9D1] px-[15px] py-2 text-center"
+        @if ($this->invoices->total === 0)
+            <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
+                <p class="text-xl font-normal text-secondary-gray">{{ __('Belum ada data Transaksi') }}</p>
+                <x-icon-empty-invoices />
+            </div>
+        @endif
+
+        @if ($this->invoices->total > 0)
+            <div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full max-w-full text-[15px] font-medium">
+                        <x-tables.table-header>
+                            <th class="min-w-[110px] py-4 pl-4 text-start font-medium text-secondary-gray">
+                                Nomor Invoice
+                            </th>
+                            <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">Item</th>
+                            <th class="min-w-[150px] pl-2 text-start font-medium text-secondary-gray">Nominal</th>
+                            <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">Perusahaan</th>
+                            <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">Tanggal Bayar</th>
+                            <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Metode</th>
+                            <th class="pl-4 text-start font-medium text-secondary-gray">Status</th>
+                        </x-tables.table-header>
+
+                        <x-tables.table-body>
+                            @foreach ($this->invoices->list as $invoice)
+                                <tr
+                                    wire:click="gotoInvoiceDetailPage('{{ $invoice->id }}')"
+                                    class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                                 >
-                                    <span class="text-[#9E8C14]">
-                                        {{ $item->status }}
-                                    </span>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </x-tables.table-body>
-            </table>
-
-            <livewire:components.pagination
-                :total-page="3"
-                :current-page="$this->currentPage"
-                :items-per-page="$this->itemsPerPage"
-            />
-        </div>
+                                    <td class="px-4 py-4">
+                                        {{ $invoice->transaction_code }}
+                                    </td>
+                                    <td class="px-4 py-4">{{ $invoice->purchased_test_item }}</td>
+                                    <td class="px-2 py-4">
+                                        @currency($invoice->amount)
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        {{ $invoice->company_name }}
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        {{ date_format(new DateTime($invoice->payment_date), 'd/m/y') }}
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        {{ $invoice->payment_method }}
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <div
+                                            @class([
+                                                'w-auto rounded-[40px] border px-[15px] py-2 text-center',
+                                                'border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
+                                                'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid',
+                                            ])
+                                        >
+                                            <span
+                                                @class([
+                                                    'text-[#9E8C14]' => $invoice->status === 'provisioned',
+                                                    'text-tertiary-green' => $invoice->status === 'paid',
+                                                ])
+                                            >
+                                                {{ $invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas' }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </x-tables.table-body>
+                    </table>
+                </div>
+                <livewire:components.pagination
+                    :total-page="3"
+                    :current-page="$this->currentPage"
+                    :items-per-page="$this->itemsPerPage"
+                />
+            </div>
+        @endif
     </div>
 </div>

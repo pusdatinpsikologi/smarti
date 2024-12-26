@@ -43,4 +43,9 @@ class TestPayment extends Model
     {
         return $this->belongsTo(PurchasedTestUser::class, 'purchased_test_user_id');
     }
+
+    public function companyPurchasedTest(): BelongsTo
+    {
+        return $this->belongsTo(CompanyPurchasedTest::class, 'company_purchased_test_id');
+    }
 }
