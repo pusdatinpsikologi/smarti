@@ -24,7 +24,7 @@ class Question extends Model
 
     protected function level(): Attribute
     {
-        return Attribute::make(get: fn($value) => $value ? ucfirst($value) : 'Tidak Tersedia');
+        return Attribute::make(get: fn($value) => $value ? ucfirst($value) : '-');
     }
 
     // accessor

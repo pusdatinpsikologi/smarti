@@ -289,7 +289,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full flex-col gap-y-[15px]">
                 @foreach ($this->list_of_question->questions as $question)
                     <div
-                        class="h-fit w-full cursor-pointer rounded-xl border odd:bg-soft-blue-sky even:bg-white"
+                        class="h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-soft-blue-sky"
                         wire:key="{{ $question->id }}"
                         wire:click="redirectToQuestionDetailPage('{{ $question->id }}')"
                     >
@@ -299,37 +299,37 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div
                                 @class([
-                                    'flex h-full w-full items-center overflow-hidden p-5',
+                                    'grid h-full w-full grid-cols-12 items-center px-5',
                                     'hover:bg-medium-green' => $question->level === 'Easy',
                                     'hover:bg-light-yellow' => $question->level === 'Medium',
                                     'hover:bg-red-200' => $question->level === 'Hard',
                                 ])
                             >
-                                <div class="flex min-w-0 flex-1 gap-x-5">
-                                    <div class="h-full shrink-0 pr-[13px]">
-                                        <p
-                                            class="text-xs text-[#4e586d]"
-                                            class="min-w-[130px] text-xs text-secondary-gray"
-                                        >
-                                            Kode Soal
-                                        </p>
-                                        <p class="mt-px font-semibold text-[#1F2937]">
-                                            {{ $question->code }}
-                                        </p>
+                                <div class="col-span-2">
+                                    <p class="text-xs text-[#4e586d]" class="text-xs text-secondary-gray">Kode Soal</p>
+                                    <p class="mt-px font-semibold text-[#1F2937]">
+                                        {{ $question->code }}
+                                    </p>
+                                </div>
+
+                                <div
+                                    class="col-span-5 w-[400px] whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+                                >
+                                    <p class="text-xs text-secondary-gray">Soal</p>
+                                    <div class="question-description">
+                                        {!! $question->description !!}
                                     </div>
-                                    <div
-                                        class="mt-px h-full min-w-0 max-w-full shrink grow overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
-                                    >
-                                        <p class="text-xs text-secondary-gray">Soal</p>
-                                        <div class="text-base">{!! $question->description !!}</div>
-                                    </div>
-                                    <div class="h-full min-w-[170px] shrink-0 pr-[36px]">
-                                        <p class="text-xs text-secondary-gray">Tipe Soal</p>
-                                        <p class="mt-px font-semibold text-[#1F2937]">
-                                            {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
-                                        </p>
-                                    </div>
-                                    <div class="h-full shrink-0 pr-[42px]">
+                                </div>
+
+                                <div class="col-span-3">
+                                    <p class="text-xs text-secondary-gray">Tipe Soal</p>
+                                    <p class="mt-px font-semibold text-[#1F2937]">
+                                        {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
+                                    </p>
+                                </div>
+
+                                <div class="flex gap-5">
+                                    <div>
                                         <p class="min-w-[110px] text-xs text-secondary-gray">Level</p>
                                         <p
                                             @class([
@@ -342,11 +342,13 @@ new #[Layout('layouts.app')] class extends Component {
                                             {{ $question->level }}
                                         </p>
                                     </div>
+                                    <div class="my-auto">
+                                        <x-icon-chevron-right
+                                            height="17"
+                                            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
+                                        />
+                                    </div>
                                 </div>
-                                <x-icon-chevron-right
-                                    height="17"
-                                    class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
-                                />
                             </div>
                         </div>
                     </div>
