@@ -10,7 +10,6 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $testId;
     public $test;
     public array $listOfSubtest;
-    public array $dimension_profile;
     public $breadcrumbs = [];
 
     public function boot()
@@ -23,7 +22,6 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->test = $this->testServices->getTestResultById($this->testId);
         $this->listOfSubtest = $this->test->subtests;
-        $this->dimension_profile = $this->test->dimension_profile;
 
         $this->breadcrumbs = [
             (object) [
@@ -83,49 +81,63 @@ new #[Layout('layouts.test-base')] class extends Component {
         </article>
 
         @if (str_contains($this->test->name, 'IQ'))
-            <div class="w-[50%] max-w-[50%]">
-                <ul class="overflow-hidden rounded-xl border">
-                    @foreach ($this->listOfSubtest as $item)
-                        <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
-                            <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
-                                <x-icon-check class="h-4 w-4 text-teal-800" />
-                            </span>
-                            <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
-                                {{ $item->name }}
-                                <span class="ml-auto text-xl font-semibold">
-                                    {{ $item->total_score }}
+            @if ($this->test->total_valid_subtest === 0)
+                <div
+                    class="flex w-full flex-col items-center justify-center gap-y-4 rounded-[20px] border border-soft-grey bg-white text-black-ui"
+                >
+                    <p class="text-2xl">Nilai Tes tidak tersedia</p>
+                    <p class="w-[371px] max-w-[371px] text-center text-secondary-gray">
+                        Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan
+                        penilaiannya.
+                    </p>
+                </div>
+            @endif
+
+            @if ($this->test->total_valid_subtest > 0)
+                <div class="w-[50%] max-w-[50%]">
+                    <ul class="overflow-hidden rounded-xl border">
+                        @foreach ($this->listOfSubtest as $item)
+                            <li class="flex items-center justify-start gap-x-2 px-4 py-3 odd:bg-white even:bg-gray-50">
+                                <span class="grid place-items-center rounded-full bg-teal-100 p-[5px]">
+                                    <x-icon-check class="h-4 w-4 text-teal-800" />
                                 </span>
-                            </p>
-                        </li>
-                    @endforeach
-                </ul>
+                                <p class="inline-flex w-full items-center text-base font-medium text-black-ui">
+                                    {{ $item->name }}
+                                    <span class="ml-auto text-xl font-semibold">
+                                        {{ $item->total_score }}
+                                    </span>
+                                </p>
+                            </li>
+                        @endforeach
+                    </ul>
 
-                <div class="my-7 flex items-center gap-x-16">
-                    <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
-                    <hr class="w-full" />
+                    <div class="my-7 flex items-center gap-x-16">
+                        <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+                        <hr class="w-full" />
+                    </div>
+
+                    <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+                        <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
+                        <p class="text-lg font-normal">{{ $test->interpretation }}</p>
+                    </fieldset>
+
+                    <div class="flex gap-[10px]">
+                        <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
+                            {{ __('Lihat Laporan') }}
+                        </x-buttons.primary-button>
+
+                        <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+                            {{ __('Berikan Tanggapan') }}
+                        </x-buttons.primary-button>
+                    </div>
                 </div>
-
-                <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-                    <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-                    <p class="text-lg font-normal">{{ $test->interpretation }}</p>
-                </fieldset>
-
-                <div class="flex gap-[10px]">
-                    <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
-                        {{ __('Lihat Laporan') }}
-                    </x-buttons.primary-button>
-
-                    <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
-                        {{ __('Berikan Tanggapan') }}
-                    </x-buttons.primary-button>
-                </div>
-            </div>
+            @endif
         @endif
 
         @if (str_contains($this->test->name, 'Minat'))
             <div class="w-[60%] max-w-[60%]">
                 <div class="rounded-xl border border-soft-grey">
-                    @foreach ($this->dimension_profile as $item)
+                    @foreach ($this->test->dimension_profile as $item)
                         <div
                             class="grid grid-cols-12 gap-x-4 px-4 py-3 first:rounded-tl-xl first:rounded-tr-xl last:rounded-bl-xl last:rounded-br-xl odd:bg-white even:bg-gray-50"
                         >

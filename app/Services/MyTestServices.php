@@ -160,6 +160,12 @@ class MyTestServices
             ->whereCuid($id)
             ->firstOrFail();
 
+        $filtered_subtest = array_values(
+            array_filter($purchased_test_user->subtests, function ($subtest) {
+                return $subtest['totalScore'] > 0;
+            })
+        );
+
         $mapped_dimension_profile = array_map(function ($item) {
             return (object) [
                 'id' => $item['name'],
@@ -190,10 +196,19 @@ class MyTestServices
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
             ),
-            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
-            'dimension_profile' => $mapped_dimension_profile ?? '',
         ];
+
+        if (str_contains($purchased_test_user->purchasedTest->name, 'IQ')) {
+            $purchased_test->total_valid_subtest = count($filtered_subtest);
+            $purchased_test->total_score =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
+            $purchased_test->interpretation =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+        }
+
+        if (str_contains($purchased_test_user->purchasedTest->name, 'Karir')) {
+            $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+        }
 
         return $purchased_test;
     }
@@ -216,6 +231,15 @@ class MyTestServices
                 'name' => $subtest['title'],
             ];
         }, $purchased_test_user->subtests);
+
+        $mapped_dimension_profile = array_map(function ($item) {
+            return (object) [
+                'id' => $item['name'],
+                'name' => $item['name'],
+                'score' => $item['scores'],
+                'description' => $item['description'],
+            ];
+        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
 
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
@@ -247,13 +271,22 @@ class MyTestServices
                 $filtered_subtest,
                 array_keys($filtered_subtest)
             ),
-            'total_valid_subtest' => count($filtered_subtest),
-            'total_component' => count($purchased_test_user->subtests),
-            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
             'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
             'status' => $purchased_test_user->status,
         ];
+
+        if (str_contains($purchased_test_user->purchasedTest->name, 'IQ')) {
+            $purchased_test->total_valid_subtest = count($filtered_subtest);
+            $purchased_test->total_component = count($purchased_test_user->subtests);
+            $purchased_test->total_score =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
+            $purchased_test->interpretation =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+        }
+
+        if (str_contains($purchased_test_user->purchasedTest->name, 'Minat')) {
+            $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+        }
 
         return $purchased_test;
     }
@@ -341,30 +374,6 @@ class MyTestServices
         )[0];
 
         return $subtest['id'];
-    }
-
-    public function getTestByStatus(array $my_tests, string $status, string $dataCount = null)
-    {
-        if ($dataCount) {
-            $counts = array_reduce(
-                $my_tests,
-                function ($carry, $test) {
-                    $carry[$test->status->value] = ($carry[$test->status->value] ?? 0) + 1;
-                    return $carry;
-                },
-                []
-            );
-            return [
-                'available' => $counts['Available'] ?? 0,
-                'done' => $counts['Done'] ?? 0,
-            ];
-        }
-
-        $testStatus = array_filter($my_tests, function ($test) use ($status) {
-            return $test->status->name == strtoupper($status);
-        });
-
-        return $testStatus;
     }
 
     public function getGenderAndBirthDateStatus()

@@ -62,7 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/detail/{testId}/results',
             [$this->purchasedTestId, $testId],
-            navigate: true
+            navigate: true,
         );
     }
 
@@ -80,7 +80,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/test/{testId}/feedback',
             [$this->purchasedTestId, $this->testId],
-            navigate: true
+            navigate: true,
         );
     }
 
@@ -156,7 +156,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <div class="flex flex-col gap-2">
                             <div class="flex items-center gap-x-2 border-b border-gray-200 pb-2 text-sm">
-                                @if($this->test->status == 'done')
+                                @if ($this->test->status == 'done')
                                     <x-icon-done-badge />
                                     {{ __('Telah Mengerjakan') }}
                                 @else
@@ -217,81 +217,129 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="font-semibold">{{ $this->test->duration }} menit</span>
             </p>
         </div>
-        @if ($this->test->total_valid_subtest === 0)
-            <div class="flex w-full flex-col gap-y-4 bg-white rounded-[20px] border border-soft-grey items-center justify-center text-black-ui">
-                <p class="text-2xl ">Nilai Tes tidak tersedia</p>
-                <p class="text-secondary-gray w-[371px] max-w-[371px] text-center">
-                    Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan penilaiannya.
-                </p>
-            </div>
-        @endif
 
-        @if($this->test->total_valid_subtest > 0)
-            <div class="flex w-full flex-col gap-y-4">
-                <div class="rounded-xl border border-soft-grey bg-white">
-                    <ul class="space-y-2 rounded-xl">
-                        @foreach ($this->subtest as $item)
-                            <li
-                                class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
-                            >
-                                <div class="flex gap-2">
-                                    <div class="my-auto rounded-full bg-teal-100 p-[5px]">
-                                        <x-icon-check class="h-4 w-4 text-teal-800" />
+        @if (str_contains($this->test->name, 'IQ'))
+            @if ($this->test->total_valid_subtest === 0)
+                <div
+                    class="flex w-full flex-col items-center justify-center gap-y-4 rounded-[20px] border border-soft-grey bg-white text-black-ui"
+                >
+                    <p class="text-2xl">Nilai Tes tidak tersedia</p>
+                    <p class="w-[371px] max-w-[371px] text-center text-secondary-gray">
+                        Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan
+                        penilaiannya.
+                    </p>
+                </div>
+            @endif
+
+            @if ($this->test->total_valid_subtest > 0)
+                <div class="flex w-full flex-col gap-y-4">
+                    <div class="rounded-xl border border-soft-grey bg-white">
+                        <ul class="space-y-2 rounded-xl">
+                            @foreach ($this->subtest as $item)
+                                <li
+                                    class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
+                                >
+                                    <div class="flex gap-2">
+                                        <div class="my-auto rounded-full bg-teal-100 p-[5px]">
+                                            <x-icon-check class="h-4 w-4 text-teal-800" />
+                                        </div>
+                                        <div class="my-auto">
+                                            <span>{{ $item->name }}</span>
+                                        </div>
                                     </div>
                                     <div class="my-auto">
-                                        <span>{{ $item->name }}</span>
+                                        <span class="text-xl font-semibold">{{ $item->total_score }}</span>
                                     </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
+        @endif
+
+        @if (str_contains($this->test->name, 'Minat'))
+            <div class="w-[60%] flex-1">
+                <div class="rounded-xl border border-soft-grey">
+                    @foreach ($this->test->dimension_profile as $item)
+                        <div
+                            class="grid grid-cols-12 gap-x-4 px-4 py-3 first:rounded-tl-xl first:rounded-tr-xl last:rounded-bl-xl last:rounded-br-xl odd:bg-white even:bg-gray-50"
+                        >
+                            <div class="col-span-8">
+                                <div class="flex gap-2">
+                                    <div class="rounded-full bg-teal-100 p-[5px]">
+                                        <x-icon-check class="h-4 w-4 text-teal-800" />
+                                    </div>
+                                    <p class="w-full items-center text-sm font-medium text-black-ui">
+                                        {{ $item->name }}
+                                    </p>
                                 </div>
-                                <div class="my-auto">
-                                    <span class="text-xl font-semibold">{{ $item->total_score }}</span>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
+                                <p class="pl-9 text-justify text-sm tracking-tight text-secondary-gray">
+                                    {{ $item->description }}
+                                </p>
+                            </div>
+                            <div class="my-auto mr-5 h-16 border-r"></div>
+                            <div
+                                class="col-span-2 my-auto h-3 w-full overflow-hidden rounded-full border border-[#C9E0F2] bg-[#E2F2FF]"
+                            >
+                                <div
+                                    class="h-full w-[50%] rounded-full bg-blue-ui"
+                                    style="width: {{ $item->score == 0 ? 0 . 'px' : $item->score . '%' }}"
+                                ></div>
+                            </div>
+                            <p class="m-auto text-lg font-semibold">
+                                {{ $item->score }}
+                            </p>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         @endif
     </div>
 
-    @if ($this->test->total_valid_subtest == $this->test->total_component)
-        <div class="my-7 flex items-center gap-x-4">
-            <h4 class="text-nowrap text-lg font-medium">Hasil Tes</h4>
-            <hr class="w-full" />
-        </div>
+    @if (str_contains($this->test->name, 'IQ'))
+        @if ($this->test->total_valid_subtest == $this->test->total_component)
+            <div class="my-7 flex items-center gap-x-4">
+                <h4 class="text-nowrap text-lg font-medium">Hasil Tes</h4>
+                <hr class="w-full" />
+            </div>
 
-        <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
-            <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
-            <p class="text-lg font-normal">{{ $test->interpretation }}</p>
-        </fieldset>
-    @endif
+            <fieldset class="rounded-xl border bg-white p-5 text-center shadow-text-input">
+                <h6 class="text-[50px] font-semibold leading-none text-blue-600">{{ $test->total_score }}</h6>
+                <p class="text-lg font-normal">{{ $test->interpretation }}</p>
+            </fieldset>
+        @endif
 
-    @if ($this->UIAdmin)
-        <div class="my-3 flex items-center gap-x-4">
-            <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
-            <hr class="w-full" />
-        </div>
+        @if ($this->UIAdmin)
+            <div class="my-3 flex items-center gap-x-4">
+                <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
+                <hr class="w-full" />
+            </div>
 
-        <div class="flex flex-col gap-y-2">
-            <p class="text-sm text-black-ui">Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini</p>
-            <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-        </div>
+            <div class="flex flex-col gap-y-2">
+                <p class="text-sm text-black-ui">
+                    Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini
+                </p>
+                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+            </div>
 
-        <div class="flex gap-2">
-            <x-buttons.primary-button
-                type="button"
-                wire:click="save"
-                class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
-            >
-                {{ __('Update Hasil Tes') }}
-            </x-buttons.primary-button>
-            <x-buttons.primary-button
-                type="button"
-                :disabled="false"
-                wire:click="cancel"
-                class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
-            >
-                {{ __('Batal') }}
-            </x-buttons.primary-button>
-        </div>
+            <div class="flex gap-2">
+                <x-buttons.primary-button
+                    type="button"
+                    wire:click="save"
+                    class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                >
+                    {{ __('Update Hasil Tes') }}
+                </x-buttons.primary-button>
+                <x-buttons.primary-button
+                    type="button"
+                    :disabled="false"
+                    wire:click="cancel"
+                    class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        @endif
     @endif
 </div>
