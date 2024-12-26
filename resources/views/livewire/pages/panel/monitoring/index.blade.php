@@ -48,8 +48,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_company = $this->companyService->getListOfCompany();
         $this->selected_company = (object) [
-            'id' => '',
-            'name' => 'Pilih',
+            'id' => 'all',
+            'name' => 'Semua Klien',
         ];
 
         array_push(
