@@ -13,6 +13,35 @@ class InvoiceService
     {
     }
 
+    public function getPurchasedTestItem($invoice)
+    {
+        if ($invoice->testPayments->last() === null) {
+            return null;
+        }
+
+        if ($invoice->testPayments->last()->purchasedTestUser === null) {
+            return $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->name;
+        }
+
+        return $invoice->testPayments->last()->purchasedTestUser->purchasedTest->name;
+    }
+
+    public function getCompanyPurchasedTestItem($invoice)
+    {
+        if ($invoice->testPayments->last() === null) {
+            return null;
+        }
+
+        if ($invoice->testPayments->last()->purchasedTestUser === null) {
+            return $invoice->testPayments
+                ->last()
+                ->companyPurchasedTest->purchasedTest->companies->pluck('name')
+                ->first();
+        }
+
+        return null;
+    }
+
     public function getAllInvoices($page, $offset, $query_params = null, $status = null)
     {
         $list_of_invoice_query = Invoice::with([
@@ -39,18 +68,9 @@ class InvoiceService
                     'id' => $invoice->app_id,
                     'transaction_number' => $invoice->transaction_number,
                     'transaction_code' => $invoice->transaction_code,
-                    'purchased_test_item' =>
-                        $invoice->testPayments->last()->purchasedTestUser === null
-                            ? $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->name
-                            : $invoice->testPayments->last()->purchasedTestUser->purchasedTest,
+                    'purchased_test_item' => $this->getPurchasedTestItem($invoice),
                     'amount' => $invoice->amount,
-                    'company_name' =>
-                        $invoice->testPayments->last()->purchasedTestUser === null
-                            ? $invoice->testPayments
-                                ->last()
-                                ->companyPurchasedTest->purchasedTest->companies->pluck('name')
-                                ->first()
-                            : null,
+                    'company_name' => $this->getCompanyPurchasedTestItem($invoice),
                     'payment_date' => $invoice->testPayments->last()->payment_date ?? null,
                     'payment_method' => $invoice->testPayments->last()->payment_method ?? null,
                     'status' => $invoice->status,
