@@ -41,6 +41,29 @@ class UserPermissionsService
         $user->assignRole($role);
     }
 
+    public function assignRoleToPractitioner(string $app_id)
+    {
+        $user = User::whereCuid($app_id)->firstOrFail();
+
+        $role = Role::findByName('Practitioner');
+
+        $permissions = [
+            Permission::findByName('view-payments'),
+            Permission::findByName('view-vouchers'),
+            Permission::findByName('view-digital-psychotest'),
+            Permission::findByName('view-favorite-tests'),
+            Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-projects'),
+            Permission::findByName('view-access'),
+        ];
+
+        foreach ($permissions as $permission) {
+            $role->givePermissionTo($permission);
+        }
+
+        $user->assignRole($role);
+    }
+
     public function assignRoleToB2C(string $app_id)
     {
         $user = User::whereCuid($app_id)->firstOrFail();
