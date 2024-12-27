@@ -124,7 +124,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                                 >
                                     <td class="px-4 py-4">
-                                        {{ $invoice->transaction_code }}
+                                        {{ $invoice->transaction_number }}
                                     </td>
                                     <td class="px-4 py-4">{{ $invoice->purchased_test_item }}</td>
                                     <td class="px-2 py-4">

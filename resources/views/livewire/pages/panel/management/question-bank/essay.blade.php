@@ -1,0 +1,229 @@
+<?php
+
+use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use App\Services\QuestionServices;
+
+new #[Layout('layouts.app')] class extends Component {
+    private $questionService;
+
+    #[Locked]
+    public $questionId;
+
+    #[Locked]
+    public $questionCode;
+
+    public $breadcrumbs = [];
+    public $question;
+    public $updated_at;
+    public $updated_by;
+
+    public $questionLevel;
+    public $content;
+    public $questionType;
+
+    public $inputs = [];
+    public $uniqueId = 0;
+
+    public $selected_question_level;
+
+    public function boot()
+    {
+        $this->questionService = new QuestionServices();
+    }
+
+    public function mount($id)
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Bank Soal',
+                'icon' => 'user',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Detil Soal',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
+        $this->questionId = $id;
+        $this->question = $this->questionService->getQuestionById($this->questionId);
+        $this->questionCode = $this->question->code;
+        $this->updated_at = date_format(new DateTime($this->question->updated_at), 'd/m/y');
+        $this->updated_by = $this->question->updated_by;
+
+        $this->questionLevel = [
+            (object) [
+                'id' => 'Mudah',
+                'name' => 'Mudah',
+                'type' => 'question-level',
+            ],
+            (object) [
+                'id' => 'Susah',
+                'name' => 'Susah',
+                'type' => 'question-level',
+            ],
+        ];
+
+        $this->selected_question_level = (object) [
+            'id' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'name' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'type' => 'question-level',
+        ];
+
+        $this->content = $this->question->description;
+
+        $this->inputs = $this->getEssayAnswerInputs($this->question, $this->inputs);
+    }
+
+    public function getEssayAnswerInputs($question, $inputs)
+    {
+        $answer = $question->choices->answer;
+
+        if (is_array($answer)) {
+            foreach ($this->question->choices->answer as $index => $answer) {
+                $inputs[] = (object) [
+                    'id' => $index,
+                    'text' => $answer,
+                ];
+            }
+        }
+
+        if (is_string($answer)) {
+            $inputs[] = (object) [
+                'id' => $answer,
+                'text' => $answer,
+            ];
+        }
+
+        return $inputs;
+    }
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id)
+    {
+        $this->selected_question_level = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
+    }
+
+    public function addInput()
+    {
+        $this->inputs[] = (object) [
+            'id' => $this->uniqueId++,
+            'text' => '',
+        ];
+    }
+
+    public function removeInput($index)
+    {
+        unset($this->inputs[$index]);
+        $this->inputs = array_values($this->inputs);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/question-bank', navigate: true);
+    }
+
+    public function save()
+    {
+        dd($this->inputs);
+    }
+
+    public function backToDetailPage()
+    {
+        $this->redirectRoute('question/{id}/detail', $this->questionId, navigate: true);
+    }
+}; ?>
+
+<div class="h-screen w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
+    <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
+    <div class="flex flex-col gap-[30px]">
+        <div class="flex flex-col gap-[10px]">
+            <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
+                Kode Soal : {{ $this->questionCode }}
+                <x-badge :name="'Essay'" class="bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui" />
+            </h2>
+
+            <p class="text-sm text-secondary-gray">
+                <span>Update Terakhir :</span>
+                <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-5">
+            <div class="flex w-[175px] flex-col gap-1" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold">Level Soal</p>
+
+                <livewire:components.selectbox
+                    :data_source="$questionLevel"
+                    :selected_option="$selected_question_level->name"
+                />
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <p class="text-sm font-semibold">Konten Soal</p>
+
+                @if ($this->question->description !== '')
+                    <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                @endif
+            </div>
+
+            <div class="w-full flex-col">
+                <p class="mb-[10px] text-[14px] font-semibold">Kunci Jawaban</p>
+
+                @foreach ($this->inputs as $index => $input)
+                    <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
+                        <input
+                            type="text"
+                            wire:model.defer="inputs.{{ $index }}.text"
+                            placeholder="{{ __('Deskripsikan Jawaban') }}"
+                            class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                        />
+
+                        @if ($index === count($inputs) - 1)
+                            <x-buttons.primary-button
+                                wire:click="addInput"
+                                class="border-none bg-blue-ui bg-transparent"
+                            >
+                                <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                            </x-buttons.primary-button>
+                        @else
+                            <x-buttons.primary-button
+                                wire:click.prevent="removeInput({{ $index }})"
+                                class="border-none bg-transparent"
+                            >
+                                <x-icon-minus-circle class="cursor-pointer text-medium-red" />
+                            </x-buttons.primary-button>
+                        @endif
+                    </div>
+                @endforeach
+
+                <x-forms.input-error :messages="$errors->get('answer')" class="mt-2" />
+            </div>
+
+            <div class="my-2 flex gap-2">
+                <x-buttons.primary-button
+                    class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                    wire:click="save"
+                >
+                    Simpan Soal Baru
+                </x-buttons.primary-button>
+
+                <button
+                    class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToDetailPage"
+                >
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

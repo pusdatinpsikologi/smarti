@@ -42,7 +42,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function goToEditPage()
     {
         if (str_contains($this->question->code, 'MI')) {
-            $this->redirectRoute('question/{id}/update/{code}', [$this->id, $this->question->code], navigate: true);
+            $this->redirectRoute('question/{id}/update/multiple-choice', $this->id, navigate: true);
+        }
+
+        if (str_contains($this->question->code, 'ES')) {
+            $this->redirectRoute('question/{id}/update/essay', $this->id, navigate: true);
         }
     }
 
@@ -87,8 +91,10 @@ new #[Layout('layouts.app')] class extends Component {
             @if (! empty($this->question->measuring_instruments))
                 <div class="flex gap-[10px]">
                     @foreach ($this->question->measuring_instruments as $measuring_instrument)
-                     <x-badge name="{{ $measuring_instrument->name }} - {{ $measuring_instrument->code }}"
-                        class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs border-none text-blue-ui font-medium" />
+                        <x-badge
+                            name="{{ $measuring_instrument->name }} - {{ $measuring_instrument->code }}"
+                            class="h-fit border-none bg-[#DBEAFE] px-3 py-1 text-xs font-medium text-blue-ui"
+                        />
                     @endforeach
                 </div>
             @endif
@@ -193,12 +199,20 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
     </x-cards.project-group-card>
-    <div class="mt-5">
-        <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="goToEditPage">
+    <div class="mt-5 flex gap-2">
+        <button
+            class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+            wire:click="goToEditPage"
+        >
             Edit Soal
         </button>
-        <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray" wire:click="backToPreviousPage">
-            Kembali Ke Bank Soal
-        </button>
+        <div class="my-auto">
+            <button
+                class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                wire:click="backToPreviousPage"
+            >
+                Kembali Ke Bank Soal
+            </button>
+        </div>
     </div>
 </div>

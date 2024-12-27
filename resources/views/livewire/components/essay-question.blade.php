@@ -13,7 +13,7 @@
         <x-tiptap-editor wire:model="content"></x-tiptap-editor>
     </div>
 
-    <div class="flex-cl w-full">
+    <div class="w-full flex-col">
         <p class="mb-[10px] text-[14px] font-semibold">Kunci Jawaban</p>
 
         @foreach ($inputs as $index => $input)
@@ -21,8 +21,7 @@
                 <input
                     type="text"
                     wire:model.defer="inputs.{{ $index }}.text"
-                    placeholder="{{ __('Deskripsikan Jawaban') }}"
-                    class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                    class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
                 />
 
                 @if ($index === count($inputs) - 1)
@@ -34,7 +33,7 @@
                         wire:click.prevent="removeInput({{ $index }})"
                         class="border-none bg-transparent"
                     >
-                        <x-icon-minus-circle class="text-medium-red cursor-pointer" />
+                        <x-icon-minus-circle class="cursor-pointer text-medium-red" />
                     </x-buttons.primary-button>
                 @endif
             </div>

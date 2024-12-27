@@ -3,6 +3,7 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use App\Services\QuestionServices;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -35,10 +36,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->questionService = $questionService;
     }
 
-    public function mount($id, $code)
+    public function mount($id)
     {
         $this->questionId = $id;
-        $this->questionCode = $code;
 
         $this->breadcrumbs = [
             (object) [
@@ -54,7 +54,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->question = $this->questionService->getQuestionById($this->questionId);
-        //dd($this->question);
+        $this->questionCode = $this->question->code;
+
         $this->updated_at = date_format(new DateTime($this->question->updated_at), 'd/m/y');
         $this->updated_by = $this->question->updated_by;
 
@@ -128,6 +129,17 @@ new #[Layout('layouts.app')] class extends Component {
     public function save()
     {
         dd($this->inputs);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/question-bank', navigate: true);
+    }
+
+    public function backToDetailPage()
+    {
+        $this->redirectRoute('question/{id}/detail', $this->questionId, navigate: true);
     }
 }; ?>
 
@@ -218,15 +230,20 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endforeach
 
-            <div>
+            <div class="my-2 flex gap-2">
                 <x-buttons.primary-button
-                    class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white"
+                    class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                     wire:click="save"
                 >
                     Simpan Soal Baru
                 </x-buttons.primary-button>
 
-                <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
+                <button
+                    class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToDetailPage"
+                >
+                    Batal
+                </button>
             </div>
         </div>
     </div>
