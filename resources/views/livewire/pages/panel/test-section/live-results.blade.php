@@ -170,6 +170,18 @@ new #[Layout('layouts.test-base')] class extends Component {
                     @endforeach
                 </div>
 
+                <div class="my-7 flex items-center gap-x-8">
+                    <h4 class="text-nowrap text-lg font-medium">Hasil Tes Anda</h4>
+                    <hr class="w-full" />
+                </div>
+
+                <fieldset class="rounded-xl border bg-white p-5 shadow-text-input">
+                    <p class="font-normal text-secondary-gray">
+                        Hasil diatas menginformasikan minat pada jenis pekerjaan yang lebih Anda minati, detail hasil
+                        dapat dilihat pada laporan (jika laporan tersedia).
+                    </p>
+                </fieldset>
+
                 <div class="flex gap-[10px]">
                     <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
                         {{ __('Lihat Laporan') }}
