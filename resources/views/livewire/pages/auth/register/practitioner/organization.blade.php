@@ -96,7 +96,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $user = $this->userService->create($userDTO);
 
-        $this->userPermissionsService->assignRoleToB2BAdmin($user->app_id);
+        $this->userPermissionsService->assignRoleToPractitioner($user->app_id);
 
         $user->companies()->associate($company);
         $user->save();
