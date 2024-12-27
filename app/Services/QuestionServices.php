@@ -458,7 +458,11 @@ class QuestionServices
 
     public function getQuestionById($id): object
     {
-        $question_query = Question::with('measuringInstruments')->whereCuid($id)->first();
+        $question_query = Question::with(['literatures', 'measuringInstruments'])
+            ->whereCuid($id)
+            ->first();
+
+        $question_reading = $question_query->literature_id;
 
         $question = (object) [
             'id' => $question_query->app_id,
@@ -478,6 +482,11 @@ class QuestionServices
             'updated_at' => $question_query->updated_at,
             'updated_by' => $question_query->updated_by,
         ];
+
+        if ($question_reading !== null) {
+            $question->literature_title = $question_query->literatures->title;
+            $question->literature_content = $question_query->literatures->content;
+        }
 
         return $question;
     }
