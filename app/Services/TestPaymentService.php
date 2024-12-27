@@ -250,6 +250,7 @@ class TestPaymentService
                 'due_date' => $due_date,
                 'active_date' => $active_date,
                 'amount' => $amount,
+                'batch_id' => 0,
             ]);
 
             if ($response->successful()) {
