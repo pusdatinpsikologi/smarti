@@ -188,6 +188,10 @@ Route::middleware('auth')->group(function () {
             ->name('question/{id}/update/multiple-choice-reading')
             ->middleware('permission:view-question-bank');
 
+        Volt::route('question/{id}/update/most-least', 'pages.panel.management.question-bank.most-least')
+            ->name('question/{id}/update/most-least')
+            ->middleware('permission:view-question-bank');
+
         Volt::route('question/{type}/create', 'pages.panel.management.question-bank.create')
             ->name('question/{type}/create')
             ->middleware('permission:view-question-bank');

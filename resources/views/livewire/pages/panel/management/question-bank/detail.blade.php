@@ -52,6 +52,10 @@ new #[Layout('layouts.app')] class extends Component {
         if (str_contains($this->question->code, 'MC')) {
             $this->redirectRoute('question/{id}/update/multiple-choice-reading', $this->id, navigate: true);
         }
+
+        if (str_contains($this->question->code, 'ML')) {
+            $this->redirectRoute('question/{id}/update/most-least', $this->id, navigate: true);
+        }
     }
 
     #[On('back to previous page')]

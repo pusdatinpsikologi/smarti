@@ -3,7 +3,7 @@
         <div class="w-96">
             <livewire:components.selectbox :data_source="$categories" :selected_option="$selected_category->name" />
         </div>
-        <div class="border-light-blue grid w-full gap-1 rounded-lg border bg-[#D9ECFB] p-[30px]">
+        <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
             <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
                 <span class="col-span-2">{{ __('Dimensi') }}</span>
                 <span class="col-span-3">{{ __('Skala') }}</span>
@@ -17,7 +17,7 @@
                         <div
                             x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
                             @class([
-                                'relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray',
+                                'relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
                                 'pointer-events-none bg-[#F8FAFC]' => $selected_category->id === '',
                                 'cursor-pointer bg-white' => $selected_category->id !== '',
                             ])
@@ -45,7 +45,7 @@
                         <div
                             x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
                             @class([
-                                'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-[15px] font-medium text-secondary-gray',
+                                'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
                                 'pointer-events-none bg-[#F8FAFC]' => $selected_dimension[$index]->id === '',
                                 'cursor-pointer bg-white' => $selected_dimension[$index]->id !== '',
                             ])
@@ -92,14 +92,16 @@
                             class="w-20 border-none bg-transparent"
                             type="button"
                         >
-                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                            <x-icon-plus class="h-7 w-7 text-gray-700" />
                         </x-buttons.primary-button>
                     @else
                         <x-buttons.primary-button
                             type="button"
                             wire:click.prevent="removeInput({{ $index }})"
                             class="border-none bg-transparent"
-                        ></x-buttons.primary-button>
+                        >
+                            <x-icon-trash-2 class="h-7 w-7 text-solid-red" />
+                        </x-buttons.primary-button>
                     @endif
                 </div>
             @endforeach

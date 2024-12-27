@@ -224,7 +224,7 @@ class QuestionServices
         ];
     }
 
-    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix): int
+    public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
     {
         $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
         $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
@@ -246,7 +246,7 @@ class QuestionServices
         return $latest_normative_activity_perceived_prefix;
     }
 
-    public function getLatestNormativeOccupationPrefix($category_prefix, $scale_prefix): int
+    public function getLatestNormativeOccupationPrefix($category_prefix, $scale_prefix)
     {
         $category_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->category;
         $scale_prefix_latest = $this->getLatestCategoryAndScalePrefix($category_prefix, $scale_prefix)->scale;
