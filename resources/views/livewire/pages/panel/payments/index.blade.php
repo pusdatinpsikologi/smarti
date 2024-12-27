@@ -71,7 +71,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function modalHandler($type = null, $test_id = null)
     {
-        $this->detailModalState = !$this->detailModalState;
+        $this->detailModalState = ! $this->detailModalState;
 
         $this->modalType = $type;
         if (is_null($type)) {
@@ -97,7 +97,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="mt-10 flex w-full flex-1 flex-wrap gap-[30px] pb-5">
         @foreach ($this->list_of_test as $item)
-            {{-- @dd($item) --}}
             <div
                 class="max-h-fit min-h-[500px] w-[316px] shrink-0 overflow-hidden rounded-lg border bg-white"
                 wire:key="{{ $item->id }}"
@@ -221,7 +220,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <hr class="h-[1px] w-full bg-soft-grey" />
                             </div>
 
-                            <div class="flex flex-col w-full gap-y-2">
+                            <div class="flex w-full flex-col gap-y-2">
                                 <div class="flex gap-2">
                                     <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
                                     <p class="text-sm font-medium">

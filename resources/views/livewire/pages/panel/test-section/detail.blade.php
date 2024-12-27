@@ -130,7 +130,9 @@ new #[Layout('layouts.app')] class extends Component {
                     name="{{__('Tes sudah dilakukan')}}"
                     class="border-none bg-smooth-green py-1 pl-2 pr-3 text-sm text-tertiary-green"
                     isUseIcon
-                />
+                >
+                    <x-icon-test-checklist class="m-auto" />
+                </x-badge>
             @endif
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">

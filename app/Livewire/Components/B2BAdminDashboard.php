@@ -5,11 +5,13 @@ namespace App\Livewire\Components;
 use App\Services\DateService;
 use App\Services\Dashboard;
 use Livewire\Component;
+use App\Services\TestPaymentService;
 
 class B2BAdminDashboard extends Component
 {
     private $dashboardService;
     private $dateService;
+    private $testPaymentService;
 
     public $isB2B;
     public $isB2C;
@@ -17,16 +19,30 @@ class B2BAdminDashboard extends Component
     public $isAvailable;
     public $username;
     public $latest_test;
+    public $latest_payment_transaction;
+    public $amount = 0;
+    public $amount_with_tax = 0;
 
     public function boot()
     {
         $this->dashboardService = new Dashboard();
         $this->dateService = new DateService();
+        $this->testPaymentService = new TestPaymentService();
     }
 
     public function mount()
     {
         $this->getLatestTest();
+        $this->getLatestPaymentTransaction();
+    }
+
+    public function getLatestPaymentTransaction()
+    {
+        if ($this->isB2B || $this->isPractitioner) {
+            $this->latest_payment_transaction = $this->testPaymentService->getLatestCompanyPurchasedTest();
+            $this->amount = $this->latest_payment_transaction->total_amount;
+            $this->amount_with_tax = $this->amount / 10;
+        }
     }
 
     public function getLatestTest()
