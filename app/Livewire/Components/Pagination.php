@@ -10,6 +10,7 @@ class Pagination extends Component
     #[Reactive]
     public $itemsPerPage;
 
+    #[Reactive]
     public $totalPage;
 
     #[Reactive]

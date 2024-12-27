@@ -23,13 +23,18 @@ class QuestionServices
         $this->randomizeService = new RandomizeService();
     }
 
-    public function getAllQuestions($page, $offset, $query_params = null): object
+    public function getAllQuestions($page, $offset, $query_params = null, $question_type = null): object
     {
         $list_of_question_query = Question::with('questionCategories')
             ->when($query_params, function ($query) use ($query_params) {
-                return $query
+                $query
                     ->whereLike('code', '%' . $query_params . '%')
                     ->orWhereLike('description', '%' . $query_params . '%');
+            })
+            ->when($question_type, function ($query) use ($question_type) {
+                $query->whereHas('questionCategories', function ($query) use ($question_type) {
+                    $query->where('type', $question_type);
+                });
             })
             ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);

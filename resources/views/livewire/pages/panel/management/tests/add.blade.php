@@ -571,24 +571,8 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ __('Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes') }}
                 </p>
             </div>
-            <div class="flex-1">
-                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Total Skor') }}</p>
-
-                <input
-                    onkeypress="return /[0-9]/i.test(event.key)"
-                    type="text"
-                    name="total_score_input"
-                    id="total_score_input"
-                    disabled
-                    value="{{ $total_score }}"
-                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-secondary-gray shadow-text-input"
-                />
-                <p class="mt-[10px] text-xs text-[#1F2937]">
-                    {{ __('Total skor tes terakumulasi berdasarkan kalkulasi skor subtes') }}
-                </p>
-            </div>
         </div>
-        {{-- settings --}}
+
         <div class="flex w-full gap-x-5">
             <div class="flex flex-1 justify-between">
                 <p class="text-[14px] font-semibold">Wajib aktifkan kamera</p>
@@ -610,31 +594,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
                 </label>
             </div>
-            <div class="flex flex-1 justify-between">
-                <div class="">
-                    <p class="text-[14px] font-semibold">Penilaian Otomatis</p>
-                    <p class="mt-[10px] text-xs text-[#1F2937]">
-                        Poin pada tiap soal harus didefinisikan saat tes dibuat
-                    </p>
-                </div>
-                <label
-                    for="group_score"
-                    class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                >
-                    <label
-                        for="group_score"
-                        class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                    >
-                        <input
-                            type="checkbox"
-                            class="hidden"
-                            name="group_score"
-                            id="group_score"
-                            wire:model="is_use_automatic_assessment"
-                        />
-                    </label>
-                </label>
-            </div>
+
             <div class="flex flex-1 justify-between">
                 <div class="">
                     <p class="text-[14px] font-semibold">Tampilkan Hasil Tes</p>
@@ -670,7 +630,7 @@ new #[Layout('layouts.app')] class extends Component {
         </p>
 
         <div
-            class="border-light-blue mt-[20px] h-fit w-full border bg-[#D9ECFB] p-[30px]"
+            class="mt-[20px] h-fit w-full border border-light-blue bg-[#D9ECFB] p-[30px]"
             x-data="{ isDropdownOpen: false }"
         >
             <p class="mb-[10px] text-[14px] font-semibold">Pilih Kategori</p>
@@ -967,7 +927,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @if ($this->selected_test_component->id !== '')
-                    <div class="border-light-blue mt-5 w-full shrink-0 rounded-2xl border bg-[#D9ECFB] p-5">
+                    <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
                         <div class="flex w-full">
                             <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
                             <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
@@ -1001,11 +961,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="mt-4 flex w-full gap-x-5">
                                     <div class="w-full">
                                         <p class="pl-4">{{ $measuring_instrument->name }}</p>
-                                        <hr class="border-light-blue my-3" />
+                                        <hr class="my-3 border-light-blue" />
                                     </div>
                                     <div class="w-full">
                                         <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
-                                        <hr class="border-light-blue my-3" />
+                                        <hr class="my-3 border-light-blue" />
                                     </div>
                                 </div>
                             @endforeach
@@ -1141,7 +1101,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                             </div>
                             <div>
-                                <x-forms.input-label for="total_score" :value="__('Total Skor')" />
+                                <x-forms.input-label for="total_score" :value="__('Total Poin')" />
                                 <input
                                     type="text"
                                     onkeypress="return /[0-9]/i.test(event.key)"
