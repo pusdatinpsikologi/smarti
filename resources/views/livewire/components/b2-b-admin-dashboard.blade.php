@@ -94,7 +94,7 @@
                             <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
                             <p class="text-sm text-[#1F2937]">Transaksi</p>
                         </div>
-                        @if ($this->isAvailable)
+                        @if ($this->latest_payment_transaction)
                             <div wire:click="goToTransactionPage" class="cursor-pointer">
                                 <span
                                     class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
@@ -104,44 +104,65 @@
                             </div>
                         @endif
                     </div>
-                    @if ($this->isAvailable)
+                    @if ($this->latest_payment_transaction)
                         <div class="flex w-full flex-col gap-y-5 border-t pt-5">
                             <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
                             <div class="flex w-full gap-x-[60px]">
                                 <div class="shrink-0">
                                     <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
-                                    <p class="font-mediumt- text-sm text-[#1F2937]">12346758699</p>
+                                    <p class="font-mediumt- text-sm text-[#1F2937]">
+                                        {{ $this->latest_payment_transaction->code }}
+                                    </p>
                                 </div>
                                 <div class="shrink-0">
                                     <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
-                                    <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
+                                    <p class="text-sm font-medium text-[#1F2937]">
+                                        {{ $this->latest_payment_transaction->company_name }}
+                                    </p>
                                 </div>
                                 <div class="shrink-0">
                                     <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
-                                    <p class="text-sm font-medium text-[#1F2937]">123456789</p>
+                                    <p class="text-sm font-medium text-[#1F2937]">
+                                        {{ $this->latest_payment_transaction->transaction_code }}
+                                    </p>
                                 </div>
-                                <div class="shrink-0">
+                                {{--
+                                    <div class="shrink-0">
                                     <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
                                     <p class="text-xs font-bold text-[#991B1B]" id="timer">03:02:23</p>
                                     <input type="hidden" value="{{ 7200 }}" />
-                                </div>
+                                    </div>
+                                --}}
                             </div>
                             <div class="text-xs font-normal text-secondary-gray">
                                 <h3>Total Bayar</h3>
                                 <div class="flex gap-x-5">
-                                    <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
-                                    <span
-                                        class="flex items-center justify-center rounded-3xl bg-soft-yellow pl-[6px] pr-[15px] text-medium-chocolate"
+                                    <p class="text-lg font-bold text-blue-ui">
+                                        @currency($this->latest_payment_transaction->total_amount)
+                                    </p>
+
+                                    <x-badge
+                                        name="{{$this->latest_payment_transaction->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                                        @class([
+                                            'm-auto',
+                                            'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->latest_payment_transaction->status === 'paid',
+                                            'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $this->latest_payment_transaction->status === 'provisioned',
+                                        ])
+                                        isUseIcon
                                     >
-                                        <x-icon-hourglass class="mr-[5px]" />
-                                        Menunggu Pembayaran
-                                    </span>
+                                        @if ($this->latest_payment_transaction->status === 'paid')
+                                            <x-icon-test-checklist class="m-auto h-4 w-4" />
+                                        @endif
+
+                                        @if ($this->latest_payment_transaction->status === 'provisioned')
+                                            <x-icon-hourglass class="m-auto h-4 w-4" />
+                                        @endif
+                                    </x-badge>
                                 </div>
                             </div>
                             <button
-                                disabled
                                 x-on:click="transactionsDetailModal = true"
-                                class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                                class="transition-300 w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-100"
                             >
                                 Detail Transaksi
                             </button>
@@ -227,7 +248,7 @@
     </div>
 
     <div
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
         x-bind:class="{
             'hidden': ! transactionsDetailModal,
             'grid': transactionsDetailModal,
@@ -241,7 +262,7 @@
             <div class="flex h-[543px] w-[350px] flex-col overflow-hidden">
                 <div class="h-[200px] w-full overflow-hidden rounded-lg">
                     <img
-                        src="/private/thumbnails/career-interest-test.jpg"
+                        src="{{ $this->latest_payment_transaction->thumbnail }}"
                         alt="thumbnail test"
                         class="h-full w-full object-cover"
                     />
@@ -250,99 +271,116 @@
                 <div class="flex flex-1 flex-col gap-y-[16px] p-[20px]">
                     <div class="">
                         <h1 class="text-base font-semibold">
-                            {{-- {{ $test->name }} --}}
-                            Tes Minat Karir
+                            {{ $this->latest_payment_transaction->name }}
                         </h1>
-                        <p class="text-xs font-normal text-secondary-gray">Kode Tes: 987654</p>
+                        <p class="text-xs font-normal text-secondary-gray">
+                            Kode Tes: {{ $this->latest_payment_transaction->code }}
+                        </p>
                     </div>
-                    <p class="text-sm font-normal text-secondary-gray">
-                        {{-- {{ $test->description }} --}}
-                        Tes Intelegensi digunakan untuk penilaian tingkat kemampuan kognitif seseorang, yang mencakup
-                        kemampuan verbal, numerik, dan spasial.
-                    </p>
-                    <div class="flex items-center">
-                        <p class="text-xs font-medium">Jadwal Tes</p>
-                        <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
+                    <div class="flex w-full items-center gap-x-4">
+                        <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                        <hr class="h-[1px] w-full bg-soft-grey" />
                     </div>
-
-                    <div class="flex h-[48px] w-full items-center justify-between">
-                        <div class="">
-                            <div class="mb-[8px] flex">
-                                <x-icon-calendar-check-2 />
-                                <p class="ms-[8px] text-sm font-medium">
-                                    {{-- {{ $this->getScheduledDate() }} --}}
-                                    19 Agustus 2024
-                                </p>
-                            </div>
-                            <div class="flex">
-                                <x-icon-clock-5 class="h-[16px] w-[16px]" />
-
-                                <p class="ms-[8px] text-sm font-medium">
-                                    {{-- {{ $this->getScheduledTime() }} --}}
-                                    09.00 - 10.00 WIB
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-[1px] w-full bg-gray-200"></div>
-
-                    <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                        <a href="/my-test/gs68ga9qmmkxmzllltu32lv4/detail">
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="h-[46px] w-[102px] rounded-md border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                    <div>
+                        @foreach ($this->latest_payment_transaction->subtests as $subtest)
+                            <ul
+                                wire:key="subtest-{{ $subtest->id }}"
+                                class="mb-2 h-fit list-disc text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
                             >
-                                Detail Tes
-                            </x-buttons.primary-button>
-                        </a>
+                                <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                            </ul>
+                        @endforeach
+                    </div>
+                    <div class="flex w-full items-center gap-x-4">
+                        <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                        <hr class="h-[1px] w-full bg-soft-grey" />
+                    </div>
+
+                    <div class="flex w-full flex-col gap-y-2">
+                        <div class="flex gap-2">
+                            <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
+                            <p class="text-sm font-medium">
+                                {{ $this->dateService->getFormattedDates($this->latest_payment_transaction->start_time) }}
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                            <p class="text-sm font-medium">
+                                {{ $this->dateService->getFormattedTimes($this->latest_payment_transaction->start_time, $this->latest_payment_transaction->end_time) }}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="flex w-full flex-col">
                 <div class="flex w-full justify-between">
-                    <h1 class="text-2xl font-semibold text-[#1F2937]">Detail Transaksi</h1>
-                    <span
-                        class="flex items-center justify-center rounded-3xl bg-soft-yellow pl-[6px] pr-[15px] text-medium-chocolate"
+                    <h1 class="font-quicksand text-2xl font-semibold text-[#1F2937]">Detail Transaksi</h1>
+                    <x-badge
+                        name="{{$this->latest_payment_transaction->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                        @class([
+                            'm-auto',
+                            'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->latest_payment_transaction->status === 'paid',
+                            'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $this->latest_payment_transaction->status === 'provisioned',
+                        ])
+                        isUseIcon
                     >
-                        <x-icon-hourglass class="mr-[5px]" />
-                        Menunggu Pembayaran
-                    </span>
+                        @if ($this->latest_payment_transaction->status === 'paid')
+                            <x-icon-test-checklist class="m-auto h-4 w-4" />
+                        @endif
+
+                        @if ($this->latest_payment_transaction->status === 'provisioned')
+                            <x-icon-hourglass class="m-auto h-4 w-4" />
+                        @endif
+                    </x-badge>
                 </div>
                 <div class="mt-5 grid w-full grid-cols-3 gap-3">
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">Nama</h3>
-                        <p class="text-sm font-medium text-[#1F2937]">Dewi Ariyani</p>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            {{ $this->latest_payment_transaction->user_name }}
+                        </p>
                     </div>
                     <div class="col-span-2">
                         <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
-                        <p class="text-sm font-medium text-[#1F2937]">PT. Monsterdata Asia</p>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            {{ $this->latest_payment_transaction->company_name }}
+                        </p>
                     </div>
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
-                        <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                        <p class="text-sm font-medium text-[#1F2937]">
+                            {{ $this->latest_payment_transaction->transaction_code }}
+                        </p>
                     </div>
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">Tanggal Transaksi</h3>
-                        <p class="font-mediumt- text-sm text-[#1F2937]">12/08/2024</p>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            {{ date_format(new DateTime($latest_payment_transaction->transaction_date), 'd/m/y') }}
+                        </p>
                     </div>
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">No Tagihan</h3>
-                        <p class="font-mediumt- text-sm text-[#1F2937]">1234/TES/199827</p>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            {{ $this->latest_payment_transaction->transaction_number }}
+                        </p>
                     </div>
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">Metode Pembayaran</h3>
-                        <p class="font-mediumt- text-sm text-[#1F2937]">Bank BCA</p>
+                        <p class="font-mediumt- text-sm text-[#1F2937]">
+                            {{ $this->latest_payment_transaction->payment_method }}
+                        </p>
                     </div>
-                    <div class="">
+                    <div>
                         <h3 class="text-xs font-normal text-secondary-gray">Akun Virtual</h3>
                         <p class="text-sm font-medium text-[#1F2937]">1234552678882</p>
                     </div>
-                    <div class="">
+                    {{--
+                        <div class="">
                         <h3 class="text-xs font-normal text-secondary-gray">Batas Waktu Pembayaran</h3>
                         <p class="text-sm font-bold text-[#991B1B]" id="timer-modal">03:01:28</p>
-                    </div>
+                        </div>
+                    --}}
                 </div>
                 <hr class="mb-[29px] mt-4" />
                 <div class="flex h-full w-full flex-col items-end">
@@ -355,7 +393,7 @@
                             class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
                         >
                             <p>Harga</p>
-                            <p>Rp 250.000</p>
+                            <p>@currency($this->amount)</p>
                         </div>
                         <div
                             class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
