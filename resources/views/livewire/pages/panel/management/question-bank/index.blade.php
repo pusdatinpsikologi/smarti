@@ -45,6 +45,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $questionTypeModalState = false;
     public $questionTypeModalData;
 
+    public $question_type = [];
+    public $selected_question_type;
+
     public function boot(
         QuestionServices $questionService,
         MeasuringInstrumentService $measuringInstrumentService,
@@ -116,6 +119,41 @@ new #[Layout('layouts.app')] class extends Component {
                     : 0,
             ],
         ];
+
+        $this->question_type = [
+            (object) ['id' => 0, 'name' => 'Semua', 'type' => 'question_type'],
+            (object) [
+                'id' => 1,
+                'name' => 'Pilihan Ganda',
+                'type' => 'question-type',
+            ],
+            (object) [
+                'id' => 2,
+                'name' => 'Pilihan Ganda Bacaan',
+                'type' => 'question-type',
+            ],
+            (object) [
+                'id' => 3,
+                'name' => 'Essay',
+                'type' => 'question-type',
+            ],
+            (object) [
+                'id' => 4,
+                'name' => 'Most-Least',
+                'type' => 'question-type',
+            ],
+            (object) [
+                'id' => 5,
+                'name' => 'Skala Likert',
+                'type' => 'question-type',
+            ],
+        ];
+
+        $this->selected_question_type = (object) [
+            'id' => 0,
+            'name' => 'Semua',
+            'type' => 'question-type',
+        ];
     }
 
     #[On('changeTab')]
@@ -185,6 +223,23 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('measuring-instrument/create', navigate: true);
     }
 
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id)
+    {
+        $this->selected_question_type = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+            'type' => 'question_type',
+        ];
+
+        $this->list_of_question = $this->questionService->getAllQuestions(
+            $this->page,
+            $this->questionItemsPerPage,
+            null,
+            (int) $option_id === 0 ? null : $option_name,
+        );
+    }
+
     #[On('changeSelectedOption')]
     public function selectItemPerPage($value)
     {
@@ -211,6 +266,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->page,
                 $this->questionItemsPerPage,
                 $this->queryParamQuestion,
+                $this->selected_question_type->name === 'Semua' ? null : $this->selected_question_type->name,
             );
         }
 
@@ -264,9 +320,15 @@ new #[Layout('layouts.app')] class extends Component {
                         :is_card_filter="false"
                     />
                 </div>
-                <div class="" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox :selectedOption="'Semua'" :options="['semua', 'none']" />
-                </div>
+
+                @if ($this->tabSelected === 'questions_bank')
+                    <div class="w-56" x-data="{ isDropdownOpen: false }">
+                        <livewire:components.selectbox
+                            :data_source="$question_type"
+                            :selected_option="$selected_question_type->name"
+                        />
+                    </div>
+                @endif
             </div>
             @if ($this->tabSelected == 'questions_bank')
                 <x-buttons.primary-button
