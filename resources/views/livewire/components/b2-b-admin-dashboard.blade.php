@@ -87,7 +87,7 @@
         </div>
 
         <div class="flex w-full flex-col gap-y-[33px]">
-            @if ($isB2B)
+            @if ($isB2B || $isPractitioner)
                 <div class="w-full shrink-0">
                     <div class="mb-5 flex w-full items-end justify-between">
                         <div class="flex">
@@ -131,7 +131,7 @@
                                 <div class="flex gap-x-5">
                                     <p class="text-lg font-bold text-blue-ui">Rp 1.250.000</p>
                                     <span
-                                        class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-3xl pl-[6px] pr-[15px]"
+                                        class="flex items-center justify-center rounded-3xl bg-soft-yellow pl-[6px] pr-[15px] text-medium-chocolate"
                                     >
                                         <x-icon-hourglass class="mr-[5px]" />
                                         Menunggu Pembayaran
@@ -225,7 +225,7 @@
             @endif
         </div>
     </div>
-    {{-- modal --}}
+
     <div
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         x-bind:class="{
@@ -304,7 +304,7 @@
                 <div class="flex w-full justify-between">
                     <h1 class="text-2xl font-semibold text-[#1F2937]">Detail Transaksi</h1>
                     <span
-                        class="bg-soft-yellow text-medium-chocolate flex items-center justify-center rounded-3xl pl-[6px] pr-[15px]"
+                        class="flex items-center justify-center rounded-3xl bg-soft-yellow pl-[6px] pr-[15px] text-medium-chocolate"
                     >
                         <x-icon-hourglass class="mr-[5px]" />
                         Menunggu Pembayaran

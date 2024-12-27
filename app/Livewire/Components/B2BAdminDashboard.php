@@ -13,6 +13,7 @@ class B2BAdminDashboard extends Component
 
     public $isB2B;
     public $isB2C;
+    public $isPractitioner;
     public $isAvailable;
     public $username;
     public $latest_test;
@@ -30,7 +31,7 @@ class B2BAdminDashboard extends Component
 
     public function getLatestTest()
     {
-        if ($this->isB2B) {
+        if ($this->isB2B || $this->isPractitioner) {
             $this->latest_test = $this->dashboardService->getLatestDigitalPsychotest();
         }
 
@@ -41,7 +42,7 @@ class B2BAdminDashboard extends Component
 
     public function goToTestPage()
     {
-        if ($this->isB2B) {
+        if ($this->isB2B || $this->isPractitioner) {
             $this->redirectRoute('monitoring', navigate: true);
         }
 
@@ -62,7 +63,7 @@ class B2BAdminDashboard extends Component
 
     public function goToTestDetail($id)
     {
-        if ($this->isB2B) {
+        if ($this->isB2B || $this->isPractitioner) {
             $this->redirectRoute('digital-psychotest', navigate: true);
         }
 

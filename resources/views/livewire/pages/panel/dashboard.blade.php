@@ -15,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $psychologyRoles;
     public $B2BRoles;
     public $B2CRoles;
+    public $practitionerRole;
 
     public function boot()
     {
@@ -31,6 +32,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
 
         $this->B2CRoles = $this->userPermissionService->checkUserRole('B2C');
+
+        $this->practitionerRole = $this->userPermissionService->checkUserRole('Practitioner');
     }
 }; ?>
 
@@ -47,7 +50,11 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.psychology-u-i-dashboard />
     @endif
 
-    @if ($B2BRoles || $B2CRoles)
-        <livewire:components.b2-b-admin-dashboard :isB2C="$B2CRoles" :isB2B="$B2BRoles" />
+    @if ($B2BRoles || $B2CRoles || $practitionerRole)
+        <livewire:components.b2-b-admin-dashboard
+            :isB2C="$B2CRoles"
+            :isB2B="$B2BRoles"
+            :isPractitioner="$practitionerRole"
+        />
     @endif
 </div>
