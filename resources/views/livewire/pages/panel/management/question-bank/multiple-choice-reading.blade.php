@@ -58,14 +58,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->questionId = $id;
 
         $this->question = $this->questionService->getQuestionById($this->questionId);
-        dd($this->question);
         $this->questionCode = $this->question->code;
+
+        //dd($this->question);
 
         $this->updated_at = date_format(new DateTime($this->question->updated_at), 'd/m/y');
         $this->updated_by = $this->question->updated_by;
 
         $this->literature_title = $this->question->literature_title;
         $this->literature_content = $this->question->literature_content;
+        $this->question_content = $this->question->description;
 
         $this->questionLevel = [
             (object) [
@@ -93,12 +95,28 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->list_of_questions[] = (object) [
-            'level' => $this->selected_question_level->name,
-            'content' => $this->question_content,
-            'choice_type' => $this->selected_choice_type->name,
-            'inputs' => $this->inputs,
+        $this->selected_question_level = (object) [
+            'id' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'name' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'type' => 'question-level',
         ];
+
+        $this->choice_type = str_contains($this->question->choices->answer, 'private') ? 'Gambar' : 'Teks';
+
+        $this->selected_choice_type = (object) [
+            'id' => $this->choice_type,
+            'name' => $this->choice_type,
+            'type' => 'choice-type',
+        ];
+
+        foreach ($this->question->choices->items as $item) {
+            $this->inputs[] = (object) [
+                'id' => $item->id,
+                'text' => $item->text,
+                'image_url' => $item->image_url,
+                'checked' => $item->checked,
+            ];
+        }
     }
 
     public function addInput()
@@ -164,6 +182,97 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-tiptap-editor wire:model="literature_content"></x-tiptap-editor>
                 </div>
             </x-cards.project-group-card>
+
+            <x-cards.project-group-card
+                :classNames="['card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
+                :title="'Soal'"
+                :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
+            >
+                <div class="flex w-full flex-col gap-4">
+                    <div class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
+                        <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
+                            <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
+                            <livewire:components.selectbox
+                                :data_source="$questionLevel"
+                                :selected_option="$selected_question_level->name"
+                            />
+                        </div>
+                        <div class="w-full">
+                            <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
+                            <x-tiptap-editor wire:model="question_content"></x-tiptap-editor>
+                            <button class="absolute bottom-4 right-5" wire:click="checkContent">
+                                <x-icon-send class="text-secondary-gray" />
+                            </button>
+                        </div>
+                        <div class="flex w-full items-center justify-between">
+                            <div class="">
+                                <p class="text-lg font-semibold">Pilihan Jawaban</p>
+                                <p class="text-xs font-normal text-secondary-gray">
+                                    Jawaban benar dapat ditandai dengan memilih salah satu.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
+                                <p class="text-lg font-semibold">Tipe</p>
+
+                                <livewire:components.selectbox
+                                    :data_source="$choiceType"
+                                    :selected_option="$selected_choice_type->name"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="w-full">
+                            @foreach ($this->inputs as $index => $input)
+                                <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $index }}">
+                                    <input
+                                        type="checkbox"
+                                        wire:model.lazy="inputs.{{ $index }}.checked"
+                                        class="h-5 w-5 rounded accent-blue-ui"
+                                    />
+
+                                    <input
+                                        type="text"
+                                        wire:model.defer="inputs.{{ $index }}.text"
+                                        class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                                    />
+
+                                    @if ($index === count($this->inputs) - 1)
+                                        <x-buttons.primary-button
+                                            wire:click="addInput"
+                                            class="border-none bg-transparent"
+                                        >
+                                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                                        </x-buttons.primary-button>
+                                    @else
+                                        <x-buttons.primary-button
+                                            wire:click.prevent="removeInput({{ $index }})"
+                                            class="border-none bg-transparent"
+                                        >
+                                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
+                                        </x-buttons.primary-button>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </x-cards.project-group-card>
+
+            <div class="my-2 flex gap-2">
+                <x-buttons.primary-button
+                    class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                    wire:click="save"
+                >
+                    Simpan Soal Baru
+                </x-buttons.primary-button>
+
+                <button
+                    class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToDetailPage"
+                >
+                    Batal
+                </button>
+            </div>
         </div>
     </div>
 </div>
