@@ -750,7 +750,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->content,
             $formatted_package_price,
             $this->image,
-            $this->isTestPackage
+            $this->isTestPackage,
         );
 
         $this->projectService->createProject($new_project);
@@ -855,15 +855,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="grid grid-cols-12 gap-5">
                         <div class="col-span-4">
                             <p class="pl-4">{{ $company->name }}</p>
-                            <hr class="border-light-blue my-3" />
+                            <hr class="my-3 border-light-blue" />
                         </div>
                         <div class="col-span-4">
                             <p class="pl-4">{{ $company->pic_name }}</p>
-                            <hr class="border-light-blue my-3" />
+                            <hr class="my-3 border-light-blue" />
                         </div>
                         <div class="col-span-3">
                             <p class="pl-4">{{ $company->phone_number }}</p>
-                            <hr class="border-light-blue my-3" />
+                            <hr class="my-3 border-light-blue" />
                         </div>
                         <div class="pl-7" wire:click="deleteCompany({{ $index }})">
                             <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
@@ -905,7 +905,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="addStaff"
                         type="button"
                         :disabled="$this->selected_role->id === '' || $this->selected_access->id === '' || $this->selected_staff_UI->id === '' ? true : false"
-                        class="flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
+                        class="transition-300 flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
                     >
                         <x-icon-plus class="h-6 w-6" />
 
@@ -1030,7 +1030,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <p>{{ $this->selectedTest->title }}</p>
                 @endif
                 <button
-                    class="shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui"
+                    class="transition-300 shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                     wire:click="testModalHandler"
                 >
                     Pilih Tes
@@ -1315,7 +1315,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex items-center">
                                     <button
-                                        class="rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui"
+                                        class="transition-300 rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
                                         wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
                                         Pilih

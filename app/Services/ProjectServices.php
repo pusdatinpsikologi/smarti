@@ -6,6 +6,7 @@ use App\DTO\Projects\CreateProject;
 use App\Models\Company;
 use App\Models\Project;
 use App\Models\ScheduledTest;
+use App\Models\Test;
 use App\Models\TestPackage;
 use App\Models\User;
 use DateTime;
@@ -18,10 +19,10 @@ class ProjectServices
     public function getAllProjects($testStatus = null)
     {
         $project_query = Project::with(['companies', 'scheduledTests.tests'])
-            ->whereHas('scheduledTests.tests', function ($query) use ($testStatus) {
-                if ($testStatus) {
+            ->when($testStatus, function ($query) use ($testStatus) {
+                $query->whereHas('scheduledTests.tests', function ($query) use ($testStatus) {
                     $query->where('status', $testStatus);
-                }
+                });
             })
             ->get();
 
@@ -47,11 +48,49 @@ class ProjectServices
         return $list_of_project;
     }
 
+    public function getFilteredRolePermission($user_query, $role_name)
+    {
+        $filtered_role_permission = [];
+        foreach ($user_query as $user) {
+            foreach ($user->role_permission as $role_permission) {
+                if ($role_permission->role === $role_name) {
+                    $filtered_role_permission[] = (object) [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'role' => $role_permission->role,
+                        'access' => $role_permission->permission === 'view-project' ? 'Viewer' : 'Editor',
+                    ];
+                }
+            }
+        }
+        return $filtered_role_permission;
+    }
+
     public function getProjectById(string $projectId)
     {
-        $project_query = Project::with(['companies', 'users.roles', 'scheduledTests.tests'])
+        $project_query = Project::with([
+            'companies',
+            'users',
+            'scheduledTests.tests.subtests',
+            'scheduledTests.testPackages',
+        ])
             ->where('app_id', $projectId)
             ->first();
+
+        $user_role_permission = $project_query->users
+            ->map(function ($user) {
+                return (object) [
+                    'id' => $user->app_id,
+                    'name' => $user->name,
+                    'role_permission' => array_map(function ($role_permission) {
+                        return (object) [
+                            'role' => $role_permission['role'],
+                            'permission' => $role_permission['permission'],
+                        ];
+                    }, $user->pivot->role_permission),
+                ];
+            })
+            ->all();
 
         $project = (object) [
             'id' => $project_query->app_id,
@@ -68,39 +107,37 @@ class ProjectServices
                     ]
                 )
                 ->all(),
-            'list_of_staff' => collect($project_query->users()->distinct('user_id')->get())
-                ->transform(
-                    fn($user) => (object) [
-                        'id' => $user->app_id,
-                        'name' => $user->name,
-                        'roles' => collect($user->roles)
-                            ->transform(
-                                fn($role) => (object) [
-                                    'name' => $role->name,
-                                    'area' => $role->area,
-                                ]
-                            )
-                            ->filter(function ($role) {
-                                return $role->area === 'projects';
-                            })
-                            ->values()
-                            ->all(),
-                    ]
-                )
-                ->all(),
+            'is_collective' => $project_query->is_collective,
+            'list_of_project_manager' => $this->getFilteredRolePermission($user_role_permission, 'Manager Proyek'),
+            'list_of_psychology_user' => $this->getFilteredRolePermission($user_role_permission, 'Psikolog'),
+            'list_of_supervisor' => $this->getFilteredRolePermission($user_role_permission, 'Supervisor'),
+            'list_of_support' => $this->getFilteredRolePermission($user_role_permission, 'Support'),
             'list_of_scheduled_test' => collect($project_query->scheduledTests)
                 ->transform(
                     fn($scheduled_test) => (object) [
                         'id' => $scheduled_test->app_id,
                         'code' => $scheduled_test->code,
-                        'name' => $scheduled_test->tests->pluck('name')->first(),
+                        'title' => $scheduled_test->tests->pluck('name')->first(),
                         'description' => $scheduled_test->tests->pluck('description')->first(),
                         'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
+                        'totalQuestion' => $scheduled_test->tests
+                            ->pluck('subtests')
+                            ->first()
+                            ->sum(function ($subtest) {
+                                return $subtest->number_of_questions;
+                            }),
+                        'duration' => $scheduled_test->tests->pluck('duration')->first(),
+                        'date' => $scheduled_test->start_date,
                         'start_time' => $scheduled_test->start_date,
                         'end_time' => $scheduled_test->end_date,
                         'shift' => $scheduled_test->shift,
                         'price' => $scheduled_test->basic_price,
                         'status' => $scheduled_test->tests->first()->status,
+
+                        'test_package_description' =>
+                            $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->description,
+                        'test_package_price' =>
+                            $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->price,
                     ]
                 )
                 ->all(),
@@ -186,7 +223,8 @@ class ProjectServices
                 $new_scheduled_test->testPackages()->associate($new_test_package);
             }
 
-            $new_scheduled_test->tests()->attach($scheduled_test->id);
+            $test_id = Test::whereCuid($scheduled_test->id)->first();
+            $new_scheduled_test->tests()->attach($test_id);
             $new_project->scheduledTests()->attach($new_scheduled_test->id);
         }
 
@@ -203,54 +241,60 @@ class ProjectServices
         if (isset($formdata->list_of_project_manager)) {
             foreach ($formdata->list_of_project_manager as $project_manager) {
                 $user = User::whereCuid($project_manager->id)->firstOrFail();
-                $role = Role::findByName('Manager Proyek');
-                $permission = Permission::findByName(
-                    $project_manager->access === 'Editor' ? 'edit-project' : 'view-project'
-                );
-                $role->givePermissionTo($permission);
-                $user->assignRole($role);
 
-                $new_project->users()->attach($user->id);
+                $new_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Manager Proyek',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
             }
         }
 
         if (isset($formdata->list_of_psychology_user)) {
             foreach ($formdata->list_of_psychology_user as $psychology_user) {
                 $user = User::whereCuid($psychology_user->id)->firstOrFail();
-                $role = Role::findByName('Psikolog');
-                $permission = Permission::findByName(
-                    $psychology_user->access === 'Editor' ? 'edit-project' : 'view-project'
-                );
-                $role->givePermissionTo($permission);
-                $user->assignRole($role);
 
-                $new_project->users()->attach($user->id);
+                $new_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Psikolog',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
             }
         }
 
         if (isset($formdata->list_of_supervisor)) {
             foreach ($formdata->list_of_supervisor as $supervisor) {
                 $user = User::whereCuid($supervisor->id)->firstOrFail();
-                $role = Role::findByName('Supervisor');
-                $permission = Permission::findByName(
-                    $supervisor->access === 'Editor' ? 'edit-project' : 'view-project'
-                );
-                $role->givePermissionTo($permission);
-                $user->assignRole($role);
 
-                $new_project->users()->attach($user->id);
+                $new_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Supervisor',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
             }
         }
 
         if (isset($formdata->list_of_support)) {
             foreach ($formdata->list_of_support as $support) {
                 $user = User::whereCuid($support->id)->firstOrFail();
-                $role = Role::findByName('Support');
-                $permission = Permission::findByName($support->access === 'Editor' ? 'edit-project' : 'view-project');
-                $role->givePermissionTo($permission);
-                $user->assignRole($role);
 
-                $new_project->users()->attach($user->id);
+                $new_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Support',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
             }
         }
 

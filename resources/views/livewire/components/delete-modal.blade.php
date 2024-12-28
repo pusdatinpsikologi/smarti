@@ -1,8 +1,10 @@
-<div class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/30 backdrop-blur-md">
+<div class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40">
     <div
         class="relative flex min-h-[307px] w-[400px] flex-col items-center justify-center gap-y-5 rounded-2xl bg-white p-10"
     >
-        <x-icon-x class="absolute right-5 top-5 cursor-pointer" wire:click="delete(true)" />
+        <div class="transition-300 absolute right-5 top-5 cursor-pointer rounded-full p-2 hover:bg-gray-200">
+            <x-icon-x class="h-5 w-5" wire:click="delete(true)" />
+        </div>
         <x-icon-rounded-warning-icon />
         <div class="text-center">
             <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">Hapus {{ $this->title }}</h1>
@@ -14,13 +16,13 @@
         </div>
         <div class="">
             <button
-                class="mr-4 rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm"
+                class="mr-4 rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100"
                 wire:click="delete(false)"
             >
                 Hapus
             </button>
             <button
-                class="rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white"
+                class="rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600"
                 wire:click="delete(true)"
             >
                 Batal
