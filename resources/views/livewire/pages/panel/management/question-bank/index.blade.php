@@ -357,7 +357,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-                                <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
+                                <x-icon-file-text class="h-[34px] w-[34px] text-[#000000]" />
                             </div>
                             <div
                                 @class([
@@ -374,11 +374,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
 
-                                <div
-                                    class="col-span-5 w-[400px] whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
-                                >
+                                <div class="col-span-5 w-[400px] whitespace-nowrap text-[20px] text-[#1F2937]">
                                     <p class="text-xs text-secondary-gray">Soal</p>
-                                    <div class="question-description">
+                                    <div class="question-description font-semibold">
                                         {!! $question->description !!}
                                     </div>
                                 </div>
@@ -427,52 +425,51 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full flex-col gap-y-[15px]">
                 @foreach ($this->list_of_measuring_instrument->measuring_instrument as $measuring_instrument)
                     <div
-                        class="h-fit w-full rounded-xl border odd:bg-soft-blue-sky even:bg-white hover:cursor-pointer"
+                        class="h-fit w-full rounded-xl border odd:bg-white even:bg-soft-blue-sky hover:cursor-pointer"
                         wire:key="{{ $measuring_instrument->id }}"
                         wire:click="redirectToMeasuringInstrumentDetailPage('{{ $measuring_instrument->id }}')"
                     >
                         <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                             <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-                                <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
+                                <x-icon-package class="h-[34px] w-[34px] text-[#000000]" />
                             </div>
-                            <div class="flex h-full w-full items-center overflow-hidden p-5">
-                                <div class="flex min-w-0 flex-1 gap-x-5">
-                                    <div class="h-full shrink-0 pr-[13px]">
-                                        <p
-                                            class="text-xs text-[#4e586d]"
-                                            class="min-w-[150px] text-xs text-secondary-gray"
-                                        >
-                                            Kode Alat Ukur
-                                        </p>
-                                        <p class="mt-px font-semibold text-[#1F2937]">
-                                            {{ $measuring_instrument->code }}
-                                        </p>
-                                    </div>
-                                    <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-                                        <p class="text-xs text-secondary-gray">Alat Ukur</p>
-                                        <p
-                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-[#1F2937]"
-                                        >
-                                            {{ $measuring_instrument->name }}
-                                        </p>
-                                    </div>
-                                    <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
-                                        <p class="text-xs text-secondary-gray">Total Soal</p>
-                                        <p class="mt-px font-semibold text-[#1F2937]">
-                                            {{ $measuring_instrument->total_question }}
-                                        </p>
-                                    </div>
-                                    <div class="h-full shrink-0 pr-[42px]">
-                                        <p class="min-w-[175px] text-xs text-secondary-gray">Update Terakhir</p>
-                                        <p class="mt-px font-semibold text-[#1F2937]">
+
+                            <div class="grid h-full w-full grid-cols-12 items-center px-5">
+                                <div class="col-span-2">
+                                    <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
+                                        Kode Alat Ukur
+                                    </p>
+                                    <p class="mt-px font-semibold text-[#1F2937]">
+                                        {{ $measuring_instrument->code }}
+                                    </p>
+                                </div>
+                                <div class="col-span-5 w-[400px] whitespace-nowrap">
+                                    <p class="text-xs text-secondary-gray">Alat Ukur</p>
+                                    <p class="truncate font-semibold">
+                                        {{ $measuring_instrument->name }}
+                                    </p>
+                                </div>
+                                <div class="col-span-2">
+                                    <p class="text-xs text-secondary-gray">Total Soal</p>
+                                    <p class="mt-px font-semibold text-[#1F2937]">
+                                        {{ $measuring_instrument->total_question }}
+                                    </p>
+                                </div>
+                                <div class="col-span-2">
+                                    <div class="w-[150px] whitespace-nowrap">
+                                        <p class="text-xs text-secondary-gray">Update Terakhir</p>
+                                        <p class="mt-px truncate font-semibold text-[#1F2937]">
+                                            {{ $measuring_instrument->updated_by }}
                                             {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>
                                     </div>
                                 </div>
-                                <x-icon-chevron-right
-                                    height="17"
-                                    class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
-                                />
+                                <div class="my-auto">
+                                    <x-icon-chevron-right
+                                        height="17"
+                                        class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -486,7 +483,6 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
     @endif
 
-    {{-- modal --}}
     @if ($this->questionTypeModalState)
         <div
             class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
