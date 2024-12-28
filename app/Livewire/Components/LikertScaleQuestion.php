@@ -425,17 +425,19 @@ class LikertScaleQuestion extends Component
         $settings = [];
         $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
 
-        $settings[] = (object) [
-            'level' => $this->selected_level->name,
-            'level_one_questions' => $this->level_one_questions,
-            'level_two_questions' => $this->level_two_questions,
-            'minimum_scale' => $this->selected_minimum_scale->name,
-            'maximum_scale' => $this->selected_maximum_scale->name,
-        ];
+        if (!$this->isScaleNameIsSame) {
+            $settings[] = (object) [
+                'level' => $this->selected_level->name,
+                'level_one_questions' => $this->level_one_questions,
+                'level_two_questions' => $this->level_two_questions,
+                'minimum_scale' => $this->selected_minimum_scale->name,
+                'maximum_scale' => $this->selected_maximum_scale->name,
+            ];
 
-        $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs);
-        $this->questionServices->createLikertScaleQuestion($newQuestion);
-        $this->redirectRoute('question-bank', navigate: true);
+            $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs);
+            $this->questionServices->createLikertScaleQuestion($newQuestion);
+            $this->redirectRoute('question-bank', navigate: true);
+        }
     }
 
     public function cancel()

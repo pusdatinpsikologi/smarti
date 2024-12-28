@@ -240,10 +240,11 @@ class MostLeastQuestion extends Component
     {
         $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
 
-        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
-
-        $this->questionServices->createMostLeastQuestion($newQuestion);
-        $this->redirectRoute('question-bank', navigate: true);
+        if (!$this->isScaleNameIsSame) {
+            $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
+            $this->questionServices->createMostLeastQuestion($newQuestion);
+            $this->redirectRoute('question-bank', navigate: true);
+        }
     }
 
     public function cancel()

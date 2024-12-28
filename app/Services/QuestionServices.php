@@ -493,6 +493,18 @@ class QuestionServices
             $question->literature_content = $question_query->literatures->content;
         }
 
+        if (str_contains($question->code, 'LS')) {
+            $question->likert_scale_settings = array_map(function ($item) {
+                return (object) [
+                    'level' => $item['level'],
+                    'minimum_scale' => $item['minimum_scale'],
+                    'maximum_scale' => $item['maximum_scale'],
+                    'level_one_questions' => $item['level_one_questions'],
+                    'level_two_questions' => $item['level_two_questions'],
+                ];
+            }, $question_query->settings);
+        }
+
         return $question;
     }
 }

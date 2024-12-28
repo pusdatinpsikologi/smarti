@@ -236,10 +236,10 @@ new #[Layout('layouts.app')] class extends Component {
                             class="flex h-full w-full cursor-pointer items-center p-5 hover:bg-[#FFFEF7]"
                             x-on:click="isCollapsed = ! isCollapsed"
                         >
-                            <p class="flex-1 text-xl font-semibold text-[#1F2937]">{{ $category->name }}</p>
+                            <p class="flex-1 text-base font-semibold text-[#1F2937]">{{ $category->name }}</p>
                             <div class="flex items-center">
                                 <x-icon-list-line class="mr-2" />
-                                <p class="mr-10">{{ $category->total_component }} Komponen</p>
+                                <p class="mr-10 text-base">{{ $category->total_component }} Komponen</p>
                                 <div
                                     class="transition-transform duration-500 ease-in-out"
                                     :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"
@@ -258,14 +258,14 @@ new #[Layout('layouts.app')] class extends Component {
                         x-show="isCollapsed"
                         wire:key="{{ $category->id }}"
                     >
-                        <div class="border-light-blue h-fit w-full rounded-xl border bg-[#D9ECFB] px-[30px] pt-[15px]">
+                        <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] px-[30px] pt-[15px]">
                             @foreach ($category->components as $component)
                                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                                     <div class="relative flex h-full flex-1 items-center">
                                         <p class="text-[15px] font-medium text-secondary-gray">
                                             {{ $component->name }}
                                         </p>
-                                        <div class="bg-light-blue absolute bottom-0 h-[1px] w-full"></div>
+                                        <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
                                     </div>
                                     <x-icon-eye class="text-[#1F2937]" />
                                     <x-icon-trash-2 class="text-solid-red" />

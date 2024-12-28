@@ -192,6 +192,10 @@ Route::middleware('auth')->group(function () {
             ->name('question/{id}/update/most-least')
             ->middleware('permission:view-question-bank');
 
+        Volt::route('question/{id}/update/likert-scale', 'pages.panel.management.question-bank.likert-scale')
+            ->name('question/{id}/update/likert-scale')
+            ->middleware('permission:view-question-bank');
+
         Volt::route('question/{type}/create', 'pages.panel.management.question-bank.create')
             ->name('question/{type}/create')
             ->middleware('permission:view-question-bank');

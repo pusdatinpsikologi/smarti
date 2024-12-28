@@ -3,7 +3,7 @@
         @foreach ($this->tab as $item)
             <button
                 wire:click="changeTab('{{ $item->key }}')"
-                class="{{ $this->tabChecker($item->key, 'text-blue-ui border-blue-ui') }} relative -mb-0.5 flex items-center border-b-2 px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
+                class="{{ $this->tabChecker($item->key, 'text-blue-ui border-blue-ui') }} transition-300 relative -mb-0.5 flex items-center border-b-2 px-[22px] pb-2 text-[14px] font-medium xl:text-[16px]"
             >
                 <x-dynamic-component
                     :stroke-width="1.5"
