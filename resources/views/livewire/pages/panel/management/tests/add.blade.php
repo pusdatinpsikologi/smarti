@@ -103,7 +103,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Tes',
+                'name' => 'Tes Psikologi',
                 'icon' => 'file-text',
                 'is_current_page' => false,
             ],
@@ -371,6 +371,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->addTotalScore($this->list_of_component[$this->component_id]->subtest->score_maximum);
 
         $this->list_of_component[$this->component_id] = $selected_test_component;
+        dd($this->list_of_component);
         $this->selectSubtestModal = false;
     }
 
@@ -504,6 +505,11 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->testService->createTest($new_test);
+        $this->redirectRoute('tests', navigate: true);
+    }
+
+    public function cancel()
+    {
         $this->redirectRoute('tests', navigate: true);
     }
 
@@ -757,11 +763,11 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
     </div>
-    <div class="mb-[182px]">
+    <div class="mb-5 flex gap-2">
         <x-buttons.primary-button
             type="button"
             wire:click="save"
-            class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+            class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
         >
             Simpan Tes Baru
         </x-buttons.primary-button>
@@ -769,13 +775,12 @@ new #[Layout('layouts.app')] class extends Component {
             type="button"
             :disabled="false"
             wire:click="cancel"
-            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+            class="transition-300 w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
         >
             Batal
         </x-buttons.primary-button>
     </div>
 
-    {{-- modal select subtest --}}
     @if ($this->selectSubtestModal)
         <div
             class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"

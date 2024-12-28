@@ -24,7 +24,17 @@
                         />
                     </figure>
                 @else
-                    <x-icon-development-modular />
+                    @if ($is_use_exsiting_image)
+                        <figure class="h-full w-full p-2">
+                            <img
+                                src="{{ $existing_image }}"
+                                alt="Existing Image"
+                                class="objecst-cover h-full w-full rounded-lg"
+                            />
+                        </figure>
+                    @else
+                        <x-icon-development-modular />
+                    @endif
                 @endif
             </div>
         @endif

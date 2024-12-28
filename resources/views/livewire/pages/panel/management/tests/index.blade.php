@@ -124,6 +124,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->redirectRoute('tests/add', navigate: true);
         }
     }
+
+    public function goToDetailPage($id)
+    {
+        $this->redirectRoute('tests/{id}/detail', $id, navigate: true);
+    }
 }; ?>
 
 <div>
@@ -146,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             <x-buttons.primary-button
-                class="shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white"
+                class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
                 wire:click="redirectToAddHandler"
             >
                 {{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}
@@ -182,12 +187,13 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     <div class="relative h-[225px] w-full">
                         @if ($test->status === 'activated')
-                            <div
-                                class="absolute right-3 top-3 flex items-center gap-x-[5px] rounded-2xl bg-smooth-green py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
+                            <x-badge
+                                name="{{__('Aktif')}}"
+                                class="absolute right-2 top-2 flex items-center gap-x-[5px] rounded-2xl border-smooth-green bg-smooth-green py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
+                                isUseIcon
                             >
-                                <x-icon-check class="h-[12px] w-[12px] text-tertiary-green" />
-                                Aktif
-                            </div>
+                                <x-icon-test-checklist class="m-auto h-4 w-4" />
+                            </x-badge>
                         @endif
 
                         <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />
@@ -201,13 +207,16 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="h-[1px] w-full bg-soft-grey"></div>
                         </div>
                         <div class="flex items-end gap-x-[10px]">
-                            <button class="rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui">
+                            <button
+                                wire:click='goToDetailPage("{{ $test->id }}")'
+                                class="transition-300 rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                            >
                                 Detil Tes
                             </button>
                             <button
                                 @class([
-                                    'rounded-lg px-3 py-2 text-[15px] font-semibold',
-                                    'bg-soft-red text-tertiary-red' => $test->status == 'activated',
+                                    'transition-300 rounded-lg px-3 py-2 text-[15px] font-semibold',
+                                    'bg-soft-red text-tertiary-red hover:bg-red-200' => $test->status == 'activated',
                                     'bg-smooth-green text-tertiary-green' => $test->status == 'deactivated',
                                 ])
                             >

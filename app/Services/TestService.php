@@ -27,7 +27,7 @@ class TestService
         $list_of_test = $test_query
             ->transform(function ($test) {
                 return (object) [
-                    'id' => $test->id,
+                    'id' => $test->app_id,
                     'name' => $test->name,
                     'description' => $test->description,
                     'status' => $test->status,
@@ -86,5 +86,57 @@ class TestService
             $new_test->subtests()->attach($subtest->id);
         }
         return $new_test;
+    }
+
+    public function getTestById($id)
+    {
+        $test_query = Test::with([
+            'subtests.measuringInstruments.questionCategories',
+            'subtests.testComponents',
+            'testCategories',
+        ])
+            ->whereCuid($id)
+            ->firstOrFail();
+
+        return (object) [
+            'id' => $test_query->app_id,
+            'name' => $test_query->name,
+            'description' => $test_query->description,
+            'type' => $test_query->type,
+            'thumbnail' => $test_query->thumbnail,
+            'duration' => $test_query->duration,
+            'is_show_test_result' => $test_query->is_show_test_result,
+            'is_use_camera' => $test_query->is_use_camera,
+            'total_questions' => $test_query->subtests->sum(function ($subtest) {
+                return $subtest->number_of_questions;
+            }),
+            'test_category_id' => $test_query->testCategories->app_id,
+            'subtests' => $test_query->subtests
+                ->transform(function ($subtest) {
+                    return (object) [
+                        'id' => $subtest->app_id,
+                        'title' => $subtest->title,
+                        'number_of_questions' => $subtest->number_of_questions,
+                        'duration' => $subtest->duration,
+                        'score_maximum' => $subtest->score_maximum,
+                        'is_random_answers' => $subtest->is_random_answers,
+                        'is_random_questions' => $subtest->is_random_questions,
+                        'is_back_to_previous_question' => $subtest->is_back_to_previous_question,
+                        'is_have_time_limit' => $subtest->is_have_time_limit,
+                        'number_of_easy_questions' => $subtest->number_of_easy_questions,
+                        'number_of_medium_questions' => $subtest->number_of_medium_questions,
+                        'number_of_hard_questions' => $subtest->number_of_hard_questions,
+                        'number_of_points' => $subtest->number_of_points,
+                        'measuring_instrument' => array_map(function ($measuring_instrument) {
+                            return (object) [
+                                'name' => $measuring_instrument->name,
+                                'type' => $measuring_instrument->questionCategories->type->value,
+                            ];
+                        }, $subtest->measuringInstruments->all()),
+                        'component_id' => $subtest->testComponents->id,
+                    ];
+                })
+                ->all(),
+        ];
     }
 }
