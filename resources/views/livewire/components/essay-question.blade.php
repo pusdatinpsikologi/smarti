@@ -1,16 +1,22 @@
-<div class="*:mb-5">
-    <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
+<div class="flex flex-col gap-5">
+    <div class="flex w-[175px] flex-col gap-2" x-data="{ isDropdownOpen: false }">
         <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
 
         <livewire:components.selectbox
             :data_source="$questionLevel"
             :selected_option="$selected_question_level->name"
         />
+        @if ($showLevelValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+        @endif
     </div>
 
-    <div class="relative w-full">
+    <div class="flex w-full flex-col gap-2">
         <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
         <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+        @if ($showContentValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+        @endif
     </div>
 
     <div class="w-full flex-col">
@@ -39,40 +45,35 @@
             </div>
         @endforeach
 
-        {{--
-            <div class="flex w-full items-center gap-x-[26px]">
-            <label
-            for="lock_questions"
-            class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-            >
-            <label
-            for="lock_questions"
-            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white shadow-md has-[:checked]:translate-x-full"
-            >
-            <input
-            type="checkbox"
-            class="hidden"
-            name="lock_questions"
-            id="lock_questions"
-            wire:model.live="isLockAnswer"
-            />
-            </label>
-            </label>
-            <input
-            type="text"
-            name="essay-answer"
-            placeholder="Deskripsikan Jawaban"
-            wire:model="answer"
-            {{ $this->isLockAnswer ? '' : 'disabled' }}
-            class="{{ $this->isLockAnswer ? 'text-secondary-gray' : 'bg-[#F8FAFC] text-medium-grey shadow-sm backdrop-blur-lg' }} mr-5 w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium"
-            />
-            </div>
-        --}}
+        @if ($showTextValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+        @endif
+
         <x-forms.input-error :messages="$errors->get('answer')" class="mt-2" />
     </div>
     <hr />
-    <button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="save">
-        Simpan Soal Baru
-    </button>
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
+    <div class="flex gap-2">
+        <x-buttons.primary-button
+            wire:click="save"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+            wire:loading.attr="disabled"
+        >
+            {{ __('Simpan Soal Baru') }}
+        </x-buttons.primary-button>
+
+        <x-buttons.primary-button
+            class="transition-300 h-fit px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            wire:click="cancel"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('content changed', () => {
+            Livewire.dispatch('content already changed');
+        });
+    </script>
+@endscript

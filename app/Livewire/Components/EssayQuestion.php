@@ -18,6 +18,10 @@ class EssayQuestion extends Component
     public $inputs = [];
     public $uniqueId = 0;
 
+    public $showLevelValidationMessage;
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
+
     public $selected_question_level;
 
     public function boot(QuestionServices $questionServices)
@@ -59,6 +63,15 @@ class EssayQuestion extends Component
             'id' => $option_id,
             'name' => $option_name,
         ];
+        $this->showLevelValidationMessage = false;
+    }
+
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->content !== null) {
+            $this->showContentValidationMessage = false;
+        }
     }
 
     public function addInput()
@@ -75,8 +88,33 @@ class EssayQuestion extends Component
         $this->inputs = array_values($this->inputs);
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->selected_question_level->id === '') {
+            $this->showLevelValidationMessage = true;
+            return false;
+        }
+
+        if ($this->content === null || $this->content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->text === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
     public function save()
     {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
         $newQuestion = new CreateEssay(
             $this->selected_question_level->name,
             $this->content,
