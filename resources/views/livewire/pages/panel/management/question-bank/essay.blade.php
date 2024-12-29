@@ -65,6 +65,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'type' => 'question-level',
             ],
             (object) [
+                'id' => 'Sedang',
+                'name' => 'Sedang',
+                'type' => 'question-level',
+            ],
+            (object) [
                 'id' => 'Susah',
                 'name' => 'Susah',
                 'type' => 'question-level',
@@ -72,14 +77,27 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_question_level = (object) [
-            'id' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
-            'name' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'id' => $this->getQuestionLevel($this->question->level),
+            'name' => $this->getQuestionLevel($this->question->level),
             'type' => 'question-level',
         ];
 
         $this->content = $this->question->description;
 
         $this->inputs = $this->getEssayAnswerInputs($this->question, $this->inputs);
+    }
+
+    public function getQuestionLevel($level)
+    {
+        if ($level === 'Easy') {
+            return 'Mudah';
+        }
+        if ($level === 'Medium') {
+            return 'Sedang';
+        }
+        if ($level === 'Hard') {
+            return 'Susah';
+        }
     }
 
     public function getEssayAnswerInputs($question, $inputs)

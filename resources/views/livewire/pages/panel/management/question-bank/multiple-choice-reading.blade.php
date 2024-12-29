@@ -2,8 +2,11 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use Livewire\Attributes\Locked;
 use App\Services\QuestionServices;
+use App\DTO\Questions\UpdateMultipleChoiceReading;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionService;
@@ -28,12 +31,18 @@ new #[Layout('layouts.app')] class extends Component {
     public $inputs = [];
     public $uniqueId = 0;
     public $questionUniqueId = 0;
-    public array $list_of_questions = [];
 
     public $questionType;
+
+    #[Validate]
     public $literature_title;
+
     public $literature_content;
     public $question_content;
+
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
+    public $showQuestionContentValidationMessage;
 
     public function boot()
     {
@@ -60,8 +69,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->question = $this->questionService->getQuestionById($this->questionId);
         $this->questionCode = $this->question->code;
 
-        //dd($this->question);
-
         $this->updated_at = date_format(new DateTime($this->question->updated_at), 'd/m/y');
         $this->updated_by = $this->question->updated_by;
 
@@ -73,6 +80,11 @@ new #[Layout('layouts.app')] class extends Component {
             (object) [
                 'id' => 'Mudah',
                 'name' => 'Mudah',
+                'type' => 'question-level',
+            ],
+            (object) [
+                'id' => 'Sedang',
+                'name' => 'Sedang',
                 'type' => 'question-level',
             ],
             (object) [
@@ -96,8 +108,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_question_level = (object) [
-            'id' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
-            'name' => $this->question->level === 'Easy' ? 'Mudah' : 'Susah',
+            'id' => $this->getQuestionLevel($this->question->level),
+            'name' => $this->getQuestionLevel($this->question->level),
             'type' => 'question-level',
         ];
 
@@ -119,6 +131,56 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function getQuestionLevel($level)
+    {
+        if ($level === 'Easy') {
+            return 'Mudah';
+        }
+        if ($level === 'Medium') {
+            return 'Sedang';
+        }
+        if ($level === 'Hard') {
+            return 'Sulit';
+        }
+    }
+
+    public function rules()
+    {
+        return [
+            'literature_title' => 'required',
+        ];
+    }
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    {
+        if ($selectbox_id === 'question-level') {
+            $this->selected_question_level = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'question-type') {
+            $this->selected_choice_type = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+    }
+
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->literature_content !== null) {
+            $this->showContentValidationMessage = false;
+        }
+
+        if ($this->question_content !== null) {
+            $this->showQuestionContentValidationMessage = false;
+        }
+    }
+
     public function addInput()
     {
         $this->inputs[] = (object) [
@@ -134,9 +196,56 @@ new #[Layout('layouts.app')] class extends Component {
         $this->inputs = array_values($this->inputs);
     }
 
+    public function clearAllQuestionValidationMessages()
+    {
+        $this->showQuestionContentValidationMessage = false;
+        $this->showTextValidationMessage = false;
+    }
+
+    public function checkIfAllInputValid()
+    {
+        $this->validate();
+
+        if ($this->literature_content === null || $this->literature_content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        if ($this->question_content === null || $this->question_content === '<p></p>') {
+            $this->showQuestionContentValidationMessage = true;
+            return false;
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->text === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
     public function save()
     {
-        dd($this->inputs);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+        $this->clearAllQuestionValidationMessages();
+
+        $new_multiple_choice_reading = new UpdateMultipleChoiceReading(
+            $this->questionId,
+            'Pilihan Ganda Bacaan',
+            $this->selected_question_level->name,
+            $this->literature_title,
+            $this->literature_content,
+            $this->selected_choice_type->name,
+            $this->question_content,
+            $this->inputs,
+            null,
+        );
+
+        $this->questionService->updateMultipleChoiceReadingQuestion($new_multiple_choice_reading);
+        $this->backToDetailPage();
     }
 
     public function backToDetailPage()
@@ -169,17 +278,28 @@ new #[Layout('layouts.app')] class extends Component {
                 :title="'Bacaan'"
                 :description="'Anda dapat memasukan text maupun gambar pada kontent bacaan'"
             >
-                <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
-                <input
-                    type="text"
-                    name="literature_title"
-                    wire:model="literature_title"
-                    autocomplete="off"
-                    class="w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium text-secondary-gray"
-                />
-                <div class="relative mt-5 w-full">
+                <div class="flex flex-col gap-2">
+                    <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
+                    <input
+                        type="text"
+                        name="literature_title"
+                        wire:model.live="literature_title"
+                        autocomplete="off"
+                        class="w-full flex-1 rounded-lg border border-soft-grey text-[15px] font-medium text-secondary-gray"
+                    />
+                    <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        @error('literature_title')
+                            {{ __('Silahkan isi') }}
+                        @enderror
+                    </span>
+                </div>
+
+                <div class="mt-5 flex w-full flex-col gap-2">
                     <p class="mb-[10px] text-sm font-semibold">Konten Bacaan</p>
                     <x-tiptap-editor wire:model="literature_content"></x-tiptap-editor>
+                    @if ($showContentValidationMessage)
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    @endif
                 </div>
             </x-cards.project-group-card>
 
@@ -197,12 +317,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 :selected_option="$selected_question_level->name"
                             />
                         </div>
-                        <div class="w-full">
+                        <div class="flex w-full flex-col gap-2">
                             <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
                             <x-tiptap-editor wire:model="question_content"></x-tiptap-editor>
-                            <button class="absolute bottom-4 right-5" wire:click="checkContent">
-                                <x-icon-send class="text-secondary-gray" />
-                            </button>
+                            @if ($showQuestionContentValidationMessage)
+                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                            @endif
                         </div>
                         <div class="flex w-full items-center justify-between">
                             <div class="">
@@ -253,6 +373,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     @endif
                                 </div>
                             @endforeach
+
+                            @if ($showTextValidationMessage)
+                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                    Silahkan isi jawaban yang masih kosong
+                                </p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -276,3 +402,11 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('content changed', () => {
+            Livewire.dispatch('content already changed');
+        });
+    </script>
+@endscript

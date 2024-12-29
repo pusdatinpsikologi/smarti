@@ -37,6 +37,11 @@ class EssayQuestion extends Component
                 'type' => 'question-level',
             ],
             (object) [
+                'id' => 'Sedang',
+                'name' => 'Sedang',
+                'type' => 'question-level',
+            ],
+            (object) [
                 'id' => 'Susah',
                 'name' => 'Susah',
                 'type' => 'question-level',

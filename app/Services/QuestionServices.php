@@ -9,6 +9,7 @@ use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateMultipleChoiceReading;
 use App\DTO\Questions\UpdateEssay;
 use App\DTO\Questions\UpdateMultipleChoice;
+use App\DTO\Questions\UpdateMultipleChoiceReading;
 use App\Enums\QuestionLevel;
 use App\Models\InterestAndCareerTest\InterestCareerDimension;
 use App\Models\InterestAndCareerTest\InterestCareerScale;
@@ -139,7 +140,7 @@ class QuestionServices
         if ($level === 'Mudah') {
             return QuestionLevel::EASY;
         }
-        if ($level === 'Menengah') {
+        if ($level === 'Sedang') {
             return QuestionLevel::MEDIUM;
         }
         if ($level === 'Susah') {
@@ -424,6 +425,52 @@ class QuestionServices
             $new_multiple_choice_question->literatures()->associate($new_literature);
             $new_multiple_choice_question->save();
         }
+
+        return $new_literature;
+    }
+
+    public function updateMultipleChoiceReadingQuestion(UpdateMultipleChoiceReading $formData)
+    {
+        $question_query = Question::with('literatures')
+            ->where('app_id', $formData->questionId)
+            ->first();
+
+        $new_literature = Literature::find($question_query->literatures->id);
+        $new_literature->title = $formData->literature_title;
+        $new_literature->content = $formData->literature_content;
+        $new_literature->save();
+
+        $mapped_choices = array_map(function ($item) use ($formData) {
+            return (object) [
+                'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
+                'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
+                'image_url' => null,
+                'checked' => $item->checked,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+            'answer' => implode(
+                ', ',
+                array_reduce(
+                    $mapped_choices,
+                    function ($carry, $item) {
+                        if ($item->checked) {
+                            $carry[] = $item->text;
+                        }
+                        return $carry;
+                    },
+                    []
+                )
+            ),
+        ];
+
+        $question_query->level = $this->getQuestionLevel($formData->questionLevel);
+        $question_query->description = $formData->description;
+        $question_query->attachment = $formData->attachment;
+        $question_query->choices = $choices;
+        $question_query->save();
 
         return $new_literature;
     }

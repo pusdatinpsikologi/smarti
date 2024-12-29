@@ -6,6 +6,7 @@ use App\DTO\Questions\CreateMultipleChoiceReading;
 use Livewire\Component;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 
 class MultipleChoiceReadingQuestion extends Component
 {
@@ -24,13 +25,21 @@ class MultipleChoiceReadingQuestion extends Component
     public array $list_of_questions = [];
 
     public $questionType;
+
+    #[Validate]
     public $literature_title;
+
     public $literature_content;
     public $question_content;
 
     public $image;
     public $dontWannaAddQuestion = true;
     public $isQuestionListReady = false;
+    public $showButtonForNewQuestion = false;
+
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
+    public $showQuestionContentValidationMessage;
 
     public function boot(QuestionServices $questionServices)
     {
@@ -43,6 +52,11 @@ class MultipleChoiceReadingQuestion extends Component
             (object) [
                 'id' => 'Mudah',
                 'name' => 'Mudah',
+                'type' => 'question-level',
+            ],
+            (object) [
+                'id' => 'Sedang',
+                'name' => 'Sedang',
                 'type' => 'question-level',
             ],
             (object) [
@@ -65,8 +79,6 @@ class MultipleChoiceReadingQuestion extends Component
             ],
         ];
 
-        $this->question = true;
-
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
@@ -86,6 +98,13 @@ class MultipleChoiceReadingQuestion extends Component
         ];
     }
 
+    public function rules()
+    {
+        return [
+            'literature_title' => 'required',
+        ];
+    }
+
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
@@ -101,6 +120,18 @@ class MultipleChoiceReadingQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+        }
+    }
+
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->literature_content !== null) {
+            $this->showContentValidationMessage = false;
+        }
+
+        if ($this->question_content !== null) {
+            $this->showQuestionContentValidationMessage = false;
         }
     }
 
@@ -128,6 +159,7 @@ class MultipleChoiceReadingQuestion extends Component
     {
         $this->dontWannaAddQuestion = false;
         $this->isQuestionListReady = false;
+        $this->showButtonForNewQuestion = false;
 
         $this->question = (object) [
             'id' => $this->questionUniqueId++,
@@ -163,19 +195,64 @@ class MultipleChoiceReadingQuestion extends Component
 
     public function addTemporaryQuestion()
     {
+        $question_is_valid = $this->checkIfQuestionIsValid();
+        if ($question_is_valid === false) {
+            return;
+        }
+
         $this->list_of_questions[] = (object) [
             'level' => $this->selected_question_level->name,
             'content' => $this->question_content,
             'choice_type' => $this->selected_choice_type->name,
             'inputs' => $this->inputs,
         ];
+
         $this->resetQuestionForm();
+        $this->clearAllQuestionValidationMessages();
+
         $this->dontWannaAddQuestion = true;
         $this->isQuestionListReady = true;
+        $this->showButtonForNewQuestion = true;
+    }
+
+    public function checkIfQuestionIsValid()
+    {
+        if ($this->question_content === null || $this->question_content === '<p></p>') {
+            $this->showQuestionContentValidationMessage = true;
+            return false;
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->text === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
+    public function clearAllQuestionValidationMessages()
+    {
+        $this->showQuestionContentValidationMessage = false;
+        $this->showTextValidationMessage = false;
+    }
+
+    public function checkIfAllInputValid()
+    {
+        $this->validate();
+
+        if ($this->literature_content === null || $this->literature_content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
     }
 
     public function save()
     {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
         $new_multiple_choice_reading = new CreateMultipleChoiceReading(
             $this->questionType,
             $this->literature_title,
