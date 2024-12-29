@@ -6,7 +6,6 @@ use App\DTO\Questions\CreateMultipleChoice;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
-use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
 
 class MultipleChoiceQuestion extends Component
@@ -16,10 +15,10 @@ class MultipleChoiceQuestion extends Component
     private $questionService;
 
     public $inputs = [];
-    public $uniqueId = 0;
 
-    #[Validate]
     public $content;
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
 
     public $attachment;
     public $questionType;
@@ -79,7 +78,6 @@ class MultipleChoiceQuestion extends Component
         ];
 
         $this->inputs[] = (object) [
-            'id' => $this->uniqueId++,
             'text' => '',
             'image' => '',
             'checked' => false,
@@ -119,6 +117,10 @@ class MultipleChoiceQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            if ($this->selected_question_type->name === 'Gambar' && $this->content !== null) {
+                $this->reset('content');
+            }
         }
 
         if ($selectbox_id === 'choice-type') {
@@ -132,7 +134,6 @@ class MultipleChoiceQuestion extends Component
     public function addInput()
     {
         $this->inputs[] = (object) [
-            'id' => $this->uniqueId++,
             'text' => '',
             'image' => '',
             'checked' => false,
@@ -143,21 +144,6 @@ class MultipleChoiceQuestion extends Component
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
-    }
-
-    public function rules()
-    {
-        return [
-            'questionLevel' => 'required',
-            'content' => 'required',
-        ];
-    }
-
-    protected function messages()
-    {
-        return [
-            'content.required' => 'Silahkan isi',
-        ];
     }
 
     #[On('the thumbnail is not empty')]
@@ -174,10 +160,45 @@ class MultipleChoiceQuestion extends Component
         }, $this->inputs);
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->content === null || $this->content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_choice_type->name === 'Teks') {
+            foreach ($this->inputs as $input) {
+                if ($input->text === '') {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+    }
+
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->content !== null) {
+            $this->showContentValidationMessage = false;
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showContentValidationMessage = false;
+        $this->showTextValidationMessage = false;
+    }
+
     public function save()
     {
-        $this->validate();
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
 
+        $this->clearAllValidationMessages();
         if ($this->selected_question_type->name === 'Gambar') {
             $this->dispatch('please upload question image');
         }
@@ -192,10 +213,15 @@ class MultipleChoiceQuestion extends Component
             $this->questionType,
             $this->selected_choice_type->name,
             $this->inputs,
-            '/private/questions/' . $this->attachment ?? null
+            $this->attachment !== null ? '/private/questions/' . $this->attachment : null
         );
 
         $this->questionService->createMultipleChoiceQuestion($newQuestion);
+        $this->redirectRoute('question-bank', navigate: true);
+    }
+
+    public function cancel()
+    {
         $this->redirectRoute('question-bank', navigate: true);
     }
 

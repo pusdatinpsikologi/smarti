@@ -263,14 +263,14 @@ new #[Layout('layouts.app')] class extends Component {
                     class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                     wire:click="save"
                 >
-                    Simpan Soal Baru
+                    {{ __('Simpan Soal Baru') }}
                 </x-buttons.primary-button>
 
                 <button
                     class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                     wire:click="backToDetailPage"
                 >
-                    Batal
+                    {{ __('Batal') }}
                 </button>
             </div>
         </div>

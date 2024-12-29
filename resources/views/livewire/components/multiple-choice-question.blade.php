@@ -1,4 +1,4 @@
-<div class="*:mb-5">
+<div class="flex flex-col gap-5">
     <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
         <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
 
@@ -37,8 +37,12 @@
     @endif
 
     @if ($selected_question_type->id === 'Teks')
-        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-        <x-forms.input-error :messages="$errors->get('content')" class="mt-2" />
+        <div class="flex flex-col gap-2">
+            <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+            @if ($showContentValidationMessage)
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+            @endif
+        </div>
     @endif
 
     @if ($selected_question_type->id === 'Gambar')
@@ -75,7 +79,7 @@
     @if ($selected_choice_type->id === 'Teks')
         <div class="w-full">
             @foreach ($inputs as $index => $input)
-                <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
+                <div class="mb-2 flex items-center space-x-2" wire:key="inputs.{{ $index }}">
                     <input
                         type="checkbox"
                         wire:model.lazy="inputs.{{ $index }}.checked"
@@ -102,6 +106,10 @@
                     @endif
                 </div>
             @endforeach
+
+            @if ($showTextValidationMessage)
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+            @endif
         </div>
     @endif
 
@@ -176,9 +184,28 @@
         @endforeach
     @endif
 
-    <x-buttons.primary-button class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white" wire:click="save">
-        Simpan Soal Baru
-    </x-buttons.primary-button>
+    <div class="flex gap-2">
+        <x-buttons.primary-button
+            wire:click="save"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+            wire:loading.attr="disabled"
+        >
+            {{ __('Simpan Soal Baru') }}
+        </x-buttons.primary-button>
 
-    <button class="ml-[10px] h-fit px-3 py-2 text-[15px] text-secondary-gray">Batal</button>
+        <x-buttons.primary-button
+            class="transition-300 h-fit px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            wire:click="cancel"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('content changed', () => {
+            Livewire.dispatch('content already changed');
+        });
+    </script>
+@endscript
