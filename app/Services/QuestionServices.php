@@ -7,6 +7,7 @@ use App\DTO\Questions\CreateLikertScale;
 use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateMultipleChoiceReading;
+use App\DTO\Questions\UpdateMultipleChoice;
 use App\Enums\QuestionLevel;
 use App\Models\InterestAndCareerTest\InterestCareerDimension;
 use App\Models\InterestAndCareerTest\InterestCareerScale;
@@ -319,6 +320,44 @@ class QuestionServices
         ]);
 
         return $new_multiple_choice_question;
+    }
+
+    public function updateMultipleChoiceQuestion(UpdateMultipleChoice $formData): Question
+    {
+        $mapped_choices = array_map(function ($item) use ($formData) {
+            return (object) [
+                'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
+                'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
+                'image_url' => $formData->choiceType === 'Teks' ? null : $item->image,
+                'checked' => $item->checked,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+            'answer' => implode(
+                ', ',
+                array_reduce(
+                    $mapped_choices,
+                    function ($carry, $item) {
+                        if ($item->checked) {
+                            $carry[] = $item->text;
+                        }
+                        return $carry;
+                    },
+                    []
+                )
+            ),
+        ];
+
+        $selected_question = Question::whereCuid($formData->questionId)->first();
+        $selected_question->level = $this->getQuestionLevel($formData->questionLevel);
+        $selected_question->description = $formData->description;
+        $selected_question->attachment = $formData->attachment;
+        $selected_question->choices = $choices;
+        $selected_question->save();
+
+        return $selected_question;
     }
 
     public function generateLiteratureCode(): string

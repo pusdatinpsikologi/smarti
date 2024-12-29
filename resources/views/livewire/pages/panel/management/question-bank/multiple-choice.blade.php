@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
+use App\DTO\Questions\UpdateMultipleChoice;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionService;
@@ -15,11 +16,16 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public $questionCode;
 
+    public $attachment;
+
     public $breadcrumbs = [];
     public $question;
     public $updated_at;
     public $updated_by;
     public $content;
+
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
 
     public $questionLevel = [];
     public $selected_question_level;
@@ -110,6 +116,17 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    {
+        if ($selectbox_id === 'question-level') {
+            $this->selected_question_level = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+    }
+
     public function addInput()
     {
         $this->inputs[] = (object) [
@@ -126,9 +143,58 @@ new #[Layout('layouts.app')] class extends Component {
         $this->inputs = array_values($this->inputs);
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->content === null || $this->content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_choice_type->name === 'Teks') {
+            foreach ($this->inputs as $input) {
+                if ($input->text === '') {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+    }
+
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->content !== null) {
+            $this->showContentValidationMessage = false;
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showContentValidationMessage = false;
+        $this->showTextValidationMessage = false;
+    }
+
     public function save()
     {
-        dd($this->inputs);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
+        $this->clearAllValidationMessages();
+
+        $newQuestion = new UpdateMultipleChoice(
+            $this->questionId,
+            $this->selected_question_level->name,
+            $this->content ?? '',
+            'Pilihan Ganda',
+            $this->selected_choice_type->name,
+            $this->inputs,
+            $this->attachment !== null ? '/private/questions/' . $this->attachment : null,
+        );
+
+        $this->questionService->updateMultipleChoiceQuestion($newQuestion);
+        $this->backToDetailPage();
     }
 
     #[On('back to previous page')]
@@ -176,27 +242,19 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-sm font-semibold">Konten Soal</p>
 
                 @if ($this->question->description !== '')
-                    <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                    <div class="flex flex-col gap-2">
+                        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+
+                        @if ($showContentValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                        @endif
+                    </div>
                 @endif
             </div>
 
-            <div class="flex justify-between">
-                <div>
-                    <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
-                    <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
-                </div>
-
-                <div class="flex gap-5">
-                    <p class="my-auto text-[14px] font-semibold">Tipe</p>
-                    <div class="w-[140px]">
-                        <livewire:components.selectbox
-                            :data_source="$choiceType"
-                            :selected_option="$selected_choice_type->name"
-                            :isUseIcon="true"
-                            :disabled="$this->selected_question_level->id === ''"
-                        />
-                    </div>
-                </div>
+            <div>
+                <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
+                <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
             </div>
 
             <hr />
@@ -230,8 +288,13 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endforeach
 
+            @if ($showTextValidationMessage)
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+            @endif
+
             <div class="my-2 flex gap-2">
                 <x-buttons.primary-button
+                    wire:loading.attr="disabled"
                     class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                     wire:click="save"
                 >
@@ -240,7 +303,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <x-buttons.primary-button
                     class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="cancel"
+                    wire:click="backToDetailPage"
                 >
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
@@ -248,3 +311,11 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('content changed', () => {
+            Livewire.dispatch('content already changed');
+        });
+    </script>
+@endscript

@@ -6,7 +6,7 @@
     {{
         $attributes->merge([
             'type' => 'submit',
-            'class' => 'items-center gap-x-2 rounded-lg border border-none font-semibold disabled:pointer-events-none disabled:opacity-50',
+            'class' => 'items-center gap-x-2 rounded-lg border  font-semibold disabled:pointer-events-none disabled:opacity-50',
         ])
     }}
     @if ($disabled) disabled @endif
