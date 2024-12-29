@@ -7,6 +7,7 @@ use App\DTO\Questions\CreateLikertScale;
 use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateMultipleChoiceReading;
+use App\DTO\Questions\UpdateEssay;
 use App\DTO\Questions\UpdateMultipleChoice;
 use App\Enums\QuestionLevel;
 use App\Models\InterestAndCareerTest\InterestCareerDimension;
@@ -451,6 +452,30 @@ class QuestionServices
         ]);
 
         return $new_essay_question;
+    }
+
+    public function updateEssayQuestion(UpdateEssay $formData): Question
+    {
+        $number_of_key_answers = count($formData->choices);
+
+        $single_answer = $formData->choices[0]->text;
+
+        $multiple_key_answer = array_map(function ($item) {
+            return $item->text;
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => null,
+            'answer' => $number_of_key_answers === 1 ? $single_answer : $multiple_key_answer,
+        ];
+
+        $selected_question = Question::whereCuid($formData->questionId)->first();
+        $selected_question->level = $this->getQuestionLevel($formData->questionLevel);
+        $selected_question->description = $formData->description;
+        $selected_question->choices = $choices;
+        $selected_question->save();
+
+        return $selected_question;
     }
 
     public function createMostLeastQuestion(CreateMostLeast $formData): Question

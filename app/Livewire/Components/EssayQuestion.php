@@ -10,7 +10,6 @@ use App\Services\QuestionServices;
 class EssayQuestion extends Component
 {
     private $questionService;
-    public $isLockAnswer;
     public $questionLevel;
     public $content;
     public $questionType;

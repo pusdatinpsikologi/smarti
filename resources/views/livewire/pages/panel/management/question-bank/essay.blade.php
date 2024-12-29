@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
+use App\DTO\Questions\UpdateEssay;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionService;
@@ -22,12 +23,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $questionLevel;
     public $content;
-    public $questionType;
 
     public $inputs = [];
-    public $uniqueId = 0;
 
     public $selected_question_level;
+    public $question_index = 0;
+
+    public $showContentValidationMessage;
+    public $showTextValidationMessage;
 
     public function boot()
     {
@@ -85,11 +88,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         if (is_array($answer)) {
             foreach ($this->question->choices->answer as $index => $answer) {
+                $this->question_index = $index;
                 $inputs[] = (object) [
-                    'id' => $index,
+                    'id' => $this->question_index,
                     'text' => $answer,
                 ];
             }
+            return $inputs;
         }
 
         if (is_string($answer)) {
@@ -97,9 +102,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $answer,
                 'text' => $answer,
             ];
+            return $inputs;
         }
-
-        return $inputs;
     }
 
     #[On('option name changed')]
@@ -111,10 +115,18 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
+    #[On('content already changed')]
+    public function checkContentUpdate()
+    {
+        if ($this->content !== null) {
+            $this->showContentValidationMessage = false;
+        }
+    }
+
     public function addInput()
     {
         $this->inputs[] = (object) [
-            'id' => $this->uniqueId++,
+            'id' => $this->question_index + 1,
             'text' => '',
         ];
     }
@@ -131,9 +143,43 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectIntended('/question-bank', navigate: true);
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->selected_question_level->id === '') {
+            $this->showLevelValidationMessage = true;
+            return false;
+        }
+
+        if ($this->content === null || $this->content === '<p></p>') {
+            $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->text === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
     public function save()
     {
-        dd($this->inputs);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
+        $newQuestion = new UpdateEssay(
+            $this->questionId,
+            $this->selected_question_level->name,
+            $this->content,
+            'Essay',
+            $this->inputs,
+        );
+
+        $this->questionService->updateEssayQuestion($newQuestion);
+        $this->backToDetailPage();
     }
 
     public function backToDetailPage()
@@ -168,11 +214,11 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </div>
 
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-2">
                 <p class="text-sm font-semibold">Konten Soal</p>
-
-                @if ($this->question->description !== '')
-                    <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                @if ($showContentValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                 @endif
             </div>
 
@@ -184,7 +230,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <input
                             type="text"
                             wire:model.defer="inputs.{{ $index }}.text"
-                            placeholder="{{ __('Deskripsikan Jawaban') }}"
                             class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
                         />
 
@@ -206,7 +251,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endforeach
 
-                <x-forms.input-error :messages="$errors->get('answer')" class="mt-2" />
+                @if ($showTextValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        Silahkan isi jawaban yang masih kosong
+                    </p>
+                @endif
             </div>
 
             <div class="my-2 flex gap-2">
@@ -227,3 +276,11 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('content changed', () => {
+            Livewire.dispatch('content already changed');
+        });
+    </script>
+@endscript

@@ -48,8 +48,6 @@
         @if ($showTextValidationMessage)
             <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
         @endif
-
-        <x-forms.input-error :messages="$errors->get('answer')" class="mt-2" />
     </div>
     <hr />
     <div class="flex gap-2">
