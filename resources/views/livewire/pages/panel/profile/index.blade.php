@@ -52,7 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
-                'arrayToCount' => [31],
+                'total_data' => 0,
             ],
             (object) [
                 'key' => 'share',
@@ -61,7 +61,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
-                'arrayToCount' => [31],
+                'total_data' => 0,
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;

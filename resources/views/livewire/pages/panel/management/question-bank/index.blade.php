@@ -103,7 +103,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => ! empty($this->list_of_question->total_question)
+                'total_data' => ! empty($this->list_of_question->total_question)
                     ? $this->list_of_question->total_question
                     : 0,
             ],
@@ -114,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => ! empty($this->list_of_measuring_instrument->total_measuring_instrument)
+                'total_data' => ! empty($this->list_of_measuring_instrument->total_measuring_instrument)
                     ? $this->list_of_measuring_instrument->total_measuring_instrument
                     : 0,
             ],
@@ -268,6 +268,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->queryParamQuestion,
                 $this->selected_question_type->name === 'Semua' ? null : $this->selected_question_type->name,
             );
+            $this->tab[0]->total_data = $this->list_of_question->total_question;
         }
 
         if ($this->tabSelected === 'measuring_instruments') {
@@ -278,6 +279,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->measuringInstrumentItemsPerPage,
                 $this->queryParamMeasuringInstrument,
             );
+            $this->tab[1]->total_data = $this->list_of_measuring_instrument->total_measuring_instrument;
         }
     }
 }; ?>

@@ -11,14 +11,15 @@ use App\Models\TestPackage;
 use App\Models\User;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class ProjectServices
 {
-    public function getAllProjects($testStatus = null)
+    public function getAllProjects($query_params = null, $testStatus = null)
     {
         $project_query = Project::with(['companies', 'scheduledTests.tests'])
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
             ->when($testStatus, function ($query) use ($testStatus) {
                 $query->whereHas('scheduledTests.tests', function ($query) use ($testStatus) {
                     $query->where('status', $testStatus);

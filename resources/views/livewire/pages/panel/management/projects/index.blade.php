@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use App\Services\ProjectServices;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -13,12 +14,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $list_of_project;
     public $tab;
-    public $pageData = [];
     public $tabSelected;
 
-    public $searchFailed = false;
-
-    public $statusCount;
+    #[Url(as: 'q')]
+    public $query_params;
 
     public function boot(ProjectServices $projectService)
     {
@@ -29,6 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->list_of_project = $this->projectService->getAllProjects();
 
+        $this->total_active_project = count($this->list_of_project);
         $this->tab = [
             (object) [
                 'key' => 'all',
@@ -43,7 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => count($this->list_of_project),
+                'total_data' => count($this->list_of_project),
             ],
         ];
         $this->tabSelected = $this->tab[0]->key;
@@ -52,6 +52,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
+        $this->query_params = $query;
+        $this->list_of_project = $this->projectService->getAllProjects($this->query_params);
+
+        if ($this->tabSelected === 'active') {
+            $this->tab[1]->total_data = count($this->list_of_project);
+        }
     }
 
     #[On('changeTab')]
@@ -61,7 +67,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
 
         if ($this->tabSelected === 'active') {
-            $this->list_of_project = $this->projectService->getAllProjects('activated');
+            $this->list_of_project = $this->projectService->getAllProjects(null, 'activated');
         }
     }
 
@@ -77,16 +83,27 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
-    @if (count($this->list_of_project) > 0)
-        <hgroup>
-            <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
-            <div class="flex items-center justify-center">
-                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
-            </div>
-        </hgroup>
+    <hgroup>
+        <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
+        <div class="flex items-center justify-center">
+            <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+        </div>
+    </hgroup>
 
-        <main class="flex flex-col gap-[30px]">
-            <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
+    <main class="flex flex-col gap-[30px]">
+        <livewire:components.search placeholder="{{ __('Cari Proyek') }}" />
+        @if (count($this->list_of_project) == 0)
+            <div class="flex h-full items-center justify-center">
+                <x-flex-empty-data-ui
+                    :message="'Anda belum memiliki Paket Tes Psikologi'"
+                    :icon="'frown-box'"
+                    :btnMsg="'Buat Paket Tes Baru'"
+                    :btnLink="'/projects/add'"
+                />
+            </div>
+        @endif
+
+        @if (count($this->list_of_project) > 0)
             <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
                 @foreach ($this->list_of_project as $project)
                     <div
@@ -140,15 +157,6 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
             </div>
-        </main>
-    @else
-        <div class="flex h-full items-center justify-center">
-            <x-flex-empty-data-ui
-                :message="'Anda belum memiliki Paket Tes Psikologi'"
-                :icon="'frown-box'"
-                :btnMsg="'Buat Paket Tes Baru'"
-                :btnLink="'/projects/add'"
-            />
-        </div>
-    @endif
+        @endif
+    </main>
 </div>

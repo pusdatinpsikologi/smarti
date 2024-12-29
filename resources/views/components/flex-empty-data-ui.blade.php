@@ -5,7 +5,7 @@
     'btnLink',
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-1 flex-col items-center gap-y-[50px] py-[10px]']) }}>
+<div {{ $attributes->merge(['class' => 'flex flex-1 flex-col items-center gap-y-10 py-[10px]']) }}>
     <p class="text-xl font-normal text-secondary-gray">
         {{ $message }}
     </p>

@@ -42,7 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => count($this->allTestAvailable),
+                'total_data' => count($this->allTestAvailable),
             ],
             (object) [
                 'key' => 'done',
@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => count($this->allTestDone),
+                'total_data' => count($this->allTestDone),
             ],
         ];
 
@@ -83,9 +83,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($this->tabSelected === 'available on condition') {
             $this->myTests = $this->testService->getMyTest('available on condition', $query);
+            $this->tab[0]->total_data = count($this->myTests);
         }
         if ($this->tabSelected === 'done') {
             $this->myTests = $this->testService->getMyTest('done', $query);
+            $this->tab[1]->total_data = count($this->myTests);
         }
     }
 

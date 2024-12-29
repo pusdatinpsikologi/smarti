@@ -40,8 +40,10 @@ class B2BAdminDashboard extends Component
     {
         if ($this->isB2B || $this->isPractitioner) {
             $this->latest_payment_transaction = $this->testPaymentService->getLatestCompanyPurchasedTest();
-            $this->amount = $this->latest_payment_transaction->total_amount;
-            $this->amount_with_tax = $this->amount / 10;
+            if ($this->latest_payment_transaction !== null) {
+                $this->amount = $this->latest_payment_transaction->total_amount;
+                $this->amount_with_tax = $this->amount / 10;
+            }
         }
     }
 

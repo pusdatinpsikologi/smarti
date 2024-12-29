@@ -60,7 +60,7 @@ class MyTestServices
         $purchased_test_query = PurchasedTestUser::with(['purchasedTest.scheduledTests.users', 'testFeedback'])
             ->whereHas('purchasedTest', function ($query) use ($query_params) {
                 if ($query_params) {
-                    $query->where('name', $query_params);
+                    $query->whereLike('name', '%' . $query_params . '%');
                 }
             })
             ->where('user_id', Auth::user()->id)

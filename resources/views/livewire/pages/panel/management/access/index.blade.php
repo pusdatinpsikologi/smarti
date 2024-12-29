@@ -61,7 +61,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
-                'arrayToCount' => $this->list_of_companies->total_company,
+                'total_data' => $this->list_of_companies->total_company,
             ],
         ];
 
@@ -139,13 +139,15 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     public function searchCompany(string $query)
     {
-        $this->list_of_companies = $this->companyService->searchCompany($query);
+        if ($this->tabSelected === 'perusahaan') {
+            $this->list_of_companies = $this->companyService->searchCompany($query);
+            $this->tab[1]->total_data = $this->list_of_companies->total_company;
+        }
     }
 
     #[On('paginate item')]
     public function setPage($page)
     {
-        // Mengubah halaman saat ini
         $this->currentPage = $this->list_of_psychology_ui->current_page;
     }
 }; ?>

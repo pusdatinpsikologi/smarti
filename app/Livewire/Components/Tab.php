@@ -11,15 +11,11 @@ class Tab extends Component
     public $tabSelected;
 
     #[Reactive]
-    public $totalData;
-
     public $tab;
-    public $noCounter = false;
 
-    public function render()
+    public function changeTab($tab)
     {
-        // $this->tabSelected = $this->tab[0]->key;
-        return view('livewire.components.tab');
+        $this->dispatch('changeTab', $tab);
     }
 
     public function tabChecker($condition, $returnValue, $default = '')
@@ -29,8 +25,9 @@ class Tab extends Component
         }
         return $default;
     }
-    public function changeTab($tab)
+
+    public function render()
     {
-        $this->dispatch('changeTab', $tab);
+        return view('livewire.components.tab');
     }
 }

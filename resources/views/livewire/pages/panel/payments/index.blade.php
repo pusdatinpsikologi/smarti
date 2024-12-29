@@ -42,7 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => 0,
+                'total_data' => 0,
             ],
             (object) [
                 'key' => 'settled',
@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'arrayToCount' => 0,
+                'total_data' => 0,
             ],
         ];
 

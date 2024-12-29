@@ -54,7 +54,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'label' => 'Tes Psikologi',
                 'icon' => 'list-todo-white',
                 'counter' => false,
-                'arrayToCount' => 0,
             ],
             (object) [
                 'key' => 'test-category',
@@ -63,7 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'arrayToCount' => $this->testCategories->total,
+                'total_data' => $this->testCategories->total,
             ],
         ];
 
@@ -92,6 +91,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->itemsPerPage,
                 $this->testCategoryParams,
             );
+            $this->tab[1]->total_data = $this->testCategories->total;
         }
     }
 
