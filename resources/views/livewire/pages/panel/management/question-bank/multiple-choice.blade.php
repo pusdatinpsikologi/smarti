@@ -218,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/question-bank', navigate: true);
+        $this->redirectRoute('question/{id}/detail', $this->questionId, navigate: true);
     }
 
     public function backToDetailPage()

@@ -32,6 +32,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $scales = [];
     public $isScaleNameIsSame;
 
+    public $existing_inputs = [];
+
+    public $showTextValidationMessage;
+
     public function boot(questionServices $questionServices)
     {
         $this->questionServices = $questionServices;
@@ -87,12 +91,12 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dimensions[$index] = $this->questionServices->getListOfDimension();
             $this->scales[$index] = $this->questionServices->getListOfScales($this->getDimensionName($item->item_code));
 
-            $this->selected_dimension[] = (object) [
+            $this->selected_dimension[$index] = (object) [
                 'id' => $this->getDimensionName($item->item_code),
                 'name' => $this->getDimensionName($item->item_code),
             ];
 
-            $this->selected_scales[] = (object) [
+            $this->selected_scales[$index] = (object) [
                 'id' => $this->getScaleName($item->item_code),
                 'name' => $this->getScaleName($item->item_code),
             ];
@@ -105,6 +109,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'item_name' => $item->text,
             ];
         }
+
+        $this->existing_inputs = $this->inputs;
     }
 
     public function getDimensionName($item_code): string
@@ -240,8 +246,32 @@ new #[Layout('layouts.app')] class extends Component {
             'type' => 'category',
         ];
 
-        if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
-            $this->resetFilledInput();
+        $this->isScaleNameIsSame = false;
+        $this->showTextValidationMessage = false;
+
+        $first_item_code = substr($this->existing_inputs[0]->item_code, 0, 2);
+        $prefix_equals_with_existing_item_code = str_contains($option_name, $first_item_code);
+
+        if (! $prefix_equals_with_existing_item_code) {
+            if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
+                $this->resetFilledInput();
+            }
+        }
+
+        if ($prefix_equals_with_existing_item_code) {
+            $this->inputs = $this->existing_inputs;
+
+            foreach ($this->inputs as $index => $item) {
+                $this->selected_dimension[$index] = (object) [
+                    'id' => $this->getDimensionName($item->item_code),
+                    'name' => $this->getDimensionName($item->item_code),
+                ];
+
+                $this->selected_scales[$index] = (object) [
+                    'id' => $this->getScaleName($item->item_code),
+                    'name' => $this->getScaleName($item->item_code),
+                ];
+            }
         }
     }
 
@@ -251,6 +281,8 @@ new #[Layout('layouts.app')] class extends Component {
             'id' => $name,
             'name' => $name,
         ];
+
+        $this->isScaleNameIsSame = false;
 
         $this->inputs[$index]->dimension = $name;
         $this->scales[$index] = $this->questionServices->getListOfScales($name);
@@ -264,12 +296,21 @@ new #[Layout('layouts.app')] class extends Component {
         ];
         $this->inputs[$index]->scale = $name;
 
-        $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
-
-        $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
-            $category_prefix,
-            $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+        $scale_name_equal_with_existing_scale = array_values(
+            array_filter($this->existing_inputs, function ($item) use ($name) {
+                return $item->scale === $name;
+            }),
         );
+
+        if (! empty($scale_name_equal_with_existing_scale)) {
+            $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+        } else {
+            $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+            $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                $category_prefix,
+                $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+            );
+        }
     }
 
     public function getScaleAbbrevations($scale)
@@ -338,17 +379,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension();
         $this->scales[$increment_index] = $this->questionServices->getListOfScales();
 
-        $this->selected_dimension[] = (object) [
+        $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->selected_scales[] = (object) [
+        $this->selected_scales[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->inputs[] = (object) [
+        $this->inputs[$increment_index] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
             'scale' => '',
@@ -361,20 +402,58 @@ new #[Layout('layouts.app')] class extends Component {
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+
+        foreach ($this->inputs as $index => $item) {
+            $item->id = $index;
+            $this->selected_dimension[$index] = (object) [
+                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+            ];
+
+            $this->selected_scales[$index] = (object) [
+                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
+                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
+            ];
+
+            $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+        }
     }
 
     public function checkScaleNameIsSame($inputs)
     {
-        $values = array_map(fn ($item) => $item->scale, $inputs);
+        $scales = array_map(fn ($item) => $item->scale, $inputs);
+        $item_code = array_map(fn ($item) => $item->item_code, $inputs);
 
-        if (count($values) !== count(array_unique($values))) {
+        if (count($scales) !== count(array_unique($scales)) && count($item_code) !== count(array_unique($item_code))) {
+            $this->isScaleNameIsSame = true;
             return true;
         }
         return false;
     }
 
+    public function checkIfAllInputValid()
+    {
+        foreach ($this->inputs as $input) {
+            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showTextValidationMessage = false;
+        $this->isScaleNameIsSame = false;
+    }
+
     public function save()
     {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+            return;
+        }
+        $this->clearAllValidationMessages();
         dd($this->inputs);
     }
 
@@ -417,7 +496,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @foreach ($this->inputs as $index => $input)
-                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="input-{{ $input->id }}">
+                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
                         <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                             <div
                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
@@ -430,6 +509,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p>{{ $selected_dimension[$index]->name }}</p>
 
                                 <ul
+                                    wire:key="dimensions-{{ $index }}"
                                     class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                     x-show="isSelectBoxOpen"
                                 >
@@ -458,6 +538,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p>{{ $selected_scales[$index]->name }}</p>
 
                                 <ul
+                                    wire:key="scales-{{ $index }}"
                                     class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                     x-show="isSelectBoxOpen"
                                 >
@@ -510,11 +591,23 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
                 @endforeach
+
+                @if ($showTextValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        Silahkan isi bidang yang masih kosong
+                    </p>
+                @endif
             </div>
+
+            @if ($isScaleNameIsSame)
+                <p class="text-sm text-solid-red">*Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda.</p>
+            @endif
         </div>
 
         <div class="my-2 flex gap-2">
             <x-buttons.primary-button
+                type="button"
+                wire:loading.attr="disabled"
                 class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                 wire:click="save"
             >

@@ -12,7 +12,7 @@
             </div>
 
             @foreach ($inputs as $index => $input)
-                <div class="mb-2 grid grid-cols-12 gap-4" wire:key="input-{{ $input->id }}">
+                <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
                     <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                         <div
                             x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
@@ -25,6 +25,7 @@
                             <p>{{ $selected_dimension[$index]->name }}</p>
 
                             <ul
+                                wire:key="dimensions-{{ $index }}"
                                 class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                 x-show="isSelectBoxOpen"
                             >
@@ -53,6 +54,7 @@
                             <p>{{ $selected_scales[$index]->name }}</p>
 
                             <ul
+                                wire:key="scales-{{ $index }}"
                                 class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                 x-show="isSelectBoxOpen"
                             >
@@ -88,7 +90,7 @@
 
                     @if ($index === count($inputs) - 1)
                         <x-buttons.primary-button
-                            wire:click="addInput"
+                            wire:click="addInput({{$index}})"
                             class="w-20 border-none bg-transparent"
                             type="button"
                         >
@@ -105,6 +107,10 @@
                     @endif
                 </div>
             @endforeach
+
+            @if ($showTextValidationMessage)
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi bidang yang masih kosong</p>
+            @endif
         </div>
 
         @if ($isScaleNameIsSame)
@@ -115,6 +121,7 @@
     <x-buttons.primary-button
         wire:click="save"
         type="button"
+        wire:loading.attr="disabled"
         class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white"
     >
         {{ __('Simpan Soal Baru') }}

@@ -23,6 +23,8 @@ class MostLeastQuestion extends Component
     public $scales = [];
     public $isScaleNameIsSame;
 
+    public $showTextValidationMessage;
+
     public function boot()
     {
         $this->questionServices = new QuestionServices();
@@ -68,7 +70,6 @@ class MostLeastQuestion extends Component
         ];
 
         $this->dimensions = $this->questionServices->getListOfDimension();
-        $this->scales = $this->questionServices->getListOfScales();
 
         $this->isScaleNameIsSame = false;
     }
@@ -107,6 +108,9 @@ class MostLeastQuestion extends Component
             'type' => 'category',
         ];
 
+        $this->isScaleNameIsSame = false;
+        $this->showTextValidationMessage = false;
+
         if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
             $this->resetFilledInput();
         }
@@ -119,8 +123,11 @@ class MostLeastQuestion extends Component
             'name' => $name,
         ];
 
+        $this->isScaleNameIsSame = false;
+
         $this->inputs[$index]->dimension = $name;
-        $this->scales = $this->questionServices->getListOfScales($name);
+        $this->scales[$index] = $this->questionServices->getListOfScales($name);
+        $this->scales = $this->scales[$index];
     }
 
     public function selectScales($index, string $name)
@@ -199,19 +206,21 @@ class MostLeastQuestion extends Component
         }
     }
 
-    public function addInput()
+    public function addInput($index)
     {
-        $this->selected_dimension[] = (object) [
+        $increment_index = $index + 1;
+
+        $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->selected_scales[] = (object) [
+        $this->selected_scales[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->inputs[] = (object) [
+        $this->inputs[$increment_index] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
             'scale' => '',
@@ -224,6 +233,22 @@ class MostLeastQuestion extends Component
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+
+        foreach ($this->inputs as $index => $item) {
+            $item->id = $index;
+            $this->selected_dimension[$index] = (object) [
+                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+            ];
+
+            $this->selected_scales[$index] = (object) [
+                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
+                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
+            ];
+
+            $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+            $this->scales = $this->scales[$index];
+        }
     }
 
     public function checkScaleNameIsSame($inputs)
@@ -231,20 +256,39 @@ class MostLeastQuestion extends Component
         $values = array_map(fn($item) => $item->scale, $inputs);
 
         if (count($values) !== count(array_unique($values))) {
+            $this->isScaleNameIsSame = true;
             return true;
         }
         return false;
     }
 
+    public function checkIfAllInputValid()
+    {
+        foreach ($this->inputs as $input) {
+            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showTextValidationMessage = false;
+        $this->isScaleNameIsSame = false;
+    }
+
     public function save()
     {
-        $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
-
-        if (!$this->isScaleNameIsSame) {
-            $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
-            $this->questionServices->createMostLeastQuestion($newQuestion);
-            $this->redirectRoute('question-bank', navigate: true);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+            return;
         }
+        $this->clearAllValidationMessages();
+
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
+        $this->questionServices->createMostLeastQuestion($newQuestion);
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function cancel()
