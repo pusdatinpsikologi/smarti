@@ -14,6 +14,7 @@ class DeleteModal extends Component
     {
         $this->dispatch('delete', $this->title, $this->data, $close);
     }
+
     public function render()
     {
         return view('livewire.components.delete-modal');

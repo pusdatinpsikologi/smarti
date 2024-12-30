@@ -53,6 +53,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $showTextValidationMessage;
 
+    public $isDeleteModalOpen = false;
+    public $delete_message;
+
     public function boot(questionServices $questionServices)
     {
         $this->questionServices = $questionServices;
@@ -240,6 +243,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->existing_inputs = $this->inputs;
+
+        $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
     }
 
     public function rules()
@@ -755,6 +760,22 @@ new #[Layout('layouts.app')] class extends Component {
         $this->backToDetailPage();
     }
 
+    public function showDeleteModal()
+    {
+        $this->isDeleteModalOpen = true;
+    }
+
+    #[On('delete')]
+    public function deleteQuestion($title, $data, $close)
+    {
+        if (! $close) {
+            $this->questionServices->deleteQuestionById($data);
+            $this->redirectRoute('question-bank', navigate: true);
+        }
+        $this->isDeleteModalOpen = false;
+    }
+
+    #[On('back to previous page')]
     public function backToDetailPage()
     {
         $this->redirectRoute('question/{id}/detail', $this->questionId, navigate: true);
@@ -973,10 +994,26 @@ new #[Layout('layouts.app')] class extends Component {
 
             <x-buttons.primary-button
                 class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                wire:click="cancel"
+                wire:click="backToDetailPage"
             >
                 {{ __('Batal') }}
             </x-buttons.primary-button>
         </div>
+
+        <hr class="mb-2" />
+        <div class="mx-auto my-4">
+            <x-buttons.primary-button
+                type="button"
+                wire:click="showDeleteModal"
+                class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-none bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-medium-red hover:bg-red-200"
+            >
+                <x-icon-trash-2 class="h-6 w-6" />
+                <span class="text-[15px] font-semibold">{{ __('Hapus Soal') }}</span>
+            </x-buttons.primary-button>
+        </div>
     </div>
+
+    @if ($this->isDeleteModalOpen)
+        <livewire:components.delete-modal :title="'Soal'" :message="$this->delete_message" :data="$this->questionId" />
+    @endif
 </div>

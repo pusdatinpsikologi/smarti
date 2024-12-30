@@ -364,6 +364,12 @@ class QuestionServices
         return $selected_question;
     }
 
+    public function deleteQuestionById($questionId): int
+    {
+        $deleted_question = Question::whereCuid($questionId)->delete();
+        return $deleted_question;
+    }
+
     public function generateLiteratureCode(): string
     {
         $latest_code = Literature::query()
