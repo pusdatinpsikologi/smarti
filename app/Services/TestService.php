@@ -70,7 +70,6 @@ class TestService
             'duration' => $formdata->test_duration,
             'total_score' => $formdata->total_score,
             'is_use_camera' => $formdata->is_use_camera,
-            'is_use_automatic_assessment' => $formdata->is_use_automatic_assessment,
             'is_show_test_result' => $formdata->is_show_test_result,
             'status' => 'activated',
         ]);

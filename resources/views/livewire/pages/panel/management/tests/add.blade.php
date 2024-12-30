@@ -41,14 +41,17 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $breadcrumbs = [];
 
+    #[Validate]
     public string $test_name;
+
+    #[Validate]
     public string $test_description;
+
     public $image;
     public int $test_duration;
     public int $total_score;
-    public bool $is_use_camera;
-    public bool $is_use_automatic_assessment;
-    public bool $is_show_test_result;
+    public bool $is_use_camera = false;
+    public bool $is_show_test_result = false;
 
     public $selectSubtestModal = false;
     public $addSubtestModal = false;
@@ -241,6 +244,8 @@ new #[Layout('layouts.app')] class extends Component {
     protected function rules()
     {
         return [
+            'test_name' => 'required',
+            'test_description' => 'required',
             'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
             'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
             'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
@@ -251,6 +256,8 @@ new #[Layout('layouts.app')] class extends Component {
     protected function messages()
     {
         return [
+            'test_name.required' => 'Silahkan isi',
+            'test_description.required' => 'Silahkan isi',
             'subtest_total_question.required' => 'Silahkan isi',
             'subtest_total_question.max' => "Jumlah soal maksimal adalah {$this->reduceTotalQuestion()}",
             'total_subtest_easy_questions.required' => 'Silahkan isi',
@@ -371,7 +378,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->addTotalScore($this->list_of_component[$this->component_id]->subtest->score_maximum);
 
         $this->list_of_component[$this->component_id] = $selected_test_component;
-        dd($this->list_of_component);
         $this->selectSubtestModal = false;
     }
 
@@ -479,6 +485,18 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
+        try {
+            $this->validate([
+                'test_name' => 'required',
+                'test_description' => 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $firstInvalidField = array_key_first($e->validator->failed());
+            $invalidFields = array_keys($e->validator->failed());
+            $this->dispatch('validationFailed', $invalidFields);
+            return;
+        }
+
         $list_of_subtest_id = [];
         if (! empty($this->list_of_component)) {
             foreach ($this->list_of_component as $component) {
@@ -490,6 +508,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dispatch('please upload test thumbnail');
         }
 
+        dd('kesini');
         $new_test = new CreateTest(
             $this->selected_test_category->id,
             $this->test_name,
@@ -499,7 +518,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->test_duration,
             $this->total_score,
             $this->is_use_camera,
-            $this->is_use_automatic_assessment,
             $this->is_show_test_result,
             $list_of_subtest_id,
         );
@@ -520,7 +538,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto p-8">
+<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto scroll-smooth p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <div class="flex flex-col gap-10">
@@ -530,9 +548,14 @@ new #[Layout('layouts.app')] class extends Component {
                 type="text"
                 name="test_name"
                 id="test_name"
-                wire:model="test_name"
+                wire:model.live="test_name"
                 class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
             />
+            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                @error('test_name')
+                    {{ $message }}
+                @enderror
+            </span>
         </div>
 
         <div class="w-full">
@@ -550,8 +573,13 @@ new #[Layout('layouts.app')] class extends Component {
                 id="test_description"
                 cols="30"
                 rows="10"
-                wire:model="test_description"
+                wire:model.live="test_description"
             ></textarea>
+            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                @error('test_description')
+                    {{ $message }}
+                @enderror
+            </span>
         </div>
 
         <div class="flex w-full gap-4">
@@ -850,7 +878,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="flex w-full justify-between">
                                         <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
                                         <button
-                                            class="rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui"
+                                            class="transition-300 rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                                             wire:click="selectSubtest('{{ json_encode($subtest) }}')"
                                         >
                                             Pilih
@@ -1232,5 +1260,19 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         document.getElementById('test_name').focus();
+
+        Livewire.on('validationFailed', (invalidFieldIds) => {
+            field_id_flat = invalidFieldIds.flat();
+
+            for (let i = 0; i < field_id_flat.length; i++) {
+                const field = document.getElementById(field_id_flat[i]);
+                console.log(field);
+                if (field) {
+                    field.scrollIntoView({ behavior: 'smooth' });
+                    field.focus();
+                    break;
+                }
+            }
+        });
     </script>
 @endscript

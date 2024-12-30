@@ -17,7 +17,6 @@ class CreateTest
         public int $test_duration,
         public int $total_score,
         public bool $is_use_camera,
-        public bool $is_use_automatic_assessment,
         public bool $is_show_test_result,
         public array $list_of_subtest
     ) {
