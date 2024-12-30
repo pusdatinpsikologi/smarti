@@ -53,18 +53,35 @@ class ProjectServices
     {
         $filtered_role_permission = [];
         foreach ($user_query as $user) {
-            foreach ($user->role_permission as $role_permission) {
-                if ($role_permission->role === $role_name) {
-                    $filtered_role_permission[] = (object) [
-                        'id' => $user->id,
-                        'name' => $user->name,
-                        'role' => $role_permission->role,
-                        'access' => $role_permission->permission === 'view-project' ? 'Viewer' : 'Editor',
-                    ];
+            if ($user->role_permission !== null) {
+                foreach ($user->role_permission as $role_permission) {
+                    if ($role_permission->role === $role_name) {
+                        $filtered_role_permission[] = (object) [
+                            'id' => $user->id,
+                            'name' => $user->name,
+                            'role' => $role_permission->role,
+                            'access' => $role_permission->permission === 'view-project' ? 'Viewer' : 'Editor',
+                        ];
+                    }
                 }
             }
+            return null;
         }
         return $filtered_role_permission;
+    }
+
+    public function getRolePermission($project_user_assignment)
+    {
+        if (isset($project_user_assignment->role_permission)) {
+            return array_map(function ($role_permission) {
+                return (object) [
+                    'role' => $role_permission['role'],
+                    'permission' => $role_permission['permission'],
+                ];
+            }, $project_user_assignment->role_permission);
+        }
+
+        return null;
     }
 
     public function getProjectById(string $projectId)
@@ -83,12 +100,7 @@ class ProjectServices
                 return (object) [
                     'id' => $user->app_id,
                     'name' => $user->name,
-                    'role_permission' => array_map(function ($role_permission) {
-                        return (object) [
-                            'role' => $role_permission['role'],
-                            'permission' => $role_permission['permission'],
-                        ];
-                    }, $user->pivot->role_permission),
+                    'role_permission' => $this->getRolePermission($user->pivot),
                 ];
             })
             ->all();
