@@ -194,7 +194,7 @@
         </x-buttons.primary-button>
 
         <x-buttons.primary-button
-            class="transition-300 h-fit px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
             wire:click="cancel"
         >
             {{ __('Batal') }}

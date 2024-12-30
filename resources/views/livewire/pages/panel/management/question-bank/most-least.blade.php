@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $this->getScaleName($item->item_code),
             ];
 
-            $this->inputs[] = (object) [
+            $this->inputs[$index] = (object) [
                 'id' => $item->id,
                 'dimension' => $this->getDimensionName($item->item_code),
                 'scale' => $this->getScaleName($item->item_code),

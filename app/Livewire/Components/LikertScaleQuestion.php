@@ -5,6 +5,7 @@ namespace App\Livewire\Components;
 use App\DTO\Questions\CreateLikertScale;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class LikertScaleQuestion extends Component
@@ -32,8 +33,17 @@ class LikertScaleQuestion extends Component
     public $isScaleNameIsSame;
     public $selected_category;
 
+    #[Validate]
     public $level_one_questions;
+
+    #[Validate]
     public $level_two_questions;
+
+    public $showLevelValidationMessage;
+    public $showMinimumScaleValidationMessage;
+    public $showMaximumScaleValidationMessage;
+
+    public $showTextValidationMessage;
 
     public function boot()
     {
@@ -180,6 +190,14 @@ class LikertScaleQuestion extends Component
         ];
     }
 
+    public function rules()
+    {
+        return [
+            'level_one_questions' => 'required',
+            'level_two_questions' => 'required',
+        ];
+    }
+
     public function resetFilledInput()
     {
         $this->inputs = [];
@@ -213,6 +231,8 @@ class LikertScaleQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->showLevelValidationMessage = false;
         }
 
         if ($selectbox_id === 'minimum-scale') {
@@ -265,6 +285,7 @@ class LikertScaleQuestion extends Component
             });
 
             $this->maximum_scales = $filtered_maximum_scales;
+            $this->showMinimumScaleValidationMessage = false;
         }
 
         if ($selectbox_id === 'maximum-scale') {
@@ -272,6 +293,7 @@ class LikertScaleQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->showMaximumScaleValidationMessage = false;
         }
 
         if ($selectbox_id === 'category') {
@@ -294,8 +316,11 @@ class LikertScaleQuestion extends Component
             'name' => $name,
         ];
 
+        $this->isScaleNameIsSame = false;
+
         $this->inputs[$index]->dimension = $name;
-        $this->scales = $this->questionServices->getListOfScales($name);
+        $this->scales[$index] = $this->questionServices->getListOfScales($name);
+        $this->scales = $this->scales[$index];
     }
 
     public function selectScales($index, string $name)
@@ -383,19 +408,21 @@ class LikertScaleQuestion extends Component
         }
     }
 
-    public function addInput()
+    public function addInput($index)
     {
-        $this->selected_dimension[] = (object) [
+        $increment_index = $index + 1;
+
+        $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->selected_scales[] = (object) [
+        $this->selected_scales[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->inputs[] = (object) [
+        $this->inputs[$increment_index] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
             'scale' => '',
@@ -408,6 +435,22 @@ class LikertScaleQuestion extends Component
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+
+        foreach ($this->inputs as $index => $item) {
+            $item->id = $index;
+            $this->selected_dimension[$index] = (object) [
+                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+            ];
+
+            $this->selected_scales[$index] = (object) [
+                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
+                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
+            ];
+
+            $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+            $this->scales = $this->scales[$index];
+        }
     }
 
     public function checkScaleNameIsSame($inputs)
@@ -415,29 +458,80 @@ class LikertScaleQuestion extends Component
         $values = array_map(fn($item) => $item->scale, $inputs);
 
         if (count($values) !== count(array_unique($values))) {
+            $this->isScaleNameIsSame = true;
             return true;
         }
         return false;
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->selected_level->id === '') {
+            $this->showLevelValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_level->id === '1') {
+            $this->validate([
+                'level_one_questions' => 'required',
+            ]);
+        }
+
+        if ($this->selected_level->id === '2') {
+            $this->validate([
+                'level_one_questions' => 'required',
+                'level_two_questions' => 'required',
+            ]);
+        }
+
+        if ($this->selected_minimum_scale->id === '') {
+            $this->showMinimumScaleValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_maximum_scale->id === '') {
+            $this->showMaximumScaleValidationMessage = true;
+            return false;
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showLevelValidationMessage = false;
+        $this->showMinimumScaleValidationMessage = false;
+        $this->showMaximumScaleValidationMessage = false;
+        $this->showTextValidationMessage = false;
+        $this->isScaleNameIsSame = false;
+    }
+
     public function save()
     {
-        $settings = [];
-        $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
-
-        if (!$this->isScaleNameIsSame) {
-            $settings[] = (object) [
-                'level' => $this->selected_level->name,
-                'level_one_questions' => $this->level_one_questions,
-                'level_two_questions' => $this->level_two_questions,
-                'minimum_scale' => $this->selected_minimum_scale->name,
-                'maximum_scale' => $this->selected_maximum_scale->name,
-            ];
-
-            $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs);
-            $this->questionServices->createLikertScaleQuestion($newQuestion);
-            $this->redirectRoute('question-bank', navigate: true);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+            return;
         }
+
+        $this->clearAllValidationMessages();
+
+        $settings = [];
+        $settings[] = (object) [
+            'level' => $this->selected_level->name,
+            'level_one_questions' => $this->level_one_questions,
+            'level_two_questions' => $this->level_two_questions,
+            'minimum_scale' => $this->selected_minimum_scale->name,
+            'maximum_scale' => $this->selected_maximum_scale->name,
+        ];
+
+        $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs);
+        $this->questionServices->createLikertScaleQuestion($newQuestion);
+        $this->redirectRoute('question-bank', navigate: true);
     }
 
     public function cancel()

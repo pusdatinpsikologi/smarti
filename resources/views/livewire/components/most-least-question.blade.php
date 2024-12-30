@@ -118,20 +118,20 @@
         @endif
     </div>
     <hr class="my-5" />
-    <x-buttons.primary-button
-        wire:click="save"
-        type="button"
-        wire:loading.attr="disabled"
-        class="h-fit rounded-lg bg-blue-ui px-3 py-2 text-[15px] text-white"
-    >
-        {{ __('Simpan Soal Baru') }}
-    </x-buttons.primary-button>
+    <div class="flex gap-2">
+        <x-buttons.primary-button
+            wire:click="save"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+            wire:loading.attr="disabled"
+        >
+            {{ __('Simpan Soal Baru') }}
+        </x-buttons.primary-button>
 
-    <x-buttons.primary-button
-        wire:click="cancel"
-        type="button"
-        class="h-fit border-none bg-transparent px-3 py-2 text-[15px] text-secondary-gray"
-    >
-        {{ __('Batal') }}
-    </x-buttons.primary-button>
+        <x-buttons.primary-button
+            class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            wire:click="cancel"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 </div>

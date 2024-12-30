@@ -3,8 +3,10 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Validate;
 use Livewire\Attributes\On;
 use App\Services\questionServices;
+use App\DTO\Questions\UpdateLikertScale;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionServices;
@@ -40,9 +42,16 @@ new #[Layout('layouts.app')] class extends Component {
     public $dimensions = [];
     public $scales = [];
     public $isScaleNameIsSame;
+    public $existing_settings = [];
+    public $existing_inputs = [];
 
+    #[Validate]
     public $level_one_questions;
+
+    #[Validate]
     public $level_two_questions;
+
+    public $showTextValidationMessage;
 
     public function boot(questionServices $questionServices)
     {
@@ -202,17 +211,17 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dimensions[$index] = $this->questionServices->getListOfDimension();
             $this->scales[$index] = $this->questionServices->getListOfScales($this->getDimensionName($item->item_code));
 
-            $this->selected_dimension[] = (object) [
+            $this->selected_dimension[$index] = (object) [
                 'id' => $this->getDimensionName($item->item_code),
                 'name' => $this->getDimensionName($item->item_code),
             ];
 
-            $this->selected_scales[] = (object) [
+            $this->selected_scales[$index] = (object) [
                 'id' => $this->getScaleName($item->item_code),
                 'name' => $this->getScaleName($item->item_code),
             ];
 
-            $this->inputs[] = (object) [
+            $this->inputs[$index] = (object) [
                 'id' => $item->id,
                 'dimension' => $this->getDimensionName($item->item_code),
                 'scale' => $this->getScaleName($item->item_code),
@@ -220,6 +229,25 @@ new #[Layout('layouts.app')] class extends Component {
                 'item_name' => $item->text,
             ];
         }
+
+        $likert_scale_settings = $this->question->likert_scale_settings[0];
+        $this->existing_settings[] = (object) [
+            'level' => $likert_scale_settings->level,
+            'level_one_questions' => $likert_scale_settings->level_one_questions,
+            'level_two_questions' => $likert_scale_settings->level_two_questions,
+            'minimum_scale' => $likert_scale_settings->minimum_scale,
+            'maximum_scale' => $likert_scale_settings->maximum_scale,
+        ];
+
+        $this->existing_inputs = $this->inputs;
+    }
+
+    public function rules()
+    {
+        return [
+            'level_one_questions' => 'required',
+            'level_two_questions' => 'required',
+        ];
     }
 
     public function getDimensionName($item_code): string
@@ -356,6 +384,66 @@ new #[Layout('layouts.app')] class extends Component {
             ];
         }
 
+        if ($selectbox_id === 'minimum-scale') {
+            $this->selected_minimum_scale = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->selected_maximum_scale = (object) [
+                'id' => '',
+                'name' => 'Pilih',
+                'type' => 'maximum-scale',
+            ];
+
+            $this->maximum_scales = [
+                (object) [
+                    'id' => 1,
+                    'name' => '1',
+                    'type' => 'maximum-scale',
+                ],
+                (object) [
+                    'id' => 2,
+                    'name' => '2',
+                    'type' => 'maximum-scale',
+                ],
+                (object) [
+                    'id' => 3,
+                    'name' => '3',
+                    'type' => 'maximum-scale',
+                ],
+                (object) [
+                    'id' => 4,
+                    'name' => '4',
+                    'type' => 'maximum-scale',
+                ],
+                (object) [
+                    'id' => 5,
+                    'name' => '5',
+                    'type' => 'maximum-scale',
+                ],
+                (object) [
+                    'id' => 6,
+                    'name' => '6',
+                    'type' => 'maximum-scale',
+                ],
+            ];
+
+            $filtered_maximum_scales = array_filter($this->maximum_scales, function ($item) use ($option_id) {
+                return isset($item->id) && $item->id > (int) $option_id;
+            });
+
+            $this->maximum_scales = $filtered_maximum_scales;
+        }
+
+        if ($selectbox_id === 'maximum-scale') {
+            $this->selected_maximum_scale = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+            $this->showMaximumScaleValidationMessage = false;
+        }
+
         if ($selectbox_id === 'category') {
             $this->selected_category = (object) [
                 'id' => $option_id,
@@ -363,8 +451,40 @@ new #[Layout('layouts.app')] class extends Component {
                 'type' => 'category',
             ];
 
-            if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
-                $this->resetFilledInput();
+            $this->isScaleNameIsSame = false;
+            $this->showTextValidationMessage = false;
+
+            $first_item_code = '';
+            if (str_contains($this->selected_category->name, 'Normative-Activity')) {
+                $first_item_code = substr($this->existing_inputs[0]->item_code, 0, 1);
+            }
+
+            if (str_contains($this->selected_category->name, 'Normative-Occupation')) {
+                $first_item_code = substr($this->existing_inputs[0]->item_code, 0, 2);
+            }
+
+            $prefix_equals_with_existing_item_code = str_contains($option_name, $first_item_code);
+
+            if (! $prefix_equals_with_existing_item_code) {
+                if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
+                    $this->resetFilledInput();
+                }
+            }
+
+            if ($prefix_equals_with_existing_item_code) {
+                $this->inputs = $this->existing_inputs;
+
+                foreach ($this->inputs as $index => $item) {
+                    $this->selected_dimension[$index] = (object) [
+                        'id' => $this->getDimensionName($item->item_code),
+                        'name' => $this->getDimensionName($item->item_code),
+                    ];
+
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $this->getScaleName($item->item_code),
+                        'name' => $this->getScaleName($item->item_code),
+                    ];
+                }
             }
         }
     }
@@ -375,6 +495,8 @@ new #[Layout('layouts.app')] class extends Component {
             'id' => $name,
             'name' => $name,
         ];
+
+        $this->isScaleNameIsSame = false;
 
         $this->inputs[$index]->dimension = $name;
         $this->scales[$index] = $this->questionServices->getListOfScales($name);
@@ -391,17 +513,63 @@ new #[Layout('layouts.app')] class extends Component {
         $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'A' : 'PL';
 
         if ($category_prefix === 'PL') {
-            $this->inputs[$index]->item_code = $this->questionServices->getLatestNormativeOccupationPrefix(
-                $category_prefix,
-                $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+            $scale_name_equal_with_existing_scale = array_values(
+                array_filter($this->existing_inputs, function ($item) use ($name) {
+                    return $item->scale === $name;
+                }),
             );
+
+            if (! empty($scale_name_equal_with_existing_scale)) {
+                $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 2);
+
+                if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+                }
+
+                if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                        $category_prefix,
+                        $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                    );
+                }
+            }
+
+            if (empty($scale_name_equal_with_existing_scale)) {
+                $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                    $category_prefix,
+                    $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                );
+            }
         }
 
         if ($category_prefix === 'A') {
-            $this->inputs[$index]->item_code = $this->questionServices->getLatestNormativeActivityPerceivedPrefix(
-                $category_prefix,
-                $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+            $scale_name_equal_with_existing_scale = array_values(
+                array_filter($this->existing_inputs, function ($item) use ($name) {
+                    return $item->scale === $name;
+                }),
             );
+
+            if (! empty($scale_name_equal_with_existing_scale)) {
+                $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 1);
+
+                if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+                }
+
+                if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                        $category_prefix,
+                        $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                    );
+                }
+            }
+
+            if (empty($scale_name_equal_with_existing_scale)) {
+                $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                    $category_prefix,
+                    $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                );
+            }
         }
     }
 
@@ -471,17 +639,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension();
         $this->scales[$increment_index] = $this->questionServices->getListOfScales();
 
-        $this->selected_dimension[] = (object) [
+        $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->selected_scales[] = (object) [
+        $this->selected_scales[$increment_index] = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
 
-        $this->inputs[] = (object) [
+        $this->inputs[$increment_index] = (object) [
             'id' => $this->uniqueId++,
             'dimension' => '',
             'scale' => '',
@@ -494,6 +662,21 @@ new #[Layout('layouts.app')] class extends Component {
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+
+        foreach ($this->inputs as $index => $item) {
+            $item->id = $index;
+            $this->selected_dimension[$index] = (object) [
+                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+            ];
+
+            $this->selected_scales[$index] = (object) [
+                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
+                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
+            ];
+
+            $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+        }
     }
 
     public function checkScaleNameIsSame($inputs)
@@ -502,15 +685,74 @@ new #[Layout('layouts.app')] class extends Component {
         $item_code = array_map(fn ($item) => $item->item_code, $inputs);
 
         if (count($scales) !== count(array_unique($scales)) && count($item_code) !== count(array_unique($item_code))) {
+            $this->isScaleNameIsSame = true;
             return true;
         }
         return false;
     }
 
+    public function checkIfAllInputValid()
+    {
+        if ($this->selected_level->id === '1') {
+            $this->validate([
+                'level_one_questions' => 'required',
+            ]);
+        }
+
+        if ($this->selected_level->id === '2') {
+            $this->validate([
+                'level_one_questions' => 'required',
+                'level_two_questions' => 'required',
+            ]);
+        }
+
+        foreach ($this->inputs as $input) {
+            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
+                $this->showTextValidationMessage = true;
+                return false;
+            }
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showTextValidationMessage = false;
+        $this->isScaleNameIsSame = false;
+    }
+
     public function save()
     {
-        $this->isScaleNameIsSame = $this->checkScaleNameIsSame($this->inputs);
-        dd($this->inputs);
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+            return;
+        }
+        $this->clearAllValidationMessages();
+
+        $settings = [];
+        $settings[] = (object) [
+            'level' =>
+                $this->selected_level->name === '' ? $this->existing_settings[0]->level : $this->selected_level->name,
+            'level_one_questions' =>
+                $this->level_one_questions === ''
+                    ? $this->existing_settings[0]->level_one_questions
+                    : $this->level_one_questions,
+            'level_two_questions' =>
+                $this->level_two_questions === ''
+                    ? $this->existing_settings[0]->level_two_questions
+                    : $this->level_two_questions,
+            'minimum_scale' =>
+                $this->selected_minimum_scale->name === ''
+                    ? $this->existing_settings[0]->minimum_scale
+                    : $this->selected_minimum_scale->name,
+            'maximum_scale' =>
+                $this->selected_maximum_scale->name === ''
+                    ? $this->existing_settings[0]->maximum_scale
+                    : $this->selected_maximum_scale->name,
+        ];
+
+        $newQuestion = new UpdateLikertScale($this->questionId, $settings, $this->inputs);
+        $this->questionServices->updateLikertScaleQuestion($newQuestion);
+        $this->backToDetailPage();
     }
 
     public function backToDetailPage()
@@ -539,12 +781,12 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="flex flex-col gap-5">
-            <div class="flex w-28 flex-col gap-1" x-data="{ isDropdownOpen: false }">
+            <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                 <p class="text-[14px] font-semibold">Tingkat</p>
                 <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
             </div>
             <div class="flex w-full gap-x-5">
-                <div class="flex w-1/2 flex-col gap-1">
+                <div class="flex w-1/2 flex-col gap-2">
                     <x-forms.input-label for="first_level" :value="__('Pertanyaan Tingkat 1')" class="font-semibold" />
                     <x-forms.text-input
                         type="text"
@@ -552,6 +794,11 @@ new #[Layout('layouts.app')] class extends Component {
                         disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
                         wire:model="level_one_questions"
                     />
+                    <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        @error('level_one_questions')
+                            {{ __('Silahkan isi') }}
+                        @enderror
+                    </span>
                 </div>
 
                 @if ($selected_level->id === '2')
@@ -562,6 +809,11 @@ new #[Layout('layouts.app')] class extends Component {
                             class="font-semibold"
                         />
                         <x-forms.text-input type="text" name="second_level" wire:model="level_two_questions" />
+                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                            @error('level_two_questions')
+                                {{ __('Silahkan isi') }}
+                            @enderror
+                        </span>
                     </div>
                 @endif
             </div>
@@ -575,7 +827,9 @@ new #[Layout('layouts.app')] class extends Component {
                             disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
                         />
                     </div>
+
                     <p class="self-center">s/d</p>
+
                     <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
                         <livewire:components.selectbox
                             :data_source="$maximum_scales"
@@ -587,7 +841,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             <hr />
 
-            <div class="w-96">
+            <div class="w-[500px]">
                 <livewire:components.selectbox :data_source="$categories" :selected_option="$selected_category->name" />
             </div>
 
@@ -600,7 +854,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @foreach ($this->inputs as $index => $input)
-                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="input-{{ $input->id }}">
+                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
                         <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
                             <div
                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
@@ -613,6 +867,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p>{{ $selected_dimension[$index]->name }}</p>
 
                                 <ul
+                                    wire:key="dimensions-{{ $index }}"
                                     class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                     x-show="isSelectBoxOpen"
                                 >
@@ -641,6 +896,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p>{{ $selected_scales[$index]->name }}</p>
 
                                 <ul
+                                    wire:key="scales-{{ $index }}"
                                     class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                     x-show="isSelectBoxOpen"
                                 >
@@ -693,23 +949,34 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
                 @endforeach
+
+                @if ($showTextValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        Silahkan isi bidang yang masih kosong
+                    </p>
+                @endif
             </div>
+
+            @if ($isScaleNameIsSame)
+                <p class="text-sm text-solid-red">*Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda.</p>
+            @endif
         </div>
 
-        <div class="my-2 flex gap-2">
+        <div class="flex gap-2">
             <x-buttons.primary-button
-                class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                 wire:click="save"
+                class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+                wire:loading.attr="disabled"
             >
-                Simpan Soal Baru
+                {{ __('Simpan Soal Baru') }}
             </x-buttons.primary-button>
 
-            <button
-                class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                wire:click="backToDetailPage"
+            <x-buttons.primary-button
+                class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                wire:click="cancel"
             >
-                Batal
-            </button>
+                {{ __('Batal') }}
+            </x-buttons.primary-button>
         </div>
     </div>
 </div>

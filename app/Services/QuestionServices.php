@@ -8,6 +8,7 @@ use App\DTO\Questions\CreateMostLeast;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateMultipleChoiceReading;
 use App\DTO\Questions\UpdateEssay;
+use App\DTO\Questions\UpdateLikertScale;
 use App\DTO\Questions\UpdateMostLeast;
 use App\DTO\Questions\UpdateMultipleChoice;
 use App\DTO\Questions\UpdateMultipleChoiceReading;
@@ -593,6 +594,29 @@ class QuestionServices
         ]);
 
         return $new_mostleast_question;
+    }
+
+    public function updateLikertScaleQuestion(UpdateLikertScale $formData): Question
+    {
+        $mapped_choices = array_map(function ($item) {
+            return (object) [
+                'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
+                'text' => $item->item_name,
+                'item_code' => $item->item_code,
+            ];
+        }, $formData->choices);
+
+        $choices = (object) [
+            'items' => $mapped_choices,
+        ];
+
+        $selected_question = Question::whereCuid($formData->questionId)->first();
+        $selected_question->description = '';
+        $selected_question->choices = $choices;
+        $selected_question->settings = $formData->settings;
+        $selected_question->save();
+
+        return $selected_question;
     }
 
     public function getQuestionById($id): object

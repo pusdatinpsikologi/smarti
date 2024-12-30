@@ -130,6 +130,11 @@ class EssayQuestion extends Component
         $this->redirectRoute('question-bank', navigate: true);
     }
 
+    public function cancel()
+    {
+        $this->redirectRoute('question-bank', navigate: true);
+    }
+
     public function render()
     {
         return view('livewire.components.essay-question');
