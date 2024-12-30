@@ -5,6 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use App\Services\questionServices;
+use App\DTO\Questions\UpdateMostLeast;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionServices;
@@ -21,7 +22,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $updated_by;
 
     public $inputs = [];
-    public $uniqueId = 0;
     public $selected_dimension = [];
     public $selected_scales = [];
     public $selected_category;
@@ -303,8 +303,22 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         if (! empty($scale_name_equal_with_existing_scale)) {
-            $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
-        } else {
+            $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 2);
+
+            if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+            }
+
+            if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+                $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                    $category_prefix,
+                    $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                );
+            }
+        }
+
+        if (empty($scale_name_equal_with_existing_scale)) {
             $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
             $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
                 $category_prefix,
@@ -390,7 +404,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->inputs[$increment_index] = (object) [
-            'id' => $this->uniqueId++,
+            'id' => $increment_index,
             'dimension' => '',
             'scale' => '',
             'item_code' => '',
@@ -454,7 +468,10 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
         $this->clearAllValidationMessages();
-        dd($this->inputs);
+
+        $newQuestion = new UpdateMostLeast($this->questionId, $this->inputs);
+        $this->questionServices->updateMostLeastQuestion($newQuestion);
+        $this->backToDetailPage();
     }
 
     public function backToDetailPage()
