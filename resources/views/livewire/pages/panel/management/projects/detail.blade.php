@@ -20,6 +20,11 @@ new #[Layout('layouts.app')] class extends Component {
     public $mapped_pic_name;
     public $mapped_pic_phone_number;
 
+    public $mapped_project_manager;
+    public $mapped_psychology_user;
+    public $mapped_supervisor;
+    public $mapped_support;
+
     public $isDeleteModalOpen = false;
 
     public function boot(ProjectServices $projectService)
@@ -61,6 +66,56 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->mapped_project_manager = $this->getProjectManager($this->project->list_of_project_manager);
+        $this->mapped_psychology_user = $this->getPsychologyUser($this->project->list_of_psychology_user);
+        $this->mapped_supervisor = $this->getSupervisor($this->project->list_of_supervisor);
+        $this->mapped_support = $this->getSupport($this->project->list_of_support);
+    }
+
+    public function getProjectManager($list_of_project_manager)
+    {
+        if (! empty($this->project->list_of_project_manager)) {
+            $mapped_project_manager = implode(
+                ', ',
+                array_map(fn ($project_manager) => $project_manager->name, $this->project->list_of_project_manager),
+            );
+            return $mapped_project_manager;
+        }
+        return '-';
+    }
+
+    public function getPsychologyUser($list_of_psychology_user)
+    {
+        if (! empty($this->project->list_of_psychology_user)) {
+            $mapped_psychology_user = implode(
+                ', ',
+                array_map(fn ($psychology_user) => $psychology_user->name, $this->project->list_of_psychology_user),
+            );
+            return $mapped_psychology_user;
+        }
+        return '-';
+    }
+
+    public function getSupervisor($list_of_supervisor)
+    {
+        if (! empty($this->project->list_of_supervisor)) {
+            $mapped_supervisor = implode(
+                ', ',
+                array_map(fn ($supervisor) => $supervisor->name, $this->project->list_of_supervisor),
+            );
+            return $mapped_supervisor;
+        }
+        return '-';
+    }
+
+    public function getSupport($list_of_support)
+    {
+        if (! empty($this->project->list_of_support)) {
+            $mapped_support = implode(', ', array_map(fn ($support) => $support->name, $this->project->list_of_support));
+            return $mapped_support;
+        }
+        return '-';
     }
 
     public function getScheduledTest($date, $start_time, $end_time)
@@ -113,22 +168,22 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="h-[1px] w-full bg-soft-grey"></span>
             </div>
             <div class="mt-[16px] flex items-center gap-x-2">
-                <x-icon-badge-check class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">ID : {{ $this->project->code }}</p>
+                <x-icon-badge-check class="h-5 w-5" />
+                <p class="text-[15px] font-medium text-[#1F2937]">ID : {{ $this->project->code }}</p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
-                <x-icon-building-2 class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">
+                <x-icon-building-2 class="h-5 w-5" />
+                <p class="text-[15px] font-medium text-[#1F2937]">
                     {{ $this->mapped_companies }}
                 </p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
-                <x-icon-user class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">{{ $this->mapped_pic_name }}</p>
+                <x-icon-user class="h-5 w-5" />
+                <p class="text-[15px] font-medium text-[#1F2937]">{{ $this->mapped_pic_name }}</p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
-                <x-icon-smartphone class="h-4 w-4" />
-                <p class="text-sm font-medium text-[#1F2937]">{{ $this->mapped_pic_phone_number }}</p>
+                <x-icon-smartphone class="h-5 w-5" />
+                <p class="text-[15px] font-medium text-[#1F2937]">{{ $this->mapped_pic_phone_number }}</p>
             </div>
         </div>
         <div class="flex w-fit flex-col items-center justify-center gap-y-4">
@@ -153,18 +208,35 @@ new #[Layout('layouts.app')] class extends Component {
             <p class="whitespace-nowrap text-sm font-medium text-[#1F2937]">Staff Bertugas</p>
             <span class="h-[1px] w-full bg-soft-grey"></span>
         </div>
-        <div class="flex w-full gap-x-[30px]">
-            {{--
-                @foreach ($this->project->list_of_staff as $staff)
-                <div class="flex flex-1 items-center gap-x-2">
-                <x-icon-user class="h-4 w-4" />
-                <div class="">
-                <p class="text-xs text-secondary-gray">{{ $staff->roles[0]->name }}</p>
-                <p class="text-sm font-medium text-[#1F2937]">{{ $staff->name }}</p>
+        <div class="grid grid-cols-12 gap-x-4">
+            <div class="col-span-3 flex items-center gap-2">
+                <x-icon-user class="h-5 w-5" />
+                <div>
+                    <span class="text-sm text-secondary-gray">{{ __('Manajer Proyek') }}</span>
+                    <p class="text-[13px] font-medium text-black-ui">{{ $this->mapped_project_manager }}</p>
                 </div>
+            </div>
+            <div class="col-span-3 flex items-center gap-2">
+                <x-icon-user class="h-5 w-5" />
+                <div>
+                    <span class="text-sm text-secondary-gray">{{ __('Supervisor') }}</span>
+                    <p class="text-[13px] font-medium text-black-ui">{{ $this->mapped_supervisor }}</p>
                 </div>
-                @endforeach
-            --}}
+            </div>
+            <div class="col-span-3 flex items-center gap-2">
+                <x-icon-user class="h-5 w-5" />
+                <div>
+                    <span class="text-sm text-secondary-gray">{{ __('Psikolog') }}</span>
+                    <p class="text-[13px] font-medium text-black-ui">{{ $this->mapped_psychology_user }}</p>
+                </div>
+            </div>
+            <div class="col-span-3 flex items-center gap-2">
+                <x-icon-user class="h-5 w-5" />
+                <div>
+                    <span class="text-sm text-secondary-gray">{{ __('Support') }}</span>
+                    <p class="text-[13px] font-medium text-black-ui">{{ $this->mapped_support }}</p>
+                </div>
+            </div>
         </div>
     </div>
     <table class="mt-[30px] min-w-full text-[15px] font-medium">
@@ -177,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
             <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Status</th>
         </x-tables.table-header>
 
-        <x-tables.table-body class="">
+        <x-tables.table-body>
             @foreach ($this->project->list_of_scheduled_test as $scheduled_test)
                 <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                     <td class="px-4 py-4">{{ $scheduled_test->code }}</td>

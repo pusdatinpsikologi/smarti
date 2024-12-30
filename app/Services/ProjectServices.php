@@ -64,9 +64,11 @@ class ProjectServices
                         ];
                     }
                 }
+            } else {
+                return null;
             }
-            return null;
         }
+
         return $filtered_role_permission;
     }
 
