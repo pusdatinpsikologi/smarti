@@ -243,7 +243,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function backToDetailPage()
     {
-        $this->backToPreviousPage()
+        $this->backToPreviousPage();
     }
 }; ?>
 
