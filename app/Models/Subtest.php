@@ -48,6 +48,7 @@ class Subtest extends Model
     public function tests(): BelongsToMany
     {
         return $this->belongsToMany(Test::class, 'subtest_tests')
+            ->wherePivot('deleted_at')
             ->using(SubtestTests::class)
             ->withTimestamps();
     }

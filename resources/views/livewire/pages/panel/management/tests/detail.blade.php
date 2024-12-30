@@ -5,7 +5,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
-use App\DTO\Tests\CreateTest;
+use App\DTO\Tests\UpdateTest;
 use App\Services\TestService;
 use App\Services\SubtestService;
 use App\Services\TestComponentService;
@@ -48,10 +48,16 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public $test_id;
 
+    #[Validate]
     public string $test_name;
+
+    #[Validate]
     public string $test_description;
+
     public $image;
+    public $existing_image;
     public int $test_duration;
+    public int $existing_test_duration;
     public int $total_score;
     public bool $is_use_camera;
     public bool $is_use_automatic_assessment;
@@ -92,6 +98,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public array $targeted_measuring_instrument = [];
 
+    public $showTestComponentValidationMessage = false;
+
     public function boot(
         TestService $testService,
         TestCategoryService $testCategoryService,
@@ -126,10 +134,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->test_name = $this->test->name;
         $this->test_description = $this->test->description;
         $this->test_duration = $this->test->duration;
+        $this->existing_test_duration = $this->test->duration;
         $this->total_score = 0;
         $this->is_use_camera = $this->test->is_use_camera;
         $this->is_show_test_result = $this->test->is_show_test_result;
         $this->question_type = '';
+        $this->existing_image = $this->test->thumbnail;
 
         $this->list_of_subtest = $this->subtestService->getAllSubtest();
         $this->list_of_test_category = $this->testCategoryService->getTestCategoryOptions();
@@ -153,19 +163,19 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->test_type = [
             (object) [
-                'id' => 'Online',
+                'id' => 'online',
                 'name' => 'Online',
                 'type' => 'test-type',
             ],
             (object) [
-                'id' => 'Offline',
+                'id' => 'offline',
                 'name' => 'Offline',
                 'type' => 'test-type',
             ],
         ];
 
         $this->selected_test_type = (object) [
-            'id' => ucfirst($this->test->type),
+            'id' => $this->test->type,
             'name' => ucfirst($this->test->type),
             'type' => 'test-type',
         ];
@@ -278,6 +288,8 @@ new #[Layout('layouts.app')] class extends Component {
     protected function rules()
     {
         return [
+            'test_name' => 'required',
+            'test_description' => 'required',
             'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
             'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
             'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
@@ -288,6 +300,8 @@ new #[Layout('layouts.app')] class extends Component {
     protected function messages()
     {
         return [
+            'test_name.required' => 'Silahkan isi',
+            'test_description.required' => 'Silahkan isi',
             'subtest_total_question.required' => 'Silahkan isi',
             'subtest_total_question.max' => "Jumlah soal maksimal adalah {$this->reduceTotalQuestion()}",
             'total_subtest_easy_questions.required' => 'Silahkan isi',
@@ -324,10 +338,12 @@ new #[Layout('layouts.app')] class extends Component {
                         'subtest' => null,
                     ];
                 }, $test_category->components);
+                $this->test_duration = 0;
             }
 
             if ($this->existing_test_category === $option_name) {
                 $this->list_of_component = $this->existing_list_of_component;
+                $this->test_duration = $this->existing_test_duration;
             }
         }
 
@@ -513,8 +529,49 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selectSubtestModal = true;
     }
 
+    public function checkTestNameAndDescriptionIsValid()
+    {
+        try {
+            $this->validate([
+                'test_name' => 'required',
+                'test_description' => 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $invalidFields = array_keys($e->validator->failed());
+            $this->dispatch('validationFailed', $invalidFields);
+            return 'not valid';
+        }
+    }
+
+    public function checkIfAllInputValid()
+    {
+        $test_name_and_description_is_valid = $this->checkTestNameAndDescriptionIsValid();
+        if ($test_name_and_description_is_valid === 'not valid') {
+            return false;
+        }
+
+        if (! empty($this->list_of_component)) {
+            foreach ($this->list_of_component as $component) {
+                if ($component->subtest === null) {
+                    $this->showTestComponentValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+    }
+
+    public function clearAllValidationMessages()
+    {
+        $this->showTestComponentValidationMessage = false;
+    }
+
     public function save()
     {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
         $list_of_subtest_id = [];
         if (! empty($this->list_of_component)) {
             foreach ($this->list_of_component as $component) {
@@ -526,27 +583,33 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dispatch('please upload test thumbnail');
         }
 
-        $new_test = new CreateTest(
+        $updated_test = new UpdateTest(
+            $this->test_id,
             $this->selected_test_category->id,
             $this->test_name,
-            $this->image,
+            $this->image === null ? $this->existing_image : $this->image,
             $this->test_description,
-            $this->selected_test_type->name,
+            $this->selected_test_type->id,
             $this->test_duration,
             $this->total_score,
             $this->is_use_camera,
-            $this->is_use_automatic_assessment,
             $this->is_show_test_result,
             $list_of_subtest_id,
         );
 
-        $this->testService->createTest($new_test);
-        $this->redirectRoute('tests', navigate: true);
+        $this->testService->updateTest($updated_test);
+        $this->backToPreviousPage();
     }
 
     public function cancel()
     {
         $this->redirectRoute('tests', navigate: true);
+    }
+
+    public function cancelSubtest()
+    {
+        $this->addSubtestModal = false;
+        $this->selectSubtestModal = true;
     }
 
     #[On('back to previous page')]
@@ -556,7 +619,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto p-8">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto scroll-smooth p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <div class="flex flex-col gap-10">
@@ -566,9 +629,14 @@ new #[Layout('layouts.app')] class extends Component {
                 type="text"
                 name="test_name"
                 id="test_name"
-                wire:model="test_name"
+                wire:model.live="test_name"
                 class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
             />
+            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                @error('test_name')
+                    {{ $message }}
+                @enderror
+            </span>
         </div>
 
         <div class="w-full">
@@ -578,7 +646,7 @@ new #[Layout('layouts.app')] class extends Component {
                     :image="$image"
                     :withPreview="true"
                     :is_use_exsiting_image="true"
-                    :existing_image="$test->thumbnail"
+                    :existing_image="$test->thumbnail === null? '':$test->thumbnail"
                 />
             </div>
         </div>
@@ -591,8 +659,13 @@ new #[Layout('layouts.app')] class extends Component {
                 id="test_description"
                 cols="30"
                 rows="10"
-                wire:model="test_description"
+                wire:model.live="test_description"
             ></textarea>
+            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                @error('test_description')
+                    {{ $message }}
+                @enderror
+            </span>
         </div>
 
         <div class="flex w-full gap-4">
@@ -703,7 +776,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 @if (! empty($this->list_of_component))
-                    <div class="flex w-full flex-col gap-y-[30px]">
+                    <div class="flex w-full flex-col gap-4">
                         @foreach ($this->list_of_component as $index => $component)
                             <div
                                 class="w-full"
@@ -711,7 +784,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 x-data="{ isCollapsed: false }"
                             >
                                 <div
-                                    class="flex w-full cursor-pointer justify-between ps-[16px] hover:bg-inherit"
+                                    class="flex w-full cursor-pointer justify-between ps-[16px]"
                                     x-on:click="isCollapsed = ! isCollapsed"
                                 >
                                     <p
@@ -721,20 +794,27 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
 
                                     @if (! empty($component->subtest))
-                                        <div :class="isCollapsed ?'rotate-90 ' : 'rotate-0'">
+                                        <div
+                                            :class="isCollapsed ?'rotate-90 transition-300' : 'rotate-0 transition-300'"
+                                            class="transition-300 p-2 hover:rounded-full hover:bg-blue-300"
+                                        >
                                             <x-icon-chevron-right
-                                                class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
+                                                class="transition-300 h-6 w-6 cursor-pointer text-[#1F2937]"
                                             />
                                         </div>
                                     @endif
 
                                     @if (empty($component->subtest))
-                                        <x-icon-plus
-                                            class="transition-300 h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
-                                            wire:click="modalHandler('selectSubtestModal', false, '{{ $index }}')"
-                                        />
+                                        <div class="transition-300 p-2 hover:rounded-full hover:bg-blue-300">
+                                            <x-icon-plus
+                                                class="transition-300 h-6 w-6 cursor-pointer text-[#1F2937]"
+                                                wire:click="modalHandler('selectSubtestModal', false, '{{ $index }}')"
+                                            />
+                                        </div>
                                     @endif
                                 </div>
+
+                                <hr class="my-2 border-light-blue" />
 
                                 @if (! empty($component->subtest))
                                     <div
@@ -806,6 +886,10 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            @if ($showTestComponentValidationMessage)
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi subtes yang masih kosong</p>
+            @endif
         </div>
 
         <div class="mb-5 flex gap-2">
@@ -828,7 +912,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->selectSubtestModal)
             <div
-                class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
+                class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/30"
                 wire:click="modalHandler('selectSubtestModal')"
             >
                 <div
@@ -842,7 +926,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white"
+                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white hover:bg-blue-600"
                                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
                             >
                                 Tambah Subtes
@@ -943,7 +1027,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->addSubtestModal)
             <div
-                class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30 backdrop-blur-md"
+                class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30"
                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
             >
                 <div
@@ -1247,21 +1331,20 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr />
                     </div>
 
-                    <div>
+                    <div class="flex gap-2">
                         <x-buttons.primary-button
-                            type="button"
+                            wire:loading.attr="disabled"
+                            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                             wire:click="saveSubtest"
-                            class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
                         >
-                            Simpan Subtes
+                            {{ __('Simpan Subtes') }}
                         </x-buttons.primary-button>
+
                         <x-buttons.primary-button
-                            type="button"
-                            :disabled="false"
-                            wire:click="resetSubtestData"
-                            class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+                            class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                            wire:click="cancelSubtest"
                         >
-                            Batal
+                            {{ __('Batal') }}
                         </x-buttons.primary-button>
                     </div>
                 </div>
@@ -1273,5 +1356,19 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         document.getElementById('test_name').focus();
+
+        Livewire.on('validationFailed', (invalidFieldIds) => {
+            field_id_flat = invalidFieldIds.flat();
+
+            for (let i = 0; i < field_id_flat.length; i++) {
+                const field = document.getElementById(field_id_flat[i]);
+                console.log(field);
+                if (field) {
+                    field.scrollIntoView({ behavior: 'smooth' });
+                    field.focus();
+                    break;
+                }
+            }
+        });
     </script>
 @endscript

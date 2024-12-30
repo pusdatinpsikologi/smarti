@@ -11,7 +11,7 @@ class CreateTest
     public function __construct(
         public string $test_category_id,
         public string $test_name,
-        public string $test_thumbnail,
+        public ?string $test_thumbnail,
         public string $test_description,
         public string $test_type,
         public int $test_duration,

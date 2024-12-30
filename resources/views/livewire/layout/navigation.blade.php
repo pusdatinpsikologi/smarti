@@ -30,7 +30,7 @@ new class extends Component {
 
 <nav x-data="{ open: false }">
     <!-- Primary Navigation Menu -->
-    <div class="flex h-16">
+    <div class="flex h-16" id="damn">
         <!-- Settings Dropdown -->
         <div class="flex-end hidden sm:ms-6 sm:flex sm:items-center">
             <x-dropdown width="48">
@@ -134,3 +134,22 @@ new class extends Component {
         </div>
     </div>
 </nav>
+
+@script
+    <script>
+        let lastScrollTop = 0; // To store the last scroll position
+        const elementToHide = document.getElementById('damn');
+
+        window.onscroll = function (ev) {
+            const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            if (currentScrollTop > lastScrollTop) {
+                elementToHide.style.display = 'none';
+            } else {
+                elementToHide.style.display = 'block';
+            }
+
+            lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
+        };
+    </script>
+@endscript

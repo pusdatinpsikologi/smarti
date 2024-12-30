@@ -765,7 +765,7 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto p-8 pb-10">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto p-8 pb-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <div class="flex w-full flex-col gap-2">

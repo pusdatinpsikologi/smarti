@@ -791,7 +791,7 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />

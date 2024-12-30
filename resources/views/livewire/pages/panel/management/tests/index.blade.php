@@ -183,24 +183,28 @@ new #[Layout('layouts.app')] class extends Component {
             @foreach ($this->list_of_test as $test)
                 <div
                     wire:key="{{ $test->id }}"
-                    class="flex max-h-fit min-h-[430px] w-[320px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white"
+                    class="flex max-h-[430px] min-h-[430px] w-[320px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white"
                 >
-                    <div class="relative h-[225px] w-full">
+                    <div class="relative h-[200px] max-h-[200px] w-full">
                         @if ($test->status === 'activated')
                             <x-badge
                                 name="{{__('Aktif')}}"
-                                class="absolute right-2 top-2 flex items-center gap-x-[5px] rounded-2xl border-smooth-green bg-smooth-green py-[6px] pl-2 pr-4 text-xs font-medium text-tertiary-green"
+                                class="absolute right-2 top-2 flex items-center gap-x-[5px] rounded-2xl border border-solid-green bg-smooth-green py-[6px] pl-2 pr-4 text-xs font-bold text-tertiary-green"
                                 isUseIcon
                             >
                                 <x-icon-test-checklist class="m-auto h-4 w-4" />
                             </x-badge>
                         @endif
 
-                        <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-full w-full object-cover" />
+                        <img
+                            src="{{ $test->thumbnail }}"
+                            alt="thumbnail test"
+                            class="h-[200px] max-h-[200px] w-full object-cover"
+                        />
                     </div>
                     <div class="flex w-full flex-1 flex-col gap-y-4 p-5">
                         <p class="text-base font-semibold">{{ $test->name }}</p>
-                        <p class="text-justify text-sm font-normal">
+                        <p class="text-sm font-normal text-secondary-gray">
                             {{ $test->description }}
                         </p>
                         <div class="flex w-full flex-1 items-end">

@@ -29,7 +29,7 @@
                             <img
                                 src="{{ $existing_image }}"
                                 alt="Existing Image"
-                                class="objecst-cover h-full w-full rounded-lg"
+                                class="h-full w-full rounded-lg object-cover"
                             />
                         </figure>
                     @else

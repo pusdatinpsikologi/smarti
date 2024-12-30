@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Tests\CreateTest;
+use App\DTO\Tests\UpdateTest;
 use App\Models\Subtest;
 use App\Models\Test;
 use App\Models\TestCategory;
@@ -65,7 +66,9 @@ class TestService
         $new_test = Test::query()->create([
             'code' => $this->generateTestCode(),
             'name' => $formdata->test_name,
-            'thumbnail' => '/private/thumbnails/' . $formdata->test_thumbnail,
+            'type' => $formdata->test_type,
+            'thumbnail' =>
+                $formdata->test_thumbnail !== null ? '/private/thumbnails/' . $formdata->test_thumbnail : null,
             'description' => $formdata->test_description,
             'duration' => $formdata->test_duration,
             'total_score' => $formdata->total_score,
@@ -74,17 +77,47 @@ class TestService
             'status' => 'activated',
         ]);
 
-        $testCategory = TestCategory::whereCuid($formdata->test_category_id)
-            ->get()
+        $test_category_id = TestCategory::whereCuid($formdata->test_category_id)
+            ->pluck('id')
             ->first();
-        $new_test->testCategories()->associate($testCategory->id);
+        $new_test->testCategories()->associate($test_category_id);
         $new_test->save();
 
+        $subtest_ids = [];
         foreach ($formdata->list_of_subtest as $subtest) {
-            $subtest = Subtest::whereCuid($subtest)->get()->first();
-            $new_test->subtests()->attach($subtest->id);
+            $subtest_ids[] = Subtest::whereCuid($subtest)->pluck('id')->first();
         }
+        $new_test->subtests()->attach($subtest_ids);
+
         return $new_test;
+    }
+
+    public function updateTest(UpdateTest $formdata)
+    {
+        $selected_test = Test::whereCuid($formdata->test_id)->first();
+        $selected_test->name = $formdata->test_name;
+        $selected_test->type = $formdata->test_type;
+        $selected_test->description = $formdata->test_description;
+        $selected_test->thumbnail = $formdata->test_thumbnail ?? '/private/thumbnails/' . $formdata->test_thumbnail;
+        $selected_test->duration = $formdata->test_duration;
+        $selected_test->total_score = $formdata->total_score;
+        $selected_test->is_use_camera = $formdata->is_use_camera;
+        $selected_test->is_show_test_result = $formdata->is_show_test_result;
+        $selected_test->save();
+
+        $test_category_id = TestCategory::whereCuid($formdata->test_category_id)
+            ->pluck('id')
+            ->first();
+        $selected_test->testCategories()->associate($test_category_id);
+        $selected_test->save();
+
+        $subtest_ids = [];
+        foreach ($formdata->list_of_subtest as $subtest) {
+            $subtest_ids[] = Subtest::whereCuid($subtest)->pluck('id')->first();
+        }
+        $selected_test->subtests()->sync($subtest_ids);
+
+        return $selected_test;
     }
 
     public function getTestById($id)
@@ -133,6 +166,7 @@ class TestService
                             ];
                         }, $subtest->measuringInstruments->all()),
                         'component_id' => $subtest->testComponents->id,
+                        'deleted_at' => $subtest->deleted_at,
                     ];
                 })
                 ->all(),
