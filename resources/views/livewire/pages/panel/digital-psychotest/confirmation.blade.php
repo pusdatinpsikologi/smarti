@@ -433,44 +433,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->toggleModal)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-0"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-auto w-full items-center justify-center bg-black/30 backdrop-blur-0"
         >
             <div
-                class="rouded-xl thin-scrollbar flex h-[75%] w-[70%] max-w-[70%] flex-col gap-5 overflow-auto rounded-xl bg-white px-[50px] py-10"
+                class="thin-scrollbar flex h-auto w-[70%] max-w-[70%] flex-col gap-5 overflow-auto rounded-xl bg-white px-[50px] py-10"
                 onclick="event.stopPropagation()"
             >
                 <p class="text-center font-quicksand text-2xl font-bold">
                     {{ __('Pilih Metode Pembayaran') }}
                 </p>
                 <div class="flex flex-col gap-[30px]">
-                    <div class="flex gap-5">
-                        <div class="flex flex-col gap-1">
-                            <p>QR Code</p>
-                            <div
-                                wire:click="setMerchant('QRIS')"
-                                class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
-                            >
-                                <x-icon-qris class="h-40 w-40" />
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <p>Retail</p>
-                            <div class="flex gap-3">
-                                <div
-                                    wire:click="setMerchant('Indomart')"
-                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
-                                >
-                                    <x-icon-indomart class="h-40 w-40" value="indomart" />
-                                </div>
-                                <div
-                                    wire:click="setMerchant('Alfamart')"
-                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
-                                >
-                                    <x-icon-alfamart class="h-40 w-40" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                     <div class="flex gap-5">
                         <div class="flex flex-col flex-wrap gap-1">
                             <p>Bank</p>
@@ -482,22 +454,6 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
                                     >
                                         <x-dynamic-component :component="'icon-' . $bank" class="h-40 w-40" />
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex gap-5">
-                        <div class="flex flex-col flex-wrap gap-1">
-                            <p>Aplikasi</p>
-                            <div class="flex flex-wrap gap-3">
-                                @foreach ($list_of_applications as $key => $application)
-                                    <div
-                                        wire:key="{{ $key }}"
-                                        wire:click="setMerchant('{{ $key }}')"
-                                        class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
-                                    >
-                                        <x-dynamic-component :component="'icon-' . $application" class="h-40 w-40" />
                                     </div>
                                 @endforeach
                             </div>
