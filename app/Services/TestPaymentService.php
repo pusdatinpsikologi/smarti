@@ -326,7 +326,7 @@ class TestPaymentService
         return $new_invoice;
     }
 
-    public function getAllCompanyPurchasedTest($query_params = null)
+    public function getAllCompanyPurchasedTest($payment_status = null, $query_params = null)
     {
         $company_id = Auth::user()->company_id;
         $user_name = Auth::user()->name;
@@ -336,9 +336,14 @@ class TestPaymentService
             'purchasedTest.scheduledTests.companies',
             'testPayments.invoice',
         ])
-            ->whereHas('purchasedTest', function ($query) use ($query_params) {
+            ->whereHas('purchasedTest', function ($query) use ($query_params, $payment_status) {
                 if ($query_params) {
-                    $query->where('name', $query_params);
+                    $query->whereLike('name', '%' . $query_params . '%');
+                }
+            })
+            ->whereHas('testPayments.invoice', function ($query) use ($payment_status) {
+                if ($payment_status) {
+                    $query->where('status', $payment_status);
                 }
             })
             ->where('company_id', $company_id)

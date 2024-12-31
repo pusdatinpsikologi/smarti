@@ -21,6 +21,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $modalType = 'test_detail';
 
     public $list_of_test = [];
+    public $list_of_paid_test = [];
+    public $list_of_provisioned_test = [];
 
     public function boot()
     {
@@ -31,8 +33,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
-        $this->list_of_test = $this->B2BRoles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+        $this->B2B_roles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+        $this->list_of_paid_test = $this->B2B_roles
+            ? $this->testPaymentService->getAllCompanyPurchasedTest('paid')
+            : [];
+        $this->list_of_provisioned_test = $this->B2B_roles
+            ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned')
+            : [];
 
         $this->tab = [
             (object) [
@@ -42,22 +50,22 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => false,
             ],
             (object) [
-                'key' => 'payment_process',
+                'key' => 'provisioned',
                 'label' => 'Proses Bayar',
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'total_data' => 0,
+                'total_data' => count($this->list_of_provisioned_test),
             ],
             (object) [
-                'key' => 'settled',
+                'key' => 'paid',
                 'label' => 'Lunas',
                 'icon' => 'check-square',
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
                 'textCounterColor' => '#115E59',
-                'total_data' => 0,
+                'total_data' => count($this->list_of_paid_test),
             ],
         ];
 
@@ -68,11 +76,45 @@ new #[Layout('layouts.app')] class extends Component {
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
+
+        if ($this->tabSelected === 'all') {
+            $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+        }
+
+        if ($this->tabSelected === 'provisioned') {
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned')
+                : [];
+        }
+
+        if ($this->tabSelected === 'paid') {
+            $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest('paid') : [];
+        }
     }
 
     #[On('search something')]
     function search($query)
     {
+        if ($this->tabSelected === 'all') {
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest(null, $query)
+                : [];
+            $this->tab[0]->total_data = count($this->list_of_test);
+        }
+
+        if ($this->tabSelected === 'provisioned') {
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned', $query)
+                : [];
+            $this->tab[1]->total_data = count($this->list_of_test);
+        }
+
+        if ($this->tabSelected === 'paid') {
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest('paid', $query)
+                : [];
+            $this->tab[2]->total_data = count($this->list_of_test);
+        }
     }
 
     public function modalHandler($type = null, $test_id = null)
