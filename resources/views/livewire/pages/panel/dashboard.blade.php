@@ -37,7 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="ml-[30px] mt-5" x-data="{ transactionsDetailModal: false }">
+<div class="p-8" x-data="{ transactionsDetailModal: false }">
     <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
         <x-icon-clipboard />
         <span class="cursor-pointer text-sm font-medium">Beranda</span>

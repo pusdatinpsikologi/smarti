@@ -25,6 +25,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPage = 1;
 
     public $filter_number = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    public $selected_filter_number;
+
     public $breadcrumbs = [];
 
     public $list_of_participants;
@@ -54,10 +56,49 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
+
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage
+            $this->itemsPerPage,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -69,19 +110,24 @@ new #[Layout('layouts.app')] class extends Component {
             $this->purchasedTestId,
             $this->page,
             $this->itemsPerPage,
-            $query
+            $query,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
-    #[On('changeSelectedOption')]
-    public function selectItemPerPage($value)
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->itemsPerPage = (int) $value;
+        $this->selected_filter_number = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
+
+        $this->itemsPerPage = (int) $option_id;
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage
+            $this->itemsPerPage,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -95,7 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->purchased_test = $this->testMonitoringService->getPurchasedTestById(
             $this->purchasedTestId,
             $this->page,
-            $this->itemsPerPage
+            $this->itemsPerPage,
         );
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
@@ -105,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute(
             'monitoring/{id}/detail/{testId}/results',
             [$this->purchasedTestId, $testId],
-            navigate: true
+            navigate: true,
         );
     }
 
@@ -193,9 +239,9 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <div class="flex flex-row items-center gap-x-2.5">
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
-                <livewire:components.custom-selectbox
-                    :selectedOption="$this->itemsPerPage"
-                    :options="$this->filter_number"
+                <livewire:components.selectbox
+                    :data_source="$filter_number"
+                    :selected_option="$selected_filter_number->name"
                 />
             </div>
         </hgroup>

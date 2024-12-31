@@ -82,7 +82,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
     <hgroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
         <div class="flex items-center justify-center">
@@ -149,7 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-open-box />
                     <div class="flex flex-1 items-end">
                         <x-buttons.primary-button
-                            class="bg-blue-ui px-4 py-3 text-white"
+                            class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-blue-600"
                             wire:click="goToProjectCreationPage"
                         >
                             Buat Proyek Baru

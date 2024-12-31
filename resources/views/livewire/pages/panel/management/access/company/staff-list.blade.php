@@ -25,6 +25,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPageForCard = 5; // Jumlah item per halaman
 
     public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $selected_filter_number;
+
     public array $breadcrumbs = [];
 
     #[Locked]
@@ -57,6 +59,45 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->initStaff();
+
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
     }
 
     private function initStaff()
@@ -76,18 +117,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('access/company/{id}/add-staff', $id, navigate: true);
     }
 
-    #[On('changeSelectedOption')]
-    public function selectItemPerPage($value)
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->currentPage = $this->list_of_psychology_ui->current_page;
-        $this->itemsPerPage = $value;
-    }
-
-    #[On('select card amount')]
-    public function selectItemPerPageForTable($value)
-    {
-        $this->currentPageForCard = $this->list_of_companies->current_page;
-        $this->itemsPerPageForCard = $value;
+        $this->selected_filter_number = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
     }
 
     #[On('search something')]
@@ -122,11 +158,11 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <main
-    class="flex h-full max-h-screen flex-col items-center"
+    class="flex h-full flex-col items-center gap-10 p-8"
     x-data="{ showModalListStaff: @entangle('showModalListStaff') }"
 >
     <article
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        class="left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         x-bind:class="{
             'hidden': ! showModalListStaff,
             'grid': showModalListStaff,
@@ -181,27 +217,23 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </article>
 
-    <hgroup class="relative flex w-full flex-col items-start px-12 py-8">
+    <hgroup class="flex w-full flex-col">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">{{ $company->name }}</h2>
     </hgroup>
 
-    <section class="grid h-full w-full place-items-center" x-ref="section_main">
-        <article
-            :style="`max-height: ${$refs.section_main.offsetHeight}px; max-width: ${$refs.section_main.offsetWidth}px;`"
-            class="h-full w-full max-w-full p-8"
-        >
+    <section class="h-full w-full place-items-center" x-ref="section_main">
+        <article>
             @if ($staffs)
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
                     <livewire:components.search
                         :classNames="['container' => 'mr-4']"
                         placeholder="{{ __('Cari Tes') }}"
                     />
-                    <livewire:components.custom-selectbox
-                        :selectedOption="$this->itemsPerPage"
-                        :options="$this->filter_number"
-                        :is_card_filter="false"
+                    <livewire:components.selectbox
+                        :data_source="$filter_number"
+                        :selected_option="$selected_filter_number->name"
                     />
                     <x-buttons.primary-button
                         x-on:click="showModalListStaff = true"

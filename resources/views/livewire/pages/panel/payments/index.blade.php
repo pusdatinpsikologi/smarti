@@ -5,12 +5,16 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Services\TestPaymentService;
 use App\Services\DateService;
+use App\Services\UserPermissionsService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testPaymentService;
     private $dateService;
+    private $userPermissionService;
+
     public $tab;
     public $tabSelected;
+    public $B2B_roles;
 
     public $detailModalState = false;
     public $modalData = [];
@@ -22,11 +26,13 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testPaymentService = new TestPaymentService();
         $this->dateService = new DateService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount()
     {
-        $this->list_of_test = $this->testPaymentService->getAllCompanyPurchasedTest();
+        $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $this->list_of_test = $this->B2BRoles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
 
         $this->tab = [
             (object) [

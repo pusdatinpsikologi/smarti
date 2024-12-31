@@ -24,6 +24,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPageForCard = 5; // Jumlah item per halaman
 
     public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $selected_filter_number;
 
     #[Locked]
     public $psychology_ui_id = 'zgbckyfrrcl58n9';
@@ -43,6 +44,45 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
 
         $this->setTabData();
+
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
     }
 
     private function setTabData()
@@ -122,18 +162,13 @@ new #[Layout('layouts.app')] class extends Component {
         Session::put('access-page-tab-selected', $tab);
     }
 
-    #[On('changeSelectedOption')]
-    public function selectItemPerPage($value)
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->currentPage = $this->list_of_psychology_ui->current_page;
-        $this->itemsPerPage = $value;
-    }
-
-    #[On('select card amount')]
-    public function selectItemPerPageForTable($value)
-    {
-        $this->currentPageForCard = $this->list_of_companies->current_page;
-        $this->itemsPerPageForCard = $value;
+        $this->selected_filter_number = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
     }
 
     #[On('search something')]
@@ -152,7 +187,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
     <hgroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Akses</h2>
         <div class="flex items-center justify-center">
@@ -166,14 +201,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     <main>
         @if ($this->tabSelected === 'psikologi-ui')
-            <div class="flex flex-col gap-10">
+            <div class="flex flex-col gap-7">
                 <div class="flex justify-between">
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
                         <livewire:components.search placeholder="{{ __('Cari') }}" />
-                        <livewire:components.custom-selectbox
-                            :selectedOption="$this->itemsPerPage"
-                            :options="$this->filter_number"
-                            :is_card_filter="false"
+                        <livewire:components.selectbox
+                            :data_source="$filter_number"
+                            :selected_option="$selected_filter_number->name"
                         />
                     </div>
                     <x-buttons.primary-button
@@ -212,15 +246,10 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </div>
         @elseif ($this->tabSelected === 'perusahaan')
-            <div class="flex flex-col gap-10">
+            <div class="flex flex-col gap-7">
                 <div class="flex justify-between">
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
                         <livewire:components.search placeholder="{{ __('Cari') }}" />
-                        <livewire:components.custom-selectbox
-                            :selectedOption="$this->itemsPerPageForCard"
-                            :options="$this->filter_number"
-                            :is_card_filter="true"
-                        />
                     </div>
                     <x-buttons.primary-button
                         type="button"

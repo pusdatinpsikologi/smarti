@@ -39,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $questionCurrentPage = 1;
     public $measuringInstrumentCurrentPage = 1;
-    public $filterOptions = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    public $filter_number = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 
     // modal
     public $questionTypeModalState = false;
@@ -47,6 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $question_type = [];
     public $selected_question_type;
+    public $selected_filter_number;
 
     public function boot(
         QuestionServices $questionService,
@@ -154,6 +155,45 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => 'Semua',
             'type' => 'question-type',
         ];
+
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
     }
 
     #[On('changeTab')]
@@ -224,36 +264,45 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('option name changed')]
-    public function setOption(string $option_name, string $option_id)
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->selected_question_type = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-            'type' => 'question_type',
-        ];
+        if ($selectbox_id === 'question-type') {
+            $this->selected_question_type = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'question-type',
+            ];
 
-        $this->list_of_question = $this->questionService->getAllQuestions(
-            $this->page,
-            $this->questionItemsPerPage,
-            null,
-            (int) $option_id === 0 ? null : $option_name,
-        );
-    }
-
-    #[On('changeSelectedOption')]
-    public function selectItemPerPage($value)
-    {
-        if ($this->tabSelected === 'questions_bank') {
-            $this->questionItemsPerPage = (int) $value;
-            $this->list_of_question = $this->questionService->getAllQuestions($this->page, $this->questionItemsPerPage);
+            $this->list_of_question = $this->questionService->getAllQuestions(
+                $this->page,
+                $this->questionItemsPerPage,
+                null,
+                (int) $option_id === 0 ? null : $option_name,
+            );
         }
 
-        if ($this->tabSelected === 'measuring_instruments') {
-            $this->measuringInstrumentItemsPerPage = (int) $value;
-            $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
-                $this->measuring_instrument_page,
-                $this->measuringInstrumentItemsPerPage,
-            );
+        if ($selectbox_id === 'filter-number') {
+            $this->selected_filter_number = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'filter-number',
+            ];
+
+            if ($this->tabSelected === 'questions_bank') {
+                $this->questionItemsPerPage = (int) $option_id;
+                $this->list_of_question = $this->questionService->getAllQuestions(
+                    $this->page,
+                    $this->questionItemsPerPage,
+                );
+            }
+
+            if ($this->tabSelected === 'measuring_instruments') {
+                $this->measuringInstrumentItemsPerPage = (int) $option_id;
+                $this->list_of_measuring_instrument = $this->measuringInstrumentService->getAllMeasuringInstruments(
+                    $this->measuring_instrument_page,
+                    $this->measuringInstrumentItemsPerPage,
+                );
+            }
         }
     }
 
@@ -284,7 +333,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px]">
+<div class="flex w-full flex-col overflow-y-auto p-8 pb-5">
     <h2 class="py-8 font-quicksand text-3xl font-bold">
         {{ $this->tabSelected == 'questions_bank' ? ' Bank Soal' : 'Alat Ukur' }}
     </h2>
@@ -315,11 +364,10 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="mb-[30px] flex w-full justify-between">
             <div class="flex w-fit gap-x-[10px]">
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
-                <div class="" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox
-                        :selectedOption="$this->tabSelected == 'questions_bank' ? $this->questionItemsPerPage : $this->measuringInstrumentItemsPerPage"
-                        :options="$this->filterOptions"
-                        :is_card_filter="false"
+                <div x-data="{ isDropdownOpen: false }">
+                    <livewire:components.selectbox
+                        :data_source="$filter_number"
+                        :selected_option="$selected_filter_number->name"
                     />
                 </div>
 

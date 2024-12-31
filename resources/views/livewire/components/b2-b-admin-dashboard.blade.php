@@ -8,7 +8,9 @@
                 </div>
 
                 <div class="flex cursor-pointer items-center" wire:click="goToTestPage">
-                    <span class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4">
+                    <span
+                        class="text-[13px] text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4 hover:font-medium"
+                    >
                         {{ __('Lihat Semua Tes') }}
                     </span>
                 </div>
@@ -97,7 +99,7 @@
                         @if ($this->latest_payment_transaction)
                             <div wire:click="goToTransactionPage" class="cursor-pointer">
                                 <span
-                                    class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
+                                    class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4 hover:font-medium"
                                 >
                                     {{ __('Lihat Semua Transaksi') }}
                                 </span>

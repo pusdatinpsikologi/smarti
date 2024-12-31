@@ -6,7 +6,10 @@
                     <x-icon-briefcase class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
                     <p class="text-sm text-[#1F2937]">{{ __('Proyek Terbaru') }}</p>
                 </div>
-                <span class="cursor-pointer text-xs text-blue-ui underline" wire:click="goToProject">
+                <span
+                    class="cursor-pointer text-[13px] text-blue-ui underline hover:font-medium"
+                    wire:click="goToProject"
+                >
                     {{ __('Lihat Semua Proyek') }}
                 </span>
             </div>
@@ -180,7 +183,7 @@
             <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
             <p class="text-sm text-[#1F2937]">Tes Favorit</p>
         </div>
-        <span class="cursor-pointer text-sm text-blue-ui underline" wire:click="goToTestMonitoring">
+        <span class="cursor-pointer text-sm text-blue-ui underline hover:font-medium" wire:click="goToTestMonitoring">
             {{ __('Lihat Semua Tes') }}
         </span>
     </div>
@@ -256,7 +259,7 @@
             <x-icon-messages-square class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
             <p class="text-sm text-[#1F2937]">Feedback</p>
         </div>
-        <span class="cursor-pointer text-sm text-blue-ui underline" wire:click="goToTestMonitoring">
+        <span class="cursor-pointer text-sm text-blue-ui underline hover:font-medium" wire:click="goToTestMonitoring">
             {{ __('Lihat Semua Tes') }}
         </span>
     </div>

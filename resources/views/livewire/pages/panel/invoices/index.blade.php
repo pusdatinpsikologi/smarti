@@ -15,6 +15,8 @@ new #[Layout('layouts.app')] class extends Component {
     public string $selected_invoice_status = 'Pilih Status';
     public string $selectbox_invoice_status = 'selectbox invoice';
 
+    public $selected_filter_number;
+
     public $invoices;
 
     public function boot()
@@ -37,13 +39,55 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
+
         $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
     }
 
-    #[On('changeSelectedOption')]
-    public function selectItemPerPage($value)
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->itemsPerPage = $value;
+        $this->selected_filter_number = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
     }
 
     public function goToInvoiceCreatePage()
@@ -68,10 +112,9 @@ new #[Layout('layouts.app')] class extends Component {
             }">
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
 
-                <livewire:components.custom-selectbox
-                    :selectedOption="$this->itemsPerPage"
-                    :options="$this->filter_number"
-                    :is_card_filter="false"
+                <livewire:components.selectbox
+                    :data_source="$filter_number"
+                    :selected_option="$selected_filter_number->name"
                 />
 
                 <livewire:components.selectbox
