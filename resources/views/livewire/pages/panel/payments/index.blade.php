@@ -105,16 +105,23 @@ new #[Layout('layouts.app')] class extends Component {
                     class="relative h-[200px] w-full bg-cover bg-center"
                     style="background-image: url('{{ $item->thumbnail }}')"
                 >
-                    {{--
-                        <x-badge-icon
-                        text="{{ $item->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
-                        icon="{{ $item->status == 'paid' ? 'check' : 'hourglass' }}"
-                        :classNames="[
-                        'icon' => 'w-[14px] h-[14px] ' . ($item->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
-                        'container' => 'absolute right-3 top-3 ' . ($item->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
-                        ]"
-                        />
-                    --}}
+                    <x-badge
+                        name="{{$item->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                        @class([
+                            'absolute right-2 top-2 ',
+                            'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid',
+                            'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $item->status === 'provisioned',
+                        ])
+                        isUseIcon
+                    >
+                        @if ($item->status === 'paid')
+                            <x-icon-test-checklist class="m-auto h-4 w-4" />
+                        @endif
+
+                        @if ($item->status === 'provisioned')
+                            <x-icon-hourglass class="m-auto h-4 w-4" />
+                        @endif
+                    </x-badge>
                 </div>
                 <div class="flex w-full flex-col gap-y-4 p-5">
                     <div class="flex w-full items-center justify-between">
@@ -146,18 +153,20 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
-                            {{-- <p class="text-sm font-medium">{{ $item->transaction_number }}</p> --}}
+                            <p class="text-sm font-medium">{{ $item->transaction_code }}</p>
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
-                            {{-- <p class="text-sm font-medium">{{ $item->transaction_data }}</p> --}}
+                            <p class="text-sm font-medium">
+                                {{ date_format(new DateTime($item->transaction_date), 'd/m/y') }}
+                            </p>
                         </div>
                     </div>
                     <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
                         <div class="">
-                            {{-- <p class="text-xl font-semibold text-blue-ui">@currency($item->price)</p> --}}
+                            <p class="text-xl font-semibold text-blue-ui">@currency($item->amount)</p>
                             <p class="text-[9px] italic text-secondary-gray">Termasuk Ppn 10%</p>
                         </div>
                         <button
@@ -258,16 +267,23 @@ new #[Layout('layouts.app')] class extends Component {
                             {{ $this->modalType == 'transaction_detail' ? 'Detil Transaksi' : $this->modalData->name }}
                         </p>
                         @if ($this->modalType == 'transaction_detail')
-                            {{--
-                                <x-badge-icon
-                                text="{{ $this->modalData->status == 'paid' ? 'Lunas' : 'Menunggu Pembayaran' }}"
-                                icon="{{ $this->modalData->status == 'paid' ? 'check' : 'hourglass' }}"
-                                :classNames="[
-                                'icon' => 'w-[14px] h-[14px] ' . ($this->modalData->status == 'paid' ? 'text-tertiary-green' : 'text-medium-chocolate'),
-                                'container' => '' . ($this->modalData->status == 'paid' ? 'bg-smooth-green text-tertiary-green' : 'bg-soft-yellow text-medium-chocolate')
-                                ]"
-                                />
-                            --}}
+                            <x-badge
+                                name="{{$this->modalData->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                                @class([
+                                    'm-auto',
+                                    'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid',
+                                    'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $this->modalData->status === 'provisioned',
+                                ])
+                                isUseIcon
+                            >
+                                @if ($this->modalData->status === 'paid')
+                                    <x-icon-test-checklist class="m-auto h-4 w-4" />
+                                @endif
+
+                                @if ($this->modalData->status === 'provisioned')
+                                    <x-icon-hourglass class="m-auto h-4 w-4" />
+                                @endif
+                            </x-badge>
                         @endif
                     </div>
 
@@ -283,19 +299,21 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
-                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p> --}}
+                                <p class="text-sm font-medium">{{ $this->modalData->transaction_code }}</p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
-                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p> --}}
+                                <p class="text-sm font-medium">
+                                    {{ date_format(new DateTime($this->modalData->transaction_date), 'd/m/y') }}
+                                </p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">No Tagihan</p>
-                                {{-- <p class="text-sm font-medium">{{ $this->modalData->bill_number }}</p> --}}
+                                <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
-                                {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_channel }}</p> --}}
+                                <p class="text-sm font-medium">{{ $this->modalData->payment_method }}</p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>
@@ -307,7 +325,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Tanggal Pembayaran
                                     </p>
-                                    {{-- <p class="text-sm font-medium">{{ $this->modalData->transaction_data }}</p> --}}
+                                    <p class="text-sm font-medium">
+                                        {{ date_format(new DateTime($this->modalData->payment_date), 'd/m/y') }}
+                                    </p>
                                 </div>
                             @else
                                 <div class="">
@@ -327,15 +347,15 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 <li class="flex justify-between">
                                     <p>Jumlah</p>
-                                    <p>1</p>
+                                    <p>{{ $this->modalData->quantity }}</p>
                                 </li>
                                 <li class="flex justify-between">
                                     <p>Harga</p>
-                                    <p>@currency(250000)</p>
+                                    <p>@currency($this->modalData->basic_price)</p>
                                 </li>
                                 <li class="flex justify-between">
                                     <p>Ppn 10%</p>
-                                    <p>@currency(25000)</p>
+                                    <p>@currency($this->modalData->basic_price / 10)</p>
                                 </li>
                                 <li class="flex justify-between">
                                     <p>Discount</p>
@@ -343,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </li>
                                 <li class="flex justify-between border-b-0 bg-[#F8FAFC] px-[16px] py-3 font-bold">
                                     <p>Total Bayar</p>
-                                    <p class="text-[20px] text-blue-ui">@currency(275000)</p>
+                                    <p class="text-[20px] text-blue-ui">@currency($this->modalData->amount)</p>
                                 </li>
                             </ul>
                             <div class="flex w-full items-end justify-end font-bold">

@@ -332,7 +332,10 @@ class TestPaymentService
         $user_name = Auth::user()->name;
         $company_name = Auth::user()->companies->name;
 
-        $purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.scheduledTests.companies'])
+        $purchased_test_query = CompanyPurchasedTest::with([
+            'purchasedTest.scheduledTests.companies',
+            'testPayments.invoice',
+        ])
             ->whereHas('purchasedTest', function ($query) use ($query_params) {
                 if ($query_params) {
                     $query->where('name', $query_params);
@@ -372,6 +375,16 @@ class TestPaymentService
                     }, $purchased_test->subtests),
                     'user_name' => $user_name,
                     'company_name' => $company_name,
+                    'transaction_code' => $purchased_test->testPayments->pluck('invoice')->first()->transaction_code,
+                    'transaction_number' => $purchased_test->testPayments->pluck('invoice')->first()
+                        ->transaction_number,
+                    'transaction_date' => $purchased_test->testPayments->pluck('invoice')->first()->active_date,
+                    'quantity' => $purchased_test->purchasedTest->quantity,
+                    'basic_price' => $purchased_test->purchasedTest->total_price,
+                    'amount' => $purchased_test->testPayments->pluck('invoice')->first()->amount,
+                    'payment_method' => $purchased_test->testPayments->pluck('payment_method')->first(),
+                    'payment_date' => $purchased_test->testPayments->pluck('payment_date')->first(),
+                    'status' => $purchased_test->testPayments->pluck('invoice')->first()->status,
                 ]
             )
             ->all();
