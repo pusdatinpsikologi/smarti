@@ -4,6 +4,8 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Services\InvoiceService;
+use App\Exports\InvoicesExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 new #[Layout('layouts.app')] class extends Component {
     private $invoiceService;
@@ -99,6 +101,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('invoices/{id}/detail', $id, navigate: true);
     }
+
+    public function export()
+    {
+        return Excel::download(new InvoicesExport(), 'invoices.xlsx');
+    }
 };
 ?>
 
@@ -127,11 +134,14 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     type="button"
                     wire:click="goToInvoiceCreatePage"
-                    class="rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
+                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-blue-600"
                 >
                     {{ __('Buat Invoice') }}
                 </x-buttons.primary-button>
-                <x-buttons.primary-button class="bg-yellow-ui px-4 py-3 font-semibold" wire:click="goToFeedbackPage">
+                <x-buttons.primary-button
+                    class="transition-300 bg-yellow-ui px-4 py-3 text-sm font-semibold hover:bg-yellow-400"
+                    wire:click="export"
+                >
                     {{ __('Export Data') }}
                 </x-buttons.primary-button>
             </div>
@@ -164,7 +174,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach ($this->invoices->list as $invoice)
                                 <tr
                                     wire:click="gotoInvoiceDetailPage('{{ $invoice->id }}')"
-                                    class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
+                                    class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} transition-300 cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                                 >
                                     <td class="px-4 py-4">
                                         {{ $invoice->transaction_number }}
@@ -185,13 +195,14 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         <div
                                             @class([
-                                                'w-auto rounded-[40px] border px-[15px] py-2 text-center',
+                                                'w-auto rounded-[40px] border px-4 py-1 text-center',
                                                 'border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
                                                 'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid',
                                             ])
                                         >
                                             <span
                                                 @class([
+                                                    'text-sm',
                                                     'text-[#9E8C14]' => $invoice->status === 'provisioned',
                                                     'text-tertiary-green' => $invoice->status === 'paid',
                                                 ])
