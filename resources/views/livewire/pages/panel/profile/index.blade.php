@@ -12,7 +12,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $tabSelected;
     public $user;
 
-    // personal data
     public $accountType;
     public $name;
     public $email;
@@ -28,7 +27,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $personalProvince;
     public $personalCity;
 
-    // company data
     public $companyName;
     public $positionInCompany;
     public $sector;
@@ -38,12 +36,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function boot(CompanyService $companyService)
     {
-        $this->user = Auth::user();
         $this->companyService = $companyService;
     }
 
     public function mount()
     {
+        $this->user = Auth::user();
+
         $this->tab = [
             (object) [
                 'key' => 'documents',
@@ -104,10 +103,10 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col overflow-y-auto bg-white pl-8 pr-8 *:mb-10">
-    <h2 class="py-8 font-quicksand text-3xl font-bold">Profile</h2>
+<div class="flex w-full flex-col overflow-y-auto bg-white p-8 *:mb-10">
+    <h2 class="font-quicksand text-3xl font-bold">Profile</h2>
 
-    <section class="w-full">
+    <section class="flex w-full flex-col gap-10">
         <div
             class="relative mx-auto mb-5 flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
         >
@@ -124,9 +123,9 @@ new #[Layout('layouts.app')] class extends Component {
 
             <label
                 for="profile"
+                wire:click="goToEditPage"
                 class="absolute bottom-0 right-0 inline-flex cursor-pointer rounded-md bg-slate-100 p-[11px] shadow-md"
             >
-                <input type="file" name="profile" id="profile" class="hidden" />
                 <x-icon-camera />
             </label>
         </div>
@@ -136,21 +135,21 @@ new #[Layout('layouts.app')] class extends Component {
             :classNames="['card' => 'bg-white flex flex-col justify-between border-soft-grey']"
         >
             <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
-            <p class="text-lg font-bold">{{ $this->name }}</p>
+            <p class="font-semibold">{{ $this->name }}</p>
             <div class="mt-[30px] flex w-full">
                 <div class="flex-1">
                     <h3 class="text-sm font-semibold text-secondary-gray">Email</h3>
-                    <p class="text-lg font-bold">{{ $this->email }}</p>
+                    <p class="font-semibold">{{ $this->email }}</p>
                 </div>
                 <div class="flex flex-1 justify-between">
-                    <span class="">
+                    <span>
                         <h3 class="text-sm font-semibold text-secondary-gray">Pasword</h3>
-                        <input type="password" class="border-none p-0 text-lg font-bold" disabled value="password" />
+                        <input type="password" class="border-none p-0 font-semibold" disabled value="password" />
                     </span>
                     <x-buttons.primary-button
                         type="button"
                         wire:click="goToEditPage"
-                        class="my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-[9px] font-semibold text-white"
+                        class="my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-sm font-semibold text-white"
                     >
                         Ubah Password
                     </x-buttons.primary-button>
@@ -166,40 +165,40 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
-            <p class="text-lg font-bold">{{ $this->phoneNumber ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->phoneNumber === '' ? '-' : $this->phoneNumber }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jenis Kelamin</h3>
-            <p class="text-lg font-bold">{{ $this->gender ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->gender === '' ? '-' : $this->gender }}</p>
         </span>
 
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Tenpat Lahir</h3>
-            <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
-            <p class="text-lg font-bold">{{ $this->birthdate ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->birthdate === '' ? '-' : $this->birthdate }}</p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Pendidikan Terakhir</h3>
-            <p class="text-lg font-bold">{{ $this->lastEducation ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->lastEducation === '' ? '-' : $this->lastEducation }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jurusan</h3>
-            <p class="text-lg font-bold">{{ $this->major ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->major === '' ? '-' : $this->major }}</p>
         </span>
         <span class="col-span-2">
             <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-            <p class="text-lg font-bold">{{ $this->personalAddress ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
-            <p class="text-lg font-bold">{{ $this->personalProvince ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-            <p class="text-lg font-bold">{{ $this->personalCity ?? '-' }}</p>
+            <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
         </span>
     </x-cards.project-group-card>
 
@@ -211,29 +210,29 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
-                <p class="text-lg font-bold">{{ $this->companyName ?? '-' }}</p>
+                <p class="font-semibold">{{ $this->companyName ?? '-' }}</p>
             </span>
 
             <span>
                 <h3 class="text-sm font-semibold text-secondary-gray">Jabatan di Perusahaan</h3>
-                <p class="text-lg font-bold">{{ $this->positionInCompany ?? '-' }}</p>
+                <p class="font-semibold">{{ $this->positionInCompany ?? '-' }}</p>
             </span>
             <span class="border-l pl-[30px]">
                 <h3 class="text-sm font-semibold text-secondary-gray">Industri</h3>
-                <p class="text-lg font-bold">{{ $this->sector ?? '-' }}</p>
+                <p class="font-semibold">{{ $this->sector ?? '-' }}</p>
             </span>
 
             <span>
                 <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
-                <p class="text-lg font-bold">Jawa barat</p>
+                <p class="font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
             </span>
             <span class="border-l pl-[30px]">
                 <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-                <p class="text-lg font-bold">Bekasi</p>
+                <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
             </span>
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-                <p class="text-lg font-bold">Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424</p>
+                <p class="font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
             </span>
         </x-cards.project-group-card>
     @endif
@@ -246,50 +245,60 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex w-full justify-center">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </div>
-        @for ($i = 0; $i < 3; $i++)
+
+        <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+            <span class="text-gray-500">Belum ada Dokumen</span>
+        </div>
+        {{--
+            @for ($i = 0; $i < 3; $i++)
             <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
-                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
-                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-                        <x-icon-paperclip class="h-[28px] w-[28px]" />
-                    </div>
-                    <div class="flex h-full w-full items-center overflow-hidden p-5">
-                        <div class="flex min-w-0 flex-1 gap-x-5">
-                            <div class="h-full w-[220px] shrink-0 pr-[13px]">
-                                <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
-                                    Nama Dokumen
-                                </p>
-                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">KTP</p>
-                            </div>
-                            <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-                                <p class="text-xs text-secondary-gray">Nama File</p>
-                                <p
-                                    class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
-                                >
-                                    Image.png
-                                </p>
-                            </div>
-                            <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
-                                <p class="text-xs text-secondary-gray">Size</p>
-                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">30kb</p>
-                            </div>
-                            <div class="h-full w-fit shrink-0">
-                                <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
-                                <p class="mt-px text-[20px] font-semibold text-[#1F2937]">01/10/24</p>
-                            </div>
-                        </div>
-                        <x-icon-download
-                            height="17"
-                            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-blue-ui"
-                        />
-                    </div>
-                </div>
+            <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+            <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+            <x-icon-paperclip class="h-[28px] w-[28px]" />
             </div>
-        @endfor
+            <div class="flex h-full w-full items-center overflow-hidden p-5">
+            <div class="flex min-w-0 flex-1 gap-x-5">
+            <div class="h-full w-[220px] shrink-0 pr-[13px]">
+            <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
+            Nama Dokumen
+            </p>
+            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">KTP</p>
+            </div>
+            <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
+            <p class="text-xs text-secondary-gray">Nama File</p>
+            <p
+            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
+            >
+            Image.png
+            </p>
+            </div>
+            <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
+            <p class="text-xs text-secondary-gray">Size</p>
+            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">30kb</p>
+            </div>
+            <div class="h-full w-fit shrink-0">
+            <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">01/10/24</p>
+            </div>
+            </div>
+            <x-icon-download
+            height="17"
+            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-blue-ui"
+            />
+            </div>
+            </div>
+            </div>
+            @endfor
+        --}}
     </x-cards.project-group-card>
 
-    <div class="bottom-0">
-        <x-buttons.primary-button type="button" wire:click="goToEditPage" class="bg-blue-ui p-2 text-white">
-            Edit Data Profile
+    <div>
+        <x-buttons.primary-button
+            type="button"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+            wire:click="goToEditPage"
+        >
+            {{ __('Edit Data Profile') }}
         </x-buttons.primary-button>
     </div>
 </div>

@@ -135,8 +135,31 @@ new #[Layout('layouts.app')] class extends Component {
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>
     <div class="px-8">
-        <form wire:submit="updateProfileInformation" class="mt-6 space-y-6">
-            <div class="mx-auto flex flex-col gap-[60px]">
+        <form wire:submit="updateProfileInformation" class="space-y-6">
+            <div class="mx-auto flex flex-col gap-10">
+                <div
+                    class="relative mx-auto flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
+                >
+                    @if (true)
+                        <div class="h-full w-full overflow-hidden rounded-full">
+                            <div
+                                class="h-full w-full bg-cover"
+                                style="background-image: url('/private/avatar/profile-avatar.png')"
+                            ></div>
+                        </div>
+                    @else
+                        <x-icon-user class="h-20 w-20" />
+                    @endif
+
+                    <label
+                        for="profile"
+                        class="absolute bottom-0 right-0 inline-flex cursor-pointer rounded-md bg-slate-100 p-[11px] shadow-md"
+                    >
+                        <input type="file" name="profile" id="profile" class="hidden" />
+
+                        <x-icon-camera />
+                    </label>
+                </div>
                 <section class="flex flex-col gap-4">
                     <div>
                         <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
