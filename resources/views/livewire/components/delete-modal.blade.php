@@ -16,13 +16,13 @@
         </div>
         <div class="">
             <button
-                class="mr-4 rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100"
+                class="transition-300 mr-4 h-[38px] w-[71px] rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100"
                 wire:click="delete(false)"
             >
                 Hapus
             </button>
             <button
-                class="rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600"
+                class="transition-300 h-[38px] w-[61px] rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600"
                 wire:click="delete(true)"
             >
                 Batal

@@ -172,4 +172,22 @@ class TestService
                 ->all(),
         ];
     }
+
+    public function deactivateTestById($id)
+    {
+        $test = Test::whereCuid($id)->first();
+        $test->status = 'deactivated';
+        $test->save();
+
+        return $test->status;
+    }
+
+    public function activateTestById($id)
+    {
+        $test = Test::whereCuid($id)->first();
+        $test->status = 'activated';
+        $test->save();
+
+        return $test->status;
+    }
 }

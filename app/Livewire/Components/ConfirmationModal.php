@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Livewire\Components;
+
+use Livewire\Component;
+
+class ConfirmationModal extends Component
+{
+    public $message;
+    public $data;
+
+    function confirm($close)
+    {
+        $this->dispatch('confirm', $close, $this->data);
+    }
+
+    public function render()
+    {
+        return view('livewire.components.confirmation-modal');
+    }
+}

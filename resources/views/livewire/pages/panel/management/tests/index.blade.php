@@ -21,16 +21,23 @@ new #[Layout('layouts.app')] class extends Component {
     public $testCategoryParams;
 
     public $itemsPerPage = 5;
-    public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $filter_number = [];
 
     public array $list_of_test = [];
     public array $list_of_component = []; // array nya akan berubah sesuai pilihan user.
     public $selected_test_component;
+    public $selected_test_id = '';
+    public $selected_filter_number_test;
+    public $selected_filter_number_test_category;
 
     public $testCategories;
     public $testModalStatus;
+    public $test_status = '';
 
     public string $selectbox_test_component = 'selectbox test component';
+
+    public $isConfirmationModalOpen = false;
+    public $confirmation_message = '';
 
     public function boot(
         TestComponentService $testComponentService,
@@ -70,6 +77,51 @@ new #[Layout('layouts.app')] class extends Component {
             'id' => '',
             'name' => 'Pilih Komponen',
         ];
+
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number_test = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
+
+        $this->selected_filter_number_test_category = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
     }
 
     #[On('changeTab')]
@@ -96,8 +148,22 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('option name changed')]
-    public function setOption(string $option_name, string $option_id)
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
+        if ($this->tabSelected === 'test' && $selectbox_id === 'filter-number') {
+            $this->selected_filter_number_test = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($this->tabSelected === 'test-category' && $selectbox_id === 'filter-number') {
+            $this->selected_filter_number_test_category = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
         $this->selected_test_component = (object) [
             'id' => $option_id,
             'name' => $option_name,
@@ -129,6 +195,38 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('tests/{id}/detail', $id, navigate: true);
     }
+
+    public function showConfirmationModal(string $test_name, string $test_id, string $status)
+    {
+        $this->selected_test_id = $test_id;
+        $this->test_status = $status;
+
+        if ($status == 'deactivated') {
+            $this->confirmation_message = "Apakah anda  ingin mengaktifkan $test_name ini?";
+        }
+
+        if ($status == 'activated') {
+            $this->confirmation_message = "Apakah anda  ingin menonaktifkan $test_name ini?";
+        }
+
+        $this->isConfirmationModalOpen = true;
+    }
+
+    #[On('confirm')]
+    public function confirm(bool $close, $data)
+    {
+        if ($close && $this->test_status == 'activated') {
+            $this->testService->deactivateTestById($data);
+            $this->list_of_test = $this->testService->getAllTests();
+        }
+
+        if ($close && $this->test_status == 'deactivated') {
+            $this->testService->activateTestById($data);
+            $this->list_of_test = $this->testService->getAllTests();
+        }
+
+        $this->isConfirmationModalOpen = false;
+    }
 }; ?>
 
 <div>
@@ -142,11 +240,10 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex h-fit w-full justify-between">
             <div class="flex">
                 <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-                <div class="ml-[10px] min-w-[76px] max-w-fit" x-data="{ isDropdownOpen: false }">
-                    <livewire:components.custom-selectbox
-                        :selectedOption="$this->itemsPerPage"
-                        :options="$this->filter_number"
-                        :key="'filterByNumber'"
+                <div class="ml-[10px] min-w-[76px]" x-data="{ isDropdownOpen: false }">
+                    <livewire:components.selectbox
+                        :data_source="$filter_number"
+                        :selected_option="$this->tabSelected === 'test' ? $this->selected_filter_number_test->name : $this->selected_filter_number_test_category->name"
                     />
                 </div>
             </div>
@@ -218,10 +315,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 Detil Tes
                             </button>
                             <button
+                                wire:click='showConfirmationModal("{{ $test->name }}", "{{ $test->id }}" , "{{ $test->status }}")'
                                 @class([
                                     'transition-300 rounded-lg px-3 py-2 text-[15px] font-semibold',
                                     'bg-soft-red text-tertiary-red hover:bg-red-200' => $test->status == 'activated',
-                                    'bg-smooth-green text-tertiary-green' => $test->status == 'deactivated',
+                                    'bg-smooth-green text-tertiary-green hover:bg-green-200' => $test->status == 'deactivated',
                                 ])
                             >
                                 {{ $test->status == 'activated' ? 'Deaktivasi' : 'Aktivasi' }}
@@ -298,5 +396,12 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             @endforeach
         </div>
+    @endif
+
+    @if ($this->isConfirmationModalOpen)
+        <livewire:components.confirmation-modal
+            :message="$this->confirmation_message"
+            :data="$this->selected_test_id"
+        />
     @endif
 </div>
