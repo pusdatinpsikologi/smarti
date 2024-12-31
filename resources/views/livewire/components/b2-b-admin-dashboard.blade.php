@@ -29,7 +29,7 @@
                                 {{ $latest_test->name }}
                             </h1>
                         </div>
-                        <p class="text-justify text-sm font-normal">
+                        <p class="text-sm font-normal">
                             {{ $latest_test->description }}
                         </p>
                         <div class="flex items-center">
@@ -138,7 +138,7 @@
                                 <h3>Total Bayar</h3>
                                 <div class="flex gap-x-5">
                                     <p class="text-lg font-bold text-blue-ui">
-                                        @currency($this->latest_payment_transaction->total_amount)
+                                        @currency($this->latest_payment_transaction->amount)
                                     </p>
 
                                     <x-badge
@@ -388,7 +388,7 @@
                         <div class="w-full flex-1 rounded-2xl border">
                             <div class="flex w-full justify-between px-4 py-3 text-base font-medium text-[#1F2937]">
                                 <p>Jumlah</p>
-                                <p>1</p>
+                                <p>{{ $this->latest_payment_transaction->quantity }}</p>
                             </div>
                             <div
                                 class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
@@ -400,7 +400,7 @@
                                 class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
                             >
                                 <p>Ppn 10%</p>
-                                <p>Rp 25.000</p>
+                                <p>@currency($this->amount_with_tax)</p>
                             </div>
                             <div
                                 class="flex w-full justify-between border-t px-4 py-3 text-base font-medium text-[#1F2937]"
@@ -410,7 +410,9 @@
                             </div>
                             <div class="flex w-full justify-between border-t bg-soft-grey px-4 py-3 font-bold">
                                 <p class="text-base text-[#1F2937]">Total Bayar</p>
-                                <p class="text-xl text-blue-ui">Rp 275.000</p>
+                                <p class="text-xl text-blue-ui">
+                                    @currency($this->latest_payment_transaction->amount)
+                                </p>
                             </div>
                         </div>
                         <button class="mt-7 rounded-xl bg-blue-ui px-3 py-3 text-white">Cek Status Pembayaran</button>

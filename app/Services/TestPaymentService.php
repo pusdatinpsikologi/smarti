@@ -435,12 +435,15 @@ class TestPaymentService
                 }, $purchased_test_query->subtests),
                 'user_name' => $user_name,
                 'company_name' => $company_name,
-                'transaction_date' => $purchased_test_query->testPayments->first()->invoice->active_date,
-                'transaction_code' => $purchased_test_query->testPayments->first()->invoice->transaction_code,
-                'transaction_number' => $purchased_test_query->testPayments->first()->invoice->transaction_number,
-                'total_amount' => $purchased_test_query->testPayments->first()->invoice->amount,
+                'transaction_date' => $purchased_test_query->testPayments->pluck('invoice')->first()->active_date,
+                'transaction_code' => $purchased_test_query->testPayments->pluck('invoice')->first()->transaction_code,
+                'transaction_number' => $purchased_test_query->testPayments->pluck('invoice')->first()
+                    ->transaction_number,
+                'basic_price' => $purchased_test_query->purchasedTest->total_price,
+                'quantity' => $purchased_test_query->purchasedTest->quantity,
+                'amount' => $purchased_test_query->testPayments->pluck('invoice')->first()->amount,
                 'payment_method' => $purchased_test_query->testPayments->first()->payment_method,
-                'status' => $purchased_test_query->testPayments->first()->invoice->status,
+                'status' => $purchased_test_query->testPayments->pluck('invoice')->first()->status,
             ];
 
             return $my_test;
