@@ -7,6 +7,8 @@ use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\TestMonitoringService;
 use App\Services\DateService;
+use App\Exports\TestParticipantExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testMonitoringService;
@@ -14,6 +16,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     #[Locked]
     public string $purchasedTestId;
+
+    #[Locked]
+    public int $company_id;
 
     public $purchased_test;
 
@@ -100,6 +105,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->page,
             $this->itemsPerPage,
         );
+        $this->company_id = $this->purchased_test->company_id;
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
@@ -153,6 +159,11 @@ new #[Layout('layouts.app')] class extends Component {
             [$this->purchasedTestId, $testId],
             navigate: true,
         );
+    }
+
+    public function export()
+    {
+        return Excel::download(new TestParticipantExport($this->purchasedTestId), 'test_participant.xlsx');
     }
 
     #[On('back to previous page')]
@@ -237,29 +248,41 @@ new #[Layout('layouts.app')] class extends Component {
             x-data="{ isDropdownOpen: false }"
             class="mb-[27px] flex w-full flex-row items-center justify-between"
         >
-            <div class="flex flex-row items-center gap-x-2.5">
+            <div class="flex items-center gap-2">
                 <livewire:components.search placeholder="{{ __('Cari') }}" />
                 <livewire:components.selectbox
                     :data_source="$filter_number"
                     :selected_option="$selected_filter_number->name"
                 />
             </div>
+
+            <div>
+                <x-buttons.primary-button
+                    class="transition-300 bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-blue-600"
+                    wire:click="export"
+                >
+                    {{ __('Export Data') }}
+                </x-buttons.primary-button>
+            </div>
         </hgroup>
 
         <table class="min-w-full text-[15px] font-medium">
             <x-tables.table-header>
-                <th class="min-w-[110px] py-4 pl-5 text-start">No Ujian</th>
-                <th class="min-w-[283px] max-w-fit pl-4 text-start">Nama Peserta</th>
-                <th class="min-w-[250px] pl-4 text-start">Email</th>
-                <th class="min-w-[100px] text-start">Status Tes</th>
-                <th class="min-w-[100px] pl-4 text-start">Tes Mulai</th>
-                <th class="min-w-[100px] pl-4 text-start">Tes Selesai</th>
-                <th class="pl-4 text-start">Nilai</th>
+                <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">No Ujian</th>
+                <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium text-secondary-gray">Nama Peserta</th>
+                <th class="min-w-[250px] pl-4 text-start font-medium text-secondary-gray">Email</th>
+                <th class="min-w-[100px] text-start font-medium text-secondary-gray">Status Tes</th>
+                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Mulai</th>
+                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Selesai</th>
+                <th class="pl-4 text-start font-medium text-secondary-gray">Nilai</th>
             </x-tables.table-header>
 
             <x-tables.table-body>
                 @foreach ($this->list_of_participants as $participant)
-                    <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white" wire:key="{{ $participant->id }}">
+                    <tr
+                        class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
+                        wire:key="{{ $participant->id }}"
+                    >
                         <td class="px-4 py-4">{{ $participant->voucher_code }}</td>
                         <td class="px-4 py-2">
                             {{ $participant->name }}
@@ -298,7 +321,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if (empty($this->list_of_participants))
                     <tr>
-                        <td colspan="6" class="py-4 text-center">Peserta tidak ditemukan.</td>
+                        <td colspan="6" class="py-4 text-center text-black-ui">Peserta tidak ditemukan.</td>
                     </tr>
                 @endif
             </x-tables.table-body>
