@@ -230,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         {{ $invoice->transaction_number }}
                                     </td>
-                                    <td class="px-4 py-4">{{ $invoice->purchased_test_item }}</td>
+                                    <td class="px-4 py-4">{{ $invoice->purchased_test_item->name }}</td>
                                     <td class="px-2 py-4">
                                         @currency($invoice->amount)
                                     </td>

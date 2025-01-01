@@ -3,17 +3,28 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use App\Services\InvoiceService;
+use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $invoiceService;
+    private $dateService;
+
+    public string $invoice_id;
     public array $breadcrumbs = [];
     public $image;
 
+    public $invoice;
+
     public function boot()
     {
+        $this->invoiceService = new InvoiceService();
+        $this->dateService = new DateService();
     }
 
-    public function mount()
+    public function mount($id)
     {
+        $this->invoice_id = $id;
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Transaksi',
@@ -26,6 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+        $this->invoice = $this->invoiceService->getInvoiceById($this->invoice_id);
     }
 
     #[On('back to previous page')]
@@ -52,41 +64,43 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex flex-col gap-5">
             <div>
-                <span class="text-lg font-semibold">Nomor Invoice : INV/1876/09/24</span>
+                <span class="text-lg font-semibold">Nomor Invoice : {{ $this->invoice->transaction_number }}</span>
             </div>
 
             <div class="flex flex-col gap-[30px]">
                 <div class="flex w-full flex-wrap gap-40">
                     <div class="flex flex-col justify-start">
-                        <span class="font-medium text-secondary-gray">Nama Pembeli</span>
-                        <span>Dewi Ariyani</span>
+                        <span class="text-sm font-medium text-secondary-gray">Nama Pembeli</span>
+                        <span>{{ $this->invoice->buyer_name }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-secondary-gray">Perusahaan</span>
-                        <span>01234 - PT Unilever</span>
+                        <span class="text-sm font-medium text-secondary-gray">Perusahaan</span>
+                        <span>{{ $this->invoice->company_code }} - {{ $this->invoice->company_name }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-secondary-gray">Nomor Transaksi</span>
-                        <span>12346758699</span>
+                        <span class="text-sm font-medium text-secondary-gray">Nomor Transaksi</span>
+                        <span>{{ $this->invoice->transaction_code }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-medium text-secondary-gray">Tanggal Transaksi</span>
-                        <span>12/08/2024</span>
+                        <span class="text-sm font-medium text-secondary-gray">Tanggal Transaksi</span>
+                        <span>{{ date_format(new DateTime($this->invoice->transaction_date), 'd/m/Y') }}</span>
                     </div>
                 </div>
-                <div class="border-light-blue flex flex-col gap-[15px] rounded-2xl border bg-[#D9ECFB] p-[30px]">
+                <div class="flex flex-col gap-[15px] rounded-2xl border border-light-blue bg-[#D9ECFB] p-[30px]">
                     <div class="flex flex-col gap-5">
                         <div>
-                            <span class="text-xl font-bold">Tes Kemampuan Kognitif</span>
+                            <span class="text-xl font-bold">{{ $this->invoice->purchased_test_item->name }}</span>
                         </div>
                         <div class="flex gap-8">
                             <div>
-                                <span class="font-medium text-secondary-gray">Kode Tes:</span>
-                                <span>0987654</span>
+                                <span class="text-sm font-medium text-secondary-gray">Kode Tes:</span>
+                                <span>{{ $this->invoice->purchased_test_item->code }}</span>
                             </div>
                             <div>
-                                <span class="font-medium text-secondary-gray">Jenis Paket:</span>
-                                <span>12346758699</span>
+                                <span class="text-sm font-medium text-secondary-gray">Jenis Paket:</span>
+                                <span>
+                                    {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
+                                </span>
                             </div>
                         </div>
                         <div>
@@ -97,20 +111,29 @@ new #[Layout('layouts.app')] class extends Component {
                             <span class="text-lg font-semibold">Rincian</span>
                             <div class="flex flex-wrap gap-40">
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-secondary-gray">Metode Pembayaran</span>
-                                    <span>Bank BCA</span>
+                                    <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
+                                    <span>{{ $this->invoice->payment_method }}</span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-secondary-gray">Akun Virtual</span>
-                                    <span>1234552678882</span>
+                                    <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
+                                    <span>{{ $this->invoice->virtual_account_number }}</span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-secondary-gray">Update Terakhir</span>
-                                    <span>18 Sep 2024</span>
+                                    <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
+                                    <span>
+                                        {{ $this->dateService->getFormattedDates($this->invoice->updated_date, 'd MMM Y') }}
+                                    </span>
                                 </div>
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-secondary-gray">Status Pembayaran</span>
-                                    <span class="font-bold text-tertiary-red">Belum Lunas</span>
+                                    <span class="text-sm font-medium text-secondary-gray">Status Pembayaran</span>
+                                    <span
+                                        @class([
+                                            'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
+                                            'font-bold text-dark-green' => $this->invoice->status === 'paid',
+                                        ])
+                                    >
+                                        {{ $this->invoice->status }}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -119,42 +142,44 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="rounded-xl border border-soft-grey bg-white">
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
-                                        <span>Jumlah</span>
+                                        <span class="text-[15px]">Jumlah</span>
                                     </div>
                                     <div>
-                                        <span>20</span>
+                                        <span>{{ $this->invoice->quantity }}</span>
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] p-4">
                                     <div>
-                                        <span>Harga Tes</span>
+                                        <span class="text-[15px]">Harga Tes</span>
                                     </div>
                                     <div class="text-right">
-                                        <span>Rp 250.000</span>
+                                        <span>@currency($this->invoice->basic_price)</span>
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] p-4">
                                     <div>
-                                        <span>Ppn 10%</span>
+                                        <span class="text-[15px]">Ppn 10%</span>
                                     </div>
                                     <div class="text-right">
-                                        <span>Rp 25.000</span>
+                                        <span>@currency($this->invoice->basic_price / 10)</span>
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
-                                        <span>Diskon</span>
+                                        <span class="text-[15px]">Diskon</span>
                                     </div>
                                     <div>
-                                        <span>Rp 350.000</span>
+                                        <span>@currency(0)</span>
                                     </div>
                                 </div>
                                 <div class="flex justify-between p-4 font-bold">
                                     <div>
-                                        <span>Total Bayar</span>
+                                        <span class="text-[15px]">Total Bayar</span>
                                     </div>
                                     <div>
-                                        <span class="font-bold text-blue-ui">Rp 4.675.000</span>
+                                        <span class="font-bold text-blue-ui">
+                                            @currency($this->invoice->amount)
+                                        </span>
                                     </div>
                                 </div>
                             </div>

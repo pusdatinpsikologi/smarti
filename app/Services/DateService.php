@@ -30,12 +30,9 @@ class DateService
         return $birthdate;
     }
 
-    public function getFormattedDates($date)
+    public function getFormattedDates($date, $format = 'd MMMM yyy')
     {
-        $formattedDate = $this->formattedDate('d MMMM yyy')->format(
-            new DateTime($date, new DateTimeZone('Asia/Jakarta'))
-        );
-
+        $formattedDate = $this->formattedDate($format)->format(new DateTime($date, new DateTimeZone('Asia/Jakarta')));
         return $formattedDate;
     }
 
