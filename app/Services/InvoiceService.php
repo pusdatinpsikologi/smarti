@@ -48,17 +48,19 @@ class InvoiceService
             'testPayments.purchasedTestUser.purchasedTest',
             'testPayments.companyPurchasedTest.purchasedTest.companies',
         ])
-            ->when($query_params, function ($query) use ($query_params, $status) {
-                if ($query_params !== null && $status === null) {
-                    return $query->whereLike('status', '%' . $status . '%');
-                }
-
-                if ($query_params !== null && $status !== null) {
-                    return $query
-                        ->whereLike('status', '%' . $status . '%')
-                        ->whereLike('invoice_code', '%' . $query_params . '%');
-                }
+            ->when($status, function ($query) use ($status) {
+                $query->whereLike('status', '%' . $status . '%');
             })
+            ->when($query_params, function ($query) use ($query_params) {
+                $query
+                    ->whereLike('transaction_number', '%' . $query_params . '%')
+                    ->orWhereHas('testPayments.companyPurchasedTest.purchasedTest.companies', function ($query) use (
+                        $query_params
+                    ) {
+                        $query->whereLike('name', '%' . $query_params . '%');
+                    });
+            })
+
             ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);
 

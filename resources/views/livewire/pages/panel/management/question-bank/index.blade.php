@@ -411,7 +411,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div
                                 @class([
-                                    'grid h-full w-full grid-cols-12 items-center px-5',
+                                    'transition-300 grid h-full w-full grid-cols-12 items-center px-5',
                                     'hover:bg-medium-green' => $question->level === 'Easy',
                                     'hover:bg-light-yellow' => $question->level === 'Medium',
                                     'hover:bg-red-200' => $question->level === 'Hard',

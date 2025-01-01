@@ -13,9 +13,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPage = 1;
     public $filter_number = [5, 10, 15, 20, 30, 50];
 
-    public array $invoice_status_temporary = [];
-    public string $selected_invoice_status = 'Pilih Status';
-    public string $selectbox_invoice_status = 'selectbox invoice';
+    public $query_params;
+    public $current_invoice_status;
+    public array $invoice_status = [];
+    public $selected_invoice_status;
 
     public $selected_filter_number;
 
@@ -28,16 +29,21 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->invoice_status_temporary = [
+        $this->invoice_status = [
             (object) [
-                'id' => '1',
+                'id' => 'provisioned',
                 'name' => 'Belum Lunas',
-                'type' => 'invoice_status',
+                'type' => 'invoice-status',
             ],
             (object) [
-                'id' => '2',
+                'id' => 'paid',
                 'name' => 'Lunas',
-                'type' => 'invoice_status',
+                'type' => 'invoice-status',
+            ],
+            (object) [
+                'id' => '',
+                'name' => 'Semua',
+                'type' => 'invoice-status',
             ],
         ];
 
@@ -74,6 +80,12 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->selected_invoice_status = (object) [
+            'id' => '',
+            'name' => 'Semua',
+            'type' => 'invoice-status',
+        ];
+
         $this->selected_filter_number = (object) [
             'id' => 5,
             'name' => '5',
@@ -86,10 +98,48 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->selected_filter_number = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-        ];
+        if ($selectbox_id === 'filter-number') {
+            $this->selected_filter_number = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->itemsPerPage = (int) $option_id;
+            $this->invoices = $this->invoiceService->getAllInvoices(
+                $this->currentPage,
+                $this->itemsPerPage,
+                $this->query_params,
+                $this->current_invoice_status,
+            );
+        }
+
+        if ($selectbox_id === 'invoice-status') {
+            $this->selected_invoice_status = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->current_invoice_status = $option_id;
+
+            $this->invoices = $this->invoiceService->getAllInvoices(
+                $this->currentPage,
+                $this->itemsPerPage,
+                $this->query_params,
+                $option_id === '' ? null : $option_id,
+            );
+        }
+    }
+
+    #[On('search something')]
+    function search(string $query)
+    {
+        $this->query_params = $query;
+        $this->invoices = $this->invoiceService->getAllInvoices(
+            $this->currentPage,
+            $this->itemsPerPage,
+            $query,
+            $this->selected_invoice_status->id === '' ? null : $this->selected_invoice_status->id,
+        );
     }
 
     public function goToInvoiceCreatePage()
@@ -124,11 +174,12 @@ new #[Layout('layouts.app')] class extends Component {
                     :selected_option="$selected_filter_number->name"
                 />
 
-                <livewire:components.selectbox
-                    :selectbox_id="$selectbox_invoice_status"
-                    :data_source="$invoice_status_temporary"
-                    :selected_option="$selected_invoice_status"
-                />
+                <div class="w-36">
+                    <livewire:components.selectbox
+                        :data_source="$invoice_status"
+                        :selected_option="$selected_invoice_status->name"
+                    />
+                </div>
             </div>
             <div class="flex gap-2">
                 <x-buttons.primary-button
@@ -195,9 +246,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         <div
                                             @class([
-                                                'w-auto rounded-[40px] border px-4 py-1 text-center',
-                                                'border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
-                                                'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid',
+                                                'rounded-[40px] border px-4 py-1 text-center',
+                                                'w-[120px] border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
+                                                'w-[100px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid',
                                             ])
                                         >
                                             <span
