@@ -18,7 +18,9 @@ new #[Layout('layouts.app')] class extends Component {
     private $dateService;
     private $projectService;
 
+    #[Validate]
     public string $project_name;
+
     public array $list_of_company = [];
     public $selected_company;
 
@@ -57,11 +59,15 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_supervisor = [];
     public $list_of_support = [];
 
-    #[Validate('required', message: 'Silahkan isi')]
+    #[Validate('required')]
     public $test_date;
 
+    #[Validate('required')]
     public $pricing_category;
+
+    #[Validate('required')]
     public $test_price;
+
     public $total_initial_price;
 
     public $projectData;
@@ -76,6 +82,12 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $selectedTest = null;
     public $isTestDropdownOpen = false;
+    public $showProjectNameValidationMessage = false;
+    public $showCompanyValidationMessage = false;
+    public $showStartTimeValidationMessage = false;
+    public $showEndTimeValidationMessage = false;
+    public $showShiftValidationMessage = false;
+    public $showTestPriceValidationMessage = false;
 
     public function boot()
     {
@@ -334,6 +346,26 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
+    protected function rules()
+    {
+        return [
+            'project_name' => 'required',
+            'test_date' => 'required',
+            'pricing_category' => 'required',
+            'test_price' => 'required',
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'project_name.required' => 'Silahkan isi',
+            'test_date.required' => 'Silahkan isi',
+            'pricing_category.required' => 'Silahkan isi',
+            'test_price.required' => 'Silahkan isi',
+        ];
+    }
+
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
@@ -393,10 +425,12 @@ new #[Layout('layouts.app')] class extends Component {
             ];
 
             $this->selected_end_time = (object) [
-                'id' => 'end-time',
+                'id' => '',
                 'name' => 'Pilih',
                 'type' => 'end-time',
             ];
+
+            $this->showStartTimeValidationMessage = false;
 
             $this->list_of_end_time = [
                 (object) [
@@ -473,6 +507,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->showEndTimeValidationMessage = false;
         }
 
         if ($selectbox_id === 'shift') {
@@ -480,6 +516,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->showShiftValidationMessage = false;
         }
     }
 
@@ -501,6 +539,8 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->selected_company->id === '') {
             return;
         }
+
+        $this->showCompanyValidationMessage = false;
 
         $this->target_company[] = (object) [
             'id' => $this->selected_company->id,
@@ -674,9 +714,53 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testModalHandler(true);
     }
 
+    public function checkIfAllProjectInputValid()
+    {
+        $test_date_is_valid = $this->validate(['test_date' => 'required']);
+        if ($test_date_is_valid === 'not valid') {
+            return false;
+        }
+
+        if ($this->selected_start_time->id === null || $this->selected_start_time->id === '') {
+            $this->showStartTimeValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_end_time->id === null || $this->selected_end_time->id === '') {
+            $this->showEndTimeValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_shift->id === null || $this->selected_shift->id === '') {
+            $this->showShiftValidationMessage = true;
+            return false;
+        }
+
+        $pricing_category_is_valid = $this->validate(['pricing_category' => 'required']);
+        if ($pricing_category_is_valid === 'not valid') {
+            return false;
+        }
+
+        if ($this->pricing_category === 'paid' && ($this->test_price === null || $this->test_price === '')) {
+            $this->showTestPriceValidationMessage = true;
+            $this->validate(['test_price' => 'required']);
+            return false;
+        }
+    }
+
+    public function resetTestPrice()
+    {
+        if ($this->test_price !== '') {
+            $this->reset('test_price');
+        }
+    }
+
     public function addScheduledTest()
     {
-        $this->validate();
+        $all_input_valid = $this->checkIfAllProjectInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
 
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
@@ -695,6 +779,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->total_initial_price = $this->addScheduledTestPrice((int) $formatted_test_price);
+        $this->dispatch('scheduled test added');
     }
 
     public function deleteTest($index)
@@ -731,8 +816,40 @@ new #[Layout('layouts.app')] class extends Component {
         $this->image = $thumbnail;
     }
 
+    public function checkProjectNameIsValid()
+    {
+        try {
+            $this->validate([
+                'project_name' => 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $project_name_field = array_key_first($e->validator->failed());
+            $this->dispatch('project name failed', $project_name_field);
+            return 'not valid';
+        }
+    }
+
+    public function checkIfAllInputValid()
+    {
+        $project_name_is_valid = $this->checkProjectNameIsValid();
+        if ($project_name_is_valid === 'not valid') {
+            return false;
+        }
+
+        if (empty($this->target_company)) {
+            $this->dispatch('target company is empty');
+            $this->showCompanyValidationMessage = true;
+            return false;
+        }
+    }
+
     public function addProject()
     {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
         if ($this->image !== null) {
             $this->dispatch('please upload project thumbnail');
         }
@@ -748,10 +865,12 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_support,
             $this->list_of_scheduled_test,
             $this->content,
-            $formatted_package_price,
+            $formatted_package_price === '' ? null : $formatted_package_price,
             $this->image,
             $this->isTestPackage,
         );
+
+        dd($new_project);
 
         $this->projectService->createProject($new_project);
         $this->redirectRoute('projects', navigate: true);
@@ -774,105 +893,116 @@ new #[Layout('layouts.app')] class extends Component {
             type="text"
             name="project_name"
             id="project_name"
-            wire:model="project_name"
+            wire:model.live="project_name"
             autocomplete="off"
             class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
         />
+        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+            @error('project_name')
+                {{ $message }}
+            @enderror
+        </span>
     </div>
 
-    <x-cards.project-group-card
-        :title="'Target'"
-        :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
-    >
-        <div class="flex flex-col gap-[15px]">
-            <div class="grid grid-cols-12 gap-5">
-                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="text-sm font-semibold">Perusahaan</p>
-                    <livewire:components.selectbox
-                        :data_source="$list_of_company"
-                        :selected_option="$selected_company->name"
-                    />
-                </div>
-                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="text-sm font-semibold">PIC</p>
-                    <livewire:components.selectbox
-                        :data_source="$list_of_pic_name"
-                        :selected_option="$selected_pic_name->name"
-                        disabled="{{ $selected_company->id === '' ? 'disabled' : '' }}"
-                    />
-                </div>
-                <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                    <p class="text-sm font-semibold">Nomor Kontak</p>
-                    <div class="flex w-full">
-                        <div x-data="{ isSelectBoxOpen: false }">
-                            <div
-                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                class="{{ $selected_pic_name->id === '' ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border px-4 text-[15px] font-medium text-secondary-gray"
-                            >
-                                <p>{{ $selected_country_code->name }}</p>
-
-                                <ul
-                                    class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                    x-show="isSelectBoxOpen"
+    <div class="flex flex-col gap-2">
+        <x-cards.project-group-card
+            :title="'Target'"
+            :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
+        >
+            <div class="flex flex-col gap-[15px]" id="target-company">
+                <div class="grid grid-cols-12 gap-5">
+                    <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                        <p class="text-sm font-semibold">Perusahaan</p>
+                        <livewire:components.selectbox
+                            :data_source="$list_of_company"
+                            :selected_option="$selected_company->name"
+                        />
+                    </div>
+                    <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                        <p class="text-sm font-semibold">PIC</p>
+                        <livewire:components.selectbox
+                            :data_source="$list_of_pic_name"
+                            :selected_option="$selected_pic_name->name"
+                            disabled="{{ $selected_company->id === '' ? 'disabled' : '' }}"
+                        />
+                    </div>
+                    <div class="col-span-4" x-data="{ isDropdownOpen: false }">
+                        <p class="text-sm font-semibold">Nomor Kontak</p>
+                        <div class="flex w-full">
+                            <div x-data="{ isSelectBoxOpen: false }">
+                                <div
+                                    x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                    class="{{ $selected_pic_name->id === '' ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border px-4 text-[15px] font-medium text-secondary-gray"
                                 >
-                                    @foreach ($list_of_country_code as $item)
-                                        <li
-                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                            wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
-                                        >
-                                            {{ $item->name }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                                <x-icon-chevrons-up-down class="h-4 w-4" />
-                            </div>
-                        </div>
+                                    <p>{{ $selected_country_code->name }}</p>
 
-                        <div class="flex gap-4">
-                            <input
-                                type="text"
-                                name="phone"
-                                id="phone"
-                                wire:model="pic_phone_number"
-                                autocomplete="off"
-                                value="{{ $pic_phone_number }}"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                                {{ $selected_pic_name->id === '' ? 'disabled' : '' }}
-                                class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
-                            />
-                            <div class="my-auto" wire:click="addTargetCompany">
-                                <x-icon-plus
-                                    class="{{ $this->selected_company->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-8 w-8 text-[#14B8A6]"
+                                    <ul
+                                        class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                        x-show="isSelectBoxOpen"
+                                    >
+                                        @foreach ($list_of_country_code as $item)
+                                            <li
+                                                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                                wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
+                                            >
+                                                {{ $item->name }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    <x-icon-chevrons-up-down class="h-4 w-4" />
+                                </div>
+                            </div>
+
+                            <div class="flex gap-4">
+                                <input
+                                    type="text"
+                                    name="phone"
+                                    id="phone"
+                                    wire:model="pic_phone_number"
+                                    autocomplete="off"
+                                    value="{{ $pic_phone_number }}"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    {{ $selected_pic_name->id === '' ? 'disabled' : '' }}
+                                    class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
                                 />
+                                <div class="my-auto" wire:click="addTargetCompany">
+                                    <x-icon-plus
+                                        class="{{ $this->selected_company->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-8 w-8 text-[#14B8A6]"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            @if (! empty($this->target_company))
-                @foreach ($this->target_company as $index => $company)
-                    <div class="grid grid-cols-12 gap-5">
-                        <div class="col-span-4">
-                            <p class="pl-4">{{ $company->name }}</p>
-                            <hr class="my-3 border-light-blue" />
+                @if (! empty($this->target_company))
+                    @foreach ($this->target_company as $index => $company)
+                        <div class="grid grid-cols-12 gap-5 text-sm">
+                            <div class="col-span-4">
+                                <p class="text pl-4">{{ $company->name }}</p>
+                                <hr class="my-3 border-light-blue" />
+                            </div>
+                            <div class="col-span-4">
+                                <p class="pl-4">{{ $company->pic_name }}</p>
+                                <hr class="my-3 border-light-blue" />
+                            </div>
+                            <div class="col-span-3">
+                                <p class="pl-4">{{ $company->phone_number }}</p>
+                                <hr class="my-3 border-light-blue" />
+                            </div>
+                            <div class="pl-7" wire:click="deleteCompany({{ $index }})">
+                                <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
+                            </div>
                         </div>
-                        <div class="col-span-4">
-                            <p class="pl-4">{{ $company->pic_name }}</p>
-                            <hr class="my-3 border-light-blue" />
-                        </div>
-                        <div class="col-span-3">
-                            <p class="pl-4">{{ $company->phone_number }}</p>
-                            <hr class="my-3 border-light-blue" />
-                        </div>
-                        <div class="pl-7" wire:click="deleteCompany({{ $index }})">
-                            <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
-                        </div>
-                    </div>
-                @endforeach
-            @endif
-        </div>
-    </x-cards.project-group-card>
+                    @endforeach
+                @endif
+            </div>
+        </x-cards.project-group-card>
+
+        @if ($this->showCompanyValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Target</p>
+        @endif
+    </div>
 
     <x-cards.project-group-card
         :title="'Staff Bertugas'"
@@ -1029,12 +1159,14 @@ new #[Layout('layouts.app')] class extends Component {
                 @else
                     <p>{{ $this->selectedTest->title }}</p>
                 @endif
-                <button
+                <x-buttons.primary-button
+                    type="button"
+                    disabled="{{ empty($this->target_company) ? 'disabled' : '' }}"
                     class="transition-300 shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                     wire:click="testModalHandler"
                 >
                     Pilih Tes
-                </button>
+                </x-buttons.primary-button>
             </div>
             @if (! is_null($this->selectedTest))
                 <div class="flex w-full">
@@ -1063,33 +1195,48 @@ new #[Layout('layouts.app')] class extends Component {
                             id="date"
                             {{ $this->selectedTest === null ? 'disabled' : '' }}
                             class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
-                            wire:model="test_date"
+                            wire:model.live="test_date"
                         />
                         <x-forms.input-error :messages="$errors->get('test_date')" class="mt-2" />
                     </div>
-                    <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
-                        <livewire:components.selectbox
-                            :data_source="$list_of_start_time"
-                            :selected_option="$selected_start_time->name"
-                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
-                        />
+                    <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                        <div>
+                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
+                            <livewire:components.selectbox
+                                :data_source="$list_of_start_time"
+                                :selected_option="$selected_start_time->name"
+                                disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                            />
+                        </div>
+                        @if ($this->showStartTimeValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                        @endif
                     </div>
-                    <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
-                        <livewire:components.selectbox
-                            :data_source="$list_of_end_time"
-                            :selected_option="$selected_end_time->name"
-                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
-                        />
+                    <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                        <div>
+                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
+                            <livewire:components.selectbox
+                                :data_source="$list_of_end_time"
+                                :selected_option="$selected_end_time->name"
+                                disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                            />
+                        </div>
+                        @if ($this->showEndTimeValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                        @endif
                     </div>
-                    <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Shift</p>
-                        <livewire:components.selectbox
-                            :data_source="$list_of_shift"
-                            :selected_option="$selected_shift->name"
-                            disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
-                        />
+                    <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                        <div>
+                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Shift</p>
+                            <livewire:components.selectbox
+                                :data_source="$list_of_shift"
+                                :selected_option="$selected_shift->name"
+                                disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                            />
+                        </div>
+                        @if ($this->showShiftValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -1099,27 +1246,41 @@ new #[Layout('layouts.app')] class extends Component {
                     class="{{ $this->selectedTest == null ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit"
                 >
                     <label for="free" class="flex items-center gap-x-4">
-                        <input type="radio" name="type" id="free" value="free" wire:model.live="pricing_category" />
+                        <input
+                            type="radio"
+                            name="type"
+                            id="free"
+                            value="free"
+                            wire:model.live="pricing_category"
+                            wire:change="resetTestPrice"
+                        />
                         <p>Gratis</p>
                     </label>
                     <label for="paid" class="mt-[10px] flex items-center gap-x-4">
                         <input type="radio" name="type" id="paid" value="paid" wire:model.live="pricing_category" />
                         <p>Berbayar</p>
                     </label>
+                    <x-forms.input-error :messages="$errors->get('pricing_category')" class="mt-2" />
                 </div>
-                <label for="price" class="flex-1">
-                    <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Harga</p>
-                    <input
-                        type="text"
-                        name="price"
-                        id="price"
-                        autocomplete="off"
-                        x-mask:dynamic="$money($input)"
-                        onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'disabled' : '' }}
-                        class="texts-gray-500 {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                        wire:model="test_price"
-                    />
+                <label for="price" class="flex flex-1 flex-col gap-1">
+                    <div>
+                        <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Harga</p>
+                        <input
+                            type="text"
+                            name="price"
+                            id="price"
+                            autocomplete="off"
+                            x-mask:dynamic="$money($input)"
+                            onkeypress="return /[0-9]/i.test(event.key)"
+                            {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'disabled' : '' }}
+                            class="texts-gray-500 {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                            wire:model.live="test_price"
+                        />
+                    </div>
+
+                    @if ($this->showTestPriceValidationMessage)
+                        <x-forms.input-error :messages="$errors->get('test_price')" />
+                    @endif
                 </label>
             </div>
             <hr class="mb-[30px] mt-5" />
@@ -1132,72 +1293,76 @@ new #[Layout('layouts.app')] class extends Component {
             </button>
         </div>
 
-        @if (! empty($this->list_of_scheduled_test))
-            <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
-                <div class="h-[1px] w-full bg-[#1982D2]"></div>
-                <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
-                <div class="h-[1px] w-full bg-[#1982D2]"></div>
-            </div>
+        <div id="scheduled-test-list">
+            @if (! empty($this->list_of_scheduled_test))
+                <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
+                    <div class="h-[1px] w-full bg-[#1982D2]"></div>
+                    <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
+                    <div class="h-[1px] w-full bg-[#1982D2]"></div>
+                </div>
 
-            <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
-                @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
-                    <div class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
-                        <div class="flex w-full justify-between">
-                            <p class="text-[16px] font-semibold text-[#1F2937]">{{ $scheduled_test->title }}</p>
-                            <x-icon-trash-2
-                                class="cursor-pointer text-solid-red"
-                                wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
-                            />
-                        </div>
-                        <p class="text-sm text-secondary-gray">{{ $scheduled_test->desc }}</p>
-                        <div class="flex w-full gap-x-[30px]">
-                            <div class="flex-1">
-                                <div class="mb-5">
-                                    <p class="text-xs text-secondary-gray">Tanggal</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">
-                                        {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
-                                    </p>
+                <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
+                    @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
+                        <div class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
+                            <div class="flex w-full justify-between">
+                                <p class="text-[16px] font-semibold text-[#1F2937]">{{ $scheduled_test->title }}</p>
+                                <x-icon-trash-2
+                                    class="cursor-pointer text-solid-red"
+                                    wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
+                                />
+                            </div>
+                            <p class="text-sm text-secondary-gray">{{ $scheduled_test->desc }}</p>
+                            <div class="flex w-full gap-x-[30px]">
+                                <div class="flex-1">
+                                    <div class="mb-5">
+                                        <p class="text-xs text-secondary-gray">Tanggal</p>
+                                        <p class="text-[14px] font-medium text-[#1F2937]">
+                                            {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
+                                        </p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
+                                        <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
+                                            {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                        </p>
+                                    </div>
                                 </div>
+                                <div class="flex-1">
+                                    <div class="mb-5">
+                                        <p class="text-xs text-secondary-gray">Jumlah Soal</p>
+                                        <p class="text-[14px] font-medium text-[#1F2937]">
+                                            {{ $scheduled_test->totalQuestion }}
+                                        </p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs text-secondary-gray">Durasi</p>
+                                        <p class="text-[14px] font-medium text-[#1F2937]">
+                                            {{ $scheduled_test->duration }} menit
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="flex w-full flex-1 items-end justify-between">
                                 <div class="">
-                                    <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
-                                    <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
-                                        {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                    <p class="text-[20px] font-semibold text-blue-ui">
+                                        @currency($scheduled_test->price)
+                                    </p>
+                                    <p class="text-[9px] font-normal italic text-secondary-gray">
+                                        Belum termasuk Ppn 10%
                                     </p>
                                 </div>
-                            </div>
-                            <div class="flex-1">
-                                <div class="mb-5">
-                                    <p class="text-xs text-secondary-gray">Jumlah Soal</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">
-                                        {{ $scheduled_test->totalQuestion }}
-                                    </p>
-                                </div>
-                                <div class="">
-                                    <p class="text-xs text-secondary-gray">Durasi</p>
-                                    <p class="text-[14px] font-medium text-[#1F2937]">
-                                        {{ $scheduled_test->duration }} menit
-                                    </p>
+                                <div
+                                    class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
+                                >
+                                    Shift {{ $scheduled_test->shift }}
                                 </div>
                             </div>
                         </div>
-                        <hr />
-                        <div class="flex w-full flex-1 items-end justify-between">
-                            <div class="">
-                                <p class="text-[20px] font-semibold text-blue-ui">
-                                    @currency($scheduled_test->price)
-                                </p>
-                                <p class="text-[9px] font-normal italic text-secondary-gray">Belum termasuk Ppn 10%</p>
-                            </div>
-                            <div
-                                class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
-                            >
-                                Shift {{ $scheduled_test->shift }}
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        @endif
+                    @endforeach
+                </div>
+            @endif
+        </div>
     </x-cards.project-group-card>
 
     <x-cards.project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
@@ -1267,7 +1432,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     <x-buttons.primary-button
         wire:click="addProject"
-        class="w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+        wire:loading.attr="disabled"
+        class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
     >
         {{ __('Simpan Proyek') }}
     </x-buttons.primary-button>
@@ -1275,7 +1441,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- test modal --}}
     @if ($this->isTestDropdownOpen)
         <div
-            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/30"
             wire:click="testModalHandler(true)"
         >
             <div class="flex h-[620px] w-[1024px] flex-col rounded-3xl bg-white" onclick="event.stopPropagation()">
@@ -1331,7 +1497,6 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    {{-- Warning Modal --}}
     @if ($this->isModalDataOpen)
         <livewire:components.delete-modal
             :title="$modalMetadata->title"
@@ -1344,5 +1509,27 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         document.getElementById('project_name').focus();
+
+        Livewire.on('project name failed', (invalidFieldId) => {
+            const field = document.getElementById(invalidFieldId);
+            if (field) {
+                field.scrollIntoView({ behavior: 'smooth' });
+                field.focus();
+            }
+        });
+
+        Livewire.on('target company is empty', () => {
+            const field = document.getElementById('target-company');
+            if (field) {
+                field.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        Livewire.on('scheduled test added', () => {
+            const field = document.getElementById('scheduled-test-list');
+            if (field) {
+                field.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
     </script>
 @endscript

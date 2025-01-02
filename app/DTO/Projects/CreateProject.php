@@ -21,7 +21,7 @@ class CreateProject
         public array $list_of_supervisor,
         public array $list_of_support,
         public array $list_of_scheduled_test,
-        public string $package_description,
+        public ?string $package_description = null,
         public ?string $package_price = null,
         public ?string $package_thumbnail = null,
         public bool $isTestPackage = false
