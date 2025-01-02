@@ -20,6 +20,7 @@ class B2BAdminDashboard extends Component
     public $username;
     public $latest_test;
     public $latest_payment_transaction;
+    public $latest_voucher;
     public $amount = 0;
     public $amount_with_tax = 0;
 
@@ -34,6 +35,7 @@ class B2BAdminDashboard extends Component
     {
         $this->getLatestTest();
         $this->getLatestPaymentTransaction();
+        $this->getLatestVoucher();
     }
 
     public function getLatestPaymentTransaction()
@@ -44,6 +46,13 @@ class B2BAdminDashboard extends Component
                 $this->amount = $this->latest_payment_transaction->basic_price;
                 $this->amount_with_tax = $this->amount / 10;
             }
+        }
+    }
+
+    public function getLatestVoucher()
+    {
+        if ($this->isB2B || $this->isPractitioner) {
+            $this->latest_voucher = $this->dashboardService->getLatestVoucher();
         }
     }
 

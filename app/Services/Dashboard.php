@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CompanyPurchasedTest;
 use App\Models\CompanyScheduledTest;
 use App\Models\Invoice;
 use App\Models\ParticipantPurchasedTest;
@@ -12,6 +13,7 @@ use App\Models\Test;
 use App\Models\TestFeedback;
 use App\Models\TestPayment;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 
 class Dashboard
@@ -91,6 +93,25 @@ class Dashboard
             'paid_bills' => $paid_bills,
             'unpaid_bills' => $unpaid_bills,
             'total_bills' => $paid_bills + $unpaid_bills,
+        ];
+    }
+
+    public function getLatestVoucher()
+    {
+        $companyId = Auth::user()->companies->id;
+        $voucher_query = CompanyPurchasedTest::with(['purchasedTest.vouchers', 'purchasedTest.users'])
+            ->where('company_id', $companyId)
+            ->latest()
+            ->first();
+
+        return (object) [
+            'total_voucher' => $voucher_query->purchasedTest->vouchers->pluck('quantity')->first(),
+            'total_participant' =>
+                $voucher_query->purchasedTest->users->count() +
+                $voucher_query->purchasedTest->participantTests->count(),
+            'test_name' => $voucher_query->purchasedTest->name,
+            'test_code' => $voucher_query->purchasedTest->code,
+            'company_name' => $voucher_query->purchasedTest->companies->pluck('name')->first(),
         ];
     }
 

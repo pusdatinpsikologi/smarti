@@ -78,7 +78,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->purchased_test =
             Session::get('purchasedTest') ??
-            $this->voucherService->getVoucherDetailByPurchasedTest($this->purchased_test_id);
+            $this->voucherService->getPurchasedTestByCompanyId($this->purchased_test_id);
 
         $this->createAvailableStatus();
         $this->setRenderedItems();

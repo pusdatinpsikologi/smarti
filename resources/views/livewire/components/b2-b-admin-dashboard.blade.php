@@ -189,8 +189,8 @@
                             <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
                             <p class="text-sm text-[#1F2937]">Voucher</p>
                         </div>
-                        @if ($this->isAvailable)
-                            <div wire:click="goToVoucherPage" class="cursor-pointer">
+                        @if ($this->latest_voucher)
+                            <div wire:click="goToVoucherPage" class="cursor-pointer hover:font-medium">
                                 <span
                                     class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4"
                                 >
@@ -199,37 +199,50 @@
                             </div>
                         @endif
                     </div>
-                    @if ($this->isAvailable)
-                        <div class="w-full border-t pt-[32px]">
+
+                    @if ($this->latest_voucher)
+                        <div class="w-full border-t pt-4">
                             <div class="flex w-full items-start justify-between">
                                 <div class="flex">
                                     <div class="mr-[40px] flex w-[130px] flex-col items-center">
                                         <div class="flex h-[92px] text-blue-ui">
-                                            <p class="relative -top-[14px] self-start text-[94px] font-semibold">1</p>
-                                            <span class="self-end text-sm font-light">/30</span>
+                                            <p class="relative -top-[14px] self-start text-[94px] font-semibold">
+                                                {{ $this->latest_voucher->total_participant }}
+                                            </p>
+                                            <span class="self-end text-sm font-light">
+                                                /{{ $this->latest_voucher->total_voucher }}
+                                            </span>
                                         </div>
-                                        <p class="mt-2 text-[10px] font-light text-secondary-gray">Voucher Tersedia</p>
+                                        <p class="mt-2 text-sm font-light text-secondary-gray">Voucher Tersedia</p>
                                     </div>
-                                    <div class="mr-[80px] mt-2">
-                                        <h3 class="text-lg font-semibold text-[#1F2937]">Tes Intelegensi (IQ)</h3>
-                                        <div class="mt-[14px] flex gap-x-10">
+                                    <div class="m-auto mr-[80px]">
+                                        <h3 class="text-lg font-semibold text-[#1F2937]">
+                                            {{ $this->latest_voucher->test_name }}
+                                        </h3>
+                                        <div class="mt-2 flex gap-x-10">
                                             <span class="shrink-0">
-                                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
-                                                <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                                <h3 class="text-sm font-normal text-secondary-gray">Kode Tes</h3>
+                                                <p class="text-sm font-medium text-[#1F2937]">
+                                                    {{ $this->latest_voucher->test_code }}
+                                                </p>
                                             </span>
                                             <span class="shrink-0">
-                                                <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
-                                                <p class="text-sm font-medium text-[#1F2937]">12346758699</p>
+                                                <h3 class="text-sm font-normal text-secondary-gray">Perusahaan</h3>
+                                                <p class="text-sm font-medium text-[#1F2937]">
+                                                    {{ $this->latest_voucher->company_name }}
+                                                </p>
                                             </span>
                                         </div>
                                     </div>
                                 </div>
-                                <button
-                                    disabled
-                                    class="mt-[17px] w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
-                                >
-                                    Distribusikan
-                                </button>
+                                <div class="my-auto">
+                                    <button
+                                        disabled
+                                        class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                                    >
+                                        Distribusikan
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     @else
