@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTestUser;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
@@ -273,6 +274,8 @@ class MyTestServices
             ),
             'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
             'status' => $purchased_test_user->status,
+            'interpretation_details' => $purchased_test_user->testIntelligenceResult()->latest()->first()
+                ->interpretation_details,
         ];
 
         if (str_contains($purchased_test_user->purchasedTest->name, 'IQ')) {
@@ -289,6 +292,20 @@ class MyTestServices
         }
 
         return $purchased_test;
+    }
+
+    public function updateIntelligenceTestInterpretation(string $id, string|null $interpretation)
+    {
+        $purchased_test_user_id = PurchasedTestUser::whereCuid($id)->firstOrFail()->id;
+
+        $intelligence_test_result = IntelligenceTestResult::where('purchased_test_user_id', $purchased_test_user_id)
+            ->latest()
+            ->first();
+
+        $intelligence_test_result->interpretation_details = $interpretation;
+        $intelligence_test_result->save();
+
+        return $intelligence_test_result;
     }
 
     public function getTestFeedbackById(string $id)

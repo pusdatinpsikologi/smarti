@@ -54,6 +54,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->test = $this->testServices->getTestResultDetailById($this->testId);
         $this->subtest = $this->test->subtests;
+        $this->content = $this->test->interpretation_details;
         $this->UIAdmin = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
     }
 
@@ -82,6 +83,11 @@ new #[Layout('layouts.app')] class extends Component {
             [$this->purchasedTestId, $this->testId],
             navigate: true,
         );
+    }
+
+    public function updateInterpretation()
+    {
+        $this->testServices->updateIntelligenceTestInterpretation($this->testId, $this->content);
     }
 
     #[On('back to previous page')]
@@ -323,11 +329,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-tiptap-editor wire:model="content"></x-tiptap-editor>
             </div>
 
-            <div class="flex gap-2">
+            <div class="flex gap-1">
                 <x-buttons.primary-button
                     type="button"
-                    wire:click="save"
-                    class="mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                    wire:click="updateInterpretation"
+                    class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                 >
                     {{ __('Update Hasil Tes') }}
                 </x-buttons.primary-button>
@@ -335,7 +341,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="button"
                     :disabled="false"
                     wire:click="cancel"
-                    class="w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 >
                     {{ __('Batal') }}
                 </x-buttons.primary-button>

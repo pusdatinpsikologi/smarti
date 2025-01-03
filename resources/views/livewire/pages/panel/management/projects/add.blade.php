@@ -1481,7 +1481,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex items-center">
                                     <button
-                                        class="transition-300 rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
+                                        class="transition-300 h-[46px] w-[63px] rounded-lg border border-blue-ui px-4 py-[14px] text-center text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
                                         wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
                                         Pilih
