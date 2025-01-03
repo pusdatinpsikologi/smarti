@@ -143,7 +143,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $purchased_test->company_name }}
                                 </p>
                             </div>
-                            <p class="text-justify text-sm font-normal">
+                            <p class="text-sm font-normal">
                                 {{ $purchased_test->description }}
                             </p>
                             <div class="flex items-center">

@@ -18,7 +18,7 @@ class ProjectUserAssignment extends Pivot
 
     protected $table = 'project_user_assignments';
 
-    protected $fillable = ['project_id', 'user_id', 'role_permission'];
+    protected $fillable = ['project_id', 'user_id', 'role_permission', 'user_type'];
 
     protected $casts = [
         'role_permission' => 'array',

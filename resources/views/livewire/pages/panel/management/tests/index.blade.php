@@ -341,16 +341,16 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
                         <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
-                            <x-icon-puzzle />
+                            <x-icon-puzzle class="h-6 w-6" />
                         </div>
                         <div
                             class="flex h-full w-full cursor-pointer items-center p-5 hover:bg-[#FFFEF7]"
                             x-on:click="isCollapsed = ! isCollapsed"
                         >
-                            <p class="flex-1 text-base font-semibold text-[#1F2937]">{{ $category->name }}</p>
+                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">{{ $category->name }}</p>
                             <div class="flex items-center">
                                 <x-icon-list-line class="mr-2" />
-                                <p class="mr-10 text-base">{{ $category->total_component }} Komponen</p>
+                                <p class="mr-10 text-sm">{{ $category->total_component }} Komponen</p>
                                 <div
                                     class="transition-transform duration-500 ease-in-out"
                                     :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"

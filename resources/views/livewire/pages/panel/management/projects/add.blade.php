@@ -89,6 +89,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $showShiftValidationMessage = false;
     public $showTestPriceValidationMessage = false;
 
+    public $isWarningModalOpen = false;
+    public $warning_message = '';
+
     public function boot()
     {
         $this->companyService = new CompanyService();
@@ -107,7 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detail',
+                'name' => 'Detil',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -116,6 +119,15 @@ new #[Layout('layouts.app')] class extends Component {
         $this->project_name = '';
 
         $this->list_of_company = $this->companyService->getListOfCompany();
+        array_push(
+            $this->list_of_company,
+            (object) [
+                'id' => 'all',
+                'name' => 'Semua Klien',
+                'type' => 'company-selectbox',
+            ],
+        );
+
         $this->selected_company = (object) [
             'id' => '',
             'name' => 'Pilih',
@@ -542,15 +554,48 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->showCompanyValidationMessage = false;
 
+        if (! empty($this->target_company)) {
+            if ($this->target_company[0]->name === 'Semua Klien') {
+                $this->warning_message =
+                    'Target Semua Klien sudah dipilih, tidak dapat menambahkan target perusahaan lain.';
+                $this->isWarningModalOpen = true;
+                return;
+            }
+
+            if ($this->target_company[0]->id !== 'Semua Klien') {
+                $target_company_is_same = array_filter($this->target_company, function ($item) {
+                    return $item->id === $this->selected_company->id;
+                });
+
+                if ($target_company_is_same) {
+                    $this->warning_message = 'Silahkan pilih target perusahaan yang berbeda.';
+                    $this->isWarningModalOpen = true;
+                    return;
+                }
+
+                if ($this->selected_company->name === 'Semua Klien') {
+                    $this->warning_message = 'Tidak dapat menambahkan target Semua Klien.';
+                    $this->isWarningModalOpen = true;
+                    return;
+                }
+            }
+        }
+
         $this->target_company[] = (object) [
             'id' => $this->selected_company->id,
             'name' => $this->selected_company->name,
-            'pic_name' => $this->selected_pic_name->name,
-            'country_code' => $this->selected_country_code->name,
-            'phone_number' => $this->pic_phone_number,
+            'pic_name' => $this->selected_company->id === 'all' ? '-' : $this->selected_pic_name->name,
+            'country_code' => $this->selected_company->id === 'all' ? '-' : $this->selected_country_code->name,
+            'phone_number' => $this->selected_company->id === 'all' ? '-' : $this->pic_phone_number,
         ];
 
         $this->resetTargetCompany();
+    }
+
+    #[On('warning')]
+    public function warn(bool $close)
+    {
+        $this->isWarningModalOpen = false;
     }
 
     public function deleteCompany($index)
@@ -859,6 +904,7 @@ new #[Layout('layouts.app')] class extends Component {
         $new_project = new CreateProject(
             $this->project_name,
             $this->target_company,
+            $this->target_company[0]->name === 'Semua Klien' ? 'all' : 'single',
             $this->list_of_project_manager,
             $this->list_of_psychology_user,
             $this->list_of_supervisor,
@@ -869,8 +915,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->image,
             $this->isTestPackage,
         );
-
-        dd($new_project);
 
         $this->projectService->createProject($new_project);
         $this->redirectRoute('projects', navigate: true);
@@ -907,7 +951,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-2">
         <x-cards.project-group-card
             :title="'Target'"
-            :description="'Masukan detil perusahaan atau klien untuk proyek ini.'"
+            :description="'Masukkan detil perusahaan atau klien untuk proyek ini.'"
         >
             <div class="flex flex-col gap-[15px]" id="target-company">
                 <div class="grid grid-cols-12 gap-5">
@@ -923,7 +967,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <livewire:components.selectbox
                             :data_source="$list_of_pic_name"
                             :selected_option="$selected_pic_name->name"
-                            disabled="{{ $selected_company->id === '' ? 'disabled' : '' }}"
+                            disabled="{{ $selected_company->id === '' || $selected_company->name === 'Semua Klien' ? 'disabled' : '' }}"
                         />
                     </div>
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
@@ -1503,6 +1547,10 @@ new #[Layout('layouts.app')] class extends Component {
             :data="$modalMetadata->data"
             :message="$modalMetadata->message"
         />
+    @endif
+
+    @if ($this->isWarningModalOpen)
+        <livewire:components.warning-modal :message="$warning_message" />
     @endif
 </div>
 

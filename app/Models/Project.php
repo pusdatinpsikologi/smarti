@@ -30,7 +30,7 @@ class Project extends Model
     {
         return $this->belongsToMany(User::class, 'project_user_assignments')
             ->using(ProjectUserAssignment::class)
-            ->withPivot('role_permission')
+            ->withPivot('role_permission', 'user_type')
             ->withTimestamps();
     }
 

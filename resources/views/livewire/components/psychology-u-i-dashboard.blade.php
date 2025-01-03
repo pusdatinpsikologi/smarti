@@ -212,7 +212,7 @@
                             </div>
 
                             <hr />
-                            <p class="text-justify text-sm font-normal">
+                            <p class="text-sm font-normal">
                                 {{ $favorite_test->description }}
                             </p>
 

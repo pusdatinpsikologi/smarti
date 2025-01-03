@@ -64,8 +64,6 @@ class ProjectServices
                         ];
                     }
                 }
-            } else {
-                return null;
             }
         }
 
@@ -98,6 +96,9 @@ class ProjectServices
             ->first();
 
         $user_role_permission = $project_query->users
+            ->filter(function ($user) {
+                return $user->pivot->role_permission !== null;
+            })
             ->map(function ($user) {
                 return (object) [
                     'id' => $user->app_id,
@@ -243,14 +244,34 @@ class ProjectServices
             $new_project->scheduledTests()->attach($new_scheduled_test->id);
         }
 
-        foreach ($formdata->company_target as $company_target) {
-            $company = Company::whereCuid($company_target->id);
-            $company_administrator = User::query()->where('company_id', $company->pluck('id'));
+        if ($formdata->target_type === 'all') {
+            $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
+            $all_b2b_client = User::query()
+                ->whereHas('roles', function ($query) {
+                    $query->where('name', 'B2C');
+                })
+                ->get()
+                ->all();
 
-            $company->update(['phone_number' => $company_target->phone_number]);
-            $company_administrator->update(['phone_number' => $company_target->phone_number]);
+            foreach ($all_company as $company) {
+                $new_project->companies()->attach($company->id);
+            }
 
-            $new_project->companies()->attach($company->pluck('id'));
+            foreach ($all_b2b_client as $b2b_client) {
+                $new_project->users()->attach($b2b_client->id, ['user_type' => 'client']);
+            }
+        }
+
+        if ($formdata->target_type === 'single') {
+            foreach ($formdata->company_target as $company_target) {
+                $company = Company::whereCuid($company_target->id);
+                $company_administrator = User::query()->where('company_id', $company->pluck('id'));
+
+                $company->update(['phone_number' => $company_target->phone_number]);
+                $company_administrator->update(['phone_number' => $company_target->phone_number]);
+
+                $new_project->companies()->attach($company->pluck('id'));
+            }
         }
 
         if (isset($formdata->list_of_project_manager)) {

@@ -155,7 +155,6 @@ new #[Layout('layouts.app')] class extends Component {
             type="text"
             name="price"
             id="price"
-            placeholder="Intelligence (IQ)"
             class="texts-gray-500 w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
             wire:model="categoryName"
         />
@@ -172,12 +171,12 @@ new #[Layout('layouts.app')] class extends Component {
             </span>
         </p>
 
-        <div class="border-light-blue h-fit w-full rounded-xl border bg-[#D9ECFB] px-[30px] pt-[15px]">
+        <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] px-[30px] pt-[15px]">
             @foreach ($this->test_components as $index => $component)
                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                     <div class="relative flex h-full flex-1 items-center">
                         <p class="text-[15px] font-medium text-secondary-gray">{{ $component->name }}</p>
-                        <div class="bg-light-blue absolute bottom-0 h-[1px] w-full"></div>
+                        <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
                     <div

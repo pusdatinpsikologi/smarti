@@ -8,7 +8,11 @@ class TestComponentService
 {
     public function getAllTestComponent($component_id = null)
     {
-        $list_of_test_component_query = TestComponent::query()->where('id', $component_id)->get();
+        $list_of_test_component_query = TestComponent::query()
+            ->when($component_id, function ($query) use ($component_id) {
+                $query->where('id', $component_id);
+            })
+            ->get();
 
         $list_of_test_component = $list_of_test_component_query
             ->transform(
