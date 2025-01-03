@@ -255,10 +255,12 @@ class ProjectServices
 
             foreach ($all_company as $company) {
                 $new_project->companies()->attach($company->id);
+                $new_scheduled_test->companies()->attach($company->id);
             }
 
             foreach ($all_b2b_client as $b2b_client) {
                 $new_project->users()->attach($b2b_client->id, ['user_type' => 'client']);
+                $new_scheduled_test->users()->attach($b2b_client->id);
             }
         }
 
@@ -270,6 +272,7 @@ class ProjectServices
                 $company->update(['phone_number' => $company_target->phone_number]);
                 $company_administrator->update(['phone_number' => $company_target->phone_number]);
 
+                $new_scheduled_test->companies()->attach($company->pluck('id'));
                 $new_project->companies()->attach($company->pluck('id'));
             }
         }

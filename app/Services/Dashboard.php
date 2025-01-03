@@ -104,15 +104,19 @@ class Dashboard
             ->latest()
             ->first();
 
-        return (object) [
-            'total_voucher' => $voucher_query->purchasedTest->vouchers->pluck('quantity')->first(),
-            'total_participant' =>
-                $voucher_query->purchasedTest->users->count() +
-                $voucher_query->purchasedTest->participantTests->count(),
-            'test_name' => $voucher_query->purchasedTest->name,
-            'test_code' => $voucher_query->purchasedTest->code,
-            'company_name' => $voucher_query->purchasedTest->companies->pluck('name')->first(),
-        ];
+        if ($voucher_query !== null) {
+            return (object) [
+                'total_voucher' => $voucher_query->purchasedTest->vouchers->pluck('quantity')->first(),
+                'total_participant' =>
+                    $voucher_query->purchasedTest->users->count() +
+                    $voucher_query->purchasedTest->participantTests->count(),
+                'test_name' => $voucher_query->purchasedTest->name,
+                'test_code' => $voucher_query->purchasedTest->code,
+                'company_name' => $voucher_query->purchasedTest->companies->pluck('name')->first(),
+            ];
+        }
+
+        return null;
     }
 
     public function getLatestTest()

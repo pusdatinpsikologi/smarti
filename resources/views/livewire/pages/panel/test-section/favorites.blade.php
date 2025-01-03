@@ -27,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setFillFavorite()
     {
-        if (!empty($this->favoriteTests->tests)) {
+        if (! empty($this->favoriteTests->tests)) {
             foreach ($this->favoriteTests->tests as $index => $test) {
                 $this->fillColor[$index] = $test->is_favorite ? '#1982D2' : 'none';
             }
@@ -130,13 +130,13 @@ new #[Layout('layouts.app')] class extends Component {
                                         <p class="mb-[5px] truncate text-sm font-medium">{{ $item->title }}</p>
                                         <div class="inline-flex items-center">
                                             <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
-                                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
+                                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
                                                 {{ $this->getScheduledDates($test->start_time) }}
                                             </p>
                                         </div>
                                         <div class="ms-[15px] inline-flex items-center">
                                             <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
-                                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
+                                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
                                                 {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
                                             </p>
                                         </div>
@@ -145,7 +145,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <hr />
                             @else
-                                <p class="text-justify text-sm font-normal">
+                                <p class="text-sm font-normal">
                                     {{ $test->description }}
                                 </p>
                                 <div class="flex items-center">
