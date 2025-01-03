@@ -119,7 +119,7 @@ class ProjectServices
                         'id' => $company->app_id,
                         'name' => $company->name,
                         'pic_name' => $company->pic_name,
-                        'pic_phone_number' => $company->phone_number,
+                        'phone_number' => $company->phone_number,
                     ]
                 )
                 ->all(),

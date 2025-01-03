@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->mapped_pic_phone_number = implode(
             ', ',
-            array_map(fn ($company) => $company->pic_phone_number, $this->project->list_of_company),
+            array_map(fn ($company) => $company->phone_number, $this->project->list_of_company),
         );
 
         $this->breadcrumbs = [
