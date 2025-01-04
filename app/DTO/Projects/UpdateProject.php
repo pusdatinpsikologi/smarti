@@ -15,8 +15,10 @@ class UpdateProject
      */
     public function __construct(
         public string $project_id,
+        public ?string $test_package_id,
         public string $project_name,
         public array $company_target,
+        public string $target_type,
         public array $list_of_project_manager,
         public array $list_of_psychology_user,
         public array $list_of_supervisor,

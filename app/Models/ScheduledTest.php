@@ -11,7 +11,7 @@ use Parables\Cuid\GeneratesCuid;
 
 class ScheduledTest extends Model
 {
-    use HasFactory, GeneratesCuid, SoftDeletes;
+    use HasFactory, GeneratesCuid;
 
     public static function cuidColumn(): string
     {

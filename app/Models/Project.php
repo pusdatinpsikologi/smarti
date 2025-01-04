@@ -17,7 +17,7 @@ class Project extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['name', 'thumbnail', 'is_collective', 'code', 'created_by'];
+    protected $fillable = ['name', 'thumbnail', 'is_collective', 'code', 'created_by', 'target_type'];
 
     public function companies(): BelongsToMany
     {
@@ -30,7 +30,7 @@ class Project extends Model
     {
         return $this->belongsToMany(User::class, 'project_user_assignments')
             ->using(ProjectUserAssignment::class)
-            ->withPivot('role_permission', 'user_type')
+            ->withPivot('role_permission')
             ->withTimestamps();
     }
 

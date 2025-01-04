@@ -3,12 +3,13 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use App\Services\CompanyService;
 use App\Services\UserPermissionsService;
 use App\Services\TestService;
 use App\Services\DateService;
-use App\DTO\Projects\CreateProject;
+use App\DTO\Projects\UpdateProject;
 use App\Services\ProjectServices;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -18,7 +19,12 @@ new #[Layout('layouts.app')] class extends Component {
     private $dateService;
     private $projectService;
 
+    #[Locked]
     public $projectID;
+
+    #[Locked]
+    public $testPackageID;
+
     public $project;
 
     #[Validate]
@@ -132,8 +138,29 @@ new #[Layout('layouts.app')] class extends Component {
         $this->project = $this->projectService->getProjectById($this->projectID);
         $this->project_name = $this->project->name;
 
-        $this->target_company = $this->project->list_of_company;
+        $this->target_company =
+            $this->project->target_type === 'all'
+                ? [
+                    (object) [
+                        'id' => 'all',
+                        'name' => 'Semua Klien',
+                        'pic_name' => '-',
+                        'country_code' => '-',
+                        'phone_number' => '-',
+                    ],
+                ]
+                : $this->project->list_of_company;
+
         $this->list_of_company = $this->companyService->getListOfCompany();
+        array_push(
+            $this->list_of_company,
+            (object) [
+                'id' => 'all',
+                'name' => 'Semua Klien',
+                'type' => 'company-selectbox',
+            ],
+        );
+
         $this->selected_company = (object) [
             'id' => '',
             'name' => 'Pilih',
@@ -769,10 +796,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isTestDropdownOpen = true;
     }
 
-    public function selectTest($test_id, $test_name, $test_description, $duration, $total_questions)
+    public function selectTest($test_id, $test_parent_id, $test_name, $test_description, $duration, $total_questions)
     {
         $this->selectedTest = (object) [
-            'id' => $test_id,
+            'id' => $test_id, // scheduled test id
+            'test_parent_id' => $test_parent_id, // test id
             'title' => $test_name,
             'description' => $test_description,
             'duration' => $duration,
@@ -841,6 +869,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_scheduled_test[] = (object) [
             'id' => $this->selectedTest->id,
+            'test_parent_id' => $this->selectedTest->test_parent_id,
             'title' => $this->selectedTest->title,
             'description' => $this->selectedTest->description,
             'date' => $this->test_date,
@@ -959,9 +988,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $formatted_package_price = str_replace(',', '', $this->package_price);
 
-        $new_project = new CreateProject(
+        $updated_project = new UpdateProject(
+            $this->projectID,
+            $this->testPackageID ?? null,
             $this->project_name,
             $this->target_company,
+            $this->target_company[0]->name === 'Semua Klien' ? 'all' : 'single',
             $this->list_of_project_manager,
             $this->list_of_psychology_user,
             $this->list_of_supervisor,
@@ -969,11 +1001,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_scheduled_test,
             $this->content,
             $formatted_package_price === '' ? null : $formatted_package_price,
-            $this->image,
+            $this->image == null ? $this->existing_image : $this->image,
             $this->isTestPackage,
         );
 
-        $this->projectService->createProject($new_project);
+        $this->projectService->updateProject($updated_project);
         $this->redirectRoute('projects', navigate: true);
     }
 
@@ -1277,7 +1309,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (! is_null($this->selectedTest))
                     <div class="flex w-full">
                         <div class="mr-[60px] w-[410px] text-sm text-secondary-gray">
-                            <p>{{ $this->selectedTest->desc }}</p>
+                            <p>{{ $this->selectedTest->description }}</p>
                         </div>
                         <div class="mr-[100px] text-sm text-secondary-gray">
                             <p>Jumlah Soal</p>
@@ -1615,7 +1647,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex items-center">
                                     <button
                                         class="transition-300 rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
-                                        wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
+                                        wire:click="selectTest('{{ $test->id }}', '{{ $test->id }}',  '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
                                         Pilih
                                     </button>

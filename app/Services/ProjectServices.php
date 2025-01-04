@@ -3,9 +3,13 @@
 namespace App\Services;
 
 use App\DTO\Projects\CreateProject;
+use App\DTO\Projects\UpdateProject;
 use App\Models\Company;
+use App\Models\CompanyScheduledTest;
 use App\Models\Project;
+use App\Models\ProjectUserAssignment;
 use App\Models\ScheduledTest;
+use App\Models\ScheduledTestUser;
 use App\Models\Test;
 use App\Models\TestPackage;
 use App\Models\User;
@@ -112,6 +116,7 @@ class ProjectServices
             'id' => $project_query->app_id,
             'code' => $project_query->code,
             'name' => $project_query->name,
+            'target_type' => $project_query->target_type,
             'thumbnail' => $project_query->thumbnail,
             'list_of_company' => collect($project_query->companies)
                 ->transform(
@@ -132,6 +137,7 @@ class ProjectServices
                 ->transform(
                     fn($scheduled_test) => (object) [
                         'id' => $scheduled_test->app_id,
+                        'test_parent_id' => $scheduled_test->tests->pluck('app_id')->first(),
                         'code' => $scheduled_test->code,
                         'title' => $scheduled_test->tests->pluck('name')->first(),
                         'description' => $scheduled_test->tests->pluck('description')->first(),
@@ -148,6 +154,7 @@ class ProjectServices
                         'end_time' => $scheduled_test->end_date,
                         'shift' => $scheduled_test->shift,
                         'price' => $scheduled_test->basic_price,
+                        'pricing_category' => $scheduled_test->pricing_category,
                         'status' => $scheduled_test->tests->first()->status,
 
                         'test_package_description' =>
@@ -211,6 +218,7 @@ class ProjectServices
             'code' => $this->generateProjectCode(),
             'thumbnail' => '/private/projects/' . $formdata->package_thumbnail,
             'is_collective' => $formdata->isTestPackage,
+            'target_type' => $formdata->target_type,
             'created_by' => $administrator_email,
         ]);
 
@@ -235,13 +243,13 @@ class ProjectServices
                 'created_by' => $administrator_email,
             ]);
 
-            if ($formdata->isTestPackage) {
-                $new_scheduled_test->testPackages()->associate($new_test_package);
-            }
-
             $test_id = Test::whereCuid($scheduled_test->id)->first();
             $new_scheduled_test->tests()->attach($test_id);
             $new_project->scheduledTests()->attach($new_scheduled_test->id);
+
+            if ($formdata->isTestPackage) {
+                $new_scheduled_test->testPackages()->associate($new_test_package);
+            }
         }
 
         if ($formdata->target_type === 'all') {
@@ -259,7 +267,7 @@ class ProjectServices
             }
 
             foreach ($all_b2b_client as $b2b_client) {
-                $new_project->users()->attach($b2b_client->id, ['user_type' => 'client']);
+                $new_project->users()->attach($b2b_client->id);
                 $new_scheduled_test->users()->attach($b2b_client->id);
             }
         }
@@ -338,5 +346,177 @@ class ProjectServices
         }
 
         return $new_project;
+    }
+
+    public function getStartDate($scheduled_test)
+    {
+        if ($scheduled_test->id !== $scheduled_test->test_parent_id) {
+            return $scheduled_test->start_time;
+        }
+        return $this->setScheduledTestTime($scheduled_test->date, $scheduled_test->start_time);
+    }
+
+    public function getEndDate($scheduled_test)
+    {
+        if ($scheduled_test->id !== $scheduled_test->test_parent_id) {
+            return $scheduled_test->end_time;
+        }
+        return $this->setScheduledTestTime($scheduled_test->date, $scheduled_test->start_time);
+    }
+
+    public function updateProject(UpdateProject $formdata)
+    {
+        $administrator_email = Auth::user()->email;
+
+        $selected_project = Project::whereCuid($formdata->project_id)->first();
+        $selected_project->name = $formdata->project_name;
+        $selected_project->thumbnail = str_contains($formdata->package_thumbnail, 'private')
+            ? $formdata->package_thumbnail
+            : '/private/projects/' . $formdata->package_thumbnail;
+        $selected_project->is_collective = $formdata->isTestPackage;
+        $selected_project->updated_by = $administrator_email;
+        $selected_project->save();
+
+        if ($formdata->isTestPackage) {
+            $selected_test_package = TestPackage::whereCuid($formdata->test_package_id);
+            $selected_test_package->truncate();
+
+            $new_test_package = TestPackage::query()->create([
+                'name' => $formdata->project_name,
+                'description' => $formdata->package_description,
+                'thumbnail' => $selected_project->thumbnail,
+                'price' => (int) $formdata->package_price,
+                'created_by' => $administrator_email,
+            ]);
+        }
+
+        foreach ($formdata->list_of_scheduled_test as $scheduled_test) {
+            $selected_scheduled_test = ScheduledTest::with('tests')->where('app_id', $scheduled_test->id);
+            $selected_scheduled_test->truncate();
+
+            $new_scheduled_test = ScheduledTest::query()->create([
+                'pricing_category' => $scheduled_test->pricing_category,
+                'basic_price' => $scheduled_test->price,
+                'start_date' => $this->getStartDate($scheduled_test),
+                'end_date' => $this->getEndDate($scheduled_test),
+                'shift' => $scheduled_test->shift,
+                'code' => $this->generateScheduledTestCode(),
+                'created_by' => $administrator_email,
+            ]);
+
+            $scheduled_test_id =
+                $scheduled_test->id !== $scheduled_test->test_parent_id
+                    ? $scheduled_test->test_parent_id
+                    : $scheduled_test->id;
+
+            $test_id = Test::whereCuid($scheduled_test_id)->first();
+
+            $new_scheduled_test->tests()->attach($test_id);
+            $selected_project->scheduledTests()->attach($new_scheduled_test->id);
+
+            if ($formdata->isTestPackage) {
+                $new_scheduled_test->testPackages()->associate($new_test_package);
+            }
+        }
+
+        $project_user_assignment = ProjectUserAssignment::where('project_id', $selected_project->id);
+        $project_user_assignment->truncate();
+
+        if ($formdata->target_type === 'all') {
+            $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
+            $all_b2b_client = User::query()
+                ->whereHas('roles', function ($query) {
+                    $query->where('name', 'B2C');
+                })
+                ->get()
+                ->all();
+
+            $company_ids = [];
+
+            foreach ($all_company as $company) {
+                $company_ids[] = $company->id;
+            }
+            $selected_project->companies()->sync($company_ids);
+            $new_scheduled_test->companies()->sync($company_ids);
+
+            $scheduled_test_users = ScheduledTestUser::where('scheduled_test_id', $new_scheduled_test->id);
+            $scheduled_test_users->truncate();
+
+            foreach ($all_b2b_client as $b2b_client) {
+                $selected_project->users()->attach($b2b_client->id);
+                $new_scheduled_test->users()->attach($b2b_client->id);
+            }
+        }
+
+        if ($formdata->target_type === 'single') {
+            foreach ($formdata->company_target as $company_target) {
+                $company = Company::whereCuid($company_target->id);
+                $company_administrator = User::query()->where('company_id', $company->pluck('id'));
+
+                $company->update(['phone_number' => $company_target->phone_number]);
+                $company_administrator->update(['phone_number' => $company_target->phone_number]);
+
+                $new_scheduled_test->companies()->sync($company->pluck('id'));
+                $selected_project->companies()->sync($company->pluck('id'));
+            }
+        }
+
+        if (!empty($formdata->list_of_project_manager)) {
+            foreach ($formdata->list_of_project_manager as $project_manager) {
+                $user = User::whereCuid($project_manager->id)->firstOrFail();
+                $selected_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Manager Proyek',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
+            }
+        }
+
+        if (!empty($formdata->list_of_psychology_user)) {
+            foreach ($formdata->list_of_psychology_user as $psychology_user) {
+                $user = User::whereCuid($psychology_user->id)->firstOrFail();
+                $selected_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Psikologi',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
+            }
+        }
+
+        if (!empty($formdata->list_of_supervisor)) {
+            foreach ($formdata->list_of_supervisor as $supervisor) {
+                $user = User::whereCuid($supervisor->id)->firstOrFail();
+                $selected_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Supervisor',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
+            }
+        }
+
+        if (!empty($formdata->list_of_support)) {
+            foreach ($formdata->list_of_support as $support) {
+                $user = User::whereCuid($support->id)->firstOrFail();
+                $selected_project->users()->attach($user->id, [
+                    'role_permission' => [
+                        (object) [
+                            'role' => 'Support',
+                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                        ],
+                    ],
+                ]);
+            }
+        }
+
+        return $selected_project;
     }
 }
