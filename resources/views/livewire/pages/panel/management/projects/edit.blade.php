@@ -101,6 +101,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $isWarningModalOpen = false;
     public $warning_message = '';
 
+    public $isConfirmationModalOpen = false;
+    public $confirmation_message = '';
+
     public function boot()
     {
         $this->companyService = new CompanyService();
@@ -934,7 +937,22 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        dd('kesini');
+        $this->confirmation_message =
+            'Proyek akan dipublikasikan untuk semua target klien, pastikan data yang diinput sudah benar.';
+        $this->isConfirmationModalOpen = true;
+    }
+
+    #[On('confirm')]
+    public function confirm(bool $close)
+    {
+        if ($close) {
+            $this->save();
+        }
+        $this->isConfirmationModalOpen = false;
+    }
+
+    public function save()
+    {
         if ($this->image !== null) {
             $this->dispatch('please upload project thumbnail');
         }
@@ -1622,6 +1640,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isWarningModalOpen)
         <livewire:components.warning-modal :message="$warning_message" />
+    @endif
+
+    @if ($this->isConfirmationModalOpen)
+        <livewire:components.confirmation-modal
+            :message="$confirmation_message"
+            :positive_confirm_text="'Publikasikan'"
+            :negative_confirm_text="'Cek ulang data'"
+        />
     @endif
 </div>
 

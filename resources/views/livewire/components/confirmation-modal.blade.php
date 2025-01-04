@@ -12,18 +12,26 @@
                 {{ $this->message }}
             </p>
         </div>
-        <div class="">
+        <div class="flex gap-2">
             <button
-                class="transition-300 mr-4 h-[38px] w-[61px] rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100"
+                @class([
+                    'transition-300 mr-4 h-[38px] rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100',
+                    'w-[61px]' => $positive_confirm_text === 'Ya',
+                    'w-auto' => $positive_confirm_text !== 'Ya',
+                ])
                 wire:click="confirm(true)"
             >
-                Ya
+                {{ $positive_confirm_text }}
             </button>
             <button
-                class="transition-300 h-[38px] w-[61px] rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600"
+                @class([
+                    'transition-300 h-[38px] w-[61px] rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600',
+                    'w-[61px]' => $negative_confirm_text === 'Batal',
+                    'w-auto' => $negative_confirm_text !== 'Batal',
+                ])
                 wire:click="confirm(false)"
             >
-                Batal
+                {{ $negative_confirm_text }}
             </button>
         </div>
     </div>
