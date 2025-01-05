@@ -2,12 +2,16 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
 use App\DTO\Questions\UpdateMultipleChoice;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
+    use WithFileUploads;
+
     private $questionService;
 
     #[Locked]
@@ -16,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Locked]
     public $questionCode;
 
+    #[Validate('image|max:1024')]
     public $attachment;
 
     public $breadcrumbs = [];
@@ -26,14 +31,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $showContentValidationMessage;
     public $showTextValidationMessage;
+    public $showImageValidationMessage;
 
     public $questionLevel = [];
     public $selected_question_level;
 
-    public $choiceType = [];
-    public $selected_choice_type;
-
-    public $choice_type;
     public $inputs = [];
     public $uniqueId = 0;
 
@@ -105,25 +107,28 @@ new #[Layout('layouts.app')] class extends Component {
             'type' => 'question-level',
         ];
 
-        $this->content = $this->question->description;
-        $this->choice_type = str_contains($this->question->choices->answer, 'private') ? 'Gambar' : 'Teks';
-
-        $this->selected_choice_type = (object) [
-            'id' => $this->choice_type,
-            'name' => $this->choice_type,
-            'type' => 'choice-type',
-        ];
+        $this->content = $this->question->description . $this->getAttachment();
 
         foreach ($this->question->choices->items as $item) {
             $this->inputs[] = (object) [
                 'id' => $item->id,
                 'text' => $item->text,
-                'image_url' => $item->image_url,
+                'image_url' => '',
                 'checked' => $item->checked,
+                'existing_image' => $item->image_url === null ? '' : $item->image_url,
             ];
         }
 
         $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
+    }
+
+    public function getAttachment()
+    {
+        if ($this->question->attachment !== null) {
+            return ' <img src="' .
+                $this->question->attachment .
+                '" alt="Image" class="h-fit w-fit rounded-lg object-contain" />';
+        }
     }
 
     public function getQuestionLevel($level)
@@ -155,8 +160,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
-            'image' => '',
+            'image_url' => '',
             'checked' => false,
+            'existing_image' => '',
         ];
     }
 
@@ -166,6 +172,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->inputs = array_values($this->inputs);
     }
 
+    public function getImageFileName()
+    {
+        return array_map(function ($input) {
+            if ($input->image_url !== '') {
+                $input->image_url->storeAs('private/questions/choices', $input->image_url->getClientOriginalName());
+                $input->image_url = '/private/questions/choices/' . $input->image_url->getClientOriginalName();
+            }
+        }, $this->inputs);
+    }
+
     public function checkIfAllInputValid()
     {
         if ($this->content === null || $this->content === '<p></p>') {
@@ -173,10 +189,19 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->selected_choice_type->name === 'Teks') {
+        if ($this->question->attachment === null) {
             foreach ($this->inputs as $input) {
                 if ($input->text === '') {
                     $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+
+        if ($this->question->attachment !== null) {
+            foreach ($this->inputs as $input) {
+                if ($input->image_url === '' && $input->existing_image === '') {
+                    $this->showImageValidationMessage = true;
                     return false;
                 }
             }
@@ -186,6 +211,10 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('content already changed')]
     public function checkContentUpdate()
     {
+        if ($this->attachment) {
+            $this->reset('attachment');
+        }
+
         if ($this->content !== null) {
             $this->showContentValidationMessage = false;
         }
@@ -195,6 +224,18 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->showContentValidationMessage = false;
         $this->showTextValidationMessage = false;
+        $this->showImageValidationMessage = false;
+    }
+
+    public function getLatestAttachment()
+    {
+        if ($this->attachment === null) {
+            return $this->question->attachment;
+        }
+
+        if ($this->attachment !== null) {
+            return '/private/questions/' . $this->attachment->getClientOriginalName();
+        }
     }
 
     public function save()
@@ -206,14 +247,21 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->clearAllValidationMessages();
 
+        if ($this->attachment !== null) {
+            $this->attachment->storeAs('private/questions', $this->attachment->getClientOriginalName());
+        }
+
+        if ($this->question->attachment !== null) {
+            $this->getImageFileName();
+        }
+
         $newQuestion = new UpdateMultipleChoice(
             $this->questionId,
             $this->selected_question_level->name,
             $this->content ?? '',
             'Pilihan Ganda',
-            $this->selected_choice_type->name,
             $this->inputs,
-            $this->attachment !== null ? '/private/questions/' . $this->attachment : null,
+            $this->getLatestAttachment(),
         );
 
         $this->questionService->updateMultipleChoiceQuestion($newQuestion);
@@ -286,6 +334,12 @@ new #[Layout('layouts.app')] class extends Component {
                         @if ($showContentValidationMessage)
                             <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                         @endif
+
+                        @error('attachment')
+                            <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
+                                {{ __('File tidak boleh lebih dari 1MB') }}
+                            </span>
+                        @enderror
                     </div>
                 @endif
             </div>
@@ -297,37 +351,132 @@ new #[Layout('layouts.app')] class extends Component {
 
             <hr />
 
-            @foreach ($inputs as $index => $input)
-                <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
-                    <input
-                        type="checkbox"
-                        wire:model.lazy="inputs.{{ $index }}.checked"
-                        class="h-5 w-5 rounded accent-blue-ui"
-                    />
+            @if ($inputs[0]->image_url === null)
+                @foreach ($inputs as $index => $input)
+                    <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
+                        <input
+                            type="checkbox"
+                            wire:model.lazy="inputs.{{ $index }}.checked"
+                            class="h-5 w-5 rounded accent-blue-ui"
+                        />
 
-                    <input
-                        type="text"
-                        wire:model.defer="inputs.{{ $index }}.text"
-                        class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
-                    />
+                        <input
+                            type="text"
+                            wire:model.defer="inputs.{{ $index }}.text"
+                            class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                        />
 
-                    @if ($index === count($inputs) - 1)
-                        <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
-                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
-                        </x-buttons.primary-button>
-                    @else
-                        <x-buttons.primary-button
-                            wire:click.prevent="removeInput({{ $index }})"
-                            class="border-none bg-transparent"
-                        >
-                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
-                        </x-buttons.primary-button>
-                    @endif
-                </div>
-            @endforeach
+                        @if ($index === count($inputs) - 1)
+                            <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                                <x-icon-plus class="h-7 w-7 text-gray-700" />
+                            </x-buttons.primary-button>
+                        @else
+                            <x-buttons.primary-button
+                                wire:click.prevent="removeInput({{ $index }})"
+                                class="border-none bg-transparent"
+                            >
+                                <x-icon-minus-circle class="h-7 w-7 cursor-pointer text-medium-red" />
+                            </x-buttons.primary-button>
+                        @endif
+                    </div>
+                @endforeach
 
-            @if ($showTextValidationMessage)
-                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+                @if ($showTextValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        Silahkan isi jawaban yang masih kosong
+                    </p>
+                @endif
+            @endif
+
+            @if ($inputs[0]->image_url !== null)
+                @foreach ($inputs as $index => $input)
+                    <label for="image-uploader-{{ $index }}" class="flex w-full flex-col justify-between">
+                        <input
+                            id="image-uploader-{{ $index }}"
+                            name="image-uploader-{{ $index }}"
+                            type="file"
+                            hidden
+                            class="hidden"
+                            accept="image/jpg, image/jpeg, image/png"
+                            wire:model="inputs.{{ $index }}.image_url"
+                        />
+
+                        <div class="flex gap-5">
+                            <div class="m-auto">
+                                <input
+                                    type="checkbox"
+                                    wire:model.lazy="inputs.{{ $index }}.checked"
+                                    class="h-5 w-5 rounded accent-blue-ui"
+                                />
+                            </div>
+                            <div
+                                class="mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer"
+                            >
+                                <div
+                                    class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-white"
+                                >
+                                    @if ($inputs[$index]->image_url)
+                                        <figure class="h-full w-full p-2">
+                                            <img
+                                                src="{{ $inputs[$index]->image_url->temporaryUrl() }}"
+                                                alt="Image Preview"
+                                                class="h-full w-full rounded-lg object-contain"
+                                            />
+                                        </figure>
+                                    @else
+                                        @if ($inputs[$index]->existing_image)
+                                            <figure class="h-full w-full p-2">
+                                                <img
+                                                    src="{{ $inputs[$index]->existing_image }}"
+                                                    alt="Existing Image"
+                                                    class="h-full w-full rounded-lg object-cover"
+                                                />
+                                            </figure>
+                                        @else
+                                            <x-icon-multiple-choice-empty />
+                                        @endif
+                                    @endif
+                                </div>
+
+                                <div
+                                    class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                                >
+                                    <div class="flex h-full flex-col items-center justify-center">
+                                        <figure class="w-[70px]">
+                                            <x-icon-three-cover-image />
+                                        </figure>
+                                        <p class="mt-5 font-medium text-gray-800">
+                                            Drop your files here or
+                                            <span class="font-semibold text-blue-600">Browse</span>
+                                        </p>
+                                        <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="m-auto">
+                                @if ($index === count($inputs) - 1)
+                                    <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                                        <x-icon-plus class="h-7 w-7 text-gray-700" />
+                                    </x-buttons.primary-button>
+                                @else
+                                    <x-buttons.primary-button
+                                        wire:click.prevent="removeInput({{ $index }})"
+                                        class="border-none bg-transparent"
+                                    >
+                                        <x-icon-trash-2 class="h-7 w-7 text-solid-red" />
+                                    </x-buttons.primary-button>
+                                @endif
+                            </div>
+                        </div>
+                    </label>
+                @endforeach
+
+                @if ($showImageValidationMessage)
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        Silahkan isi jawaban yang masih kosong
+                    </p>
+                @endif
             @endif
 
             <div class="my-2 flex gap-2">

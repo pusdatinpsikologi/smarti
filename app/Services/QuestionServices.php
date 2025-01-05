@@ -18,6 +18,7 @@ use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Services\RandomizeService;
 use App\Models\Question;
 use App\Models\Literature;
+use Illuminate\Support\Facades\Auth;
 
 class QuestionServices
 {
@@ -326,13 +327,30 @@ class QuestionServices
         return $new_multiple_choice_question;
     }
 
+    public function getImageURL($item)
+    {
+        if ($item->image_url === '' && $item->existing_image !== '') {
+            return $item->existing_image;
+        }
+
+        if (
+            ($item->image_url !== '' && $item->existing_image === '') ||
+            ($item->image_url !== '' && $item->existing_image !== '')
+        ) {
+            return $item->image_url;
+        }
+
+        return null;
+    }
+
     public function updateMultipleChoiceQuestion(UpdateMultipleChoice $formData): Question
     {
-        $mapped_choices = array_map(function ($item) use ($formData) {
+        $administrator_name = Auth::user()->name;
+        $mapped_choices = array_map(function ($item) {
             return (object) [
                 'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
-                'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
-                'image_url' => $formData->choiceType === 'Teks' ? null : $item->image,
+                'text' => $item->text === '' ? null : $item->text,
+                'image_url' => $this->getImageURL($item),
                 'checked' => $item->checked,
             ];
         }, $formData->choices);
@@ -359,6 +377,7 @@ class QuestionServices
         $selected_question->description = $formData->description;
         $selected_question->attachment = $formData->attachment;
         $selected_question->choices = $choices;
+        $selected_question->updated_by = $administrator_name;
         $selected_question->save();
 
         return $selected_question;

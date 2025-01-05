@@ -12,7 +12,6 @@ class UpdateMultipleChoice
         public string $questionLevel,
         public string $description,
         public string $questionType,
-        public string $choiceType,
         public array $choices,
         public ?string $attachment = null
     ) {

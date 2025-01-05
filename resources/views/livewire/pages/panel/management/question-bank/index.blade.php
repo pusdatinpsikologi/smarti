@@ -535,7 +535,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->questionTypeModalState)
         <div
-            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="absolute bottom-0 left-0 right-0 top-0 flex w-full items-center justify-center bg-black/30"
             wire:click="modalHandler('questionTypeModalState')"
         >
             <div class="rouded-xl rounded-xl bg-soft-blue-sky px-[50px] py-10" onclick="event.stopPropagation()">

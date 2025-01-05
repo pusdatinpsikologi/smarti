@@ -13,6 +13,7 @@ document.addEventListener('alpine:init', () => {
             content: content,
             init(element) {
                 editor = new Editor({
+                    autofocus: true,
                     editorProps: {
                         attributes: {
                             class: 'h-auto border-t-[1px] p-2 focus:outline-none text-secondary-gray text-sm',
@@ -36,7 +37,12 @@ document.addEventListener('alpine:init', () => {
                         TextAlign.configure({
                             types: ['heading', 'paragraph'],
                         }),
-                        Image,
+                        Image.configure({
+                            allowBase64: true,
+                            HTMLAttributes: {
+                                class: 'image-on-toolbar',
+                            },
+                        }),
                     ],
                     content: this.content,
                     onUpdate: ({ editor }) => {
@@ -52,7 +58,6 @@ document.addEventListener('alpine:init', () => {
                 this.toggleUnderline = () => editor.chain().toggleUnderline().focus().run();
                 this.toggleStrike = () => editor.chain().toggleStrike().focus().run();
                 this.setTextAlign = (alignment) => editor.commands.setTextAlign(alignment);
-                this.setImage = (src) => editor.commands.setImage(src);
 
                 this.setLink = () => {
                     const previousUrl = editor.getAttributes('link').href;
@@ -85,6 +90,21 @@ document.addEventListener('alpine:init', () => {
                     */
                     editor.commands.setContent(content, false);
                 });
+            },
+
+            attachImage(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+
+                reader.onload = (e) => {
+                    const base64Image = e.target.result;
+                    editor.chain().focus().setImage({ src: base64Image }).run();
+                };
+
+                reader.readAsDataURL(file);
+                event.target.value = '';
             },
         };
     };

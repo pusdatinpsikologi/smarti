@@ -1,53 +1,31 @@
 <div class="flex flex-col gap-5">
     <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
         <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
-
         <livewire:components.selectbox
             :data_source="$questionLevel"
             :selected_option="$selected_question_level->name"
         />
+        @if ($showLevelValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+        @endif
     </div>
 
-    <div class="w-full">
-        <div class="flex justify-between">
-            <div class="flex items-center justify-center">
-                <p class="text-sm font-semibold">Konten Soal</p>
-            </div>
-            <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
-                <p class="text-[14px] font-semibold">Tipe</p>
-
-                <div class="w-[140px]">
-                    <livewire:components.selectbox
-                        :data_source="$questionTypes"
-                        :selected_option="$selected_question_type->name"
-                        :isUseIcon="true"
-                        :disabled="$this->selected_question_level->id === ''"
-                    />
-                </div>
-            </div>
-        </div>
+    <div>
+        <p class="text-sm font-semibold">Konten Soal</p>
     </div>
 
-    @if ($selected_question_type->id === '')
-        <div
-            class="flex items-center justify-center rounded-lg border-2 border-dotted border-light-blue p-5 text-sm text-black-ui"
-        >
-            <span>Silahkan pilih Tipe Soal</span>
-        </div>
-    @endif
+    <div class="flex flex-col gap-2">
+        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+        @if ($showContentValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+        @endif
 
-    @if ($selected_question_type->id === 'Teks')
-        <div class="flex flex-col gap-2">
-            <x-tiptap-editor wire:model="content"></x-tiptap-editor>
-            @if ($showContentValidationMessage)
-                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
-            @endif
-        </div>
-    @endif
-
-    @if ($selected_question_type->id === 'Gambar')
-        <livewire:components.image-uploader :image="$attachment" :withPreview="true" />
-    @endif
+        @error('attachment')
+            <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
+                {{ __('File tidak boleh lebih dari 1MB') }}
+            </span>
+        @enderror
+    </div>
 
     <div class="flex w-full justify-between">
         <div>
@@ -74,6 +52,9 @@
         >
             <span>Silahkan pilih Tipe Jawaban</span>
         </div>
+        @if ($showAnswerValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan pilih tipe jawaban</p>
+        @endif
     @endif
 
     @if ($selected_choice_type->id === 'Teks')
@@ -94,14 +75,14 @@
 
                     @if ($index === count($inputs) - 1)
                         <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
-                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                            <x-icon-plus class="h-7 w-7 text-gray-700" />
                         </x-buttons.primary-button>
                     @else
                         <x-buttons.primary-button
                             wire:click.prevent="removeInput({{ $index }})"
                             class="border-none bg-transparent"
                         >
-                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
+                            <x-icon-trash-2 class="h-7 w-7 cursor-pointer text-solid-red" />
                         </x-buttons.primary-button>
                     @endif
                 </div>
@@ -182,6 +163,10 @@
                 </div>
             </label>
         @endforeach
+
+        @if ($showImageValidationMessage)
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+        @endif
     @endif
 
     <div class="flex gap-2">

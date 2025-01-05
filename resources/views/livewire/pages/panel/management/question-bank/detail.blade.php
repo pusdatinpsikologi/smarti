@@ -70,7 +70,7 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div class="flex h-screen w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
+<div class="flex w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <h2 class="mt-[10px] pb-8 font-quicksand text-2xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
     <div class="flex w-full gap-10">
@@ -114,13 +114,17 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <hr class="my-[30px]" />
     <x-cards.project-group-card :title="'Konten Soal'">
-        <div class="flex h-fit w-full rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+        <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
             @if ($this->question->description !== 'Tidak Tersedia')
                 {!! $this->question->description !!}
             @endif
 
-            @if ($this->question->description === 'Tidak Tersedia' && $this->question->attachment !== null)
-                <img src="{{ $this->question->attachment }}" alt="image" class="h-24 w-24 rounded-lg object-cover" />
+            @if ($this->question->attachment !== null)
+                <img
+                    src="{{ $this->question->attachment }}"
+                    alt="image"
+                    class="h-[115px] max-h-[115px] w-fit rounded-lg object-cover"
+                />
             @endif
         </div>
     </x-cards.project-group-card>
@@ -128,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
             <p class="text-xs text-secondary-gray">Tipe</p>
             <p class="text-sm font-semibold text-[#1F2937]">
-                {{ $this->question->attachment === null ? 'Text' : 'Gambar' }}
+                {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
             </p>
         </div>
         @if (empty($this->question->choices->items))
@@ -153,7 +157,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if (! empty($this->question->choices->items))
             <div class="h-fit w-full rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
                 @if ($this->question->choices->answer !== null)
-                    @if ($this->question->attachment !== null)
+                    @if ($this->question->choices->items[0]->image_url !== null)
                         <div class="flex gap-x-4">
                             @foreach ($this->question->choices->items as $item)
                                 <div class="flex flex-col gap-y-2">
@@ -179,7 +183,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     @endif
 
-                    @if ($this->question->attachment === null)
+                    @if ($this->question->choices->items[0]->image_url === null)
                         <div class="flex flex-col gap-y-2">
                             @foreach ($this->question->choices->items as $item)
                                 <div class="flex w-full gap-x-2">

@@ -6,6 +6,7 @@ use App\DTO\Questions\CreateMultipleChoice;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Services\QuestionServices;
+use Livewire\Attributes\Validate;
 use Livewire\WithFileUploads;
 
 class MultipleChoiceQuestion extends Component
@@ -17,10 +18,16 @@ class MultipleChoiceQuestion extends Component
     public $inputs = [];
 
     public $content;
-    public $showContentValidationMessage;
-    public $showTextValidationMessage;
 
+    public $showLevelValidationMessage;
+    public $showContentValidationMessage;
+    public $showAnswerValidationMessage;
+    public $showTextValidationMessage;
+    public $showImageValidationMessage;
+
+    #[Validate('image|max:1024')]
     public $attachment;
+
     public $questionType;
 
     public $questionLevel = [];
@@ -28,7 +35,6 @@ class MultipleChoiceQuestion extends Component
     public $choiceType = [];
 
     public $selected_question_level;
-    public $selected_question_type;
     public $selected_choice_type;
 
     public function boot(QuestionServices $questionServices)
@@ -42,6 +48,11 @@ class MultipleChoiceQuestion extends Component
             (object) [
                 'id' => 'Mudah',
                 'name' => 'Mudah',
+                'type' => 'question-level',
+            ],
+            (object) [
+                'id' => 'Sedang',
+                'name' => 'Sedang',
                 'type' => 'question-level',
             ],
             (object) [
@@ -89,12 +100,6 @@ class MultipleChoiceQuestion extends Component
             'type' => 'question-level',
         ];
 
-        $this->selected_question_type = (object) [
-            'id' => '',
-            'name' => 'Pilih Tipe',
-            'type' => 'question-type',
-        ];
-
         $this->selected_choice_type = (object) [
             'id' => '',
             'name' => 'Pilih Tipe',
@@ -110,17 +115,7 @@ class MultipleChoiceQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
-        }
-
-        if ($selectbox_id === 'question-type') {
-            $this->selected_question_type = (object) [
-                'id' => $option_id,
-                'name' => $option_name,
-            ];
-
-            if ($this->selected_question_type->name === 'Gambar' && $this->content !== null) {
-                $this->reset('content');
-            }
+            $this->showLevelValidationMessage = false;
         }
 
         if ($selectbox_id === 'choice-type') {
@@ -128,6 +123,7 @@ class MultipleChoiceQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->showAnswerValidationMessage = false;
         }
     }
 
@@ -146,12 +142,6 @@ class MultipleChoiceQuestion extends Component
         $this->inputs = array_values($this->inputs);
     }
 
-    #[On('the thumbnail is not empty')]
-    public function uploadedImageTemporary($thumbnail)
-    {
-        $this->attachment = $thumbnail;
-    }
-
     public function getImageFileName()
     {
         return array_map(function ($input) {
@@ -162,8 +152,18 @@ class MultipleChoiceQuestion extends Component
 
     public function checkIfAllInputValid()
     {
+        if ($this->selected_question_level->id === '') {
+            $this->showLevelValidationMessage = true;
+            return false;
+        }
+
         if ($this->content === null || $this->content === '<p></p>') {
             $this->showContentValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selected_choice_type->id === '') {
+            $this->showAnswerValidationMessage = true;
             return false;
         }
 
@@ -175,11 +175,23 @@ class MultipleChoiceQuestion extends Component
                 }
             }
         }
+
+        if ($this->selected_choice_type->name === 'Gambar') {
+            foreach ($this->inputs as $input) {
+                if ($input->image === '') {
+                    $this->showImageValidationMessage = true;
+                    return false;
+                }
+            }
+        }
     }
 
     #[On('content already changed')]
     public function checkContentUpdate()
     {
+        if ($this->attachment) {
+            $this->reset('attachment');
+        }
         if ($this->content !== null) {
             $this->showContentValidationMessage = false;
         }
@@ -187,8 +199,10 @@ class MultipleChoiceQuestion extends Component
 
     public function clearAllValidationMessages()
     {
+        $this->showLevelValidationMessage = false;
         $this->showContentValidationMessage = false;
         $this->showTextValidationMessage = false;
+        $this->showImageValidationMessage = false;
     }
 
     public function save()
@@ -199,8 +213,9 @@ class MultipleChoiceQuestion extends Component
         }
 
         $this->clearAllValidationMessages();
-        if ($this->selected_question_type->name === 'Gambar') {
-            $this->dispatch('please upload question image');
+
+        if ($this->attachment !== null) {
+            $this->attachment->storeAs('private/questions', $this->attachment->getClientOriginalName());
         }
 
         if ($this->selected_choice_type->name === 'Gambar') {
@@ -213,7 +228,7 @@ class MultipleChoiceQuestion extends Component
             $this->questionType,
             $this->selected_choice_type->name,
             $this->inputs,
-            $this->attachment !== null ? '/private/questions/' . $this->attachment : null
+            $this->attachment !== null ? '/private/questions/' . $this->attachment->getClientOriginalName() : null
         );
 
         $this->questionService->createMultipleChoiceQuestion($newQuestion);

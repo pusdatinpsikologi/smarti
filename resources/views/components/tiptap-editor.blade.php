@@ -108,7 +108,15 @@
                     <x-icon-attachment-toolbar />
                 </button>
 
-                <input type="file" x-ref="hiddenInput" class='hidden' @change="handleFile($event)"/>
+                <input
+                    type="file"
+                    x-ref="hiddenInput"
+                    @change="attachImage($event)"
+                    type="file"
+                    hidden
+                    accept="image/jpg, image/jpeg, image/png"
+                    wire:model="attachment"
+                />
             </div>
             <div x-data="{ isClearContent: false }">
                 <button
