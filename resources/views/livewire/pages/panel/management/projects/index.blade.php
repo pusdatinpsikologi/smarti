@@ -112,7 +112,9 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <div
                             class="w-ful h-[225px] bg-cover bg-top bg-no-repeat"
-                            style="background-image: url('{{ $project->thumbnail }}')"
+                            style="
+                                background-image: url('{{ $project->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
+                            "
                         ></div>
                         <div class="flex flex-1 flex-col px-5 py-3">
                             <div class="text-xs font-normal text-secondary-gray">
@@ -120,9 +122,15 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p>
                                     {{ $project->code }}
                                 </p>
-                                @foreach ($project->company as $company)
-                                    <p wire:key="{{ $company->id }}">{{ $company->name }}</p>
-                                @endforeach
+                                @if ($project->target_type === 'single')
+                                    @foreach ($project->company as $company)
+                                        <p wire:key="{{ $company->id }}">{{ $company->name }}</p>
+                                    @endforeach
+                                @endif
+
+                                @if ($project->target_type === 'all')
+                                    <p>Semua Klien</p>
+                                @endif
                             </div>
                             <div
                                 class="mt-[16px] flex h-[46px] cursor-pointer gap-x-[10px] text-blue-ui"

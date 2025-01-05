@@ -130,7 +130,6 @@ class CompanyService
 
     public function addNewCompany(CreateCompany $formData)
     {
-        dd($this->randomizeService->generateUserCode());
         $administrator = Auth::user();
 
         $new_company = Company::query()->create([

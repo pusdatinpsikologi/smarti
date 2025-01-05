@@ -1378,7 +1378,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     wire:click="addScheduledTest"
                     {{ $selectedTest === null ? 'disabled' : '' }}
-                    class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
+                    class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00] hover:bg-yellow-400' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
                 >
                     Tambah Tes
                 </button>

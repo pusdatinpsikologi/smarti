@@ -125,14 +125,18 @@ new #[Layout('layouts.app')] class extends Component {
         return $date . ' ' . $time;
     }
 
-    public function deleteProject()
+    public function showModalDelete()
     {
         $this->isDeleteModalOpen = true;
     }
 
     #[On('delete')]
-    public function cancelDeleteProject()
+    public function deleteProject($title, $data, $close)
     {
+        if (! $close) {
+            $this->projectService->deleteProjectById($this->projectID);
+            $this->redirectRoute('projects', navigate: true);
+        }
         $this->isDeleteModalOpen = false;
     }
 
@@ -159,7 +163,9 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="mt-[26px] flex w-full gap-x-[30px]">
         <div
             class="h-[200px] w-[316px] overflow-hidden rounded-lg bg-cover bg-center"
-            style="background-image: url('{{ $this->project->thumbnail }}')"
+            style="
+                background-image: url('{{ $this->project->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
+            "
         ></div>
 
         <div class="flex-1">
@@ -174,21 +180,25 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-building-2 class="h-5 w-5" />
                 <p class="text-[15px] font-medium text-[#1F2937]">
-                    {{ $this->mapped_companies }}
+                    {{ $this->project->target_type === 'single' ? $this->mapped_companies : __('Semua Klien') }}
                 </p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-user class="h-5 w-5" />
-                <p class="text-[15px] font-medium text-[#1F2937]">{{ $this->mapped_pic_name }}</p>
+                <p class="text-[15px] font-medium text-[#1F2937]">
+                    {{ $this->project->target_type === 'single' ? $this->mapped_pic_name : '-' }}
+                </p>
             </div>
             <div class="mt-2 flex items-center gap-x-2">
                 <x-icon-smartphone class="h-5 w-5" />
-                <p class="text-[15px] font-medium text-[#1F2937]">{{ $this->mapped_pic_phone_number }}</p>
+                <p class="text-[15px] font-medium text-[#1F2937]">
+                    {{ $this->project->target_type === 'single' ? $this->mapped_pic_phone_number : '-' }}
+                </p>
             </div>
         </div>
         <div class="flex w-fit flex-col items-center justify-center gap-y-4">
             <button
-                wire:click="deleteProject"
+                wire:click="showModalDelete"
                 class="transition-300 flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red hover:bg-red-200"
             >
                 <x-icon-trash-2 class="text-tertiary-red" />

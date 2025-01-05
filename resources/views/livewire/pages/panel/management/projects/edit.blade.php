@@ -385,12 +385,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->list_of_test = $this->testService->getAllTests();
         $this->list_of_scheduled_test = $this->project->list_of_scheduled_test;
+        $this->testPackageID = $this->list_of_scheduled_test[0]->test_package_id;
         $this->isTestPackage = $this->project->is_collective;
         $this->content = $this->list_of_scheduled_test[0]->test_package_description;
         $this->package_price = $this->list_of_scheduled_test[0]->test_package_price;
 
         $this->total_initial_price = $this->calculateInitialTestPrice($this->list_of_scheduled_test);
-        $this->existing_image = $this->project->thumbnail;
+        $this->existing_image = $this->project->thumbnail ?? '/private/companies/company_default_thumbnail.jpg';
     }
 
     protected function rules()
