@@ -131,6 +131,8 @@ class VoucherService
             'total_participants' =>
                 $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
+            'voucher_code' => $purchased_test_query->vouchers()->pluck('code')->first(),
+            'total_voucher' => $purchased_test_query->vouchers()->pluck('quantity')->first(),
             'all_participants' => $participants,
         ];
     }

@@ -157,7 +157,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-open-box />
                     <div class="flex flex-1 items-end">
                         <x-buttons.primary-button
-                            class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-blue-600"
+                            class="transition-300 hover:bg-slightly-dark-blue-ui bg-blue-ui px-4 py-3 text-white"
                             wire:click="goToProjectCreationPage"
                         >
                             Buat Proyek Baru

@@ -141,7 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
             </blockquote>
             <x-buttons.primary-button
-                class="bg-blue-ui px-8 py-2 text-white hover:bg-blue-600"
+                class="hover:bg-slightly-dark-blue-ui bg-blue-ui px-8 py-2 text-white"
                 type="button"
                 wire:click="buy"
             >

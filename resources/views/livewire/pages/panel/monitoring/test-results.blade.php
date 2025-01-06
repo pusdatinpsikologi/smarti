@@ -336,7 +336,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     type="button"
                     wire:click="updateInterpretation"
-                    class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                    class="transition-300 hover:bg-slightly-dark-blue-ui mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
                 >
                     {{ __('Update Hasil Tes') }}
                 </x-buttons.primary-button>

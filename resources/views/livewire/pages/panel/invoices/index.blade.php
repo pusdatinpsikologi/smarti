@@ -186,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="button"
                     disabled="$this->invoices->total === 0"
                     wire:click="goToInvoiceCreatePage"
-                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-blue-600"
+                    class="transition-300 hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white"
                 >
                     {{ __('Buat Invoice') }}
                 </x-buttons.primary-button>

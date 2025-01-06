@@ -896,7 +896,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 wire:click="save"
-                class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                class="transition-300 hover:bg-slightly-dark-blue-ui w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
             >
                 Simpan Tes Baru
             </x-buttons.primary-button>
@@ -926,7 +926,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white hover:bg-blue-600"
+                                class="transition-300 hover:bg-slightly-dark-blue-ui mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white"
                                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
                             >
                                 Tambah Subtes
@@ -1334,7 +1334,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex gap-2">
                         <x-buttons.primary-button
                             wire:loading.attr="disabled"
-                            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+                            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
                             wire:click="saveSubtest"
                         >
                             {{ __('Simpan Subtes') }}

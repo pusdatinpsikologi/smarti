@@ -295,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div>
         <x-buttons.primary-button
             type="button"
-            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
             wire:click="goToEditPage"
         >
             {{ __('Edit Data Profile') }}

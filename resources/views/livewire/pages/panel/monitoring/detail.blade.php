@@ -258,7 +258,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div>
                 <x-buttons.primary-button
-                    class="transition-300 bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-blue-600"
+                    class="transition-300 hover:bg-slightly-dark-blue-ui bg-blue-ui px-4 py-3 text-sm font-semibold text-white"
                     wire:click="export"
                 >
                     {{ __('Export Data') }}

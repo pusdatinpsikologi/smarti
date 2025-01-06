@@ -190,7 +190,7 @@
     <div class="flex gap-4">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-blue-600"
+            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}

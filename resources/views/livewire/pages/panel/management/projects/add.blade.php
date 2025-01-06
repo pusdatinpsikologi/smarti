@@ -1539,7 +1539,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-buttons.primary-button
         wire:click="addProject"
         wire:loading.attr="disabled"
-        class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
+        class="transition-300 hover:bg-slightly-dark-blue-ui w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
     >
         {{ __('Simpan Proyek') }}
     </x-buttons.primary-button>

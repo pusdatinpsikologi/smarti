@@ -14,7 +14,7 @@
         <x-buttons.primary-button
             type="button"
             :disabled="false"
-            class="transition-300 block w-auto bg-blue-ui px-6 py-[14px] text-[14px] text-white hover:bg-blue-600"
+            class="transition-300 hover:bg-slightly-dark-blue-ui block w-auto bg-blue-ui px-6 py-[14px] text-[14px] text-white"
         >
             {{ $btnMsg }}
         </x-buttons.primary-button>

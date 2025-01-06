@@ -183,7 +183,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <x-buttons.primary-button
                                             type="button"
                                             :disabled="false"
-                                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-blue-600"
+                                            class="hover:bg-slightly-dark-blue-ui h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                                         >
                                             Mulai Test
                                         </x-buttons.primary-button>
@@ -214,7 +214,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             type="button"
                                             :disabled="false"
                                             wire:click="moveToPageDetail('{{$test->package_test_id !== null ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
-                                            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-blue-600"
+                                            class="hover:bg-slightly-dark-blue-ui h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                                         >
                                             Detail Tes
                                         </x-buttons.primary-button>
