@@ -184,12 +184,14 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex gap-2">
                 <x-buttons.primary-button
                     type="button"
+                    disabled="$this->invoices->total === 0"
                     wire:click="goToInvoiceCreatePage"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-blue-600"
                 >
                     {{ __('Buat Invoice') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
+                    disabled="$this->invoices->total === 0"
                     class="transition-300 bg-yellow-ui px-4 py-3 text-sm font-semibold hover:bg-yellow-400"
                     wire:click="export"
                 >
