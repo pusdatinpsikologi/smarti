@@ -18,7 +18,7 @@
                 <div class="mt-5 flex w-[316px] flex-col overflow-hidden rounded-xl">
                     <div class="h-[200px] w-full overflow-hidden rounded-xl">
                         <img
-                            src="{{ $this->latest_project->thumbnail }}"
+                            src="{{ $this->latest_project->thumbnail === null || $this->latest_project->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $this->latest_project->thumbnail }}"
                             alt="thumbnail test"
                             class="h-full w-full object-cover"
                         />

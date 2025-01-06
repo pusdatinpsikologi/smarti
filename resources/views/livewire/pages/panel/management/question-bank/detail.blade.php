@@ -39,6 +39,105 @@ new #[Layout('layouts.app')] class extends Component {
         $this->question = $this->questionService->getQuestionById($id);
     }
 
+    public function getDimensionName($item_code): string
+    {
+        if (str_contains($item_code, 'MN') || str_contains($item_code, 'SF')) {
+            return 'People-Data';
+        }
+
+        if (str_contains($item_code, 'AR') || str_contains($item_code, 'HL')) {
+            return 'People-Ideas';
+        }
+
+        if (str_contains($item_code, 'BD') || str_contains($item_code, 'DP')) {
+            return 'Things-Data';
+        }
+
+        if (str_contains($item_code, 'MC') || str_contains($item_code, 'NO')) {
+            return 'Things-Ideas';
+        }
+
+        if (
+            str_contains($item_code, 'BV') ||
+            str_contains($item_code, 'CR') ||
+            str_contains($item_code, 'MW') ||
+            str_contains($item_code, 'PS') ||
+            str_contains($item_code, 'QC')
+        ) {
+            return 'Low Prestige';
+        }
+
+        if (
+            str_contains($item_code, 'FA') ||
+            str_contains($item_code, 'BY') ||
+            str_contains($item_code, 'IF') ||
+            str_contains($item_code, 'SC') ||
+            str_contains($item_code, 'SS')
+        ) {
+            return 'High Prestige';
+        }
+    }
+
+    public function getScaleName($item_code)
+    {
+        switch ($item_code) {
+            case str_contains($item_code, 'SF'):
+                return 'Social Facilitating';
+                break;
+            case str_contains($item_code, 'MN'):
+                return 'Managing';
+                break;
+            case str_contains($item_code, 'FA'):
+                return 'Financial Analysis';
+                break;
+            case str_contains($item_code, 'BV'):
+                return 'Basic Service';
+                break;
+            case str_contains($item_code, 'HL'):
+                return 'Helping';
+                break;
+            case str_contains($item_code, 'AR'):
+                return 'Artistic';
+                break;
+            case str_contains($item_code, 'SS'):
+                return 'Social Sciences';
+                break;
+            case str_contains($item_code, 'PS'):
+                return 'Personal Service';
+                break;
+            case str_contains($item_code, 'BD'):
+                return 'Business Detail';
+                break;
+            case str_contains($item_code, 'DP'):
+                return 'Data Processing';
+                break;
+            case str_contains($item_code, 'BY'):
+                return 'Business Systems';
+                break;
+            case str_contains($item_code, 'QC'):
+                return 'Quality Control';
+                break;
+            case str_contains($item_code, 'NO'):
+                return 'Nature/Outdoor';
+                break;
+            case str_contains($item_code, 'MC'):
+                return 'Mechanical';
+                break;
+            case str_contains($item_code, 'SC'):
+                return 'Science';
+                break;
+            case str_contains($item_code, 'CR'):
+                return 'Construction/Repair';
+                break;
+            case str_contains($item_code, 'IF'):
+                return 'Influence';
+                break;
+            case str_contains($item_code, 'MW'):
+                return 'Manual Work';
+                break;
+        }
+    }
+
     public function goToEditPage()
     {
         if (str_contains($this->question->code, 'MI')) {
@@ -113,136 +212,284 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
     <hr class="my-[30px]" />
-    @if (str_contains($this->question->code, 'MC'))
-        <x-cards.project-group-card :title="'Bacaan'">
+
+    @if (! str_contains($this->question->code, 'ML') && ! str_contains($this->question->code, 'LS'))
+        @if (str_contains($this->question->code, 'MC'))
+            <x-cards.project-group-card :title="'Bacaan'">
+                <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+                    <div class="flex flex-col gap-1">
+                        <span class="font-bold">Judul:</span>
+                        @if ($this->question->description !== 'Tidak Tersedia')
+                            {!! $this->question->literature_title !!}
+                        @endif
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="font-bold">Konten:</span>
+                        @if ($this->question->description !== 'Tidak Tersedia')
+                            {!! $this->question->literature_content !!}
+                        @endif
+                    </div>
+                </div>
+            </x-cards.project-group-card>
+        @endif
+
+        <x-cards.project-group-card :title="'Konten Soal'">
             <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
-                <div class="flex flex-col gap-1">
-                    <span class="font-bold">Judul:</span>
-                    @if ($this->question->description !== 'Tidak Tersedia')
-                        {!! $this->question->literature_title !!}
-                    @endif
-                </div>
-                <div class="flex flex-col gap-1">
-                    <span class="font-bold">Konten:</span>
-                    @if ($this->question->description !== 'Tidak Tersedia')
-                        {!! $this->question->literature_content !!}
-                    @endif
-                </div>
+                @if ($this->question->description !== 'Tidak Tersedia')
+                    {!! $this->question->description !!}
+                @endif
+
+                @if ($this->question->attachment !== null)
+                    <img
+                        src="{{ $this->question->attachment }}"
+                        alt="image"
+                        class="h-[115px] max-h-[115px] w-fit rounded-lg object-cover"
+                    />
+                @endif
             </div>
+        </x-cards.project-group-card>
+
+        <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
+            <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
+                <p class="text-xs text-secondary-gray">Tipe</p>
+                <p class="text-sm font-semibold text-[#1F2937]">
+                    @if (empty($this->question->choices->items))
+                        {{ __('Teks') }}
+                    @else
+                        @if (! str_contains($this->question->code, 'LS') || ! str_contains($this->question->code, 'ML'))
+                            {{ __('Text') }}
+                        @else
+                            {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
+                        @endif
+                    @endif
+                </p>
+            </div>
+            @if (empty($this->question->choices->items))
+                <div class="flex h-fit w-full gap-2 rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
+                    <div class="font-bold text-dark-green">
+                        @if (is_array($this->question->choices->answer))
+                            @foreach ($this->question->choices->answer as $answer)
+                                {{ $answer }}
+                            @endforeach
+                        @endif
+
+                        @if (! is_array($this->question->choices->answer))
+                            {{ $this->question->choices->answer }}
+                        @endif
+                    </div>
+                    <div class="my-auto rounded-full bg-smooth-green p-1">
+                        <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                    </div>
+                </div>
+            @endif
+
+            @if (! empty($this->question->choices->items))
+                <div class="h-fit w-full rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
+                    @if ($this->question->choices->answer !== null)
+                        @if ($this->question->choices->items[0]->image_url !== null)
+                            <div class="flex gap-x-4">
+                                @foreach ($this->question->choices->items as $item)
+                                    <div class="flex flex-col gap-y-2">
+                                        <div
+                                            class="{{ $item->checked ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                        >
+                                            <img
+                                                src="{{ $item->image_url }}"
+                                                alt="image"
+                                                class="h-24 w-24 rounded-lg object-cover"
+                                            />
+                                        </div>
+
+                                        <div class="m-auto">
+                                            @if ($item->checked)
+                                                <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
+                                                    <x-icon-check class="h-5 w-5 text-tertiary-green" />
+                                                </p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($this->question->choices->items[0]->image_url === null)
+                            <div class="flex flex-col gap-y-2">
+                                @foreach ($this->question->choices->items as $item)
+                                    <div class="flex w-full gap-x-2">
+                                        <div
+                                            wire:key="choice-{{ $item->id }}"
+                                            @class([
+                                                'text-sm',
+                                                'font-bold text-dark-green' => $item->checked,
+                                            ])
+                                        >
+                                            {{ ucfirst($item->text) }}
+                                        </div>
+                                        <div>
+                                            @if ($item->checked)
+                                                <p class="rounded-full bg-smooth-green p-1">
+                                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                </p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    @endif
+
+                    @if ($this->question->choices->answer === null)
+                        <span class="text-sm">Tidak tersedia</span>
+                    @endif
+                </div>
+            @endif
         </x-cards.project-group-card>
     @endif
 
-    <x-cards.project-group-card :title="'Konten Soal'" :classNames="['container' => 'relative mt-[30px]']">
-        <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
-            @if ($this->question->description !== 'Tidak Tersedia')
-                {!! $this->question->description !!}
-            @endif
+    @if (str_contains($this->question->code, 'ML'))
+        <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
+            <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+                <span class="col-span-2">{{ __('Dimensi') }}</span>
+                <span class="col-span-3">{{ __('Skala') }}</span>
+                <span class="col-span-2">{{ __('Kode Item') }}</span>
+                <span>Item</span>
+            </div>
 
-            @if ($this->question->attachment !== null)
-                <img
-                    src="{{ $this->question->attachment }}"
-                    alt="image"
-                    class="h-[115px] max-h-[115px] w-fit rounded-lg object-cover"
+            @foreach ($this->question->choices->items as $index => $item)
+                <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
+                    <input
+                        type="text"
+                        disabled
+                        value="{{ $this->getDimensionName($item->item_code) }}"
+                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                    />
+                    <input
+                        type="text"
+                        disabled
+                        value="{{ $this->getScaleName($item->item_code) }}"
+                        class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                    />
+                    <input
+                        type="text"
+                        disabled
+                        value="{{ $item->item_code }}"
+                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                    />
+                    <input
+                        type="text"
+                        disabled
+                        value="{{ $item->item_code }}"
+                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                    />
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    @if (str_contains($this->question->code, 'LS'))
+        <div class="flex flex-col gap-5">
+            <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                <p class="text-[14px] font-semibold">Tingkat</p>
+                <input
+                    type="text"
+                    disabled
+                    value="{{ $this->question->likert_scale_settings[0]->level }}"
+                    class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
                 />
-            @endif
-        </div>
-    </x-cards.project-group-card>
-
-    <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
-        <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
-            <p class="text-xs text-secondary-gray">Tipe</p>
-            <p class="text-sm font-semibold text-[#1F2937]">
-                @if (empty($this->question->choices->items))
-                    {{ __('Teks') }}
-                @else
-                    @if (! str_contains($this->question->code, 'LS') || ! str_contains($this->question->code, 'ML'))
-                        {{ __('Text') }}
-                    @else
-                        {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
-                    @endif
-                @endif
-            </p>
-        </div>
-        @if (empty($this->question->choices->items))
-            <div class="flex h-fit w-full gap-2 rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
-                <div class="font-bold text-dark-green">
-                    @if (is_array($this->question->choices->answer))
-                        @foreach ($this->question->choices->answer as $answer)
-                            {{ $answer }}
-                        @endforeach
-                    @endif
-
-                    @if (! is_array($this->question->choices->answer))
-                        {{ $this->question->choices->answer }}
-                    @endif
-                </div>
-                <div class="my-auto rounded-full bg-smooth-green p-1">
-                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                </div>
             </div>
-        @endif
+            <div class="flex w-full gap-x-5">
+                <div class="flex w-1/2 flex-col gap-2">
+                    <x-forms.input-label for="first_level" :value="__('Pertanyaan Tingkat 1')" class="font-semibold" />
+                    <input
+                        type="text"
+                        disabled
+                        value="{{ $this->question->likert_scale_settings[0]->level_one_questions }}"
+                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                    />
+                </div>
 
-        @if (! empty($this->question->choices->items))
-            <div class="h-fit w-full rounded-lg bg-soft-blue-ui px-[30px] py-[25px]">
-                @if ($this->question->choices->answer !== null)
-                    @if ($this->question->choices->items[0]->image_url !== null)
-                        <div class="flex gap-x-4">
-                            @foreach ($this->question->choices->items as $item)
-                                <div class="flex flex-col gap-y-2">
-                                    <div
-                                        class="{{ $item->checked ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
-                                    >
-                                        <img
-                                            src="{{ $item->image_url }}"
-                                            alt="image"
-                                            class="h-24 w-24 rounded-lg object-cover"
-                                        />
-                                    </div>
-
-                                    <div class="m-auto">
-                                        @if ($item->checked)
-                                            <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
-                                                <x-icon-check class="h-5 w-5 text-tertiary-green" />
-                                            </p>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    @if ($this->question->choices->items[0]->image_url === null)
-                        <div class="flex flex-col gap-y-2">
-                            @foreach ($this->question->choices->items as $item)
-                                <div class="flex w-full gap-x-2">
-                                    <div
-                                        wire:key="choice-{{ $item->id }}"
-                                        @class([
-                                            'text-sm',
-                                            'font-bold text-dark-green' => $item->checked,
-                                        ])
-                                    >
-                                        {{ ucfirst($item->text) }}
-                                    </div>
-                                    <div>
-                                        @if ($item->checked)
-                                            <p class="rounded-full bg-smooth-green p-1">
-                                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                            </p>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                @endif
-
-                @if ($this->question->choices->answer === null)
-                    <span class="text-sm">Tidak tersedia</span>
+                @if ($this->question->likert_scale_settings[0]->level_two_questions !== '')
+                    <div class="flex flex-1 flex-col gap-2">
+                        <x-forms.input-label
+                            for="second_level"
+                            :value="__('Pertanyaan Tingkat 2')"
+                            class="font-semibold"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->question->likert_scale_settings[0]->level_two_questions }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                        />
+                    </div>
                 @endif
             </div>
-        @endif
-    </x-cards.project-group-card>
+            <div class="flex flex-col gap-1">
+                <p class="text-sm font-semibold">Skala</p>
+                <div class="flex gap-x-5">
+                    <div class="z-20 flex w-20 flex-col" x-data="{ isDropdownOpen: false }">
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->question->likert_scale_settings[0]->minimum_scale }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                        />
+                    </div>
+
+                    <p class="self-center">s/d</p>
+
+                    <div class="z-20 flex w-20 flex-col" x-data="{ isDropdownOpen: false }">
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->question->likert_scale_settings[0]->maximum_scale }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                        />
+                    </div>
+                </div>
+            </div>
+            <hr />
+
+            <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
+                <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+                    <span class="col-span-2">{{ __('Dimensi') }}</span>
+                    <span class="col-span-3">{{ __('Skala') }}</span>
+                    <span class="col-span-2">{{ __('Kode Item') }}</span>
+                    <span>Item</span>
+                </div>
+
+                @foreach ($this->question->choices->items as $index => $item)
+                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->getDimensionName($item->item_code) }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->getScaleName($item->item_code) }}"
+                            class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $item->item_code }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $item->item_code }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <div class="mt-5 flex gap-2">
         <button
             class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"

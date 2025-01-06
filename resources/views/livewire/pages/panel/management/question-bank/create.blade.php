@@ -32,7 +32,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] first:py-8">
+<div class="flex h-full w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] first:py-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <h2 class="mb-[30px] mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
         Buat Soal Baru
