@@ -18,13 +18,18 @@ new #[Layout('layouts.app')] class extends Component {
 
     #[Locked]
     public string $purchased_test_id;
+
+    #[Url]
+    public $page = '1';
+
+    public $itemsPerPage = 5;
+
     public $availableStatus = [''];
     public $currentPage = 1;
 
     public $selectedImport = [];
     public $selectedItems = [];
     public $searchQuery = '';
-    public $itemsPerPage = 1;
     public $filterByStatus = '';
     public $showModalImportParticipants = false;
     public $showModalInputParticipants = false;
@@ -76,9 +81,12 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->purchased_test =
-            Session::get('purchasedTest') ??
-            $this->voucherService->getPurchasedTestByCompanyId($this->purchased_test_id);
+        $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+            $this->purchased_test_id,
+            $this->page,
+            $this->itemsPerPage,
+        );
+        dd($this->purchased_test);
 
         $this->createAvailableStatus();
         $this->setRenderedItems();
