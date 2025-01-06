@@ -597,14 +597,14 @@ new #[Layout('layouts.app')] class extends Component {
                             type="text"
                             disabled
                             wire:model.defer="inputs.{{ $index }}.item_code"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-base font-medium text-gray-600"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
                         />
 
                         <input
                             type="text"
                             wire:model.defer="inputs.{{ $index }}.item_name"
                             @class([
-                                'col-span-4 w-full rounded-lg border border-gray-300 text-base font-medium text-gray-600',
+                                'col-span-4 w-full rounded-lg border border-gray-300 text-sm font-medium text-gray-600',
                                 'pointer-events-none bg-[#F8FAFC]' => $inputs[$index]->item_code === '',
                                 'bg-white' => $inputs[$index]->item_code !== '',
                             ])

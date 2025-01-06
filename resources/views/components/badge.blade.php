@@ -11,6 +11,6 @@
             {{ $slot }}
         @endif
 
-        {{ $name }}
+        {{ html_entity_decode($name) }}
     </span>
 </div>
