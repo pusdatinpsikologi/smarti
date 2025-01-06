@@ -18,6 +18,8 @@ class MultipleChoiceReadingQuestion extends Component
     public $selected_question_level;
     public $selected_choice_type;
 
+    public $attachment;
+    public $isShowAttachment = false;
     public $inputs = [];
     public $question;
     public $uniqueId = 0;
@@ -102,6 +104,7 @@ class MultipleChoiceReadingQuestion extends Component
     {
         return [
             'literature_title' => 'required',
+            'literature_content' => 'required',
         ];
     }
 
@@ -230,6 +233,20 @@ class MultipleChoiceReadingQuestion extends Component
         }
     }
 
+    public function checkLiteratureNameAndContentIsValid()
+    {
+        try {
+            $this->validate([
+                'literature_title' => 'required',
+                'literature_content' => 'required',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $invalidFields = array_keys($e->validator->failed());
+            $this->dispatch('validationFailed', $invalidFields);
+            return 'not valid';
+        }
+    }
+
     public function clearAllQuestionValidationMessages()
     {
         $this->showQuestionContentValidationMessage = false;
@@ -238,7 +255,10 @@ class MultipleChoiceReadingQuestion extends Component
 
     public function checkIfAllInputValid()
     {
-        $this->validate();
+        $literature_title_and_content_is_valid = $this->checkLiteratureNameAndContentIsValid();
+        if ($literature_title_and_content_is_valid === 'not valid') {
+            return false;
+        }
 
         if ($this->literature_content === null || $this->literature_content === '<p></p>') {
             $this->showContentValidationMessage = true;

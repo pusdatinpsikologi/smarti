@@ -20,6 +20,9 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required', message: 'Silahkan isi Nama Alat Ukur')]
     public $measuringInstrumentName;
 
+    public $attachment;
+    public $isShowAttachment = false;
+
     public $breadcrumbs = [];
     public $questionTypeOptions;
     public $selectedInstructions = null;

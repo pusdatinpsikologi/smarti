@@ -17,6 +17,9 @@ class EssayQuestion extends Component
     public $inputs = [];
     public $uniqueId = 0;
 
+    public $attachment;
+    public $isShowAttachment = false;
+
     public $showLevelValidationMessage;
     public $showContentValidationMessage;
     public $showTextValidationMessage;

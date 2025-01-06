@@ -19,6 +19,7 @@ class MultipleChoiceQuestion extends Component
 
     public $content;
 
+    public $isShowAttachment = true;
     public $showLevelValidationMessage;
     public $showContentValidationMessage;
     public $showAnswerValidationMessage;

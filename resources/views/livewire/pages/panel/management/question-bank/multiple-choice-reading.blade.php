@@ -26,7 +26,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $choiceType = [];
 
     public $selected_question_level;
-    public $selected_choice_type;
 
     public $inputs = [];
     public $uniqueId = 0;
@@ -46,6 +45,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $isDeleteModalOpen = false;
     public $delete_message;
+
+    public $attachment;
+    public $isShowAttachment = false;
 
     public function boot()
     {
@@ -243,7 +245,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_question_level->name,
             $this->literature_title,
             $this->literature_content,
-            $this->selected_choice_type->name,
             $this->question_content,
             $this->inputs,
             null,
@@ -356,14 +357,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text-xs font-normal text-secondary-gray">
                                     Jawaban benar dapat ditandai dengan memilih salah satu.
                                 </p>
-                            </div>
-                            <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
-                                <p class="text-lg font-semibold">Tipe</p>
-
-                                <livewire:components.selectbox
-                                    :data_source="$choiceType"
-                                    :selected_option="$selected_choice_type->name"
-                                />
                             </div>
                         </div>
 

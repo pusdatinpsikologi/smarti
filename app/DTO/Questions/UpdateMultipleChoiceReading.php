@@ -13,7 +13,6 @@ class UpdateMultipleChoiceReading
         public string $questionLevel,
         public string $literature_title,
         public string $literature_content,
-        public string $choiceType,
         public string $description,
         public array $choices,
         public ?string $attachment = null

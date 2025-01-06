@@ -96,7 +96,7 @@
         <div x-ref="editor"></div>
 
         <div class="flex space-x-1 px-1 pb-1 pt-7" id="toolbar-footer">
-            <div x-data="{ isImage: false }">
+            <div x-data="{ isImage: false, isShow: $wire.entangle('isShowAttachment') }" x-show="isShow">
                 <button
                     class="rounded-full"
                     :class="{

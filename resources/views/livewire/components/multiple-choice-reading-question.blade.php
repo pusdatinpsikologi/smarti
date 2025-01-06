@@ -7,6 +7,7 @@
         <div class="flex flex-col gap-2">
             <input
                 type="text"
+                id="literature_title"
                 name="literature_title"
                 wire:model.live="literature_title"
                 autocomplete="off"
@@ -19,9 +20,9 @@
             </span>
         </div>
 
-        <div class="mt-5 flex w-full flex-col gap-2">
+        <div class="mt-5 flex w-full flex-col gap-2" id="literature_content">
             <p class="mb-[10px] text-sm font-semibold">Konten Bacaan</p>
-            <x-tiptap-editor wire:model="literature_content"></x-tiptap-editor>
+            <x-tiptap-editor wire:model="literature_content" id="literature_content"></x-tiptap-editor>
             @if ($showContentValidationMessage)
                 <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
             @endif
@@ -131,71 +132,50 @@
                                 Jawaban benar dapat ditandai dengan memilih salah satu.
                             </p>
                         </div>
-                        <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
-                            <p class="text-lg font-semibold">Tipe</p>
-
-                            <livewire:components.selectbox
-                                :data_source="$choiceType"
-                                :selected_option="$selected_choice_type->name"
-                            />
-                        </div>
                     </div>
 
-                    @if ($selected_choice_type->id === '')
-                        <div
-                            class="flex items-center justify-center rounded-lg border-2 border-dotted border-light-blue p-5"
-                        >
-                            <span>Silahkan pilih Tipe Soal</span>
-                        </div>
-                    @endif
+                    <div class="w-full">
+                        @foreach ($this->inputs as $index => $input)
+                            <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $index }}">
+                                <input
+                                    type="checkbox"
+                                    wire:model.lazy="inputs.{{ $index }}.checked"
+                                    class="h-5 w-5 rounded accent-blue-ui"
+                                />
 
-                    @if ($selected_choice_type->id !== '')
-                        <div class="w-full">
-                            @foreach ($this->inputs as $index => $input)
-                                <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $index }}">
-                                    <input
-                                        type="checkbox"
-                                        wire:model.lazy="inputs.{{ $index }}.checked"
-                                        class="h-5 w-5 rounded accent-blue-ui"
-                                    />
+                                <input
+                                    type="text"
+                                    wire:model.defer="inputs.{{ $index }}.text"
+                                    class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
+                                />
 
-                                    <input
-                                        type="text"
-                                        wire:model.defer="inputs.{{ $index }}.text"
-                                        class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
-                                    />
+                                @if ($index === count($this->inputs) - 1)
+                                    <x-buttons.primary-button wire:click="addInput" class="border-none bg-transparent">
+                                        <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                                    </x-buttons.primary-button>
+                                @else
+                                    <x-buttons.primary-button
+                                        wire:click.prevent="removeInput({{ $index }})"
+                                        class="border-none bg-transparent"
+                                    >
+                                        <x-icon-minus-circle class="cursor-pointer text-medium-red" />
+                                    </x-buttons.primary-button>
+                                @endif
+                            </div>
+                        @endforeach
 
-                                    @if ($index === count($this->inputs) - 1)
-                                        <x-buttons.primary-button
-                                            wire:click="addInput"
-                                            class="border-none bg-transparent"
-                                        >
-                                            <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
-                                        </x-buttons.primary-button>
-                                    @else
-                                        <x-buttons.primary-button
-                                            wire:click.prevent="removeInput({{ $index }})"
-                                            class="border-none bg-transparent"
-                                        >
-                                            <x-icon-minus-circle class="cursor-pointer text-medium-red" />
-                                        </x-buttons.primary-button>
-                                    @endif
-                                </div>
-                            @endforeach
-
-                            @if ($showTextValidationMessage)
-                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                                    Silahkan isi jawaban yang masih kosong
-                                </p>
-                            @endif
-                        </div>
-                    @endif
+                        @if ($showTextValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                Silahkan isi jawaban yang masih kosong
+                            </p>
+                        @endif
+                    </div>
 
                     <div class="mt-4">
                         <hr class="py-2" />
                         <x-buttons.primary-button
                             type="button"
-                            :disabled="$selected_choice_type->id == ''"
+                            :disabled="$selected_question_level->id == ''"
                             wire:click="addTemporaryQuestion"
                             class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                         >
@@ -229,6 +209,19 @@
     <script>
         Livewire.on('content changed', () => {
             Livewire.dispatch('content already changed');
+        });
+
+        Livewire.on('validationFailed', (invalidFieldIds) => {
+            field_id_flat = invalidFieldIds.flat();
+            console.log(field_id_flat);
+            for (let i = 0; i < field_id_flat.length; i++) {
+                const field = document.getElementById(field_id_flat[i]);
+                if (field) {
+                    field.scrollIntoView({ behavior: 'smooth' });
+                    field.focus();
+                    break;
+                }
+            }
         });
     </script>
 @endscript

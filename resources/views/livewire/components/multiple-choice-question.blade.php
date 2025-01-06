@@ -15,7 +15,7 @@
     </div>
 
     <div class="flex flex-col gap-2">
-        <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+        <x-tiptap-editor wire:model="content" isShowAttachment="$isShowAttachment"></x-tiptap-editor>
         @if ($showContentValidationMessage)
             <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
         @endif

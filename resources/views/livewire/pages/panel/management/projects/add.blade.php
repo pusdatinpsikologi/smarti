@@ -100,6 +100,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $isConfirmationModalOpen = false;
     public $confirmation_message = '';
 
+    public $attachment;
+    public $isShowAttachment = false;
+
     public function boot()
     {
         $this->companyService = new CompanyService();

@@ -25,6 +25,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $content;
     public $breadcrumbs = [];
 
+    public $attachment;
+    public $isShowAttachment = false;
+
     public $UIAdmin;
 
     public function boot()

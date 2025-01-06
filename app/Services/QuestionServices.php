@@ -417,7 +417,7 @@ class QuestionServices
             $mapped_choices = array_map(function ($item) use ($question) {
                 return (object) [
                     'id' => $this->randomizeService->setCuid2(15),
-                    'text' => $question->choice_type === 'Gambar' ? null : $item->text,
+                    'text' => $item->text,
                     'image_url' => null,
                     'checked' => $item->checked,
                 ];
@@ -470,7 +470,7 @@ class QuestionServices
         $mapped_choices = array_map(function ($item) use ($formData) {
             return (object) [
                 'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
-                'text' => $formData->choiceType === 'Gambar' ? null : $item->text,
+                'text' => $item->text,
                 'image_url' => null,
                 'checked' => $item->checked,
             ];
