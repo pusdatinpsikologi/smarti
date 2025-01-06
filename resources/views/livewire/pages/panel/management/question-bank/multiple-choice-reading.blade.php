@@ -408,7 +408,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-blue-600"
                     wire:click="save"
                 >
-                    {{ __('Simpan Soal Baru') }}
+                    {{ __('Simpan') }}
                 </x-buttons.primary-button>
 
                 <button

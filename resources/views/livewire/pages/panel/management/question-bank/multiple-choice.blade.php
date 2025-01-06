@@ -42,7 +42,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $isDeleteModalOpen = false;
     public $delete_message;
 
-    public $attachment;
     public $isShowAttachment = false;
 
     public function boot(QuestionServices $questionService)

@@ -113,7 +113,26 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
     <hr class="my-[30px]" />
-    <x-cards.project-group-card :title="'Konten Soal'">
+    @if (str_contains($this->question->code, 'MC'))
+        <x-cards.project-group-card :title="'Bacaan'">
+            <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+                <div class="flex flex-col gap-1">
+                    <span class="font-bold">Judul:</span>
+                    @if ($this->question->description !== 'Tidak Tersedia')
+                        {!! $this->question->literature_title !!}
+                    @endif
+                </div>
+                <div class="flex flex-col gap-1">
+                    <span class="font-bold">Konten:</span>
+                    @if ($this->question->description !== 'Tidak Tersedia')
+                        {!! $this->question->literature_content !!}
+                    @endif
+                </div>
+            </div>
+        </x-cards.project-group-card>
+    @endif
+
+    <x-cards.project-group-card :title="'Konten Soal'" :classNames="['container' => 'relative mt-[30px]']">
         <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
             @if ($this->question->description !== 'Tidak Tersedia')
                 {!! $this->question->description !!}
@@ -128,11 +147,20 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
     </x-cards.project-group-card>
+
     <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
         <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
             <p class="text-xs text-secondary-gray">Tipe</p>
             <p class="text-sm font-semibold text-[#1F2937]">
-                {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
+                @if (empty($this->question->choices->items))
+                    {{ __('Teks') }}
+                @else
+                    @if (! str_contains($this->question->code, 'LS') || ! str_contains($this->question->code, 'ML'))
+                        {{ __('Text') }}
+                    @else
+                        {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
+                    @endif
+                @endif
             </p>
         </div>
         @if (empty($this->question->choices->items))
