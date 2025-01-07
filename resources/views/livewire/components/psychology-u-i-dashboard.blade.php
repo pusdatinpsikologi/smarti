@@ -32,11 +32,19 @@
                             <p class="mt-[10px] text-sm font-normal text-secondary-gray">
                                 {{ $this->latest_project->code }}
                             </p>
-                            @foreach ($latest_project->company as $company)
-                                <p class="text-sm text-secondary-gray" wire:key="{{ $company->id }}">
-                                    {{ $company->name }}
+                            @if ($this->latest_project->test_package_id !== null)
+                                <p class="mt-[10px] text-sm font-normal text-secondary-gray">
+                                    {{ __('Semua Klien') }}
                                 </p>
-                            @endforeach
+                            @endif
+
+                            @if ($this->latest_project->test_package_id === null)
+                                @foreach ($latest_project->company as $company)
+                                    <p class="text-sm text-secondary-gray" wire:key="{{ $company->id }}">
+                                        {{ $company->name }}
+                                    </p>
+                                @endforeach
+                            @endif
                         </div>
 
                         <div class="h-[1px] w-full bg-gray-200"></div>
