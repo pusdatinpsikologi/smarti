@@ -32,13 +32,13 @@
                             <p class="mt-[10px] text-sm font-normal text-secondary-gray">
                                 {{ $this->latest_project->code }}
                             </p>
-                            @if ($this->latest_project->test_package_id !== null)
+                            @if ($this->latest_project->target_type === 'all')
                                 <p class="mt-[10px] text-sm font-normal text-secondary-gray">
                                     {{ __('Semua Klien') }}
                                 </p>
                             @endif
 
-                            @if ($this->latest_project->test_package_id === null)
+                            @if ($this->latest_project->target_type === 'single')
                                 @foreach ($latest_project->company as $company)
                                     <p class="text-sm text-secondary-gray" wire:key="{{ $company->id }}">
                                         {{ $company->name }}
