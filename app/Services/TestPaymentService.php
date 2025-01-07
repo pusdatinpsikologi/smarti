@@ -422,16 +422,6 @@ class TestPaymentService
                 'end_time' => $purchased_test_query->end_date,
                 'shift' => $purchased_test_query->purchasedTest->shift,
                 'duration' => $purchased_test_query->purchasedTest->duration,
-                'is_favorite' =>
-                    $purchased_test_query->purchasedTest->scheduledTests
-                        ->first()
-                        ->companies()
-                        ->firstWhere('company_id', $company_id) === null
-                        ? false
-                        : $purchased_test_query->purchasedTest->scheduledTests
-                            ->first()
-                            ->companies()
-                            ->firstWhere('company_id', $company_id)->pivot->is_favorite,
                 'subtests' => array_map(function ($subtest) {
                     return (object) [
                         'id' => $subtest['id'],
@@ -440,16 +430,41 @@ class TestPaymentService
                 }, $purchased_test_query->subtests),
                 'user_name' => $user_name,
                 'company_name' => $company_name,
-                'transaction_date' => $purchased_test_query->testPayments->pluck('invoice')->first()->active_date,
-                'transaction_code' => $purchased_test_query->testPayments->pluck('invoice')->first()->transaction_code,
-                'transaction_number' => $purchased_test_query->testPayments->pluck('invoice')->first()
-                    ->transaction_number,
-                'basic_price' => $purchased_test_query->purchasedTest->total_price,
-                'quantity' => $purchased_test_query->purchasedTest->quantity,
-                'amount' => $purchased_test_query->testPayments->pluck('invoice')->first()->amount,
-                'payment_method' => $purchased_test_query->testPayments->first()->payment_method,
-                'status' => $purchased_test_query->testPayments->pluck('invoice')->first()->status,
             ];
+
+            if (!empty($purchased_test_query->purchasedTest->scheduledTests->all())) {
+                $my_test->is_favorite =
+                    $purchased_test_query->purchasedTest->scheduledTests
+                        ->first()
+                        ->companies()
+                        ->firstWhere('company_id', $company_id) === null
+                        ? false
+                        : $purchased_test_query->purchasedTest->scheduledTests
+                            ->first()
+                            ->companies()
+                            ->firstWhere('company_id', $company_id)->pivot->is_favorite;
+            } else {
+                $my_test->is_favorite = null;
+            }
+
+            if (!empty($purchased_test_query->testPayments->all())) {
+                $my_test->transaction_date = $purchased_test_query->testPayments
+                    ->pluck('invoice')
+                    ->first()->active_date;
+                $my_test->transaction_code = $purchased_test_query->testPayments
+                    ->pluck('invoice')
+                    ->first()->transaction_code;
+                $my_test->transaction_number = $purchased_test_query->testPayments
+                    ->pluck('invoice')
+                    ->first()->transaction_number;
+                $my_test->basic_price = $purchased_test_query->purchasedTest->total_price;
+                $my_test->quantity = $purchased_test_query->purchasedTest->quantity;
+                $my_test->amount = $purchased_test_query->testPayments->pluck('invoice')->first()->amount;
+                $my_test->payment_method = $purchased_test_query->testPayments->first()->payment_method;
+                $my_test->status = $purchased_test_query->testPayments->pluck('invoice')->first()->status;
+            } else {
+                $my_test->payment_detail = null;
+            }
 
             return $my_test;
         }

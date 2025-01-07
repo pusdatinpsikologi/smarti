@@ -13,7 +13,6 @@ document.addEventListener('alpine:init', () => {
             content: content,
             init(element) {
                 editor = new Editor({
-                    autofocus: true,
                     editorProps: {
                         attributes: {
                             class: 'h-auto border-t-[1px] p-2 focus:outline-none text-secondary-gray text-sm',

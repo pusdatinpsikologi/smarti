@@ -96,7 +96,7 @@
                             <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
                             <p class="text-sm text-[#1F2937]">Transaksi</p>
                         </div>
-                        @if ($this->latest_payment_transaction)
+                        @if ($this->latest_payment_transaction->payment_detail !== null)
                             <div wire:click="goToTransactionPage" class="cursor-pointer">
                                 <span
                                     class="text-xs text-blue-ui underline decoration-blue-ui decoration-1 underline-offset-4 hover:font-medium"
@@ -106,7 +106,7 @@
                             </div>
                         @endif
                     </div>
-                    @if ($this->latest_payment_transaction)
+                    @if ($this->latest_payment_transaction->payment_detail !== null)
                         <div class="flex w-full flex-col gap-y-5 border-t pt-5">
                             <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
                             <div class="flex w-full gap-x-[60px]">
@@ -262,7 +262,7 @@
         </div>
     </div>
 
-    @if ($this->latest_payment_transaction !== null)
+    @if ($this->latest_payment_transaction->payment_detail !== null)
         <div
             class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
             x-bind:class="{
