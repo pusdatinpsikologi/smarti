@@ -13,7 +13,6 @@ use App\Models\Test;
 use App\Models\TestFeedback;
 use App\Models\TestPayment;
 use App\Models\User;
-use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 
 class Dashboard
@@ -75,6 +74,7 @@ class Dashboard
                         ]
                     )
                     ->all(),
+                'test_package_id' => $latest_project->scheduledTests->pluck('test_package_id')->first(),
             ];
         }
 
