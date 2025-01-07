@@ -65,4 +65,11 @@ class Company extends Model
             ->withPivot('start_date', 'end_date', 'subtests')
             ->withTimestamps();
     }
+
+    public function testPackages(): BelongsToMany
+    {
+        return $this->belongsToMany(TestPackage::class, 'company_test_packages')
+            ->using(CompanyTestPackage::class)
+            ->withTimestamps();
+    }
 }

@@ -226,7 +226,8 @@ class ProjectServices
             $new_test_package = TestPackage::query()->create([
                 'name' => $formdata->project_name,
                 'description' => $formdata->package_description,
-                'thumbnail' => '/private/projects/' . $formdata->package_thumbnail,
+                'thumbnail' =>
+                    $formdata->package_thumbnail !== null ? '/private/projects/' . $formdata->package_thumbnail : null,
                 'price' => (int) $formdata->package_price,
                 'created_by' => $administrator_email,
             ]);
@@ -267,12 +268,15 @@ class ProjectServices
             foreach ($all_new_scheduled_test as $new_scheduled_test) {
                 $new_scheduled_test->companies()->attach($company->pluck('id'));
             }
+            if ($formdata->isTestPackage) {
+                $new_test_package->companies()->attach($company->pluck('id'));
+            }
             $new_project->companies()->attach($company->pluck('id'));
         }
 
         if ($formdata->target_type === 'all') {
             $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
-            $all_b2b_client = User::query()
+            $all_b2c_client = User::query()
                 ->whereHas('roles', function ($query) {
                     $query->where('name', 'B2C');
                 })
@@ -283,14 +287,17 @@ class ProjectServices
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
                     $new_scheduled_test->companies()->attach($company->id);
                 }
+                if ($formdata->isTestPackage) {
+                    $new_test_package->companies()->attach($company->id);
+                }
                 $new_project->companies()->attach($company->id);
             }
 
-            foreach ($all_b2b_client as $b2b_client) {
+            foreach ($all_b2c_client as $b2c_client) {
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->users()->attach($b2b_client->id);
+                    $new_scheduled_test->users()->attach($b2c_client->id);
                 }
-                $new_project->users()->attach($b2b_client->id);
+                $new_project->users()->attach($b2c_client->id);
             }
         }
 
