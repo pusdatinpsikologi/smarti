@@ -150,7 +150,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-buttons.primary-button
             wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
-            class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-blue-600"
+            class="hover:bg-slightly-dark-blue-ui h-[46px] bg-blue-ui px-4 py-2 text-white"
         >
             {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
         </x-buttons.primary-button>

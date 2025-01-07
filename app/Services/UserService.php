@@ -72,6 +72,14 @@ class UserService
 
         return $userAge;
     }
+
+    public function getParticipantAge($birthdate): int
+    {
+        $yearOfBirth = (int) $birthdate->format('Y');
+        $userAge = date('Y') - $yearOfBirth;
+
+        return $userAge;
+    }
     /**
      * @return int
      */

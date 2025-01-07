@@ -90,7 +90,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </button>
 
         <div
-            class="bg-soft-yellow text-medium-chocolate -mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8]"
+            class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
         >
             <x-icon-alert-triangle />
         </div>
@@ -130,7 +130,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             </button>
 
             <x-buttons.primary-button
-                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-blue-600"
+                class="hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
                 wire:click="startTest"
             >
                 Ya, Mulai
@@ -266,7 +266,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="select-none bg-blue-ui px-4 py-2 text-white hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-400"
+            class="hover:bg-slightly-dark-blue-ui select-none bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test

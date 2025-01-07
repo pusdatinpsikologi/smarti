@@ -43,6 +43,7 @@ export default {
                 'yellow-ui': '#F3D400',
                 'soft-blue-ui': '#F7FBFF',
                 'blue-ui': '#1982D2',
+                'slightly-dark-blue-ui': '#1774BD',
                 'badge-blue': '#2563EB',
                 'badge-outline-blue': '#60A5FA',
                 'pastel-background-sky': '#E0F1FF',

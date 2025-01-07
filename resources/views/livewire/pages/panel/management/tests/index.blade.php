@@ -248,7 +248,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             <x-buttons.primary-button
-                class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
+                class="transition-300 hover:bg-slightly-dark-blue-ui shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white"
                 wire:click="redirectToAddHandler"
             >
                 {{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}

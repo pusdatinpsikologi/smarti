@@ -8,7 +8,6 @@ use App\Livewire\Forms\Access\StaffFilling;
 use App\Services\UserPermissionsService;
 use App\Services\CompanyService;
 use Illuminate\Support\Facades\Session;
-use Knackline\ExcelTo\ExcelTo;
 use Livewire\Attributes\On;
 use Livewire\WithFileUploads;
 
@@ -173,7 +172,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function uploadXlsxDataHandler()
     {
-        $this->imported_data = ExcelTo::json($this->imported_data->getRealPath());
     }
 
     public function extractData()
@@ -302,12 +300,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>

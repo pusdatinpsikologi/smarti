@@ -7,6 +7,7 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Services\DateService;
+use App\Services\UserService;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\TestInvitationForGuests;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +17,7 @@ use App\Services\VoucherService;
 new #[Layout('layouts.app')] class extends Component {
     private $voucherService;
     private $dateService;
+    private $userService;
 
     #[Locked]
     public string $purchased_test_id;
@@ -40,6 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->voucherService = new VoucherService();
         $this->dateService = new DateService();
+        $this->userService = new UserService();
     }
 
     public function mount($id)
@@ -95,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->users = array_values($this->users);
         $this->users = array_map(function ($user) {
-            $user->birthdate = $this->dateService->getFormattedBirthdate($user->birthdate);
+            $user->birthdate = $this->userService->getFormattedBirthdate($user->birthdate);
 
             return $user;
         }, $this->users);
@@ -119,8 +122,8 @@ new #[Layout('layouts.app')] class extends Component {
                     $this->purchased_test->schedule,
                     $this->purchased_test->company_name,
                     url('guest/register?test_id=' . $this->purchased_test_id . '&test_code=' . $voucher_code),
-                    $voucher_code
-                )
+                    $voucher_code,
+                ),
             );
             Log::info('Email sent to: ' . $participant->email);
         }

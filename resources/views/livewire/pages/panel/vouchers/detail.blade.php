@@ -4,27 +4,38 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Layout;
+use App\Imports\UsersImport;
 use Illuminate\Support\Facades\Session;
 use App\Livewire\Forms\ParticipantFilling;
 
+use App\Services\DateService;
+use App\Services\UserService;
 use App\Services\VoucherService;
-use Knackline\ExcelTo\ExcelTo;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
 
+    private $userService;
     private $voucherService;
+    private $dateService;
+
+    public $file;
 
     #[Locked]
     public string $purchased_test_id;
+
+    #[Url]
+    public $page = '1';
+
+    public $itemsPerPage = 5;
+
     public $availableStatus = [''];
     public $currentPage = 1;
 
     public $selectedImport = [];
     public $selectedItems = [];
     public $searchQuery = '';
-    public $itemsPerPage = 1;
     public $filterByStatus = '';
     public $showModalImportParticipants = false;
     public $showModalInputParticipants = false;
@@ -38,25 +49,19 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $breadcrumbs = [];
 
-    public $participant_data = [
-        'id' => '',
-        'full_name' => '',
-        'email_address' => '',
-        'gender_type' => '',
-        'birth_date' => '',
-        'age' => '',
-        'voucher_id' => '',
-        'voucher_code' => '',
-        'voucher_status' => '',
-    ];
+    public $participant_data = [];
 
     public $imported_data = null;
 
     public $extracted_data = [];
 
+    public $participant_counter = 0;
+
     public function boot()
     {
         $this->voucherService = new VoucherService();
+        $this->dateService = new DateService();
+        $this->userService = new UserService();
     }
 
     public function mount($id)
@@ -76,48 +81,14 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->purchased_test =
-            Session::get('purchasedTest') ??
-            $this->voucherService->getPurchasedTestByCompanyId($this->purchased_test_id);
-
-        $this->createAvailableStatus();
-        $this->setRenderedItems();
+        $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+            $this->purchased_test_id,
+            $this->page,
+            $this->itemsPerPage,
+        );
     }
 
-    #[On('back to previous page')]
-    public function backToPreviousPage()
-    {
-        $this->redirectRoute('vouchers', navigate: true);
-    }
-
-    public function removeCurrentUpdatedDataHandler()
-    {
-        $this->imported_data = null;
-        $this->participant_data = null;
-    }
-
-    public function updateImportedAll()
-    {
-        $importedAll = ! in_array(false, $this->selectedImport);
-
-        if ($importedAll) {
-            $this->selectedImport = array_fill(0, count($this->extracted_data), false);
-        } else {
-            $this->selectedImport = array_fill(0, count($this->extracted_data), true);
-        }
-    }
-
-    public function updateImported($id)
-    {
-        $this->selectedImport[$id] = ! $this->selectedImport[$id];
-    }
-
-    public function uploadXlsxDataHandler()
-    {
-        $this->imported_data = ExcelTo::json($this->imported_data->getRealPath());
-    }
-
-    public function postDataHandler()
+    public function addSelectedParticipant()
     {
         $selected_data = [];
 
@@ -127,68 +98,57 @@ new #[Layout('layouts.app')] class extends Component {
             }
         }
 
-        foreach ($selected_data as $data) {
-            $this->participant_data = array_merge($this->participant_data, $data);
-
-            if ($this->assignVoucherToUser()) {
-                $data = array_merge($data, $this->participant_data);
-                array_push($this->purchased_test->users, (object) $data);
-
-                $this->saveAction();
-                $this->clearInputForm();
-                $this->setRenderedItems();
-            } else {
-                $this->throwAlertError('Failed to input new participant', 'No more voucher available');
+        $this->participant_data = [];
+        if (! empty($selected_data)) {
+            foreach ($selected_data as $data) {
+                array_push($this->participant_data, $data);
             }
-        }
 
-        $this->showModalImportParticipants = false;
+            $this->showModalImportParticipants = false;
+        }
+    }
+
+    public function rules()
+    {
+        return [
+            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+        ];
     }
 
     public function extractData()
     {
+        $this->validateOnly('file');
+
+        $userCollections = (new UsersImport())->toCollection($this->file);
+        $this->users = collect($userCollections[0])
+            ->skip(1)
+            ->map(function ($item) {
+                return (object) [
+                    'name' => $item[0],
+                    'email' => $item[1],
+                    'gender' => $item[2],
+                    'birthdate' => $item[3],
+                    'voucher_code' => $this->purchased_test->voucher_code,
+                    'voucher_status' => null,
+                ];
+            })
+            ->all();
+
+        $this->users = array_values($this->users);
+        $this->users = array_map(function ($user) {
+            $formatted_birthdate = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($user->birthdate);
+            $user->birthdate = $this->userService->getParticipantAge($formatted_birthdate);
+
+            return $user;
+        }, $this->users);
+
         $this->extracted_data = [];
 
-        switch (pathinfo($this->imported_data->getRealPath(), PATHINFO_EXTENSION)) {
-            case 'xlsx':
-                $this->uploadXlsxDataHandler();
-                break;
-            default:
-                $this->throwAlertError('Failed to import data:', 'File type not allowed. Allowed File Type: xlsx');
-                $this->showModalImportParticipants = false;
-                return;
-        }
-
-        foreach (json_decode($this->imported_data) as $key => $data) {
-            $data = (array) $data;
-            $data = array_values($data);
-
-            $this->participant_data['full_name'] = $data[0];
-            $this->participant_data['email_address'] = $data[1];
-            $this->participant_data['gender_type'] = $data[2];
-            $this->participant_data['birth_date'] = str_replace('/', '-', $data[3]);
-
-            $this->addUserAge('d-m-Y');
-
-            array_push($this->extracted_data, $this->participant_data);
-        }
-
+        $this->extracted_data = $this->users;
         $this->selectedImport = array_fill(0, count($this->extracted_data), false);
     }
 
-    public function createAvailableStatus()
-    {
-        $availableStatus = [];
-        foreach ($this->purchased_test->vouchers as $key => $voucher) {
-            if ($voucher->status && ! in_array($voucher->status, $availableStatus)) {
-                array_push($availableStatus, $voucher->status);
-            }
-        }
-
-        $this->availableStatus = array_merge($this->availableStatus, $availableStatus);
-    }
-
-    public function updateSelectedAll()
+    public function selectAllParticipantByRowId()
     {
         $checkedAll = ! in_array(false, $this->selectedItems);
 
@@ -199,61 +159,29 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function updateSelected($id)
+    public function selectParticipantByRowId($row_data)
     {
-        $this->selectedItems[$id] = ! $this->selectedItems[$id];
-    }
+        $this->selectedImport[$row_data] = ! $this->selectedImport[$row_data];
+        $this->participant_counter = 0;
 
-    public function findObjectById($array, $id)
-    {
-        $filteredArray = array_filter($array, function ($object) use ($id) {
-            if ($object->user) {
-                return $object->user->id === $id;
-            }
-        });
-
-        return ! empty($filteredArray) ? array_shift($filteredArray) : null;
-    }
-
-    public function deleteUser($list)
-    {
-        $deletedId = [];
-        foreach ($list as $item) {
-            if ($item[1]) {
-                array_push($deletedId, $item[0]);
-            }
-        }
-        foreach ($deletedId as $id) {
-            $selected_voucher = $this->findObjectById($this->purchased_test->vouchers, $id);
-            if ($selected_voucher) {
-                $this->findObjectById($this->purchased_test->vouchers, $id)->user = null;
-                $this->saveAction();
-            }
-            $this->purchased_test->users = array_filter($this->purchased_test->users, function ($user) use ($id) {
-                return $user->id !== $id;
-            });
+        if ($this->selectedImport[$row_data]) {
+            $this->participant_counter = $row_data + 1;
         }
 
-        $this->createAvailableStatus();
-        $this->setRenderedItems();
+        if (! $this->selectedImport[$row_data]) {
+            $this->participant_counter = $row_data - 1;
+        }
+    }
+
+    public function deleteParticipant($list)
+    {
     }
 
     public function addUser()
     {
         $this->addParticipantData();
-        $this->addUserAge();
         $this->showModalImportParticipants = false;
         $this->showModalInputParticipants = false;
-
-        if ($this->assignVoucherToUser()) {
-            array_push($this->purchased_test->users, (object) $this->participant_data);
-
-            $this->saveAction();
-            $this->clearInputForm();
-            $this->setRenderedItems();
-        } else {
-            $this->throwAlertError('Failed to input new participant', 'No more voucher available');
-        }
     }
 
     private function addParticipantData()
@@ -262,96 +190,15 @@ new #[Layout('layouts.app')] class extends Component {
         $this->participant_data = array_merge($this->participant_data, $inputted_participant);
     }
 
-    public function setRenderedItems()
-    {
-        $this->filtered_items = array_filter($this->purchased_test->users, function ($user) {
-            $should_filter = $this->filterByStatus !== '';
-            $matching_status = $user->voucher_status === $this->filterByStatus;
-            $matching_search = str_contains(strtolower($user->full_name), strtolower($this->searchQuery));
-
-            if ($should_filter) {
-                return $matching_status && $matching_search;
-            } else {
-                return $matching_search;
-            }
-        });
-
-        $this->rendered_items = array_slice(
-            $this->filtered_items,
-            ($this->currentPage - 1) * $this->itemsPerPage,
-            $this->itemsPerPage,
-        );
-
-        $this->setSelectedItems();
-    }
-
-    private function setSelectedItems()
-    {
-        $this->selectedItems = array_fill(0, count($this->rendered_items), false);
-        $this->checkedAll = false;
-        $this->checkedSome = false;
-    }
-
-    private function addUserAge(string $format = 'Y-m-d')
-    {
-        if ($this->participant_data['birth_date'] !== '') {
-            $user_birth_date = DateTime::createFromFormat($format, $this->participant_data['birth_date']);
-
-            $this->participant_data['age'] = (new DateTime())->diff($user_birth_date)->y;
-        }
-    }
-
-    private function getFirstUnusedVoucher($vouchers)
-    {
-        foreach ($vouchers as $voucher) {
-            if ($voucher->user === null) {
-                return $voucher;
-            }
-        }
-        return null;
-    }
-
-    private function assignVoucherToUser()
-    {
-        $voucher = $this->getFirstUnusedVoucher($this->purchased_test->vouchers);
-
-        if ($voucher) {
-            $this->participant_data['id'] = uniqid();
-            $this->participant_data['voucher_id'] = $voucher->id;
-            $this->participant_data['voucher_code'] = $voucher->code;
-            $this->participant_data['voucher_status'] = $voucher->status;
-
-            $voucher->user = (object) $this->participant_data;
-
-            return true;
-        }
-    }
-
-    private function saveAction()
-    {
-        Session::put('purchasedTest', $this->purchased_test);
-    }
-
-    private function clearInputForm()
-    {
-        $this->participant_data = [
-            'id' => '',
-            'full_name' => '',
-            'email_address' => '',
-            'gender_type' => '',
-            'birth_date' => '',
-            'age' => '',
-            'voucher_id' => '',
-            'voucher_code' => '',
-            'voucher_status' => '',
-        ];
-
-        $this->form->clearInputFilling();
-    }
-
     private function throwAlertError(string $title = '', string $message = '')
     {
         $this->dispatch('alert-error', title: $title, message: $message);
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectRoute('vouchers', navigate: true);
     }
 }; ?>
 
@@ -372,7 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
     }"
 >
     <form
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
         wire:submit="addUser"
         x-bind:class="{
             'hidden': ! showModalInputParticipants,
@@ -479,24 +326,20 @@ new #[Layout('layouts.app')] class extends Component {
             selectedImport: @entangle('selectedImport'),
         }"
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
-        wire:submit="postDataHandler"
+        wire:submit="addSelectedParticipant"
         x-bind:class="{
             'hidden': ! showModalImportParticipants,
             'grid': showModalImportParticipants,
         }"
         x-show="showModalImportParticipants"
     >
-        <fieldset
-            class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
-            x-on:click.away.debounce.1="showModalImportParticipants = false"
-            wire:click.away="removeCurrentUpdatedDataHandler"
-        >
+        <fieldset class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap text-3xl font-bold">Import Data Peserta Baru</h3>
                 <p
                     class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
                 >
-                    Jumlah Peserta: 0/{{ count($this->purchased_test->vouchers) }}
+                    Jumlah Peserta: {{ $this->participant_counter }}/{{ $this->purchased_test->total_voucher }}
                 </p>
             </hgroup>
 
@@ -523,12 +366,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
@@ -566,29 +409,29 @@ new #[Layout('layouts.app')] class extends Component {
                                             type="checkbox"
                                             class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                             x-bind:checked="selectedImport[{{ $key }}]"
-                                            wire:change="updateImported({{ $key }})"
+                                            wire:change="selectParticipantByRowId({{ $key }})"
                                         />
                                     </label>
                                 </td>
                                 <td
                                     class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $item['full_name'] }}
+                                    {{ $item->name }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
                                 >
-                                    {{ $item['email_address'] }}
+                                    {{ $item->email }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $item['gender_type'] }}
+                                    {{ $item->gender }}
                                 </td>
                                 <td
                                     class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
                                 >
-                                    {{ $item['birth_date'] }}
+                                    {{ $item->birthdate }}
                                 </td>
                             </tr>
                         @endforeach
@@ -629,7 +472,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="submit"
                     x-bind:disabled="{{ ! count($this->extracted_data) }}"
                     wire:loading.attr="disabled"
-                    wire:target="postDataHandler"
+                    wire:target="addSelectedParticipant"
                 >
                     Tambah Data Peserta
                 </button>
@@ -659,40 +502,40 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-check-2 />
-                            {{ $this->purchased_test->start_date }}
+                            {{ $this->dateService->getFormattedDates($purchased_test->start_date) }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            {{ $this->purchased_test->schedule }}
+                            {{ $this->dateService->getFormattedTimes($purchased_test->start_date, $purchased_test->end_date) }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
                             Kode Tes : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
-
-                    <x-badge name="{{ $this->purchased_test->shift }}" class="text-nowrap px-2.5 py-1.5 text-xs" />
+                    <x-badge class="px-2.5 py-1.5 text-xs" name="Shift {{ $purchased_test->shift }}" />
                 </div>
             </li>
+
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Klien
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
-                            <x-icon-calendar-check-2 />
+                            <x-icon-badge-check />
                             ID : {{ $this->purchased_test->company_id }}
                         </li>
                         <li class="flex items-center gap-x-2">
-                            <x-icon-clock-5 />
-                            PT. {{ $this->purchased_test->company_name }}
+                            <x-icon-badge-check />
+                            {{ $this->purchased_test->company_name }}
                         </li>
                     </ul>
                 </div>
@@ -703,16 +546,16 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="ml-4 w-full" />
                 </h6>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between text-sm">
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-clock />
                             Berlaku sampai :
-                            {{ $this->purchased_test->end_date ?? '30 Agustus 2024' }}
+                            {{ $this->dateService->getFormattedDates($purchased_test->end_date) }}
                         </li>
-                        <li class="flex items-center gap-x-2 text-blue-ui">
+                        <li class="flex items-center gap-x-2">
                             <x-icon-users />
-                            {{ count($this->purchased_test->users) }}/{{ count($this->purchased_test->vouchers) }}
+                            {{ $this->purchased_test->total_voucher }}
                             Peserta
                         </li>
                     </ul>
@@ -723,7 +566,65 @@ new #[Layout('layouts.app')] class extends Component {
 
     <hr class="col-span-12" />
 
-    @if ($this->purchased_test->users)
+    @if (empty($this->participant_data))
+        <article class="col-span-12 mt-5 grid grid-cols-12 gap-x-4 px-8">
+            <label
+                for="new-participants-data-import"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
+            >
+                <input
+                    id="new-participants-data-import"
+                    type="file"
+                    class="hidden"
+                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                    wire:model="file"
+                    wire:change.debounce.750="extractData"
+                    x-on:change="showModalImportParticipants = true"
+                />
+                <x-icon-new-participants-data-import class="h-32 w-32" />
+                <fieldset
+                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    Import Data Peserta baru
+                </fieldset>
+            </label>
+
+            <button
+                x-on:click="showModalInputParticipants = true"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
+            >
+                <x-icon-send-to-registered-user class="h-36 w-36" />
+                <fieldset
+                    class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    Kirim ke Pengguna Terdaftar
+                </fieldset>
+            </button>
+
+            <button
+                x-on:click="showModalInputParticipants = true"
+                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
+            >
+                <x-icon-new-participants-data-input class="h-32 w-32" />
+                <fieldset
+                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    Input Data Peserta baru
+                </fieldset>
+            </button>
+
+            <a
+                href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
+                class="transition-300 col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                download="Template Upload Data - Distribusi Voucher"
+            >
+                <x-icon-download class="size-3.5" />
+                <span>Download Template</span>
+            </a>
+        </article>
+    @endif
+
+    @if (! empty($this->participant_data))
         <article
             x-data="{
                 selectedItems: @entangle('selectedItems'),
@@ -743,47 +644,9 @@ new #[Layout('layouts.app')] class extends Component {
                             placeholder="{{ __('Cari') }}"
                             class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
                             wire:model.live="searchQuery"
-                            wire:input="setRenderedItems"
+                            {{-- wire:input="setRenderedItems" --}}
                             x-on:input="currentPage = 1"
                         />
-                    </label>
-
-                    <label class="relative w-20 select-none rounded-lg border bg-white shadow-text-input">
-                        <button
-                            class="flex w-full items-center justify-between gap-x-2 px-4 py-2.5 text-gray-500"
-                            x-on:click="showDropdownItemsPerPage = !showDropdownItemsPerPage"
-                        >
-                            <span class="textgr text-base font-medium" x-text="itemsPerPage"></span>
-
-                            <x-icon-chevrons-up-down class="h-4 w-4" />
-                        </button>
-
-                        <ul
-                            class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white"
-                            x-bind:class="{
-                                'hidden': ! showDropdownItemsPerPage,
-                                'block': showDropdownItemsPerPage,
-                            }"
-                            x-on:click.away="showDropdownItemsPerPage = false"
-                            x-show="showDropdownItemsPerPage"
-                        >
-                            @foreach (array_fill(0, 5, null) as $key => $item)
-                                <li
-                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    x-on:click="
-                                        itemsPerPage = {{ ($key + 1) * 1 }}
-                                        currentPage =
-                                            currentPage > {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
-                                                ? {{ ceil(count($this->filtered_items) / (($key + 1) * 1)) }}
-                                                : currentPage
-                                    "
-                                    wire:click.debounce.1="setRenderedItems"
-                                >
-                                    {{ ($key + 1) * 1 }}
-                                    <x-icon-check x-bind:hidden="itemsPerPage !== {{ ($key + 1) * 1 }}" />
-                                </li>
-                            @endforeach
-                        </ul>
                     </label>
 
                     <label class="relative select-none rounded-lg border bg-white shadow-text-input">
@@ -791,7 +654,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
                             x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
                         >
-                            <span class="textgr text-base font-medium" x-text="filterByStatus || 'Semua'"></span>
+                            <span class="text-base font-medium" x-text="filterByStatus || 'Semua'"></span>
 
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
@@ -809,7 +672,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
                                     x-on:click="filterByStatus = '{{ $item }}'"
-                                    wire:click="setRenderedItems"
+                                    {{-- wire:click="setRenderedItems" --}}
                                     x-text="'{{ $item }}' || 'Semua'"
                                 ></li>
                             @endforeach
@@ -820,7 +683,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex select-none flex-row items-center gap-x-2">
                     <label
                         for="new-participants-data-import"
-                        class="cursor-pointer rounded-xl bg-blue-ui px-4 py-3.5 text-base font-semibold text-white"
+                        class="transition-300 cursor-pointer rounded-xl bg-blue-ui px-4 py-[14px] text-sm font-semibold text-white hover:bg-[#1774BD]"
                     >
                         <input
                             id="new-participants-data-import"
@@ -831,371 +694,147 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:change.debounce.750="extractData"
                             x-on:change="showModalImportParticipants = true"
                         />
-                        Import Data Peserta baru
+                        {{ __('Tambah Peserta') }}
                     </label>
-                    <button
-                        x-on:click="showModalInputParticipants = true"
-                        class="cursor-pointer rounded-xl bg-yellow-ui px-4 py-3.5 text-base font-semibold text-[#483E00]"
-                    >
-                        Input Data Peserta baru
-                    </button>
                 </div>
             </hgroup>
 
-            @if ($this->rendered_items)
-                <table class="flex w-full select-none flex-col">
-                    <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+            <table class="flex w-full select-none flex-col">
+                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                    <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                        <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
+                            <label
+                                for="check-all"
+                                class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
+                            >
+                                <input
+                                    id="check-all"
+                                    type="checkbox"
+                                    class="peer cursor-pointer appearance-none border-0"
+                                    {{--
+    x-bind:checked="
+    ! selectedItems.includes(false) ||
+    (selectedItems.includes(true) && selectedItems.includes(false))
+    "
+--}}
+                                    wire:input="selectAllParticipantByRowId"
+                                />
+                                <x-icon-minus
+                                    stroke-width="4"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': !selectedItems.includes(true) && selectedItems.includes(false) }"
+                                />
+                                <x-icon-check
+                                    stroke-width="3"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': selectedItems.includes(false) }"
+                                />
+                            </label>
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Nama Peserta
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                        >
+                            Email
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Gender
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Usia
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Kode Voucher
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Status
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                        >
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody class="flex w-full flex-col">
+                    @foreach ($this->participant_data as $key => $participant)
                         <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                            <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
-                                <label
-                                    for="check-all"
-                                    class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                >
+                            <td class="text-left">
+                                <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                     <input
-                                        id="check-all"
+                                        id="check-row-{{ $key }}"
                                         type="checkbox"
-                                        class="peer cursor-pointer appearance-none border-0"
-                                        x-bind:checked="
-                                            ! selectedItems.includes(false) ||
-                                                (selectedItems.includes(true) && selectedItems.includes(false))
-                                        "
-                                        wire:input="updateSelectedAll"
-                                    />
-                                    <x-icon-minus
-                                        stroke-width="4"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !selectedItems.includes(true) && selectedItems.includes(false) }"
-                                    />
-                                    <x-icon-check
-                                        stroke-width="3"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-blue-600 p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': selectedItems.includes(false) }"
+                                        class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                        x-bind:checked="selectedItems[{{ $key }}]"
+                                        wire:change="selectParticipantByRowId({{ $key }})"
                                     />
                                 </label>
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                            </td>
+                            <td
+                                class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
                             >
-                                Nama Peserta
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-medium capitalize text-gray-500"
+                                {{ $participant->name ?: 'N/A' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
                             >
-                                Email
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                                {{ $participant->email ?: 'N/A' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                Gender
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
+                                {{ $participant->gender ?: 'N/A' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                Usia
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
+                                {{ $participant->birthdate ?: 'N/A' }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
                             >
-                                Kode Voucher
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-medium capitalize text-gray-500"
-                            >
-                                Status
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-medium capitalize text-gray-500"
-                            >
-                                Action
-                            </th>
+                                {{ $participant->voucher_code ?: 'N/A' }}
+                            </td>
+                            <td class="line-clamp-1 min-w-40 max-w-40 text-center">
+                                {{ $participant->voucher_status === null ? 'Aktif' : $participant->voucher_status }}
+                            </td>
+                            <td class="line-clamp-1 min-w-24 max-w-24 text-center">
+                                <x-icon-pencil-line class="mx-auto text-blue-ui" />
+                            </td>
                         </tr>
-                    </thead>
-
-                    <tbody class="flex w-full flex-col">
-                        @foreach ($this->rendered_items as $key => $user)
-                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                                <td class="text-left">
-                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                        <input
-                                            id="check-row-{{ $key }}"
-                                            type="checkbox"
-                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                            x-bind:checked="selectedItems[{{ $key }}]"
-                                            wire:change="updateSelected({{ $key }})"
-                                        />
-                                    </label>
-                                </td>
-                                <td
-                                    class="line-clamp-2 min-w-40 max-w-40 text-left text-base font-normal capitalize text-gray-800"
-                                >
-                                    {{ $user->full_name ?: 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-base font-normal lowercase text-gray-800"
-                                >
-                                    {{ $user->email_address ?: 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
-                                >
-                                    {{ substr($user->gender_type, 0, 1) ?: 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-base font-normal capitalize text-gray-800"
-                                >
-                                    {{ $user->age ?: 'N/A' }}
-                                </td>
-                                <td
-                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-base font-normal capitalize text-gray-800"
-                                >
-                                    {{ $user->voucher_code ?: 'N/A' }}
-                                </td>
-                                <td class="line-clamp-1 min-w-40 max-w-40 text-center">
-                                    {{ $user->voucher_status ?: 'N/A' }}
-                                </td>
-                                <td class="line-clamp-1 min-w-24 max-w-24 text-center">
-                                    <x-icon-pencil-line class="mx-auto text-blue-ui" />
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @else
-                <div class="w-full text-center">data not found with current specified filter</div>
-            @endif
+                    @endforeach
+                </tbody>
+            </table>
 
             <fieldset class="flex flex-row items-center gap-x-3">
-                <button class="rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800">
+                <button
+                    class="transition-300 rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800 hover:bg-[#A3C3F3]"
+                >
                     Kirim Undangan tes
                 </button>
 
                 <button
-                    class="grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500"
-                    wire:click="deleteUser({{ json_encode(array_map(null, array_map(fn ($item) => $item->id, $this->rendered_items), $this->selectedItems)) }})"
+                    class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500 hover:bg-red-200"
+                    {{-- wire:click="deleteParticipant({{ json_encode(array_map(null, array_map(fn ($item) => $item->id, $this->rendered_items), $this->selectedItems)) }})" --}}
                 >
-                    <x-icon-trash-2 class="h-5 w-5 text-soft-red" />
+                    <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
                 </button>
             </fieldset>
-
-            <menu class="flex w-full select-none flex-row items-center justify-center gap-x-2.5 font-medium">
-                <li class="flex items-center">
-                    <button
-                        class="cursor-pointer p-1 disabled:opacity-50"
-                        x-on:click="currentPage = 1"
-                        x-bind:disabled="currentPage <= 1"
-                        wire:click.debounce.1="setRenderedItems"
-                    >
-                        <x-icon-chevrons-left />
-                    </button>
-                    <button
-                        class="cursor-pointer p-1 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
-                        x-on:click="
-                            currentPage--
-                        "
-                        x-bind:disabled="currentPage <= 1"
-                        wire:click="setRenderedItems"
-                    >
-                        Previous
-                    </button>
-                </li>
-
-                @if (ceil(count($this->filtered_items) / $this->itemsPerPage) >= 5)
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="currentPage = 1"
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'bg-blue-500 text-white': currentPage === 1,
-                        }"
-                    >
-                        1
-                    </li>
-
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="
-                            () => {
-                                if (currentPage <= 2) {
-                                    currentPage = 2
-                                }
-                            }
-                        "
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'bg-blue-500 text-white': currentPage === 2,
-                        }"
-                    >
-                        <span x-text="currentPage > 2 ? '•••' : '2'"></span>
-                    </li>
-
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="currentPage = 3"
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'hidden': currentPage > 2,
-                        }"
-                    >
-                        3
-                    </li>
-
-                    @foreach (range(1, ceil(count($this->filtered_items) / $this->itemsPerPage)) as $key => $number)
-                        <li
-                            class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                            x-on:click="currentPage = {{ $number }}"
-                            wire:click="setRenderedItems"
-                            x-bind:class="{
-                                'bg-blue-500 text-white': currentPage === {{ $number }},
-                                'hidden':
-                                    {{ $number }} > currentPage ||
-                                    {{ $number }} < currentPage ||
-                                    currentPage < 3 ||
-                                    currentPage >
-                                        {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }},
-                            }"
-                        >
-                            {{ $number }}
-                        </li>
-                    @endforeach
-
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="
-                            currentPage =
-                                {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
-                        "
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'hidden':
-                                currentPage <
-                                {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }},
-                        }"
-                    >
-                        {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
-                    </li>
-
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="
-                            () => {
-                                if (
-                                    currentPage >=
-                                    {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 }}
-                                ) {
-                                    currentPage =
-                                        {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }}
-                                }
-                            }
-                        "
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'bg-blue-500 text-white':
-                                currentPage ===
-                                {{ ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }},
-                        }"
-                    >
-                        {{ $this->currentPage < ceil(count($this->filtered_items) / $this->itemsPerPage) - 2 ? '•••' : ceil(count($this->filtered_items) / $this->itemsPerPage) - 1 }}
-                    </li>
-
-                    <li
-                        class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                        x-on:click="currentPage = {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
-                        wire:click="setRenderedItems"
-                        x-bind:class="{
-                            'bg-blue-500 text-white':
-                                currentPage ===
-                                {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }},
-                        }"
-                    >
-                        {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}
-                    </li>
-                @else
-                    @foreach (range(1, ceil(count($this->filtered_items) / $this->itemsPerPage)) as $key => $number)
-                        <li
-                            class="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-transparent"
-                            x-on:click="currentPage = {{ $number }}"
-                            wire:click="setRenderedItems"
-                            x-bind:class="{
-                                'bg-blue-500 text-white': currentPage === {{ $number }},
-                            }"
-                        >
-                            {{ $number }}
-                        </li>
-                    @endforeach
-                @endif
-
-                <li class="flex items-center">
-                    <button
-                        class="cursor-pointer p-1 hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
-                        x-on:click="
-                            currentPage++
-                        "
-                        x-bind:disabled="itemsPerPage * currentPage >= {{ count($this->filtered_items) }}"
-                        wire:click="setRenderedItems"
-                    >
-                        Next
-                    </button>
-                    <button
-                        class="cursor-pointer p-1 disabled:opacity-50"
-                        x-on:click="currentPage = {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
-                        x-bind:disabled="currentPage >= {{ ceil(count($this->filtered_items) / $this->itemsPerPage) }}"
-                        wire:click.debounce.1="setRenderedItems"
-                    >
-                        <x-icon-chevrons-right />
-                    </button>
-                </li>
-            </menu>
         </article>
     @else
-        <article class="col-span-12 mt-11 grid grid-cols-12 gap-x-4 px-8">
-            <label
-                for="new-participants-data-import"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <input
-                    id="new-participants-data-import"
-                    type="file"
-                    class="hidden"
-                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                    wire:model="imported_data"
-                    wire:change.debounce.750="extractData"
-                    x-on:change="showModalImportParticipants = true"
-                />
-                <x-icon-new-participants-data-import />
-                <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
-                    Import Data Peserta baru
-                </fieldset>
-            </label>
-
-            <button
-                x-on:click="showModalInputParticipants = true"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <x-icon-send-to-registered-user />
-                <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
-                    Kirim ke Pengguna Terdaftar
-                </fieldset>
-            </button>
-
-            <button
-                x-on:click="showModalInputParticipants = true"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-end overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <x-icon-new-participants-data-input />
-                <fieldset class="mt-11 rounded-lg bg-blue-ui px-4 py-3.5 font-semibold text-white">
-                    Input Data Peserta baru
-                </fieldset>
-            </button>
-
-            <a
-                href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
-                class="col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui"
-                download="Template Upload Data - Distribusi Voucher"
-            >
-                <x-icon-download class="size-3.5" />
-                Download Template
-            </a>
-        </article>
     @endif
 </section>
 

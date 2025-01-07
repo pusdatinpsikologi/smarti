@@ -422,7 +422,7 @@ new #[Layout('layouts.app')] class extends Component {
             </button>
             <x-buttons.primary-button
                 disabled="{{$selected_merchant == null}}"
-                class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-blue-600"
+                class="hover:bg-slightly-dark-blue-ui block bg-blue-ui px-6 py-3.5 text-white"
                 type="button"
                 wire:click="pay"
             >

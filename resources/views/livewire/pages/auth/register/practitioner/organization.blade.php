@@ -189,7 +189,9 @@ new #[Layout('layouts.authentication')] class extends Component {
                 </div>
             </fieldset>
 
-            <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-blue-600">
+            <x-buttons.primary-button
+                class="hover:bg-slightly-dark-blue-ui w-full bg-blue-ui px-4 py-[14px] text-sm text-white"
+            >
                 Daftar
             </x-buttons.primary-button>
         </form>
