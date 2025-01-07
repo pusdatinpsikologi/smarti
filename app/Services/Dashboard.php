@@ -74,7 +74,7 @@ class Dashboard
                         ]
                     )
                     ->all(),
-                'test_package_id' => $latest_project->scheduledTests->pluck('test_package_id')->first(),
+                'target_type' => $latest_project->target_type,
             ];
         }
 
