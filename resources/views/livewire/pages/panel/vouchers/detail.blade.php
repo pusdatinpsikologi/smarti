@@ -55,6 +55,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $extracted_data = [];
 
+    public $participant_counter = 0;
+
     public function boot()
     {
         $this->voucherService = new VoucherService();
@@ -157,9 +159,18 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function selectParticipantByRowId($id)
+    public function selectParticipantByRowId($row_data)
     {
-        $this->selectedImport[$id] = ! $this->selectedImport[$id];
+        $this->selectedImport[$row_data] = ! $this->selectedImport[$row_data];
+        $this->participant_counter = 0;
+
+        if ($this->selectedImport[$row_data]) {
+            $this->participant_counter = $row_data + 1;
+        }
+
+        if (! $this->selectedImport[$row_data]) {
+            $this->participant_counter = $row_data - 1;
+        }
     }
 
     public function deleteParticipant($list)
@@ -328,7 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p
                     class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
                 >
-                    {{-- Jumlah Peserta: 0/{{ count($this->purchased_test->vouchers) }} --}}
+                    Jumlah Peserta: {{ $this->participant_counter }}/{{ $this->purchased_test->total_voucher }}
                 </p>
             </hgroup>
 
@@ -355,12 +366,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
@@ -572,7 +583,7 @@ new #[Layout('layouts.app')] class extends Component {
                 />
                 <x-icon-new-participants-data-import class="h-32 w-32" />
                 <fieldset
-                    class="hover:bg-slightly-dark-blue-ui transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white"
+                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     Import Data Peserta baru
                 </fieldset>
@@ -584,7 +595,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <x-icon-send-to-registered-user class="h-36 w-36" />
                 <fieldset
-                    class="hover:bg-slightly-dark-blue-ui transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white"
+                    class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     Kirim ke Pengguna Terdaftar
                 </fieldset>
@@ -596,7 +607,7 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <x-icon-new-participants-data-input class="h-32 w-32" />
                 <fieldset
-                    class="hover:bg-slightly-dark-blue-ui transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white"
+                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     Input Data Peserta baru
                 </fieldset>
@@ -604,7 +615,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <a
                 href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
-                class="hover:text-slightly-dark-blue-ui transition-300 col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold"
+                class="transition-300 col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
                 download="Template Upload Data - Distribusi Voucher"
             >
                 <x-icon-download class="size-3.5" />
@@ -710,12 +721,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedItems.includes(true) && selectedItems.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedItems.includes(false) }"
                                 />
                             </label>
