@@ -394,6 +394,11 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->test_duration;
     }
 
+    public function calculateSubtestTotalPoint()
+    {
+        $this->subtest_total_score = (int) $this->subtest_total_question * (int) $this->subtest_total_point;
+    }
+
     public function addTotalScore($subtest_score)
     {
         $this->total_score += $subtest_score;
@@ -833,7 +838,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Total Point</p>
+                                                <p class="text-xs">Total Poin</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->score_maximum }} Poin
                                                 </p>
@@ -874,7 +879,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 wire:click="save"
-                class="transition-300 hover:bg-slightly-dark-blue-ui mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+                class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             >
                 Simpan Tes Baru
             </x-buttons.primary-button>
@@ -904,7 +909,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="transition-300 hover:bg-slightly-dark-blue-ui mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white"
+                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
                             >
                                 Tambah Subtes
@@ -939,7 +944,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             <p class="text-sm font-medium">{{ $subtest->number_of_points }} Poin</p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs">Total Point</p>
+                                            <p class="text-xs">Total Poin</p>
                                             <p class="text-sm font-medium">{{ $subtest->score_maximum }} Poin</p>
                                         </div>
                                         <div>
@@ -1191,8 +1196,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="total_question"
                                         placeholder="0"
                                         autocomplete="off"
+                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model.live="subtest_total_question"
+                                        wire:model="subtest_total_question"
                                         class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                     />
                                     <x-forms.input-error
@@ -1209,7 +1215,8 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="total_point"
                                         placeholder="0"
                                         autocomplete="off"
-                                        wire:model="subtest_total_point"
+                                        wire:model.live="subtest_total_point"
+                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                     />
@@ -1218,12 +1225,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-forms.input-label for="total_score" :value="__('Total Poin')" />
                                     <input
                                         type="text"
+                                        disabled
                                         onkeypress="return /[0-9]/i.test(event.key)"
                                         name="total_score"
                                         id="total_score"
                                         placeholder="0"
                                         autocomplete="off"
-                                        wire:model="subtest_total_score"
+                                        wire:model.live="subtest_total_score"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                                     />
@@ -1312,7 +1320,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex gap-2">
                         <x-buttons.primary-button
                             wire:loading.attr="disabled"
-                            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
+                            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                             wire:click="saveSubtest"
                         >
                             {{ __('Simpan Subtes') }}
