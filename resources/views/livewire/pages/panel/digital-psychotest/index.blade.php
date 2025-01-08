@@ -39,8 +39,13 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     public function search(string $query)
     {
-        $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotest($query);
-        $this->setFillFavorite();
+        $all_tests = $this->digitalPsychotestService->getAllDigitalPsychotest();
+
+        $filtered_tests = array_filter($all_tests, function ($item) use ($query) {
+            return strpos(strtolower($item->name), strtolower($query)) !== false;
+        });
+
+        $this->availableTests = $filtered_tests;
     }
 
     public function getScheduledDates($date)
@@ -195,7 +200,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="button"
                                     :disabled="false"
                                     wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
-                                    class="h-fit w-[110px] rounded-md bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-blue-600"
+                                    class="hover:bg-slightly-dark-blue-ui transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white"
                                 >
                                     Detil Tes
                                 </x-buttons.primary-button>

@@ -6,7 +6,6 @@ use App\Models\CompanyScheduledTest;
 use App\Models\CompanyTestPackage;
 use App\Models\ScheduledTest;
 use App\Models\ScheduledTestUser;
-use DateTime;
 use Illuminate\Support\Facades\Auth;
 
 class DigitalPsychotestService
@@ -226,6 +225,54 @@ class DigitalPsychotestService
         ];
 
         return $scheduled_test;
+    }
+
+    public function getTestPackageDetailById($id)
+    {
+        $company_id = Auth::user()->company_id;
+
+        $roleNameIsB2B = $this->userService->checkUserRole('B2B Admin');
+
+        $test_package_query = [];
+
+        if ($roleNameIsB2B) {
+            $test_package_query = CompanyTestPackage::with([
+                'testPackages.scheduledTests.tests.subtests',
+                'testPackages.scheduledTests.tests.testCategories',
+            ])
+                ->whereCuid($id)
+                ->where('company_id', $company_id)
+                ->first();
+        }
+
+        $test_package = (object) [
+            'test_package_id' => $test_package_query->app_id,
+            'thumbnail' => $test_package_query->testPackages->thumbnail,
+            'name' => $test_package_query->testPackages->name,
+            'description' => $test_package_query->testPackages->description,
+            'price' => $test_package_query->testPackages->price,
+            'list_scheduled_test' => $test_package_query->testPackages->scheduledTests
+                ->map(function ($scheduled_test) {
+                    return (object) [
+                        'id' => $scheduled_test->app_id,
+                        'code' => $scheduled_test->code,
+                        'name' => $scheduled_test->tests->pluck('name')->first(),
+                        'thumbnail' => $scheduled_test->tests->pluck('thumbnail')->first(),
+                        'description' => $scheduled_test->tests->pluck('description')->first(),
+                        'start_time' => $scheduled_test->start_date,
+                        'end_time' => $scheduled_test->end_date,
+                        'shift' => $scheduled_test->shift,
+                        'price' => $scheduled_test->basic_price,
+                        'duration' => $scheduled_test->duration,
+                        'price_category' => $scheduled_test->pricing_category,
+                        'subtests' => $this->reOrderSubtest($scheduled_test),
+                    ];
+                })
+                ->all(),
+            'total_duration' => $test_package_query->testPackages->scheduledTests->sum('duration'),
+        ];
+
+        return $test_package;
     }
 
     public function setFavoriteTest($scheduled_test_id)

@@ -3,8 +3,9 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
-use App\Services\DigitalPsychotestService;
+use Illuminate\Support\Facades\Route;
 use App\Services\DateService;
+use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -15,6 +16,8 @@ new #[Layout('layouts.app')] class extends Component {
     private $digitalPsychotestService;
     public $test;
     public $breadcrumbs = [];
+    public $isDetailModalOpen = false;
+    public $scheduled_test;
 
     public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
     {
@@ -25,14 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
-
-        $dummyPackage = (object) [
-            'title' => 'Tes Intelegensi (IQ)',
-            'date' => '19 Agustus 2024',
-            'time' => '09:00-10:00 WIB',
-        ];
-        $this->test->package_test_id = [$dummyPackage, $dummyPackage];
+        $this->test = $this->digitalPsychotestService->getTestPackageDetailById($this->testId);
 
         $this->breadcrumbs = [
             (object) [
@@ -46,6 +42,17 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+    }
+
+    public function showScheduleDetailModal(string $scheduled_test_id)
+    {
+        $this->isDetailModalOpen = true;
+        $this->scheduled_test = array_values(
+            array_filter($this->test->list_scheduled_test, function ($item) use ($scheduled_test_id) {
+                return $item->id === $scheduled_test_id;
+            }),
+        )[0];
+        return $this->scheduled_test;
     }
 
     #[On('back to previous page')]
@@ -73,20 +80,29 @@ new #[Layout('layouts.app')] class extends Component {
 
 <section
     class="grid grid-cols-12 gap-10 p-5"
-    x-data="{ isDetailModalOpen: false }"
+    x-data="{ isDetailModalOpen: $wire.entangle('isDetailModalOpen') }"
     :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Paket Test PT.Unilever</h2>
+        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">{{ ucfirst($this->test->name) }}</h2>
     </blockquote>
 
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="{{ $test->thumbnail }}" />
-                <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - {{ $test->name }}" />
+                <source
+                    media="(width >= 0px)"
+                    srcset="
+                        {{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}
+                    "
+                />
+                <img
+                    class="h-auto w-full object-cover"
+                    src="{{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}"
+                    alt="Thumbnail - {{ $test->name }}"
+                />
             </picture>
         </figure>
 
@@ -94,22 +110,22 @@ new #[Layout('layouts.app')] class extends Component {
             <dt class="font-semibold">Jenis Tes</dt>
 
             <ul class="flex flex-col">
-                @foreach ($this->test->package_test_id as $key => $subtest)
+                @foreach ($this->test->list_scheduled_test as $key => $scheduled_test)
                     <div
-                        x-on:click="isDetailModalOpen = !isDetailModalOpen"
-                        class="mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5]"
+                        wire:click="showScheduleDetailModal('{{ $scheduled_test->id }}')"
+                        class="transition-300 mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5] hover:bg-gray-100"
                     >
-                        <p class="mb-[5px] truncate text-sm font-medium">{{ $subtest->title }}</p>
+                        <p class="mb-[5px] truncate text-sm font-medium">{{ $scheduled_test->name }}</p>
                         <div class="inline-flex items-center">
                             <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
-                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
-                                {{ $subtest->date }}
+                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                {{ $this->dateService->getFormattedDates($scheduled_test->start_time) }}
                             </p>
                         </div>
                         <div class="ms-[15px] inline-flex items-center">
                             <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
-                            <p class="text-light-grey ms-[5px] text-[10px] font-medium">
-                                {{ $subtest->time }}
+                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
                             </p>
                         </div>
                     </div>
@@ -118,7 +134,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div>
                 <dt class="font-semibold">Total Waktu</dt>
-                <dd>± {{ $test->duration }} menit</dd>
+                <dd>± {{ $test->total_duration }} menit</dd>
             </div>
         </dl>
     </article>
@@ -128,9 +144,7 @@ new #[Layout('layouts.app')] class extends Component {
             Detil Tes
             <hr class="w-full" />
         </h4>
-        <p class="text-gray-500">
-            {{ $test->description }}
-        </p>
+        <p class="text-gray-500">{!! $test->description !!}</p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Petunjuk Umum
             <hr class="w-full" />
@@ -144,87 +158,101 @@ new #[Layout('layouts.app')] class extends Component {
                 </p>
                 <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
             </blockquote>
-            <x-buttons.primary-button class="bg-blue-ui px-8 py-2 text-white" type="button" wire:click="buy">
+            <x-buttons.primary-button
+                class="transition-300 bg-blue-ui px-8 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                type="button"
+                wire:click="buy"
+            >
                 Beli
             </x-buttons.primary-button>
         </div>
     </article>
+
     <article
         id="detail-modal"
-        class="absolute left-0 top-0 z-10 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30"
         x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
         x-show="isDetailModalOpen"
     >
-        <div
-            class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 rounded-[20px] bg-white px-6 py-5 drop-shadow-sm"
-            x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
-        >
-            <div class="col-span-4">
-                <figure class="overflow-clip rounded-xl">
-                    <picture>
-                        <source media="(width >= 0px)" srcset="{{ $this->test->thumbnail }}" />
-                        <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - Test Intelegensi (IQ)" />
-                    </picture>
-                </figure>
+        @if (! empty($this->scheduled_test))
+            <div
+                class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 rounded-[20px] bg-white px-6 py-5 drop-shadow-sm"
+                x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
+            >
+                <div class="col-span-4">
+                    <figure class="overflow-clip rounded-xl">
+                        <picture>
+                            <source media="(width >= 0px)" srcset="{{ $this->scheduled_test->thumbnail }}" />
+                            <img
+                                src="{{ $this->scheduled_test->thumbnail }}"
+                                alt="Thumbnail - $this->scheduled_test->name"
+                            />
+                        </picture>
+                    </figure>
 
-                <dl class="flex flex-col gap-y-4 p-5">
-                    <dt class="font-semibold">Subtest</dt>
+                    <dl class="flex flex-col gap-y-4 p-5">
+                        <dt class="font-semibold">Subtest</dt>
 
-                    <ul class="flex flex-col">
-                        @foreach ($this->test->subtests as $key => $subtest)
-                            <li
-                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2"
-                                wire:key="{{ $subtest->id }}"
-                            >
-                                <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                                {{ $subtest->name }}
-                            </li>
-                        @endforeach
-                    </ul>
+                        <ul class="flex flex-col">
+                            @foreach ($this->scheduled_test->subtests as $key => $subtest)
+                                <li
+                                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2 text-sm"
+                                    wire:key="{{ $subtest->id }}"
+                                >
+                                    <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                                    {{ $subtest->name }}
+                                </li>
+                            @endforeach
+                        </ul>
 
-                    <dt class="font-semibold">Total Waktu</dt>
+                        <div class="flex flex-col gap-2">
+                            <dt class="font-semibold">Total Waktu</dt>
 
-                    <dd>{{ $test->duration }} menit</dd>
-                </dl>
-            </div>
+                            <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                        </div>
+                    </dl>
+                </div>
 
-            <div class="col-span-8">
-                <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-                    {{ $test->name }}
-                </h2>
+                <div class="col-span-8">
+                    <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+                        {{ $scheduled_test->name }}
+                    </h2>
 
-                <div class="flex flex-col gap-y-5">
-                    <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                        Detil Tes
-                        <hr class="w-full" />
-                    </h4>
-                    <p class="text-gray-500">
-                        {{ $test->description }}
-                    </p>
-                    <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                        Jadwal Tes
-                        <hr class="w-full" />
-                    </h4>
-                    <blockquote class="inline-flex gap-x-5">
-                        <p class="inline-flex items-center">
-                            <x-icon-calendar-check class="h-4 w-4" />
-                            <span class="ml-2">
-                                {{ $this->getScheduledDate($test->start_time) }}
-                            </span>
+                    <div class="flex flex-col gap-y-5">
+                        <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                            Detil Tes
+                            <hr class="w-full" />
+                        </h4>
+                        <p class="text-sm text-gray-500">
+                            {{ $scheduled_test->description }}
                         </p>
-                        <p class="inline-flex items-center">
-                            <x-icon-clock-5 class="h-4 w-4" />
-                            <span class="ml-2">{{ $this->getScheduledTime($test->start_time, $test->end_time) }}</span>
-                        </p>
-                    </blockquote>
+                        <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                            Jadwal Tes
+                            <hr class="w-full" />
+                        </h4>
+                        <blockquote class="inline-flex gap-x-5 text-sm">
+                            <p class="inline-flex items-center">
+                                <x-icon-calendar-check class="h-4 w-4" />
+                                <span class="ml-2">
+                                    {{ $this->getScheduledDate($scheduled_test->start_time) }}
+                                </span>
+                            </p>
+                            <p class="inline-flex items-center">
+                                <x-icon-clock-5 class="h-4 w-4" />
+                                <span class="ml-2">
+                                    {{ $this->getScheduledTime($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                </span>
+                            </p>
+                        </blockquote>
 
-                    <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                        Teknis Pelaksanaan
-                        <hr class="w-full" />
-                    </h4>
-                    <x-technical-implementation />
+                        <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                            Teknis Pelaksanaan
+                            <hr class="w-full" />
+                        </h4>
+                        <x-technical-implementation class="text-sm" />
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
     </article>
 </section>
