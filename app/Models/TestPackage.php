@@ -27,7 +27,7 @@ class TestPackage extends Model
 
     public function companies(): BelongsToMany
     {
-        return $this->belongsToMany(Company::class, 'company_test_packages')
+        return $this->belongsToMany(Company::class, 'company_test_packages', 'package_test_id')
             ->using(CompanyTestPackage::class)
             ->withPivot('is_favorite')
             ->withTimestamps();
@@ -35,7 +35,7 @@ class TestPackage extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'package_test_users')
+        return $this->belongsToMany(User::class, 'package_test_users', 'package_test_id')
             ->using(PackageTestUser::class)
             ->withPivot('is_favorite')
             ->withTimestamps();
