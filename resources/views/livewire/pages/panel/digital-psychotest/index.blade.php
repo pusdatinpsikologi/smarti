@@ -58,9 +58,16 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
-    public function setFavoriteTest(string $testId)
+    public function setFavoriteTest(bool $is_package, string $testId)
     {
-        $isFavorite = $this->digitalPsychotestService->setFavoriteTest($testId);
+        if ($is_package) {
+            $isFavorite = $this->digitalPsychotestService->setFavoriteTestPackage($testId);
+        }
+
+        if (! $is_package) {
+            $isFavorite = $this->digitalPsychotestService->setFavoriteTest($testId);
+        }
+
         $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotest();
         $this->setFillFavorite();
     }
@@ -115,7 +122,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <h1 class="text-base font-semibold">
                                     {{ $test->name }}
                                 </h1>
-                                <button wire:click="setFavoriteTest('{{ $test->id }}')">
+                                <button wire:click="setFavoriteTest('{{ $test->is_package }}', '{{ $test->id }}')">
                                     <x-bookmark-svg
                                         stroke="#1982D2"
                                         fill="{{ $fillColor[$index] }}"
@@ -200,7 +207,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="button"
                                     :disabled="false"
                                     wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
-                                    class="hover:bg-slightly-dark-blue-ui transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white"
+                                    class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 >
                                     Detil Tes
                                 </x-buttons.primary-button>

@@ -279,7 +279,10 @@ class DigitalPsychotestService
     {
         $user_query = Auth::user();
 
-        if ($user_query->companies !== null) {
+        $roleNameIsB2B = $this->userService->checkUserRole('B2B Admin');
+        $roleNameIsB2C = $this->userService->checkUserRole('B2C');
+
+        if ($roleNameIsB2B) {
             $company_scheduled_test = CompanyScheduledTest::query()
                 ->where('company_id', $user_query->companies->id)
                 ->where('app_id', $scheduled_test_id)
@@ -292,10 +295,44 @@ class DigitalPsychotestService
             return false;
         }
 
-        if ($user_query->companies === null) {
+        if ($roleNameIsB2C) {
             $scheduled_test_user = ScheduledTestUser::query()
                 ->where('user_id', $user_query->id)
                 ->where('app_id', $scheduled_test_id)
+                ->first();
+
+            $scheduled_test_user->update(['is_favorite' => !$scheduled_test_user->is_favorite]);
+            if ($scheduled_test_user->is_favorite) {
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public function setFavoriteTestPackage($package_test_id)
+    {
+        $user_query = Auth::user();
+
+        $roleNameIsB2B = $this->userService->checkUserRole('B2B Admin');
+        $roleNameIsB2C = $this->userService->checkUserRole('B2C');
+
+        if ($roleNameIsB2B) {
+            $company_test_test = CompanyTestPackage::query()
+                ->where('company_id', $user_query->companies->id)
+                ->where('app_id', $package_test_id)
+                ->first();
+
+            $company_test_test->update(['is_favorite' => !$company_test_test->is_favorite]);
+            if ($company_test_test->is_favorite) {
+                return true;
+            }
+            return false;
+        }
+
+        if ($roleNameIsB2C) {
+            $scheduled_test_user = ScheduledTestUser::query()
+                ->where('user_id', $user_query->id)
+                ->where('app_id', $package_test_id)
                 ->first();
 
             $scheduled_test_user->update(['is_favorite' => !$scheduled_test_user->is_favorite]);

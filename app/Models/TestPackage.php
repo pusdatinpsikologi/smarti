@@ -32,4 +32,12 @@ class TestPackage extends Model
             ->withPivot('is_favorite')
             ->withTimestamps();
     }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'package_test_users')
+            ->using(PackageTestUser::class)
+            ->withPivot('is_favorite')
+            ->withTimestamps();
+    }
 }

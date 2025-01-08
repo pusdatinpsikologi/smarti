@@ -289,6 +289,7 @@ class ProjectServices
                 }
                 if ($formdata->isTestPackage) {
                     $new_test_package->companies()->attach($company->id);
+                    $new_test_package->users()->attach($company->id);
                 }
                 $new_project->companies()->attach($company->id);
             }
