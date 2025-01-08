@@ -26,6 +26,7 @@ class ProjectServices
                     $query->where('status', $testStatus);
                 });
             })
+            ->orderBy('created_at', 'desc')
             ->get();
 
         $list_of_project = collect($project_query)
