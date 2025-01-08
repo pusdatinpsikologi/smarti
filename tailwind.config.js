@@ -65,6 +65,7 @@ export default {
                 'soft-blue-sky': '#ECF3F8',
                 'soft-green': '#F7FFFA',
                 'dark-green': '#009F7D',
+                'slight-grey': '#E1E1E1',
                 'secondary-green': '#16A34A',
                 'soft-blue': '#DBEAFE',
                 'smooth-green': '#CCFBF1',

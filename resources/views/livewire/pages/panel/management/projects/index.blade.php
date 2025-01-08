@@ -82,7 +82,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
+<div class="flex w-full flex-col gap-y-10 overflow-y-auto pb-8 pl-8 pr-8">
     <hgroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Proyek</h2>
         <div class="flex items-center justify-center">
@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
 
         @if (count($this->list_of_project) > 0)
-            <div class="flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
+            <div class="relative flex w-full flex-1 flex-wrap gap-x-[30px] gap-y-[30px]">
                 @foreach ($this->list_of_project as $project)
                     <div
                         class="flex h-[356px] w-[316px] shrink-0 flex-col overflow-hidden rounded-xl border bg-white"
@@ -151,20 +151,33 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endforeach
 
-                <div
-                    class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
-                >
-                    <x-icon-open-box />
-                    <div class="flex flex-1 items-end">
-                        <x-buttons.primary-button
-                            class="transition-300 hover:bg-slightly-dark-blue-ui bg-blue-ui px-4 py-3 text-white"
-                            wire:click="goToProjectCreationPage"
-                        >
-                            Buat Proyek Baru
-                        </x-buttons.primary-button>
+                @if (count($this->list_of_project) < 6)
+                    <div
+                        class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
+                    >
+                        <x-icon-open-box />
+                        <div class="flex flex-1 items-end">
+                            <x-buttons.primary-button
+                                class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                                wire:click="goToProjectCreationPage"
+                            >
+                                Buat Proyek Baru
+                            </x-buttons.primary-button>
+                        </div>
                     </div>
-                </div>
+                @endif
             </div>
+
+            @if (count($this->list_of_project) > 5)
+                <div class="fixed bottom-4 right-5">
+                    <x-buttons.primary-button
+                        class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="goToProjectCreationPage"
+                    >
+                        Buat Proyek Baru
+                    </x-buttons.primary-button>
+                </div>
+            @endif
         @endif
     </main>
 </div>

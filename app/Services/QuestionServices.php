@@ -72,7 +72,7 @@ class QuestionServices
 
     public function getQuestionByCategory($type = null, $query_params = null): array
     {
-        $question_category_query = Question::with('questionCategories')
+        $question_category_query = Question::with(['questionCategories', 'literatures'])
             ->whereHas('questionCategories', function ($query) use ($type, $query_params) {
                 $query->where('type', $type);
 
@@ -89,8 +89,13 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'level' => $question->level,
+                    'attachment' => $question->attachment,
                     'description' => $question->description,
                     'choices' => $question->choices,
+                    'literature_title' => str_contains($question->code, 'MC') ? $question->literatures->title : null,
+                    'literature_content' => str_contains($question->code, 'MC')
+                        ? $question->literatures->content
+                        : null,
                     'isSelected' => false,
                 ]
             )
