@@ -26,6 +26,7 @@ class Invoice extends Model
         'description',
         'created_by',
         'updated_by',
+        'transaction_code',
     ];
     /**
      * @return HasMany<TestPayment,Invoice>
