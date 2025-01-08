@@ -56,21 +56,25 @@ class DigitalPsychotestService
                 ->orderBy('updated_at', 'desc')
                 ->paginate(20);
 
-            $digital_psychotest = collect($digital_psychotest_query->items())->transform(
-                fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
-            );
+            if (!empty($digital_psychotest_query->first())) {
+                $digital_psychotest = collect($digital_psychotest_query->items())->transform(
+                    fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
+                );
 
-            $list_of_digital_psychotest = (object) [
-                'tests' => $digital_psychotest,
-                'item_per_page' => $digital_psychotest_query->perPage(),
-                'current_page' => $digital_psychotest_query->currentPage(),
-                'last_page' => $digital_psychotest_query->lastPage(),
-                'total_tests' => $digital_psychotest_query->total(),
-                'previous_page_url' => $digital_psychotest_query->previousPageUrl(),
-                'next_page_url' => $digital_psychotest_query->nextPageUrl(),
-            ];
+                $list_of_digital_psychotest = (object) [
+                    'tests' => $digital_psychotest,
+                    'item_per_page' => $digital_psychotest_query->perPage(),
+                    'current_page' => $digital_psychotest_query->currentPage(),
+                    'last_page' => $digital_psychotest_query->lastPage(),
+                    'total_tests' => $digital_psychotest_query->total(),
+                    'previous_page_url' => $digital_psychotest_query->previousPageUrl(),
+                    'next_page_url' => $digital_psychotest_query->nextPageUrl(),
+                ];
 
-            return $list_of_digital_psychotest;
+                return $list_of_digital_psychotest;
+            }
+
+            return null;
         } else {
             $companyId = Auth::user()->companies->id;
 
