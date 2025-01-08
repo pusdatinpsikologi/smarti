@@ -262,7 +262,7 @@
         </div>
     </div>
 
-    @if ($this->latest_payment_transaction->payment_detail !== null)
+    @if (isset($this->latest_payment_transaction->payment_detail) && $this->latest_payment_transaction->payment_detail !== null)
         <div
             class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
             x-bind:class="{
