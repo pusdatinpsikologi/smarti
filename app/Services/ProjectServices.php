@@ -288,10 +288,11 @@ class ProjectServices
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
                     $new_scheduled_test->companies()->attach($company->id);
                 }
+
                 if ($formdata->isTestPackage) {
                     $new_test_package->companies()->attach($company->id);
-                    $new_test_package->users()->attach($company->id);
                 }
+
                 $new_project->companies()->attach($company->id);
             }
 
@@ -299,6 +300,11 @@ class ProjectServices
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
                     $new_scheduled_test->users()->attach($b2c_client->id);
                 }
+
+                if ($formdata->isTestPackage) {
+                    $new_test_package->users()->attach($b2c_client->id);
+                }
+
                 $new_project->users()->attach($b2c_client->id);
             }
         }
