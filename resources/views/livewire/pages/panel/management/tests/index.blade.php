@@ -248,7 +248,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
             <x-buttons.primary-button
-                class="transition-300 hover:bg-slightly-dark-blue-ui shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white"
+                class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="redirectToAddHandler"
             >
                 {{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}
@@ -276,7 +276,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected === 'test')
-        <div class="flex gap-6 px-8">
+        <div class="flex flex-wrap gap-6 px-8">
             @foreach ($this->list_of_test as $test)
                 <div
                     wire:key="{{ $test->id }}"
