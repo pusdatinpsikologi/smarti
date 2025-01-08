@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CompanyScheduledTest;
 use App\Models\CompanyTestPackage;
+use App\Models\PackageTestUser;
 use App\Models\ScheduledTest;
 use App\Models\ScheduledTestUser;
 use Illuminate\Support\Facades\Auth;
@@ -46,35 +47,71 @@ class DigitalPsychotestService
         if ($roleNameIsB2C) {
             $userId = Auth::user()->id;
 
-            $digital_psychotest_query = ScheduledTestUser::with('scheduledTests.tests')
+            $scheduled_test_non_package = ScheduledTestUser::with('scheduledTests.tests')
                 ->when($query_params, function ($query) use ($query_params) {
                     $query->whereHas('scheduledTests.tests', function ($query) use ($query_params) {
                         $query->whereLike('name', '%' . $query_params . '%');
                     });
                 })
                 ->where('user_id', $userId)
+                ->whereHas('scheduledTests', function ($item) {
+                    $item->where('package_test_id', null);
+                })
                 ->orderBy('updated_at', 'desc')
-                ->paginate(20);
+                ->get();
 
-            if (!empty($digital_psychotest_query->first())) {
-                $digital_psychotest = collect($digital_psychotest_query->items())->transform(
+            $scheduled_test_package = PackageTestUser::with('testPackages.scheduledTests.tests')
+                ->where('user_id', $userId)
+                ->get();
+
+            $scheduled_test_package_mapped = $scheduled_test_package
+                ->map(function ($item) {
+                    return (object) [
+                        'id' => $item->app_id,
+                        'scheduled_parent_test_id' => $item->app_id,
+                        'name' => $item->testPackages->name,
+                        'thumbnail' => $item->testPackages->thumbnail,
+                        'description' => $item->testPackages->description,
+                        'is_favorite' => $item->is_favorite,
+                        'list_scheduled_test' => $item->testPackages->scheduledTests
+                            ->map(function ($item) {
+                                return (object) [
+                                    'id' => $item->app_id,
+                                    'name' => $item->tests->pluck('name')->first(),
+                                    'description' => $item->tests->pluck('description')->first(),
+                                    'start_date' => $item->start_date,
+                                    'end_date' => $item->end_date,
+                                    'duration' => $item->duration,
+                                ];
+                            })
+                            ->all(),
+                        'total_duration' => $item->testPackages->scheduledTests->sum('duration'),
+                        'is_package' => true,
+                        'total_scheduled_test' => $item->testPackages->scheduledTests->count(),
+                        'price' => $item->testPackages->price,
+                        'price_category' => $item->testPackages->scheduledTests->pluck('pricing_category')->first(),
+                    ];
+                })
+                ->all();
+
+            $scheduled_test_non_package_mapped = $scheduled_test_non_package
+                ->transform(
                     fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
+                )
+                ->all();
+
+            $list_of_digital_psychotest = [];
+
+            if (!empty($scheduled_test_package_mapped)) {
+                $list_of_digital_psychotest = array_merge(
+                    $scheduled_test_non_package_mapped,
+                    $scheduled_test_package_mapped
                 );
-
-                $list_of_digital_psychotest = (object) [
-                    'tests' => $digital_psychotest,
-                    'item_per_page' => $digital_psychotest_query->perPage(),
-                    'current_page' => $digital_psychotest_query->currentPage(),
-                    'last_page' => $digital_psychotest_query->lastPage(),
-                    'total_tests' => $digital_psychotest_query->total(),
-                    'previous_page_url' => $digital_psychotest_query->previousPageUrl(),
-                    'next_page_url' => $digital_psychotest_query->nextPageUrl(),
-                ];
-
-                return $list_of_digital_psychotest;
+            } else {
+                $list_of_digital_psychotest = $scheduled_test_non_package_mapped;
             }
 
-            return null;
+            return $list_of_digital_psychotest;
         } else {
             $companyId = Auth::user()->companies->id;
 
@@ -234,8 +271,10 @@ class DigitalPsychotestService
     public function getTestPackageDetailById($id)
     {
         $company_id = Auth::user()->company_id;
+        $user_id = Auth::user()->id;
 
         $roleNameIsB2B = $this->userService->checkUserRole('B2B Admin');
+        $roleNameIsB2C = $this->userService->checkUserRole('B2C');
 
         $test_package_query = [];
 
@@ -246,6 +285,16 @@ class DigitalPsychotestService
             ])
                 ->whereCuid($id)
                 ->where('company_id', $company_id)
+                ->first();
+        }
+
+        if ($roleNameIsB2C) {
+            $test_package_query = PackageTestUser::with([
+                'testPackages.scheduledTests.tests.subtests',
+                'testPackages.scheduledTests.tests.testCategories',
+            ])
+                ->whereCuid($id)
+                ->where('user_id', $user_id)
                 ->first();
         }
 
