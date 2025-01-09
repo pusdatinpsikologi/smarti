@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\ParticipantPurchasedTest;
+use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
+use App\Notifications\TestInvitationForGuests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class VoucherService
 {
@@ -141,14 +145,75 @@ class VoucherService
     {
         $company_id = Auth::user()->company_id;
         $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
+            ->where('app_id', $id)
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
             })
-            ->where('app_id', $id)
             ->first();
 
         $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params);
 
         return $purchased_test;
+    }
+
+    public function sendTestInvitation(string $purchased_test_parent_id, array $participants)
+    {
+        $company_administrator = Auth::user()->company_id;
+        $company_name = Auth::user()->companies->name;
+
+        $purchased_test_parent = PurchasedTest::whereCuid($purchased_test_parent_id)
+            ->whereHas('companies', function ($query) use ($company_administrator) {
+                $query->where('company_id', $company_administrator);
+            })
+            ->first();
+
+        foreach ($participants as $participant) {
+            if ($participant->user_id === null) {
+                $new_participant_test = ParticipantTest::query()->create([
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'gender' => $participant->gender,
+                    'created_by' => $purchased_test_parent->created_by,
+                ]);
+
+                $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
+                    'company_id' => $company_administrator,
+                    'subtests' => $purchased_test_parent->subtests,
+                    'start_date' => $purchased_test_parent->start_date,
+                    'end_date' => $purchased_test_parent->end_date,
+                    'created_by' => $purchased_test_parent->created_by,
+                ]);
+
+                $new_participant_purchased_test = ParticipantPurchasedTest::where(
+                    'purchased_test_id',
+                    $purchased_test_parent->id
+                )->first();
+
+                $new_participant_test->notify(
+                    new TestInvitationForGuests(
+                        $participant->email,
+                        $participant->name,
+                        $purchased_test_parent->name,
+                        $purchased_test_parent->start_date,
+                        $purchased_test_parent->end_date,
+                        $purchased_test_parent->shift,
+                        $company_name,
+                        url(
+                            'guest/register?test_id=' .
+                                $new_participant_purchased_test->app_id .
+                                '&test_code=' .
+                                $purchased_test_parent->vouchers->pluck('code')->first()
+                        ),
+                        $purchased_test_parent->vouchers->pluck('code')->first()
+                    )
+                );
+                Log::info('Email sent to: ' . $participant->email);
+            }
+        }
+
+        if (!$new_participant_test) {
+            return 'Test Invitation Failed';
+        }
+        return 'Test Invitation Sent!';
     }
 }

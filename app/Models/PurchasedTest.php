@@ -40,6 +40,7 @@ class PurchasedTest extends Model
         'category_name',
         'scheduled_test_id',
         'subtests',
+        'status',
         'created_by',
     ];
 

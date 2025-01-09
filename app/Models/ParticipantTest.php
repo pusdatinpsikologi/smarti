@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
 use Parables\Cuid\GeneratesCuid;
 
 class ParticipantTest extends Model
 {
-    use HasFactory, GeneratesCuid, SoftDeletes;
+    use HasFactory, GeneratesCuid, SoftDeletes, Notifiable;
 
     public static function cuidColumn(): string
     {
@@ -28,6 +29,7 @@ class ParticipantTest extends Model
         'city',
         'education',
         'major',
+        'created_by',
         'phone_number',
     ];
 
