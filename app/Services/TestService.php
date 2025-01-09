@@ -23,6 +23,7 @@ class TestService
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
+            ->orderBy('created_at', 'desc')
             ->get();
 
         $list_of_test = $test_query

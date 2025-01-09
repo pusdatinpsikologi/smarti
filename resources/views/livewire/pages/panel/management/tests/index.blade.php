@@ -52,6 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->list_of_test = $this->testService->getAllTests();
+
         $this->testCategories = $this->testCategoryService->getAllTestCategory($this->itemsPerPage);
         $this->list_of_component = $this->testComponentService->getAllTestComponent();
 
@@ -60,7 +61,10 @@ new #[Layout('layouts.app')] class extends Component {
                 'key' => 'test',
                 'label' => 'Tes Psikologi',
                 'icon' => 'list-todo-white',
-                'counter' => false,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'counter' => true,
+                'total_data' => count($this->list_of_test),
             ],
             (object) [
                 'key' => 'test-category',
@@ -135,6 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($this->tabSelected === 'test') {
             $this->list_of_test = $this->testService->getAllTests($query);
+            $this->tab[0]->total_data = count($this->list_of_test);
         }
 
         if ($this->tabSelected === 'test-category') {
