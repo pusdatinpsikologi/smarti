@@ -160,6 +160,10 @@ class MeasuringInstrumentService
             'instruction_title' => $formData->instructionTitle,
             'instruction_description' => $formData->instructionDescription,
             'sample_question_description' => $formData->sampleQuestionDescription,
+            'sample_question_choices' => $formData->sampleQuestionChoices,
+            'sample_question_attachment' => $formData->sampleQuestionAttachment,
+            'sample_question_literature_title' => $formData->sampleQuestionLiteratureTitle,
+            'sample_question_literature_content' => $formData->sampleQuestionLiteratureContent,
             'type' => $formData->questionType,
             'created_by' => Auth::user()->name,
         ]);

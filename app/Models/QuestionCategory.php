@@ -26,6 +26,9 @@ class QuestionCategory extends Model
         'instruction_attachment',
         'sample_question_description',
         'sample_question_attachment',
+        'sample_question_choices',
+        'sample_question_literature_title',
+        'sample_question_literature_content',
         'type',
         'created_by',
     ];
@@ -34,6 +37,7 @@ class QuestionCategory extends Model
         'instruction_description' => CleanHtml::class,
         'sample_question_description' => CleanHtml::class,
         'type' => QuestionType::class,
+        'sample_question_choices' => 'array',
     ];
 
     public function questions(): HasMany
