@@ -138,6 +138,7 @@ class PurchasedTestServices
 
         if ($company_id) {
             $new_purchased_test->companies()->attach($company_id, [
+                'voucher_status' => 'active',
                 'subtests' => $subtests,
                 'start_date' => $scheduled_test->start_date,
                 'end_date' => $scheduled_test->end_date,
@@ -147,6 +148,7 @@ class PurchasedTestServices
 
         if ($company_id === null) {
             $new_purchased_test->users()->attach($user_id, [
+                'voucher_status' => 'active',
                 'subtests' => $subtests,
                 'start_date' => $scheduled_test->start_date,
                 'end_date' => $scheduled_test->end_date,

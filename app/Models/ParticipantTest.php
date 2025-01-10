@@ -31,6 +31,7 @@ class ParticipantTest extends Model
         'major',
         'created_by',
         'phone_number',
+        'updated_by',
     ];
 
     public function purchasedTests(): BelongsToMany

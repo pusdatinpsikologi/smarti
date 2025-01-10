@@ -5,9 +5,12 @@ use Livewire\Attributes\Layout;
 use Illuminate\Http\Request;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestForGuestService;
+use App\Services\DateService;
+use App\DTO\Guest\UpdateParticipant;
 
 new #[Layout('layouts.guest')] class extends Component {
     protected $testServicesForGuest;
+    private $dateService;
 
     #[Locked]
     public string $test_id;
@@ -28,6 +31,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public function boot()
     {
         $this->testServicesForGuest = new MyTestForGuestService();
+        $this->dateService = new DateService();
     }
 
     public function mount()
@@ -36,6 +40,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->test_code = request()->query('test_code');
 
         $this->test = $this->testServicesForGuest->getTestById($this->test_id);
+        $this->getParticipantData();
     }
 
     public function rules()
@@ -51,9 +56,26 @@ new #[Layout('layouts.guest')] class extends Component {
         ];
     }
 
+    public function getParticipantData()
+    {
+        $this->name = $this->test->participant_name;
+        $this->email = $this->test->participant_email;
+        $this->gender = $this->test->participant_gender;
+        $this->birthdate = $this->test->participant_birthdate ?? '';
+    }
+
     public function goToTest()
     {
         $this->validate();
+
+        $updated_participant = new UpdateParticipant(
+            $this->birthdate,
+            $this->birthplace,
+            $this->education,
+            $this->major,
+        );
+
+        $this->testServicesForGuest->updateParticipant($this->test_id, $updated_participant);
 
         $this->redirectRoute(
             'guest/my-test/{id}/detail',
@@ -66,21 +88,21 @@ new #[Layout('layouts.guest')] class extends Component {
 <div class="m-auto w-[650px] max-w-[650px]">
     <div class="flex flex-col gap-6">
         <div class="flex flex-col items-center justify-center gap-2">
-            <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-[200px]" />
-            <div>
+            <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-[200px] rounded-xl" />
+            <div class="flex flex-col gap-2">
                 <p class="text-center text-xl font-bold">{{ $test->name }}</p>
                 <p>{{ $test->description }}</p>
             </div>
         </div>
         <div>
-            <p>Jadwal: {{ $test->start_date }}</p>
+            <p>Jadwal: {{ $this->dateService->getFormattedDates($test->start_date) }}</p>
             <p>Shift: {{ $test->shift }}</p>
-            <p>Jam: {{ $test->start_time }}</p>
+            <p>Jam: {{ $this->dateService->getFormattedTimes($test->start_date, $test->end_date) }}</p>
         </div>
-
         <div>
             <form class="flex flex-col gap-4" wire:submit="goToTest">
                 <p>Nomor Ujian: {{ $test_code }}</p>
+                <hr class="my-4" />
 
                 <div>
                     <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
@@ -193,7 +215,9 @@ new #[Layout('layouts.guest')] class extends Component {
                     </div>
                 </div>
 
-                <x-buttons.primary-button class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white">
+                <x-buttons.primary-button
+                    class="transtion-300 w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-slightly-dark-blue-ui"
+                >
                     {{ __('Kerjakan Tes') }}
                 </x-buttons.primary-button>
             </form>

@@ -161,7 +161,8 @@ class VoucherService
         $company_administrator = Auth::user()->company_id;
         $company_name = Auth::user()->companies->name;
 
-        $purchased_test_parent = PurchasedTest::whereCuid($purchased_test_parent_id)
+        $purchased_test_parent = PurchasedTest::with('vouchers')
+            ->whereCuid($purchased_test_parent_id)
             ->whereHas('companies', function ($query) use ($company_administrator) {
                 $query->where('company_id', $company_administrator);
             })
@@ -178,6 +179,7 @@ class VoucherService
 
                 $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
                     'company_id' => $company_administrator,
+                    'voucher_status' => $purchased_test_parent->vouchers->first()->pivot->voucher_status,
                     'subtests' => $purchased_test_parent->subtests,
                     'start_date' => $purchased_test_parent->start_date,
                     'end_date' => $purchased_test_parent->end_date,
@@ -185,8 +187,8 @@ class VoucherService
                 ]);
 
                 $new_participant_purchased_test = ParticipantPurchasedTest::where(
-                    'purchased_test_id',
-                    $purchased_test_parent->id
+                    'participant_test_id',
+                    $new_participant_test->id
                 )->first();
 
                 $new_participant_test->notify(
