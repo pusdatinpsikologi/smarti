@@ -106,7 +106,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <button
                                     @class([
                                         'w-full rounded-lg border bg-transparent px-[12px] py-[10px] text-sm font-medium',
-                                        'border-red-500 text-red-500' => $purchased_test->total_reedemed_voucher > 0,
+                                        'transition-300 border-red-500 text-red-500 hover:bg-red-200' => $purchased_test->total_reedemed_voucher > 0,
                                         'transition-300 border-blue-500 text-blue-500 hover:bg-blue-100' => $purchased_test->total_reedemed_voucher === 0,
                                     ])
                                 >
@@ -116,7 +116,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     @endif
 
                                     @if ($purchased_test->total_reedemed_voucher !== 0)
-                                            {{ $purchased_test->total_reedemed_voucher }}/{{ $purchased_test->total_voucher }}
+                                            {{ $purchased_test->total_available_voucher }}/{{ $purchased_test->total_voucher }}
                                     @endif
                                 </button>
                             </menu>

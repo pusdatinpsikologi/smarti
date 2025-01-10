@@ -39,10 +39,13 @@ class VoucherService
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
                     'total_voucher' => $purchase_test->quantity,
-                    'total_reedemed_voucher' => $purchase_test
-                        ->vouchers()
-                        ->wherePivot('voucher_status', 'reedemed')
-                        ->count(),
+                    'total_reedemed_voucher' =>
+                        $purchase_test->users()->wherePivot('voucher_status', 'redeemed')->count() +
+                        $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
+                    'total_available_voucher' =>
+                        $purchase_test->quantity -
+                        ($purchase_test->users()->wherePivot('voucher_status', 'redeemed')->count() +
+                            $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count()),
                     'total_participants' => $purchase_test->users->count() + $purchase_test->participantTests->count(),
                 ]
             )
@@ -137,6 +140,9 @@ class VoucherService
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
             'voucher_code' => $purchased_test_query->vouchers()->pluck('code')->first(),
             'total_voucher' => $purchased_test_query->vouchers()->pluck('quantity')->first(),
+            'total_reedemed_voucher' =>
+                $purchased_test_query->users()->wherePivot('voucher_status', 'redeemed')->count() +
+                $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
             'all_participants' => $participants,
         ];
     }

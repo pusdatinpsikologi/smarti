@@ -666,9 +666,9 @@ new #[Layout('layouts.app')] class extends Component {
                             Berlaku sampai :
                             {{ $this->dateService->getFormattedDates($purchased_test->end_date) }}
                         </li>
-                        <li class="flex items-center gap-x-2">
+                        <li class="flex items-center gap-x-2 font-medium text-blue-ui">
                             <x-icon-users />
-                            {{ $this->purchased_test->total_voucher }}
+                            {{ $this->purchased_test->total_reedemed_voucher }}/{{ $this->purchased_test->total_voucher }}
                             Peserta
                         </li>
                     </ul>
@@ -800,7 +800,8 @@ new #[Layout('layouts.app')] class extends Component {
                             type="file"
                             class="hidden"
                             accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                            wire:model="imported_data"
+                            wire:model="file"
+                            wire:change.debounce.750="extractData"
                             x-on:change="showModalImportParticipants = true"
                         />
                         {{ __('Tambah Peserta') }}
