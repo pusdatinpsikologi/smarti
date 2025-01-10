@@ -826,11 +826,142 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                                 <hr />
+
+                                @if ($instruction->sample_question_literature_title !== null && $instruction->sample_question_literature_content !== null)
+                                    <div>
+                                        <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+
+                                        <div class="flex flex-col gap-2 text-sm">
+                                            <p class="text-[#1F2937]">
+                                                <span class="font-medium">Judul Paragraf</span>
+                                                : {{ $instruction->sample_question_literature_title }}
+                                            </p>
+                                            <p class="text-[#1F2937]">
+                                                <span class="font-medium">Konten Paragraf</span>
+                                                : {!! $instruction->sample_question_literature_content !!}
+                                            </p>
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <div>
                                     <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
                                     <div class="question-desc">
                                         {!! $instruction->sample_question_description !!}
                                     </div>
+
+                                    @if ($instruction->sample_question_attachment !== null)
+                                        <div class="question-desc text-[#1F2937]">
+                                            <img
+                                                src="{{ $instruction->sample_question_attachment }}"
+                                                alt="image"
+                                                class="r h-fit w-52 object-cover"
+                                            />
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div>
+                                    @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
+                                        <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                                    @endif
+
+                                    @if ($instruction->sample_question_choices !== null)
+                                        @if ($this->questionType->value === 'Pilihan Ganda' || $this->questionType->value === 'Pilihan Ganda Bacaan')
+                                            <div
+                                                @class([
+                                                    'flex flex-wrap gap-3 gap-x-5 text-sm',
+                                                    'flex-col' => $instruction->sample_question_choices['items'][0]['text'] !== null,
+                                                ])
+                                            >
+                                                @foreach ($instruction->sample_question_choices['items'] as $item)
+                                                    @if ($item['text'] !== null)
+                                                        <div class="flex w-full gap-x-2">
+                                                            <div
+                                                                wire:key="choice-{{ $item['id'] }}"
+                                                                @class([
+                                                                    'text-sm',
+                                                                    'font-bold text-dark-green' => $item['checked'],
+                                                                ])
+                                                            >
+                                                                {{ ucfirst($item['text']) }}
+                                                            </div>
+                                                            <div>
+                                                                @if ($item['checked'])
+                                                                    <p class="rounded-full bg-smooth-green p-1">
+                                                                        <x-icon-check
+                                                                            class="h-3 w-3 text-tertiary-green"
+                                                                        />
+                                                                    </p>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    @endif
+
+                                                    @if ($item['text'] === null)
+                                                        <div class="flex flex-col gap-y-2">
+                                                            <div
+                                                                wire:key="{{ $item['id'] }}"
+                                                                class="{{ $item['checked'] ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                                            >
+                                                                <img
+                                                                    src="{{ $item['image_url'] }}"
+                                                                    alt="image"
+                                                                    class="h-14 w-14 rounded-lg object-cover"
+                                                                />
+                                                            </div>
+
+                                                            <div class="m-auto">
+                                                                @if ($item['checked'])
+                                                                    <p
+                                                                        class="h-fit w-fit rounded-full bg-smooth-green p-1"
+                                                                    >
+                                                                        <x-icon-check
+                                                                            class="h-5 w-5 text-tertiary-green"
+                                                                        />
+                                                                    </p>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        @if ($this->questionType->value === 'Essay')
+                                            <div class="flex h-fit w-full gap-2">
+                                                <div class="text-sm font-bold text-dark-green">
+                                                    @if (is_array($instruction->sample_question_choices['answer']))
+                                                        @foreach ($instruction->sample_question_choices['answer'] as $answer)
+                                                            {{ $answer }}
+                                                        @endforeach
+                                                    @endif
+
+                                                    @if (! is_array($instruction->sample_question_choices['answer']))
+                                                        {{ $instruction->sample_question_choices['answer'] }}
+                                                    @endif
+                                                </div>
+                                                <div class="my-auto rounded-full bg-smooth-green p-1">
+                                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                </div>
+                                            </div>
+                                        @endif
+
+                                        @if ($this->questionType->value === 'Most-Least' || $this->questionType->value === 'Skala Likert')
+                                            <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
+                                                <p class="text-[15px] font-bold">Item</p>
+
+                                                @foreach ($instruction->sample_question_choices['items'] as $item)
+                                                    <div
+                                                        wire:key="{{ $item['id'] }}"
+                                                        class="rounded-xl border border-slight-grey px-5 py-[13px]"
+                                                    >
+                                                        <p>{{ $item['text'] }}</p>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    @endif
                                 </div>
                                 <div class="flex w-full justify-end">
                                     <button

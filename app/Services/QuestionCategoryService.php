@@ -28,6 +28,10 @@ class QuestionCategoryService
                     'title' => $question_category->instruction_title,
                     'description' => $question_category->instruction_description,
                     'sample_question_description' => $question_category->sample_question_description,
+                    'sample_question_attachment' => $question_category->sample_question_attachment,
+                    'sample_question_choices' => $question_category->sample_question_choices,
+                    'sample_question_literature_title' => $question_category->sample_question_literature_title,
+                    'sample_question_literature_content' => $question_category->sample_question_literature_content,
                 ]
             )
             ->all();
