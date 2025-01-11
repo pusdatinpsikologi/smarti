@@ -3,7 +3,6 @@
 use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
-
 use App\Services\MyTestForGuestService;
 
 new #[Layout('layouts.guest')] class extends Component {
@@ -19,8 +18,10 @@ new #[Layout('layouts.guest')] class extends Component {
     public string $subtestId;
 
     public $test;
+    public $fullName;
     public $subtest;
     public $breadcrumbs = [];
+    public $is_use_camera;
 
     public function boot()
     {
@@ -30,14 +31,12 @@ new #[Layout('layouts.guest')] class extends Component {
     public function mount($id)
     {
         $this->test_id = $id;
-        $this->test = $this->testServicesForGuest->getTestById($this->test_id);
-
         $this->test_code = request()->query('test_code');
+        $this->test = $this->testServicesForGuest->getTestDetailById($this->test_id);
 
-        $this->subtest = $this->testServicesForGuest->getSubtestByOrder(
-            $this->test_id,
-            1, // always get the first subtest
-        );
+        $this->fullName = $this->test->participant_name;
+        $this->subtest = $this->test->subtests[0];
+        $this->is_use_camera = $this->test->is_use_camera;
 
         $this->subtestId = $this->subtest->id;
 
@@ -53,6 +52,14 @@ new #[Layout('layouts.guest')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+    }
+
+    #[On('camera-active')]
+    public function setCameraSettings()
+    {
+        if (! Session::has('is_camera_active')) {
+            Session::put('is_camera_active', true);
+        }
     }
 
     public function startTest()
@@ -86,7 +93,7 @@ new #[Layout('layouts.guest')] class extends Component {
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
 
         <figure
-            class="mx-auto mt-6 grid aspect-[3/2] w-3/5 place-items-center overflow-clip rounded-[10px] bg-gray-800"
+            class="mx-auto mt-6 grid aspect-video w-3/5 place-items-center overflow-clip rounded-[10px] bg-gray-800"
         >
             <video x-show="isCameraActive" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
             <x-icon-camera-off x-show="!isCameraActive" class="h-6 w-6 text-yellow-ui" />
@@ -130,7 +137,7 @@ new #[Layout('layouts.guest')] class extends Component {
     <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
         <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
         <p class="mt-8">
-            Dengan ini, saya menyatakan :
+            Dengan ini, saya {{ $fullName }} menyatakan :
             <br />
             <br />
             1. Saya mengerjakan tes secara bersungguh-sungguh dan jujur
@@ -161,7 +168,6 @@ new #[Layout('layouts.guest')] class extends Component {
                     id="agree_check"
                     type="checkbox"
                     class="cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
-                    x-bind:disabled="!isCameraActive"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>
             </label>
@@ -169,7 +175,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
             x-bind:disabled="!isAgree"
             wire:click="startTest"
         >
@@ -182,25 +188,25 @@ new #[Layout('layouts.guest')] class extends Component {
     <script>
         const videoPreview = document.getElementById('videoPreview');
         const startRecordingButton = document.getElementById('camera_check');
-        let mediaRecorder;
+
+        let stream;
 
         startRecordingButton.addEventListener('change', async () => {
             if (startRecordingButton.checked) {
                 try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
+                    stream = await navigator.mediaDevices.getUserMedia({
                         video: true,
                     });
 
                     videoPreview.srcObject = stream;
-                    mediaRecorder = new MediaRecorder(stream);
-
-                    mediaRecorder.start();
+                    $wire.dispatch('camera-active');
                 } catch (error) {
                     window.alert('Error starting recording:', error);
                 }
             } else {
-                if (mediaRecorder && mediaRecorder.state === 'recording') {
-                    mediaRecorder.stop();
+                if (stream) {
+                    const tracks = stream.getTracks();
+                    tracks.forEach((track) => track.stop());
                 }
             }
         });

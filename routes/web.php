@@ -25,29 +25,32 @@ Route::middleware('test-participants')->group(function () {
     Volt::route('guest/my-test/{id}/subtest/{subtestId}', 'pages.guest.my-test.subtest')->name(
         'guest/my-test/{id}/subtest/{subtestId}'
     );
+
+    Volt::route('guest/my-test/{id}/results', 'pages.guest.my-test.results')->name('guest/my-test/{id}/results');
+
+    Volt::route('guest/my-test/{id}/live-results', 'pages.guest.my-test.live-results')->name(
+        'guest/my-test/{id}/live-results'
+    );
+
+    Volt::route('guest/my-test/{id}/feedback', 'pages.guest.my-test.feedback')->name('guest/my-test/{id}/feedback');
+});
+
+Route::get('/private/{folder}/{filename}', function ($folder, $filename) {
+    $file_path = Storage::disk('private')->path($folder . '/' . $filename);
+    return response()->file($file_path);
+});
+
+Route::get('/private/{folder}/{subfolder}/{filename}', function ($folder, $subfolder, $filename) {
+    $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $filename);
+    return response()->file($file_path);
+});
+
+Route::get('/private/{folder}/{subfolder}/{section}/{filename}', function ($folder, $subfolder, $section, $filename) {
+    $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $section . '/' . $filename);
+    return response()->file($file_path);
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/private/{folder}/{filename}', function ($folder, $filename) {
-        $file_path = Storage::disk('private')->path($folder . '/' . $filename);
-        return response()->file($file_path);
-    });
-
-    Route::get('/private/{folder}/{subfolder}/{filename}', function ($folder, $subfolder, $filename) {
-        $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $filename);
-        return response()->file($file_path);
-    });
-
-    Route::get('/private/{folder}/{subfolder}/{section}/{filename}', function (
-        $folder,
-        $subfolder,
-        $section,
-        $filename
-    ) {
-        $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $section . '/' . $filename);
-        return response()->file($file_path);
-    });
-
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])
         ->name('dashboard');

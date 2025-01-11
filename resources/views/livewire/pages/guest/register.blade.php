@@ -39,7 +39,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->test_id = request()->query('test_id');
         $this->test_code = request()->query('test_code');
 
-        $this->test = $this->testServicesForGuest->getTestById($this->test_id);
+        $this->test = $this->testServicesForGuest->getMyTestById($this->test_id);
         $this->getParticipantData();
     }
 

@@ -1,0 +1,140 @@
+<div class="flex w-full items-center justify-center pt-24">
+    <div class="flex w-full flex-col items-center px-20">
+        <blockquote class="w-full flex-1 text-gray-800">
+            <br />
+            <div id="instruction" class="space-y-5"></div>
+            <div class="hidden">
+                {{ $this->question->description }}
+            </div>
+        </blockquote>
+
+        <div class="flex w-full flex-1 items-center justify-center gap-20">
+            <div class="flex w-52 max-w-52 items-center justify-center">
+                <div>
+                    <h3 class="text-base font-semibold text-[#374151]">Ketentuan</h3>
+                    <ol class="text-sm">
+                        <li>1 = Sangat Tidak Suka</li>
+                        <li>2 = Tidak Suka</li>
+                        <li>3 = Agak Tidak Suka</li>
+                        <li>4 = Agak Suka</li>
+                        <li>5 = Suka</li>
+                        <li>6 = Sangat Suka</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
+                    <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
+                        <p>
+                            Seberapa
+                            <b class="text-[#0369A1]">Suka</b>
+                            Anda dengan aktivitas ini
+                        </p>
+                    </div>
+                    <div class="flex w-[420px] max-w-[420px]">
+                        <div class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
+                            <p>1</p>
+                            <p>2</p>
+                            <p>3</p>
+                            <p>4</p>
+                            <p>5</p>
+                            <p>6</p>
+                        </div>
+                    </div>
+                </div>
+
+                @foreach ($this->question->choices->items as $key => $choice)
+                    <div class="mb-2 flex overflow-hidden rounded-xl border">
+                        <div
+                            wire:key="choice-{{ $choice->id }}"
+                            class="thin-scrollbar flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
+                        >
+                            {{ $choice->text }}
+                        </div>
+                        <div class="flex w-[420px]">
+                            <label
+                                for="like.{{ $choice->id }}"
+                                class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
+                            >
+                                @for ($index = 0; $index < 6; $index++)
+                                    <input
+                                        type="radio"
+                                        name="like.{{ $choice->id }}"
+                                        id="like.{{ $choice->id }}.{{ $index }}"
+                                        value="{{ $index + 1 }}"
+                                        wire:model.live="like.{{ $choice->item_code }}"
+                                        class="cursor-pointer"
+                                    />
+                                @endfor
+                            </label>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="fixed bottom-0 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"
+    >
+        <button
+            class="has-[:disabled]: rounded-lg bg-gray-200 px-[16px] py-[14px] text-[15px] font-semibold"
+            wire:click="moveToPreviousQuestion"
+        >
+            Sebelumnya
+        </button>
+        <fieldset class="text-center">
+            <p class="mb-[10px] text-sm font-semibold">Total soal {{ $this->totalQuestions ?? '' }}</p>
+
+            <livewire:components.selectbox-questions :questions="$questionList" :question-at="$questionAt" />
+        </fieldset>
+
+        <x-buttons.primary-button
+            type="button"
+            wire:loading.attr="disabled"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+            wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
+            :disabled="!$this->allInputsFilled"
+        >
+            {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}
+        </x-buttons.primary-button>
+    </div>
+
+    <div x-data="{ isModalOpen: $wire.entangle('isModalOpen') }">
+        <div
+            x-show="isModalOpen"
+            class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+        >
+            <div
+                class="rouded-xl flex w-1/3 flex-col gap-2 rounded-xl bg-white px-[50px] py-10 text-center"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-2xl font-bold">
+                    {{ __('Waktu pengerjaan :subtesName telah habis', ['subtesName' => $subtestName]) }}
+                </p>
+                <p>{{ __('Jawaban Anda telah tersimpan secara otomatis') }}</p>
+                <p id="waiting-text">
+                    {{ __('Tunggu Sebentar') }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@script
+    <script>
+        Livewire.on('redirect to test results', () => {
+            let counter = 5;
+            waitingText = document.getElementById('waiting-text');
+
+            const redirectionInterval = setInterval(() => {
+                waitingText.textContent = `Tunggu Sebentar ${counter--}`;
+                if (counter === 0) {
+                    clearInterval(redirectionInterval);
+                    $wire.submit();
+                }
+            }, 1000);
+        });
+    </script>
+@endscript

@@ -27,7 +27,7 @@ class ParticipantPurchasedTest extends Pivot
 
     public function testIntelligenceResult(): HasMany
     {
-        return $this->hasMany(IntelligenceTestResult::class, 'purchased_test_user_id');
+        return $this->hasMany(IntelligenceTestResult::class, 'participant_purchased_tests_id');
     }
 
     public function purchasedTest(): BelongsTo
@@ -42,11 +42,11 @@ class ParticipantPurchasedTest extends Pivot
 
     public function careerInterestTestResult(): HasMany
     {
-        return $this->hasMany(CareerInterestTestResult::class, 'purchased_test_user_id');
+        return $this->hasMany(CareerInterestTestResult::class, 'participant_purchased_tests_id');
     }
 
     public function testFeedback(): HasOne
     {
-        return $this->hasOne(TestFeedback::class, 'purchased_test_user_id');
+        return $this->hasOne(TestFeedback::class, 'participant_purchased_tests_id');
     }
 }

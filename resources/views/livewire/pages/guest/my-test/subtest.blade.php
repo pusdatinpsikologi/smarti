@@ -2,6 +2,7 @@
 
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,13 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public string $subtestName;
 
+    public $subtest;
+    public $testName;
+    public $subtestMeasuringInstrument;
+    public $is_use_camera = false;
+    public $subtest_duration = 0;
+    public $is_show_test_result = false;
+
     public function boot()
     {
         $this->testServicesForGuest = new MyTestForGuestService();
@@ -30,89 +38,171 @@ new #[Layout('layouts.guest')] class extends Component {
     {
         $this->test_id = $id;
         $this->subtestId = $subtestId;
-        $this->subtest = $this->testServicesForGuest->getSubtestById(
-            $id,
-            $this->subtestId,
-        );
-        $this->subtestName = $this->subtest->measuring_instrument;
+
+        $this->test = $this->testServicesForGuest->getTestById($this->test_id);
+        $this->testName = $this->test->name;
+        $this->is_show_test_result = $this->test->is_show_test_result;
+        $this->is_stream_ended = false;
+        $this->checkCameraSettings();
+
+        $this->subtest = array_values(
+            array_filter($this->test->subtests, function ($item) use ($subtestId) {
+                return $item->id === $subtestId;
+            }),
+        )[0];
+
+        $this->subtestOrder = $this->subtest->order;
+        $this->subtestName = $this->subtest->name;
+        $this->subtest_duration = $this->subtest->settings->duration * 60; // minute to second
+        $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
+    }
+
+    public function checkCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            $this->is_use_camera = Session::get('is_camera_active');
+        }
+    }
+
+    public function removeCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            Session::forget('is_camera_active');
+        }
+    }
+
+    #[On('stream already ended')]
+    public function turnOffCamera()
+    {
+        $this->removeCameraSettings();
+        $this->redirectRoute('my-test/{id}/results', [$this->test_id], navigate: true);
     }
 }; ?>
 
-<div class="relative flex h-screen max-h-screen flex-col">
-    <div
+<div class="relative flex h-screen max-h-screen flex-col bg-soft-blue-ui" id="fullscreen-container">
+    {{-- <input type="text" autofocus /> --}}
+    <!-- <div
         id="danger-overlayer"
         class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
-    ></div>
+    ></div> -->
     {{-- header --}}
-    <div
-        class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]"
-    >
-        <p class="text-sm font-semibold">Tes Intelegensi (IQ)</p>
-        <h2 class="font-quicksand text-3xl font-bold">
+    <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
+        <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
+        <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
             {{ $subtestName }}
         </h2>
     </div>
-    {{-- content --}}
-    <div class="flex h-screen max-h-screen flex-1">
-        {{-- camera & timer ui --}}
-
-        <div
-            class="fixed left-1/2 top-0 h-full -translate-x-1/2 pt-5 text-center"
-        >
-            <figure
-                class="grid aspect-[3/2] w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-200"
-            >
-                <video id="videoPreview" class="h-full w-full" autoplay></video>
+    <div class="flex h-screen max-h-screen flex-1" x-data="{ isUseCamera: $wire.entangle('is_use_camera') }">
+        <div class="fixed left-1/2 top-0 -translate-x-1/2 pt-2 text-center">
+            <figure class="grid aspect-video w-60 transform place-items-center overflow-hidden rounded-lg bg-gray-800">
+                <video x-show="isUseCamera" id="videoPreview" class="h-full w-full" autoplay></video>
+                <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
             </figure>
-
-            <div
-                id="clock"
-                class="relative mx-auto mt-5 flex w-fit transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-white px-1.5 py-1.5 text-center text-[12px] text-gray-800 shadow-sm"
-            >
-                <x-icon-timer />
-                <span id="timer" class="px-1 empty:px-0">00:00</span>
-                <input type="hidden" value="{{ 600 }}" />
+            <div class="relative mt-2">
+                <div
+                    id="clock"
+                    class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
+                >
+                    <x-icon-timer class="h-5 w-5" />
+                    <span id="timer" class="px-1 text-lg font-semibold empty:px-0">00:00</span>
+                    <input type="hidden" value="{{ $this->subtest_duration }}" />
+                </div>
+                @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
+                    <div class="absolute left-1/2 -z-10 h-screen border"></div>
+                @endif
             </div>
-            <div class="mx-auto h-full w-0 border bg-gray-200"></div>
         </div>
 
-        {{-- question --}}
-
-        @switch($subtestName)
+        @switch($subtestMeasuringInstrument)
             @case('Reading Comprehension')
-                <livewire:components.reading-comprehension-questions
+                <livewire:components.reading-comprehension-questions-guest
                     :test-id="$this->test_id"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
             @case('Working Memory')
-                <livewire:components.working-memory-questions
+                <livewire:components.working-memory-questions-guest
                     :test-id="$this->test_id"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
             @case('Quantitative')
-                <livewire:components.quantitative-questions
+                <livewire:components.quantitative-questions-guest
                     :test-id="$this->test_id"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
                 />
 
                 @break
             @case('Perceptual Speed')
-                <livewire:components.perceptual-speed-questions
+                <livewire:components.perceptual-speed-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
+                />
+
+                @break
+            @case('Induction')
+                <livewire:components.induction-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
+                />
+
+                @break
+            @case('Visualization')
+                <livewire:components.visualization-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                    :subtest-order="$this->subtestOrder"
+                />
+
+                @break
+            @case('Most-Like Ipsative-Activity preferences')
+                <livewire:components.ipsative-questions-guest
                     :test-id="$this->test_id"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                 />
 
                 @break
+            @case('Most-Like Ipsative-Occupation preferences')
+                <livewire:components.ipsative-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Likert Scale Normative-Activity Preferences & Perceived Competence')
+                <livewire:components.normative-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                />
+
+                @break
+            @case('Likert Scale Normative-Occupation Preferences')
+                <livewire:components.normative-occupation-questions-guest
+                    :test-id="$this->test_id"
+                    :subtest-id="$this->subtestId"
+                    :subtest="$this->subtest"
+                    :is_show_test_result="$this->is_show_test_result"
+                />
+
+                @break
             @default
-                <livewire:components.reading-comprehension-questions
+                <livewire:components.reading-comprehension-questions-guest
                     :test-id="$this->test_id"
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
@@ -121,7 +211,6 @@ new #[Layout('layouts.guest')] class extends Component {
     </div>
 </div>
 
-{{-- camera & timer script --}}
 @script
     <script>
         const HOUR = 3600;
@@ -134,18 +223,23 @@ new #[Layout('layouts.guest')] class extends Component {
 
         const clock = document.getElementById('clock');
         const timer = document.getElementById('timer');
-        const overlayer = document.getElementById('danger-overlayer');
+        //const overlayer = document.getElementById('danger-overlayer');
 
         const showTimer = (time, type) => {
-            const _timer = (x, y) =>  new Date(Second(time)).toISOString().substr(x, y);
+            const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
             return time < HOUR ? _timer(14, 5) : _timer(11, 8);
-        }
+        };
+
         const stopTimer = (timerInterval) => {
-            remainingTime <= 0 && clearInterval(timerInterval);
+            if (remainingTime <= 0) {
+            clearInterval(timerInterval);
+            $wire.dispatch('times up');
         }
+        };
+
         const timeLeftDisplay = (currentTime) => {
             timer.innerText = showTimer(currentTime);
-        }
+        };
 
         // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
         const timerDisplayInterval = setInterval(() => {
@@ -156,29 +250,50 @@ new #[Layout('layouts.guest')] class extends Component {
 
         // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
         // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
+        /*
         const displayOverlayer = (currentTime, lastTime) => {
             if (!timerDisplayInterval) return false;
             currentTime <= lastTime && overlayer.classList.toggle('hidden');
             currentTime <= lastTime && clock.classList.toggle('text-red-500');
-        }
-        const theLastOneMinuteInterval = setInterval(() => {
-            displayOverlayer(remainingTime, MINUTE);
-            stopTimer(theLastOneMinuteInterval);
-        }, Second(1 * SECOND));
-        const theLastTenSecondInterval = setInterval(() => {
-            displayOverlayer(remainingTime, 10 * SECOND);
-            stopTimer(theLastTenSecondInterval);
-        }, Second((1 / 10) * SECOND));
+        };
+        const theLastOneMinuteInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, MINUTE);
+                stopTimer(theLastOneMinuteInterval);
+            },
+            Second(1 * SECOND),
+        );
+        const theLastTenSecondInterval = setInterval(
+            () => {
+                displayOverlayer(remainingTime, 10 * SECOND);
+                stopTimer(theLastTenSecondInterval);
+            },
+            Second((1 / 10) * SECOND),
+        );
+        */
 
-        // ? SILAHKAN AKTIFKAN FITUR PEREKAM VIDEO BILA DIPERLUKAN
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test';
+        };
+
+        if ($wire.is_use_camera === false) {
+            return;
+        }
+
         const videoPreview = document.getElementById('videoPreview');
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: true
             });
             videoPreview.srcObject = stream;
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.start();
+
+            Livewire.on('stream ended', () => {
+                stream.getTracks().forEach((track) => track.stop());
+                $wire.dispatchSelf('stream already ended');
+            });
         } catch (error) {
             window.alert('Error starting recording:', error);
         }

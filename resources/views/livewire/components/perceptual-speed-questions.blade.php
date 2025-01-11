@@ -1,6 +1,6 @@
 <div class="flex w-full flex-nowrap gap-0 overflow-x-auto">
     <div class="m-auto w-full">
-        <img src="{{ $this->question->attachment }}" alt="Perceptual Spped question image" class="m-auto w-2/5" />
+        <img src="{{ $this->question->attachment }}" alt="Perceptual Speed question image" class="m-auto w-2/5" />
     </div>
 
     <div class="m-auto w-full pl-20 pr-10">
@@ -12,14 +12,14 @@
         <div class="mx-auto mt-[48px] flex h-fit w-[450px] flex-wrap gap-5">
             @foreach ($this->question->choices->items as $choice)
                 <label
-                    for="visualization-{{ $choice->id }}"
+                    for="perceptual-speed-{{ $choice->id }}"
                     wire:key="{{ $choice->id }}"
                     class="flex h-[130px] w-[130px] cursor-pointer select-none items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg has-[:checked]:border has-[:checked]:border-[#3F79C5] has-[:checked]:bg-[#E6F1FF]"
                 >
                     <input
                         type="radio"
-                        name="visualization"
-                        id="visualization-{{ $choice->id }}"
+                        name="perceptual-speed"
+                        id="perceptual-speed-{{ $choice->id }}"
                         value="{{ explode('.', basename($choice->image_url))[0] }}"
                         wire:model="selectedAnswer"
                         class="hidden"
@@ -28,7 +28,7 @@
                     <img
                         src="{{ $choice->image_url }}"
                         class="h-3/4 w-3/4 object-contain object-center mix-blend-multiply"
-                        alt="Visualization Image Options"
+                        alt="Perceptual Speed Image Options"
                     />
                 </label>
             @endforeach
@@ -53,7 +53,7 @@
         <x-buttons.primary-button
             type="button"
             wire:loading.attr="disabled"
-            class="hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
         >
             {{ $this->questionAt === $this->totalQuestions ? 'Submit' : 'Selanjutnya' }}

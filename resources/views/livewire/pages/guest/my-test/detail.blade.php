@@ -4,11 +4,12 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Illuminate\Http\Request;
-
+use App\Services\DateService;
 use App\Services\MyTestForGuestService;
 
 new #[Layout('layouts.guest')] class extends Component {
     private $testServicesForGuest;
+    private $dateService;
 
     #[Locked]
     public string $test_id;
@@ -22,15 +23,15 @@ new #[Layout('layouts.guest')] class extends Component {
     public function boot()
     {
         $this->testServicesForGuest = new MyTestForGuestService();
+        $this->dateService = new DateService();
     }
 
     public function mount($id)
     {
         $this->test_id = $id;
-        $this->test = $this->testServicesForGuest->getTestById($this->test_id);
+        $this->test = $this->testServicesForGuest->getTestDetailById($this->test_id);
         $this->test_code = request()->query('test_code');
-
-        $this->listOfSubtest = $this->testServicesForGuest->getAllSubtestbyTestId($this->test_id);
+        $this->listOfSubtest = $this->test->subtests;
     }
 
     public function next()
@@ -53,8 +54,12 @@ new #[Layout('layouts.guest')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
-                <img src="/private/thumbnails/IQ-test.jpg/" alt="Thumbnail - Test Intelegensi (IQ)" />
+                <source media="(width >= 0px)" srcset="{{ $this->test->thumbnail }}" />
+                <img
+                    src="{{ $this->test->thumbnail }}"
+                    alt="Thumbnail - {{ $this->test->name }}"
+                    class="rounded-xl object-cover"
+                />
             </picture>
         </figure>
 
@@ -65,14 +70,14 @@ new #[Layout('layouts.guest')] class extends Component {
                 @foreach ($this->listOfSubtest as $item)
                     <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
-                        {{ $item->measuring_instrument }}
+                        {{ $item->name }}
                     </li>
                 @endforeach
             </ul>
 
             <dt class="font-semibold">Total Waktu</dt>
 
-            <dd>± 50 menit - 1 jam</dd>
+            <dd>± {{ $this->test->duration }} menit</dd>
         </dl>
     </article>
 
@@ -82,10 +87,7 @@ new #[Layout('layouts.guest')] class extends Component {
             <hr class="w-full" />
         </h4>
         <p>
-            Tes psikologi adalah prosedur yang digunakan untuk mengukur dan mengevaluasi berbagai aspek psikologi
-            seseorang, seperti kognisi, emosi, kepribadian, sikap, perilaku, dan fungsi mental lainnya. Tujuan dari tes
-            ini adalah untuk mendapatkan informasi yang tidak bias tentang karakteristik dan potensi psikologis
-            seseorang sehingga mereka dapat lebih memahami diri mereka lebih baik.
+            {{ $this->test->description }}
         </p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Jadwal Tes
@@ -94,11 +96,13 @@ new #[Layout('layouts.guest')] class extends Component {
         <blockquote class="inline-flex gap-x-5">
             <p class="inline-flex items-center">
                 <x-icon-calendar-check class="h-4 w-4" />
-                <span class="ml-2">19 Agustus 2024</span>
+                <span class="ml-2">{{ $this->dateService->getFormattedDates($this->test->start_time) }}</span>
             </p>
             <p class="inline-flex items-center">
                 <x-icon-clock-5 class="h-4 w-4" />
-                <span class="ml-2">09.00 - 10.00 WIB</span>
+                <span class="ml-2">
+                    {{ $this->dateService->getFormattedTimes($this->test->start_time, $this->test->end_time) }}
+                </span>
             </p>
             <span class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue">Shift 1</span>
         </blockquote>
@@ -107,7 +111,10 @@ new #[Layout('layouts.guest')] class extends Component {
             <hr class="w-full" />
         </h4>
         <x-technical-implementation />
-        <x-buttons.primary-button wire:click="next" class="bg-blue-ui px-4 py-2 text-white">
+        <x-buttons.primary-button
+            wire:click="next"
+            class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+        >
             Lanjut
         </x-buttons.primary-button>
     </article>

@@ -21,6 +21,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public array $allSubtest;
     public $subtest;
     public $breadcrumbs = [];
+    public $is_use_camera = false;
 
     public function boot()
     {
@@ -30,12 +31,18 @@ new #[Layout('layouts.guest')] class extends Component {
     public function mount($id, $subtestId)
     {
         $this->testId = $id;
-        $this->test = $this->testServicesForGuest->getTestById($this->testId);
+        $this->test = $this->testServicesForGuest->getTestDetailById($this->testId);
         $this->test_code = request()->query('test_code');
 
         $this->subtestId = $subtestId;
-        $this->allSubtest = $this->testServicesForGuest->getAllSubtestbyTestId($this->testId);
-        $this->subtest = $this->testServicesForGuest->getSubtestById($id, $this->subtestId);
+        $this->allSubtest = $this->test->subtests;
+        $this->subtest = array_values(
+            array_filter($this->allSubtest, function ($item) use ($subtestId) {
+                return $item->id === $subtestId;
+            }),
+        )[0];
+
+        $this->checkCameraSettings();
 
         $this->breadcrumbs = [
             (object) [
@@ -51,8 +58,16 @@ new #[Layout('layouts.guest')] class extends Component {
         ];
     }
 
+    public function checkCameraSettings()
+    {
+        if (Session::has('is_camera_active')) {
+            $this->is_use_camera = Session::get('is_camera_active');
+        }
+    }
+
     public function startTest()
     {
+        $this->testServicesForGuest->startActualTest($this->testId);
         $this->redirectRoute(
             'guest/my-test/{id}/subtest/{subtestId}',
             [$this->testId, $this->subtestId, 'test_code' => $this->test_code],
@@ -73,7 +88,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
 <section
     x-data="{ isEnsure: false }"
-    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 p-10"
+    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui p-10"
     :class="isEnsure && 'overflow-hidden max-h-screen'"
 >
     <div class="absolute right-0 top-0 z-10 h-full w-full bg-white/30 backdrop-blur-md" x-show="isEnsure"></div>
@@ -86,7 +101,7 @@ new #[Layout('layouts.guest')] class extends Component {
         </button>
 
         <div
-            class="bg-soft-yellow text-medium-chocolate -mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8]"
+            class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
         >
             <x-icon-alert-triangle />
         </div>
@@ -97,7 +112,7 @@ new #[Layout('layouts.guest')] class extends Component {
             Apakah Anda yakin menjalankan “
             <strong class="font-semibold text-gray-800">
                 {{ $test->name }} -
-                {{ $this->subtest->measuring_instrument }}
+                {{ $this->subtest->name }}
             </strong>
             ” ?
         </p>
@@ -109,7 +124,7 @@ new #[Layout('layouts.guest')] class extends Component {
             </dd>
             <dd class="inline-flex items-center">
                 <x-icon-check class="mr-2 h-6 w-6" />
-                Waktu test ± 50 menit - 1 jam
+                Waktu test ± {{ $this->test->duration }} menit
             </dd>
             <dd class="inline-flex items-center">
                 <x-icon-check class="mr-2 h-6 w-6" />
@@ -118,12 +133,15 @@ new #[Layout('layouts.guest')] class extends Component {
         </dl>
 
         <div class="mt-5">
-            <button class="rounded-lg border px-4 py-2 shadow-text-input" x-on:click="isEnsure = false">
+            <button
+                class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
+                x-on:click="isEnsure = false"
+            >
                 Batal
             </button>
 
             <x-buttons.primary-button
-                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
+                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
                 wire:click="startTest"
             >
                 Ya, Mulai
@@ -138,27 +156,29 @@ new #[Layout('layouts.guest')] class extends Component {
     </blockquote>
 
     <article
+        x-data="{ isUseCamera: $wire.entangle('is_use_camera') }"
         class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
     >
-        <figure class="mx-auto grid aspect-[3/2] w-full place-items-center overflow-clip rounded-[10px] bg-gray-800">
-            <video id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+        <figure class="mx-auto grid aspect-video place-items-center overflow-clip rounded-[10px] bg-gray-800">
+            <video x-show="isUseCamera" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+            <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
         </figure>
 
         <dl>
             <dt class="mt-5 text-nowrap text-base font-semibold">Total Waktu</dt>
-            <dd class="mt-4 text-base font-normal">± 50 menit - 1 jam</dd>
+            <dd class="mt-4 text-base font-normal">{{ $this->test->duration }} Menit</dd>
         </dl>
 
         <ul class="mt-8">
-            @foreach ($this->allSubtest as $item)
+            @foreach ($this->allSubtest as $subtest)
                 <li class="flex">
                     <hgroup class="flex flex-col items-center">
                         <div class="grid place-items-center p-2.5">
                             <span
                                 @class([
                                     'h-2 w-2 rounded-full',
-                                    'bg-badge-blue' => $this->subtestId == $item->id,
-                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $item->id,
+                                    'bg-badge-blue' => $this->subtestId == $subtest->id,
+                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $subtest->id,
                                 ])
                             ></span>
                         </div>
@@ -168,14 +188,17 @@ new #[Layout('layouts.guest')] class extends Component {
                         <h6
                             @class([
                                 'mt-1 font-semibold',
-                                'text-badge-blue' => $this->subtestId == $item->id,
+                                'text-badge-blue' => $this->subtestId == $subtest->id,
                             ])
                         >
-                            {{ $item->measuring_instrument }}
+                            {{ $subtest->name }}
                         </h6>
 
-                        @if ($this->subtestId == $item->id)
-                            <p class="mt-1 text-secondary-gray">15 Soal - 10 menit</p>
+                        @if ($this->subtestId == $subtest->id)
+                            <p class="mt-1 text-secondary-gray">
+                                {{ $subtest->settings->number_of_questions }} Soal -
+                                {{ $subtest->settings->duration }} menit
+                            </p>
                         @endif
                     </blockquote>
                 </li>
@@ -184,25 +207,18 @@ new #[Layout('layouts.guest')] class extends Component {
     </article>
 
     <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
-        <h4 class="text-nowrap font-semibold">Petunjuk Umum</h4>
-        <p class="mt-8 w-10/12 text-sm">
-            Kesamaan mengukur pemikiran logis, pembentukan konsep verbal dan penalaran abstrak verbal. Dua objek atau
-            konsep yang serupa tetapi berbeda disajikan, dan siswa diminta untuk menceritakan persamaan atau
-            perbedaannya.
-            <br />
-            <br />
-            Kesamaan adalah sub-tes inti Pemahaman Verbal tanpa batas waktu.
-        </p>
+        <h4 class="text-nowrap font-semibold">
+            {{ $this->subtest->instruction_title }}
+        </h4>
+        <div class="mt-8 text-sm">
+            {!! $this->subtest->instruction_description !!}
+        </div>
 
         <h5 class="text-nowrap font-semibold">Contoh</h5>
         <blockquote class="relative space-y-4 rounded-xl border bg-white p-5 shadow-text-input">
             <p class="mt-0 text-sm text-secondary-gray">
                 Bagaimana kemarahan dan kegembiraan serupa?
-                <span
-                    class="absolute right-5 rounded-full border border-badge-outline-blue px-4 py-2 text-badge-outline-blue"
-                >
-                    1 Poin
-                </span>
+                <x-badge name="1 Poin" class="absolute right-5 px-3 py-1" />
             </p>
             <label
                 for="answer_1"
@@ -261,7 +277,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="select-none px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="transition-300 select-none bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test
@@ -272,11 +288,21 @@ new #[Layout('layouts.guest')] class extends Component {
 @script
     <script>
         const videoPreview = document.getElementById('videoPreview');
+
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.pushState(null, null, location.href);
+            alert('Back button is disabled on this page.');
+            window.location.href = '/my-test';
+        };
+
+        if ($wire.is_use_camera  === false) {
+            return;
+        }
+
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ video: true });
             videoPreview.srcObject = stream;
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.start();
         } catch (error) {
             window.alert('Error starting recording:', error);
         }

@@ -34,4 +34,9 @@ class TestFeedback extends Model
     {
         return $this->belongsTo(PurchasedTestUser::class, 'purchased_test_user_id');
     }
+
+    public function participantPurchasedTest(): BelongsTo
+    {
+        return $this->belongsTo(ParticipantPurchasedTest::class, 'participant_purchased_tests_id');
+    }
 }

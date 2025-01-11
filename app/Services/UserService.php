@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTO\Users\CreateUser;
 use App\DTO\Users\UpdateUser;
 use App\Models\User;
+use DateTime;
 use Illuminate\Database\Concerns\TValue;
 use Illuminate\Support\Facades\Auth;
 
@@ -75,7 +76,8 @@ class UserService
 
     public function getParticipantAge($birthdate): int
     {
-        $yearOfBirth = (int) $birthdate->format('Y');
+        $birthdate_object = new DateTime($birthdate);
+        $yearOfBirth = $birthdate_object->format('Y');
         $userAge = date('Y') - $yearOfBirth;
 
         return $userAge;

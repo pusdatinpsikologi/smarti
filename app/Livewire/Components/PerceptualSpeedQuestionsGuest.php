@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Livewire\Components;
+
+use App\Services\IntelligenceTestGuestService;
+use Illuminate\Support\Facades\Session;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class PerceptualSpeedQuestionsGuest extends Component
+{
+    #[Locked]
+    public string $test_code;
+
+    public $question;
+
+    public string $answer;
+
+    public $selectedAnswer;
+
+    public $totalQuestions;
+
+    public $questionList;
+    public $questionsParagraph;
+
+    public $questionAt;
+    public $currentQuestionId;
+    private $intelligenceTestService;
+
+    public $subtest;
+    public $subtestName;
+
+    public string $subtestId;
+    public string $testId;
+    public int $subtestOrder;
+
+    public $isModalOpen = false;
+
+    public function boot()
+    {
+        $this->intelligenceTestService = new IntelligenceTestGuestService();
+    }
+
+    public function mount()
+    {
+        $this->test_code = request()->query('test_code');
+        $this->questionAt = 1;
+
+        // atur ulang index array dari 1, bukan dari 0
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+
+        $this->question = $this->questionList[$this->questionAt];
+
+        $this->subtestName = $this->subtest->name;
+        $this->totalQuestions = $this->subtest->settings->number_of_questions;
+
+        $this->currentQuestionId = $this->question->id;
+
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+    }
+
+    public function moveToPreviousQuestion()
+    {
+        $this->questionAt = max(1, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+    }
+
+    #[On('select question')]
+    public function selectQuestion(int $value)
+    {
+        $this->questionAt = $value;
+        $this->question = $this->questionList[$this->questionAt];
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+    }
+
+    public function getLatestSubtest($updated_subtest)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt + 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
+    public function answerTheQuestion()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            if ($this->selectedAnswer === null) {
+                $array_of_answer = null;
+            } else {
+                $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            }
+        }
+
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $array_of_answer
+        );
+
+        $this->getLatestSubtest($updated_subtest);
+    }
+
+    public function moveToNextQuestion()
+    {
+        $this->answerTheQuestion();
+        $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+    }
+
+    #[On('times up')]
+    public function openModal()
+    {
+        $this->isModalOpen = true;
+        $this->dispatch('redirect to test results');
+    }
+
+    public function submit()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
+        $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $array_of_answer ?? []
+        );
+
+        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
+
+        if (Session::has('is_camera_active')) {
+            $this->dispatch('stream ended');
+        } else {
+            $this->redirectRoute(
+                'guest/my-test/{id}/live-results',
+                [$this->testId, 'test_code' => $this->test_code],
+                navigate: true
+            );
+        }
+    }
+
+    public function render()
+    {
+        return view('livewire.components.perceptual-speed-questions-guest');
+    }
+}

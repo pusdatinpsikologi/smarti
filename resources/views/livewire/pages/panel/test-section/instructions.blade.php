@@ -27,7 +27,6 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function mount($id, $subtestId)
     {
-        $isModalOpen = false;
         $this->testId = $id;
         $this->test = $this->testServices->getTestDetailById($this->testId);
         $this->subtestId = $subtestId;
@@ -130,7 +129,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             </button>
 
             <x-buttons.primary-button
-                class="hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input"
+                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
                 wire:click="startTest"
             >
                 Ya, Mulai
@@ -266,7 +265,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="hover:bg-slightly-dark-blue-ui select-none bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
+            class="select-none bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
             x-on:click="isEnsure = true"
         >
             Mulai Test
