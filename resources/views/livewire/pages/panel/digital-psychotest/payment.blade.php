@@ -122,7 +122,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </h1>
                         <p class="text-sm font-normal text-secondary-gray">Kode Tes : {{ $test->code }}</p>
                     </div>
-                    <div class="" wire:click="setFavoriteTest('{{ $test->id }}')">
+                    <div>
                         <x-bookmark-svg
                             stroke="#1982D2"
                             fill="{{ $test->is_favorite ? '#1982D2' : 'none' }}"
@@ -132,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
                 <div class="flex w-full items-center gap-x-4">
-                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                    <p class="text-xs font-normal">Subtes</p>
                     <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
 
@@ -175,7 +175,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 items-end justify-between gap-2 font-bold">
                     <button
                         x-on:click="isDetailModalOpen = !isDetailModalOpen"
-                        class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                        class="transition-300 h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                     >
                         Detil Tes
                     </button>
@@ -186,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article
         id="detail-modal"
-        class="absolute left-0 top-0 z-10 hidden h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden h-screen w-full place-items-center bg-black/30"
         x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
         x-show="isDetailModalOpen"
     >
@@ -208,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
                             <li
-                                class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2 text-sm"
+                                class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
                                 wire:key="{{ $subtest->id }}"
                             >
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
@@ -219,7 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div>
                         <dt class="font-semibold">Total Waktu</dt>
-                        <dd>{{ $test->duration }} menit</dd>
+                        <dd>± {{ $test->duration }} menit</dd>
                     </div>
                 </dl>
             </div>
@@ -343,15 +343,17 @@ new #[Layout('layouts.app')] class extends Component {
                     class="absolute left-0 top-0 z-10 flex h-full w-full"
                     x-on:click="
                         showDetail = ! showDetail
-                        event.target.parentNode.style.maxHeight = showDetail
+                        event.target.parentNode.style.maxHeight = ! showDetail
                             ? event.target.nextElementSibling.offsetHeight +
                               event.target.nextElementSibling.nextElementSibling.offsetHeight +
                               'px'
                             : event.target.nextElementSibling.offsetHeight + 'px'
                     "
                 ></button>
+
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
                     <p>Cara Bayar</p>
+
                     <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
                         <i
                             class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
@@ -360,91 +362,15 @@ new #[Layout('layouts.app')] class extends Component {
                         <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
                     </span>
                 </dt>
-                <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
-                    <nav class="mx-auto flex w-full max-w-md flex-row justify-center gap-x-2.5 border-b-2">
-                        <a
-                            href=""
-                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-blue-ui px-4 py-2 text-center text-sm font-medium text-blue-ui"
-                        >
-                            ATM
-                        </a>
-                        <a
-                            href=""
-                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
-                        >
-                            Mobile
-                        </a>
-                        <a
-                            href=""
-                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
-                        >
-                            KlikBCA
-                        </a>
-                        <a
-                            href=""
-                            class="-mb-0.5 basis-full text-nowrap border-b-2 border-transparent px-4 py-2 text-center text-sm font-medium text-gray-800"
-                        >
-                            Setor Tunai
-                        </a>
-                    </nav>
-
-                    <ul class="text-sm text-gray-800">
-                        <br />
-                        <p class="text-gray-500">Pembayaran BCA Virtual Account dengan ATM BCA</p>
-                        <br />
-
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>Pilih menu Transaksi Lainnya > Transfer > ke Rekening BCA Virtual Account.</span>
-                            <br />
-                            <i class="text-gray-500">
-                                Select the Other Transactions > Transfer > to BCA Virtual Account menu.
-                            </i>
-                        </li>
-                        <br />
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>Masukkan nomor BCA Virtual Account</span>
-                            <br />
-                            <i class="text-gray-500">Enter the BCA Virtual Account number</i>
-                        </li>
-                        <br />
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>
-                                Di halaman konfirmasi, pastikan detail pembayaran sudah sesuai seperti No VA, Nama,
-                                Perus/Produk dan Total Tagihan.
-                            </span>
-                            <br />
-                            <i class="text-gray-500">
-                                On the confirmation page, make sure the payment details are correct such as VA Number,
-                                Name, Company/Product and Total Bill.
-                            </i>
-                        </li>
-                        <br />
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>Pastikan nama kamu dan Total Tagihannya benar.</span>
-                            <br />
-                            <i class="text-gray-500">Make sure your name and Billing Total are correct.</i>
-                        </li>
-                        <br />
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>Jika sudah benar, klik Ya.</span>
-                            <br />
-                            <i class="text-gray-500">If correct, click Yes.</i>
-                            <br />
-                        </li>
-                        <br />
-                        <li class="ml-4 list-outside list-decimal">
-                            <span>Simpan struk transaksi sebagai bukti pembayaran.</span>
-                            <br />
-                            <i class="text-gray-500">Save the transaction receipt as proof of payment.</i>
-                        </li>
-                        <br />
-                    </ul>
-                </div>
+                <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8"></div>
             </menu>
         </dl>
 
         <div class="p-5">
-            <x-buttons.primary-button wire:click="checkPayment" class="bg-blue-ui px-4 py-3.5 text-white">
+            <x-buttons.primary-button
+                wire:click="checkPayment"
+                class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+            >
                 Cek Status Pembayaran
             </x-buttons.primary-button>
         </div>

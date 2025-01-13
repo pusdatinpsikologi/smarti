@@ -12,7 +12,11 @@ class CreateInvoice
         public string $due_date,
         public string $active_date,
         public int $amount,
-        public string $description
+        public string $description,
+        public string $batch_id,
+        public string $payment_method,
+        public string $virtual_account,
+        public string $bill_id
     ) {
     }
 }

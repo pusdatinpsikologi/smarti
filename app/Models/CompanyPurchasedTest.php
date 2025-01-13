@@ -39,4 +39,9 @@ class CompanyPurchasedTest extends Pivot
     {
         return $this->hasMany(TestPayment::class, 'company_purchased_test_id');
     }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'company_purchased_test_id');
+    }
 }

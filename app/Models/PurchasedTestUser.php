@@ -65,4 +65,9 @@ class PurchasedTestUser extends Pivot
     {
         return $this->hasMany(TestPayment::class, 'purchased_test_user_id');
     }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'purchased_test_user_id');
+    }
 }

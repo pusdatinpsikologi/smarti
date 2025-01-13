@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -27,6 +28,10 @@ class Invoice extends Model
         'created_by',
         'updated_by',
         'transaction_code',
+        'batch_id',
+        'payment_method',
+        'virtual_account',
+        'bill_id',
     ];
     /**
      * @return HasMany<TestPayment,Invoice>
@@ -34,5 +39,15 @@ class Invoice extends Model
     public function testPayments(): HasMany
     {
         return $this->hasMany(TestPayment::class);
+    }
+
+    public function purchasedTestUser(): BelongsTo
+    {
+        return $this->belongsTo(PurchasedTestUser::class, 'purchased_test_user_id');
+    }
+
+    public function companyPurchasedTest(): BelongsTo
+    {
+        return $this->belongsTo(CompanyPurchasedTest::class, 'company_purchased_test_id');
     }
 }

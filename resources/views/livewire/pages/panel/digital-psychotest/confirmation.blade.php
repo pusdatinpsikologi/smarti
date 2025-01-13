@@ -133,6 +133,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->quantity,
             $this->selected_merchant,
             $this->totalAmount,
+            $this->test->name,
+            $this->selected_merchant,
         );
 
         if ($purchased_test_response === 'Payment Failed!') {
@@ -422,7 +424,7 @@ new #[Layout('layouts.app')] class extends Component {
             </button>
             <x-buttons.primary-button
                 disabled="{{$selected_merchant == null}}"
-                class="hover:bg-slightly-dark-blue-ui block bg-blue-ui px-6 py-3.5 text-white"
+                class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
                 type="button"
                 wire:click="pay"
             >
