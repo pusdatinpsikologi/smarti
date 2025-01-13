@@ -173,6 +173,10 @@ class MeasuringInstrumentService
             'title' => $new_instruction->instruction_title,
             'description' => $new_instruction->instruction_description,
             'sample_question_description' => $new_instruction->sample_question_description,
+            'sample_question_choices' => $new_instruction->sample_question_choices,
+            'sample_question_attachment' => $new_instruction->sample_question_attachment,
+            'sample_question_literature_title' => $new_instruction->sample_question_literature_title,
+            'sample_question_literature_content' => $new_instruction->sample_question_literature_content,
         ];
     }
 

@@ -473,7 +473,8 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[15px] font-bold">Contoh Soal</p>
                         <div class="question-desc">
                             {!! $selectedInstructions->sample_question_description !!}
-                            @if ($selectedInstructions->sample_question_attachment !== null)
+
+                            @if (isset($selectedInstructions->sample_question_attachment))
                                 <div class="question-desc text-[#1F2937]">
                                     <img
                                         src="{{ $selectedInstructions->sample_question_attachment }}"
@@ -490,7 +491,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
                         @endif
 
-                        @if ($selectedInstructions->sample_question_choices !== null)
+                        @if (isset($selectedInstructions->sample_question_choices))
                             @if ($this->questionType->value === 'Pilihan Ganda' || $this->questionType->value === 'Pilihan Ganda Bacaan')
                                 <div
                                     @class([
