@@ -271,7 +271,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        $this->validate();
+        $this->validateOnly('measuringInstrumentName');
 
         $this->selectedQuestionIds = array_map(function ($item) {
             return $item->id;
