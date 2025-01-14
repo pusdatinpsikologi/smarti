@@ -51,4 +51,14 @@ class Invoice extends Model
     {
         return $this->belongsTo(CompanyPurchasedTest::class, 'company_purchased_test_id');
     }
+
+    public function companyTestPackage(): BelongsTo
+    {
+        return $this->belongsTo(CompanyTestPackage::class, 'company_test_package_id');
+    }
+
+    public function packageTestUser(): BelongsTo
+    {
+        return $this->belongsTo(PackageTestUser::class, 'package_test_user_id');
+    }
 }

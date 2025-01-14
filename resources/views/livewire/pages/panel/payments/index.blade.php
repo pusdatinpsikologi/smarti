@@ -36,10 +36,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->B2B_roles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
         $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
         $this->list_of_paid_test = $this->B2B_roles
-            ? $this->testPaymentService->getAllCompanyPurchasedTest('paid')
+            ? array_filter($this->list_of_test, function ($item) {
+                return $item->status === 'paid';
+            })
             : [];
         $this->list_of_provisioned_test = $this->B2B_roles
-            ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned')
+            ? array_filter($this->list_of_test, function ($item) {
+                return $item->status === 'provisioned';
+            })
             : [];
 
         $this->tab = [
@@ -154,7 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
                     style="background-image: url('{{ $item->thumbnail }}')"
                 >
                     <x-badge
-                        name="{{$item->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                        name="{{$item->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                         @class([
                             'absolute right-2 top-2 ',
                             'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid',
@@ -190,13 +194,21 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
                             <p class="text-[13px] font-medium">
-                                {{ $this->dateService->getFormattedDates($item->start_time) }}
+                                @if (isset($item->start_time))
+                                    {{ $this->dateService->getFormattedDates($item->start_time) }}
+                                @else
+                                    -
+                                @endif
                             </p>
                         </div>
                         <div class="">
                             <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
                             <p class="text-[13px] font-medium">
-                                {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
+                                @if (isset($item->start_time))
+                                    {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
+                                @else
+                                    -
+                                @endif
                             </p>
                         </div>
                         <div class="">
@@ -213,20 +225,32 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
-                        <div class="">
-                            <p class="text-xl font-semibold text-blue-ui">@currency($item->amount)</p>
+                        <div>
+                            <p class="text-xl font-semibold text-blue-ui">
+                                @if (isset($item->amount))
+                                    @currency($item->amount)
+                                @else
+                                    @currency(0)
+                                @endif
+                            </p>
                             <p class="text-[9px] italic text-secondary-gray">Termasuk Ppn 10%</p>
                         </div>
-                        <button
-                            class="rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui"
+
+                        <x-buttons.primary-button
+                            type="button"
                             wire:click="modalHandler('test_detail' , '{{ $item->id }}')"
+                            disabled="{{$item->is_package ? true: false }}"
+                            class="transition-300 rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui hover:bg-blue-200"
                         >
-                            Detil Tes
-                        </button>
+                            {{ __('Detil Tes') }}
+                        </x-buttons.primary-button>
                     </div>
                     <div class="h-[1px] w-full bg-soft-grey"></div>
                     <p
-                        class="w-full cursor-pointer text-center text-[12px] font-medium underline"
+                        @class([
+                            'w-full cursor-pointer text-center text-[12px] font-medium underline',
+                            'pointer-events-none' => $item->is_package,
+                        ])
                         wire:click="modalHandler('transaction_detail' , '{{ $item->id }}')"
                     >
                         Detail Transaksi
@@ -238,7 +262,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->detailModalState)
         <div
-            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30"
             wire:click="modalHandler()"
         >
             <div
@@ -316,7 +340,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge
-                                name="{{$this->modalData->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                                name="{{$this->modalData->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                                 @class([
                                     'm-auto',
                                     'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid',
@@ -365,7 +389,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>
-                                {{-- <p class="text-sm font-medium">4243324</p> --}}
+                                <p class="text-sm font-medium">{{ $this->modalData->virtual_account }}</p>
                             </div>
 
                             @if ($this->modalData->status = 'paid')
@@ -374,7 +398,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         Tanggal Pembayaran
                                     </p>
                                     <p class="text-sm font-medium">
-                                        {{ date_format(new DateTime($this->modalData->payment_date), 'd/m/y') }}
+                                        @if (isset($this->modalData->payment_date))
+                                            {{ date_format(new DateTime($this->modalData->payment_date), 'd/m/y') }}
+                                        @else
+                                            -
+                                        @endif
                                     </p>
                                 </div>
                             @else
@@ -411,7 +439,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 </li>
                                 <li class="flex justify-between border-b-0 bg-[#F8FAFC] px-[16px] py-3 font-bold">
                                     <p>Total Bayar</p>
-                                    <p class="text-[20px] text-blue-ui">@currency($this->modalData->amount)</p>
+                                    <p class="text-[20px] text-blue-ui">
+                                        @if (isset($this->modalData->amount))
+                                            @currency($this->modalData->amount)
+                                        @else
+                                            @currency(0)
+                                        @endif
+                                    </p>
                                 </li>
                             </ul>
                             <div class="flex w-full items-end justify-end font-bold">

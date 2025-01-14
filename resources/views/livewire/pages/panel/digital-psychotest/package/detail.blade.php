@@ -27,6 +27,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount($id)
     {
+        if (Session::has('invoice_id')) {
+            Session::forget('invoice_id');
+        }
+
         $this->testId = $id;
         $this->test = $this->digitalPsychotestService->getTestPackageDetailById($this->testId);
 
