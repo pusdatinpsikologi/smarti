@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\CompanyPurchasedTest;
 use App\Models\CompanyTestPackage;
 use App\Models\Invoice;
 use App\Models\PackageTestUser;
 use App\Models\PurchasedTest;
+use App\Models\PurchasedTestUser;
 use App\Models\ScheduledTest;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
@@ -161,8 +163,13 @@ class PurchasedTestServices
                     'created_by' => $administrator_name,
                 ]);
 
+                $company_purchased_test_query = CompanyPurchasedTest::where(
+                    'purchased_test_id',
+                    $new_purchased_test->id
+                )->first();
+
                 $invoice = Invoice::find($payment_response->invoice_id);
-                $invoice->companyPurchasedTest()->associate($new_purchased_test);
+                $invoice->companyPurchasedTest()->associate($company_purchased_test_query->id);
                 $invoice->save();
 
                 if (Session::get('invoice_id') === null) {
@@ -179,8 +186,13 @@ class PurchasedTestServices
                     'created_by' => $administrator_name,
                 ]);
 
+                $purchased_test_user_query = PurchasedTestUser::where(
+                    'purchased_test_id',
+                    $new_purchased_test->id
+                )->first();
+
                 $invoice = Invoice::find($payment_response->invoice_id);
-                $invoice->purchasedTestUser()->associate($new_purchased_test);
+                $invoice->purchasedTestUser()->associate($purchased_test_user_query->id);
                 $invoice->save();
 
                 if (Session::get('invoice_id') === null) {
@@ -340,8 +352,13 @@ class PurchasedTestServices
                         'created_by' => $administrator_name,
                     ]);
 
+                    $company_purchased_test_query = CompanyPurchasedTest::where(
+                        'purchased_test_id',
+                        $new_purchased_test->id
+                    )->first();
+
                     $invoice = Invoice::find($payment_response->invoice_id);
-                    $invoice->companyPurchasedTest()->associate($new_purchased_test);
+                    $invoice->companyPurchasedTest()->associate($company_purchased_test_query->id);
                     $invoice->save();
 
                     $test_package_query = CompanyTestPackage::whereCuid($package_test_id)->first();
@@ -362,8 +379,13 @@ class PurchasedTestServices
                         'created_by' => $administrator_name,
                     ]);
 
+                    $purchased_test_user_query = PurchasedTestUser::where(
+                        'purchased_test_id',
+                        $new_purchased_test->id
+                    )->first();
+
                     $invoice = Invoice::find($payment_response->invoice_id);
-                    $invoice->purchasedTestUser()->associate($new_purchased_test);
+                    $invoice->purchasedTestUser()->associate($purchased_test_user_query->id);
                     $invoice->save();
 
                     $test_package_query = PackageTestUser::whereCuid($package_test_id)->first();
