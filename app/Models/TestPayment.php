@@ -24,6 +24,7 @@ class TestPayment extends Model
         'virtual_account_number',
         'amount',
         'payment_date',
+        'ref_number',
         'created_by',
         'updated_by',
     ];

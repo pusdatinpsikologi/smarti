@@ -30,6 +30,7 @@ class Invoice extends Model
         'transaction_code',
         'batch_id',
         'payment_method',
+        'status',
         'virtual_account',
         'bill_id',
     ];

@@ -259,7 +259,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 items-end justify-between gap-2 font-bold">
                     <button
                         x-on:click="isDetailModalOpen = !isDetailModalOpen"
-                        class="h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui"
+                        class="transition-300 h-[46px] w-[102px] rounded-md border border-blue-ui bg-transparent text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                     >
                         Detil Tes
                     </button>
@@ -270,7 +270,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article
         id="detail-modal"
-        class="absolute left-0 top-0 z-10 hidden h-screen w-full place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute left-0 top-0 z-10 hidden h-screen w-full place-items-center bg-black/30"
         x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
         x-show="isDetailModalOpen"
     >
@@ -434,9 +434,7 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     @if ($this->toggleModal)
-        <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-auto w-full items-center justify-center bg-black/30 backdrop-blur-0"
-        >
+        <div class="absolute bottom-0 left-0 right-0 top-0 flex h-auto w-full items-center justify-center bg-black/30">
             <div
                 class="thin-scrollbar flex h-auto w-[70%] max-w-[70%] flex-col gap-5 overflow-auto rounded-xl bg-white px-[50px] py-10"
                 onclick="event.stopPropagation()"

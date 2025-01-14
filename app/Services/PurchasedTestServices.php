@@ -7,6 +7,7 @@ use App\Models\PurchasedTest;
 use App\Models\ScheduledTest;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class PurchasedTestServices
 {
@@ -161,6 +162,10 @@ class PurchasedTestServices
                 $invoice = Invoice::find($payment_response->invoice_id);
                 $invoice->companyPurchasedTest()->associate($new_purchased_test);
                 $invoice->save();
+
+                if (Session::get('invoice_id') === null) {
+                    Session::put('invoice_id', $invoice->id);
+                }
             }
 
             if ($company_id === null) {
@@ -175,6 +180,10 @@ class PurchasedTestServices
                 $invoice = Invoice::find($payment_response->invoice_id);
                 $invoice->purchasedTestUser()->associate($new_purchased_test);
                 $invoice->save();
+
+                if (Session::get('invoice_id') === null) {
+                    Session::put('invoice_id', $invoice->id);
+                }
             }
 
             return $new_purchased_test;

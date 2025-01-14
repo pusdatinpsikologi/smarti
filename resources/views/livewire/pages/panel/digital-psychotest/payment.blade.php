@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use App\Services\DateService;
+use App\Services\InvoiceService;
 use App\Services\DigitalPsychotestService;
 use Livewire\Attributes\Locked;
 
@@ -12,20 +13,33 @@ new #[Layout('layouts.app')] class extends Component {
     public string $testId;
 
     private $dateService;
+    private $invoiceService;
     private $digitalPsychotestService;
     public $test;
+    public $duedate;
+    public $invoice;
     public $breadcrumbs = [];
 
-    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
-    {
+    public function boot(
+        DigitalPsychotestService $digitalPsychotestService,
+        DateService $dateService,
+        InvoiceService $invoiceService,
+    ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
+        $this->invoiceService = $invoiceService;
     }
 
     public function mount($id)
     {
         $this->testId = $id;
         $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
+
+        if (Session::has('invoice_id')) {
+            $invoice_id = Session::get('invoice_id');
+            $this->invoice = $this->invoiceService->getInvoiceMetadataById($invoice_id);
+            $this->duedate = $this->invoice->due_date;
+        }
 
         $this->breadcrumbs = [
             (object) [
@@ -55,6 +69,14 @@ new #[Layout('layouts.app')] class extends Component {
     public function getScheduledTime($start_time, $end_time)
     {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
+    }
+
+    public function checkPaymentProcedures()
+    {
+        $user_code = auth()->user()->code;
+        $payment_method = strtolower($this->invoice->payment_method);
+        $full_url = "https://www.infradigital.net/pay?biller_code=216633&bill_key=$user_code&pg=$payment_method#$payment_method";
+        $this->dispatch('redirect to idn bills', $full_url);
     }
 
     public function checkPayment()
@@ -265,114 +287,159 @@ new #[Layout('layouts.app')] class extends Component {
     </article>
 
     <article class="h-fit flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input">
-        <p class="w-full text-center text-2xl font-medium">
+        <p class="w-full text-center font-quicksand text-2xl font-medium">
             <br />
-            Mohon Lakukan Pembayaran Sebelum:
+            <span>Mohon Lakukan Pembayaran Sebelum:</span>
             <br />
-            <time class="text-3xl font-bold text-blue-ui" datetime="">03:02:01</time>
+            <time class="text-3xl font-bold text-blue-ui" id="duedate-counter"></time>
         </p>
 
         <dl class="mt-5 select-none">
             <menu
                 x-data="{ showDetail: false }"
-                class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
+                class="-mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
-                <button
-                    class="absolute left-0 top-0 z-10 flex h-full w-full"
-                    x-on:click="
-                        showDetail = ! showDetail
-                        event.target.parentNode.style.maxHeight = showDetail
-                            ? event.target.nextElementSibling.offsetHeight +
-                              event.target.nextElementSibling.nextElementSibling.offsetHeight +
-                              'px'
-                            : event.target.nextElementSibling.offsetHeight + 'px'
-                    "
-                ></button>
-                <dt
-                    class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold"
-                    x-on:click="
-                        showDetail = ! showDetail
-                        event.target.parentNode.style.maxHeight = showDetail
-                            ? 'calc(56px + ' + event.target.nextElementSibling.offsetHeight + 'px)'
-                            : event.target.offsetHeight + 'px'
-                    "
-                >
-                    Detail Transaksi
-                    <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
+                <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
+                    <p>Detail Transaksi</p>
+
+                    <span
+                        class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
+                        x-on:click="
+                            showDetail = ! showDetail
+                            const parentMenu = $el.closest('menu')
+                            const contentDiv = parentMenu.querySelector('div')
+                            const headerHeight = $el.closest('dt').offsetHeight
+                            const contentHeight = contentDiv.offsetHeight
+
+                            parentMenu.style.maxHeight = showDetail
+                                ? `${headerHeight + contentHeight}px`
+                                : `${headerHeight}px`
+                        "
+                    >
                         <i
-                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui transition-transform duration-300 ease-in-out"
                             x-bind:class="{ 'hidden': showDetail }"
                         ></i>
-                        <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
+                        <i
+                            class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui transition-transform duration-300 ease-in-out"
+                        ></i>
                     </span>
                 </dt>
-                <ul class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
-                    <li class="flex items-center gap-x-2.5 text-base font-normal">
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Total Harga</p>
-                            <strong class="text-lg font-bold">
-                                Rp
-                                <span>
-                                    @currency($test->price + $test->price / 10)
-                                </span>
-                            </strong>
-                        </dd>
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Nomor Transaksi</p>
-                            <strong class="text-lg font-bold">28726CX</strong>
-                        </dd>
-                    </li>
-                    <li class="flex items-center gap-x-2.5 text-base font-normal">
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Metode Pembayaran</p>
-                            <strong class="text-lg font-bold">BCA</strong>
-                        </dd>
-                        <dd class="min-w-40 text-gray-500">
-                            <p class="text-xs font-normal">Akun Virtual</p>
-                            <strong class="text-lg font-bold">1109928777</strong>
-                        </dd>
-                    </li>
-                </ul>
+
+                <div>
+                    <ul class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
+                        <li class="flex items-center gap-x-2.5 text-base font-normal">
+                            <dd class="min-w-40 text-gray-500">
+                                <p class="text-xs font-normal">Total Harga</p>
+                                <strong class="text-lg font-bold">
+                                    <span>
+                                        @currency($invoice->amount)
+                                    </span>
+                                </strong>
+                            </dd>
+                            <dd class="min-w-40 text-gray-500">
+                                <p class="text-xs font-normal">Nomor Transaksi</p>
+                                <strong class="text-lg font-bold">{{ $invoice->transaction_code }}</strong>
+                            </dd>
+                        </li>
+                        <li class="flex items-center gap-x-2.5 text-base font-normal">
+                            <dd class="min-w-40 text-gray-500">
+                                <p class="text-xs font-normal">Metode Pembayaran</p>
+                                <strong class="text-lg font-bold">{{ $invoice->payment_method }}</strong>
+                            </dd>
+                            <dd class="min-w-40 text-gray-500">
+                                <p class="text-xs font-normal">Akun Virtual</p>
+                                <strong class="text-lg font-bold">{{ $invoice->virtual_account_number }}</strong>
+                            </dd>
+                        </li>
+                    </ul>
+                </div>
             </menu>
 
             <menu
                 x-data="{ showDetail: false }"
                 class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
-                <button
-                    class="absolute left-0 top-0 z-10 flex h-full w-full"
-                    x-on:click="
-                        showDetail = ! showDetail
-                        event.target.parentNode.style.maxHeight = ! showDetail
-                            ? event.target.nextElementSibling.offsetHeight +
-                              event.target.nextElementSibling.nextElementSibling.offsetHeight +
-                              'px'
-                            : event.target.nextElementSibling.offsetHeight + 'px'
-                    "
-                ></button>
-
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
                     <p>Cara Bayar</p>
 
-                    <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
+                    <span
+                        class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
+                        x-on:click="
+                            showDetail = ! showDetail
+                            const parentMenu = $el.closest('menu')
+                            const contentDiv = parentMenu.querySelector('div')
+                            const headerHeight = $el.closest('dt').offsetHeight
+                            const contentHeight = contentDiv.offsetHeight
+
+                            parentMenu.style.maxHeight = showDetail
+                                ? `${headerHeight + contentHeight}px`
+                                : `${headerHeight}px`
+                        "
+                    >
                         <i
-                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
+                            class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui transition-transform duration-300 ease-in-out"
                             x-bind:class="{ 'hidden': showDetail }"
                         ></i>
-                        <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
+                        <i
+                            class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui transition-transform duration-300 ease-in-out"
+                        ></i>
                     </span>
                 </dt>
-                <div class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8"></div>
+
+                <div class="-mt-[2px] flex items-center justify-center space-y-5 border-t bg-slate-50 px-5 py-8">
+                    <x-buttons.primary-button
+                        wire:click.prevent="checkPaymentProcedures"
+                        class="transition-300 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
+                    >
+                        Cek Cara Bayar
+                    </x-buttons.primary-button>
+                </div>
             </menu>
         </dl>
 
         <div class="p-5">
             <x-buttons.primary-button
                 wire:click="checkPayment"
-                class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+                class="transition-300 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
             >
                 Cek Status Pembayaran
             </x-buttons.primary-button>
         </div>
     </article>
 </section>
+
+@script
+    <script>
+        if ($wire.duedate !== null) {
+            const deadline = new Date($wire.duedate);
+            console.log(deadline);
+
+            function updateCountdown() {
+                const now = new Date();
+                const timeRemaining = deadline - now;
+
+                if (timeRemaining > 0) {
+                    const totalHours = Math.floor(timeRemaining / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+                    document.getElementById('duedate-counter').textContent =
+                        `${totalHours.toString().padStart(2, '0')}:` +
+                        `${minutes.toString().padStart(2, '0')}:` +
+                        `${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    document.getElementById('countdown').textContent = '00:00:00';
+                    clearInterval(timer);
+                }
+            }
+
+            const timer = setInterval(updateCountdown, 1000);
+            updateCountdown();
+        }
+
+        Livewire.on('redirect to idn bills', (url) => {
+            window.open(url, '_blank');
+        });
+    </script>
+@endscript

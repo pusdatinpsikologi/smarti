@@ -24,9 +24,6 @@ class CompanyPurchasedTest extends Pivot
 
     protected $table = 'company_purchased_tests';
 
-    /**
-     * @return BelongsTo<PurchasedTest,PurchasedTestUser>
-     */
     public function purchasedTest(): BelongsTo
     {
         return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');

@@ -5,7 +5,6 @@ namespace App\Services;
 use App\DTO\Invoices\CreateInvoice;
 use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
-use App\Models\PurchasedTestUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -61,7 +60,7 @@ class TestPaymentService
                         $active_date,
                         $amount,
                         "Beli $test_name",
-                        $batch_id,
+                        'checkout',
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
                         $response['data']['data']['bill_component_list'][0]
@@ -165,7 +164,7 @@ class TestPaymentService
                         $active_date,
                         $amount,
                         "Beli $test_name",
-                        $batch_id,
+                        'checkout',
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
                         $response['data']['data']['bill_component_list'][0]
@@ -411,49 +410,40 @@ class TestPaymentService
         }
     }
 
-    // public function checkCurrentPaymentStatus(
-    //     $user,
-    // $bill_key
-    // ): array|string {
-    //     try {
-    //         $response = Http::withBasicAuth(
-    //             env('BILLER_USERNAME'),
-    //             $this->randomizeService->getBillerPasswordHash()
-    //         )->post(env('BILLER_URL') . '/bill/checkout', [
-    //             'name' => $user->name,
-    //             'bill_key_value' => $user->code,
-    //             'bill_upload_list' => [
-    //                 (object) [
-    //                     'account_code' => $merchant_name,
-    //                     'bill_component_name' => "Beli $test_name",
-    //                     'expiry_date' => $expiry_date,
-    //                     'due_date' => $due_date,
-    //                     'active_date' => $active_date,
-    //                     'amount' => $amount,
-    //                 ],
-    //             ],
-    //         ]);
+    public function checkCurrentPaymentStatus($user, $batch_id, $account_code): array|string
+    {
+        try {
+            $response = Http::withBasicAuth(
+                env('BILLER_USERNAME'),
+                $this->randomizeService->getBillerPasswordHash()
+            )->get(
+                env('BILLER_URL') .
+                    '/bill_component/search/bill?bill_key=' .
+                    $user->code .
+                    '&account_code=' .
+                    $account_code .
+                    '&batch_id=' .
+                    $batch_id .
+                    '&name=' .
+                    $user->name
+            );
 
-    //         if ($response->successful()) {
-    //             return [
-    //                 'status' => 'success',
-    //                 'message' => 'Tes berhasil dibeli.',
-    //                 'data' => $response->json(),
-    //             ];
-    //         }
+            if ($response->successful()) {
+                return $response->json();
+            }
 
-    //         if ($response->failed()) {
-    //             return [
-    //                 'status' => 'failed',
-    //                 'message' => 'Terjadi kesalahan saat membeli Tes.',
-    //                 'data' => $response->json(),
-    //             ];
-    //         }
-    //     } catch (\Exception $e) {
-    //         Log::error('ada yang salah dari proses pembuatan bill dan student');
-    //         return $e->getMessage();
-    //     }
-    // }
+            if ($response->failed()) {
+                return [
+                    'status' => 'failed',
+                    'message' => 'Status Pembayaran tidak dapat ditemukan',
+                    'data' => $response->json(),
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error('ada yang salah dari pengecekkan status pembayaran');
+            return $e->getMessage();
+        }
+    }
 
     public function generateInvoiceCode(): string
     {
@@ -504,6 +494,7 @@ class TestPaymentService
             'batch_id' => $invoice->batch_id,
             'payment_method' => $invoice->payment_method,
             'virtual_account' => $invoice->virtual_account,
+            'status' => 'provisioned',
             'bill_id' => $invoice->bill_id,
             'created_by' => Auth::user()->name,
         ]);
@@ -517,16 +508,13 @@ class TestPaymentService
         $user_name = Auth::user()->name;
         $company_name = Auth::user()->companies->name;
 
-        $purchased_test_query = CompanyPurchasedTest::with([
-            'purchasedTest.scheduledTests.companies',
-            'testPayments.invoice',
-        ])
+        $purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.scheduledTests.companies', 'invoices'])
             ->whereHas('purchasedTest', function ($query) use ($query_params, $payment_status) {
                 if ($query_params) {
                     $query->whereLike('name', '%' . $query_params . '%');
                 }
             })
-            ->whereHas('testPayments.invoice', function ($query) use ($payment_status) {
+            ->whereHas('invoices', function ($query) use ($payment_status) {
                 if ($payment_status) {
                     $query->where('status', $payment_status);
                 }

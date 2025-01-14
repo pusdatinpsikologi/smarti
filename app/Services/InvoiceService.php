@@ -3,14 +3,18 @@
 namespace App\Services;
 
 use App\Models\Invoice;
+use App\Services\TestPaymentService;
+use Illuminate\Support\Facades\Auth;
 
 class InvoiceService
 {
+    private $testPaymentService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
+        $this->testPaymentService = new TestPaymentService();
     }
 
     public function getPurchasedTestItem($invoice)
@@ -152,5 +156,46 @@ class InvoiceService
             'quantity' => $this->getPurchasedTestQuantity($invoice),
             'amount' => $invoice->amount,
         ];
+    }
+
+    public function getInvoiceMetadataById($id)
+    {
+        $invoice_query = Invoice::find($id);
+
+        return (object) [
+            'amount' => $invoice_query->amount,
+            'payment_method' => $invoice_query->payment_method,
+            'virtual_account_number' => $invoice_query->virtual_account,
+            'transaction_code' => $invoice_query->transaction_code,
+            'due_date' => $invoice_query->due_date,
+        ];
+    }
+
+    public function getInvoiceWithPayment($invoice_id)
+    {
+        $invoice_query = Invoice::with('testPayments')->where('id', $invoice_id)->first();
+        $payment_status_response = $this->testPaymentService->checkCurrentPaymentStatus(
+            Auth::user(),
+            $invoice_query->batch_id,
+            $invoice_query->payment_method
+        );
+
+        $current_payment_status = $payment_status_response['data'][0]['state'];
+
+        $invoice = (object) [
+            'transaction_code' => $invoice_query->transaction_code,
+        ];
+
+        if ($invoice_query->testPayments->last() !== null) {
+            $invoice->amount = $invoice_query->testPayments->last()->invoice->amount ?? null;
+            $invoice->payment_method = $invoice_query->testPayments->last()->payment_method ?? null;
+            $invoice->virtual_account_number = $invoice_query->testPayments->last()->virtual_account_number ?? null;
+            $invoice->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
+            $invoice_query->status = $current_payment_status;
+            $invoice_query->save();
+            $invoice->status = $invoice_query->testPayments->last()->status ?? null;
+        }
+
+        return $invoice;
     }
 }
