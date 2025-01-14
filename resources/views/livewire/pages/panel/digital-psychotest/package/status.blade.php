@@ -5,6 +5,8 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use App\Services\DigitalPsychotestService;
 use App\Services\UserPermissionsService;
+use App\Services\DateService;
+use App\Services\InvoiceService;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -13,20 +15,30 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $digitalPsychotestService;
     private $userPermissionService;
+    private $invoiceService;
+    private $dateService;
 
     public $test;
+    public $invoice;
     public $breadcrumbs = [];
 
-    public function boot(DigitalPsychotestService $digitalPsychotestService)
+    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
     {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->userPermissionService = new UserPermissionsService();
+        $this->invoiceService = new InvoiceService();
+        $this->dateService = $dateService;
     }
 
     public function mount($id)
     {
         $this->testId = $id;
-        $this->test = $this->digitalPsychotestService->getTestDetailById($this->testId);
+        $this->test = $this->digitalPsychotestService->getTestPackageDetailById($this->testId);
+
+        if (Session::has('invoice_id')) {
+            $invoice_id = Session::get('invoice_id');
+            $this->invoice = $this->invoiceService->getInvoiceWithPayment($invoice_id);
+        }
 
         $this->breadcrumbs = [
             (object) [
@@ -50,23 +62,33 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function viewTest()
     {
+        Session::forget('invoice_id');
+
         $is_B2B_admin = $this->userPermissionService->checkUserRole('B2B Admin');
         $route_name = $is_B2B_admin ? 'monitoring' : 'my-test';
 
         $this->redirectRoute($route_name, navigate: true);
+    }
+
+    public function refreshPaymentStatus()
+    {
+        if (Session::has('invoice_id')) {
+            $invoice_id = Session::get('invoice_id');
+            $this->invoice = $this->invoiceService->getInvoiceWithPayment($invoice_id);
+        }
     }
 };
 ?>
 
 <section
     x-data="{ isDetailModalOpen: false }"
-    class="flex w-full flex-wrap gap-x-9 gap-y-16 p-5"
+    class="flex w-full flex-wrap gap-x-9 gap-y-12 p-5"
     :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
 >
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Selesai</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Selesai</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -106,57 +128,64 @@ new #[Layout('layouts.app')] class extends Component {
                 <img src="/private/icons/payment-success.png" alt="" class="h-full w-full" />
             </figure>
 
-            <blockquote class="mt-8 text-center">
+            <blockquote class="mt-8 text-center" wire:poll="refreshPaymentStatus">
                 <h5 class="text-xl">Pembayaran Berhasil</h5>
                 <h6 class="text-3xl font-semibold">
                     <span>
-                        @currency($test->price)
+                        @if (isset($invoice->amount))
+                            @currency($invoice->amount)
+                        @else
+                            @currency(0)
+                        @endif
                     </span>
                 </h6>
             </blockquote>
 
-            <span class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center">No Transaksi: 28726CX</span>
+            <span class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center">
+                No Transaksi: {{ $invoice->transaction_code }}
+            </span>
 
             <div class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input">
                 <ul>
-                    <menu
-                        x-data="{ showDetail: false }"
-                        class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
-                    >
-                        <button
-                            class="absolute left-0 top-0 z-10 flex h-full w-full"
-                            x-on:click="
-                                showDetail = ! showDetail
-                                event.target.parentNode.style.maxHeight = showDetail
-                                    ? event.target.nextElementSibling.offsetHeight +
-                                      event.target.nextElementSibling.nextElementSibling.offsetHeight +
-                                      'px'
-                                    : event.target.nextElementSibling.offsetHeight + 'px'
-                            "
-                        ></button>
-                        <dt class="inline-flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                            Detail Transaksi
+                    <menu class="-mt-px max-h-none border-y">
+                        <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
+                            <p>Detail Transaksi</p>
                             <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
-                                <i
-                                    class="absolute h-0 w-2.5 rotate-90 rounded-full border border-blue-ui"
-                                    x-bind:class="{ 'hidden': showDetail }"
-                                ></i>
                                 <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
                             </span>
                         </dt>
+
                         <ul class="space-y-5 border-y bg-slate-50 px-5 py-8 text-left">
                             <li class="flex items-center gap-x-2.5 text-base font-normal">
                                 <dd class="min-w-40 text-gray-500">
                                     <p class="text-xs font-normal">Tanggal Pembayaran</p>
-                                    <strong class="text-lg font-bold">29/07/2024</strong>
+                                    <strong class="text-lg font-bold">
+                                        @if (isset($invoice->payment_date))
+                                            {{ $this->dateService->getFormattedDates($invoice->payment_date) }}
+                                        @else
+                                            -
+                                        @endif
+                                    </strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
                                     <p class="text-xs font-normal">Waktu Transaksi</p>
-                                    <strong class="text-lg font-bold">09:44:06</strong>
+                                    <strong class="text-lg font-bold">
+                                        @if (isset($invoice->payment_date))
+                                            {{ new DateTime($this->invoice->payment_date)->format('H:i:s') }}
+                                        @else
+                                            -
+                                        @endif
+                                    </strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
                                     <p class="text-xs font-normal">Metode Pembayaran</p>
-                                    <strong class="text-lg font-bold">BCA</strong>
+                                    <strong class="text-lg font-bold">
+                                        @if (isset($invoice->payment_method))
+                                            {{ $invoice->payment_method }}
+                                        @else
+                                            -
+                                        @endif
+                                    </strong>
                                 </dd>
                             </li>
                         </ul>
@@ -164,7 +193,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </ul>
             </div>
 
-            <x-buttons.primary-button wire:click="viewTest" class="mt-7 bg-blue-ui px-4 py-3.5 text-white">
+            <x-buttons.primary-button
+                wire:click="viewTest"
+                class="transtion-300 mt-7 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
+            >
                 Lihat Tes Anda
             </x-buttons.primary-button>
         </article>

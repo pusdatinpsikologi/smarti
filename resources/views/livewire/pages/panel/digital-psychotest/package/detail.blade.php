@@ -63,7 +63,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function buy()
     {
-        $this->redirectRoute('digital-psychotest/package/{id}/detail/payment', $this->testId, navigate: true);
+        $this->redirectRoute('digital-psychotest/package/{id}/detail/confirmation', $this->testId, navigate: true);
     }
 
     public function getScheduledDate($date)
@@ -141,7 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article class="col-span-8 space-y-7">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Detil Tes
+            Detil Paket
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">{!! $test->description !!}</p>
@@ -196,7 +196,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <ul class="flex flex-col">
                             @foreach ($this->scheduled_test->subtests as $key => $subtest)
                                 <li
-                                    class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2 text-sm"
+                                    class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
                                     wire:key="{{ $subtest->id }}"
                                 >
                                     <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>

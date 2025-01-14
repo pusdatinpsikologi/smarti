@@ -77,7 +77,11 @@ new #[Layout('layouts.app')] class extends Component {
         <figure class="overflow-clip rounded-xl">
             <picture>
                 <source media="(width >= 0px)" srcset="{{ $test->thumbnail }}" />
-                <img src="{{ $this->test->thumbnail }}" alt="Thumbnail - {{ $test->name }}" />
+                <img
+                    src="{{ $this->test->thumbnail }}"
+                    alt="Thumbnail - {{ $test->name }}"
+                    class="h-full w-full object-cover"
+                />
             </picture>
         </figure>
 

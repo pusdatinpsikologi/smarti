@@ -357,7 +357,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex gap-4">
                     @if (! empty($B2BRoles))
                         <div
-                            class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
+                            @class([
+                                'rounded-lg border border-soft-grey p-1 shadow-sm',
+                                'cursor-pointer ' => $quantity > 1,
+                                'cursor-not-allowed' => $quantity === 1,
+                            ])
                             wire:click="minusQuantity"
                         >
                             <x-icon-minus-counter />

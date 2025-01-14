@@ -509,19 +509,12 @@ class TestPaymentService
         $company_name = Auth::user()->companies->name;
 
         $purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.scheduledTests.companies', 'invoices'])
-            ->whereHas('purchasedTest', function ($query) use ($query_params, $payment_status) {
-                if ($query_params) {
-                    $query->whereLike('name', '%' . $query_params . '%');
-                }
-            })
-            ->whereHas('invoices', function ($query) use ($payment_status) {
-                if ($payment_status) {
-                    $query->where('status', $payment_status);
-                }
-            })
             ->where('company_id', $company_id)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->all();
+
+        return [];
 
         $my_test = $purchased_test_query
             ->transform(
@@ -553,21 +546,21 @@ class TestPaymentService
                     }, $purchased_test->subtests),
                     'user_name' => $user_name,
                     'company_name' => $company_name,
-                    'transaction_code' => $purchased_test->testPayments->pluck('invoice')->first()->transaction_code,
-                    'transaction_number' => $purchased_test->testPayments->pluck('invoice')->first()
-                        ->transaction_number,
-                    'transaction_date' => $purchased_test->testPayments->pluck('invoice')->first()->active_date,
-                    'quantity' => $purchased_test->purchasedTest->quantity,
-                    'basic_price' => $purchased_test->purchasedTest->total_price,
-                    'amount' => $purchased_test->testPayments->pluck('invoice')->first()->amount,
-                    'payment_method' => $purchased_test->testPayments->pluck('payment_method')->first(),
-                    'payment_date' => $purchased_test->testPayments->pluck('payment_date')->first(),
-                    'status' => $purchased_test->testPayments->pluck('invoice')->first()->status,
+                    'transaction_code' => $purchased_test->invoices->pluck('transaction_code')->first(),
+                    // 'transaction_number' => $purchased_test->testPayments->pluck('invoice')->first()
+                    //     ->transaction_number,
+                    // 'transaction_date' => $purchased_test->testPayments->pluck('invoice')->first()->active_date,
+                    // 'quantity' => $purchased_test->purchasedTest->quantity,
+                    // 'basic_price' => $purchased_test->purchasedTest->total_price,
+                    // 'amount' => $purchased_test->testPayments->pluck('invoice')->first()->amount,
+                    // 'payment_method' => $purchased_test->testPayments->pluck('payment_method')->first(),
+                    // 'payment_date' => $purchased_test->testPayments->pluck('payment_date')->first(),
+                    // 'status' => $purchased_test->testPayments->pluck('invoice')->first()->status,
                 ]
             )
             ->all();
 
-        return $my_test;
+        return [];
     }
 
     public function getLatestCompanyPurchasedTest()

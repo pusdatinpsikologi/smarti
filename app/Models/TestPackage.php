@@ -40,4 +40,9 @@ class TestPackage extends Model
             ->withPivot('is_favorite')
             ->withTimestamps();
     }
+
+    public function purchasedTests(): HasMany
+    {
+        return $this->hasMany(PurchasedTest::class, 'package_test_id');
+    }
 }
