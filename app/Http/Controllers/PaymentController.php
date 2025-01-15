@@ -60,6 +60,14 @@ class PaymentController extends Controller
             'created_by' => $request->input('bill_name'),
         ]);
 
+        Log::info('========= bill_component_list =========');
+        Log::info($request->input('bill_component_list.0'));
+        Log::info($request->input('bill_component_list'));
+
+        Log::info('========= invoice status =========');
+        Log::info($invoice);
+        Log::info($invoice->status);
+
         $invoice->status = $request->input('bill_component_list.0.state');
         $invoice->save();
 
