@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\CompanyPurchasedTest;
-use App\Models\CompanyScheduledTest;
 use App\Models\Invoice;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\Project;
@@ -146,19 +145,19 @@ class Dashboard
     public function getLatestDigitalPsychotest()
     {
         $companyId = Auth::user()->companies->id;
-        $digital_psychotest_query = CompanyScheduledTest::with('scheduledTests.tests')
+        $digital_psychotest_query = CompanyPurchasedTest::with('purchasedTest')
             ->where('company_id', $companyId)
             ->latest()
             ->first();
 
-        if ($digital_psychotest_query != null) {
+        if ($digital_psychotest_query !== null) {
             return (object) [
-                'id' => $digital_psychotest_query->app_id,
-                'thumbnail' => $digital_psychotest_query->scheduledTests->tests->pluck('thumbnail')->first(),
-                'name' => $digital_psychotest_query->scheduledTests->tests->pluck('name')->first(),
-                'description' => $digital_psychotest_query->scheduledTests->tests->pluck('description')->first(),
-                'start_time' => $digital_psychotest_query->scheduledTests->start_date,
-                'end_time' => $digital_psychotest_query->scheduledTests->end_date,
+                'id' => $digital_psychotest_query->purchasedTest->app_id,
+                'thumbnail' => $digital_psychotest_query->purchasedTest->thumbnail,
+                'name' => $digital_psychotest_query->purchasedTest->name,
+                'description' => $digital_psychotest_query->purchasedTest->description,
+                'start_time' => $digital_psychotest_query->purchasedTest->start_date,
+                'end_time' => $digital_psychotest_query->purchasedTest->end_date,
             ];
         }
 

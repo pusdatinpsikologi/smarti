@@ -71,11 +71,22 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex w-full flex-wrap gap-40">
                     <div class="flex flex-col justify-start">
                         <span class="text-sm font-medium text-secondary-gray">Nama Pembeli</span>
-                        <span>{{ $this->invoice->buyer_name }}</span>
+                        <span>
+                            @if (isset($this->invoice->buyer_name))
+                                {{ $this->invoice->buyer_name }}
+                            @else
+                                -
+                            @endif
+                        </span>
                     </div>
                     <div class="flex flex-col">
                         <span class="text-sm font-medium text-secondary-gray">Perusahaan</span>
-                        <span>{{ $this->invoice->company_code }} - {{ $this->invoice->company_name }}</span>
+
+                        @if (isset($this->invoice->company_code) && isset($this->invoice->company_name))
+                            <span>{{ $this->invoice->company_code }} - {{ $this->invoice->company_name }}</span>
+                        @else
+                            -
+                        @endif
                     </div>
                     <div class="flex flex-col">
                         <span class="text-sm font-medium text-secondary-gray">Nomor Transaksi</span>
@@ -89,17 +100,32 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-col gap-[15px] rounded-2xl border border-light-blue bg-[#D9ECFB] p-[30px]">
                     <div class="flex flex-col gap-5">
                         <div>
-                            <span class="text-xl font-bold">{{ $this->invoice->purchased_test_item->name }}</span>
+                            <span class="text-xl font-bold">
+                                @if (isset($this->invoice->purchased_test_item))
+                                    {{ $this->invoice->purchased_test_item->name }}
+                                @else
+                                    -
+                                @endif
+                            </span>
                         </div>
                         <div class="flex gap-8">
                             <div>
                                 <span class="text-sm font-medium text-secondary-gray">Kode Tes:</span>
-                                <span>{{ $this->invoice->purchased_test_item->code }}</span>
+
+                                @if (isset($this->invoice->purchased_test_item->code))
+                                    <span>{{ $this->invoice->purchased_test_item->code }}</span>
+                                @else
+                                    -
+                                @endif
                             </div>
                             <div>
                                 <span class="text-sm font-medium text-secondary-gray">Jenis Paket:</span>
                                 <span>
-                                    {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
+                                    @if (isset($this->invoice->package_test_id))
+                                        {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
+                                    @else
+                                        -
+                                    @endif
                                 </span>
                             </div>
                         </div>
@@ -112,11 +138,21 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-wrap gap-40">
                                 <div class="flex flex-col">
                                     <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
-                                    <span>{{ $this->invoice->payment_method }}</span>
+
+                                    @if (isset($this->invoice->payment_method))
+                                        <span>{{ $this->invoice->payment_method }}</span>
+                                    @else
+                                        -
+                                    @endif
                                 </div>
                                 <div class="flex flex-col">
                                     <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
-                                    <span>{{ $this->invoice->virtual_account_number }}</span>
+
+                                    @if (isset($this->invoice->virtual_account_number))
+                                        <span>{{ $this->invoice->virtual_account_number }}</span>
+                                    @else
+                                        -
+                                    @endif
                                 </div>
                                 <div class="flex flex-col">
                                     <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
@@ -145,7 +181,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         <span class="text-[15px]">Jumlah</span>
                                     </div>
                                     <div>
-                                        <span>{{ $this->invoice->quantity }}</span>
+                                        @if (isset($this->invoice->quantity))
+                                            <span>{{ $this->invoice->quantity }}</span>
+                                        @else
+                                            -
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] p-4">
@@ -153,7 +193,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         <span class="text-[15px]">Harga Tes</span>
                                     </div>
                                     <div class="text-right">
-                                        <span>@currency($this->invoice->basic_price)</span>
+                                        @if (isset($this->invoice->basic_price))
+                                            <span>@currency($this->invoice->basic_price)</span>
+                                        @else
+                                            -
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] p-4">
@@ -161,7 +205,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         <span class="text-[15px]">Ppn 10%</span>
                                     </div>
                                     <div class="text-right">
-                                        <span>@currency($this->invoice->basic_price / 10)</span>
+                                        @if (isset($this->invoice->basic_price))
+                                            <span>@currency($this->invoice->basic_price / 10)</span>
+                                        @else
+                                            -
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">

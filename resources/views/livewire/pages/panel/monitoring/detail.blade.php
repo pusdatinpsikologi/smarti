@@ -258,7 +258,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div>
                 <x-buttons.primary-button
-                    class="transition-300 hover:bg-slightly-dark-blue-ui bg-blue-ui px-4 py-3 text-sm font-semibold text-white"
+                    disabled="{{empty($this->list_of_participants)}}"
+                    class="transition-300 bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     wire:click="export"
                 >
                     {{ __('Export Data') }}

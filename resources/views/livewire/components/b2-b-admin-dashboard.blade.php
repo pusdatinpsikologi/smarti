@@ -62,7 +62,7 @@
                             <x-buttons.primary-button
                                 type="button"
                                 wire:click="goToTestDetail('{{ $latest_test->id }}')"
-                                class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                             >
                                 Detail Tes
                             </x-buttons.primary-button>

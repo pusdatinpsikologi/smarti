@@ -64,8 +64,10 @@ class InvoicesExport implements FromQuery, WithMapping, WithHeadings, WithStyles
             $this->getPurchasedTestItem($invoice),
             $invoice->amount,
             $this->getCompanyPurchasedTestItem($invoice),
-            date_format(new DateTime($invoice->testPayments->last()->payment_date), 'd/m/y'),
-            $invoice->testPayments->last()->payment_method,
+            $invoice->testPayments->last() === null
+                ? '-'
+                : date_format(new DateTime($invoice->testPayments->last()->payment_date), 'd/m/y'),
+            $invoice->testPayments->last() === null ? '-' : $invoice->testPayments->last()->payment_method,
             $invoice->status === 'paid' ? 'Lunas' : 'Belum Lunas',
         ];
     }

@@ -93,6 +93,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
+        //dd($this->invoices);
     }
 
     #[On('option name changed')]
@@ -184,14 +185,14 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex gap-2">
                 <x-buttons.primary-button
                     type="button"
-                    disabled="$this->invoices->total === 0"
+                    disabled="{{$this->invoices->total === 0}}"
                     wire:click="goToInvoiceCreatePage"
-                    class="transition-300 hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white"
+                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ __('Buat Invoice') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
-                    disabled="$this->invoices->total === 0"
+                    disabled="{{$this->invoices->total === 0}}"
                     class="transition-300 bg-yellow-ui px-4 py-3 text-sm font-semibold hover:bg-yellow-400"
                     wire:click="export"
                 >
@@ -232,18 +233,28 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         {{ $invoice->transaction_number }}
                                     </td>
-                                    <td class="px-4 py-4">{{ $invoice->purchased_test_item->name }}</td>
+                                    <td class="px-4 py-4">
+                                        @if ($invoice->purchased_test_item !== null)
+                                            {{ $invoice->purchased_test_item->name }}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
                                     <td class="px-2 py-4">
                                         @currency($invoice->amount)
                                     </td>
                                     <td class="px-4 py-4">
-                                        {{ $invoice->company_name }}
+                                        {{ $invoice->company_name === null ? '-' : $invoice->company_name }}
                                     </td>
                                     <td class="px-4 py-4">
-                                        {{ date_format(new DateTime($invoice->payment_date), 'd/m/y') }}
+                                        @if ($invoice->payment_date !== null)
+                                            {{ date_format(new DateTime($invoice->payment_date), 'd/m/y') }}
+                                        @else
+                                            -
+                                        @endif
                                     </td>
                                     <td class="px-4 py-4">
-                                        {{ $invoice->payment_method }}
+                                        {{ $invoice->payment_method === null ? '-' : $invoice->payment_method }}
                                     </td>
                                     <td class="px-4 py-4">
                                         <div

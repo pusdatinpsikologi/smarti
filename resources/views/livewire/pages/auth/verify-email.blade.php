@@ -119,9 +119,8 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <x-forms.text-input
                     wire:model="inputCode"
                     id="verify"
-                    placeholder="081234"
                     class="mt-1 block w-full"
-                    type="number"
+                    type="text"
                     name="verify"
                     required
                     autofocus

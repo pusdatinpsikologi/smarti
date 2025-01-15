@@ -91,7 +91,7 @@ class B2BAdminDashboard extends Component
     public function goToTestDetail($id)
     {
         if ($this->isB2B || $this->isPractitioner) {
-            $this->redirectRoute('digital-psychotest', navigate: true);
+            $this->redirectRoute('monitoring/{id}/detail', $id, navigate: true);
         }
 
         if ($this->isB2C) {
