@@ -55,24 +55,34 @@ class PaymentController extends Controller
             'transaction_date' => $request->input('bill_component_list.0.active_date'),
             'payment_method' => $invoice->payment_method,
             'virtual_account_number' => $invoice->virtual_account,
-            'amount' => $request->input('bill_component_list.0.amount_paid'),
+            'amount' => $request->input('bill_component_list.0.amount'),
             'payment_date' => $request->input('paid_date'),
             'created_by' => $request->input('bill_name'),
         ]);
 
-        $invoice->status = $request->input('bill_component_list.0.status');
+        $invoice->status = $request->input('bill_component_list.0.state');
         $invoice->save();
 
         $new_payment_record->invoice()->associate($invoice);
         $new_payment_record->save();
 
         if ($invoice->purchased_test_user_id !== null) {
-            $new_payment_record->purchasedTestUser()->associate($invoice->purchased_test_user);
+            $new_payment_record->purchasedTestUser()->associate($invoice->purchased_test_user_id);
             $new_payment_record->save();
         }
 
         if ($invoice->company_purchased_test_id !== null) {
-            $new_payment_record->companyPurchasedTest()->associate($invoice->company_purchased_test);
+            $new_payment_record->companyPurchasedTest()->associate($invoice->company_purchased_test_id);
+            $new_payment_record->save();
+        }
+
+        if ($invoice->company_test_package_id !== null) {
+            $new_payment_record->companyTestPackage()->associate($invoice->company_test_package_id);
+            $new_payment_record->save();
+        }
+
+        if ($invoice->package_test_user_id !== null) {
+            $new_payment_record->packageTestUser()->associate($invoice->package_test_user_id);
             $new_payment_record->save();
         }
 

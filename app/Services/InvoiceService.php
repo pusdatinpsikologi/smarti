@@ -211,7 +211,6 @@ class InvoiceService
             $invoice->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
             $invoice_query->status = $current_payment_status;
             $invoice_query->save();
-            $invoice->status = $invoice_query->testPayments->last()->status ?? null;
         }
 
         return $invoice;

@@ -172,9 +172,7 @@ class PurchasedTestServices
                 $invoice->companyPurchasedTest()->associate($company_purchased_test_query->id);
                 $invoice->save();
 
-                if (Session::get('invoice_id') === null) {
-                    Session::put('invoice_id', $invoice->id);
-                }
+                Session::put('invoice_id', $invoice->id);
             }
 
             if ($company_id === null) {
@@ -195,9 +193,7 @@ class PurchasedTestServices
                 $invoice->purchasedTestUser()->associate($purchased_test_user_query->id);
                 $invoice->save();
 
-                if (Session::get('invoice_id') === null) {
-                    Session::put('invoice_id', $invoice->id);
-                }
+                Session::put('invoice_id', $invoice->id);
             }
 
             return $new_purchased_test;
@@ -360,9 +356,7 @@ class PurchasedTestServices
                     $invoice->companyTestPackage()->associate($test_package_query->id);
                     $invoice->save();
 
-                    if (Session::get('invoice_id') === null) {
-                        Session::put('invoice_id', $invoice->id);
-                    }
+                    Session::put('invoice_id', $invoice->id);
                 }
 
                 if ($company_id === null) {
@@ -382,9 +376,7 @@ class PurchasedTestServices
                     $invoice->packageTestUser()->associate($test_package_query->id);
                     $invoice->save();
 
-                    if (Session::get('invoice_id') === null) {
-                        Session::put('invoice_id', $invoice->id);
-                    }
+                    Session::put('invoice_id', $invoice->id);
                 }
             }
 
