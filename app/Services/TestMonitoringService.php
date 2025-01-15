@@ -84,11 +84,8 @@ class TestMonitoringService
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
                     'total_participants' =>
-                        $purchase_test->users()->distinct('user_id')->count('user_id') +
-                        $purchase_test
-                            ->participantTests()
-                            ->distinct('participant_test_id')
-                            ->count('participant_test_id'),
+                        $purchase_test->users()->count('user_id') +
+                        $purchase_test->participantTests()->count('participant_test_id'),
                 ]
             )
             ->all();

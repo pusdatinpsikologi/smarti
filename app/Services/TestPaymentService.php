@@ -39,7 +39,7 @@ class TestPaymentService
         if ($company_id !== null) {
             // kalo data partisipan tes belum ada di IDN system, bikin data student & tagihan baru
             if ($participant_idn_system_response['status'] === 'failed') {
-                $response = $this->createNewStudentAndBill(
+                $new_student_and_bill_response_company = $this->createNewStudentAndBill(
                     $user,
                     $expiry_date,
                     $due_date,
@@ -50,7 +50,7 @@ class TestPaymentService
                     $batch_id
                 );
 
-                if ($response['status'] === 'success') {
+                if ($new_student_and_bill_response_company['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
                     $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
@@ -64,7 +64,7 @@ class TestPaymentService
                         'checkout',
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
-                        $response['data']['data']['bill_component_list'][0]
+                        $new_student_and_bill_response_company['data']['data']['bill_component_list'][0]
                     );
                     $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -75,22 +75,22 @@ class TestPaymentService
                     ];
                 }
 
-                if ($response['status'] === 'failed') {
+                if ($new_student_and_bill_response_company['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
-                        'data' => $response['data'],
+                        'data' => $new_student_and_bill_response_company['data'],
                     ]);
 
                     return (object) [
                         'status' => 'failed',
                         'message' => "$test_name gagal dibeli",
-                        'data' => $response['data'],
+                        'data' => $new_student_and_bill_response_company['data'],
                     ];
                 }
             }
 
             // kalo data partisipan tes sudah ada di IDN system, bikin tagihan baru aja.
             if ($participant_idn_system_response['status'] === 'success') {
-                $response = $this->createNewBill(
+                $new_bill_response_company = $this->createNewBill(
                     $user,
                     $expiry_date,
                     $due_date,
@@ -101,7 +101,7 @@ class TestPaymentService
                     $batch_id
                 );
 
-                if ($response['status'] === 'success') {
+                if ($new_bill_response_company['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
                     $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
@@ -115,7 +115,7 @@ class TestPaymentService
                         $batch_id,
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
-                        $response['data']['data']
+                        $new_bill_response_company['data']['data']
                     );
                     $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -126,15 +126,15 @@ class TestPaymentService
                     ];
                 }
 
-                if ($response['status'] === 'failed') {
+                if ($new_bill_response_company['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
-                        'data' => $response['data'],
+                        'data' => $new_bill_response_company['data'],
                     ]);
 
                     return (object) [
                         'status' => 'failed',
                         'message' => "$test_name gagal dibeli",
-                        'data' => $response['data'],
+                        'data' => $new_bill_response_company['data'],
                     ];
                 }
             }
@@ -144,7 +144,7 @@ class TestPaymentService
         if ($company_id === null) {
             // kalo data partisipan tes belum ada di IDN system, bikin data student & tagihan baru
             if ($participant_idn_system_response['status'] === 'failed') {
-                $this->createNewStudentAndBill(
+                $new_student_and_bill_response_user = $this->createNewStudentAndBill(
                     $user,
                     $expiry_date,
                     $due_date,
@@ -154,7 +154,8 @@ class TestPaymentService
                     $test_name,
                     $batch_id
                 );
-                if ($response['status'] === 'success') {
+
+                if ($new_student_and_bill_response_user['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
                     $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
@@ -168,7 +169,7 @@ class TestPaymentService
                         'checkout',
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
-                        $response['data']['data']['bill_component_list'][0]
+                        $new_student_and_bill_response_user['data']['data']['bill_component_list'][0]
                     );
                     $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -179,22 +180,22 @@ class TestPaymentService
                     ];
                 }
 
-                if ($response['status'] === 'failed') {
+                if ($new_student_and_bill_response_user['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
-                        'data' => $response['data'],
+                        'data' => $new_student_and_bill_response_user['data'],
                     ]);
 
                     return (object) [
                         'status' => 'failed',
                         'message' => "$test_name gagal dibeli",
-                        'data' => $response['data'],
+                        'data' => $new_student_and_bill_response_user['data'],
                     ];
                 }
             }
 
             // kalo data partisipan tes sudah ada di IDN system, bikin tagihan baru aja.
             if ($participant_idn_system_response['status'] === 'success') {
-                $this->createNewBill(
+                $new_bill_response_user = $this->createNewBill(
                     $user,
                     $expiry_date,
                     $due_date,
@@ -205,7 +206,7 @@ class TestPaymentService
                     $batch_id
                 );
 
-                if ($response['status'] === 'success') {
+                if ($new_bill_response_user['status'] === 'success') {
                     Log::info('pembelian test berhasil');
 
                     $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
@@ -219,7 +220,7 @@ class TestPaymentService
                         $batch_id,
                         $payment_method,
                         $virtual_account_response['data']['va_number'],
-                        $response['data']['data']
+                        $new_bill_response_user['data']['data']
                     );
                     $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -230,15 +231,15 @@ class TestPaymentService
                     ];
                 }
 
-                if ($response['status'] === 'failed') {
+                if ($new_bill_response_user['status'] === 'failed') {
                     Log::error('pembelian test tidak berhasil', [
-                        'data' => $response['data'],
+                        'data' => $new_bill_response_user['data'],
                     ]);
 
                     return (object) [
                         'status' => 'failed',
                         'message' => "$test_name gagal dibeli",
-                        'data' => $response['data'],
+                        'data' => $new_bill_response_user['data'],
                     ];
                 }
             }
