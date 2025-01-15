@@ -23,11 +23,6 @@ class PackageTestUser extends Pivot
         return $this->belongsTo(TestPackage::class, 'package_test_id');
     }
 
-    public function invoices(): HasMany
-    {
-        return $this->hasMany(Invoice::class, 'package_test_user_id');
-    }
-
     public function testPayments(): HasMany
     {
         return $this->hasMany(TestPayment::class, 'package_test_user_id');

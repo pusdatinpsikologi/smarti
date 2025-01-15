@@ -18,16 +18,34 @@ class VoucherService
     public function getPurchasedTestByCompanyId($query_params = null)
     {
         $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
+        $purchased_test_query = PurchasedTest::with([
+            'companies',
+            'users',
+            'participantTests',
+            'vouchers',
+            'companyPurchasedInvoice',
+            'testPackages',
+        ])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
+            })
+            ->whereHas('companyPurchasedInvoice', function ($query) use ($company_id) {
+                $query->whereHas('companyPurchasedTest', function ($subQuery) use ($company_id) {
+                    $subQuery->where('company_id', $company_id);
+                });
+                $query->where('status', 'paid');
+            })
+            ->orWhereHas('testPackages', function ($query) use ($company_id) {
+                $query->whereHas('invoices', function ($subQuery) {
+                    $subQuery->where('status', 'paid');
+                });
             })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
-            ->paginate(20);
+            ->get();
 
-        $purchased_test_metadata = collect($purchased_test_query->items())
+        $purchased_test_metadata = $purchased_test_query
             ->transform(
                 fn($purchase_test) => (object) [
                     'id' => $purchase_test->app_id,

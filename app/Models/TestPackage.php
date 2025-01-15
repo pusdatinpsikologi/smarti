@@ -45,4 +45,9 @@ class TestPackage extends Model
     {
         return $this->hasMany(PurchasedTest::class, 'package_test_id');
     }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'test_package_id');
+    }
 }
