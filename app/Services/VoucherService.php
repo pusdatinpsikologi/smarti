@@ -94,10 +94,13 @@ class VoucherService
                     'id' => $participant->app_id,
                     'name' => $participant->name,
                     'email' => $participant->email,
+                    'gender' => $participant->gender,
+                    'birthdate' => $participant->birthdate,
                     'test_status' => $this->getTestStatus($participant),
                     'actual_start_test' => $participant->pivot->actual_start_date,
                     'actual_end_test' => $participant->pivot->actual_end_date,
                     'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                    'voucher_status' => $participant->pivot->voucher_status,
                     'user_test_id' => $participant->pivot->app_id,
                 ]
             )
@@ -114,7 +117,9 @@ class VoucherService
         ];
 
         $company_id =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->id;
+            $purchased_test_query->companies->first() == null
+                ? null
+                : $purchased_test_query->companies->first()->app_id;
 
         $company_name =
             $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
@@ -180,6 +185,7 @@ class VoucherService
                     'name' => $participant->name,
                     'email' => $participant->email,
                     'gender' => $participant->gender,
+                    'birthdate' => $participant->birthdate,
                     'created_by' => $purchased_test_parent->created_by,
                 ]);
 

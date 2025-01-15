@@ -71,6 +71,7 @@ export default {
                 'smooth-green': '#CCFBF1',
                 'medium-gray': '#F3F4F6',
                 'light-grey': '#9CA3AF',
+                'light-gray': '#F5F5F5',
                 'soft-grey': '#E5E7EB',
                 'medium-grey': '#D1D5DB',
                 'soft-yellow': '#FEF9C3',

@@ -55,16 +55,12 @@ class UserService
     {
         return User::query()->when($appId)->delete();
     }
-    /**
-     * @return ?TValue
-     */
-    public function getUserbyAppId($appId): ?TValue
+
+    public function getUserbyAppId($appId)
     {
         return User::query()->where('app_id', $appId)->first();
     }
-    /**
-     * @return int
-     */
+
     public function getUserAge(): int
     {
         $user = Auth::user();
@@ -76,12 +72,20 @@ class UserService
 
     public function getParticipantAge($birthdate): int
     {
-        $birthdate_object = new DateTime($birthdate);
+        $birthdate_object = null;
+
+        if (is_string($birthdate)) {
+            $birthdate_object = new DateTime($birthdate);
+        } else {
+            $birthdate_object = $birthdate;
+        }
+
         $yearOfBirth = $birthdate_object->format('Y');
         $userAge = date('Y') - $yearOfBirth;
 
         return $userAge;
     }
+
     /**
      * @return int
      */
