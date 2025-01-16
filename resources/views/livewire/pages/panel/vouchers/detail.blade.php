@@ -58,7 +58,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $row_counter = 0;
     public $selected_participant_candidate = [];
     public $non_existing_participants = [];
-    public $existing_participants = null;
+
     public $maximum_participants = 0;
     public $isParticipantLimitReached = false;
     public $participant_limit_message = '';
@@ -194,16 +194,21 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->participant_data = [];
+
         if (! empty($this->selected_participant_candidate)) {
             foreach ($this->selected_participant_candidate as $data) {
                 array_push($this->participant_data, $data);
             }
 
-            $this->non_existing_participants = array_slice($this->participant_data, 0, $this->itemsPerPage);
-            $this->showModalImportParticipants = false;
+            if (empty($this->purchased_test->all_participants->participants)) {
+                $this->participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
+            }
+
             $this->list_participant = array_fill(0, count($this->participant_data), false);
-            $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
             $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
+
+            $this->showModalImportParticipants = false;
+            $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
             $this->list_participant_candidate = [];
         }
     }
@@ -268,7 +273,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function selectNonExistingParticipantByRowId($row_data)
+    public function selectParticipantByRowId($row_data)
     {
         $this->list_participant[$row_data] = ! $this->list_participant[$row_data];
     }
@@ -349,15 +354,6 @@ new #[Layout('layouts.app')] class extends Component {
         $new_participant->age = $this->userService->getParticipantAge($new_participant->birthdate);
 
         $this->participant_data[] = $new_participant;
-
-        if ($this->existing_participants === null) {
-            $this->non_existing_participants[] = $new_participant;
-        }
-
-        if ($this->existing_participants !== null) {
-            $this->existing_participants[] = $new_participant;
-        }
-
         $this->list_participant = array_fill(0, count($this->participant_data), false);
 
         $this->showModalImportParticipants = false;
@@ -408,16 +404,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function sendTestInvitation()
     {
         $selected_participant = [];
-        foreach ($this->non_existing_participants as $key => $data) {
+        foreach ($this->participant_data as $key => $data) {
             if ($this->list_participant[$key]) {
                 array_push($selected_participant, $data);
             }
         }
 
         $status = $this->voucherService->sendTestInvitation($this->purchased_test_id, $selected_participant);
-        if ($status === 'Test Invitation Failed') {
-            $this->throwAlertError('Error', 'Test Invitation Failed');
-        }
 
         if ($status === 'Test Invitation Sent!') {
             $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
@@ -425,15 +418,10 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->page,
                 $this->itemsPerPage,
             );
-            $this->existing_participants = $this->purchased_test->all_participants->participants;
-            $this->list_participant = array_fill(0, count($this->non_existing_participants), false);
-            $this->non_existing_participants = [];
-        }
-    }
 
-    private function throwAlertError(string $title = '', string $message = '')
-    {
-        $this->dispatch('alert-error', title: $title, message: $message);
+            $this->participant_data = $this->purchased_test->all_participants->participants;
+            $this->list_participant = array_fill(0, count($this->participant_data), false);
+        }
     }
 
     #[On('back to previous page')]
@@ -739,7 +727,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </thead>
 
                 <tbody class="flex w-full flex-col">
-                    @foreach ($this->existing_participants as $key => $participant)
+                    @foreach ($this->participant_data as $key => $participant)
                         <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                             <td class="text-left">
                                 <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
@@ -748,7 +736,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="checkbox"
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                         x-bind:checked="list_participant[{{ $key }}]"
-                                        wire:change="selectExistingParticipantByRowId({{ $key }})"
+                                        wire:change="selectParticipantByRowId({{ $key }})"
                                     />
                                 </label>
                             </td>
@@ -813,6 +801,8 @@ new #[Layout('layouts.app')] class extends Component {
             />
         </article>
     @endif
+
+    {{-- ================= ADD PARTICIPANTS VIA FORM MODAL ================= --}}
 
     <form
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
@@ -929,6 +919,7 @@ new #[Layout('layouts.app')] class extends Component {
         </fieldset>
     </form>
 
+    {{-- ================= IMPORT PARTICIPANTS VIA EXCEL  MODAL ================= --}}
     <form
         x-data="{
             selectedParticipantCandidate: @entangle('selectedParticipantCandidate'),
@@ -1182,11 +1173,3 @@ new #[Layout('layouts.app')] class extends Component {
         />
     @endif
 </section>
-
-@script
-    <script>
-        $wire.on('alert-error', (event) => {
-            window.alert(`${event.title}: \n${event.message}`);
-        });
-    </script>
-@endscript
