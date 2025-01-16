@@ -66,23 +66,13 @@ class PaymentController extends Controller
         $new_payment_record->invoice()->associate($invoice);
         $new_payment_record->save();
 
-        if ($invoice->purchased_test_user_id !== null) {
-            $new_payment_record->purchasedTestUser()->associate($invoice->purchased_test_user_id);
+        if ($invoice->purchased_test_id !== null) {
+            $new_payment_record->purchasedTest()->associate($invoice->purchased_test_id);
             $new_payment_record->save();
         }
 
-        if ($invoice->company_purchased_test_id !== null) {
-            $new_payment_record->companyPurchasedTest()->associate($invoice->company_purchased_test_id);
-            $new_payment_record->save();
-        }
-
-        if ($invoice->company_test_package_id !== null) {
-            $new_payment_record->companyTestPackage()->associate($invoice->company_test_package_id);
-            $new_payment_record->save();
-        }
-
-        if ($invoice->package_test_user_id !== null) {
-            $new_payment_record->packageTestUser()->associate($invoice->package_test_user_id);
+        if ($invoice->test_package_id !== null) {
+            $new_payment_record->testPackage()->associate($invoice->test_package_id);
             $new_payment_record->save();
         }
 

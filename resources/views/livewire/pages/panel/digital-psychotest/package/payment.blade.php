@@ -417,7 +417,6 @@ new #[Layout('layouts.app')] class extends Component {
     <script>
         if ($wire.duedate !== null) {
             const deadline = new Date($wire.duedate);
-            console.log(deadline);
 
             function updateCountdown() {
                 const now = new Date();
@@ -433,7 +432,7 @@ new #[Layout('layouts.app')] class extends Component {
                         `${minutes.toString().padStart(2, '0')}:` +
                         `${seconds.toString().padStart(2, '0')}`;
                 } else {
-                    document.getElementById('countdown').textContent = '00:00:00';
+                    document.getElementById('duedate-counter').textContent = '00:00:00';
                     clearInterval(timer);
                 }
             }

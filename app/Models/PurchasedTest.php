@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
@@ -110,13 +110,13 @@ class PurchasedTest extends Model
         return $this->belongsTo(TestPackage::class, 'package_test_id');
     }
 
-    public function companyPurchasedInvoice(): HasManyThrough
+    public function invoices(): HasMany
     {
-        return $this->hasManyThrough(
-            Invoice::class,
-            CompanyPurchasedTest::class,
-            'purchased_test_id',
-            'company_purchased_test_id'
-        );
+        return $this->hasMany(Invoice::class, 'purchased_test_id');
+    }
+
+    public function testPayments(): HasMany
+    {
+        return $this->hasMany(TestPayment::class, 'purchased_test_id');
     }
 }

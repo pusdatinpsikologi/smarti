@@ -512,8 +512,8 @@ class TestPaymentService
 
         $purchased_test_query = CompanyPurchasedTest::with([
             'purchasedTest.scheduledTests.companies',
-            'invoices',
-            'testPayments',
+            'purchasedTest.invoices',
+            'purchasedTest.testPayments',
         ])
             ->where('company_id', $company_id)
             ->orderBy('created_at', 'desc')
@@ -559,18 +559,25 @@ class TestPaymentService
                         }, $purchased_test->subtests),
                         'user_name' => $user_name,
                         'company_name' => $company_name,
-                        'transaction_code' => $purchased_test->invoices->pluck('transaction_code')->first(),
-                        'transaction_number' => $purchased_test->invoices->pluck('transaction_number')->first(),
-                        'transaction_date' => $purchased_test->invoices->pluck('active_date')->first(),
+                        'transaction_code' => $purchased_test->purchasedTest->invoices
+                            ->pluck('transaction_code')
+                            ->first(),
+                        'transaction_number' => $purchased_test->purchasedTest->invoices
+                            ->pluck('transaction_number')
+                            ->first(),
+                        'due_date' => $purchased_test->purchasedTest->invoices->pluck('due_date')->first(),
+                        'transaction_date' => $purchased_test->purchasedTest->invoices->pluck('active_date')->first(),
                         'quantity' => $purchased_test->purchasedTest->quantity,
                         'basic_price' => $purchased_test->purchasedTest->total_price,
-                        'amount' => $purchased_test->invoices->pluck('amount')->first(),
-                        'payment_method' => $purchased_test->invoices->pluck('payment_method')->first(),
-                        'virtual_account' => $purchased_test->invoices->pluck('virtual_account')->first(),
-                        'status' => $purchased_test->invoices->pluck('status')->first(),
+                        'amount' => $purchased_test->purchasedTest->invoices->pluck('amount')->first(),
+                        'payment_method' => $purchased_test->purchasedTest->invoices->pluck('payment_method')->first(),
+                        'virtual_account' => $purchased_test->purchasedTest->invoices
+                            ->pluck('virtual_account')
+                            ->first(),
+                        'status' => $purchased_test->purchasedTest->invoices->pluck('status')->first(),
                     ];
 
-                    if ($purchased_test->testPayments->isNotEmpty()) {
+                    if ($purchased_test->purchasedTest->testPayments->isNotEmpty()) {
                         $metadata->payment_date = $purchased_test->testPayments->pluck('payment_date')->first();
                     }
 
@@ -597,13 +604,13 @@ class TestPaymentService
                         'thumbnail' => $item->testPackages->thumbnail,
                         'description' => $item->testPackages->description,
                         'is_favorite' => $item->is_favorite,
-                        'transaction_code' => $item->invoices->pluck('transaction_code')->first(),
-                        'transaction_number' => $item->invoices->pluck('transaction_number')->first(),
-                        'transaction_date' => $item->invoices->pluck('active_date')->first(),
-                        'payment_method' => $item->invoices->pluck('payment_method')->first(),
-                        'virtual_account' => $item->invoices->pluck('virtual_account')->first(),
-                        'amount' => $item->invoices->pluck('amount')->first(),
-                        'status' => $item->invoices->pluck('status')->first(),
+                        'transaction_code' => $item->purchasedTest->invoices->pluck('transaction_code')->first(),
+                        'transaction_number' => $item->purchasedTest->invoices->pluck('transaction_number')->first(),
+                        'transaction_date' => $item->purchasedTest->invoices->pluck('active_date')->first(),
+                        'payment_method' => $item->purchasedTest->invoices->pluck('payment_method')->first(),
+                        'virtual_account' => $item->purchasedTest->invoices->pluck('virtual_account')->first(),
+                        'amount' => $item->purchasedTest->invoices->pluck('amount')->first(),
+                        'status' => $item->purchasedTest->invoices->pluck('status')->first(),
                         'is_package' => true,
                         'purchased_test' => $item->testPackages->purchasedTests
                             ->map(function ($purchased_test) use ($company_id, $user_name, $company_name) {
@@ -642,11 +649,8 @@ class TestPaymentService
                             ->all(),
                     ];
 
-                    if ($item->invoices->pluck('testPayments')->isNotEmpty()) {
-                        $metadata->payment_date = $item->invoices
-                            ->pluck('testPayments')
-                            ->last()
-                            ->all()[0]->payment_date;
+                    if ($item->purchasedTest->testPayments->isNotEmpty()) {
+                        $metadata->payment_date = $item->purchasedTest->testPayments->pluck('payment_date')->last();
                     }
 
                     return $metadata;
@@ -674,7 +678,8 @@ class TestPaymentService
 
         $purchased_test_query = CompanyPurchasedTest::with([
             'purchasedTest.scheduledTests.companies',
-            'testPayments.invoice',
+            'purchasedTest.invoices',
+            'purchasedTest.testPayments',
         ])
             ->where('company_id', $company_id)
             ->latest()
@@ -716,21 +721,21 @@ class TestPaymentService
                 $my_test->is_favorite = null;
             }
 
-            if (!empty($purchased_test_query->testPayments->all())) {
-                $my_test->transaction_date = $purchased_test_query->testPayments
+            if (!empty($purchased_test_query->purchasedTest->testPayments->all())) {
+                $my_test->transaction_date = $purchased_test_query->purchasedTest->testPayments
                     ->pluck('invoice')
                     ->first()->active_date;
-                $my_test->transaction_code = $purchased_test_query->testPayments
+                $my_test->transaction_code = $purchased_test_query->purchasedTest->testPayments
                     ->pluck('invoice')
                     ->first()->transaction_code;
-                $my_test->transaction_number = $purchased_test_query->testPayments
+                $my_test->transaction_number = $purchased_test_query->purchasedTest->testPayments
                     ->pluck('invoice')
                     ->first()->transaction_number;
                 $my_test->basic_price = $purchased_test_query->purchasedTest->total_price;
                 $my_test->quantity = $purchased_test_query->purchasedTest->quantity;
-                $my_test->amount = $purchased_test_query->testPayments->pluck('invoice')->first()->amount;
-                $my_test->payment_method = $purchased_test_query->testPayments->first()->payment_method;
-                $my_test->status = $purchased_test_query->testPayments->pluck('invoice')->first()->status;
+                $my_test->amount = $purchased_test_query->purchasedTest->invoices->first()->amount;
+                $my_test->payment_method = $purchased_test_query->purchasedTest->testPayments->first()->payment_method;
+                $my_test->status = $purchased_test_query->purchasedTest->invoices->first()->status;
             } else {
                 $my_test->payment_detail = null;
             }

@@ -23,19 +23,16 @@ class VoucherService
             'users',
             'participantTests',
             'vouchers',
-            'companyPurchasedInvoice',
+            'invoices',
             'testPackages',
         ])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
             })
-            ->whereHas('companyPurchasedInvoice', function ($query) use ($company_id) {
-                $query->whereHas('companyPurchasedTest', function ($subQuery) use ($company_id) {
-                    $subQuery->where('company_id', $company_id);
-                });
+            ->whereHas('invoices', function ($query) {
                 $query->where('status', 'paid');
             })
-            ->orWhereHas('testPackages', function ($query) use ($company_id) {
+            ->orWhereHas('testPackages', function ($query) {
                 $query->whereHas('invoices', function ($subQuery) {
                     $subQuery->where('status', 'paid');
                 });

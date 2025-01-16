@@ -57,17 +57,4 @@ class PurchasedTestUser extends Pivot
     {
         return $this->hasOne(TestFeedback::class, 'purchased_test_user_id');
     }
-
-    /**
-     * @return HasMany<TestPayment,PurchasedTestUser>
-     */
-    public function testPayments(): HasMany
-    {
-        return $this->hasMany(TestPayment::class, 'purchased_test_user_id');
-    }
-
-    public function invoices(): HasMany
-    {
-        return $this->hasMany(Invoice::class, 'purchased_test_user_id');
-    }
 }

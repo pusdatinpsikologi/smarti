@@ -42,14 +42,9 @@ class Invoice extends Model
         return $this->hasMany(TestPayment::class);
     }
 
-    public function purchasedTestUser(): BelongsTo
+    public function purchasedTest(): BelongsTo
     {
-        return $this->belongsTo(PurchasedTestUser::class, 'purchased_test_user_id');
-    }
-
-    public function companyPurchasedTest(): BelongsTo
-    {
-        return $this->belongsTo(CompanyPurchasedTest::class, 'company_purchased_test_id');
+        return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');
     }
 
     public function testPackage(): BelongsTo

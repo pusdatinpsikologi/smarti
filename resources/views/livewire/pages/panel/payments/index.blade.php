@@ -34,12 +34,15 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->B2B_roles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+
         $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+
         $this->list_of_paid_test = $this->B2B_roles
             ? array_filter($this->list_of_test, function ($item) {
                 return $item->status === 'paid';
             })
             : [];
+
         $this->list_of_provisioned_test = $this->B2B_roles
             ? array_filter($this->list_of_test, function ($item) {
                 return $item->status === 'provisioned';
@@ -134,6 +137,7 @@ new #[Layout('layouts.app')] class extends Component {
         array_filter($this->list_of_test, function ($item) use ($test_id) {
             if ($item->id === $test_id) {
                 $this->modalData = $item;
+                $this->dispatch('show payment transaction modal', $item->due_date);
             }
         });
     }
@@ -392,7 +396,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="text-sm font-medium">{{ $this->modalData->virtual_account }}</p>
                             </div>
 
-                            @if ($this->modalData->status = 'paid')
+                            @if ($this->modalData->status === 'paid')
                                 <div class="">
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Tanggal Pembayaran
@@ -410,7 +414,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
                                         Batas Waktu Pembayaran
                                     </p>
-                                    {{-- <p class="text-sm font-medium">Joko</p> --}}
+                                    <p id="duedate-counter" class="text-sm font-medium text-blue-ui">--:--:--</p>
                                 </div>
                             @endif
                         </div>
@@ -497,3 +501,36 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('show payment transaction modal', (due_date) => {
+            const deadline = new Date(due_date);
+
+            function updateCountdown() {
+                const now = new Date();
+                const timeRemaining = deadline - now;
+
+                if (timeRemaining > 0) {
+                    const totalHours = Math.floor(timeRemaining / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+                    const counterElement = document.getElementById('duedate-counter');
+                    if (counterElement) {
+                        document.getElementById('duedate-counter').textContent =
+                            `${totalHours.toString().padStart(2, '0')}:` +
+                            `${minutes.toString().padStart(2, '0')}:` +
+                            `${seconds.toString().padStart(2, '0')}`;
+                    }
+                } else {
+                    document.getElementById('duedate-counter').textContent = '00:00:00';
+                    clearInterval(timer);
+                }
+            }
+
+            const timer = setInterval(updateCountdown, 1000);
+            updateCountdown();
+        });
+    </script>
+@endscript

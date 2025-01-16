@@ -299,6 +299,7 @@ class DigitalPsychotestService
         }
 
         $test_package = (object) [
+            'parent_test_package_id' => $test_package_query->testPackages->app_id,
             'test_package_id' => $test_package_query->app_id,
             'thumbnail' => $test_package_query->testPackages->thumbnail,
             'name' => $test_package_query->testPackages->name,

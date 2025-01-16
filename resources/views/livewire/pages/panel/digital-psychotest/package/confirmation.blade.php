@@ -146,7 +146,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $purchased_test_response = $this->purchasedTestService->createPurchasedTestWithPackage(
-            $this->testId,
+            $this->test->parent_test_package_id,
             $list_of_scheduled_test_ids,
             $this->quantity,
             $this->selected_merchant,
