@@ -28,15 +28,13 @@ Efektivitas Organisasi',
         ];
     }
 };
+
 ?>
 
-<div class="">
+<div>
     <div id="flipbook" class="relative flex h-screen w-full items-center justify-end overflow-hidden px-5">
         @for ($i = 1; $i <= 4; $i++)
-            <div
-                data-index="{{ $i }}"
-                class="page group flex h-screen w-screen cursor-pointer items-center justify-center"
-            >
+            <div data-index="{{ $i }}" class="page group flex h-screen w-screen items-center justify-center">
                 <div
                     class="back prev rotate-y-180 right-shadow group absolute left-0 top-0 h-full w-full transform overflow-hidden rounded-l-3xl bg-blue-ui px-10 py-[30px] transition-transform duration-500"
                 >
@@ -72,17 +70,20 @@ Efektivitas Organisasi',
                             <p class="max-w-[351px] font-normal text-white">
                                 {{ $this->flipBookData[$i - 1]->desc }}
                             </p>
-                            <button
-                                class="slide mt-[30px] flex items-center gap-x-[10px] rounded-full bg-white px-5 py-4 text-[15px] font-semibold text-blue-ui"
-                            >
-                                Lanjut
-                                <x-icon-chevron-right />
-                            </button>
+
+                            <a href="{{ $i === 1 ? '/profile-filling' : '#' }}">
+                                <button
+                                    class="slide transition-300 mt-[30px] flex cursor-pointer items-center gap-x-[10px] rounded-full bg-white px-5 py-4 text-[15px] font-semibold text-blue-ui hover:bg-pastel-background-sky"
+                                >
+                                    {{ $i === 1 ? __('Lengkapi Profile anda') : __('Lanjut') }}
+                                    <x-icon-chevron-right />
+                                </button>
+                            </a>
                         </div>
                         <a
                             href="/profile-filling"
                             wire:navigate
-                            class="absolute bottom-10 right-10 text-lg font-bold text-white"
+                            class="absolute bottom-10 right-10 text-lg font-bold text-white hover:font-extrabold"
                         >
                             Lewati
                         </a>

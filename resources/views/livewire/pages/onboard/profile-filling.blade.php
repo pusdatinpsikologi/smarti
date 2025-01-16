@@ -9,6 +9,7 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.profile')] class extends Component {
     public $step;
     private $userService;
+    public $maximumDate = null;
     public ProfileFilling $form;
 
     public function mount()
@@ -23,6 +24,10 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->form->province = '';
         $this->form->city = 'jakarta';
         $this->form->phone_number = '';
+
+        $this->maximumDate = now()
+            ->subYears(5)
+            ->toDateString();
     }
 
     public function boot(UserService $userService)
@@ -56,7 +61,7 @@ new #[Layout('layouts.profile')] class extends Component {
             $this->form->address,
             $this->form->province,
             $this->form->city,
-            $this->form->phone_number
+            $this->form->phone_number,
         );
 
         $this->userService->update($appId, $userDTO);
@@ -102,7 +107,13 @@ new #[Layout('layouts.profile')] class extends Component {
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
-                    <x-forms.text-input type="date" name="birthdate" wire:model="form.birthdate" />
+
+                    <x-forms.text-input
+                        type="date"
+                        name="birthdate"
+                        wire:model="form.birthdate"
+                        max="{{ $maximumDate }}"
+                    />
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />

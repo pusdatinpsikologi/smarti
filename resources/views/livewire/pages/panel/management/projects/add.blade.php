@@ -83,6 +83,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $isModalDataOpen = false;
     public $content;
 
+    public $minimum_date;
+
     public $selectedTest = null;
     public $isTestDropdownOpen = false;
     public $showProjectNameValidationMessage = false;
@@ -128,6 +130,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->project_name = '';
+        $this->minimum_date = now()->toDateString();
 
         $this->list_of_company = $this->companyService->getListOfCompany();
         array_push(
@@ -1287,6 +1290,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 type="date"
                                 name="date"
                                 id="date"
+                                min="{{ $minimum_date }}"
                                 {{ $this->selectedTest === null ? 'disabled' : '' }}
                                 class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
                                 wire:model.live="test_date"
@@ -1539,7 +1543,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-buttons.primary-button
         wire:click="addProject"
         wire:loading.attr="disabled"
-        class="transition-300 hover:bg-slightly-dark-blue-ui w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+        class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
     >
         {{ __('Simpan Proyek') }}
     </x-buttons.primary-button>
