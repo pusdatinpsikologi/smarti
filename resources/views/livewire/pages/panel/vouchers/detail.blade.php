@@ -140,7 +140,14 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->users = array_values($this->users);
         $this->users = array_map(function ($user) {
-            $formatted_birthdate = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($user->birthdate);
+            $formatted_birthdate = null;
+
+            if (! is_string($user->birthdate)) {
+                $formatted_birthdate = PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($user->birthdate);
+            } else {
+                $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $user->birthdate);
+            }
+
             $user->birthdate = $formatted_birthdate->format('Y-m-d');
             $user->age = $this->userService->getParticipantAge($formatted_birthdate);
 
@@ -956,7 +963,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <tr
                                     @class([
                                         'flex w-full items-center justify-between border-b px-5 py-4',
-                                        'bg-light-gray cursor-not-allowed' => $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key],
+                                        'cursor-not-allowed bg-light-gray' => $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key],
                                     ])
                                 >
                                     <td class="text-left">
