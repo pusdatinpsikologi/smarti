@@ -591,7 +591,8 @@ class TestPaymentService
 
             $company_test_package = CompanyTestPackage::with([
                 'testPackages.purchasedTests.scheduledTests',
-                'invoices.testPayments',
+                'testPackages.invoices',
+                'testPackages.testPayments',
             ])
                 ->where('company_id', $company_id)
                 ->whereHas('testPackages.purchasedTests', function ($query) {
@@ -608,13 +609,13 @@ class TestPaymentService
                         'thumbnail' => $item->testPackages->thumbnail,
                         'description' => $item->testPackages->description,
                         'is_favorite' => $item->is_favorite,
-                        'transaction_code' => $item->purchasedTest->invoices->pluck('transaction_code')->first(),
-                        'transaction_number' => $item->purchasedTest->invoices->pluck('transaction_number')->first(),
-                        'transaction_date' => $item->purchasedTest->invoices->pluck('active_date')->first(),
-                        'payment_method' => $item->purchasedTest->invoices->pluck('payment_method')->first(),
-                        'virtual_account' => $item->purchasedTest->invoices->pluck('virtual_account')->first(),
-                        'amount' => $item->purchasedTest->invoices->pluck('amount')->first(),
-                        'status' => $item->purchasedTest->invoices->pluck('status')->first(),
+                        'transaction_code' => $item->testPackages->invoices->pluck('transaction_code')->first(),
+                        'transaction_number' => $item->testPackages->invoices->pluck('transaction_number')->first(),
+                        'transaction_date' => $item->testPackages->invoices->pluck('active_date')->first(),
+                        'payment_method' => $item->testPackages->invoices->pluck('payment_method')->first(),
+                        'virtual_account' => $item->testPackages->invoices->pluck('virtual_account')->first(),
+                        'amount' => $item->testPackages->invoices->pluck('amount')->first(),
+                        'status' => $item->testPackages->invoices->pluck('status')->first(),
                         'is_package' => true,
                         'purchased_test' => $item->testPackages->purchasedTests
                             ->map(function ($purchased_test) use ($company_id, $user_name, $company_name) {
@@ -653,8 +654,8 @@ class TestPaymentService
                             ->all(),
                     ];
 
-                    if ($item->purchasedTest->testPayments->isNotEmpty()) {
-                        $metadata->payment_date = $item->purchasedTest->testPayments->pluck('payment_date')->last();
+                    if ($item->testPackages->testPayments->isNotEmpty()) {
+                        $metadata->payment_date = $item->testPackages->testPayments->pluck('payment_date')->last();
                     }
 
                     return $metadata;
