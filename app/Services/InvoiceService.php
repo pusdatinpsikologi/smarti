@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
+use App\Models\PurchasedTestUser;
 use App\Services\TestPaymentService;
 use Illuminate\Support\Facades\Auth;
 
@@ -214,5 +216,26 @@ class InvoiceService
         }
 
         return $invoice;
+    }
+
+    public function checkPurchasedTestUserPaymentStatus($test_id)
+    {
+        $purchased_test_user_query = PurchasedTestUser::with(['purchasedTest.invoices'])
+            ->where('app_id', $test_id)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        $company_purchased_test_query = CompanyPurchasedTest::with(['purchasedTest.invoices'])
+            ->where('app_id', $test_id)
+            ->where('company_id', Auth::user()->company_id)
+            ->first();
+
+        if ($purchased_test_user_query !== null) {
+            return $purchased_test_user_query->purchasedTest->invoices->pluck('status')->first();
+        }
+
+        if ($company_purchased_test_query !== null) {
+            return $company_purchased_test_query->purchasedTest->invoices->pluck('status')->first();
+        }
     }
 }

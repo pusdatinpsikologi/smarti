@@ -4,6 +4,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use App\Services\DateService;
+use App\Services\InvoiceService;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -18,6 +19,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $isUserProfileComplete;
     public $toggleModal;
+    public $openInvoiceModal;
 
     #[Url(as: 't')]
     public $tabSelected = 'available on condition';
@@ -26,6 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testService = new MyTestServices();
         $this->dateService = new DateService();
+        $this->invoiceService = new InvoiceService();
     }
 
     public function mount()
@@ -94,12 +97,19 @@ new #[Layout('layouts.app')] class extends Component {
     public function goToTestDetail(string $id)
     {
         $this->isUserProfileComplete = $this->testService->getGenderAndBirthDateStatus();
+        $invoice_status = $this->invoiceService->checkPurchasedTestUserPaymentStatus($id);
 
-        if ($this->isUserProfileComplete === true) {
-            $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
-        } else {
+        if ($this->isUserProfileComplete === false) {
             $this->toggleModal = true;
+            return;
         }
+
+        if ($invoice_status === 'provisioned') {
+            $this->openInvoiceModal = true;
+            return;
+        }
+
+        $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
     }
 
     public function goToFeedbackPage($testId)
@@ -110,6 +120,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function goToProfilePage()
     {
         $this->redirectRoute('profile', navigate: true);
+    }
+
+    public function goToPaymentPage()
+    {
+        $this->redirectRoute('payments', navigate: true);
     }
 }; ?>
 
@@ -229,7 +244,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             type="button"
                                             :disabled="false"
                                             wire:click="goToTestDetail('{{ $test->id }}')"
-                                            class="hover:bg-slightly-dark-blue-ui h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                            class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                         >
                                             Mulai Test
                                         </x-buttons.primary-button>
@@ -245,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->toggleModal)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
         >
             <div
                 class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
@@ -258,7 +273,30 @@ new #[Layout('layouts.app')] class extends Component {
                     type="button"
                     :disabled="false"
                     wire:click="goToProfilePage"
-                    class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                    class="transition-300 h-[46px] w-20 rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ __('OK') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    @endif
+
+    @if ($this->openInvoiceModal)
+        <div
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+        >
+            <div
+                class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
+                onclick="event.stopPropagation()"
+            >
+                <p class="font-quicksand text-lg font-bold">
+                    {{ __('Silahkan lakukan pembayaran terlebih dahulu agar bisa melakukan Tes') }}
+                </p>
+                <x-buttons.primary-button
+                    type="button"
+                    :disabled="false"
+                    wire:click="goToPaymentPage"
+                    class="transition-300 h-[46px] w-20 rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ __('OK') }}
                 </x-buttons.primary-button>

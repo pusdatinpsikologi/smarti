@@ -6,6 +6,8 @@ use App\DTO\Invoices\CreateInvoice;
 use App\Models\CompanyPurchasedTest;
 use App\Models\CompanyTestPackage;
 use App\Models\Invoice;
+use App\Models\PackageTestUser;
+use App\Models\PurchasedTestUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -644,6 +646,173 @@ class TestPaymentService
                                     }, $purchased_test->subtests),
                                     'user_name' => $user_name,
                                     'company_name' => $company_name,
+                                    'quantity' => $purchased_test->quantity,
+                                    'basic_price' => $purchased_test->total_price,
+                                ];
+                            })
+                            ->all(),
+                    ];
+
+                    if ($item->purchasedTest->testPayments->isNotEmpty()) {
+                        $metadata->payment_date = $item->purchasedTest->testPayments->pluck('payment_date')->last();
+                    }
+
+                    return $metadata;
+                })
+                ->all();
+
+            $list_purchased_test = [];
+            if (!empty($purchased_test_package_mapped)) {
+                $list_purchased_test = array_merge($purchased_test_non_package_mapped, $purchased_test_package_mapped);
+            } else {
+                $list_purchased_test = $purchased_test_non_package_mapped;
+            }
+
+            return $list_purchased_test;
+        } else {
+            return [];
+        }
+    }
+
+    public function getAllPurchasedTestUser($payment_status = null, $query_params = null)
+    {
+        $user_id = Auth::user()->id;
+        $user_name = Auth::user()->name;
+
+        $purchased_test_query = PurchasedTestUser::with([
+            'purchasedTest.scheduledTests.users',
+            'purchasedTest.invoices',
+            'purchasedTest.testPayments',
+        ])
+            ->where('user_id', $user_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        if ($purchased_test_query->isNotEmpty()) {
+            $purchased_test_grouped = $purchased_test_query
+                ->groupBy(function ($item) {
+                    return $item->purchasedTest->package_test_id === null ? 'non package' : 'package';
+                })
+                ->all();
+
+            $purchased_test_non_package = $purchased_test_grouped['non package'];
+
+            $purchased_test_non_package_mapped = $purchased_test_non_package
+                ->map(function ($purchased_test) use ($user_id, $user_name) {
+                    $metadata = (object) [
+                        'id' => $purchased_test->app_id,
+                        'name' => $purchased_test->purchasedTest->name,
+                        'code' => $purchased_test->purchasedTest->code,
+                        'thumbnail' => $purchased_test->purchasedTest->thumbnail,
+                        'description' => $purchased_test->purchasedTest->description,
+                        'start_time' => $purchased_test->start_date,
+                        'end_time' => $purchased_test->end_date,
+                        'shift' => $purchased_test->purchasedTest->shift,
+                        'duration' => $purchased_test->purchasedTest->duration,
+                        'is_package' => false,
+                        'is_favorite' =>
+                            $purchased_test->purchasedTest->scheduledTests
+                                ->first()
+                                ->users()
+                                ->firstWhere('user_id', $user_id) === null
+                                ? false
+                                : $purchased_test->purchasedTest->scheduledTests
+                                    ->first()
+                                    ->users()
+                                    ->firstWhere('user_id', $user_id)->pivot->is_favorite,
+                        'subtests' => array_map(function ($subtest) {
+                            return (object) [
+                                'id' => $subtest['id'],
+                                'name' => $subtest['title'],
+                            ];
+                        }, $purchased_test->subtests),
+                        'user_name' => $user_name,
+                        'company_name' => null,
+                        'transaction_code' => $purchased_test->purchasedTest->invoices
+                            ->pluck('transaction_code')
+                            ->first(),
+                        'transaction_number' => $purchased_test->purchasedTest->invoices
+                            ->pluck('transaction_number')
+                            ->first(),
+                        'due_date' => $purchased_test->purchasedTest->invoices->pluck('due_date')->first(),
+                        'transaction_date' => $purchased_test->purchasedTest->invoices->pluck('active_date')->first(),
+                        'quantity' => $purchased_test->purchasedTest->quantity,
+                        'basic_price' => $purchased_test->purchasedTest->total_price,
+                        'amount' => $purchased_test->purchasedTest->invoices->pluck('amount')->first(),
+                        'payment_method' => $purchased_test->purchasedTest->invoices->pluck('payment_method')->first(),
+                        'virtual_account' => $purchased_test->purchasedTest->invoices
+                            ->pluck('virtual_account')
+                            ->first(),
+                        'status' => $purchased_test->purchasedTest->invoices->pluck('status')->first(),
+                    ];
+
+                    if ($purchased_test->purchasedTest->testPayments->isNotEmpty()) {
+                        $metadata->payment_date = $purchased_test->purchasedTest->testPayments
+                            ->pluck('payment_date')
+                            ->first();
+                    }
+
+                    return $metadata;
+                })
+                ->all();
+
+            $company_test_package = PackageTestUser::with([
+                'testPackages.purchasedTests.scheduledTests',
+                'invoices.testPayments',
+            ])
+                ->where('user_id', $user_id)
+                ->whereHas('testPackages.purchasedTests', function ($query) {
+                    $query->whereNotNull('package_test_id');
+                })
+                ->get();
+
+            $purchased_test_package_mapped = $company_test_package
+                ->map(function ($item) use ($user_id, $user_name) {
+                    $metadata = (object) [
+                        'id' => $item->app_id,
+                        'name' => $item->testPackages->name,
+                        'code' => null,
+                        'thumbnail' => $item->testPackages->thumbnail,
+                        'description' => $item->testPackages->description,
+                        'is_favorite' => $item->is_favorite,
+                        'transaction_code' => $item->purchasedTest->invoices->pluck('transaction_code')->first(),
+                        'transaction_number' => $item->purchasedTest->invoices->pluck('transaction_number')->first(),
+                        'transaction_date' => $item->purchasedTest->invoices->pluck('active_date')->first(),
+                        'payment_method' => $item->purchasedTest->invoices->pluck('payment_method')->first(),
+                        'virtual_account' => $item->purchasedTest->invoices->pluck('virtual_account')->first(),
+                        'amount' => $item->purchasedTest->invoices->pluck('amount')->first(),
+                        'status' => $item->purchasedTest->invoices->pluck('status')->first(),
+                        'is_package' => true,
+                        'purchased_test' => $item->testPackages->purchasedTests
+                            ->map(function ($purchased_test) use ($user_id, $user_name) {
+                                return (object) [
+                                    'id' => $purchased_test->id,
+                                    'name' => $purchased_test->name,
+                                    'code' => $purchased_test->code,
+                                    'thumbnail' => $purchased_test->thumbnail,
+                                    'description' => $purchased_test->description,
+                                    'start_time' => $purchased_test->start_date,
+                                    'end_time' => $purchased_test->end_date,
+                                    'shift' => $purchased_test->shift,
+                                    'duration' => $purchased_test->duration,
+                                    'is_favorite' =>
+                                        $purchased_test->scheduledTests
+                                            ->first()
+                                            ->users()
+                                            ->firstWhere('user_id', $user_id) === null
+                                            ? false
+                                            : $purchased_test->scheduledTests
+                                                ->first()
+                                                ->users()
+                                                ->firstWhere('user_id', $user_id)->pivot->is_favorite,
+                                    'subtests' => array_map(function ($subtest) {
+                                        return (object) [
+                                            'id' => $subtest['id'],
+                                            'name' => $subtest['title'],
+                                        ];
+                                    }, $purchased_test->subtests),
+                                    'user_name' => $user_name,
+                                    'company_name' => null,
                                     'quantity' => $purchased_test->quantity,
                                     'basic_price' => $purchased_test->total_price,
                                 ];

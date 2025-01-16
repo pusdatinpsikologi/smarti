@@ -35,19 +35,17 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->B2B_roles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
 
-        $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+        $this->list_of_test = $this->B2B_roles
+            ? $this->testPaymentService->getAllCompanyPurchasedTest()
+            : $this->testPaymentService->getAllPurchasedTestUser();
 
-        $this->list_of_paid_test = $this->B2B_roles
-            ? array_filter($this->list_of_test, function ($item) {
-                return $item->status === 'paid';
-            })
-            : [];
+        $this->list_of_paid_test = array_filter($this->list_of_test, function ($item) {
+            return $item->status === 'paid';
+        });
 
-        $this->list_of_provisioned_test = $this->B2B_roles
-            ? array_filter($this->list_of_test, function ($item) {
-                return $item->status === 'provisioned';
-            })
-            : [];
+        $this->list_of_provisioned_test = array_filter($this->list_of_test, function ($item) {
+            return $item->status === 'provisioned';
+        });
 
         $this->tab = [
             (object) [
@@ -85,17 +83,21 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
 
         if ($this->tabSelected === 'all') {
-            $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest() : [];
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
         }
 
         if ($this->tabSelected === 'provisioned') {
             $this->list_of_test = $this->B2B_roles
                 ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned')
-                : [];
+                : $this->testPaymentService->getAllPurchasedTestUser('provisioned');
         }
 
         if ($this->tabSelected === 'paid') {
-            $this->list_of_test = $this->B2B_roles ? $this->testPaymentService->getAllCompanyPurchasedTest('paid') : [];
+            $this->list_of_test = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest('paid')
+                : $this->testPaymentService->getAllPurchasedTestUser('paid');
         }
     }
 
