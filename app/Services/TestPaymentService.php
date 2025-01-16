@@ -578,7 +578,9 @@ class TestPaymentService
                     ];
 
                     if ($purchased_test->purchasedTest->testPayments->isNotEmpty()) {
-                        $metadata->payment_date = $purchased_test->testPayments->pluck('payment_date')->first();
+                        $metadata->payment_date = $purchased_test->purchasedTest->testPayments
+                            ->pluck('payment_date')
+                            ->first();
                     }
 
                     return $metadata;
