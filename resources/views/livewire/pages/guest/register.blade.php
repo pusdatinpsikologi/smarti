@@ -61,7 +61,8 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->name = $this->test->participant_name;
         $this->email = $this->test->participant_email;
         $this->gender = $this->test->participant_gender;
-        $this->birthdate = new DateTime($this->test->participant_birthdate)->format('Y-m-d') ?? '';
+        $birthdate_object = new DateTime($this->test->participant_birthdate);
+        $this->birthdate = $birthdate_object->format('Y-m-d');
     }
 
     public function goToTest()
