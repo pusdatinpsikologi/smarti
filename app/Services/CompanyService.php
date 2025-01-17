@@ -71,7 +71,7 @@ class CompanyService
 
     public function getAllRegisteredCompanies()
     {
-        $list_of_companies_query = Company::paginate(5);
+        $list_of_companies_query = Company::paginate(1000);
 
         $company_metadata = collect($list_of_companies_query->items())
             ->transform(
