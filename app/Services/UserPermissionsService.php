@@ -232,11 +232,21 @@ class UserPermissionsService
         if ($formData->role === 'Super Admin') {
             $this->assignRoleToSuperAdminUI($new_staff->app_id);
         }
+
         if ($formData->role === 'Admin') {
             $this->assignRoleToAdminUI($new_staff->app_id);
         }
+
         if ($formData->role === 'Staff') {
             $this->assignRoleToStaffUI($new_staff->app_id);
+        }
+
+        if ($formData->role === 'B2B User') {
+            $this->assignRoleToB2BUser($new_staff->app_id);
+        }
+
+        if ($formData->role === 'B2B Admin') {
+            $this->assignRoleToB2BAdmin($new_staff->app_id);
         }
 
         return $new_staff;
@@ -337,6 +347,25 @@ class UserPermissionsService
         $transformed_roles = $roles
             ->filter(function ($_, $index) {
                 return $index <= 2;
+            })
+            ->transform(function ($role) {
+                return (object) [
+                    'id' => $role,
+                    'name' => $role,
+                    'type' => 'role',
+                ];
+            })
+            ->all();
+
+        return $transformed_roles;
+    }
+
+    public function getB2BRoles()
+    {
+        $roles = Role::all()->pluck('name');
+        $transformed_roles = $roles
+            ->filter(function ($_, $index) {
+                return $index === 4 || $index === 5;
             })
             ->transform(function ($role) {
                 return (object) [
