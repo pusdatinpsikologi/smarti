@@ -228,6 +228,16 @@ class UserPermissionsService
         $new_staff->companies()->associate($company_id);
         $new_staff->save();
 
+        if ($formData->role === 'Super Admin') {
+            $this->assignRoleToSuperAdminUI($new_staff->app_id);
+        }
+        if ($formData->role === 'Admin') {
+            $this->assignRoleToAdminUI($new_staff->app_id);
+        }
+        if ($formData->role === 'Staff') {
+            $this->assignRoleToStaffUI($new_staff->app_id);
+        }
+
         return $new_staff;
     }
 
