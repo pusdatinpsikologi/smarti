@@ -378,7 +378,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <input
                         type="text"
                         disabled
-                        value="{{ $item->item_code }}"
+                        value="{{ $item->text }}"
                         class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
                     />
                 </div>
@@ -481,8 +481,8 @@ new #[Layout('layouts.app')] class extends Component {
                         <input
                             type="text"
                             disabled
-                            value="{{ $item->item_code }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            value="{{ $item->text }}"
+                            class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
                         />
                     </div>
                 @endforeach
@@ -492,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="mt-5 flex gap-2">
         <button
-            class="hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
+            class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="goToEditPage"
         >
             Edit Soal
