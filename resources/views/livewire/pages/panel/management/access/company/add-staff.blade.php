@@ -46,7 +46,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_id = $id;
 
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
-        $this->list_of_available_roles = $this->userPermissionsService->getAllRoles();
+        $this->list_of_available_roles = $this->userPermissionsService->getB2BRoles();
 
         $this->companyName = $this->companyService->getCompanyNameById($this->company_id);
 
@@ -227,22 +227,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dispatch('alert-error', title: $title, message: $message);
     }
 
-    private function clearForm()
-    {
-        $this->form->name = '';
-        $this->form->email = '';
-        $this->form->occupation = '';
-        $this->form->role = '';
-        $this->form->level = '';
-        $this->form->major = '';
-        $this->form->gender = '';
-        $this->form->birthdate = '';
-        $this->form->birthplace = '';
-        $this->form->province = '';
-        $this->form->city = '';
-        $this->form->address = '';
-    }
-
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -300,12 +284,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
@@ -469,12 +453,12 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="name" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="name" :value="__('Nama')" />
                         <x-forms.text-input
-                            placeholder="Masukan Nama Lengkap"
                             id="name"
                             class="mt-1 block w-full"
                             name="name"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.name"
                         />
                     </label>
@@ -482,7 +466,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="email" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="email" :value="__('Email')" />
                         <x-forms.text-input
-                            placeholder="alamat@email.com"
                             id="email"
                             class="mt-1 block w-full"
                             name="email"
@@ -497,23 +480,23 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="occupation" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
-                            placeholder="Pilih Jabatan"
                             id="occupation"
                             class="mt-1 block w-full"
                             name="occupation"
                             required
                             autofocus
                             wire:model="form.occupation"
+                            autocomplete="off"
                         />
                     </label>
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
                         <select
-                            wire:model="form.access"
+                            wire:model="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih Peran</option>
+                            <option value="" default class="text-gray-500">Pilih</option>
                             @foreach ($list_of_available_roles as $key => $role)
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
@@ -528,7 +511,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="form.gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih Jenis Kelamin</option>
+                            <option value="" default class="text-gray-500">Pilih</option>
                             <option value="pria">Pria</option>
                             <option value="wanita">Wanita</option>
                         </select>
@@ -551,12 +534,12 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="birthplace" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                         <x-forms.text-input
-                            placeholder="Masukan Tempat Lahir"
                             id="birthplace"
                             class="mt-1 block w-full"
                             name="birthplace"
                             required
                             autofocus
+                            autocomplete="off"
                             wire:model="form.birthplace"
                         />
                     </label>
@@ -598,15 +581,19 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             <fieldset class="!mt-8">
-                <button
+                <x-buttons.primary-button
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     type="submit"
-                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
                 >
-                    Simpan Staff Baru
-                </button>
-                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500" wire:click="backToPreviousPage">
-                    Batal
-                </button>
+                    {{ __('Simpan Staff Baru') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToPreviousPage"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
             </fieldset>
         </form>
     </article>

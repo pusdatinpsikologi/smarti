@@ -43,6 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = $id;
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
+
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
 
         $this->breadcrumbs = [
@@ -57,8 +58,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
-
-        $this->initStaff();
 
         $this->filter_number = [
             (object) [
@@ -98,17 +97,6 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => '5',
             'type' => 'filter-number',
         ];
-    }
-
-    private function initStaff()
-    {
-        if (Session::get("staff_{$this->company_id}_list")) {
-            $this->list_of_staff = Session::get("staff_{$this->company_id}_list");
-        } else {
-            Session::put("staff_{$this->company_id}_list", $this->list_of_staff);
-        }
-
-        $this->staffs = $this->list_of_staff->users;
     }
 
     public function redirectToAddStaffPage()
@@ -158,11 +146,11 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <main
-    class="flex h-full flex-col items-center gap-10 p-8"
+    class="flex h-screen flex-col items-center gap-10 p-8"
     x-data="{ showModalListStaff: @entangle('showModalListStaff') }"
 >
     <article
-        class="left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        class="left-0 top-0 z-10 hidden h-screen w-full select-none place-items-center bg-black/30 backdrop-blur-md"
         x-bind:class="{
             'hidden': ! showModalListStaff,
             'grid': showModalListStaff,
@@ -193,7 +181,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-tables.table-header>
 
                 <x-tables.table-body>
-                    @foreach ($staffs as $key => $staff)
+                    @foreach ($list_of_staff->users as $key => $staff)
                         <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                             <td class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">
                                 {{ $staff->name ?? 'N/A' }}
@@ -225,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <section class="h-full w-full place-items-center" x-ref="section_main">
         <article>
-            @if ($staffs)
+            @if (! empty($list_of_staff->users))
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
                     <livewire:components.search
                         :classNames="['container' => 'mr-4']"
@@ -237,13 +225,13 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                     <x-buttons.primary-button
                         x-on:click="showModalListStaff = true"
-                        class="ml-auto bg-blue-ui px-4 py-2.5 text-white"
+                        class="transition-300 ml-auto bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                     >
                         Lihat Peserta
                     </x-buttons.primary-button>
                     <x-buttons.primary-button
                         wire:click="redirectToAddStaffPage"
-                        class="ml-4 bg-blue-ui px-4 py-2.5 text-white"
+                        class="transition-300 ml-4 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                     >
                         Tambah Pengguna
                     </x-buttons.primary-button>
@@ -274,7 +262,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-tables.table-header>
 
                     <x-tables.table-body>
-                        @foreach ($staffs as $key => $staff)
+                        @foreach ($list_of_staff->users as $key => $staff)
                             <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
                                 <td
                                     class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap px-4 py-4 text-left"
