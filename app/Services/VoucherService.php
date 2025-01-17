@@ -5,14 +5,17 @@ namespace App\Services;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
+use App\Models\User;
 use App\Notifications\TestInvitationForGuests;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class VoucherService
 {
+    private $userService;
     public function __construct()
     {
+        $this->userService = new UserService();
     }
 
     public function getPurchasedTestByCompanyId($query_params = null)
@@ -97,13 +100,7 @@ class VoucherService
                 });
             });
 
-        $paginated_all_participants = $all_participant_collections->customPaginate(
-            $all_participant_collections,
-            $offset,
-            $page
-        );
-
-        $all_participants = collect($paginated_all_participants->items())
+        $all_participants = $all_participant_collections
             ->transform(
                 fn($participant) => (object) [
                     'id' => $participant->app_id,
@@ -120,16 +117,6 @@ class VoucherService
                 ]
             )
             ->all();
-
-        $participants = (object) [
-            'participants' => $all_participants,
-            'item_per_page' => $paginated_all_participants->perPage(),
-            'current_page' => $paginated_all_participants->currentPage(),
-            'last_page' => $paginated_all_participants->lastPage(),
-            'total' => $paginated_all_participants->total(),
-            'previous_page_url' => $paginated_all_participants->previousPageUrl(),
-            'next_page_url' => $paginated_all_participants->nextPageUrl(),
-        ];
 
         $company_id =
             $purchased_test_query->companies->first() == null
@@ -163,7 +150,7 @@ class VoucherService
             'total_reedemed_voucher' =>
                 $purchased_test_query->users()->wherePivot('voucher_status', 'redeemed')->count() +
                 $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
-            'all_participants' => $participants,
+            'all_participants' => $all_participants,
         ];
     }
 
@@ -244,5 +231,29 @@ class VoucherService
             return 'Test Invitation Failed';
         }
         return 'Test Invitation Sent!';
+    }
+
+    public function getAllStaffInCompany()
+    {
+        $company_id = Auth::user()->company_id;
+        $list_staffs = User::whereHas('companies', function ($query) use ($company_id) {
+            $query->where('company_id', $company_id);
+        })
+            ->where('id', '!=', Auth::user()->id)
+            ->get();
+
+        $list_staff_mapped = $list_staffs
+            ->map(function ($staff) {
+                return (object) [
+                    'id' => $staff->app_id,
+                    'name' => $staff->name,
+                    'email' => $staff->email,
+                    'gender' => $staff->gender,
+                    'birthdate' => $staff->birthdate->format('d/m/Y'),
+                ];
+            })
+            ->all();
+
+        return $list_staff_mapped;
     }
 }

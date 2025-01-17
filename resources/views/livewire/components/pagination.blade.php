@@ -49,7 +49,7 @@
             <!-- Halaman di tengah -->
             @for ($i = max(2, $currentPage - 1); $i <= min($totalPages - 1, $currentPage + 1); $i++)
                 <li
-                    class="{{ $currentPage === $i ? 'bg-blue-ui text-white' : '' }} flex cursor-pointer items-center rounded-full px-3 py-1"
+                    class="{{ $currentPage === $i ? 'bg-blue-ui text-white' : 'transition-300 hover:bg-blue-200' }} flex cursor-pointer items-center rounded-full px-3 py-1"
                 >
                     <button class="" wire:click="setPage({{ $i }})">
                         {{ $i }}
