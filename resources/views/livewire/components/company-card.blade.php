@@ -1,7 +1,7 @@
 <div class="flex h-auto w-full flex-wrap gap-5 font-inter">
     @foreach ($list_of_companies->company as $company)
         <div
-            class="flex h-[310px] max-h-[320px] w-[239px] max-w-[239px] cursor-pointer flex-col overflow-hidden rounded-lg border bg-white"
+            class="flex h-[310px] max-h-[320px] w-[240px] max-w-[240px] cursor-pointer flex-col overflow-hidden rounded-lg border bg-white"
             wire:key="{{ $company->id }}"
             wire:click="redirectToDetailCompanyPage('{{ $company->id }}')"
         >

@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button
                         type="button"
                         wire:click="redirectToAddPage"
-                        class="rounded-lg bg-blue-ui px-3 py-[10px] text-[15px] font-semibold text-white"
+                        class="transition-300 rounded-lg bg-blue-ui px-3 py-[10px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
                         {{ __('Tambah Staff') }}
                     </x-buttons.primary-button>
@@ -221,15 +221,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <table class="min-w-full text-[15px]">
                     <x-tables.table-header>
-                        <th class="min-w-[110px] py-4 pl-5 text-start font-medium">Nama</th>
-                        <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium">Email</th>
-                        <th class="min-w-[250px] pl-4 text-start font-medium">Jabatan</th>
-                        <th class="min-w-[100px] pl-4 text-start font-medium">Peran</th>
+                        <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
+                        <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
+                        <th class="min-w-[250px] pl-4 text-start text-sm font-medium">Jabatan</th>
+                        <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
                     </x-tables.table-header>
 
                     <x-tables.table-body>
                         @foreach ($this->list_of_psychology_ui->users as $staff)
-                            <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
+                            <tr class="border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white">
                                 <td class="px-4 py-4">{{ $staff->name }}</td>
                                 <td class="px-4 py-2">{{ $staff->email }}</td>
                                 <td class="px-4 py-2">{{ $staff->occupation }}</td>
@@ -254,7 +254,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button
                         type="button"
                         wire:click="redirectToAddPage"
-                        class="rounded-lg bg-blue-ui px-3 py-[10px] text-[15px] font-semibold text-white"
+                        class="transition-300 rounded-lg bg-blue-ui px-3 py-[10px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
                         {{ __('Tambah Perusahaan') }}
                     </x-buttons.primary-button>

@@ -48,19 +48,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->image = $thumbnail;
     }
 
-    public function getPresignedURL()
-    {
-        $presigned_url = Storage::disk('minio')->temporaryUrl('company/' . $this->image, now()->addDays(7));
-        return $presigned_url;
-    }
-
     public function addNewCompany()
     {
         $this->validate();
 
         if ($this->image !== null) {
-            $this->dispatch('please upload image to minio');
-            $this->form->thumbnail = $this->getPresignedURL();
+            $this->dispatch('please upload company thumbnail');
         }
 
         $companyDTO = new CreateCompany(
@@ -70,7 +63,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->form->pic_name,
             $this->form->email,
             '',
-            $this->form->thumbnail
+            $this->image !== null ? '/private/companies/' . $this->image : null,
         );
 
         $this->companyService->addNewCompany($companyDTO);
@@ -99,11 +92,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <label for="name" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="name" :value="__('Nama Perusahaan')" class="font-semibold" />
                     <x-forms.text-input
-                        placeholder="PT. Unilever Indonesia"
                         id="name"
                         class="mt-1 block w-full"
                         name="name"
                         autofocus
+                        autocomplete="off"
                         wire:model="form.name"
                     />
                     <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
@@ -143,11 +136,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <label for="form.pic_name" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="form.pic_name" :value="__('Nama PIC')" />
                     <x-forms.text-input
-                        placeholder="Emilia Regar"
                         id="form.pic_name"
                         class="mt-1 block w-full"
                         name="form.pic_name"
                         autofocus
+                        autocomplete="off"
                         wire:model="form.pic_name"
                     />
                     <x-forms.input-error :messages="$errors->get('form.pic_name')" class="mt-2" />
@@ -156,7 +149,6 @@ new #[Layout('layouts.app')] class extends Component {
                 <label for="email" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="email" :value="__('Email')" />
                     <x-forms.text-input
-                        placeholder="emilia@email.com"
                         id="email"
                         class="mt-1 block w-full"
                         name="email"
@@ -203,11 +195,17 @@ new #[Layout('layouts.app')] class extends Component {
             <fieldset class="!mt-8">
                 <button
                     type="submit"
-                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                 >
                     Simpan Perusahaan Baru
                 </button>
-                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500">Batal</button>
+
+                <x-buttons.primary-button
+                    wire:click="backToPreviousPage"
+                    class="transition-300 h-fit border-none px-4 py-3.5 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
             </fieldset>
         </form>
     </div>

@@ -269,12 +269,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
                                 <x-icon-minus
                                     stroke-width="4"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': !selectedImport.includes(true) && selectedImport.includes(false) }"
                                 />
                                 <x-icon-check
                                     stroke-width="3"
-                                    class="bg-slightly-dark-blue-ui absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 p-[2px] text-white peer-checked:block"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
                                     x-bind:class="{ 'peer-checked:hidden': selectedImport.includes(false) }"
                                 />
                             </label>
@@ -438,7 +438,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="name" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="name" :value="__('Nama')" />
                         <x-forms.text-input
-                            placeholder="Masukan Nama Lengkap"
                             id="name"
                             class="mt-1 block w-full"
                             name="name"
@@ -452,7 +451,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="email" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="email" :value="__('Email')" />
                         <x-forms.text-input
-                            placeholder="alamat@email.com"
                             id="email"
                             class="mt-1 block w-full"
                             name="email"
@@ -468,7 +466,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="occupation" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
-                            placeholder="Pilih Jabatan"
                             id="occupation"
                             class="mt-1 block w-full"
                             name="occupation"
@@ -485,7 +482,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih Peran</option>
+                            <option value="" default class="text-gray-500">Pilih</option>
                             @foreach ($list_of_available_roles as $key => $role)
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
@@ -500,7 +497,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="form.gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih Jenis Kelamin</option>
+                            <option value="" default class="text-gray-500">Pilih</option>
                             <option value="pria">Pria</option>
                             <option value="wanita">Wanita</option>
                         </select>
@@ -509,7 +506,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
                         <x-forms.text-input
-                            placeholder="10/10/2024"
                             id="birthdate"
                             class="mt-1 block w-full"
                             name="birthdate"
@@ -523,7 +519,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="birthplace" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                         <x-forms.text-input
-                            placeholder="Masukan Tempat Lahir"
                             id="birthplace"
                             class="mt-1 block w-full"
                             name="birthplace"
@@ -573,13 +568,17 @@ new #[Layout('layouts.app')] class extends Component {
             <fieldset class="!mt-8">
                 <button
                     type="submit"
-                    class="rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white disabled:bg-gray-100 disabled:text-gray-300"
+                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                 >
                     Simpan Staff Baru
                 </button>
-                <button type="reset" class="px-4 py-3.5 font-semibold text-gray-500" wire:click="backToPreviousPage">
-                    Batal
-                </button>
+
+                <x-buttons.primary-button
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToPreviousPage"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
             </fieldset>
         </form>
     </article>

@@ -10,10 +10,12 @@ use Illuminate\Support\Facades\Auth;
 class CompanyService
 {
     private $randomizeService;
+    private $userPermissionService;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function generateCompanyCode()
@@ -69,7 +71,7 @@ class CompanyService
 
     public function getAllRegisteredCompanies()
     {
-        $list_of_companies_query = Company::paginate(5);
+        $list_of_companies_query = Company::paginate(1000);
 
         $company_metadata = collect($list_of_companies_query->items())
             ->transform(
@@ -146,6 +148,7 @@ class CompanyService
 
         $company_staff = User::query()->create([
             'code' => $this->randomizeService->generateUserCode(),
+            'verification_code' => $this->randomizeService->setVerificationCode(),
             'name' => $new_company->pic_name,
             'email' => $new_company->email,
             'password' => bcrypt('12345678'),
@@ -157,6 +160,7 @@ class CompanyService
 
         $company_staff->companies()->associate($new_company);
         $company_staff->save();
+        $this->userPermissionService->assignRoleToB2BAdmin($company_staff->app_id);
 
         return $new_company;
     }
