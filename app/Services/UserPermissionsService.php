@@ -205,6 +205,7 @@ class UserPermissionsService
 
         $new_staff = User::query()->create([
             'code' => $this->randomizeService->generateUserCode(),
+            'verification_code' => $this->randomizeService->setVerificationCode(),
             'name' => $formData->name,
             'email' => $formData->email,
             'occupation' => $formData->occupation,
