@@ -486,11 +486,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.text-area
-                                    wire:model="profile.address"
-                                    placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
-                                    class="h-[107px]"
-                                />
+                                <x-forms.text-area wire:model="profile.address" class="h-[107px]" placeholder="" />
                             </div>
                         </div>
 
@@ -499,6 +495,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
 
                                 <x-forms.select-box wire:model="profile.province">
+                                    <option value="" disabled>Pilih</option>
                                     <option value="jakarta">Jakarta</option>
                                     <option value="jabar">Jawa Barat</option>
                                     <option value="jatim">Jawa Timur</option>
@@ -508,6 +505,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-1">
                                 <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
                                 <x-forms.select-box wire:model="profile.city">
+                                    <option value="" disabled>Pilih</option>
                                     <option value="depok">Depok</option>
                                     <option value="jakarta">Jakarta</option>
                                 </x-forms.select-box>
