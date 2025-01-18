@@ -108,6 +108,26 @@ class PurchasedTestServices
                                             $question->literatures !== null ? $question->literatures->title : null,
                                         'literature_content' =>
                                             $question->literatures !== null ? $question->literatures->content : null,
+                                        'sample_question_description' =>
+                                            $question->questionCategories->sample_question_description !== null
+                                                ? $question->questionCategories->sample_question_description
+                                                : null,
+                                        'sample_question_attachment' =>
+                                            $question->questionCategories->sample_question_attachment !== null
+                                                ? $question->questionCategories->sample_question_attachment
+                                                : null,
+                                        'sample_question_choices' =>
+                                            $question->questionCategories->sample_question_choices !== null
+                                                ? $question->questionCategories->sample_question_choices
+                                                : null,
+                                        'sample_question_literature_title' =>
+                                            $question->questionCategories->sample_question_literature_title !== null
+                                                ? $question->questionCategories->sample_question_literature_title
+                                                : null,
+                                        'sample_question_literature_content' =>
+                                            $question->questionCategories->sample_question_literature_content !== null
+                                                ? $question->questionCategories->sample_question_literature_content
+                                                : null,
                                         'choices' => (object) array_merge((array) $question->choices, [
                                             'userAnswer' => null,
                                             'answered_at' => null,
@@ -277,6 +297,27 @@ class PurchasedTestServices
                                             'literature_content' =>
                                                 $question->literatures !== null
                                                     ? $question->literatures->content
+                                                    : null,
+                                            'sample_question_description' =>
+                                                $question->questionCategories->sample_question_description !== null
+                                                    ? $question->questionCategories->sample_question_description
+                                                    : null,
+                                            'sample_question_attachment' =>
+                                                $question->questionCategories->sample_question_attachment !== null
+                                                    ? $question->questionCategories->sample_question_attachment
+                                                    : null,
+                                            'sample_question_choices' =>
+                                                $question->questionCategories->sample_question_choices !== null
+                                                    ? $question->questionCategories->sample_question_choices
+                                                    : null,
+                                            'sample_question_literature_title' =>
+                                                $question->questionCategories->sample_question_literature_title !== null
+                                                    ? $question->questionCategories->sample_question_literature_title
+                                                    : null,
+                                            'sample_question_literature_content' =>
+                                                $question->questionCategories->sample_question_literature_content !==
+                                                null
+                                                    ? $question->questionCategories->sample_question_literature_content
                                                     : null,
                                             'choices' => (object) array_merge((array) $question->choices, [
                                                 'userAnswer' => null,

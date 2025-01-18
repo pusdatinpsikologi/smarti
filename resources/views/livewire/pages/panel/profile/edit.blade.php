@@ -19,6 +19,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $showModal = false;
     public $showNewPasswordModal = false;
+    public $maximum_date;
 
     public function setFormData()
     {
@@ -40,6 +41,10 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         $this->setFormData();
+
+        $this->maximum_date = now()
+            ->subYears(5)
+            ->toDateString();
     }
 
     public function boot(UserService $userService)
@@ -433,6 +438,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="date"
                                     id="birthdate"
                                     name="birthdate"
+                                    max="{{ $maximum_date }}"
                                     class="mt-1 block w-full"
                                 />
                             </div>

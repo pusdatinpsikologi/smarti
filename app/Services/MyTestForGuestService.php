@@ -111,7 +111,7 @@ class MyTestForGuestService
             'is_use_camera' => $participant_purchased_test->purchasedTest->is_use_camera,
             'duration' => $participant_purchased_test->purchasedTest->duration,
             'subtests' => array_map(function ($subtest) {
-                return (object) [
+                $subtest_metadata = (object) [
                     'id' => $subtest['id'],
                     'name' => $subtest['title'],
                     'settings' => (object) [
@@ -121,6 +121,31 @@ class MyTestForGuestService
                     'instruction_title' => $subtest['questions'][0]['instruction_title'],
                     'instruction_description' => $subtest['questions'][0]['instruction_description'],
                 ];
+
+                if ($subtest['questions'][0]['sample_question_choices'] !== null) {
+                    $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
+                }
+
+                if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
+                    $subtest_metadata->sample_question_attachment =
+                        $subtest['questions'][0]['sample_question_attachment'];
+                }
+
+                if ($subtest['questions'][0]['sample_question_description'] !== null) {
+                    $subtest_metadata->sample_question_description =
+                        $subtest['questions'][0]['sample_question_description'];
+                }
+
+                if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
+                    $subtest_metadata->sample_question_literature_content =
+                        $subtest['questions'][0]['sample_question_literature_content'];
+                }
+
+                if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
+                    $subtest_metadata->sample_question_literature_title =
+                        $subtest['questions'][0]['sample_question_literature_title'];
+                }
+                return $subtest_metadata;
             }, $participant_purchased_test->subtests),
             'status' => $participant_purchased_test->status,
         ];

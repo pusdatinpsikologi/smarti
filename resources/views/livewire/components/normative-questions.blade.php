@@ -169,7 +169,7 @@
         <x-buttons.primary-button
             type="button"
             wire:loading.attr="disabled"
-            class="hover:bg-slightly-dark-blue-ui rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white"
+            class="rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="{{$this->questionAt === $this->totalQuestions ? 'submit' : 'moveToNextQuestion'}}"
             :disabled="!$this->allInputsFilled"
         >
