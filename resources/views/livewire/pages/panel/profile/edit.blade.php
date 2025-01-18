@@ -433,13 +433,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     :value="__('Tanggal Lahir')"
                                     class="font-semibold"
                                 />
-                                <x-forms.text-input
+                                <input
                                     wire:model="profile.birthdate"
                                     type="date"
                                     id="birthdate"
                                     name="birthdate"
                                     max="{{ $maximum_date }}"
-                                    class="mt-1 block w-full"
+                                    class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                 />
                             </div>
                         </div>
