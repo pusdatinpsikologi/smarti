@@ -379,7 +379,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="text"
                         disabled
                         value="{{ $item->text }}"
-                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
                     />
                 </div>
             @endforeach

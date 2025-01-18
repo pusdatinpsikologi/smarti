@@ -22,7 +22,7 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->form->major = '';
         $this->form->address = '';
         $this->form->province = '';
-        $this->form->city = 'jakarta';
+        $this->form->city = '';
         $this->form->phone_number = '';
 
         $this->maximumDate = now()
@@ -52,6 +52,7 @@ new #[Layout('layouts.profile')] class extends Component {
     {
         $appId = auth()->user()->app_id;
 
+        dd($this->form);
         $userDTO = new UpdateUser(
             $this->form->birthplace,
             new DateTime($this->form->birthdate),
@@ -94,12 +95,12 @@ new #[Layout('layouts.profile')] class extends Component {
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
                 <x-forms.text-input
-                    placeholder="Jakarta"
                     id="birthplace"
                     class="mt-1 block w-full"
                     name="birthplace"
                     required
                     autofocus
+                    autocomplete="off"
                     wire:model="form.birthplace"
                 />
             </div>
@@ -156,26 +157,18 @@ new #[Layout('layouts.profile')] class extends Component {
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="major" :value="__('Jurusan')" />
-                    <x-forms.text-input
-                        name="major"
-                        x-bind:disabled="disabled"
-                        placeholder="Teknik Industri"
-                        wire:model="form.major"
-                    />
+                    <x-forms.text-input name="major" x-bind:disabled="disabled" wire:model="form.major" />
                 </div>
             </div>
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="address" :value="__('Address')" />
-                <x-forms.text-area
-                    placeholder="Jl. Lingkar, Pondok Cina, Kecamatan Beji, Kota Depok, Jawa Barat 16424"
-                    class="h-[107px]"
-                    wire:model="form.address"
-                />
+                <x-forms.text-area class="h-[107px]" wire:model="form.address" placeholder="" />
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="province" :value="__('Provinsi')" />
                     <x-forms.select-box wire:model="form.province">
+                        <option value="" disabled>Pilih</option>
                         <option value="jabar">Jawa Barat</option>
                         <option value="jatim">Jawa Timur</option>
                     </x-forms.select-box>
@@ -183,6 +176,7 @@ new #[Layout('layouts.profile')] class extends Component {
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="city" :value="__('Kota')" />
                     <x-forms.select-box wire:model="form.city">
+                        <option value="" disabled>Pilih</option>
                         <option value="depok">Depok</option>
                         <option value="jakarta">Jakarta</option>
                     </x-forms.select-box>
@@ -194,12 +188,12 @@ new #[Layout('layouts.profile')] class extends Component {
             <div class="flex flex-col gap-1">
                 <x-forms.input-label for="phone_number" :value="__('Nomor Ponsel')" />
                 <x-forms.text-input
-                    placeholder="08xxxxxxxxxx"
                     id="phone_number"
                     class="mt-1 block w-full"
                     name="phone_number"
                     required
                     autofocus
+                    autocomplete="off"
                     wire:model="form.phone_number"
                 />
             </div>
@@ -207,7 +201,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 1)
             <x-buttons.primary-button
-                class="w-[127px] bg-blue-ui px-4 py-[14px] text-[15px] text-sm text-white"
+                class="transition-300 w-[110px] bg-blue-ui px-4 py-3 text-[15px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                 type="button"
                 wire:click="increaseStep"
             >
@@ -217,7 +211,7 @@ new #[Layout('layouts.profile')] class extends Component {
 
         @if ($step === 2)
             <x-buttons.primary-button
-                class="w-[127px] bg-blue-ui px-4 py-[14px] text-[15px] text-sm text-white"
+                class="transition-300 w-[110px] bg-blue-ui px-4 py-[14px] text-[15px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                 type="button"
                 wire:click="save"
             >
@@ -229,7 +223,10 @@ new #[Layout('layouts.profile')] class extends Component {
     <div class="fixed bottom-8 right-10">
         <div>
             <span>
-                <a wire:click="updateOnboardingStatus" class="cursor-pointer text-[18px] font-bold text-blue-ui">
+                <a
+                    wire:click="updateOnboardingStatus"
+                    class="transition-300 cursor-pointer text-[18px] font-bold text-blue-ui hover:font-extrabold"
+                >
                     Lewati
                 </a>
             </span>
