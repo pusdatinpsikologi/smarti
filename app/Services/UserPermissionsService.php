@@ -6,6 +6,7 @@ use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
 use App\Models\User;
+use App\Notifications\UserInvitations;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -202,6 +203,7 @@ class UserPermissionsService
     public function setRoleToSingleStaff(string $company_id, CreateUserRole $formData): User
     {
         $administrator = Auth::user();
+        $companies = Company::whereCuid($company_id)->firstOrFail();
 
         $new_staff = User::query()->create([
             'code' => $this->randomizeService->generateUserCode(),
@@ -223,10 +225,9 @@ class UserPermissionsService
             'created_by' => $administrator->email,
         ]);
 
-        $company_id = Company::whereCuid($company_id)->firstOrFail();
         $new_staff->assignRole($formData->role);
 
-        $new_staff->companies()->associate($company_id);
+        $new_staff->companies()->associate($companies);
         $new_staff->save();
 
         if ($formData->role === 'Super Admin') {
@@ -243,10 +244,26 @@ class UserPermissionsService
 
         if ($formData->role === 'B2B User') {
             $this->assignRoleToB2BUser($new_staff->app_id);
+            $new_staff->notify(
+                new UserInvitations(
+                    $new_staff->email,
+                    $new_staff->name,
+                    $companies->name,
+                    url('register/company/invitation?email=' . $new_staff->email . '&name=' . $new_staff->name)
+                )
+            );
         }
 
         if ($formData->role === 'B2B Admin') {
             $this->assignRoleToB2BAdmin($new_staff->app_id);
+            $new_staff->notify(
+                new UserInvitations(
+                    $new_staff->email,
+                    $new_staff->name,
+                    $companies->name,
+                    url('register/company/invitation?email=' . $new_staff->email . '&name=' . $new_staff->name)
+                )
+            );
         }
 
         return $new_staff;

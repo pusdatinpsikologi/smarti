@@ -19,6 +19,10 @@ Route::middleware('guest')->group(function () {
 
     Volt::route('register/company/account', 'pages.auth.register.company.account')->name('register.company.account');
 
+    Volt::route('register/company/invitation', 'pages.auth.register.company.invitation')
+        ->name('register.company.invitation')
+        ->middleware('invited-user');
+
     Volt::route('register/personal/profile', 'pages.auth.register.personal.profile')->name('register.personal.profile');
 
     Volt::route('register/practitioner/profile', 'pages.auth.register.practitioner.profile')->name(

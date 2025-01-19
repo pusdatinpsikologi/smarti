@@ -219,7 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
         $this->showModalImportStaffs = false;
 
-        $this->redirectRoute('access');
+        $this->redirectRoute('access', navigate: true);
     }
 
     private function throwAlertError(string $title = '', string $message = '')

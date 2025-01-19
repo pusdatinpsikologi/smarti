@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckB2BAdmin;
 use App\Http\Middleware\CheckIfUserLoggedIn;
+use App\Http\Middleware\CheckInvitedUser;
 use App\Http\Middleware\CheckSubtestIdOnProgress;
 use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'onboard' => CheckUserOnboard::class,
             'test-participants' => CheckTestParticipants::class,
+            'invited-user' => CheckInvitedUser::class,
             'permission' => PermissionMiddleware::class,
             'B2B Admin' => CheckB2BAdmin::class,
             'logged-in-user' => CheckIfUserLoggedIn::class,

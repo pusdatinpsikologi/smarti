@@ -6,7 +6,6 @@ use App\DTO\Users\CreateUser;
 use App\DTO\Users\UpdateUser;
 use App\Models\User;
 use DateTime;
-use Illuminate\Database\Concerns\TValue;
 use Illuminate\Support\Facades\Auth;
 
 class UserService
@@ -131,5 +130,13 @@ class UserService
     {
         $user = Auth::user();
         return $user->education;
+    }
+
+    public function updateUserPassword(string $email, string $new_password)
+    {
+        $user = User::where('email', $email)->first();
+        $user->password = $new_password;
+        $user->save();
+        return $user;
     }
 }

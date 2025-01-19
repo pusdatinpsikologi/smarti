@@ -150,7 +150,7 @@ new #[Layout('layouts.app')] class extends Component {
     x-data="{ showModalListStaff: @entangle('showModalListStaff') }"
 >
     <article
-        class="left-0 top-0 z-10 hidden h-screen w-full select-none place-items-center bg-black/30 backdrop-blur-md"
+        class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
         x-bind:class="{
             'hidden': ! showModalListStaff,
             'grid': showModalListStaff,
@@ -161,7 +161,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="w-full max-w-5xl space-y-8 rounded-[20px] bg-white p-10 shadow"
             x-on:click.away="showModalListStaff = false"
         >
-            <h4 class="text-3xl font-bold text-gray-800">List Peserta</h4>
+            <h4 class="font-quicksand text-2xl font-bold text-gray-800">List Peserta</h4>
             <table class="w-full">
                 <x-tables.table-header
                     :classNames="[
@@ -213,6 +213,24 @@ new #[Layout('layouts.app')] class extends Component {
 
     <section class="h-full w-full place-items-center" x-ref="section_main">
         <article>
+            @if (empty($list_of_staff->users))
+                <div class="flex h-full w-full flex-col items-center justify-center">
+                    <figure class="aspect-square w-[354px]">
+                        <img
+                            src="/private/empty-illustration/social-staff.png"
+                            alt="social-illustration"
+                            class="aspect-square h-full w-full object-cover object-center"
+                        />
+                    </figure>
+                    <button
+                        wire:click="redirectToAddStaffPage"
+                        class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
+                    >
+                        Tambah Staff
+                    </button>
+                </div>
+            @endif
+
             @if (! empty($list_of_staff->users))
                 <hgroup x-data="{ isDropdownOpen: false }" class="flex items-center">
                     <livewire:components.search
@@ -246,17 +264,29 @@ new #[Layout('layouts.app')] class extends Component {
                             'tr' => 'flex flex-row',
                         ]"
                     >
-                        <th class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left">Nama</th>
-                        <th class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap p-4 text-left">
+                        <th
+                            class="line-clamp-1 min-w-72 max-w-72 whitespace-nowrap text-nowrap p-4 text-left font-normal text-secondary-gray"
+                        >
+                            Nama
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-96 max-w-96 whitespace-nowrap text-nowrap p-4 text-left font-normal text-secondary-gray"
+                        >
                             Email
                         </th>
-                        <th class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-center">
+                        <th
+                            class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-center font-normal text-secondary-gray"
+                        >
                             Jabatan
                         </th>
-                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                        <th
+                            class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center font-normal text-secondary-gray"
+                        >
                             Jenis Kelamin
                         </th>
-                        <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
+                        <th
+                            class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center font-normal text-secondary-gray"
+                        >
                             Peran
                         </th>
                     </x-tables.table-header>
@@ -287,28 +317,23 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap px-4 py-4 text-center"
                                 >
-                                    {{ $staff->role ?? 'N/A' }}
+                                    <x-badge
+                                        name="{{$staff->role ?? 'N/A'}}"
+                                        @class([
+                                            'm-auto text-sm py-2 px-3.5',
+                                            'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'B2B Admin',
+                                            'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'B2B User',
+                                        ])
+                                        isUseIcon
+                                        iconPosition="right"
+                                    >
+                                        <x-icon-chevron-right class="m-auto h-4 w-4" />
+                                    </x-badge>
                                 </td>
                             </tr>
                         @endforeach
                     </x-tables.table-body>
                 </table>
-            @else
-                <div class="flex h-full w-full flex-col items-center justify-center">
-                    <figure class="aspect-square w-[354px]">
-                        <img
-                            src="/private/empty-illustration/social-staff.png"
-                            alt="social-illustration"
-                            class="aspect-square h-full w-full object-cover object-center"
-                        />
-                    </figure>
-                    <button
-                        wire:click="redirectToAddStaffPage"
-                        class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
-                    >
-                        Tambah Staff
-                    </button>
-                </div>
             @endif
         </article>
     </section>
