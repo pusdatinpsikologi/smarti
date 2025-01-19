@@ -69,9 +69,13 @@ class CompanyService
         ]);
     }
 
-    public function getAllRegisteredCompanies()
+    public function getAllRegisteredCompanies($query_params = null, $offset = null)
     {
-        $list_of_companies_query = Company::paginate(1000);
+        $list_of_companies_query = Company::query()
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
+            ->paginate($offset, ['*'], 'page', 1);
 
         $company_metadata = collect($list_of_companies_query->items())
             ->transform(

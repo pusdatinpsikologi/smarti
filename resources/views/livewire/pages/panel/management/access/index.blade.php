@@ -7,6 +7,7 @@ use App\Services\CompanyService;
 use App\DTO\Users\UpdateUserRole;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -17,14 +18,17 @@ new #[Layout('layouts.app')] class extends Component {
     public $tab;
     public $tabSelected;
 
-    public $itemsPerPage = 5; // Jumlah item per halaman
-    public $currentPage = 1; // Halaman yang sedang aktif
+    public $itemsPerPage = 5;
+    public $companyItemsPerPage = 5;
 
-    public $itemsPerPageForCard = 5; // Jumlah item per halaman
-    public $currentPageForCard = 5; // Jumlah item per halaman
+    #[Url(as: 'page')]
+    public $currentPage = 1;
 
     public $filter_number = [5, 10, 15, 20, 30, 50];
     public $selected_filter_number;
+
+    public $company_filter_number = [5, 10, 15, 20, 30, 50];
+    public $company_selected_filter_number;
 
     #[Locked]
     public $psychology_ui_id = 'zgbckyfrrcl58n9';
@@ -38,10 +42,14 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount()
     {
         // perusahaan: Psikologi UI
-        $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany($this->psychology_ui_id);
+        $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+            $this->psychology_ui_id,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
-        $this->list_of_companies = $this->companyService->getAllRegisteredCompanies();
+        $this->list_of_companies = $this->companyService->getAllRegisteredCompanies(null, $this->companyItemsPerPage);
 
         $this->setTabData();
 
@@ -79,6 +87,45 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
+
+        $this->company_filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->company_selected_filter_number = (object) [
             'id' => 5,
             'name' => '5',
             'type' => 'filter-number',
@@ -165,17 +212,54 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->selected_filter_number = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-        ];
+        if ($this->tabSelected === 'psikologi-ui') {
+            $this->selected_filter_number = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->itemsPerPage = (int) $option_id;
+
+            $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->psychology_ui_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+            );
+        }
+
+        if ($this->tabSelected === 'perusahaan') {
+            $this->company_selected_filter_number = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->companyItemsPerPage = (int) $option_id;
+
+            $this->list_of_companies = $this->companyService->getAllRegisteredCompanies(
+                null,
+                $this->companyItemsPerPage,
+            );
+            $this->tab[1]->total_data = $this->list_of_companies->total_company;
+        }
     }
 
     #[On('search something')]
     public function searchCompany(string $query)
     {
+        if ($this->tabSelected === 'psikologi-ui') {
+            $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->psychology_ui_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+                $query,
+            );
+        }
+
         if ($this->tabSelected === 'perusahaan') {
-            $this->list_of_companies = $this->companyService->searchCompany($query);
+            $this->list_of_companies = $this->companyService->getAllRegisteredCompanies(
+                $query,
+                $this->companyItemsPerPage,
+            );
             $this->tab[1]->total_data = $this->list_of_companies->total_company;
         }
     }
@@ -183,7 +267,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('paginate item')]
     public function setPage($page)
     {
-        $this->currentPage = $this->list_of_psychology_ui->current_page;
+        $this->currentPage = $page;
+        $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+            $this->psychology_ui_id,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
     }
 }; ?>
 
@@ -204,7 +293,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-7">
                 <div class="flex justify-between">
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
-                        <livewire:components.search placeholder="{{ __('Cari') }}" />
+                        <livewire:components.search placeholder="{{ __('Cari Nama Staff') }}" />
                         <livewire:components.selectbox
                             :data_source="$filter_number"
                             :selected_option="$selected_filter_number->name"
@@ -233,7 +322,21 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td class="px-4 py-4">{{ $staff->name }}</td>
                                 <td class="px-4 py-2">{{ $staff->email }}</td>
                                 <td class="px-4 py-2">{{ $staff->occupation }}</td>
-                                <td class="px-4 py-2">{{ $staff->role }}</td>
+                                <td class="px-4 py-2">
+                                    <x-badge
+                                        name="{{$staff->role ?? 'N/A'}}"
+                                        @class([
+                                            'm-auto text-sm py-1 px-3.5',
+                                            'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
+                                            'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin',
+                                            'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff',
+                                        ])
+                                        isUseIcon
+                                        iconPosition="right"
+                                    >
+                                        <x-icon-chevron-right class="m-auto h-4 w-4" />
+                                    </x-badge>
+                                </td>
                             </tr>
                         @endforeach
                     </x-tables.table-body>
@@ -246,10 +349,14 @@ new #[Layout('layouts.app')] class extends Component {
                 />
             </div>
         @elseif ($this->tabSelected === 'perusahaan')
-            <div class="flex flex-col gap-7">
+            <div class="mb-5 flex flex-col gap-7">
                 <div class="flex justify-between">
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
-                        <livewire:components.search placeholder="{{ __('Cari') }}" />
+                        <livewire:components.search placeholder="{{ __('Cari Nama Perusahaan') }}" />
+                        <livewire:components.selectbox
+                            :data_source="$company_filter_number"
+                            :selected_option="$company_selected_filter_number->name"
+                        />
                     </div>
                     <x-buttons.primary-button
                         type="button"

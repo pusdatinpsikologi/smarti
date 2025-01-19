@@ -31,6 +31,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $extracted_data = [];
     public $showModalImportStaffs = false;
     public array $breadcrumbs = [];
+    public $maximumDate = null;
 
     public function boot(UserPermissionsService $userPermissionsService)
     {
@@ -58,6 +59,9 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->initTab();
+        $this->maximumDate = now()
+            ->subYears(5)
+            ->toDateString();
     }
 
     private function initTab()
@@ -204,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected === 'input' ? $this->addSingleStaff() : $this->addManyStaff();
         $this->showModalImportStaffs = false;
 
-        $this->redirectRoute('access');
+        $this->redirectRoute('access', navigate: true);
     }
 
     private function throwAlertError(string $title = '', string $message = '')
@@ -512,6 +516,7 @@ new #[Layout('layouts.app')] class extends Component {
                             type="date"
                             required
                             autofocus
+                            max="{{$maximumDate}}"
                             wire:model="form.birthdate"
                         />
                     </label>

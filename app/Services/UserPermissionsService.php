@@ -6,6 +6,7 @@ use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
 use App\Models\User;
+use App\Notifications\InternalPsychologyInvitations;
 use App\Notifications\UserInvitations;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Permission;
@@ -131,7 +132,7 @@ class UserPermissionsService
     {
         $user = User::whereCuid($app_id)->firstOrFail();
 
-        $role = Role::findByName('Super Admin');
+        $role = Role::findByName('Admin');
 
         $permissions = [
             Permission::findByName('view-question-bank'),
@@ -153,7 +154,7 @@ class UserPermissionsService
     {
         $user = User::whereCuid($app_id)->firstOrFail();
 
-        $role = Role::findByName('Super Admin');
+        $role = Role::findByName('Staff');
 
         $permissions = [
             Permission::findByName('view-question-bank'),
@@ -170,9 +171,15 @@ class UserPermissionsService
         $user->assignRole($role);
     }
 
-    public function getListOfStaffInCompany(string $app_id)
+    public function getListOfStaffInCompany(string $app_id, $page = null, $offset = null, $query_params = null)
     {
-        $user_with_their_roles_query = Company::whereCuid($app_id)->firstOrFail()->users()->with('roles')->paginate(5);
+        $user_with_their_roles_query = Company::whereCuid($app_id)
+            ->firstOrFail()
+            ->users()
+            ->with('roles')
+            ->where('name', 'like', '%' . $query_params . '%')
+            ->orderBy('created_at', 'desc')
+            ->paginate($offset, ['*'], 'page', $page);
 
         $user_metadata = collect($user_with_their_roles_query->items())
             ->transform(
@@ -232,14 +239,38 @@ class UserPermissionsService
 
         if ($formData->role === 'Super Admin') {
             $this->assignRoleToSuperAdminUI($new_staff->app_id);
+            $new_staff->notify(
+                new InternalPsychologyInvitations(
+                    $new_staff->email,
+                    $new_staff->name,
+                    $companies->name,
+                    url('register/company/invitation?email=' . $new_staff->email . '&name=' . $new_staff->name)
+                )
+            );
         }
 
         if ($formData->role === 'Admin') {
             $this->assignRoleToAdminUI($new_staff->app_id);
+            $new_staff->notify(
+                new InternalPsychologyInvitations(
+                    $new_staff->email,
+                    $new_staff->name,
+                    $companies->name,
+                    url('register/company/invitation?email=' . $new_staff->email . '&name=' . $new_staff->name)
+                )
+            );
         }
 
         if ($formData->role === 'Staff') {
             $this->assignRoleToStaffUI($new_staff->app_id);
+            $new_staff->notify(
+                new InternalPsychologyInvitations(
+                    $new_staff->email,
+                    $new_staff->name,
+                    $companies->name,
+                    url('register/company/invitation?email=' . $new_staff->email . '&name=' . $new_staff->name)
+                )
+            );
         }
 
         if ($formData->role === 'B2B User') {
