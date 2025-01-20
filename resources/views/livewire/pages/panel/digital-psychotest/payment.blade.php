@@ -413,7 +413,6 @@ new #[Layout('layouts.app')] class extends Component {
     <script>
         if ($wire.duedate !== null) {
             const deadline = new Date($wire.duedate);
-            console.log(deadline);
 
             function updateCountdown() {
                 const now = new Date();

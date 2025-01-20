@@ -17,7 +17,8 @@ class CreateInvoice
         public string $payment_method,
         public string $virtual_account,
         public string $bill_id,
-        public string $user_type
+        public string $user_type,
+        public ?array $purchased_test_id_list = null
     ) {
     }
 }

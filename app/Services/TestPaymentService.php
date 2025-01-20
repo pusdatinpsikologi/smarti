@@ -505,6 +505,7 @@ class TestPaymentService
             'status' => 'provisioned',
             'bill_id' => $invoice->bill_id,
             'user_type' => $invoice->user_type,
+            'purchased_test_id_list' => $invoice->purchased_test_id_list,
             'created_by' => Auth::user()->name,
         ]);
 

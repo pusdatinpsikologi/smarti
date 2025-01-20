@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\PurchasedTest;
+use App\Models\PurchasedTestUser;
 use App\Models\ScheduledTest;
 use App\Models\TestPackage;
 use App\Models\Voucher;
@@ -369,7 +370,7 @@ class PurchasedTestServices
 
                 $new_purchased_test->save();
 
-                if ($company_id) {
+                if ($company_id !== null) {
                     $new_purchased_test->companies()->attach($company_id, [
                         'voucher_code' => $new_vouchers->code,
                         'voucher_status' => 'active',
@@ -383,8 +384,28 @@ class PurchasedTestServices
                     $new_purchased_test->testPackages()->associate($test_package_query->id);
                     $new_purchased_test->save();
 
+                    $selected_new_purchased_test_for_company = PurchasedTest::where(
+                        'package_test_id',
+                        $test_package_query->id
+                    )
+                        ->get()
+                        ->all();
+
+                    $purchased_test_id_list_for_company = [];
+                    foreach ($selected_new_purchased_test_for_company as $purchased_test) {
+                        $purchased_test_users_for_company = PurchasedTestUser::query()
+                            ->where('purchased_test_id', $purchased_test->id)
+                            ->where('user_id', $user_id)
+                            ->first();
+
+                        if ($purchased_test_users_for_company) {
+                            $purchased_test_id_list_for_company[] = $purchased_test_users_for_company->app_id;
+                        }
+                    }
+
                     $invoice = Invoice::find($payment_response->invoice_id);
                     $invoice->testPackage()->associate($test_package_query->id);
+                    $invoice->purchased_test_id_list = $purchased_test_id_list_for_company;
                     $invoice->save();
 
                     Session::put('invoice_id', $invoice->id);
@@ -404,8 +425,28 @@ class PurchasedTestServices
                     $new_purchased_test->testPackages()->associate($test_package_query->id);
                     $new_purchased_test->save();
 
+                    $selected_new_purchased_test_for_independent = PurchasedTest::where(
+                        'package_test_id',
+                        $test_package_query->id
+                    )
+                        ->get()
+                        ->all();
+
+                    $purchased_test_id_list_for_independent = [];
+                    foreach ($selected_new_purchased_test_for_independent as $purchased_test) {
+                        $purchased_test_users_for_independent = PurchasedTestUser::query()
+                            ->where('purchased_test_id', $purchased_test->id)
+                            ->where('user_id', $user_id)
+                            ->first();
+
+                        if ($purchased_test_users_for_independent) {
+                            $purchased_test_id_list_for_independent[] = $purchased_test_users_for_independent->app_id;
+                        }
+                    }
+
                     $invoice = Invoice::find($payment_response->invoice_id);
                     $invoice->testPackage()->associate($test_package_query->id);
+                    $invoice->purchased_test_id_list = $purchased_test_id_list_for_independent;
                     $invoice->save();
 
                     Session::put('invoice_id', $invoice->id);

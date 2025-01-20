@@ -245,16 +245,8 @@ class InvoiceService
 
         if ($test_package_id !== null) {
             if ($purchased_test_user_query !== null) {
-                $selected_test_package = TestPackage::find($test_package_id);
-                $filtered_test_package = $selected_test_package->invoices
-                    ->filter(function ($item) {
-                        return $item->user_type === 'independent';
-                    })
-                    ->values()
-                    ->all();
-
-                $invoice_status_based_on_test_packages = $filtered_test_package[0]->status;
-                return $invoice_status_based_on_test_packages;
+                $seleted_invoice = Invoice::whereJsonContains('purchased_test_id_list', $test_id)->first();
+                return $seleted_invoice->status;
             }
         }
     }
