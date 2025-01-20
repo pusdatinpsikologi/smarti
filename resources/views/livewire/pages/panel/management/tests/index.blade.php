@@ -23,7 +23,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $itemsPerPage = 5;
     public $filter_number = [];
 
-    public array $list_of_test = [];
+    public $list_of_test;
     public array $list_of_component = []; // array nya akan berubah sesuai pilihan user.
     public $selected_test_component;
     public $selected_test_id = '';
@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->list_of_test = $this->testService->getAllTests();
+        $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
 
         $this->testCategories = $this->testCategoryService->getAllTestCategory($this->itemsPerPage);
         $this->list_of_component = $this->testComponentService->getAllTestComponent();
@@ -64,7 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
                 'counter' => true,
-                'total_data' => count($this->list_of_test),
+                'total_data' => $this->list_of_test->total,
             ],
             (object) [
                 'key' => 'test-category',
@@ -138,7 +138,7 @@ new #[Layout('layouts.app')] class extends Component {
     function search(string $query)
     {
         if ($this->tabSelected === 'test') {
-            $this->list_of_test = $this->testService->getAllTests($query);
+            $this->list_of_test = $this->testService->getAllTests($query, $this->itemsPerPage);
             $this->tab[0]->total_data = count($this->list_of_test);
         }
 
@@ -155,11 +155,14 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
+        $this->itemsPerPage = (int) $option_id;
+
         if ($this->tabSelected === 'test' && $selectbox_id === 'filter-number') {
             $this->selected_filter_number_test = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
         if ($this->tabSelected === 'test-category' && $selectbox_id === 'filter-number') {
@@ -167,6 +170,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            $this->testCategories = $this->testCategoryService->getAllTestCategory($this->itemsPerPage);
         }
 
         $this->selected_test_component = (object) [
@@ -222,12 +227,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($close && $this->test_status == 'activated') {
             $this->testService->deactivateTestById($data);
-            $this->list_of_test = $this->testService->getAllTests();
+            $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
         if ($close && $this->test_status == 'deactivated') {
             $this->testService->activateTestById($data);
-            $this->list_of_test = $this->testService->getAllTests();
+            $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
         $this->isConfirmationModalOpen = false;
@@ -261,7 +266,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </div>
 
-    @if (count($this->list_of_test) === 0 && $this->tabSelected == 'test')
+    @if ($this->list_of_test->total === 0 && $this->tabSelected == 'test')
         <x-flex-empty-data-ui
             :message="'Anda belum memiliki Tes Psikologi'"
             :icon="'clipboard-colorfull'"
@@ -282,7 +287,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->tabSelected === 'test')
         <div class="flex flex-wrap gap-6 px-8">
-            @foreach ($this->list_of_test as $test)
+            @foreach ($this->list_of_test->tests as $test)
                 <div
                     wire:key="{{ $test->id }}"
                     class="flex max-h-[430px] min-h-[430px] w-[320px] shrink-0 flex-col overflow-hidden rounded-lg border bg-white"
@@ -337,7 +342,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected == 'test-category')
-        <div class="flex flex-col gap-[15px] px-8">
+        <div class="flex h-full flex-col gap-[15px] px-8">
             @foreach ($this->testCategories->categories as $index => $category)
                 <div
                     class="h-fit w-full rounded-xl border"

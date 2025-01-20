@@ -890,8 +890,14 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 {{ $participant->voucher_code ?: 'N/A' }}
                             </td>
-                            <td class="line-clamp-1 min-w-40 max-w-40 text-center text-sm">
-                                {{ $participant->voucher_status === null ? 'Aktif' : $participant->voucher_status }}
+                            <td
+                                @class([
+                                    'line-clamp-1 min-w-40 max-w-40 text-center text-sm',
+                                    'text-[#14B8A6]' => $participant->voucher_status === null,
+                                    'text-secondary-gray' => $participant->voucher_status === 'redeemed',
+                                ])
+                            >
+                                {{ $participant->voucher_status === null ? 'Aktif' : ucfirst($participant->voucher_status) }}
                             </td>
                             <td class="line-clamp-1 min-w-24 max-w-24 text-center">
                                 <x-icon-pencil-line class="mx-auto text-blue-ui" />

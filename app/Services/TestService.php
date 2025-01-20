@@ -17,16 +17,16 @@ class TestService
     {
     }
 
-    public function getAllTests($query_params = null)
+    public function getAllTests($query_params = null, $offset = null)
     {
         $test_query = Test::with('subtests')
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($offset, ['*'], 'page', 1);
 
-        $list_of_test = $test_query
+        $list_of_test_metadata = collect($test_query->items())
             ->transform(function ($test) {
                 return (object) [
                     'id' => $test->app_id,
@@ -42,7 +42,15 @@ class TestService
             })
             ->all();
 
-        return $list_of_test;
+        $all_test = (object) [
+            'tests' => $list_of_test_metadata,
+            'item_per_page' => $test_query->perPage(),
+            'current_page' => $test_query->currentPage(),
+            'last_page' => $test_query->lastPage(),
+            'total' => $test_query->total(),
+        ];
+
+        return $all_test;
     }
 
     public function generateTestCode()
