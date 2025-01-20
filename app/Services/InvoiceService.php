@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\PurchasedTestUser;
+use App\Models\TestPackage;
 use App\Services\TestPaymentService;
 use Illuminate\Support\Facades\Auth;
 
@@ -230,12 +231,31 @@ class InvoiceService
             ->where('company_id', Auth::user()->company_id)
             ->first();
 
-        if ($purchased_test_user_query !== null) {
-            return $purchased_test_user_query->purchasedTest->invoices->pluck('status')->first();
+        $test_package_id = $purchased_test_user_query->purchasedTest->package_test_id;
+
+        if ($test_package_id === null) {
+            if ($purchased_test_user_query !== null) {
+                return $purchased_test_user_query->purchasedTest->invoices->pluck('status')->first();
+            }
+
+            if ($company_purchased_test_query !== null) {
+                return $company_purchased_test_query->purchasedTest->invoices->pluck('status')->first();
+            }
         }
 
-        if ($company_purchased_test_query !== null) {
-            return $company_purchased_test_query->purchasedTest->invoices->pluck('status')->first();
+        if ($test_package_id !== null) {
+            if ($purchased_test_user_query !== null) {
+                $selected_test_package = TestPackage::find($test_package_id);
+                $filtered_test_package = $selected_test_package->invoices
+                    ->filter(function ($item) {
+                        return $item->user_type === 'independent';
+                    })
+                    ->values()
+                    ->all();
+
+                $invoice_status_based_on_test_packages = $filtered_test_package[0]->status;
+                return $invoice_status_based_on_test_packages;
+            }
         }
     }
 }
