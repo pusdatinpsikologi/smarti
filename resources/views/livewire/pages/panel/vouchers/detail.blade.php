@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Session;
 use App\Services\DateService;
 use App\Services\UserService;
 use App\Services\VoucherService;
+use App\Services\RandomizeService;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -19,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $userService;
     private $voucherService;
     private $dateService;
+    private $randomizeService;
 
     public $file;
 
@@ -35,6 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $currentPage = 1;
 
     public $selectedParticipantCandidate = [];
+    public $selectedExistingParticipantCandidate = [];
     public $list_participant = [];
     public $searchQuery = '';
     public $filterByStatus = '';
@@ -61,6 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $participant_counter = 0;
     public $row_counter = 0;
     public $selected_participant_candidate = [];
+    public $selected_existing_participant_candidate = [];
 
     public $maximum_participants = 0;
     public $isParticipantLimitReached = false;
@@ -87,6 +91,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->voucherService = new VoucherService();
         $this->dateService = new DateService();
         $this->userService = new UserService();
+        $this->randomizeService = new RandomizeService();
     }
 
     public function mount($id)
@@ -123,8 +128,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if (count($this->purchased_test->all_participants) > 0) {
-            $this->participant_data = $this->purchased_test->all_participants;
-            $this->sliced_participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
+            $this->participant_data = array_slice($this->purchased_test->all_participants, 0, $this->itemsPerPage);
 
             $this->maximum_participants =
                 $this->purchased_test->total_voucher - $this->purchased_test->total_reedemed_voucher;
@@ -175,7 +179,7 @@ new #[Layout('layouts.app')] class extends Component {
                     'email' => $item[1],
                     'gender' => $item[2],
                     'birthdate' => $item[3],
-                    'voucher_code' => $this->purchased_test->voucher_code,
+                    'voucher_code' => $this->randomizeService->setVoucherCode(),
                     'voucher_status' => null,
                 ];
             })
@@ -207,8 +211,19 @@ new #[Layout('layouts.app')] class extends Component {
     public function extractExistingParticipantCandidate()
     {
         $this->list_existing_participant_candidate = [];
-        $this->list_existing_participant_candidate = $this->voucherService->getAllStaffInCompany();
-        $this->selectedParticipantCandidate = array_fill(0, count($this->list_existing_participant_candidate), false);
+        $list_existing_participant = $this->voucherService->getAllStaffInCompany();
+        $list_existing_participant_mapped = array_map(function ($existing_participant) {
+            $existing_participant->voucher_code = $this->randomizeService->setVoucherCode();
+            $existing_participant->voucher_status = 'active';
+            return $existing_participant;
+        }, $list_existing_participant);
+
+        $this->list_existing_participant_candidate = $list_existing_participant_mapped;
+        $this->selectedExistingParticipantCandidate = array_fill(
+            0,
+            count($this->list_existing_participant_candidate),
+            false,
+        );
     }
 
     public function addSelectedParticipantCandidate()
@@ -227,13 +242,48 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             if (empty($this->purchased_test->all_participants)) {
-                $this->sliced_participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
+                $this->participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
             }
 
             $this->list_participant = array_fill(0, count($this->participant_data), false);
             $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
 
             $this->showModalImportParticipants = false;
+            $this->isShowModalNewParticipant = false;
+            $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+            $this->list_participant_candidate = [];
+        }
+    }
+
+    public function addSelectedExistingParticipantCandidate()
+    {
+        foreach ($this->list_existing_participant_candidate as $key => $data) {
+            if ($this->selectedExistingParticipantCandidate[$key]) {
+                array_push($this->selected_existing_participant_candidate, $data);
+            }
+        }
+
+        $this->participant_data = [];
+
+        if (! empty($this->selected_existing_participant_candidate)) {
+            foreach ($this->selected_existing_participant_candidate as $data) {
+                array_push($this->participant_data, $data);
+            }
+
+            if (empty($this->purchased_test->all_participants)) {
+                $this->participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
+            }
+
+            $this->list_participant = array_fill(0, count($this->participant_data), false);
+            $this->selectedExistingParticipantCandidate = array_fill(
+                0,
+                count($this->list_existing_participant_candidate),
+                false,
+            );
+
+            $this->showModalExistingParticipants = false;
+            $this->isShowModalNewParticipant = false;
+
             $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
             $this->list_participant_candidate = [];
         }
@@ -244,22 +294,29 @@ new #[Layout('layouts.app')] class extends Component {
         $is_selected_participant_candidate_exist = in_array(true, $this->selectedParticipantCandidate);
 
         if ($is_selected_participant_candidate_exist) {
-            if (! empty($this->list_existing_participant_candidate)) {
-                $this->selectedParticipantCandidate = array_fill(
-                    0,
-                    count($this->list_existing_participant_candidate),
-                    false,
-                );
-            }
+            $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
+        }
 
-            if (! empty($this->list_participant_candidate)) {
-                $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
-            }
+        $this->participant_limit_message = '';
+        $this->showModalImportParticipants = false;
+
+        $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+    }
+
+    public function cancelAddExistingParticipantCandidate()
+    {
+        $is_selected_participant_candidate_exist = in_array(true, $this->selectedExistingParticipantCandidate);
+
+        if ($is_selected_participant_candidate_exist) {
+            $this->selectedParticipantCandidate = array_fill(
+                0,
+                count($this->list_existing_participant_candidate),
+                false,
+            );
         }
 
         $this->participant_limit_message = '';
         $this->showModalExistingParticipants = false;
-        $this->showModalImportParticipants = false;
 
         $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
     }
@@ -311,6 +368,27 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function selectExistingParticipantCandidateByRowId($row_data)
+    {
+        $this->selectedExistingParticipantCandidate[$row_data] = ! $this->selectedExistingParticipantCandidate[
+            $row_data
+        ];
+
+        if ($this->selectedExistingParticipantCandidate[$row_data]) {
+            $this->participant_counter++;
+            if ($this->participant_counter === $this->purchased_test->total_voucher) {
+                $this->isParticipantLimitReached = true;
+                $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
+            }
+        } else {
+            $this->participant_counter--;
+            if ($this->participant_counter < $this->purchased_test->total_voucher) {
+                $this->isParticipantLimitReached = false;
+                $this->participant_limit_message = '';
+            }
+        }
+    }
+
     public function selectParticipantByRowId($row_data)
     {
         $this->list_participant[$row_data] = ! $this->list_participant[$row_data];
@@ -319,23 +397,31 @@ new #[Layout('layouts.app')] class extends Component {
     public function deleteParticipant()
     {
         $selected_participant = [];
-        foreach ($this->sliced_participants as $key => $data) {
+        foreach ($this->participant_data as $key => $data) {
             if ($this->list_participant[$key]) {
                 array_push($selected_participant, $data);
             }
         }
 
         $selectedIds = array_column($selected_participant, 'id');
+
         $current_participant_data = array_values(
-            array_filter($this->sliced_participants, function ($participant_data) use ($selectedIds) {
+            array_filter($this->participant_data, function ($participant_data) use ($selectedIds) {
                 return ! in_array($participant_data->id, $selectedIds);
             }),
         );
 
-        $this->sliced_participants = $current_participant_data;
-        $this->list_participant = array_fill(0, count($this->sliced_participants), false);
+        $current_selected_participant_candidate = array_values(
+            array_filter($this->selected_participant_candidate, function ($participant_data) use ($selectedIds) {
+                return ! in_array($participant_data->id, $selectedIds);
+            }),
+        );
 
-        return $this->sliced_participants;
+        $this->participant_data = $current_participant_data;
+        $this->selected_participant_candidate = $current_selected_participant_candidate;
+        $this->list_participant = array_fill(0, count($this->participant_data), false);
+
+        return $this->participant_data;
     }
 
     public function checkIfAllInputValid()
@@ -406,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->currentPage = $page;
         $offset = ($this->currentPage - 1) * $this->itemsPerPage;
 
-        $this->sliced_participant_data = array_slice($this->participant_data, $offset, $this->itemsPerPage);
+        $this->participant_data = array_slice($this->participant_data, $offset, $this->itemsPerPage);
     }
 
     public function cancelAddNewParticipant()
@@ -655,7 +741,7 @@ new #[Layout('layouts.app')] class extends Component {
                             class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
                             x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
                         >
-                            <span class="text-base font-medium" x-text="filterByStatus || 'Semua'"></span>
+                            {{-- <span class="text-base font-medium" x-text="filterByStatus || 'Semua'"></span> --}}
 
                             <x-icon-chevrons-up-down class="h-4 w-4" />
                         </button>
@@ -672,7 +758,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach ($this->availableStatus as $key => $item)
                                 <li
                                     class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    x-on:click="filterByStatus = '{{ $item }}'"
+                                    {{-- x-on:click="filterByStatus = '{{ $item }}'" --}}
                                     x-text="'{{ $item }}' || 'Semua'"
                                 ></li>
                             @endforeach
@@ -766,7 +852,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </thead>
 
                 <tbody class="flex w-full flex-col">
-                    @foreach ($this->sliced_participant_data as $key => $participant)
+                    @foreach ($this->participant_data as $key => $participant)
                         <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                             <td class="text-left">
                                 <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
@@ -819,14 +905,14 @@ new #[Layout('layouts.app')] class extends Component {
                 <fieldset class="flex flex-row items-center gap-x-3">
                     <button
                         wire:click="openConfirmationModal"
-                        class="transition-300 rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-base font-semibold text-blue-800 hover:bg-[#A3C3F3]"
+                        class="transition-300 rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-sm font-semibold text-blue-800 hover:bg-[#A3C3F3]"
                     >
                         Kirim Undangan tes
                     </button>
 
                     <button
                         wire:click="deleteParticipant"
-                        class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent p-4 text-red-500 hover:bg-red-200"
+                        class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-3 text-red-500 hover:bg-red-200"
                     >
                         <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
                     </button>
@@ -1036,10 +1122,10 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- ================= ADD EXISTING PARTICIPANTS VIA EXCEL MODAL ================= --}}
     <form
         x-data="{
-            selectedParticipantCandidate: @entangle('selectedParticipantCandidate'),
+            selectedExistingParticipantCandidate: @entangle('selectedExistingParticipantCandidate'),
         }"
         class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
-        wire:submit="addSelectedParticipantCandidate"
+        wire:submit="addSelectedExistingParticipantCandidate"
         x-bind:class="{
             'hidden': ! showModalExistingParticipants,
             'grid': showModalExistingParticipants,
@@ -1078,9 +1164,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         x-bind:disabled="{{ count($this->list_existing_participant_candidate) }} === 0"
                                         x-bind:checked="
                                             {{ count($this->list_existing_participant_candidate) }}
-                                                ? ! selectedParticipantCandidate.includes(false) ||
-                                                  (selectedParticipantCandidate.includes(true) &&
-                                                      selectedParticipantCandidate.includes(false))
+                                                ? ! selectedExistingParticipantCandidate.includes(false) ||
+                                                  (selectedExistingParticipantCandidate.includes(true) &&
+                                                      selectedExistingParticipantCandidate.includes(false))
                                                 : false
                                         "
                                         wire:input="selectAllParticipantCandidate"
@@ -1088,12 +1174,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-icon-minus
                                         stroke-width="4"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !selectedParticipantCandidate.includes(true) && selectedParticipantCandidate.includes(false) }"
+                                        x-bind:class="{ 'peer-checked:hidden': !selectedExistingParticipantCandidate.includes(true) && selectedExistingParticipantCandidate.includes(false) }"
                                     />
                                     <x-icon-check
                                         stroke-width="3"
                                         class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': selectedParticipantCandidate.includes(false) }"
+                                        x-bind:class="{ 'peer-checked:hidden': selectedExistingParticipantCandidate.includes(false) }"
                                     />
                                 </label>
                             </th>
@@ -1125,7 +1211,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <tr
                                     @class([
                                         'flex w-full items-center justify-between border-b px-5 py-4',
-                                        'cursor-not-allowed bg-light-gray' => $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key],
+                                        'cursor-not-allowed bg-light-gray' => $isParticipantLimitReached && ! $this->selectedExistingParticipantCandidate[$key],
                                     ])
                                 >
                                     <td class="text-left">
@@ -1133,13 +1219,13 @@ new #[Layout('layouts.app')] class extends Component {
                                             <input
                                                 id="check-row-{{ $key }}"
                                                 type="checkbox"
-                                                {{ $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key] ? 'disabled' : '' }}
+                                                {{ $isParticipantLimitReached && ! $this->selectedExistingParticipantCandidate[$key] ? 'disabled' : '' }}
                                                 @class([
                                                     'rounded border-gray-200 focus:ring-0',
                                                     'cursor-pointer' => $participant_counter < $this->purchased_test->total_voucher,
                                                 ])
-                                                x-bind:checked="selectedParticipantCandidate[{{ $key }}]"
-                                                wire:change="selectParticipantCandidateByRowId({{ $key }})"
+                                                x-bind:checked="selectedExistingParticipantCandidate[{{ $key }}]"
+                                                wire:change="selectExistingParticipantCandidateByRowId({{ $key }})"
                                             />
                                         </label>
                                     </td>
@@ -1208,11 +1294,10 @@ new #[Layout('layouts.app')] class extends Component {
 
             <menu class="space-x-2">
                 <x-buttons.primary-button
-                    wire:loading.attr="disabled"
                     type="submit"
-                    disabled="{{ array_filter($this->selectedParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
+                    disabled="{{ array_filter($this->selectedExistingParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                    wire:click="addSelectedParticipantCandidate"
+                    wire:click="addSelectedExistingParticipantCandidate"
                 >
                     {{ __('Tambah Data Peserta') }}
                 </x-buttons.primary-button>
@@ -1384,7 +1469,8 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
 
                     <button
-                        x-on:click="showModalInputParticipants = true"
+                        x-on:click="showModalExistingParticipants = true"
+                        wire:click="extractExistingParticipantCandidate"
                         class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
                     >
                         <x-icon-send-to-registered-user class="h-36 w-36" />

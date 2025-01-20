@@ -75,6 +75,7 @@ class PurchasedTest extends Model
                 'status',
                 'actual_start_date',
                 'actual_end_date',
+                'voucher_code',
                 'voucher_status'
             )
             ->withTimestamps();
@@ -93,6 +94,7 @@ class PurchasedTest extends Model
                 'status',
                 'actual_start_date',
                 'actual_end_date',
+                'voucher_code',
                 'voucher_status'
             )
             ->withTimestamps();

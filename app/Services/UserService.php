@@ -74,7 +74,7 @@ class UserService
         $birthdate_object = null;
 
         if (is_string($birthdate)) {
-            $birthdate_object = new DateTime($birthdate);
+            $birthdate_object = DateTime::createFromFormat('d/m/Y', $birthdate);
         } else {
             $birthdate_object = $birthdate;
         }

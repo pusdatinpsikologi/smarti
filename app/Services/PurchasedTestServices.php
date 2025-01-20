@@ -173,6 +173,7 @@ class PurchasedTestServices
 
             if ($company_id) {
                 $new_purchased_test->companies()->attach($company_id, [
+                    'voucher_code' => $new_vouchers->code,
                     'voucher_status' => 'active',
                     'subtests' => $subtests,
                     'start_date' => $scheduled_test->start_date,
@@ -189,6 +190,7 @@ class PurchasedTestServices
 
             if ($company_id === null) {
                 $new_purchased_test->users()->attach($user_id, [
+                    'voucher_code' => $this->randomizeService->setVoucherCode(),
                     'voucher_status' => 'active',
                     'subtests' => $subtests,
                     'start_date' => $scheduled_test->start_date,
@@ -369,6 +371,7 @@ class PurchasedTestServices
 
                 if ($company_id) {
                     $new_purchased_test->companies()->attach($company_id, [
+                        'voucher_code' => $new_vouchers->code,
                         'voucher_status' => 'active',
                         'subtests' => $subtests,
                         'start_date' => $scheduled_test->start_date,
@@ -389,6 +392,7 @@ class PurchasedTestServices
 
                 if ($company_id === null) {
                     $new_purchased_test->users()->attach($user_id, [
+                        'voucher_code' => $this->randomizeService->setVoucherCode(),
                         'voucher_status' => 'active',
                         'subtests' => $subtests,
                         'start_date' => $scheduled_test->start_date,

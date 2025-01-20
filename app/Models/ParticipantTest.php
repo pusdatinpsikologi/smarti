@@ -18,6 +18,10 @@ class ParticipantTest extends Model
         return 'app_id';
     }
 
+    protected $casts = [
+        'birthdate' => 'date:Y-m-d',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -38,7 +42,7 @@ class ParticipantTest extends Model
     {
         return $this->belongsToMany(PurchasedTest::class, 'participant_purchased_tests')
             ->using(ParticipantPurchasedTest::class)
-            ->withPivot('start_date', 'end_date', 'subtests')
+            ->withPivot('start_date', 'end_date', 'subtests', 'voucher_code')
             ->withTimestamps();
     }
 }

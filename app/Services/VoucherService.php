@@ -7,15 +7,19 @@ use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
 use App\Models\User;
 use App\Notifications\TestInvitationForGuests;
+use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class VoucherService
 {
     private $userService;
+    private $randomizeService;
+
     public function __construct()
     {
         $this->userService = new UserService();
+        $this->randomizeService = new RandomizeService();
     }
 
     public function getPurchasedTestByCompanyId($query_params = null)
@@ -183,16 +187,19 @@ class VoucherService
 
         foreach ($participants as $participant) {
             if ($participant->user_id === null) {
+                $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
+
                 $new_participant_test = ParticipantTest::query()->create([
                     'name' => $participant->name,
                     'email' => $participant->email,
                     'gender' => $participant->gender,
-                    'birthdate' => $participant->birthdate,
+                    'birthdate' => $formatted_birthdate,
                     'created_by' => $purchased_test_parent->created_by,
                 ]);
 
                 $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
                     'company_id' => $company_administrator,
+                    'voucher_code' => $this->randomizeService->setVoucherCode(),
                     'voucher_status' => $purchased_test_parent->vouchers->first()->pivot->voucher_status,
                     'subtests' => $purchased_test_parent->subtests,
                     'start_date' => $purchased_test_parent->start_date,
@@ -218,9 +225,9 @@ class VoucherService
                             'guest/register?test_id=' .
                                 $new_participant_purchased_test->app_id .
                                 '&test_code=' .
-                                $purchased_test_parent->vouchers->pluck('code')->first()
+                                $new_participant_test->purchasedTests()->pluck('voucher_code')->first()
                         ),
-                        $purchased_test_parent->vouchers->pluck('code')->first()
+                        $new_participant_test->purchasedTests()->pluck('voucher_code')->first()
                     )
                 );
                 Log::info('Email sent to: ' . $participant->email);
