@@ -33,6 +33,7 @@ class Invoice extends Model
         'status',
         'virtual_account',
         'bill_id',
+        'user_type',
     ];
     /**
      * @return HasMany<TestPayment,Invoice>

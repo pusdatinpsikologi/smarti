@@ -33,16 +33,11 @@ class VoucherService
             'invoices',
             'testPackages',
         ])
+            ->whereHas('testPackages.invoices', function ($query) {
+                $query->where('status', 'paid')->where('user_type', 'company');
+            })
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
-            })
-            ->whereHas('invoices', function ($query) {
-                $query->where('status', 'paid');
-            })
-            ->orWhereHas('testPackages', function ($query) {
-                $query->whereHas('invoices', function ($subQuery) {
-                    $subQuery->where('status', 'paid');
-                });
             })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
