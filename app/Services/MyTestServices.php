@@ -219,13 +219,17 @@ class MyTestServices
             ),
             'subtests' => array_map(
                 function ($subtest) {
-                    return (object) [
+                    $subtest_metadata = (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
-                        'std_error' => $subtest['std_error'],
                     ];
+
+                    if (isset($subtest['std_error'])) {
+                        $subtest_metadata->std_error = $subtest['std_error'];
+                    }
+                    return $subtest_metadata;
                 },
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
