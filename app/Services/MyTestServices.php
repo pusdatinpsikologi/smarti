@@ -182,7 +182,7 @@ class MyTestServices
 
     public function getTestResultById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with(['testIntelligenceResult', 'careerInterestTestResult'])
+        $purchased_test_user = PurchasedTestUser::with(['testIntelligenceResult', 'careerInterestTestResult', 'user'])
             ->whereCuid($id)
             ->firstOrFail();
 
@@ -201,10 +201,17 @@ class MyTestServices
             ];
         }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
 
+        $actual_date_object = new DateTime($purchased_test_user->actual_start_date);
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
+            'participant_birthdate' => $purchased_test_user->user->birthdate->format('d/m/Y'),
+            'actual_date' => $actual_date_object->format('d/m/Y'),
+            'participant_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->user->birthdate),
+            'participant_gender' => $purchased_test_user->user->gender,
+            'participant_education' => $purchased_test_user->user->education,
             'duration' => $purchased_test_user->purchasedTest->duration,
+            'participant_name' => $purchased_test_user->user->name,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
@@ -217,6 +224,7 @@ class MyTestServices
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
+                        'std_error' => $subtest['std_error'],
                     ];
                 },
                 $purchased_test_user->subtests,

@@ -3,6 +3,7 @@
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTestForGuestService;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.guest')] class extends Component {
     private $testServices;
@@ -39,6 +40,79 @@ new #[Layout('layouts.guest')] class extends Component {
     public function goToFeedbackPage()
     {
         $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
+    }
+
+    public function generateIQReports()
+    {
+        $highest_subtest = array_reduce($this->test->subtests, function ($carry, $item) {
+            return $carry === null || $item->total_score > $carry->total_score ? $item : $carry;
+        });
+
+        $lowest_subtest = array_reduce($this->test->subtests, function ($carry, $item) {
+            return $carry === null || $item->total_score < $carry->total_score ? $item : $carry;
+        });
+
+        $reading_comprehension = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Reading Comprehension';
+            }),
+        );
+
+        $working_memory = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Working Memory';
+            }),
+        );
+
+        $quantitative = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Quantitative';
+            }),
+        );
+
+        $induction = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Induction';
+            }),
+        );
+
+        $visualization = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Visualization';
+            }),
+        );
+
+        $perceptual_speed = array_values(
+            array_filter($this->test->subtests, function ($item) {
+                return $item->name === 'Perceptual Speed';
+            }),
+        );
+
+        $iq_reports_data = [
+            (object) [
+                'participant_name' => $this->test->participant_name,
+                'participant_birthdate' => $this->test->participant_birthdate,
+                'actual_date' => $this->test->actual_date,
+                'participant_age' => $this->test->participant_age,
+                'participant_gender' => $this->test->participant_gender,
+                'participant_education' => $this->test->participant_education,
+                'total_score' => $this->test->total_score,
+                'interpretation' => $this->test->interpretation,
+                'reading_comprehension' => $reading_comprehension,
+                'working_memory' => $working_memory,
+                'quantitative' => $quantitative,
+                'induction' => $induction,
+                'visualization' => $visualization,
+                'perceptual_speed' => $perceptual_speed,
+                'highest_subtest' => $highest_subtest,
+                'lowest_subtest' => $lowest_subtest,
+            ],
+        ];
+
+        $pdf = Pdf::loadView('iq-reports', ['iq_reports_data' => $iq_reports_data]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'IQ-Reports.pdf');
     }
 };
 ?>
@@ -115,7 +189,10 @@ new #[Layout('layouts.guest')] class extends Component {
                     </fieldset>
 
                     <div class="flex gap-[10px]">
-                        <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
+                        <x-buttons.primary-button
+                            wire:click="generateIQReports"
+                            class="transition-300 mt-7 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                        >
                             {{ __('Lihat Laporan') }}
                         </x-buttons.primary-button>
 
@@ -176,7 +253,9 @@ new #[Layout('layouts.guest')] class extends Component {
                 </fieldset>
 
                 <div class="flex gap-[10px]">
-                    <x-buttons.primary-button class="mt-7 bg-blue-ui px-4 py-3 text-white">
+                    <x-buttons.primary-button
+                        class="transition-300 mt-7 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                    >
                         {{ __('Lihat Laporan') }}
                     </x-buttons.primary-button>
 
