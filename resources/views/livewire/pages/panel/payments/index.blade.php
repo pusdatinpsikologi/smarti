@@ -77,6 +77,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $this->tab[0]->key;
     }
 
+    public function getScheduledDates($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
+    public function getScheduledTimes($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
+    }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
@@ -139,6 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
         array_filter($this->list_of_test, function ($item) use ($test_id) {
             if ($item->id === $test_id) {
                 $this->modalData = $item;
+                //dd($this->modalData);
                 $this->dispatch('show payment transaction modal', $item->due_date);
             }
         });
@@ -194,42 +205,73 @@ new #[Layout('layouts.app')] class extends Component {
                             stroke="#1982D2"
                         />
                     </div>
-                    <div class="item flex w-full items-center gap-x-4">
-                        <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detil Transaksi</p>
-                        <div class="h-[1px] w-full bg-slate-200"></div>
-                    </div>
-                    <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
-                        <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
-                            <p class="text-[13px] font-medium">
-                                @if (isset($item->start_time))
-                                    {{ $this->dateService->getFormattedDates($item->start_time) }}
-                                @else
-                                    -
-                                @endif
-                            </p>
+
+                    @if (! $item->is_package)
+                        <div class="item flex w-full items-center gap-x-4">
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detil Transaksi</p>
+                            <div class="h-[1px] w-full bg-slate-200"></div>
                         </div>
-                        <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
-                            <p class="text-[13px] font-medium">
-                                @if (isset($item->start_time))
-                                    {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
-                                @else
-                                    -
-                                @endif
-                            </p>
+
+                        <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
+                            <div class="">
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
+                                <p class="text-[13px] font-medium">
+                                    @if (isset($item->start_time))
+                                        {{ $this->dateService->getFormattedDates($item->start_time) }}
+                                    @else
+                                        -
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="">
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
+                                <p class="text-[13px] font-medium">
+                                    @if (isset($item->start_time))
+                                        {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
+                                    @else
+                                        -
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="">
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
+                                <p class="text-sm font-medium">{{ $item->transaction_code }}</p>
+                            </div>
+                            <div class="">
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
+                                <p class="text-sm font-medium">
+                                    {{ date_format(new DateTime($item->transaction_date), 'd/m/y') }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
-                            <p class="text-sm font-medium">{{ $item->transaction_code }}</p>
-                        </div>
-                        <div class="">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
-                            <p class="text-sm font-medium">
-                                {{ date_format(new DateTime($item->transaction_date), 'd/m/y') }}
-                            </p>
-                        </div>
-                    </div>
+                    @endif
+
+                    @if ($item->is_package)
+                        <p class="text-sm font-normal">
+                            Paket Psikotest untuk {{ $item->name }} ini terdiri dari
+                            {{ count($item->list_purchased_test) }} jenis tes.
+                        </p>
+                        @foreach ($item->list_purchased_test as $purchase_test)
+                            <div
+                                class="mb-[5px] w-full overflow-hidden rounded-lg bg-[#F7FBFF] px-3 py-[5px] outline-none outline outline-[#D4E5F5]"
+                            >
+                                <p class="mb-[5px] truncate text-sm font-medium">{{ $purchase_test->name }}</p>
+                                <div class="inline-flex items-center">
+                                    <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
+                                    <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                        {{ $this->getScheduledDates($purchase_test->start_time) }}
+                                    </p>
+                                </div>
+                                <div class="ms-[15px] inline-flex items-center">
+                                    <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
+                                    <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                        {{ $this->getScheduledTimes($purchase_test->start_time, $purchase_test->end_time) }}
+                                    </p>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+
                     <div class="h-[1px] w-full bg-soft-grey"></div>
 
                     <div class="flex w-full items-center justify-between">
@@ -247,7 +289,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <x-buttons.primary-button
                             type="button"
                             wire:click="modalHandler('test_detail' , '{{ $item->id }}')"
-                            disabled="{{$item->is_package ? true: false }}"
                             class="transition-300 rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui hover:bg-blue-200"
                         >
                             {{ __('Detil Tes') }}
@@ -257,7 +298,6 @@ new #[Layout('layouts.app')] class extends Component {
                     <p
                         @class([
                             'w-full cursor-pointer text-center text-[12px] font-medium underline',
-                            'pointer-events-none' => $item->is_package,
                         ])
                         wire:click="modalHandler('transaction_detail' , '{{ $item->id }}')"
                     >
@@ -286,45 +326,47 @@ new #[Layout('layouts.app')] class extends Component {
                     ></div>
                     <div class="flex flex-1 flex-col gap-y-4 p-5">
                         @if ($this->modalType == 'transaction_detail')
-                            <div class="">
-                                <h1 class="text-base font-semibold">{{ $this->modalData->name }}</h1>
-                                <p class="text-sm font-normal text-secondary-gray">
-                                    Kode Tes : {{ $this->modalData->code }}
-                                </p>
-                            </div>
-                            <div class="flex w-full items-center gap-x-4">
-                                <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
-                                <hr class="h-[1px] w-full bg-soft-grey" />
-                            </div>
-                            <div>
-                                @foreach ($this->modalData->subtests as $subtest)
-                                    <ul
-                                        wire:key="subtest-{{ $subtest->id }}"
-                                        class="mb-2 h-fit list-disc text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
-                                    >
-                                        <li class="mb-2 ml-8">{{ $subtest->name }}</li>
-                                    </ul>
-                                @endforeach
-                            </div>
-                            <div class="flex w-full items-center gap-x-4">
-                                <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
-                                <hr class="h-[1px] w-full bg-soft-grey" />
-                            </div>
+                            @if (! $this->modalData->is_package)
+                                <div>
+                                    <h1 class="text-base font-semibold">{{ $this->modalData->name }}</h1>
+                                    <p class="text-sm font-normal text-secondary-gray">
+                                        Kode Tes : {{ $this->modalData->code }}
+                                    </p>
+                                </div>
+                                <div class="flex w-full items-center gap-x-4">
+                                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                                    <hr class="h-[1px] w-full bg-soft-grey" />
+                                </div>
+                                <div>
+                                    @foreach ($this->modalData->subtests as $subtest)
+                                        <ul
+                                            wire:key="subtest-{{ $subtest->id }}"
+                                            class="mb-2 h-fit list-disc text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
+                                        >
+                                            <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                                        </ul>
+                                    @endforeach
+                                </div>
+                                <div class="flex w-full items-center gap-x-4">
+                                    <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                                    <hr class="h-[1px] w-full bg-soft-grey" />
+                                </div>
 
-                            <div class="flex w-full flex-col gap-y-2">
-                                <div class="flex gap-2">
-                                    <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
-                                    <p class="text-sm font-medium">
-                                        {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
-                                    </p>
+                                <div class="flex w-full flex-col gap-y-2">
+                                    <div class="flex gap-2">
+                                        <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
+                                        <p class="text-sm font-medium">
+                                            {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                        </p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                        <p class="text-sm font-medium">
+                                            {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div class="flex gap-2">
-                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
-                                    <p class="text-sm font-medium">
-                                        {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
-                                    </p>
-                                </div>
-                            </div>
+                            @endif
                         @else
                             <p class="text-base font-semibold">Subtest</p>
                             <div>

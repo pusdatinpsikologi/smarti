@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
@@ -393,9 +394,9 @@ class PurchasedTestServices
 
                     $purchased_test_id_list_for_company = [];
                     foreach ($selected_new_purchased_test_for_company as $purchased_test) {
-                        $purchased_test_users_for_company = PurchasedTestUser::query()
+                        $purchased_test_users_for_company = CompanyPurchasedTest::query()
                             ->where('purchased_test_id', $purchased_test->id)
-                            ->where('user_id', $user_id)
+                            ->where('company_id', $company_id)
                             ->first();
 
                         if ($purchased_test_users_for_company) {

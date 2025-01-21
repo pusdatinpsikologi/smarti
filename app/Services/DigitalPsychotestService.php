@@ -384,13 +384,13 @@ class DigitalPsychotestService
         }
 
         if ($roleNameIsB2C) {
-            $scheduled_test_user = ScheduledTestUser::query()
+            $package_test_user = PackageTestUser::query()
                 ->where('user_id', $user_query->id)
                 ->where('app_id', $package_test_id)
                 ->first();
 
-            $scheduled_test_user->update(['is_favorite' => !$scheduled_test_user->is_favorite]);
-            if ($scheduled_test_user->is_favorite) {
+            $package_test_user->update(['is_favorite' => !$package_test_user->is_favorite]);
+            if ($package_test_user->is_favorite) {
                 return true;
             }
             return false;
