@@ -522,6 +522,7 @@ class TestPaymentService
             'purchasedTest.testPayments',
             'purchasedTest.testPackages.companies',
             'purchasedTest.testPackages.invoices',
+            'purchasedTest.testPackages.scheduledTests',
         ])
             ->where('company_id', $company_id)
             ->orderBy('created_at', 'desc')
@@ -569,6 +570,9 @@ class TestPaymentService
                             'virtual_account' => $filtered_invoice?->virtual_account,
                             'amount' => $filtered_invoice?->amount,
                             'status' => $filtered_invoice?->status,
+                            'quantity' => $item->purchasedTest->quantity, // ambil data purchased test
+                            'total_duration' => $item->purchasedTest->testPackages->scheduledTests->sum('duration'),
+                            'basic_price' => $item->purchasedTest->testPackages->price,
                             'list_purchased_test' => [],
                         ];
 
@@ -674,6 +678,7 @@ class TestPaymentService
             'purchasedTest.testPayments',
             'purchasedTest.testPackages.users',
             'purchasedTest.testPackages.invoices',
+            'purchasedTest.testPackages.scheduledTests',
         ])
             ->where('user_id', $user_id)
             ->orderBy('created_at', 'desc')
@@ -721,6 +726,9 @@ class TestPaymentService
                             'virtual_account' => $filtered_invoice?->virtual_account,
                             'amount' => $filtered_invoice?->amount,
                             'status' => $filtered_invoice?->status,
+                            'quantity' => $item->purchasedTest->quantity, // ambil data purchased test
+                            'basic_price' => $item->purchasedTest->testPackages->price,
+                            'total_duration' => $item->purchasedTest->testPackages->scheduledTests->sum('duration'),
                             'list_purchased_test' => [],
                         ];
 

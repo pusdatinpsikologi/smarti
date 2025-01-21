@@ -23,7 +23,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_test = [];
     public $list_of_paid_test = [];
     public $list_of_provisioned_test = [];
+    public $isDetailModalOpen = false;
 
+    public $scheduled_test;
     public function boot()
     {
         $this->testPaymentService = new TestPaymentService();
@@ -149,10 +151,30 @@ new #[Layout('layouts.app')] class extends Component {
         array_filter($this->list_of_test, function ($item) use ($test_id) {
             if ($item->id === $test_id) {
                 $this->modalData = $item;
-                //dd($this->modalData);
                 $this->dispatch('show payment transaction modal', $item->due_date);
             }
         });
+    }
+
+    public function showScheduleDetailModal(string $scheduled_test_id)
+    {
+        $this->isDetailModalOpen = true;
+        $this->scheduled_test = array_values(
+            array_filter($this->modalData->list_purchased_test, function ($item) use ($scheduled_test_id) {
+                return $item->id === $scheduled_test_id;
+            }),
+        )[0];
+        return $this->scheduled_test;
+    }
+
+    public function getScheduledDate($date)
+    {
+        return $this->dateService->getFormattedDates($date);
+    }
+
+    public function getScheduledTime($start_time, $end_time)
+    {
+        return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 };
 ?>
@@ -367,20 +389,90 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             @endif
+
+                            @if ($this->modalData->is_package)
+                                <p class="font-semibold">Jenis Tes</p>
+
+                                <ul class="flex flex-col">
+                                    @foreach ($this->modalData->list_purchased_test as $key => $purchased_test)
+                                        <div
+                                            wire:click="showScheduleDetailModal('{{ $purchased_test->id }}')"
+                                            class="transition-300 mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5] hover:bg-gray-100"
+                                        >
+                                            <p class="mb-[5px] truncate text-sm font-medium">
+                                                {{ $purchased_test->name }}
+                                            </p>
+                                            <div class="inline-flex items-center">
+                                                <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
+                                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                                    {{ $this->dateService->getFormattedDates($purchased_test->start_time) }}
+                                                </p>
+                                            </div>
+                                            <div class="ms-[15px] inline-flex items-center">
+                                                <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
+                                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                                    {{ $this->dateService->getFormattedTimes($purchased_test->start_time, $purchased_test->end_time) }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </ul>
+
+                                <div>
+                                    <p class="font-semibold">Total Waktu</p>
+                                    <p>± {{ $this->modalData->total_duration }} menit</p>
+                                </div>
+                            @endif
                         @else
-                            <p class="text-base font-semibold">Subtest</p>
-                            <div>
-                                @foreach ($this->modalData->subtests as $subtest)
-                                    <ul
-                                        wire:key="subtest-{{ $subtest->id }}"
-                                        class="mb-2 h-fit list-disc border-b text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
-                                    >
-                                        <li class="mb-2 ml-8">{{ $subtest->name }}</li>
-                                    </ul>
-                                @endforeach
-                            </div>
-                            <p class="text-base">Total Waktu</p>
-                            <p class="font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
+                            @if (! $this->modalData->is_package)
+                                <p class="text-base font-semibold">Subtest</p>
+                                <div>
+                                    @foreach ($this->modalData->subtests as $subtest)
+                                        <ul
+                                            wire:key="subtest-{{ $subtest->id }}"
+                                            class="mb-2 h-fit list-disc border-b text-[#1F2937] *:text-xs *:font-medium marker:text-secondary-gray"
+                                        >
+                                            <li class="mb-2 ml-8">{{ $subtest->name }}</li>
+                                        </ul>
+                                    @endforeach
+                                </div>
+                                <p class="text-base">Total Waktu</p>
+                                <p class="font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
+                            @endif
+
+                            @if ($this->modalData->is_package)
+                                <p class="font-semibold">Jenis Tes</p>
+
+                                <ul class="flex flex-col">
+                                    @foreach ($this->modalData->list_purchased_test as $key => $purchased_test)
+                                        <div
+                                            wire:click="showScheduleDetailModal('{{ $purchased_test->id }}')"
+                                            class="transition-300 mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5] hover:bg-gray-100"
+                                        >
+                                            <p class="mb-[5px] truncate text-sm font-medium">
+                                                {{ $purchased_test->name }}
+                                            </p>
+                                            <div class="inline-flex items-center">
+                                                <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
+                                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                                    {{ $this->dateService->getFormattedDates($purchased_test->start_time) }}
+                                                </p>
+                                            </div>
+                                            <div class="ms-[15px] inline-flex items-center">
+                                                <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
+                                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                                    {{ $this->dateService->getFormattedTimes($purchased_test->start_time, $purchased_test->end_time) }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </ul>
+
+                                <div>
+                                    <p class="font-semibold">Total Waktu</p>
+                                    <p>± {{ $this->modalData->total_duration }} menit</p>
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>
@@ -417,10 +509,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nama</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->user_name }}</p>
                             </div>
-                            <div class="col-span-2">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Perusahaan</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->company_name }}</p>
-                            </div>
+                            @if ($this->modalData->company_name !== null)
+                                <div class="col-span-2">
+                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">Perusahaan</p>
+                                    <p class="text-sm font-medium">{{ $this->modalData->company_name }}</p>
+                                </div>
+                            @endif
+
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_code }}</p>
@@ -507,46 +602,164 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     @else
-                        <div class="*:mb-5">
-                            <div class="mt-6 flex w-full items-center gap-x-2">
-                                <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
-                                <div class="h-[1px] w-full bg-soft-grey"></div>
-                            </div>
-                            <p
-                                class="thin-scrollbar mt-5 max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
-                            >
-                                {{ $this->modalData->description }}
-                            </p>
-                            <div class="gap-x-102 flex w-full items-center">
-                                <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
-                                    Perkiraan Jadwal Tes
+                        @if (! $this->modalData->is_package)
+                            <div class="*:mb-5">
+                                <div class="mt-6 flex w-full items-center gap-x-2">
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
+                                    <div class="h-[1px] w-full bg-soft-grey"></div>
+                                </div>
+                                <p
+                                    class="thin-scrollbar max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
+                                >
+                                    {{ $this->modalData->description }}
                                 </p>
-                                <div class="h-[1px] w-full bg-soft-grey"></div>
-                            </div>
-                            <div class="flex w-full gap-x-5 *:items-center *:gap-x-2">
-                                <div class="flex">
-                                    <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
-                                    <p class="text-sm font-medium">
-                                        {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                <div class="gap-x-102 flex w-full items-center">
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
+                                        Perkiraan Jadwal Tes
                                     </p>
+                                    <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
-                                <div class="flex">
-                                    <x-icon-clock-5 class="h-[16px] w-[16px]" />
-                                    <p class="text-sm font-medium">
-                                        {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
+                                <div class="flex w-full gap-x-5 *:items-center *:gap-x-2">
+                                    <div class="flex">
+                                        <x-icon-calendar-check-2 class="h-[16px] w-[16px]" />
+                                        <p class="text-sm font-medium">
+                                            {{ $this->dateService->getFormattedDates($this->modalData->start_time) }}
+                                        </p>
+                                    </div>
+                                    <div class="flex">
+                                        <x-icon-clock-5 class="h-[16px] w-[16px]" />
+                                        <p class="text-sm font-medium">
+                                            {{ $this->dateService->getFormattedTimes($this->modalData->start_time, $this->modalData->end_time) }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="gap-x-102 flex w-full items-center">
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
+                                        Teknis Pelaksanaan
                                     </p>
+                                    <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
+                                <x-technical-implementation class="w-[90%] flex-1 text-sm" />
                             </div>
-                            <div class="gap-x-102 flex w-full items-center">
-                                <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Teknis Pelaksanaan</p>
-                                <div class="h-[1px] w-full bg-soft-grey"></div>
+                        @endif
+
+                        @if ($this->modalData->is_package)
+                            <div class="*:mb-5">
+                                <div class="mt-6 flex w-full items-center gap-x-2">
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Paket</p>
+                                    <div class="h-[1px] w-full bg-soft-grey"></div>
+                                </div>
+                                <p
+                                    class="thin-scrollbar max-h-[130px] w-[90%] overflow-y-auto text-sm text-secondary-gray"
+                                >
+                                    {!! $this->modalData->description !!}
+                                </p>
+
+                                <div class="gap-x-102 flex w-full items-center">
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
+                                        Teknis Pelaksanaan
+                                    </p>
+                                    <div class="h-[1px] w-full bg-soft-grey"></div>
+                                </div>
+                                <x-technical-implementation class="w-[90%] flex-1 text-sm" />
                             </div>
-                            <x-technical-implementation class="w-[90%] flex-1 text-sm" />
-                        </div>
+                        @endif
                     @endif
                 </div>
             </div>
         </div>
+    @endif
+
+    @if ($this->isDetailModalOpen)
+        <article
+            x-data="{ isDetailModalOpen: $wire.entangle('isDetailModalOpen') }"
+            :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
+            id="detail-modal"
+            class="absolute left-0 top-0 z-10 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30"
+            x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
+            x-show="isDetailModalOpen"
+        >
+            @if (! empty($this->scheduled_test))
+                <div
+                    class="grid w-[calc(100%-48px)] max-w-screen-lg grid-cols-12 gap-x-8 rounded-[20px] bg-white px-6 py-5 drop-shadow-sm"
+                    x-on:click.away="isDetailModalOpen = !isDetailModalOpen"
+                >
+                    <div class="col-span-4">
+                        <figure class="overflow-clip rounded-xl">
+                            <picture>
+                                <source media="(width >= 0px)" srcset="{{ $this->scheduled_test->thumbnail }}" />
+                                <img
+                                    src="{{ $this->scheduled_test->thumbnail }}"
+                                    alt="Thumbnail - $this->scheduled_test->name"
+                                />
+                            </picture>
+                        </figure>
+
+                        <dl class="flex flex-col gap-y-4 p-5">
+                            <dt class="font-semibold">Subtest</dt>
+
+                            <ul class="flex flex-col">
+                                @foreach ($this->scheduled_test->subtests as $key => $subtest)
+                                    <li
+                                        class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
+                                        wire:key="{{ $subtest->id }}"
+                                    >
+                                        <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
+                                        {{ $subtest->name }}
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="flex flex-col gap-2">
+                                <dt class="font-semibold">Total Waktu</dt>
+
+                                <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="col-span-8">
+                        <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
+                            {{ $scheduled_test->name }}
+                        </h2>
+
+                        <div class="flex flex-col gap-y-5">
+                            <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                                Detil Tes
+                                <hr class="w-full" />
+                            </h4>
+                            <p class="text-sm text-gray-500">
+                                {{ $scheduled_test->description }}
+                            </p>
+                            <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                                Jadwal Tes
+                                <hr class="w-full" />
+                            </h4>
+                            <blockquote class="inline-flex gap-x-5 text-sm">
+                                <p class="inline-flex items-center">
+                                    <x-icon-calendar-check class="h-4 w-4" />
+                                    <span class="ml-2">
+                                        {{ $this->getScheduledDate($scheduled_test->start_time) }}
+                                    </span>
+                                </p>
+                                <p class="inline-flex items-center">
+                                    <x-icon-clock-5 class="h-4 w-4" />
+                                    <span class="ml-2">
+                                        {{ $this->getScheduledTime($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                    </span>
+                                </p>
+                            </blockquote>
+
+                            <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
+                                Teknis Pelaksanaan
+                                <hr class="w-full" />
+                            </h4>
+                            <x-technical-implementation class="text-sm" />
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </article>
     @endif
 </div>
 
