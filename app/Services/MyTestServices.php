@@ -84,10 +84,10 @@ class MyTestServices
                     'duration' => $purchased_test->purchasedTest->duration,
                     'feedback_status' => $purchased_test->testFeedback ? 'reviewed' : 'unreviewed',
                     'is_favorite' =>
-                        $purchased_test->purchasedTest->scheduledTests->first()->users()->first() === null
-                            ? false
-                            : $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
-                                ->is_favorite,
+                    $purchased_test->purchasedTest->scheduledTests->first()->users()->first() === null
+                        ? false
+                        : $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
+                        ->is_favorite,
                 ]
             )
             ->all();
@@ -201,6 +201,10 @@ class MyTestServices
             ];
         }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
 
+        $mapped_normative_profile = array_map(function ($item) {
+            return (object)$item;
+        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
+
         $actual_date_object = new DateTime($purchased_test_user->actual_start_date);
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
@@ -246,6 +250,10 @@ class MyTestServices
 
         if (str_contains($purchased_test_user->purchasedTest->name, 'Karir')) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+            $purchased_test->ipsative_profile = $purchased_test_user->careerInterestTestResult()->latest()->first()->ipsative_profile ?? '';
+            $purchased_test->normative_profile = $mapped_normative_profile ?? '';
+            $purchased_test->validity_of_answer = $purchased_test_user->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
+            $purchased_test->answer_consistency = $purchased_test_user->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
         }
 
         return $purchased_test;
