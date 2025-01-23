@@ -34,7 +34,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => $this->test->name,
+                'name' => $this->test->category_name,
                 'icon' => null,
                 'is_current_page' => true,
             ],

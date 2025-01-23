@@ -14,9 +14,7 @@ class MyTestForGuestService
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function getSubtestObject($subtest, $index)
     {
@@ -227,6 +225,7 @@ class MyTestForGuestService
 
         $purchased_test = (object) [
             'id' => $participant_purchased_test->app_id,
+            'category_name' => $participant_purchased_test->purchasedTest->category_name,
             'name' => $participant_purchased_test->purchasedTest->name,
             'duration' => $participant_purchased_test->purchasedTest->duration,
             'total_question' => array_sum(
@@ -248,7 +247,11 @@ class MyTestForGuestService
             ),
         ];
 
-        if (str_contains($participant_purchased_test->purchasedTest->name, 'IQ')) {
+        if (
+            str_contains($participant_purchased_test->purchasedTest->category_name, 'IQ')
+            || str_contains($participant_purchased_test->purchasedTest->category_name, 'Intelligence')
+            || str_contains($participant_purchased_test->purchasedTest->category_name, 'Intelegensi')
+        ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_score =
                 $participant_purchased_test->testIntelligenceResult()->latest()->first()->total_score ?? '';
@@ -256,7 +259,11 @@ class MyTestForGuestService
                 $participant_purchased_test->testIntelligenceResult()->latest()->first()->interpretation ?? '';
         }
 
-        if (str_contains($participant_purchased_test->purchasedTest->name, 'Karir')) {
+        if (
+            str_contains($participant_purchased_test->purchasedTest->category_name, 'Karir')
+            || str_contains($participant_purchased_test->purchasedTest->category_name, 'Minat')
+            || str_contains($participant_purchased_test->purchasedTest->category_name, 'Bakat')
+        ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
         }
 

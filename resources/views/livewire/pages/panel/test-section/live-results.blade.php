@@ -31,7 +31,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => $this->test->name,
+                'name' => $this->test->category_name,
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -267,7 +267,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             </p>
         </article>
 
-        @if (str_contains($this->test->name, 'IQ'))
+        @if (str_contains($this->test->category_name, 'IQ') || str_contains($this->test->category_name, 'Intelligence') || str_contains($this->test->category_name, 'Intelegensi'))
             @if ($this->test->total_valid_subtest === 0)
                 <div
                     class="flex w-full flex-col items-center justify-center gap-y-4 rounded-[20px] border border-soft-grey bg-white text-black-ui"
@@ -324,7 +324,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             @endif
         @endif
 
-        @if (str_contains($this->test->name, 'Minat'))
+        @if (str_contains($this->test->category_name, 'Minat') || str_contains($this->test->category_name, 'Karir') || str_contains($this->test->category_name, 'Bakat'))
             <div class="w-[60%] max-w-[60%]">
                 <div class="rounded-xl border border-soft-grey">
                     @foreach ($this->test->dimension_profile as $item)

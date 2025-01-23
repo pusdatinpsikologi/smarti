@@ -208,6 +208,7 @@ class MyTestServices
         $actual_date_object = new DateTime($purchased_test_user->actual_start_date);
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
+            'category_name' => $purchased_test_user->purchasedTest->category_name,
             'name' => $purchased_test_user->purchasedTest->name,
             'participant_birthdate' => $purchased_test_user->user->birthdate->format('d/m/Y'),
             'actual_date' => $actual_date_object->format('d/m/Y'),
@@ -240,7 +241,11 @@ class MyTestServices
             ),
         ];
 
-        if (str_contains($purchased_test_user->purchasedTest->name, 'IQ')) {
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelligence')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelegensi')
+        ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_score =
                 $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
@@ -248,7 +253,11 @@ class MyTestServices
                 $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
         }
 
-        if (str_contains($purchased_test_user->purchasedTest->name, 'Karir')) {
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'Karir')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Minat')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Bakat')
+        ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
             $purchased_test->ipsative_profile = $purchased_test_user->careerInterestTestResult()->latest()->first()->ipsative_profile ?? '';
             $purchased_test->normative_profile = $mapped_normative_profile ?? '';
@@ -323,7 +332,11 @@ class MyTestServices
                 ->interpretation_details,
         ];
 
-        if (str_contains($purchased_test_user->purchasedTest->name, 'IQ')) {
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelligence')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelegensi')
+        ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_component = count($purchased_test_user->subtests);
             $purchased_test->total_score =
@@ -332,7 +345,11 @@ class MyTestServices
                 $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
         }
 
-        if (str_contains($purchased_test_user->purchasedTest->name, 'Minat')) {
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'Karir')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Minat')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Bakat')
+        ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
         }
 
