@@ -101,6 +101,16 @@ new #[Layout('layouts.app')] class extends Component {
                                             {{ $purchased_test->code }}
                                         </dd>
                                     </div>
+                                    <div class="py-2.5">
+                                        <dt class="text-xs text-gray-500">Nomor Transaksi</dt>
+                                        <dd class="text-sm font-medium">
+                                            @if ($purchased_test->invoice_transaction_code_single_test !== null)
+                                                {{ $purchased_test->invoice_transaction_code_single_test }}
+                                            @else
+                                                {{ $purchased_test->invoice_transaction_code_test_package }}
+                                            @endif
+                                        </dd>
+                                    </div>
                                 </dl>
                                 <hr />
                                 <button
