@@ -51,6 +51,7 @@ class VoucherService
         $purchased_test_metadata = $purchased_test_query
             ->transform(
                 fn($purchase_test) => (object) [
+                    dd($purchase_test->companies),
                     'id' => $purchase_test->app_id,
                     'name' => $purchase_test->name,
                     'code' => $purchase_test->code,
