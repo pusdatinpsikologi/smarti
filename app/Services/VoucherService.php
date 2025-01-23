@@ -55,7 +55,7 @@ class VoucherService
                     'name' => $purchase_test->name,
                     'code' => $purchase_test->code,
                     'thumbnail' => $purchase_test->thumbnail,
-                    // 'company_name' => $purchase_test->companies === null ? null : $purchase_test->companies->first()->name,
+                    'company_name' => $purchase_test->companies === null || $purchase_test->companies->isEmpty() ? null : $purchase_test->companies->first()->name,
                     'description' => $purchase_test->description,
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
