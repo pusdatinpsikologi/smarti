@@ -51,12 +51,11 @@ class VoucherService
         $purchased_test_metadata = $purchased_test_query
             ->transform(
                 fn($purchase_test) => (object) [
-                    dd($purchase_test->companies),
                     'id' => $purchase_test->app_id,
                     'name' => $purchase_test->name,
                     'code' => $purchase_test->code,
                     'thumbnail' => $purchase_test->thumbnail,
-                    'company_name' => $purchase_test->companies === null ? null : $purchase_test->companies->first()->name,
+                    // 'company_name' => $purchase_test->companies === null ? null : $purchase_test->companies->first()->name,
                     'description' => $purchase_test->description,
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
