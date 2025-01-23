@@ -7,15 +7,14 @@ use App\Models\TestPayment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use PDO;
 
 class PaymentController extends Controller
 {
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function callme(Request $request): JsonResponse
     {
@@ -49,31 +48,28 @@ class PaymentController extends Controller
             ->where('bill_id', $request->input('bill_component_list.0.bill_component_id'))
             ->first();
 
-        $new_payment_record = TestPayment::query()->create([
-            'ref_number' => $request->input('ref_number'),
-            'transaction_id' => $request->input('bill_component_list.0.bill_component_id'),
-            'transaction_date' => $request->input('bill_component_list.0.active_date'),
-            'payment_method' => $invoice->payment_method,
-            'virtual_account_number' => $invoice->virtual_account,
-            'amount' => $request->input('bill_component_list.0.amount'),
-            'payment_date' => $request->input('paid_date'),
-            'created_by' => $request->input('bill_name'),
-        ]);
+        if ($invoice !== null) {
+            $new_payment_record = TestPayment::query()->create([
+                'ref_number' => $request->input('ref_number'),
+                'transaction_id' => $request->input('bill_component_list.0.bill_component_id'),
+                'transaction_date' => $request->input('bill_component_list.0.active_date'),
+                'payment_method' => $invoice->payment_method,
+                'virtual_account_number' => $invoice->virtual_account,
+                'amount' => $request->input('bill_component_list.0.amount'),
+                'payment_date' => $request->input('paid_date'),
+                'created_by' => $request->input('bill_name'),
+            ]);
 
-        $invoice->status = 'paid';
-        $invoice->save();
+            $invoice->status = 'paid';
+            $invoice->save();
 
-        $new_payment_record->invoice()->associate($invoice);
-        $new_payment_record->save();
+            $new_payment_record->invoices()->attach($invoice->id);
 
-        if ($invoice->purchased_test_id !== null) {
-            $new_payment_record->purchasedTest()->associate($invoice->purchased_test_id);
-            $new_payment_record->save();
-        }
-
-        if ($invoice->test_package_id !== null) {
-            $new_payment_record->testPackage()->associate($invoice->test_package_id);
-            $new_payment_record->save();
+            foreach ($invoice->purchasedTests->all() as $purchased_test) {
+                $new_payment_record->purchasedTests()->attach($purchased_test->id);
+            }
+        } else {
+            Log::info('dude, invoice not found.. please check!, love you all');
         }
 
         return $new_payment_record;

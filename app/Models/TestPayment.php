@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
@@ -29,18 +29,17 @@ class TestPayment extends Model
         'updated_by',
     ];
 
-    public function invoice(): BelongsTo
+    public function invoices(): BelongsToMany
     {
-        return $this->belongsTo(Invoice::class);
+        return $this->belongsToMany(Invoice::class, 'invoice_test_payments')
+            ->using(InvoiceTestPayment::class)
+            ->withTimestamps();
     }
 
-    public function purchasedTest(): BelongsTo
+    public function purchasedTests(): BelongsToMany
     {
-        return $this->belongsTo(PurchasedTest::class, 'purchased_test_id');
-    }
-
-    public function testPackage(): BelongsTo
-    {
-        return $this->belongsTo(TestPackage::class, 'test_package_id');
+        return $this->belongsToMany(PurchasedTest::class, 'payment_purchased_tests')
+            ->using(PaymentPurchasedTest::class)
+            ->withTimestamps();
     }
 }

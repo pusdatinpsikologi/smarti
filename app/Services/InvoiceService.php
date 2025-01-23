@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\PurchasedTestUser;
-use App\Models\TestPackage;
 use App\Services\TestPaymentService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class InvoiceService
 {
@@ -201,22 +201,26 @@ class InvoiceService
             $invoice_query->payment_method
         );
 
-        $current_payment_status = $payment_status_response['data'][0]['state'];
+        if ($payment_status_response['status'] === 'OK') {
+            $current_payment_status = $payment_status_response['data'][0]['state'];
 
-        $invoice = (object) [
-            'transaction_code' => $invoice_query->transaction_code,
-        ];
+            $invoice = (object) [
+                'transaction_code' => $invoice_query->transaction_code,
+            ];
 
-        if ($invoice_query->testPayments->last() !== null) {
-            $invoice->amount = $invoice_query->testPayments->last()->invoice->amount ?? null;
-            $invoice->payment_method = $invoice_query->testPayments->last()->payment_method ?? null;
-            $invoice->virtual_account_number = $invoice_query->testPayments->last()->virtual_account_number ?? null;
-            $invoice->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
-            $invoice_query->status = $current_payment_status;
-            $invoice_query->save();
+            if ($invoice_query->testPayments->last() !== null) {
+                $invoice->amount = $invoice_query->testPayments->last()->invoice->amount ?? null;
+                $invoice->payment_method = $invoice_query->testPayments->last()->payment_method ?? null;
+                $invoice->virtual_account_number = $invoice_query->testPayments->last()->virtual_account_number ?? null;
+                $invoice->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
+                $invoice_query->status = $current_payment_status;
+                $invoice_query->save();
+            }
+
+            return $invoice;
+        } else {
+            Log::info('Invoice not found, sorry man');
         }
-
-        return $invoice;
     }
 
     public function checkPurchasedTestUserPaymentStatus($test_id)

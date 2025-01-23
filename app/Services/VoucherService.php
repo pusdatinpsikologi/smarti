@@ -31,13 +31,10 @@ class VoucherService
             'participantTests',
             'vouchers',
             'invoices',
-            'testPackages.invoices',
+            'testPackages',
         ])
-            ->whereHas('testPackages.invoices', function ($query) {
-                $query->where('status', 'paid')->where('user_type', 'company');
-            })
-            ->orWhereHas('invoices', function ($query) {
-                $query->where('status', 'paid')->where('user_type', 'company');
+            ->whereHas('invoices', function ($query) {
+                $query->where('status', 'paid');
             })
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
@@ -45,6 +42,7 @@ class VoucherService
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
+            ->orderBy('created_at', 'desc')
             ->get();
 
 
@@ -61,7 +59,7 @@ class VoucherService
                     'end_date' => $purchase_test->end_date,
                     'total_voucher' => $purchase_test->quantity,
                     'invoice_transaction_code_single_test' => $purchase_test->invoices === null ? null : $purchase_test->invoices->pluck('transaction_code')->first(),
-                    'invoice_transaction_code_test_package' => $purchase_test->testPackages === null ? null : $purchase_test->testPackages->invoices->pluck('transaction_code')->first(),
+                    'invoice_transaction_code_test_package' => $purchase_test->testPackages === null ? null : $purchase_test->invoices->pluck('transaction_code')->first(),
                     'total_reedemed_voucher' =>
                     $purchase_test->users()->wherePivot('voucher_status', 'redeemed')->count() +
                         $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
@@ -73,6 +71,7 @@ class VoucherService
                 ]
             )
             ->all();
+
 
 
         return $purchased_test_metadata;

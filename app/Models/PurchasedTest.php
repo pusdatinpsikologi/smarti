@@ -112,13 +112,17 @@ class PurchasedTest extends Model
         return $this->belongsTo(TestPackage::class, 'package_test_id');
     }
 
-    public function invoices(): HasMany
+    public function invoices(): BelongsToMany
     {
-        return $this->hasMany(Invoice::class, 'purchased_test_id');
+        return $this->belongsToMany(Invoice::class, 'invoice_purchased_tests')
+            ->using(InvoicePurchasedTest::class)
+            ->withTimestamps();
     }
 
-    public function testPayments(): HasMany
+    public function testPayments(): BelongsToMany
     {
-        return $this->hasMany(TestPayment::class, 'purchased_test_id');
+        return $this->belongsToMany(TestPayment::class, 'payment_purchased_tests')
+            ->using(PaymentPurchasedTest::class)
+            ->withTimestamps();
     }
 }

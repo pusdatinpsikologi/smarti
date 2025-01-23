@@ -105,31 +105,31 @@ class PurchasedTestServices
                                         'description' => $question->description,
                                         'instruction_title' => $question->questionCategories->instruction_title,
                                         'instruction_description' =>
-                                            $question->questionCategories->instruction_description,
+                                        $question->questionCategories->instruction_description,
                                         'literature_title' =>
-                                            $question->literatures !== null ? $question->literatures->title : null,
+                                        $question->literatures !== null ? $question->literatures->title : null,
                                         'literature_content' =>
-                                            $question->literatures !== null ? $question->literatures->content : null,
+                                        $question->literatures !== null ? $question->literatures->content : null,
                                         'sample_question_description' =>
-                                            $question->questionCategories->sample_question_description !== null
-                                                ? $question->questionCategories->sample_question_description
-                                                : null,
+                                        $question->questionCategories->sample_question_description !== null
+                                            ? $question->questionCategories->sample_question_description
+                                            : null,
                                         'sample_question_attachment' =>
-                                            $question->questionCategories->sample_question_attachment !== null
-                                                ? $question->questionCategories->sample_question_attachment
-                                                : null,
+                                        $question->questionCategories->sample_question_attachment !== null
+                                            ? $question->questionCategories->sample_question_attachment
+                                            : null,
                                         'sample_question_choices' =>
-                                            $question->questionCategories->sample_question_choices !== null
-                                                ? $question->questionCategories->sample_question_choices
-                                                : null,
+                                        $question->questionCategories->sample_question_choices !== null
+                                            ? $question->questionCategories->sample_question_choices
+                                            : null,
                                         'sample_question_literature_title' =>
-                                            $question->questionCategories->sample_question_literature_title !== null
-                                                ? $question->questionCategories->sample_question_literature_title
-                                                : null,
+                                        $question->questionCategories->sample_question_literature_title !== null
+                                            ? $question->questionCategories->sample_question_literature_title
+                                            : null,
                                         'sample_question_literature_content' =>
-                                            $question->questionCategories->sample_question_literature_content !== null
-                                                ? $question->questionCategories->sample_question_literature_content
-                                                : null,
+                                        $question->questionCategories->sample_question_literature_content !== null
+                                            ? $question->questionCategories->sample_question_literature_content
+                                            : null,
                                         'choices' => (object) array_merge((array) $question->choices, [
                                             'userAnswer' => null,
                                             'answered_at' => null,
@@ -182,12 +182,6 @@ class PurchasedTestServices
                     'end_date' => $scheduled_test->end_date,
                     'created_by' => $administrator_name,
                 ]);
-
-                $invoice = Invoice::find($payment_response->invoice_id);
-                $invoice->purchasedTest()->associate($new_purchased_test->id);
-                $invoice->save();
-
-                Session::put('invoice_id', $invoice->id);
             }
 
             if ($company_id === null) {
@@ -199,13 +193,12 @@ class PurchasedTestServices
                     'end_date' => $scheduled_test->end_date,
                     'created_by' => $administrator_name,
                 ]);
-
-                $invoice = Invoice::find($payment_response->invoice_id);
-                $invoice->purchasedTest()->associate($new_purchased_test->id);
-                $invoice->save();
-
-                Session::put('invoice_id', $invoice->id);
             }
+
+            $invoice = Invoice::find($payment_response->invoice_id);
+            $invoice->purchasedTests()->attach($new_purchased_test->id);
+
+            Session::put('invoice_id', $invoice->id);
 
             return $new_purchased_test;
         }
@@ -295,34 +288,34 @@ class PurchasedTestServices
                                             'description' => $question->description,
                                             'instruction_title' => $question->questionCategories->instruction_title,
                                             'instruction_description' =>
-                                                $question->questionCategories->instruction_description,
+                                            $question->questionCategories->instruction_description,
                                             'literature_title' =>
-                                                $question->literatures !== null ? $question->literatures->title : null,
+                                            $question->literatures !== null ? $question->literatures->title : null,
                                             'literature_content' =>
-                                                $question->literatures !== null
-                                                    ? $question->literatures->content
-                                                    : null,
+                                            $question->literatures !== null
+                                                ? $question->literatures->content
+                                                : null,
                                             'sample_question_description' =>
-                                                $question->questionCategories->sample_question_description !== null
-                                                    ? $question->questionCategories->sample_question_description
-                                                    : null,
+                                            $question->questionCategories->sample_question_description !== null
+                                                ? $question->questionCategories->sample_question_description
+                                                : null,
                                             'sample_question_attachment' =>
-                                                $question->questionCategories->sample_question_attachment !== null
-                                                    ? $question->questionCategories->sample_question_attachment
-                                                    : null,
+                                            $question->questionCategories->sample_question_attachment !== null
+                                                ? $question->questionCategories->sample_question_attachment
+                                                : null,
                                             'sample_question_choices' =>
-                                                $question->questionCategories->sample_question_choices !== null
-                                                    ? $question->questionCategories->sample_question_choices
-                                                    : null,
+                                            $question->questionCategories->sample_question_choices !== null
+                                                ? $question->questionCategories->sample_question_choices
+                                                : null,
                                             'sample_question_literature_title' =>
-                                                $question->questionCategories->sample_question_literature_title !== null
-                                                    ? $question->questionCategories->sample_question_literature_title
-                                                    : null,
+                                            $question->questionCategories->sample_question_literature_title !== null
+                                                ? $question->questionCategories->sample_question_literature_title
+                                                : null,
                                             'sample_question_literature_content' =>
-                                                $question->questionCategories->sample_question_literature_content !==
+                                            $question->questionCategories->sample_question_literature_content !==
                                                 null
-                                                    ? $question->questionCategories->sample_question_literature_content
-                                                    : null,
+                                                ? $question->questionCategories->sample_question_literature_content
+                                                : null,
                                             'choices' => (object) array_merge((array) $question->choices, [
                                                 'userAnswer' => null,
                                                 'answered_at' => null,
@@ -380,36 +373,6 @@ class PurchasedTestServices
                         'end_date' => $scheduled_test->end_date,
                         'created_by' => $administrator_name,
                     ]);
-
-                    $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
-                    $new_purchased_test->testPackages()->associate($test_package_query->id);
-                    $new_purchased_test->save();
-
-                    $selected_new_purchased_test_for_company = PurchasedTest::where(
-                        'package_test_id',
-                        $test_package_query->id
-                    )
-                        ->get()
-                        ->all();
-
-                    $purchased_test_id_list_for_company = [];
-                    foreach ($selected_new_purchased_test_for_company as $purchased_test) {
-                        $purchased_test_users_for_company = CompanyPurchasedTest::query()
-                            ->where('purchased_test_id', $purchased_test->id)
-                            ->where('company_id', $company_id)
-                            ->first();
-
-                        if ($purchased_test_users_for_company) {
-                            $purchased_test_id_list_for_company[] = $purchased_test_users_for_company->app_id;
-                        }
-                    }
-
-                    $invoice = Invoice::find($payment_response->invoice_id);
-                    $invoice->testPackage()->associate($test_package_query->id);
-                    $invoice->purchased_test_id_list = $purchased_test_id_list_for_company;
-                    $invoice->save();
-
-                    Session::put('invoice_id', $invoice->id);
                 }
 
                 if ($company_id === null) {
@@ -421,37 +384,16 @@ class PurchasedTestServices
                         'end_date' => $scheduled_test->end_date,
                         'created_by' => $administrator_name,
                     ]);
-
-                    $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
-                    $new_purchased_test->testPackages()->associate($test_package_query->id);
-                    $new_purchased_test->save();
-
-                    $selected_new_purchased_test_for_independent = PurchasedTest::where(
-                        'package_test_id',
-                        $test_package_query->id
-                    )
-                        ->get()
-                        ->all();
-
-                    $purchased_test_id_list_for_independent = [];
-                    foreach ($selected_new_purchased_test_for_independent as $purchased_test) {
-                        $purchased_test_users_for_independent = PurchasedTestUser::query()
-                            ->where('purchased_test_id', $purchased_test->id)
-                            ->where('user_id', $user_id)
-                            ->first();
-
-                        if ($purchased_test_users_for_independent) {
-                            $purchased_test_id_list_for_independent[] = $purchased_test_users_for_independent->app_id;
-                        }
-                    }
-
-                    $invoice = Invoice::find($payment_response->invoice_id);
-                    $invoice->testPackage()->associate($test_package_query->id);
-                    $invoice->purchased_test_id_list = $purchased_test_id_list_for_independent;
-                    $invoice->save();
-
-                    Session::put('invoice_id', $invoice->id);
                 }
+
+                $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
+                $new_purchased_test->testPackages()->associate($test_package_query->id);
+                $new_purchased_test->save();
+
+                $invoice = Invoice::find($payment_response->invoice_id);
+                $invoice->purchasedTests()->attach($new_purchased_test->id);
+
+                Session::put('invoice_id', $invoice->id);
             }
 
             return $new_purchased_test;

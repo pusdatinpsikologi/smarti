@@ -138,7 +138,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function modalHandler($type = null, $test_id = null)
+    public function modalHandler($type = null, $transaction_code = null)
     {
         $this->detailModalState = ! $this->detailModalState;
 
@@ -148,8 +148,8 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        array_filter($this->list_of_test, function ($item) use ($test_id) {
-            if ($item->id === $test_id) {
+        array_filter($this->list_of_test, function ($item) use ($transaction_code) {
+            if ($item->transaction_code === $transaction_code) {
                 $this->modalData = $item;
                 $this->dispatch('show payment transaction modal', $item->due_date);
             }
@@ -310,7 +310,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <x-buttons.primary-button
                             type="button"
-                            wire:click="modalHandler('test_detail' , '{{ $item->id }}')"
+                            wire:click="modalHandler('test_detail' , '{{ $item->transaction_code }}')"
                             class="transition-300 rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui hover:bg-blue-200"
                         >
                             {{ __('Detil Tes') }}
@@ -321,7 +321,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @class([
                             'w-full cursor-pointer text-center text-[12px] font-medium underline',
                         ])
-                        wire:click="modalHandler('transaction_detail' , '{{ $item->id }}')"
+                        wire:click="modalHandler('transaction_detail' , '{{ $item->transaction_code }}')"
                     >
                         Detail Transaksi
                     </p>
