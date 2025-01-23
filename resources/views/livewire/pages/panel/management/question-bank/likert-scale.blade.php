@@ -791,7 +791,7 @@ new #[Layout('layouts.app')] class extends Component {
                 Kode Soal : {{ $this->questionCode }}
                 <x-badge
                     :name="'Most-Least'"
-                    class="bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
+                    class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
@@ -986,7 +986,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex gap-2">
             <x-buttons.primary-button
                 wire:click="save"
-                class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+                class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
                 wire:loading.attr="disabled"
             >
                 {{ __('Simpan Soal Baru') }}

@@ -169,7 +169,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         </div>
                                     </div>
 
-                                    <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
+                                    <x-badge
+                                        name="Shift {{$test->shift}}"
+                                        class="border-badge-outline-blue px-3 py-1 text-xs text-badge-blue"
+                                    />
                                 </div>
                                 <div class="h-[1px] w-full bg-gray-200"></div>
                             @endif
@@ -179,7 +182,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-buttons.primary-button
                                         type="button"
                                         :disabled="false"
-                                        class="hover:bg-slightly-dark-blue-ui h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
                                         Mulai Test
                                     </x-buttons.primary-button>
@@ -208,7 +211,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="button"
                                         :disabled="false"
                                         wire:click="moveToPageDetail('{{$test->package_test_id !== null ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
-                                        class="hover:bg-slightly-dark-blue-ui h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
+                                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
                                         Detail Tes
                                     </x-buttons.primary-button>

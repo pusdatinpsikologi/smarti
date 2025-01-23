@@ -1201,7 +1201,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="my-auto text-sm font-medium">{{ $project_manager->name }}</p>
                                     <x-badge
                                         name="{{ $project_manager->access }}"
-                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
                                 <x-icon-minus-circle
@@ -1225,7 +1225,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="my-auto text-sm font-medium">{{ $psychology_user->name }}</p>
                                     <x-badge
                                         name="{{ $psychology_user->access }}"
-                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
 
@@ -1252,7 +1252,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="my-auto text-sm font-medium">{{ $supervisor->name }}</p>
                                     <x-badge
                                         name="{{ $supervisor->access }}"
-                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
                                 <x-icon-minus-circle
@@ -1276,7 +1276,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="my-auto text-sm font-medium">{{ $support->name }}</p>
                                     <x-badge
                                         name="{{ $support->access }}"
-                                        class="bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
+                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
                                 <x-icon-minus-circle
@@ -1593,7 +1593,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-buttons.primary-button
             wire:click="addProject"
             wire:loading.attr="disabled"
-            class="transition-300 hover:bg-slightly-dark-blue-ui w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+            class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
         >
             {{ __('Ubah Proyek') }}
         </x-buttons.primary-button>

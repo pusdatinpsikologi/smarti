@@ -133,7 +133,10 @@ new #[Layout('layouts.app')] class extends Component {
                 <span class="ml-2">{{ $this->getScheduledTime($test->start_time, $test->end_time) }}</span>
             </p>
 
-            <x-badge name="Shift {{ $test->shift }}" class="text-nowrap px-2.5 py-1.5 text-xs" />
+            <x-badge
+                name="Shift {{ $test->shift }}"
+                class="text-nowrap border-badge-outline-blue px-2.5 py-1.5 text-xs text-badge-blue"
+            />
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Teknis Pelaksanaan

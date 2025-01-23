@@ -599,7 +599,10 @@ new #[Layout('layouts.app')] class extends Component {
                             Kode Tes : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
-                    <x-badge class="px-2.5 py-1.5 text-xs" name="Shift {{ $purchased_test->shift }}" />
+                    <x-badge
+                        class="border-badge-outline-blue px-2.5 py-1.5 text-xs text-badge-blue"
+                        name="Shift {{ $purchased_test->shift }}"
+                    />
                 </div>
             </li>
 

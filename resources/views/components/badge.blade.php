@@ -6,7 +6,7 @@
 
 <div class="flex">
     <span
-        {{ $attributes->merge(['class' => 'rounded-full border border-badge-outline-blue text-badge-blue font-medium flex gap-1']) }}
+        {{ $attributes->merge(['class' => 'rounded-full border  font-medium flex gap-1']) }}
     >
         @if ($isUseIcon && $iconPosition === 'left')
             {{ $slot }}

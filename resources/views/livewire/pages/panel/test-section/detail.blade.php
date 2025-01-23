@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ $this->dateService->getFormattedTimes($test->start_time, $test->end_time) }}
                 </span>
             </p>
-            <x-badge name="Shift {{$test->shift}}" class="px-2 py-1 text-sm" />
+            <x-badge name="Shift {{$test->shift}}" class="border-badge-outline-blue px-2 py-1 text-sm" />
 
             @if ($this->test->status === 'done')
                 <x-badge

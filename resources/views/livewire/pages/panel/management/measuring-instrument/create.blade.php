@@ -909,7 +909,10 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
                 <div class="flex w-full items-center justify-between">
-                    <x-badge name="Tipe Soal: {{$this->questionType}}" class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs" />
+                    <x-badge
+                        name="Tipe Soal: {{$this->questionType}}"
+                        class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
+                    />
                     <livewire:components.search placeholder="{{ __('Cari Judul Instruksi') }}" />
                 </div>
                 <div class="mt-5 flex w-full flex-col gap-y-[15px]">
@@ -1127,7 +1130,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full items-center justify-between">
                             <x-badge
                                 name="Tipe Soal: {{$this->questionType}}"
-                                class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs"
+                                class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
                             />
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                         </div>
@@ -1392,7 +1395,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex w-full items-center justify-between">
                             <x-badge
                                 name="Tipe Soal: {{$this->questionType}}"
-                                class="h-fit bg-[#DBEAFE] px-3 py-1 text-xs"
+                                class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
                             />
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                         </div>

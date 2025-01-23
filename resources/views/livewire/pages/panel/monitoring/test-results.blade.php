@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex items-center">
                         <x-badge
                             name="{{ ucfirst($test->user_gender) }} - {{$test->user_age}} Tahun"
-                            class="border-none bg-soft-blue px-2 py-[6px] text-xs"
+                            class="border-none bg-soft-blue px-2 py-[6px] text-xs text-badge-blue"
                         />
                     </div>
                 </div>
@@ -336,7 +336,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     type="button"
                     wire:click="updateInterpretation"
-                    class="transition-300 hover:bg-slightly-dark-blue-ui mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white"
+                    class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ __('Update Hasil Tes') }}
                 </x-buttons.primary-button>

@@ -97,8 +97,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->form->occupation,
             $this->form->role,
             $this->form->gender,
-            new DateTime($this->form->birthdate),
-            $this->form->birthplace,
+            $this->form->birthdate === '' ? null : new DateTime($this->form->birthdate),
+            $this->form->birthplace === '' ? null : $this->form->birthplace,
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
@@ -514,7 +514,6 @@ new #[Layout('layouts.app')] class extends Component {
                             class="mt-1 block w-full"
                             name="birthdate"
                             type="date"
-                            required
                             autofocus
                             max="{{$maximumDate}}"
                             wire:model="form.birthdate"
@@ -527,7 +526,6 @@ new #[Layout('layouts.app')] class extends Component {
                             id="birthplace"
                             class="mt-1 block w-full"
                             name="birthplace"
-                            required
                             autofocus
                             autocomplete="off"
                             wire:model="form.birthplace"

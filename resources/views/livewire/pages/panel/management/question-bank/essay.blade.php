@@ -236,7 +236,10 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
                 Kode Soal : {{ $this->questionCode }}
-                <x-badge :name="'Essay'" class="bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui" />
+                <x-badge
+                    :name="'Essay'"
+                    class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
+                />
             </h2>
 
             <p class="text-sm text-secondary-gray">
@@ -302,7 +305,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="my-2 flex gap-2">
                 <x-buttons.primary-button
                     wire:loading.attr="disabled"
-                    class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     wire:click="save"
                 >
                     {{ __('Simpan Soal Baru') }}

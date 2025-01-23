@@ -38,7 +38,7 @@ new #[Layout('layouts.app')] class extends Component {
         Buat Soal Baru
         <x-badge
             :name="'Tipe Soal: ' . $questionType"
-            class="bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
+            class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
         />
     </h2>
 

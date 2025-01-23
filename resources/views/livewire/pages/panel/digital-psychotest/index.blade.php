@@ -185,7 +185,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         </div>
                                     </div>
 
-                                    <x-badge name="Shift {{$test->shift}}" class="px-3 py-1 text-xs" />
+                                    <x-badge
+                                        name="Shift {{$test->shift}}"
+                                        class="border-badge-outline-blue px-3 py-1 text-xs text-badge-blue"
+                                    />
                                 </div>
                                 <div class="h-[1px] w-full bg-gray-200"></div>
                             @endif

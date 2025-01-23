@@ -43,7 +43,10 @@
                         </div>
                     </div>
 
-                    <x-badge name="Shift {{ $test->shift }}" class="px-3 py-1 text-xs" />
+                    <x-badge
+                        name="Shift {{ $test->shift }}"
+                        class="border-badge-outline-blue px-3 py-1 text-xs text-badge-blue"
+                    />
                 </div>
                 <div class="h-[1px] w-full bg-gray-200"></div>
 
@@ -57,7 +60,7 @@
                         Berikan Feedback
                     </x-buttons.primary-button>
                 @else
-                    <div class="*:text-medium-grey flex h-[46px] w-full items-center justify-center gap-x-[10px]">
+                    <div class="flex h-[46px] w-full items-center justify-center gap-x-[10px] *:text-medium-grey">
                         <x-icon-check />
                         <p>Berikan Feedback</p>
                     </div>
