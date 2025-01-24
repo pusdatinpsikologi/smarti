@@ -304,7 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
 
                         <img
-                            src="{{ $test->thumbnail }}"
+                            src="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                             alt="thumbnail test"
                             class="h-[200px] max-h-[200px] w-full object-cover"
                         />
