@@ -19,9 +19,7 @@ class Dashboard
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function getAmountOfUsers()
     {
@@ -82,9 +80,10 @@ class Dashboard
 
     public function getPaymentTransaction()
     {
-        $paid_bills = TestPayment::whereHas('invoice', function ($query) {
+        $paid_bills = TestPayment::whereHas('invoices', function ($query) {
             $query->where('status', 'paid');
         })->sum('amount');
+
 
         $unpaid_bills = Invoice::query()->where('status', 'provisioned')->sum('amount');
 
@@ -107,7 +106,7 @@ class Dashboard
             return (object) [
                 'total_voucher' => $voucher_query->purchasedTest->vouchers->pluck('quantity')->first(),
                 'total_participant' =>
-                    $voucher_query->purchasedTest->users->count() +
+                $voucher_query->purchasedTest->users->count() +
                     $voucher_query->purchasedTest->participantTests->count(),
                 'test_name' => $voucher_query->purchasedTest->name,
                 'test_code' => $voucher_query->purchasedTest->code,
