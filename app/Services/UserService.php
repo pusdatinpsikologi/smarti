@@ -71,6 +71,11 @@ class UserService
 
     public function getParticipantAge($birthdate): int
     {
+
+        if ($birthdate === null) {
+            return 0;
+        }
+
         $birthdate_object = null;
 
         if (is_string($birthdate)) {

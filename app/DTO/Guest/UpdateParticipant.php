@@ -9,9 +9,9 @@ class UpdateParticipant
      */
     public function __construct(
         public string $birthdate,
+        public string $gender,
         public string $birthplace,
         public string $education,
         public string $major
-    ) {
-    }
+    ) {}
 }

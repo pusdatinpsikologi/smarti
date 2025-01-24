@@ -81,6 +81,7 @@ class MyTestForGuestService
             ->first();
 
         $participant_purchased_test->participant->birthdate = $formData->birthdate;
+        $participant_purchased_test->participant->gender = $formData->gender;
         $participant_purchased_test->participant->birthplace = $formData->birthplace;
         $participant_purchased_test->participant->education = $formData->education;
         $participant_purchased_test->participant->major = $formData->major;

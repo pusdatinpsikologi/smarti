@@ -782,7 +782,6 @@ class TestPaymentService
             }
 
             $list_purchased_test = array_values($list_purchased_test);
-            // dd($list_purchased_test);
             return $list_purchased_test;
         } else {
             return [];

@@ -52,7 +52,6 @@ new #[Layout('layouts.profile')] class extends Component {
     {
         $appId = auth()->user()->app_id;
 
-        dd($this->form);
         $userDTO = new UpdateUser(
             $this->form->birthplace,
             new DateTime($this->form->birthdate),

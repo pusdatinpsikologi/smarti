@@ -154,7 +154,6 @@ class IntelligenceTestGuestService
             array_keys($purchased_test->subtests)
         );
 
-        // dd($purchased_test);
 
         return $purchased_test;
     }

@@ -428,16 +428,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->validateOnly('full_name');
         $this->validateOnly('email_address');
-
-        if ($this->birth_date === '') {
-            $this->showBirthdateValidationMessage = true;
-            return false;
-        }
-
-        if ($this->gender_type === '') {
-            $this->showGenderValidationMessage = true;
-            return false;
-        }
     }
 
     public function changeBirthdate()
@@ -468,10 +458,12 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $new_participant = (object) [
+            'id' => count($this->participant_data) + 1,
+            'user_id' => null,
             'name' => $this->full_name,
             'email' => $this->email_address,
-            'gender' => $this->gender_type,
-            'birthdate' => $this->birth_date,
+            'gender' => $this->gender_type === '' ? null : $this->gender_type,
+            'birthdate' => $this->birth_date === '' ? null : $this->birth_date,
             'voucher_code' => $this->purchased_test->voucher_code,
             'voucher_status' => null,
         ];
@@ -499,11 +491,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->clearNewParticipantFormInput();
         $this->showModalInputParticipants = false;
-    }
-
-    public function deleteParticipantById()
-    {
-        dd($this->list_participant, $this->list_participant_candidate);
     }
 
     public function showModalNewParticipant()

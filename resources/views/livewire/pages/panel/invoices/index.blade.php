@@ -93,7 +93,6 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
-        //dd($this->invoices);
     }
 
     #[On('option name changed')]

@@ -20,13 +20,14 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public $test;
 
-    public string $name;
-    public string $email;
-    public string $birthplace;
-    public string $birthdate;
-    public string $gender;
-    public string $education;
-    public string $major;
+    public string $name = '';
+    public string $email = '';
+    public string $birthplace = '';
+    public ?string $birthdate = null;
+    public ?string $gender = 'Pria';
+    public string $education = 'SD';
+    public string $major = '';
+    public $maximumDate = null;
 
     public function boot()
     {
@@ -40,6 +41,9 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->test_code = request()->query('test_code');
 
         $this->test = $this->testServicesForGuest->getMyTestById($this->test_id);
+        $this->maximumDate = now()
+            ->subYears(5)
+            ->toDateString();
         $this->getParticipantData();
     }
 
@@ -67,10 +71,30 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public function goToTest()
     {
-        $this->validate();
+        if ($this->education !== 'SD' && $this->education !== 'SMP' && $this->education !== 'SMA') {
+            $this->validate([
+                'name' => 'required',
+                'email' => 'required',
+                'birthplace' => 'required',
+                'birthdate' => 'required',
+                'gender' => 'required',
+                'education' => 'required',
+                'major' => 'required',
+            ]);
+        } else {
+            $this->validate([
+                'name' => 'required',
+                'email' => 'required',
+                'birthplace' => 'required',
+                'birthdate' => 'required',
+                'gender' => 'required',
+                'education' => 'required',
+            ]);
+        }
 
         $updated_participant = new UpdateParticipant(
             $this->birthdate,
+            $this->gender,
             $this->birthplace,
             $this->education,
             $this->major,
@@ -152,6 +176,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         type="date"
                         id="birthdate"
                         name="birthdate"
+                        max="{{ $maximumDate }}"
                         class="mt-1 block w-full"
                     />
                     <x-forms.input-error class="mt-2" :messages="$errors->get('birthdate')" />

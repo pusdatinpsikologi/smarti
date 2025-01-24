@@ -186,9 +186,16 @@ class VoucherService
             })
             ->first();
 
+        $formatted_birthdate = null;
+
         foreach ($participants as $participant) {
             if ($participant->user_id === null) {
-                $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
+
+                if ($participant->birthdate === null) {
+                    $formatted_birthdate = null;
+                } else {
+                    $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
+                }
 
                 $new_participant_test = ParticipantTest::query()->create([
                     'name' => $participant->name,
