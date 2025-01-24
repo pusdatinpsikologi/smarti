@@ -142,7 +142,7 @@ new #[Layout('layouts.authentication')] class extends Component {
                     <div class="absolute end-0 right-4 top-3">
                         <span class="text-sm text-secondary-gray">
                             Waktu:
-                            <span id="verification-counter">3</span>
+                            <span id="verification-counter">60</span>
                             detik
                         </span>
                     </div>
@@ -186,14 +186,14 @@ new #[Layout('layouts.authentication')] class extends Component {
 @script
     <script>
         const verificationCounter = document.getElementById('verification-counter');
-        verificationCounter.textContent = 3;
+        verificationCounter.textContent = 60;
 
         Livewire.on('play the countdown', () => {
             countdown();
         });
 
         function countdown() {
-            let counter = 3;
+            let counter = 60;
 
             const counterInterval = setInterval(() => {
                 const element = document.getElementById('verification-counter');
