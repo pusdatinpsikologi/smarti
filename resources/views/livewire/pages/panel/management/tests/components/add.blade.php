@@ -155,6 +155,7 @@ new #[Layout('layouts.app')] class extends Component {
             type="text"
             name="price"
             id="price"
+            autocomplete="off"
             class="texts-gray-500 w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
             wire:model="categoryName"
         />

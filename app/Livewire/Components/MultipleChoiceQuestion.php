@@ -57,8 +57,8 @@ class MultipleChoiceQuestion extends Component
                 'type' => 'question-level',
             ],
             (object) [
-                'id' => 'Susah',
-                'name' => 'Susah',
+                'id' => 'Sulit',
+                'name' => 'Sulit',
                 'type' => 'question-level',
             ],
         ];

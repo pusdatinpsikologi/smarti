@@ -151,7 +151,7 @@ class QuestionServices
         if ($level === 'Sedang') {
             return QuestionLevel::MEDIUM;
         }
-        if ($level === 'Susah') {
+        if ($level === 'Sulit') {
             return QuestionLevel::HARD;
         }
     }

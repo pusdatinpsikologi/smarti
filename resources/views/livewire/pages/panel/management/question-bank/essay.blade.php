@@ -76,8 +76,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'type' => 'question-level',
             ],
             (object) [
-                'id' => 'Susah',
-                'name' => 'Susah',
+                'id' => 'Sulit',
+                'name' => 'Sulit',
                 'type' => 'question-level',
             ],
         ];
@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
             return 'Sedang';
         }
         if ($level === 'Hard') {
-            return 'Susah';
+            return 'Sulit';
         }
     }
 

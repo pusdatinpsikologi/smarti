@@ -823,6 +823,26 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function resetSelectedScheduledTest()
+    {
+        $this->selectedTest = null;
+        $this->reset('test_date', 'pricing_category', 'test_price');
+        $this->selected_start_time = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->selected_end_time = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->selected_shift = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+    }
+
     public function addScheduledTest()
     {
         $all_input_valid = $this->checkIfAllProjectInputValid();
@@ -848,6 +868,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->total_initial_price = $this->addScheduledTestPrice((int) $formatted_test_price);
         $this->showScheduledTestValidationMessage = false;
+        $this->resetSelectedScheduledTest();
         $this->dispatch('scheduled test added');
     }
 

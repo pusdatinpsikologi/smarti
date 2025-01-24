@@ -1,4 +1,8 @@
 <div class="flex flex-col gap-5">
+    <div class="w-[450px]">
+        <livewire:components.selectbox :data_source="$categories" :selected_option="$selected_category->name" />
+    </div>
+
     <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
         <p class="text-[14px] font-semibold">Tingkat</p>
         <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
@@ -69,13 +73,6 @@
     </div>
     <hr />
     <div class="flex flex-col gap-4">
-        <div class="w-[500px]">
-            <livewire:components.selectbox
-                :data_source="$categories"
-                :selected_option="$selected_category->name"
-                disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
-            />
-        </div>
         <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
             <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
                 <span class="col-span-2">{{ __('Dimensi') }}</span>
@@ -194,7 +191,7 @@
     <div class="flex gap-2">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}
