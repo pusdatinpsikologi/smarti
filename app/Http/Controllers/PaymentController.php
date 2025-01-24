@@ -68,10 +68,12 @@ class PaymentController extends Controller
             foreach ($invoice->purchasedTests->all() as $purchased_test) {
                 $new_payment_record->purchasedTests()->attach($purchased_test->id);
             }
+
+            return $new_payment_record;
         } else {
             Log::info('dude, invoice not found.. please check!, love you all');
         }
 
-        return $new_payment_record;
+        return 'new payment record cannot created';
     }
 }
