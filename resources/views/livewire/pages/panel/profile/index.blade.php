@@ -135,21 +135,26 @@ new #[Layout('layouts.app')] class extends Component {
             :classNames="['card' => 'bg-white flex flex-col justify-between border-soft-grey']"
         >
             <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
-            <p class="font-semibold">{{ $this->name }}</p>
+            <p class="text-sm font-semibold">{{ $this->name }}</p>
             <div class="mt-[30px] flex w-full">
                 <div class="flex-1">
                     <h3 class="text-sm font-semibold text-secondary-gray">Email</h3>
-                    <p class="font-semibold">{{ $this->email }}</p>
+                    <p class="text-sm font-semibold">{{ $this->email }}</p>
                 </div>
                 <div class="flex flex-1 justify-between">
                     <span>
-                        <h3 class="text-sm font-semibold text-secondary-gray">Pasword</h3>
-                        <input type="password" class="border-none p-0 font-semibold" disabled value="password" />
+                        <h3 class="text-sm font-semibold text-secondary-gray">Password</h3>
+                        <input
+                            type="password"
+                            class="border-none p-0 text-sm font-semibold"
+                            disabled
+                            value="password"
+                        />
                     </span>
                     <x-buttons.primary-button
                         type="button"
                         wire:click="goToEditPage"
-                        class="my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-sm font-semibold text-white"
+                        class="transition-300 my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-xs font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
                         Ubah Password
                     </x-buttons.primary-button>
@@ -165,40 +170,42 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
-            <p class="font-semibold">{{ $this->phoneNumber === '' ? '-' : $this->phoneNumber }}</p>
+            <p class="text-sm font-semibold">{{ $this->phoneNumber === '' ? '-' : $this->phoneNumber }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jenis Kelamin</h3>
-            <p class="font-semibold">{{ $this->gender === '' ? '-' : $this->gender }}</p>
+            <p class="text-sm font-semibold">{{ $this->gender === '' ? '-' : $this->gender }}</p>
         </span>
 
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Tenpat Lahir</h3>
-            <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+            <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
-            <p class="font-semibold">{{ $this->birthdate === '' ? '-' : $this->birthdate }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->birthdate === '' ? '-' : $this->birthdate->format('d/m/Y') }}
+            </p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Pendidikan Terakhir</h3>
-            <p class="font-semibold">{{ $this->lastEducation === '' ? '-' : $this->lastEducation }}</p>
+            <p class="text-sm font-semibold">{{ $this->lastEducation === '' ? '-' : $this->lastEducation }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jurusan</h3>
-            <p class="font-semibold">{{ $this->major === '' ? '-' : $this->major }}</p>
+            <p class="text-sm font-semibold">{{ $this->major === '' ? '-' : $this->major }}</p>
         </span>
         <span class="col-span-2">
             <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-            <p class="font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
+            <p class="text-sm font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
-            <p class="font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
+            <p class="text-sm font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-            <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+            <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
         </span>
     </x-cards.project-group-card>
 
@@ -210,29 +217,31 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
-                <p class="font-semibold">{{ $this->companyName ?? '-' }}</p>
+                <p class="text-sm font-semibold">{{ $this->companyName ?? '-' }}</p>
             </span>
 
             <span>
                 <h3 class="text-sm font-semibold text-secondary-gray">Jabatan di Perusahaan</h3>
-                <p class="font-semibold">{{ $this->positionInCompany ?? '-' }}</p>
+                <p class="text-sm font-semibold">{{ $this->positionInCompany ?? '-' }}</p>
             </span>
             <span class="border-l pl-[30px]">
                 <h3 class="text-sm font-semibold text-secondary-gray">Industri</h3>
-                <p class="font-semibold">{{ $this->sector ?? '-' }}</p>
+                <p class="text-sm font-semibold">{{ $this->sector ?? '-' }}</p>
             </span>
 
             <span>
                 <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
-                <p class="font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
+                <p class="text-sm font-semibold">
+                    {{ $this->personalProvince === '' ? '-' : $this->personalProvince }}
+                </p>
             </span>
             <span class="border-l pl-[30px]">
                 <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-                <p class="font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+                <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
             </span>
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-                <p class="font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
+                <p class="text-sm font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
             </span>
         </x-cards.project-group-card>
     @endif
@@ -295,7 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div>
         <x-buttons.primary-button
             type="button"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="goToEditPage"
         >
             {{ __('Edit Data Profile') }}

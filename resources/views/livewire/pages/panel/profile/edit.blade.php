@@ -134,6 +134,11 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->dispatch('password-updated');
     }
+
+    public function backToProfile()
+    {
+        return $this->redirectRoute('profile', navigate: true);
+    }
 };
 ?>
 
@@ -515,14 +520,25 @@ new #[Layout('layouts.app')] class extends Component {
                 </section>
             </div>
 
-            <div>
-                <x-buttons.primary-button class="bg-blue-ui px-4 py-[14px] text-sm text-white">
-                    {{ __('Perbaharui Data') }}
-                </x-buttons.primary-button>
+            <div class="flex gap-2">
+                <div>
+                    <x-buttons.primary-button
+                        class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    >
+                        {{ __('Perbaharui Data') }}
+                    </x-buttons.primary-button>
+                    <x-action-message class="me-3" on="profile-updated">
+                        {{ __('Berhasil perbaharui data anda.') }}
+                    </x-action-message>
+                </div>
 
-                <x-action-message class="me-3" on="profile-updated">
-                    {{ __('Berhasil perbaharui data anda.') }}
-                </x-action-message>
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToProfile"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
             </div>
         </form>
         <div class="float-right">
