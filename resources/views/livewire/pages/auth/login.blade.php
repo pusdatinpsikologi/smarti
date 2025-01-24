@@ -59,6 +59,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <div class="relative">
                     <input
+                        wire:model="form.password"
                         id="input-with-password"
                         type="password"
                         name="password"
