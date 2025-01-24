@@ -17,6 +17,7 @@ new #[Layout('layouts.authentication')] class extends Component {
         $this->validate();
 
         $user = User::where('email', $this->form->email)->first();
+
         if ($user && Hash::check($this->form->password, $user->password)) {
             $userData = [
                 'created_at' => $user->created_at,
@@ -24,6 +25,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             ];
             session()->put('user-data', $user);
         }
+
         $this->form->authenticate();
 
         Session::regenerate();
@@ -47,7 +49,6 @@ new #[Layout('layouts.authentication')] class extends Component {
                     class="mt-1 block w-full"
                     type="email"
                     name="email"
-                    required
                     autofocus
                     autocomplete="off"
                 />
@@ -63,7 +64,6 @@ new #[Layout('layouts.authentication')] class extends Component {
                         id="input-with-password"
                         type="password"
                         name="password"
-                        required
                         autocomplete="current-password"
                         class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                     />

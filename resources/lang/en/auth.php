@@ -13,6 +13,6 @@ return [
     */
 
     'failed' => 'Email tidak tersedia silahkan lakukan daftar akun',
-    'password' => 'The provided password is incorrect.',
+    'password' => 'Password tidak sesuai',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 ];

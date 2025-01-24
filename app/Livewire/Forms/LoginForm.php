@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Forms;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,12 +34,30 @@ class LoginForm extends Form
         if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
+            $credentials = $this->only(['email']);
+            $userExists = User::where('email', $credentials['email'])->exists();
+
+            if (!$userExists) {
+                throw ValidationException::withMessages([
+                    'form.email' => trans('auth.failed'),
+                ]);
+            }
+
             throw ValidationException::withMessages([
-                'form.email' => trans('auth.failed'),
+                'form.password' => trans('auth.password'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    protected function messages()
+    {
+        return [
+            'email.required' => 'Silahkan isi',
+            'email.email' => 'Silahkan isi menggunakan format email yang sesuai',
+            'password.required' => 'Silahkan isi'
+        ];
     }
 
     /**
@@ -67,6 +86,6 @@ class LoginForm extends Form
      */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return Str::transliterate(Str::lower($this->email) . '|' . request()->ip());
     }
 }
