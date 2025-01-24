@@ -514,7 +514,7 @@ class TestPaymentService
         $user_name = Auth::user()->name;
         $company_name = Auth::user()->companies->name;
 
-        $test = PurchasedTest::with(['companies', 'invoices', 'testPackages', 'testPayments', 'scheduledTests'])->whereHas('companies', function ($query) use ($company_id) {
+        $test = PurchasedTest::with(['companies', 'invoices', 'testPackages.companies', 'testPackages.scheduledTests', 'testPayments', 'scheduledTests'])->whereHas('companies', function ($query) use ($company_id) {
             $query->where('company_id', $company_id);
         })
             ->orderBy('created_at', 'desc')
@@ -656,6 +656,8 @@ class TestPaymentService
             'companies',
             'invoices',
             'testPackages',
+            'testPackages.users',
+            'testPackages.scheduledTests',
             'testPayments',
             'scheduledTests'
         ])

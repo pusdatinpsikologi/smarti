@@ -148,7 +148,7 @@ new #[Layout('layouts.app')] class extends Component {
             Detil Paket
             <hr class="w-full" />
         </h4>
-        <p class="text-gray-500">{!! $test->description !!}</p>
+        <p class="text-gray-500">{!! substr($test->description, 0, 100) !!}</p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Petunjuk Umum
             <hr class="w-full" />

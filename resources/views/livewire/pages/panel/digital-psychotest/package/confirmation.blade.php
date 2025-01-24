@@ -209,64 +209,154 @@ new #[Layout('layouts.app')] class extends Component {
         </menu>
     </blockquote>
 
-    <article class="col-span-4">
-        <figure class="overflow-clip rounded-xl">
-            <picture>
-                <source
-                    media="(width >= 0px)"
-                    srcset="
-                        {{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}
-                    "
-                />
-                <img
-                    class="h-fit w-[320px] object-cover"
-                    src="{{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}"
-                    alt="Thumbnail - {{ $test->name }}"
-                />
-            </picture>
-        </figure>
+    <div class="flex flex-1 gap-10">
+        <div class="w-[400px] max-w-[400px]">
+            <figure class="overflow-clip rounded-xl">
+                <picture>
+                    <source
+                        media="(width >= 0px)"
+                        srcset="
+                            {{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}
+                        "
+                    />
+                    <img
+                        class="ronded-xl h-fit w-full object-cover"
+                        src="{{ $test->thumbnail === null || $test->thumbnail === '' ? '/private/companies/company_default_thumbnail.jpg' : $test->thumbnail }}"
+                        alt="Thumbnail - {{ $test->name }}"
+                    />
+                </picture>
+            </figure>
 
-        <dl class="flex flex-col gap-y-4 p-5">
-            <dt>
-                <p class="font-semibold">{{ ucwords($test->name) }}</p>
-            </dt>
-            <dt class="text-secondary-gray">
-                {!! $test->description !!}
-            </dt>
-            <div class="flex w-full items-center gap-x-4">
-                <dt class="whitespace-nowrap text-sm font-normal">Jenis Tes</dt>
-                <hr class="h-[1px] w-full bg-soft-grey" />
-            </div>
+            <dl class="flex flex-col flex-wrap gap-y-4 p-5">
+                <dt>
+                    <p class="font-semibold">{{ ucwords($test->name) }}</p>
+                </dt>
+                <dt class="text-secondary-gray">
+                    {!! substr($test->description, 0, 100) !!}
+                </dt>
+                <div class="flex w-full items-center gap-x-4">
+                    <dt class="whitespace-nowrap text-sm font-normal">Jenis Tes</dt>
+                    <hr class="h-[1px] w-full bg-soft-grey" />
+                </div>
 
-            <ul class="flex flex-col">
-                @foreach ($this->test->list_scheduled_test as $key => $scheduled_test)
-                    <div
-                        wire:click="showScheduleDetailModal('{{ $scheduled_test->id }}')"
-                        class="transition-300 mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5] hover:bg-gray-100"
-                    >
-                        <p class="mb-[5px] truncate text-sm font-medium">{{ $scheduled_test->name }}</p>
-                        <div class="inline-flex items-center">
-                            <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
-                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
-                                {{ $this->dateService->getFormattedDates($scheduled_test->start_time) }}
-                            </p>
+                <ul class="flex flex-col">
+                    @foreach ($this->test->list_scheduled_test as $key => $scheduled_test)
+                        <div
+                            wire:click="showScheduleDetailModal('{{ $scheduled_test->id }}')"
+                            class="transition-300 mb-[10px] w-full cursor-pointer overflow-hidden rounded-lg bg-white px-3 py-[5px] outline outline-[1px] outline-[#D4E5F5] hover:bg-gray-100"
+                        >
+                            <p class="mb-[5px] truncate text-sm font-medium">{{ $scheduled_test->name }}</p>
+                            <div class="inline-flex items-center">
+                                <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
+                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                    {{ $this->dateService->getFormattedDates($scheduled_test->start_time) }}
+                                </p>
+                            </div>
+                            <div class="ms-[15px] inline-flex items-center">
+                                <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
+                                <p class="ms-[5px] text-[10px] font-medium text-light-grey">
+                                    {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="ms-[15px] inline-flex items-center">
-                            <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
-                            <p class="ms-[5px] text-[10px] font-medium text-light-grey">
-                                {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
-                            </p>
-                        </div>
+                    @endforeach
+                </ul>
+
+                <div>
+                    <dt class="font-semibold">Total Waktu</dt>
+                    <dd>± {{ $test->total_duration }} menit</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="flex-1">
+            <p class="text-base font-medium">Rincian</p>
+            <ul class="my-4 divide-y overflow-hidden rounded-xl border">
+                <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
+                    Jumlah
+                    <div class="flex gap-4">
+                        @if (! empty($B2BRoles))
+                            <div
+                                @class([
+                                    'rounded-lg border border-soft-grey p-1 shadow-sm',
+                                    'cursor-pointer ' => $quantity > 1,
+                                    'cursor-not-allowed' => $quantity === 1,
+                                ])
+                                wire:click="minusQuantity"
+                            >
+                                <x-icon-minus-counter />
+                            </div>
+                        @endif
+
+                        <span>{{ $quantity }}</span>
+
+                        @if (! empty($B2BRoles))
+                            <div
+                                class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
+                                wire:click="addQuantity"
+                            >
+                                <x-icon-plus-counter />
+                            </div>
+                        @endif
                     </div>
-                @endforeach
+                </li>
+                <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
+                    Harga
+                    <span>@currency($test->price)</span>
+                </li>
+                <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
+                    Ppn 10%
+                    <span>@currency($test->price / 10)</span>
+                </li>
+                <li class="flex justify-between bg-slate-50 px-4 py-3 text-base font-bold">
+                    Total Bayar
+                    <span class="text-xl text-blue-ui">
+                        @currency($totalAmount)
+                    </span>
+                </li>
             </ul>
 
-            <div>
-                <dt class="font-semibold">Total Waktu</dt>
-                <dd>± {{ $test->total_duration }} menit</dd>
+            <div class="flex flex-col gap-2">
+                <p class="text-base font-medium">Pilih Pembayaran</p>
+                <div class="flex gap-4">
+                    <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
+                        @if ($selected_merchant == null)
+                            <span class="text-secondary-gray">Belum dipilih</span>
+                        @endif
+
+                        @if ($selected_merchant != null)
+                            <span>Akun Virtual - {{ $selected_merchant }}</span>
+                        @endif
+                    </div>
+                    <div class="m-auto flex items-center justify-center">
+                        <x-buttons.primary-button
+                            wire:click="choosePaymentMethod"
+                            class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                        >
+                            Pilih Metode
+                        </x-buttons.primary-button>
+                    </div>
+                </div>
             </div>
-        </dl>
-    </article>
+
+            <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
+                <button
+                    x-on:click="history.back()"
+                    class="transition-300 block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
+                >
+                    Batal
+                </button>
+                <x-buttons.primary-button
+                    disabled="{{$selected_merchant == null}}"
+                    class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+                    type="button"
+                    wire:click="pay"
+                >
+                    Bayar
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
 
     <article
         id="detail-modal"
@@ -354,94 +444,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
         @endif
-    </article>
-
-    <article class="flex-1">
-        <p class="text-base font-medium">Rincian</p>
-        <ul class="my-4 divide-y overflow-hidden rounded-xl border">
-            <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Jumlah
-                <div class="flex gap-4">
-                    @if (! empty($B2BRoles))
-                        <div
-                            @class([
-                                'rounded-lg border border-soft-grey p-1 shadow-sm',
-                                'cursor-pointer ' => $quantity > 1,
-                                'cursor-not-allowed' => $quantity === 1,
-                            ])
-                            wire:click="minusQuantity"
-                        >
-                            <x-icon-minus-counter />
-                        </div>
-                    @endif
-
-                    <span>{{ $quantity }}</span>
-
-                    @if (! empty($B2BRoles))
-                        <div
-                            class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
-                            wire:click="addQuantity"
-                        >
-                            <x-icon-plus-counter />
-                        </div>
-                    @endif
-                </div>
-            </li>
-            <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Harga
-                <span>@currency($test->price)</span>
-            </li>
-            <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Ppn 10%
-                <span>@currency($test->price / 10)</span>
-            </li>
-            <li class="flex justify-between bg-slate-50 px-4 py-3 text-base font-bold">
-                Total Bayar
-                <span class="text-xl text-blue-ui">
-                    @currency($totalAmount)
-                </span>
-            </li>
-        </ul>
-
-        <div class="flex flex-col gap-2">
-            <p class="text-base font-medium">Pilih Pembayaran</p>
-            <div class="flex gap-4">
-                <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
-                    @if ($selected_merchant == null)
-                        <span class="text-secondary-gray">Belum dipilih</span>
-                    @endif
-
-                    @if ($selected_merchant != null)
-                        <span>Akun Virtual - {{ $selected_merchant }}</span>
-                    @endif
-                </div>
-                <div class="m-auto flex items-center justify-center">
-                    <x-buttons.primary-button
-                        wire:click="choosePaymentMethod"
-                        class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                    >
-                        Pilih Metode
-                    </x-buttons.primary-button>
-                </div>
-            </div>
-        </div>
-
-        <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
-            <button
-                x-on:click="history.back()"
-                class="transition-300 block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
-            >
-                Batal
-            </button>
-            <x-buttons.primary-button
-                disabled="{{$selected_merchant == null}}"
-                class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
-                type="button"
-                wire:click="pay"
-            >
-                Bayar
-            </x-buttons.primary-button>
-        </div>
     </article>
 
     @if ($this->toggleModal)

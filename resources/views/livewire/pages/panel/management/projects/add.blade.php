@@ -1586,7 +1586,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex h-fit w-full gap-x-5 border-b pb-[30px]">
                                 <div
                                     class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center"
-                                    style="background-image: url('{{ $test->thumbnail }}')"
+                                    style="
+                                        background-image: url('{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
+                                    "
                                 ></div>
                                 <div class="flex flex-1 flex-col justify-between">
                                     <div class="w-full">
