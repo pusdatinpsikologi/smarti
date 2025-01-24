@@ -3,12 +3,14 @@
 use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
 use App\Notifications\EmailVerification;
 
 new #[Layout('layouts.authentication')] class extends Component {
     public $inputCode;
     public $emailAddress;
+    public $disabled_reverify = true;
 
     public function mount()
     {
@@ -20,6 +22,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             return;
         }
         $this->sendVerificationCode();
+        $this->dispatch('play the countdown');
     }
 
     public function sendVerificationCode()
@@ -63,14 +66,24 @@ new #[Layout('layouts.authentication')] class extends Component {
         }
     }
 
+    #[On('activate reverify button')]
+    public function activateReverifyButton()
+    {
+        $this->disabled_reverify = false;
+    }
+
     public function resendCode()
     {
+        $this->dispatch('play the countdown');
+        $this->disabled_reverify = true;
+
         $rCooldown = Session::get('resend_cooldown');
 
         if ($rCooldown && now()->lessThanOrEqualTo($rCooldown)) {
             session()->flash('error', 'Tunggu sebentar untuk mengirim ulang code.');
             return;
         }
+
         Session::put('resend_cooldown', now()->addSeconds(10));
         $user = session()->get('user-data');
         $verificationCode = rand(100000, 999999);
@@ -116,15 +129,24 @@ new #[Layout('layouts.authentication')] class extends Component {
         <form wire:submit.prevent="verifyCode">
             <div>
                 <x-forms.input-label for="verify" :value="__('Kode Verifikasi')" />
-                <x-forms.text-input
-                    wire:model="inputCode"
-                    id="verify"
-                    class="mt-1 block w-full"
-                    type="text"
-                    name="verify"
-                    required
-                    autofocus
-                />
+                <div class="relative">
+                    <x-forms.text-input
+                        wire:model="inputCode"
+                        id="verify"
+                        class="mt-1 block w-full"
+                        type="text"
+                        name="verify"
+                        required
+                        autofocus
+                    />
+                    <div class="absolute end-0 right-4 top-3">
+                        <span class="text-sm text-secondary-gray">
+                            Waktu:
+                            <span id="verification-counter">3</span>
+                            detik
+                        </span>
+                    </div>
+                </div>
                 <x-forms.input-error :messages="$errors->get('verify')" class="mt-2" />
             </div>
 
@@ -138,12 +160,21 @@ new #[Layout('layouts.authentication')] class extends Component {
     <div class="fixed bottom-8 flex">
         <div>
             <button
+                {{ $disabled_reverify ? 'disabled' : '' }}
                 wire:click="resendCode"
                 wire:loading.class="opacity-50"
                 wire:loading.attr="disabled"
                 wire:target.except="null"
             >
-                <span class="font-bold text-blue-600">Kirim Ulang Kode</span>
+                <span
+                    @class([
+                        'font-bold',
+                        'cursor-not-allowed text-light-grey' => $disabled_reverify,
+                        'cursor-pointer text-blue-ui' => $disabled_reverify === false,
+                    ])
+                >
+                    Kirim Ulang Kode
+                </span>
             </button>
         </div>
         <div class="fixed bottom-5 right-10">
@@ -151,3 +182,30 @@ new #[Layout('layouts.authentication')] class extends Component {
         </div>
     </div>
 </div>
+
+@script
+    <script>
+        const verificationCounter = document.getElementById('verification-counter');
+        verificationCounter.textContent = 3;
+
+        Livewire.on('play the countdown', () => {
+            countdown();
+        });
+
+        function countdown() {
+            let counter = 3;
+
+            const counterInterval = setInterval(() => {
+                const element = document.getElementById('verification-counter');
+                if (counter > 0) {
+                    counter--;
+                    element.textContent = counter;
+                } else {
+                    element.textContent = 0;
+                    $wire.dispatch('activate reverify button');
+                    clearInterval(counterInterval);
+                }
+            }, 1000);
+        }
+    </script>
+@endscript
