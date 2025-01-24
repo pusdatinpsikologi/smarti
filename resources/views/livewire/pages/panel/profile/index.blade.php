@@ -184,7 +184,7 @@ new #[Layout('layouts.app')] class extends Component {
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
             <p class="text-sm font-semibold">
-                {{ $this->birthdate === '' ? '-' : $this->birthdate->format('d/m/Y') }}
+                {{ $this->birthdate === '' || $this->birthdate === null ? '-' : $this->birthdate->format('d/m/Y') }}
             </p>
         </span>
         <span>
