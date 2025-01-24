@@ -145,8 +145,6 @@ Route::middleware('auth')->group(function () {
             ->middleware('permission:view-vouchers');
     });
 
-    Volt::route('vouchers/{id}/distribution', 'pages.panel.vouchers.distribution')->name('vouchers/{id}/distribution');
-
     Volt::route('favorites', 'pages.panel.test-section.favorites')
         ->name('favorites')
         ->middleware('permission:view-favorite-tests');
