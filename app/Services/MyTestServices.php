@@ -98,7 +98,27 @@ class MyTestServices
     public function getTestDetailById(string $id)
     {
         $purchased_test_user = PurchasedTestUser::query()->whereCuid($id)->firstOrFail();
-        $purchased_test = (object) [
+        $purchased_test_status = $purchased_test_user->status;
+        $filtered_subtest = array_values(
+            array_filter($purchased_test_user->subtests, function ($subtest) {
+                return $subtest['totalScore'] > 0;
+            })
+        );
+
+        $mapped_dimension_profile = array_map(function ($item) {
+            return (object) [
+                'id' => $item['name'],
+                'name' => $item['name'],
+                'score' => $item['scores'],
+                'description' => $item['description'],
+            ];
+        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+
+        $mapped_normative_profile = array_map(function ($item) {
+            return (object)$item;
+        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
+
+        $purchased_test_metadata = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
             'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
@@ -147,6 +167,81 @@ class MyTestServices
             }, $purchased_test_user->subtests),
             'status' => $purchased_test_user->status,
         ];
+
+        $purchased_test = null;
+        $actual_date_object = new DateTime($purchased_test_user->actual_start_date);
+
+
+        if ($purchased_test_status === 'done') {
+            $purchased_test = (object) [
+                'id' => $purchased_test_user->app_id,
+                'category_name' => $purchased_test_user->purchasedTest->category_name,
+                'name' => $purchased_test_user->purchasedTest->name,
+                'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
+                'description' => $purchased_test_user->purchasedTest->description,
+                'start_time' => $purchased_test_user->start_date,
+                'end_time' => $purchased_test_user->end_date,
+                'shift' => $purchased_test_user->purchasedTest->shift,
+                'is_use_camera' => $purchased_test_user->purchasedTest->is_use_camera,
+                'duration' => $purchased_test_user->purchasedTest->duration,
+                'participant_birthdate' => $purchased_test_user->user->birthdate->format('d/m/Y'),
+                'actual_date' => $actual_date_object->format('d/m/Y'),
+                'participant_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->user->birthdate),
+                'participant_gender' => $purchased_test_user->user->gender,
+                'participant_education' => $purchased_test_user->user->education,
+                'duration' => $purchased_test_user->purchasedTest->duration,
+                'participant_name' => $purchased_test_user->user->name,
+                'total_question' => array_sum(
+                    array_map(function ($subtest) {
+                        return $subtest['settings']['number_of_questions'] ?? 0;
+                    }, $purchased_test_user->subtests)
+                ),
+                'subtests' => array_map(
+                    function ($subtest) {
+                        $subtest_metadata = (object) [
+                            'id' => $subtest['id'],
+                            'order' => $subtest['order'],
+                            'name' => $subtest['title'],
+                            'total_score' => $subtest['totalScore'],
+                        ];
+
+                        if (isset($subtest['std_error'])) {
+                            $subtest_metadata->std_error = $subtest['std_error'];
+                        }
+                        return $subtest_metadata;
+                    },
+                    $purchased_test_user->subtests,
+                    array_keys($purchased_test_user->subtests)
+                ),
+                'status' => $purchased_test_user->status,
+            ];
+        } else {
+            $purchased_test = $purchased_test_metadata;
+        }
+
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelligence')
+            || str_contains($purchased_test_user->purchasedTest->name, 'Intelegensi')
+        ) {
+            $purchased_test->total_valid_subtest = count($filtered_subtest);
+            $purchased_test->total_score =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
+            $purchased_test->interpretation =
+                $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+        }
+
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'Karir')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Minat')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Bakat')
+        ) {
+            $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+            $purchased_test->ipsative_profile = $purchased_test_user->careerInterestTestResult()->latest()->first()->ipsative_profile ?? '';
+            $purchased_test->normative_profile = $mapped_normative_profile ?? '';
+            $purchased_test->validity_of_answer = $purchased_test_user->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
+            $purchased_test->answer_consistency = $purchased_test_user->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
+        }
 
         return $purchased_test;
     }
