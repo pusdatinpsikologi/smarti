@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\Log;
 class InvoiceService
 {
     private $testPaymentService;
+    private $userService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->testPaymentService = new TestPaymentService();
+        $this->userService = new UserPermissionsService();
     }
 
     public function getPurchasedTestItem($invoice)
@@ -225,6 +227,9 @@ class InvoiceService
 
     public function checkPurchasedTestUserPaymentStatus($test_id)
     {
+        $isRoleB2B = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
+        $isRoleB2C = $this->userService->checkUserRole('B2C');
+
         $purchased_test_user_query = PurchasedTestUser::with(['purchasedTest.invoices'])
             ->where('app_id', $test_id)
             ->where('user_id', Auth::user()->id)
@@ -235,23 +240,13 @@ class InvoiceService
             ->where('company_id', Auth::user()->company_id)
             ->first();
 
-        $test_package_id = $purchased_test_user_query->purchasedTest->package_test_id;
 
-        if ($test_package_id === null) {
-            if ($purchased_test_user_query !== null) {
-                return $purchased_test_user_query->purchasedTest->invoices->pluck('status')->first();
-            }
-
-            if ($company_purchased_test_query !== null) {
-                return $company_purchased_test_query->purchasedTest->invoices->pluck('status')->first();
-            }
+        if ($isRoleB2B) {
+            return $company_purchased_test_query->purchasedTest->invoices->pluck('status')->first();
         }
 
-        if ($test_package_id !== null) {
-            if ($purchased_test_user_query !== null) {
-                $seleted_invoice = Invoice::whereJsonContains('purchased_test_id_list', $test_id)->first();
-                return $seleted_invoice->status;
-            }
+        if ($isRoleB2C) {
+            return $purchased_test_user_query->purchasedTest->invoices->pluck('status')->first();
         }
     }
 }

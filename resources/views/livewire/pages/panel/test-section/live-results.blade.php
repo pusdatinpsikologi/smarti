@@ -316,7 +316,10 @@ new #[Layout('layouts.test-base')] class extends Component {
                             {{ __('Lihat Laporan') }}
                         </x-buttons.primary-button>
 
-                        <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+                        <x-buttons.primary-button
+                            class="mt-7 bg-yellow-ui px-4 py-3 hover:bg-yellow-400"
+                            wire:click="goToFeedbackPage"
+                        >
                             {{ __('Berikan Tanggapan') }}
                         </x-buttons.primary-button>
                     </div>
@@ -380,7 +383,10 @@ new #[Layout('layouts.test-base')] class extends Component {
                         {{ __('Lihat Laporan') }}
                     </x-buttons.primary-button>
 
-                    <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+                    <x-buttons.primary-button
+                        class="mt-7 bg-yellow-ui px-4 py-3 hover:bg-yellow-400"
+                        wire:click="goToFeedbackPage"
+                    >
                         {{ __('Berikan Tanggapan') }}
                     </x-buttons.primary-button>
                 </div>

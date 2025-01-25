@@ -100,7 +100,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 {{ $this->test->name }} ini.
             </p>
         </div>
-        <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3" wire:click="goToFeedbackPage">
+        <x-buttons.primary-button class="mt-7 bg-yellow-ui px-4 py-3 hover:bg-yellow-400" wire:click="goToFeedbackPage">
             {{ __('Berikan Tanggapan') }}
         </x-buttons.primary-button>
     </article>
