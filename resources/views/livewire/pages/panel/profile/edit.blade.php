@@ -403,6 +403,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="mt-1 block w-full"
                                     required
                                     type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
                                 />
                             </div>
 
@@ -449,7 +450,25 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
 
-                        <div class="flex gap-5" x-data="{ education: @entangle('profile.education') }">
+                        <div
+                            class="flex gap-5"
+                            x-data="{
+                                disabled: true,
+                                selectedValue: '',
+                                educationOptions: [
+                                    'SD',
+                                    'SMP',
+                                    'SMA',
+                                    'D1',
+                                    'D2',
+                                    'D3',
+                                    'D4',
+                                    'S1',
+                                    'S2',
+                                    'S3',
+                                ],
+                            }"
+                        >
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label
                                     for="education"
@@ -457,17 +476,14 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.select-box wire:model="profile.education" x-model="education">
-                                    <option value="SD">SD</option>
-                                    <option value="SMP">SMP</option>
-                                    <option value="SMA">SMA</option>
-                                    <option value="D1">D1</option>
-                                    <option value="D2">D2</option>
-                                    <option value="D3">D3</option>
-                                    <option value="D4">D4</option>
-                                    <option value="S1">S1</option>
-                                    <option value="S2">S2</option>
-                                    <option value="S3">S3</option>
+                                <x-forms.select-box
+                                    wire:model="profile.education"
+                                    x-model="selectedValue"
+                                    @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                                >
+                                    <template x-for="option in educationOptions">
+                                        <option x-text="option"></option>
+                                    </template>
                                 </x-forms.select-box>
                             </div>
 
@@ -478,7 +494,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="major"
                                     name="major"
                                     class="mt-1 block w-full"
-                                    x-bind:disabled="education === 'SD' || education === 'SMP'"
+                                    x-bind:disabled="disabled"
                                 />
                             </div>
                         </div>

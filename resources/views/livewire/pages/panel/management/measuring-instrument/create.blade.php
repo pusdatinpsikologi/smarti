@@ -1241,7 +1241,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
 
                             <div class="flex flex-col gap-2">
-                                <div class="question-desc text-[#1F2937]">
+                                <div class="question-desc text-sm text-[#1F2937]">
                                     {!! $this->question->description !!}
                                 </div>
 

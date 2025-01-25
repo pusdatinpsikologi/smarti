@@ -347,42 +347,50 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if (str_contains($this->question->code, 'ML'))
-        <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
-            <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
-                <span class="col-span-2">{{ __('Dimensi') }}</span>
-                <span class="col-span-3">{{ __('Skala') }}</span>
-                <span class="col-span-2">{{ __('Kode Item') }}</span>
-                <span>Item</span>
-            </div>
-
-            @foreach ($this->question->choices->items as $index => $item)
-                <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
-                    <input
-                        type="text"
-                        disabled
-                        value="{{ $this->getDimensionName($item->item_code) }}"
-                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                    />
-                    <input
-                        type="text"
-                        disabled
-                        value="{{ $this->getScaleName($item->item_code) }}"
-                        class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                    />
-                    <input
-                        type="text"
-                        disabled
-                        value="{{ $item->item_code }}"
-                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                    />
-                    <input
-                        type="text"
-                        disabled
-                        value="{{ $item->text }}"
-                        class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                    />
+        <div class="flex flex-col gap-5">
+            <x-cards.project-group-card :title="'Konten Soal'">
+                <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+                    {!! $this->question->description !!}
                 </div>
-            @endforeach
+            </x-cards.project-group-card>
+
+            <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
+                <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+                    <span class="col-span-2">{{ __('Dimensi') }}</span>
+                    <span class="col-span-3">{{ __('Skala') }}</span>
+                    <span class="col-span-2">{{ __('Kode Item') }}</span>
+                    <span>Item</span>
+                </div>
+
+                @foreach ($this->question->choices->items as $index => $item)
+                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->getDimensionName($item->item_code) }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $this->getScaleName($item->item_code) }}"
+                            class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $item->item_code }}"
+                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                        <input
+                            type="text"
+                            disabled
+                            value="{{ $item->text }}"
+                            class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                        />
+                    </div>
+                @endforeach
+            </div>
         </div>
     @endif
 

@@ -29,6 +29,16 @@ class QuestionServices
         $this->randomizeService = new RandomizeService();
     }
 
+    public function getQuestionDescription($question)
+    {
+        if (str_contains($question->code, 'LS')) {
+            if ($question->settings !== null) {
+                return $question->settings[0]['level_one_questions'];
+            }
+        }
+        return $question->description;
+    }
+
     public function getAllQuestions($page, $offset, $query_params = null, $question_type = null): object
     {
         $list_of_question_query = Question::with('questionCategories')
@@ -50,7 +60,7 @@ class QuestionServices
                 fn($question) => (object) [
                     'id' => $question->app_id,
                     'code' => $question->code,
-                    'description' => $question->description,
+                    'description' => $this->getQuestionDescription($question),
                     'type' => $question->questionCategories->type ?? null,
                     'level' => $question->level,
                 ]
@@ -90,7 +100,7 @@ class QuestionServices
                     'code' => $question->code,
                     'level' => $question->level,
                     'attachment' => $question->attachment,
-                    'description' => $question->description,
+                    'description' => $this->getQuestionDescription($question),
                     'choices' => $question->choices,
                     'literature_title' => str_contains($question->code, 'MC') ? $question->literatures->title : null,
                     'literature_content' => str_contains($question->code, 'MC')
@@ -574,7 +584,7 @@ class QuestionServices
         $new_mostleast_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
-            'description' => '',
+            'description' => '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>',
         ]);
 
         return $new_mostleast_question;

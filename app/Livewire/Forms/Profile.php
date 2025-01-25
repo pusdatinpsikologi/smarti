@@ -26,7 +26,7 @@ class Profile extends Form
     public string $birthdate = '';
 
     #[Validate('nullable')]
-    public string $education = '';
+    public string $education = 'SD';
 
     #[Validate('nullable')]
     public string $major = '';
