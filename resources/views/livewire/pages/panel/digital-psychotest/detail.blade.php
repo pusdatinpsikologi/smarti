@@ -151,13 +151,22 @@ new #[Layout('layouts.app')] class extends Component {
                 </p>
                 <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
             </blockquote>
-            <x-buttons.primary-button
-                class="bg-blue-ui px-8 py-2 text-white hover:bg-slightly-dark-blue-ui"
-                type="button"
-                wire:click="buy"
-            >
-                Beli
-            </x-buttons.primary-button>
+            <div>
+                <x-buttons.primary-button
+                    class="bg-blue-ui px-8 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                    type="button"
+                    wire:click="buy"
+                >
+                    Beli
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    class="transition-300 h-fit border-none px-8 py-2 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToPreviousPage"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
         </div>
     </article>
 </section>

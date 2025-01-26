@@ -37,7 +37,13 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     function search(string $query)
     {
-        $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest($query);
+        $all_tests = $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();
+
+        $filtered_tests = array_filter($all_tests, function ($item) use ($query) {
+            return strpos(strtolower($item->name), strtolower($query)) !== false;
+        });
+
+        $this->favoriteTests = $filtered_tests;
     }
 
     public function getScheduledDates($date)

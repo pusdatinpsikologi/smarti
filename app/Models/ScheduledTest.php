@@ -46,7 +46,7 @@ class ScheduledTest extends Model
     {
         return $this->belongsToMany(User::class, 'scheduled_test_users')
             ->using(ScheduledTestUser::class)
-            ->withPivot('is_favorite')
+            ->withPivot('app_id', 'is_favorite')
             ->withTimestamps();
     }
 
