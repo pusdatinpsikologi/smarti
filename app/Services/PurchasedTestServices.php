@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\PurchasedTest;
-use App\Models\PurchasedTestUser;
 use App\Models\ScheduledTest;
 use App\Models\TestPackage;
 use App\Models\Voucher;
@@ -387,8 +385,7 @@ class PurchasedTestServices
                 }
 
                 $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
-                $new_purchased_test->testPackages()->associate($test_package_query->id);
-                $new_purchased_test->save();
+                $new_purchased_test->testPackages()->attach($test_package_query->id);
 
                 $invoice = Invoice::find($payment_response->invoice_id);
                 $invoice->purchasedTests()->attach($new_purchased_test->id);

@@ -43,9 +43,11 @@ class TestPackage extends Model
             ->withTimestamps();
     }
 
-    public function purchasedTests(): HasMany
+    public function purchasedTests(): BelongsToMany
     {
-        return $this->hasMany(PurchasedTest::class, 'package_test_id');
+        return $this->belongsToMany(PurchasedTest::class, 'package_purchased_tests')
+            ->using(PackagePurchasedTest::class)
+            ->withTimestamps();
     }
 
     public function invoices(): HasMany

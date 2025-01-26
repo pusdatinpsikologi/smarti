@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
@@ -106,9 +105,12 @@ class PurchasedTest extends Model
             ->withTimestamps();
     }
 
-    public function testPackages(): BelongsTo
+    public function testPackages(): BelongsToMany
     {
-        return $this->belongsTo(TestPackage::class, 'package_test_id');
+        return $this->belongsToMany(TestPackage::class, 'package_purchased_tests')
+            ->using(PackagePurchasedTest::class)
+            ->withPivot('app_id')
+            ->withTimestamps();
     }
 
     public function invoices(): BelongsToMany

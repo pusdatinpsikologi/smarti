@@ -95,21 +95,35 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
 
         if ($this->tabSelected === 'all') {
-            $this->list_of_test = $this->B2B_roles
+            $all_tests = $this->B2B_roles
                 ? $this->testPaymentService->getAllCompanyPurchasedTest()
                 : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $this->list_of_test = $all_tests;
         }
 
         if ($this->tabSelected === 'provisioned') {
-            $this->list_of_test = $this->B2B_roles
-                ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned')
-                : $this->testPaymentService->getAllPurchasedTestUser('provisioned');
+            $all_tests = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $filtered_tests = array_filter($all_tests, function ($item) {
+                return $item->status === 'provisioned';
+            });
+
+            $this->list_of_test = $filtered_tests;
         }
 
         if ($this->tabSelected === 'paid') {
-            $this->list_of_test = $this->B2B_roles
-                ? $this->testPaymentService->getAllCompanyPurchasedTest('paid')
-                : $this->testPaymentService->getAllPurchasedTestUser('paid');
+            $all_tests = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $filtered_tests = array_filter($all_tests, function ($item) {
+                return $item->status === 'paid';
+            });
+
+            $this->list_of_test = $filtered_tests;
         }
     }
 
@@ -117,23 +131,44 @@ new #[Layout('layouts.app')] class extends Component {
     function search($query)
     {
         if ($this->tabSelected === 'all') {
-            $this->list_of_test = $this->B2B_roles
-                ? $this->testPaymentService->getAllCompanyPurchasedTest(null, $query)
-                : [];
+            $all_tests = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $filtered_tests = array_filter($all_tests, function ($item) use ($query) {
+                return strpos(strtolower($item->name), strtolower($query)) !== false;
+            });
+
+            $this->list_of_test = $filtered_tests;
+
             $this->tab[0]->total_data = count($this->list_of_test);
         }
 
         if ($this->tabSelected === 'provisioned') {
-            $this->list_of_test = $this->B2B_roles
-                ? $this->testPaymentService->getAllCompanyPurchasedTest('provisioned', $query)
-                : [];
+            $all_tests = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $filtered_tests = array_filter($all_tests, function ($item) use ($query) {
+                return strpos(strtolower($item->name), strtolower($query)) !== false && $item->status === 'provisioned';
+            });
+
+            $this->list_of_test = $filtered_tests;
+
             $this->tab[1]->total_data = count($this->list_of_test);
         }
 
         if ($this->tabSelected === 'paid') {
-            $this->list_of_test = $this->B2B_roles
-                ? $this->testPaymentService->getAllCompanyPurchasedTest('paid', $query)
-                : [];
+            $all_tests = $this->B2B_roles
+                ? $this->testPaymentService->getAllCompanyPurchasedTest()
+                : $this->testPaymentService->getAllPurchasedTestUser();
+
+            $filtered_tests = array_filter($all_tests, function ($item) use ($query) {
+                return strpos(strtolower($item->name), strtolower($query)) !== false && $item->status === 'paid';
+            });
+
+            $this->list_of_test = $filtered_tests;
+
             $this->tab[2]->total_data = count($this->list_of_test);
         }
     }
@@ -151,6 +186,18 @@ new #[Layout('layouts.app')] class extends Component {
         array_filter($this->list_of_test, function ($item) use ($transaction_code) {
             if ($item->transaction_code === $transaction_code) {
                 $this->modalData = $item;
+
+                if (isset($item->list_purchased_test)) {
+                    $this->modalData->total_duration = array_reduce(
+                        $item->list_purchased_test,
+                        function ($carry, $item) {
+                            return $carry + $item->duration;
+                        },
+                        0,
+                    );
+                } else {
+                    $this->modalData->total_duration = $item->duration;
+                }
                 $this->dispatch('show payment transaction modal', $item->due_date);
             }
         });
@@ -596,7 +643,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 </li>
                             </ul>
                             <div class="flex w-full items-end justify-end font-bold">
-                                <button class="rounded-lg bg-blue-ui px-3 py-2 text-white">
+                                <button
+                                    class="transition-300 rounded-lg bg-blue-ui px-3 py-2 text-sm text-white hover:bg-slightly-dark-blue-ui"
+                                >
                                     Cek Status Pembayaran
                                 </button>
                             </div>

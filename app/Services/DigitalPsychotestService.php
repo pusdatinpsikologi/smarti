@@ -40,7 +40,7 @@ class DigitalPsychotestService
         return $scheduled_test_mapped;
     }
 
-    public function getAllDigitalPsychotest($query_params = null)
+    public function getAllDigitalPsychotest()
     {
         $roleNameIsB2C = $this->userService->checkUserRole('B2C');
         $roleNameIsB2B = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
