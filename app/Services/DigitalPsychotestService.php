@@ -47,6 +47,18 @@ class DigitalPsychotestService
         if ($roleNameIsB2C) {
             $userId = Auth::user()->id;
 
+            $test = ScheduledTest::with('users')
+                ->when($query_params, function ($query) use ($query_params) {
+                    $query->whereLike('name', '%' . $query_params . '%');
+                })
+                ->whereHas('users', function ($query) use ($userId) {
+                    $query->where('user_id', $userId);
+                })
+                ->orderBy('updated_at', 'desc')
+                ->get();
+
+            dd($test);
+
             $scheduled_test_non_package = ScheduledTestUser::with('scheduledTests.tests')
                 ->when($query_params, function ($query) use ($query_params) {
                     $query->whereHas('scheduledTests.tests', function ($query) use ($query_params) {
@@ -62,6 +74,7 @@ class DigitalPsychotestService
 
             $scheduled_test_package = PackageTestUser::with('testPackages.scheduledTests.tests')
                 ->where('user_id', $userId)
+                ->orderBy('updated_at', 'desc')
                 ->get();
 
             $scheduled_test_package_mapped = $scheduled_test_package
@@ -115,71 +128,73 @@ class DigitalPsychotestService
         } else {
             $companyId = Auth::user()->companies->id;
 
-            $scheduled_test_non_package = CompanyScheduledTest::with('scheduledTests.tests')
+            $test = ScheduledTest::with(['companies', 'users', 'testPackages.companies', 'tests'])
                 ->when($query_params, function ($query) use ($query_params) {
-                    $query->whereHas('scheduledTests.tests', function ($query) use ($query_params) {
-                        $query->whereLike('name', '%' . $query_params . '%');
-                    });
+                    $query->whereLike('name', '%' . $query_params . '%');
                 })
-                ->where('company_id', $companyId)
-                ->whereHas('scheduledTests', function ($item) {
-                    $item->where('package_test_id', null);
+                ->whereHas('companies', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })
+                ->orWhereHas('testPackages.companies', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
                 })
                 ->orderBy('updated_at', 'desc')
                 ->get();
 
-            $scheduled_test_package = CompanyTestPackage::with('testPackages.scheduledTests.tests')
-                ->where('company_id', $companyId)
-                ->get();
 
-            $scheduled_test_package_mapped = $scheduled_test_package
-                ->map(function ($item) {
-                    return (object) [
-                        'id' => $item->app_id,
-                        'scheduled_parent_test_id' => $item->app_id,
-                        'name' => $item->testPackages->name,
-                        'thumbnail' => $item->testPackages->thumbnail,
-                        'description' => $item->testPackages->description,
-                        'is_favorite' => $item->is_favorite,
-                        'list_scheduled_test' => $item->testPackages->scheduledTests
-                            ->map(function ($item) {
-                                return (object) [
-                                    'id' => $item->app_id,
-                                    'name' => $item->tests->pluck('name')->first(),
-                                    'description' => $item->tests->pluck('description')->first(),
-                                    'start_date' => $item->start_date,
-                                    'end_date' => $item->end_date,
-                                    'duration' => $item->duration,
-                                ];
-                            })
-                            ->all(),
-                        'total_duration' => $item->testPackages->scheduledTests->sum('duration'),
-                        'is_package' => true,
-                        'total_scheduled_test' => $item->testPackages->scheduledTests->count(),
-                        'price' => $item->testPackages->price,
-                        'price_category' => $item->testPackages->scheduledTests->pluck('pricing_category')->first(),
-                    ];
-                })
-                ->all();
+            if ($test->isNotEmpty()) {
+                $list_scheduled_test = [];
 
-            $scheduled_test_non_package_mapped = $scheduled_test_non_package
-                ->transform(
-                    fn($item) => $this->getScheduledTestObject($item->app_id, $item->scheduledTests, $item->is_favorite)
-                )
-                ->all();
+                foreach ($test->all() as $item) {
+                    $test_package_parent = $item->testPackages;
 
-            $list_of_digital_psychotest = [];
+                    if ($test_package_parent->isNotEmpty()) {
+                        $test_package_pivot =  $item->testPackages->first()->companies->pluck('pivot')->first();
 
-            if (!empty($scheduled_test_package_mapped)) {
-                $list_of_digital_psychotest = array_merge(
-                    $scheduled_test_non_package_mapped,
-                    $scheduled_test_package_mapped
-                );
+                        if (!isset($list_scheduled_test[$test_package_parent->first()->id])) {
+                            $list_scheduled_test[$test_package_parent->first()->id] = (object)[
+                                'id' => $test_package_pivot->app_id,
+                                'name' => $test_package_parent->pluck('name')->first(),
+                                'thumbnail' => $test_package_parent->pluck('thumbnail')->first(),
+                                'description' => $test_package_parent->pluck('description')->first(),
+                                'is_favorite' => $test_package_pivot->is_favorite,
+                                'is_package' => true,
+                                'price' => $test_package_parent->pluck('price')->first(),
+                                'price_category' => $item->pricing_category,
+                            ];
+                        }
+                        $list_scheduled_test[$test_package_parent->first()->id]->list_scheduled_test[] = (object) [
+                            'id' => $item->app_id,
+                            'name' => $item->tests->pluck('name')->first(),
+                            'description' => $item->tests->pluck('description')->first(),
+                            'start_date' => $item->start_date,
+                            'end_date' => $item->end_date,
+                            'duration' => $item->duration,
+                        ];
+                    } else {
+                        $company_scheduled_test_pivot = $item->companies->pluck('pivot')->first();
+                        $list_scheduled_test[] = (object) [
+                            'id' => $company_scheduled_test_pivot->app_id,
+                            'scheduled_parent_test_id' => $item->app_id,
+                            'name' => $item->tests->pluck('name')->first(),
+                            'thumbnail' => $item->tests->pluck('thumbnail')->first(),
+                            'description' => $item->tests->pluck('description')->first(),
+                            'is_favorite' => $company_scheduled_test_pivot->is_favorite,
+                            'start_time' => $item->start_date,
+                            'end_time' => $item->end_date,
+                            'shift' => $item->shift,
+                            'price' => $item->basic_price,
+                            'price_category' => $item->pricing_category,
+                            'is_package' => false
+                        ];
+                    }
+                }
+
+                $list_scheduled_test = array_values($list_scheduled_test);
+                return $list_scheduled_test;
             } else {
-                $list_of_digital_psychotest = $scheduled_test_non_package_mapped;
+                return [];
             }
-
-            return $list_of_digital_psychotest;
         }
     }
 

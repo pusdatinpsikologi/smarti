@@ -31,7 +31,7 @@ class TestPackage extends Model
     {
         return $this->belongsToMany(Company::class, 'company_test_packages', 'package_test_id')
             ->using(CompanyTestPackage::class)
-            ->withPivot('is_favorite')
+            ->withPivot('app_id', 'is_favorite')
             ->withTimestamps();
     }
 
@@ -39,7 +39,7 @@ class TestPackage extends Model
     {
         return $this->belongsToMany(User::class, 'package_test_users', 'package_test_id')
             ->using(PackageTestUser::class)
-            ->withPivot('is_favorite')
+            ->withPivot('app_id', 'is_favorite')
             ->withTimestamps();
     }
 

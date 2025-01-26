@@ -27,8 +27,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setFillFavorite()
     {
-        if (! empty($this->favoriteTests->tests)) {
-            foreach ($this->favoriteTests->tests as $index => $test) {
+        if (! empty($this->favoriteTests)) {
+            foreach ($this->favoriteTests as $index => $test) {
                 $this->fillColor[$index] = $test->is_favorite ? '#1982D2' : 'none';
             }
         }
@@ -50,9 +50,16 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
 
-    public function setFavoriteTest(string $testId)
+    public function setFavoriteTest(bool $is_package, string $testId)
     {
-        $isFavorite = $this->digital_psychotest_service->setFavoriteTest($testId);
+        if ($is_package) {
+            $isFavorite = $this->digital_psychotest_service->setFavoriteTestPackage($testId);
+        }
+
+        if (! $is_package) {
+            $isFavorite = $this->digital_psychotest_service->setFavoriteTest($testId);
+        }
+
         $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();
         $this->setFillFavorite();
     }
@@ -78,7 +85,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <main class="flex h-full w-full flex-1 flex-col">
-        @if (empty($this->favoriteTests->tests))
+        @if (empty($this->favoriteTests))
             <x-flex-empty-data-ui
                 :message="'Anda belum memiliki Psikotes Digital Favorit.'"
                 :icon="'not-found'"
@@ -87,16 +94,16 @@ new #[Layout('layouts.app')] class extends Component {
             />
         @endif
 
-        @if (! empty($this->favoriteTests->tests))
+        @if (! empty($this->favoriteTests))
             <div class="flex gap-[30px]">
-                @foreach ($this->favoriteTests->tests as $index => $test)
+                @foreach ($this->favoriteTests as $index => $test)
                     <div
                         class="flex w-[316px] flex-col overflow-hidden rounded-lg border bg-white"
                         wire:key="{{ $test->id }}"
                     >
                         <div class="h-[200px] w-full">
                             <img
-                                src="{{ $test->thumbnail }}"
+                                src="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                                 alt="thumbnail test"
                                 class="h-full w-full object-cover"
                             />
@@ -107,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <h1 class="text-base font-semibold">
                                     {{ $test->name }}
                                 </h1>
-                                <button wire:click="setFavoriteTest('{{ $test->id }}')">
+                                <button wire:click="setFavoriteTest('{{ $test->is_package }}', '{{ $test->id }}')">
                                     <x-bookmark-svg
                                         stroke="#1982D2"
                                         fill="{{ $fillColor[$index] }}"
@@ -118,26 +125,26 @@ new #[Layout('layouts.app')] class extends Component {
                                 </button>
                             </div>
 
-                            @if (isset($test?->package_test_id) && count($test?->package_test_id) > 0)
+                            @if ($test->is_package)
                                 <p class="text-sm font-normal">
                                     Paket Psikotest untuk {{ $test->name }} ini terdiri dari
-                                    {{ count($test->package_test_id) }} jenis tes.
+                                    {{ count($test->list_scheduled_test) }} jenis tes.
                                 </p>
-                                @foreach ($test?->package_test_id as $item)
+                                @foreach ($test?->list_scheduled_test as $item)
                                     <div
                                         class="mb-[5px] w-full overflow-hidden rounded-lg bg-[#F7FBFF] px-3 py-[5px] outline-none outline outline-[#D4E5F5]"
                                     >
-                                        <p class="mb-[5px] truncate text-sm font-medium">{{ $item->title }}</p>
+                                        <p class="mb-[5px] truncate text-sm font-medium">{{ $item->name }}</p>
                                         <div class="inline-flex items-center">
                                             <x-icon-calendar-check-2 class="h-[13.3px] w-[13.3px]" />
                                             <p class="ms-[5px] text-[10px] font-medium text-light-grey">
-                                                {{ $this->getScheduledDates($test->start_time) }}
+                                                {{ $this->getScheduledDates($item->start_date) }}
                                             </p>
                                         </div>
                                         <div class="ms-[15px] inline-flex items-center">
                                             <x-icon-clock-5 class="h-[13.3px] w-[13.3px]" />
                                             <p class="ms-[5px] text-[10px] font-medium text-light-grey">
-                                                {{ $this->getScheduledTimes($test->start_time, $test->end_time) }}
+                                                {{ $this->getScheduledTimes($item->start_date, $item->end_date) }}
                                             </p>
                                         </div>
                                     </div>
@@ -152,7 +159,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="text-xs font-medium">Jadwal Tes</p>
                                     <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                                 </div>
-                                {{-- mytestcard --}}
                                 <div class="flex h-[48px] w-full items-center justify-between">
                                     <div class="">
                                         <div class="mb-[8px] flex">
@@ -210,7 +216,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-buttons.primary-button
                                         type="button"
                                         :disabled="false"
-                                        wire:click="moveToPageDetail('{{$test->package_test_id !== null ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
+                                        wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->id}}')"
                                         class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
                                         Detail Tes

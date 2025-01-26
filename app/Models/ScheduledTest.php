@@ -38,7 +38,7 @@ class ScheduledTest extends Model
     {
         return $this->belongsToMany(Company::class, 'company_scheduled_tests')
             ->using(CompanyScheduledTest::class)
-            ->withPivot('is_favorite')
+            ->withPivot('app_id', 'is_favorite')
             ->withTimestamps();
     }
 

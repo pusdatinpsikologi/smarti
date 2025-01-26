@@ -140,7 +140,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @if ($test->is_package)
                                 <p class="text-sm font-normal">
                                     Paket Psikotest untuk {{ $test->name }} ini terdiri dari
-                                    {{ $test->total_scheduled_test }} jenis tes.
+                                    {{ count($test->list_scheduled_test) }} jenis tes.
                                 </p>
                                 @foreach ($test?->list_scheduled_test as $item)
                                     <div
@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-buttons.primary-button
                                     type="button"
                                     :disabled="false"
-                                    wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->scheduled_parent_test_id}}')"
+                                    wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_parent_test_id}}')"
                                     class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 >
                                     Detil Tes
