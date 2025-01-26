@@ -156,11 +156,11 @@ class ProjectServices
                         'pricing_category' => $scheduled_test->pricing_category,
                         'status' => $scheduled_test->tests->first()->status,
                         'test_package_id' =>
-                            $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->app_id,
+                        $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->pluck('app_id')->first(),
                         'test_package_description' =>
-                            $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->description,
+                        $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->pluck('description')->first(),
                         'test_package_price' =>
-                            $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->price,
+                        $scheduled_test->testPackages == null ? null : $scheduled_test->testPackages->pluck('price')->first(),
                     ]
                 )
                 ->all(),
@@ -217,7 +217,7 @@ class ProjectServices
             'name' => $formdata->project_name,
             'code' => $this->generateProjectCode(),
             'thumbnail' =>
-                $formdata->package_thumbnail !== null ? '/private/projects/' . $formdata->package_thumbnail : null,
+            $formdata->package_thumbnail !== null ? '/private/projects/' . $formdata->package_thumbnail : null,
             'is_collective' => $formdata->isTestPackage,
             'target_type' => $formdata->target_type,
             'created_by' => $administrator_email,
@@ -228,7 +228,7 @@ class ProjectServices
                 'name' => $formdata->project_name,
                 'description' => $formdata->package_description,
                 'thumbnail' =>
-                    $formdata->package_thumbnail !== null ? '/private/projects/' . $formdata->package_thumbnail : null,
+                $formdata->package_thumbnail !== null ? '/private/projects/' . $formdata->package_thumbnail : null,
                 'price' => (int) $formdata->package_price,
                 'created_by' => $administrator_email,
             ]);
@@ -252,8 +252,7 @@ class ProjectServices
             $new_project->scheduledTests()->attach($new_scheduled_test->id);
 
             if ($formdata->isTestPackage) {
-                $new_scheduled_test->testPackages()->associate($new_test_package);
-                $new_scheduled_test->save();
+                $new_scheduled_test->testPackages()->attach($new_test_package->id);
             }
 
             $all_new_scheduled_test[] = $new_scheduled_test;
@@ -454,8 +453,8 @@ class ProjectServices
         foreach ($formdata->list_of_scheduled_test as $scheduled_test) {
             $test_id =
                 $scheduled_test->id !== $scheduled_test->test_parent_id
-                    ? $scheduled_test->test_parent_id
-                    : $scheduled_test->id;
+                ? $scheduled_test->test_parent_id
+                : $scheduled_test->id;
 
             $test = Test::whereCuid($test_id)->first();
 

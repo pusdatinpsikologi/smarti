@@ -20,9 +20,11 @@ class TestPackage extends Model
 
     protected $fillable = ['name', 'description', 'thumbnail', 'price', 'created_by', 'updated_by'];
 
-    public function scheduledTests(): HasMany
+    public function scheduledTests(): BelongsToMany
     {
-        return $this->hasMany(ScheduledTest::class, 'package_test_id');
+        return $this->belongsToMany(ScheduledTest::class, 'scheduled_package_tests')
+            ->using(ScheduledPackageTest::class)
+            ->withTimestamps();
     }
 
     public function companies(): BelongsToMany

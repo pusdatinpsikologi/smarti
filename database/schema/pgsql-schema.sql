@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 16.3 (Postgres.app)
--- Dumped by pg_dump version 16.3 (Postgres.app)
+-- Dumped from database version 16.6 (Postgres.app)
+-- Dumped by pg_dump version 16.6 (Postgres.app)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -251,6 +251,48 @@ CREATE TABLE public.cache_locks (
 
 
 --
+-- Name: career_interest_test_results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.career_interest_test_results (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_user_id bigint,
+    name character varying(255),
+    age character varying(255),
+    gender character varying(255),
+    education character varying(255),
+    normative_profile jsonb,
+    ipsative_profile jsonb,
+    dimension_profile jsonb,
+    validity_of_answer character varying(255),
+    consistency_of_answer character varying(255),
+    status character varying(255) DEFAULT 'not_published'::character varying NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    participant_purchased_tests_id bigint,
+    CONSTRAINT career_interest_test_results_status_check CHECK (((status)::text = ANY ((ARRAY['not_published'::character varying, 'published'::character varying, 'live'::character varying])::text[])))
+);
+
+
+--
+-- Name: career_interest_test_results_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.career_interest_test_results ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.career_interest_test_results_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: companies; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -274,7 +316,8 @@ CREATE TABLE public.companies (
     created_by character varying(255),
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
-    thumbnail text
+    thumbnail text,
+    code character varying(255)
 );
 
 
@@ -324,6 +367,43 @@ ALTER TABLE public.company_project_assignments ALTER COLUMN id ADD GENERATED ALW
 
 
 --
+-- Name: company_purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.company_purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    company_id bigint,
+    purchased_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    start_date timestamp(0) without time zone,
+    end_date timestamp(0) without time zone,
+    subtests jsonb,
+    voucher_status character varying(255),
+    voucher_code character varying(255),
+    CONSTRAINT company_purchased_tests_voucher_status_check CHECK (((voucher_status)::text = ANY ((ARRAY['active'::character varying, 'redeemed'::character varying, 'not_redeemed'::character varying, 'expired'::character varying])::text[])))
+);
+
+
+--
+-- Name: company_purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.company_purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.company_purchased_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: company_scheduled_tests; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -336,7 +416,8 @@ CREATE TABLE public.company_scheduled_tests (
     updated_at timestamp(0) without time zone,
     created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
     updated_by character varying(255),
-    deleted_at timestamp(0) without time zone
+    deleted_at timestamp(0) without time zone,
+    is_favorite boolean DEFAULT false NOT NULL
 );
 
 
@@ -346,6 +427,38 @@ CREATE TABLE public.company_scheduled_tests (
 
 ALTER TABLE public.company_scheduled_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.company_scheduled_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: company_test_packages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.company_test_packages (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    company_id bigint,
+    package_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    is_favorite boolean DEFAULT false NOT NULL,
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: company_test_packages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.company_test_packages ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.company_test_packages_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -907,6 +1020,42 @@ ALTER TABLE public.intelligence_interpretations ALTER COLUMN id ADD GENERATED AL
 
 
 --
+-- Name: intelligence_test_results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.intelligence_test_results (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_user_id bigint,
+    total_score integer,
+    status character varying(255) DEFAULT 'not_published'::character varying NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    interpretation character varying(255),
+    interpretation_details text,
+    participant_purchased_tests_id bigint,
+    CONSTRAINT intelligence_test_results_status_check CHECK (((status)::text = ANY ((ARRAY['not_published'::character varying, 'published'::character varying, 'live'::character varying])::text[])))
+);
+
+
+--
+-- Name: intelligence_test_results_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.intelligence_test_results ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.intelligence_test_results_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: interest_career_dimensions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -967,6 +1116,117 @@ ALTER TABLE public.interest_career_scales ALTER COLUMN id ADD GENERATED ALWAYS A
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: invoice_purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.invoice_purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_id bigint,
+    invoice_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: invoice_purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.invoice_purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.invoice_purchased_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: invoice_test_payments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.invoice_test_payments (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    invoice_id bigint,
+    test_payment_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: invoice_test_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.invoice_test_payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.invoice_test_payments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: invoices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.invoices (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    transaction_number text,
+    expired_at timestamp(0) with time zone NOT NULL,
+    due_date timestamp(0) with time zone NOT NULL,
+    active_date timestamp(0) with time zone NOT NULL,
+    amount numeric(30,20),
+    description text,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    status character varying(255),
+    transaction_code text,
+    type character varying(255) DEFAULT 'online'::character varying NOT NULL,
+    payment_method character varying(255),
+    virtual_account character varying(255),
+    bill_id text,
+    batch_id character varying(255),
+    CONSTRAINT invoices_status_check CHECK (((status)::text = ANY ((ARRAY['provisioned'::character varying, 'expired'::character varying, 'deleted'::character varying, 'paid'::character varying])::text[]))),
+    CONSTRAINT invoices_type_check CHECK (((type)::text = ANY ((ARRAY['online'::character varying, 'offline'::character varying])::text[])))
+);
+
+
+--
+-- Name: invoices_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.invoices_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: invoices_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.invoices_id_seq OWNED BY public.invoices.id;
 
 
 --
@@ -1235,7 +1495,7 @@ CREATE TABLE public.measuring_instruments (
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
     status character varying(255) DEFAULT 'Completed'::character varying NOT NULL,
-    CONSTRAINT measuring_instruments_status_check CHECK (((status)::text = ANY ((ARRAY['Draft'::character varying, 'Completed'::character varying])::text[])))
+    CONSTRAINT measuring_instruments_status_check CHECK (((status)::text = ANY (ARRAY[('Draft'::character varying)::text, ('Completed'::character varying)::text])))
 );
 
 
@@ -1411,6 +1671,122 @@ ALTER TABLE public.nature_outdoor_norms ALTER COLUMN id ADD GENERATED ALWAYS AS 
 
 
 --
+-- Name: package_test_users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.package_test_users (
+    id bigint NOT NULL,
+    package_test_id bigint,
+    user_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    is_favorite boolean DEFAULT false NOT NULL,
+    duration integer,
+    deleted_at timestamp(0) without time zone,
+    app_id character varying(15) NOT NULL
+);
+
+
+--
+-- Name: package_test_users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.package_test_users ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.package_test_users_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: participant_purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.participant_purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    participant_test_id bigint,
+    company_id bigint,
+    purchased_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    start_date timestamp(0) without time zone,
+    end_date timestamp(0) without time zone,
+    subtests jsonb,
+    status character varying(255) DEFAULT 'available on condition'::character varying,
+    actual_start_date timestamp(0) without time zone,
+    actual_end_date timestamp(0) without time zone,
+    voucher_status character varying(255),
+    voucher_code character varying(255),
+    CONSTRAINT participant_purchased_tests_status_check CHECK (((status)::text = ANY ((ARRAY['available on condition'::character varying, 'available'::character varying, 'expired'::character varying, 'done'::character varying])::text[]))),
+    CONSTRAINT participant_purchased_tests_voucher_status_check CHECK (((voucher_status)::text = ANY ((ARRAY['active'::character varying, 'redeemed'::character varying, 'not_redeemed'::character varying, 'expired'::character varying])::text[])))
+);
+
+
+--
+-- Name: participant_purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.participant_purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.participant_purchased_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: participant_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.participant_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    name character varying(255) NOT NULL,
+    email character varying(255) NOT NULL,
+    birthdate timestamp(0) without time zone,
+    birthplace character varying(255),
+    gender character varying(255),
+    address text,
+    province character varying(255),
+    city character varying(255),
+    education character varying(255),
+    major character varying(255),
+    phone_number character varying(20),
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT participant_tests_gender_check CHECK (((gender)::text = ANY ((ARRAY['pria'::character varying, 'wanita'::character varying])::text[])))
+);
+
+
+--
+-- Name: participant_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.participant_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.participant_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: password_reset_tokens; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1418,6 +1794,37 @@ CREATE TABLE public.password_reset_tokens (
     email character varying(255) NOT NULL,
     token character varying(255) NOT NULL,
     created_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: payment_purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.payment_purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_id bigint,
+    test_payment_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: payment_purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.payment_purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.payment_purchased_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
 );
 
 
@@ -1585,7 +1992,8 @@ CREATE TABLE public.project_user_assignments (
     updated_at timestamp(0) without time zone,
     created_by character varying(255),
     updated_by character varying(255),
-    deleted_at timestamp(0) without time zone
+    deleted_at timestamp(0) without time zone,
+    role_permission jsonb
 );
 
 
@@ -1613,13 +2021,13 @@ CREATE TABLE public.projects (
     name text NOT NULL,
     thumbnail text,
     is_collective boolean DEFAULT false NOT NULL,
-    price numeric(30,20) DEFAULT '0'::numeric NOT NULL,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     created_by character varying(255),
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
-    code text
+    code text,
+    target_type character varying(255)
 );
 
 
@@ -1629,6 +2037,130 @@ CREATE TABLE public.projects (
 
 ALTER TABLE public.projects ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.projects_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: purchased_test_users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.purchased_test_users (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    user_id bigint,
+    purchased_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    start_date timestamp(0) without time zone,
+    end_date timestamp(0) without time zone,
+    subtests jsonb,
+    status character varying(255) DEFAULT 'available on condition'::character varying,
+    actual_start_date timestamp(0) without time zone,
+    actual_end_date timestamp(0) without time zone,
+    voucher_status character varying(255),
+    voucher_code character varying(255),
+    CONSTRAINT purchased_test_users_status_check CHECK (((status)::text = ANY ((ARRAY['available on condition'::character varying, 'available'::character varying, 'expired'::character varying, 'done'::character varying])::text[]))),
+    CONSTRAINT purchased_test_users_voucher_status_check CHECK (((voucher_status)::text = ANY ((ARRAY['active'::character varying, 'redeemed'::character varying, 'not_redeemed'::character varying, 'expired'::character varying])::text[])))
+);
+
+
+--
+-- Name: purchased_test_users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.purchased_test_users ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.purchased_test_users_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: purchased_test_vouchers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.purchased_test_vouchers (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_id bigint,
+    voucher_id bigint,
+    voucher_status character varying(255) DEFAULT 'active'::character varying NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    CONSTRAINT purchased_test_vouchers_voucher_status_check CHECK (((voucher_status)::text = ANY ((ARRAY['active'::character varying, 'redeemed'::character varying, 'not_redeemed'::character varying, 'expired'::character varying])::text[])))
+);
+
+
+--
+-- Name: purchased_test_vouchers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.purchased_test_vouchers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.purchased_test_vouchers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    name character varying(255) NOT NULL,
+    code character varying(255) NOT NULL,
+    description text NOT NULL,
+    type character varying(255) NOT NULL,
+    duration integer NOT NULL,
+    total_score integer NOT NULL,
+    total_price numeric(30,20) NOT NULL,
+    thumbnail text NOT NULL,
+    is_use_camera boolean NOT NULL,
+    is_use_automatic_assessment boolean NOT NULL,
+    is_show_test_result boolean NOT NULL,
+    quantity integer DEFAULT 1 NOT NULL,
+    start_date timestamp(0) without time zone NOT NULL,
+    end_date timestamp(0) without time zone NOT NULL,
+    shift character varying(255) NOT NULL,
+    category_name character varying(255) NOT NULL,
+    subtests jsonb NOT NULL,
+    status character varying(255) DEFAULT 'available on condition'::character varying NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    package_test_id bigint,
+    CONSTRAINT purchased_tests_status_check CHECK (((status)::text = ANY ((ARRAY['available on condition'::character varying, 'available'::character varying, 'expired'::character varying])::text[]))),
+    CONSTRAINT purchased_tests_type_check CHECK (((type)::text = ANY ((ARRAY['online'::character varying, 'offline'::character varying])::text[])))
+);
+
+
+--
+-- Name: purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.purchased_tests_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1743,7 +2275,10 @@ CREATE TABLE public.question_categories (
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     deleted_at timestamp(0) without time zone,
     type character varying(255) NOT NULL,
-    CONSTRAINT question_categories_type_check CHECK (((type)::text = ANY ((ARRAY['Pilihan Ganda'::character varying, 'Pilihan Ganda Bacaan'::character varying, 'Essay'::character varying, 'Most-Least'::character varying, 'Skala Likert'::character varying])::text[])))
+    sample_question_choices jsonb,
+    sample_question_literature_title text,
+    sample_question_literature_content text,
+    CONSTRAINT question_categories_type_check CHECK (((type)::text = ANY (ARRAY[('Pilihan Ganda'::character varying)::text, ('Pilihan Ganda Bacaan'::character varying)::text, ('Essay'::character varying)::text, ('Most-Least'::character varying)::text, ('Skala Likert'::character varying)::text])))
 );
 
 
@@ -1781,6 +2316,7 @@ CREATE TABLE public.questions (
     updated_by character varying(255) DEFAULT 'SMARTI admin'::character varying NOT NULL,
     code text,
     section character varying(255),
+    settings jsonb,
     CONSTRAINT questions_level_check CHECK (((level)::text = ANY (ARRAY[('easy'::character varying)::text, ('medium'::character varying)::text, ('hard'::character varying)::text])))
 );
 
@@ -1856,7 +2392,7 @@ CREATE TABLE public.roles (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     area character varying(255) DEFAULT 'apps'::character varying NOT NULL,
-    CONSTRAINT roles_area_check CHECK (((area)::text = ANY ((ARRAY['apps'::character varying, 'projects'::character varying])::text[])))
+    CONSTRAINT roles_area_check CHECK (((area)::text = ANY (ARRAY[('apps'::character varying)::text, ('projects'::character varying)::text])))
 );
 
 
@@ -1880,10 +2416,72 @@ ALTER SEQUENCE public.roles_id_seq OWNED BY public.roles.id;
 
 
 --
--- Name: scheduled_test_assigments; Type: TABLE; Schema: public; Owner: -
+-- Name: scheduled_package_tests; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.scheduled_test_assigments (
+CREATE TABLE public.scheduled_package_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    scheduled_test_id bigint,
+    test_package_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: scheduled_package_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.scheduled_package_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.scheduled_package_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: scheduled_purchased_tests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.scheduled_purchased_tests (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    scheduled_test_id bigint,
+    purchased_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: scheduled_purchased_tests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.scheduled_purchased_tests ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.scheduled_purchased_tests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: scheduled_test_assignments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.scheduled_test_assignments (
     id bigint NOT NULL,
     app_id character varying(15) NOT NULL,
     test_id bigint,
@@ -1900,8 +2498,40 @@ CREATE TABLE public.scheduled_test_assigments (
 -- Name: scheduled_test_assigments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.scheduled_test_assigments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+ALTER TABLE public.scheduled_test_assignments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.scheduled_test_assigments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: scheduled_test_users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.scheduled_test_users (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    user_id bigint,
+    scheduled_test_id bigint,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    is_favorite boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: scheduled_test_users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.scheduled_test_users ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.scheduled_test_users_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1927,12 +2557,8 @@ CREATE TABLE public.scheduled_tests (
     created_by character varying(255) DEFAULT 'psychologyuiteams@mail.com'::character varying NOT NULL,
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
-    name character varying(255),
-    number_of_questions integer,
-    duration integer,
-    description text,
     code text,
-    thumbnail text,
+    duration integer,
     CONSTRAINT scheduled_tests_pricing_category_check CHECK (((pricing_category)::text = ANY (ARRAY[('free'::character varying)::text, ('paid'::character varying)::text])))
 );
 
@@ -2286,6 +2912,111 @@ ALTER TABLE public.test_components ALTER COLUMN id ADD GENERATED ALWAYS AS IDENT
 
 
 --
+-- Name: test_feedback; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.test_feedback (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    purchased_test_user_id bigint,
+    test_instruction_rating integer,
+    is_have_technical_problems boolean DEFAULT false,
+    technical_problems jsonb,
+    addition_technical_problems text,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    participant_purchased_tests_id bigint
+);
+
+
+--
+-- Name: test_feedback_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.test_feedback ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.test_feedback_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: test_packages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.test_packages (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    thumbnail text,
+    name character varying(255),
+    description text,
+    price numeric(30,20) NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: test_packages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.test_packages ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.test_packages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: test_payments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.test_payments (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    invoice_id bigint,
+    transaction_date timestamp(0) with time zone NOT NULL,
+    transaction_id text,
+    payment_method character varying(255),
+    virtual_account_number character varying(255),
+    amount numeric(30,20),
+    payment_date timestamp(0) with time zone NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone,
+    ref_number character varying(255)
+);
+
+
+--
+-- Name: test_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.test_payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.test_payments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: tests; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2360,6 +3091,7 @@ CREATE TABLE public.users (
     updated_by character varying(255),
     deleted_at timestamp(0) without time zone,
     occupation character varying(255),
+    code character varying(255),
     CONSTRAINT users_gender_check CHECK (((gender)::text = ANY (ARRAY[('pria'::character varying)::text, ('wanita'::character varying)::text]))),
     CONSTRAINT users_type_check CHECK (((type)::text = ANY (ARRAY[('company'::character varying)::text, ('individual'::character varying)::text, ('practitioner'::character varying)::text])))
 );
@@ -2416,6 +3148,38 @@ ALTER TABLE public.visualization_norms ALTER COLUMN id ADD GENERATED ALWAYS AS I
 
 
 --
+-- Name: vouchers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.vouchers (
+    id bigint NOT NULL,
+    app_id character varying(15) NOT NULL,
+    code character varying(6) NOT NULL,
+    quantity integer NOT NULL,
+    expired_at timestamp(0) without time zone NOT NULL,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    created_by character varying(255),
+    updated_by character varying(255),
+    deleted_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: vouchers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.vouchers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.vouchers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: working_memory_norms; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2456,6 +3220,13 @@ ALTER TABLE public.working_memory_norms ALTER COLUMN id ADD GENERATED ALWAYS AS 
 --
 
 ALTER TABLE ONLY public.failed_jobs ALTER COLUMN id SET DEFAULT nextval('public.failed_jobs_id_seq'::regclass);
+
+
+--
+-- Name: invoices id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoices ALTER COLUMN id SET DEFAULT nextval('public.invoices_id_seq'::regclass);
 
 
 --
@@ -2567,6 +3338,22 @@ ALTER TABLE ONLY public.cache
 
 
 --
+-- Name: career_interest_test_results career_interest_test_results_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.career_interest_test_results
+    ADD CONSTRAINT career_interest_test_results_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: career_interest_test_results career_interest_test_results_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.career_interest_test_results
+    ADD CONSTRAINT career_interest_test_results_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: companies companies_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2607,6 +3394,22 @@ ALTER TABLE ONLY public.company_project_assignments
 
 
 --
+-- Name: company_purchased_tests company_purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_purchased_tests
+    ADD CONSTRAINT company_purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: company_purchased_tests company_purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_purchased_tests
+    ADD CONSTRAINT company_purchased_tests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: company_scheduled_tests company_scheduled_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2620,6 +3423,22 @@ ALTER TABLE ONLY public.company_scheduled_tests
 
 ALTER TABLE ONLY public.company_scheduled_tests
     ADD CONSTRAINT company_scheduled_tests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: company_test_packages company_test_packages_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_test_packages
+    ADD CONSTRAINT company_test_packages_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: company_test_packages company_test_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_test_packages
+    ADD CONSTRAINT company_test_packages_pkey PRIMARY KEY (id);
 
 
 --
@@ -2783,6 +3602,22 @@ ALTER TABLE ONLY public.intelligence_interpretations
 
 
 --
+-- Name: intelligence_test_results intelligence_test_results_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.intelligence_test_results
+    ADD CONSTRAINT intelligence_test_results_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: intelligence_test_results intelligence_test_results_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.intelligence_test_results
+    ADD CONSTRAINT intelligence_test_results_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: interest_career_dimensions interest_career_dimensions_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2812,6 +3647,54 @@ ALTER TABLE ONLY public.interest_career_scales
 
 ALTER TABLE ONLY public.interest_career_scales
     ADD CONSTRAINT interest_career_scales_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: invoice_purchased_tests invoice_purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_purchased_tests
+    ADD CONSTRAINT invoice_purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: invoice_purchased_tests invoice_purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_purchased_tests
+    ADD CONSTRAINT invoice_purchased_tests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: invoice_test_payments invoice_test_payments_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_test_payments
+    ADD CONSTRAINT invoice_test_payments_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: invoice_test_payments invoice_test_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_test_payments
+    ADD CONSTRAINT invoice_test_payments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: invoices invoices_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoices
+    ADD CONSTRAINT invoices_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: invoices invoices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoices
+    ADD CONSTRAINT invoices_pkey PRIMARY KEY (id);
 
 
 --
@@ -2983,11 +3866,83 @@ ALTER TABLE ONLY public.nature_outdoor_norms
 
 
 --
+-- Name: package_test_users package_test_users_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.package_test_users
+    ADD CONSTRAINT package_test_users_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: package_test_users package_test_users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.package_test_users
+    ADD CONSTRAINT package_test_users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: participant_purchased_tests participant_purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_purchased_tests
+    ADD CONSTRAINT participant_purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: participant_purchased_tests participant_purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_purchased_tests
+    ADD CONSTRAINT participant_purchased_tests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: participant_tests participant_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_tests
+    ADD CONSTRAINT participant_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: participant_tests participant_tests_email_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_tests
+    ADD CONSTRAINT participant_tests_email_unique UNIQUE (email);
+
+
+--
+-- Name: participant_tests participant_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_tests
+    ADD CONSTRAINT participant_tests_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: password_reset_tokens password_reset_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.password_reset_tokens
     ADD CONSTRAINT password_reset_tokens_pkey PRIMARY KEY (email);
+
+
+--
+-- Name: payment_purchased_tests payment_purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment_purchased_tests
+    ADD CONSTRAINT payment_purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: payment_purchased_tests payment_purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment_purchased_tests
+    ADD CONSTRAINT payment_purchased_tests_pkey PRIMARY KEY (id);
 
 
 --
@@ -3084,6 +4039,54 @@ ALTER TABLE ONLY public.projects
 
 ALTER TABLE ONLY public.projects
     ADD CONSTRAINT projects_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: purchased_test_users purchased_test_users_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_users
+    ADD CONSTRAINT purchased_test_users_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: purchased_test_users purchased_test_users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_users
+    ADD CONSTRAINT purchased_test_users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: purchased_test_vouchers purchased_test_vouchers_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_vouchers
+    ADD CONSTRAINT purchased_test_vouchers_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: purchased_test_vouchers purchased_test_vouchers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_vouchers
+    ADD CONSTRAINT purchased_test_vouchers_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: purchased_tests purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_tests
+    ADD CONSTRAINT purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: purchased_tests purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_tests
+    ADD CONSTRAINT purchased_tests_pkey PRIMARY KEY (id);
 
 
 --
@@ -3191,19 +4194,67 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- Name: scheduled_test_assigments scheduled_test_assigments_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: scheduled_package_tests scheduled_package_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.scheduled_test_assigments
+ALTER TABLE ONLY public.scheduled_package_tests
+    ADD CONSTRAINT scheduled_package_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: scheduled_package_tests scheduled_package_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_package_tests
+    ADD CONSTRAINT scheduled_package_tests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: scheduled_purchased_tests scheduled_purchased_tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_purchased_tests
+    ADD CONSTRAINT scheduled_purchased_tests_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: scheduled_purchased_tests scheduled_purchased_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_purchased_tests
+    ADD CONSTRAINT scheduled_purchased_tests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: scheduled_test_assignments scheduled_test_assigments_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assignments
     ADD CONSTRAINT scheduled_test_assigments_app_id_unique UNIQUE (app_id);
 
 
 --
--- Name: scheduled_test_assigments scheduled_test_assigments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: scheduled_test_assignments scheduled_test_assigments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.scheduled_test_assigments
+ALTER TABLE ONLY public.scheduled_test_assignments
     ADD CONSTRAINT scheduled_test_assigments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: scheduled_test_users scheduled_test_users_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_users
+    ADD CONSTRAINT scheduled_test_users_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: scheduled_test_users scheduled_test_users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_users
+    ADD CONSTRAINT scheduled_test_users_pkey PRIMARY KEY (id);
 
 
 --
@@ -3359,6 +4410,54 @@ ALTER TABLE ONLY public.test_components
 
 
 --
+-- Name: test_feedback test_feedback_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_feedback
+    ADD CONSTRAINT test_feedback_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: test_feedback test_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_feedback
+    ADD CONSTRAINT test_feedback_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: test_packages test_packages_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_packages
+    ADD CONSTRAINT test_packages_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: test_packages test_packages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_packages
+    ADD CONSTRAINT test_packages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: test_payments test_payments_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_payments
+    ADD CONSTRAINT test_payments_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: test_payments test_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_payments
+    ADD CONSTRAINT test_payments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: tests tests_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3423,6 +4522,30 @@ ALTER TABLE ONLY public.visualization_norms
 
 
 --
+-- Name: vouchers vouchers_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vouchers
+    ADD CONSTRAINT vouchers_app_id_unique UNIQUE (app_id);
+
+
+--
+-- Name: vouchers vouchers_code_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vouchers
+    ADD CONSTRAINT vouchers_code_unique UNIQUE (code);
+
+
+--
+-- Name: vouchers vouchers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vouchers
+    ADD CONSTRAINT vouchers_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: working_memory_norms working_memory_norms_app_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3474,6 +4597,22 @@ CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id);
 
 
 --
+-- Name: career_interest_test_results career_interest_test_results_participant_purchased_tests_id_for; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.career_interest_test_results
+    ADD CONSTRAINT career_interest_test_results_participant_purchased_tests_id_for FOREIGN KEY (participant_purchased_tests_id) REFERENCES public.participant_purchased_tests(id);
+
+
+--
+-- Name: career_interest_test_results career_interest_test_results_purchased_test_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.career_interest_test_results
+    ADD CONSTRAINT career_interest_test_results_purchased_test_user_id_foreign FOREIGN KEY (purchased_test_user_id) REFERENCES public.purchased_test_users(id);
+
+
+--
 -- Name: company_project_assignments company_project_assignments_company_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3487,6 +4626,22 @@ ALTER TABLE ONLY public.company_project_assignments
 
 ALTER TABLE ONLY public.company_project_assignments
     ADD CONSTRAINT company_project_assignments_project_id_foreign FOREIGN KEY (project_id) REFERENCES public.projects(id);
+
+
+--
+-- Name: company_purchased_tests company_purchased_tests_company_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_purchased_tests
+    ADD CONSTRAINT company_purchased_tests_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+
+
+--
+-- Name: company_purchased_tests company_purchased_tests_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_purchased_tests
+    ADD CONSTRAINT company_purchased_tests_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
 
 
 --
@@ -3506,11 +4661,75 @@ ALTER TABLE ONLY public.company_scheduled_tests
 
 
 --
+-- Name: company_test_packages company_test_packages_company_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_test_packages
+    ADD CONSTRAINT company_test_packages_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+
+
+--
+-- Name: company_test_packages company_test_packages_test_package_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_test_packages
+    ADD CONSTRAINT company_test_packages_test_package_id_foreign FOREIGN KEY (package_test_id) REFERENCES public.test_packages(id);
+
+
+--
+-- Name: intelligence_test_results intelligence_test_results_participant_purchased_tests_id_foreig; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.intelligence_test_results
+    ADD CONSTRAINT intelligence_test_results_participant_purchased_tests_id_foreig FOREIGN KEY (participant_purchased_tests_id) REFERENCES public.participant_purchased_tests(id);
+
+
+--
+-- Name: intelligence_test_results intelligence_test_results_purchased_test_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.intelligence_test_results
+    ADD CONSTRAINT intelligence_test_results_purchased_test_user_id_foreign FOREIGN KEY (purchased_test_user_id) REFERENCES public.purchased_test_users(id);
+
+
+--
 -- Name: interest_career_scales interest_career_scales_interest_career_dimension_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.interest_career_scales
     ADD CONSTRAINT interest_career_scales_interest_career_dimension_id_foreign FOREIGN KEY (interest_career_dimension_id) REFERENCES public.interest_career_dimensions(id);
+
+
+--
+-- Name: invoice_purchased_tests invoice_purchased_tests_invoice_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_purchased_tests
+    ADD CONSTRAINT invoice_purchased_tests_invoice_id_foreign FOREIGN KEY (invoice_id) REFERENCES public.invoices(id);
+
+
+--
+-- Name: invoice_purchased_tests invoice_purchased_tests_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_purchased_tests
+    ADD CONSTRAINT invoice_purchased_tests_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: invoice_test_payments invoice_test_payments_invoice_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_test_payments
+    ADD CONSTRAINT invoice_test_payments_invoice_id_foreign FOREIGN KEY (invoice_id) REFERENCES public.invoices(id);
+
+
+--
+-- Name: invoice_test_payments invoice_test_payments_test_payment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invoice_test_payments
+    ADD CONSTRAINT invoice_test_payments_test_payment_id_foreign FOREIGN KEY (test_payment_id) REFERENCES public.test_payments(id);
 
 
 --
@@ -3570,6 +4789,62 @@ ALTER TABLE ONLY public.model_has_roles
 
 
 --
+-- Name: package_test_users package_test_users_package_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.package_test_users
+    ADD CONSTRAINT package_test_users_package_test_id_foreign FOREIGN KEY (package_test_id) REFERENCES public.test_packages(id);
+
+
+--
+-- Name: package_test_users package_test_users_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.package_test_users
+    ADD CONSTRAINT package_test_users_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: participant_purchased_tests participant_purchased_tests_company_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_purchased_tests
+    ADD CONSTRAINT participant_purchased_tests_company_id_foreign FOREIGN KEY (company_id) REFERENCES public.companies(id);
+
+
+--
+-- Name: participant_purchased_tests participant_purchased_tests_participant_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_purchased_tests
+    ADD CONSTRAINT participant_purchased_tests_participant_test_id_foreign FOREIGN KEY (participant_test_id) REFERENCES public.participant_tests(id);
+
+
+--
+-- Name: participant_purchased_tests participant_purchased_tests_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.participant_purchased_tests
+    ADD CONSTRAINT participant_purchased_tests_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: payment_purchased_tests payment_purchased_tests_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment_purchased_tests
+    ADD CONSTRAINT payment_purchased_tests_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: payment_purchased_tests payment_purchased_tests_test_payment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.payment_purchased_tests
+    ADD CONSTRAINT payment_purchased_tests_test_payment_id_foreign FOREIGN KEY (test_payment_id) REFERENCES public.test_payments(id);
+
+
+--
 -- Name: project_scheduled_test_assignments project_scheduled_test_assignments_project_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3599,6 +4874,46 @@ ALTER TABLE ONLY public.project_user_assignments
 
 ALTER TABLE ONLY public.project_user_assignments
     ADD CONSTRAINT project_user_assignments_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: purchased_test_users purchased_test_users_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_users
+    ADD CONSTRAINT purchased_test_users_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: purchased_test_users purchased_test_users_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_users
+    ADD CONSTRAINT purchased_test_users_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: purchased_test_vouchers purchased_test_vouchers_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_vouchers
+    ADD CONSTRAINT purchased_test_vouchers_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: purchased_test_vouchers purchased_test_vouchers_voucher_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_test_vouchers
+    ADD CONSTRAINT purchased_test_vouchers_voucher_id_foreign FOREIGN KEY (voucher_id) REFERENCES public.vouchers(id);
+
+
+--
+-- Name: purchased_tests purchased_tests_package_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.purchased_tests
+    ADD CONSTRAINT purchased_tests_package_test_id_foreign FOREIGN KEY (package_test_id) REFERENCES public.test_packages(id);
 
 
 --
@@ -3634,19 +4949,67 @@ ALTER TABLE ONLY public.role_has_permissions
 
 
 --
--- Name: scheduled_test_assigments scheduled_test_assigments_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: scheduled_package_tests scheduled_package_tests_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.scheduled_test_assigments
+ALTER TABLE ONLY public.scheduled_package_tests
+    ADD CONSTRAINT scheduled_package_tests_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
+
+
+--
+-- Name: scheduled_package_tests scheduled_package_tests_test_package_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_package_tests
+    ADD CONSTRAINT scheduled_package_tests_test_package_id_foreign FOREIGN KEY (test_package_id) REFERENCES public.test_packages(id);
+
+
+--
+-- Name: scheduled_purchased_tests scheduled_purchased_tests_purchased_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_purchased_tests
+    ADD CONSTRAINT scheduled_purchased_tests_purchased_test_id_foreign FOREIGN KEY (purchased_test_id) REFERENCES public.purchased_tests(id);
+
+
+--
+-- Name: scheduled_purchased_tests scheduled_purchased_tests_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_purchased_tests
+    ADD CONSTRAINT scheduled_purchased_tests_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
+
+
+--
+-- Name: scheduled_test_assignments scheduled_test_assigments_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_assignments
     ADD CONSTRAINT scheduled_test_assigments_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
 
 
 --
--- Name: scheduled_test_assigments scheduled_test_assigments_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: scheduled_test_assignments scheduled_test_assigments_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.scheduled_test_assigments
+ALTER TABLE ONLY public.scheduled_test_assignments
     ADD CONSTRAINT scheduled_test_assigments_test_id_foreign FOREIGN KEY (test_id) REFERENCES public.tests(id);
+
+
+--
+-- Name: scheduled_test_users scheduled_test_users_scheduled_test_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_users
+    ADD CONSTRAINT scheduled_test_users_scheduled_test_id_foreign FOREIGN KEY (scheduled_test_id) REFERENCES public.scheduled_tests(id);
+
+
+--
+-- Name: scheduled_test_users scheduled_test_users_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scheduled_test_users
+    ADD CONSTRAINT scheduled_test_users_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -3690,6 +5053,30 @@ ALTER TABLE ONLY public.test_category_assignments
 
 
 --
+-- Name: test_feedback test_feedback_participant_purchased_tests_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_feedback
+    ADD CONSTRAINT test_feedback_participant_purchased_tests_id_foreign FOREIGN KEY (participant_purchased_tests_id) REFERENCES public.participant_purchased_tests(id);
+
+
+--
+-- Name: test_feedback test_feedback_purchased_test_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_feedback
+    ADD CONSTRAINT test_feedback_purchased_test_user_id_foreign FOREIGN KEY (purchased_test_user_id) REFERENCES public.purchased_test_users(id);
+
+
+--
+-- Name: test_payments test_payments_invoice_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.test_payments
+    ADD CONSTRAINT test_payments_invoice_id_foreign FOREIGN KEY (invoice_id) REFERENCES public.invoices(id);
+
+
+--
 -- Name: tests tests_test_category_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3713,8 +5100,8 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 16.3 (Postgres.app)
--- Dumped by pg_dump version 16.3 (Postgres.app)
+-- Dumped from database version 16.6 (Postgres.app)
+-- Dumped by pg_dump version 16.6 (Postgres.app)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -3808,6 +5195,74 @@ COPY public.migrations (id, migration, batch) FROM stdin;
 76	2024_10_27_055413_change_column_scheduled_test	5
 77	2024_10_27_081028_add_new_column_in_table_roles	6
 79	2024_10_27_082552_add_new_column_in_table_measuring_instruments	7
+104	2024_10_31_070018_add_table_vouchers	8
+105	2024_10_31_072207_add_table_participant_tests	8
+106	2024_10_31_083407_add_table_purchased_tests	8
+107	2024_10_31_083426_add_table_company_purchased_tests	8
+108	2024_10_31_090427_add_table_purchased_test_users	8
+109	2024_10_31_092159_add_table_participant_purchased_tests	8
+110	2024_11_03_060936_remove_column_price_in_table_projects	8
+111	2024_11_03_061253_add_table_test_packages	8
+112	2024_11_03_061810_add_foreign_key_package_in_scheduled_tests	8
+113	2024_11_03_074935_change_table_scheduled_test_assigments	8
+114	2024_11_03_084627_add_table_scheduled_test_users	8
+115	2024_11_03_092926_change_table_scheduled_tests	8
+116	2024_11_04_003520_change_table_pivot_scheduled_tests	8
+117	2024_11_04_003846_add_table_scheduled_purchased_tests	8
+118	2024_11_04_004358_remove_column_scheduled_test_id	8
+119	2024_11_04_005059_remove_foreign_key_voucher_id	8
+120	2024_11_04_010432_add_pivot_table_purchased_test_vouchers	8
+121	2024_11_04_010635_remove_voucher_status	8
+122	2024_11_05_020226_add_new_column_on_intermediate_purchased_tests	8
+123	2024_11_06_043432_add_new_column_on_intermediate_purchased_test_users	8
+124	2024_11_06_060522_add_table_intelligence_test_results	8
+125	2024_11_06_082022_remove_parent_id_on_purchased_tests	8
+126	2024_11_06_145455_add_column_interpretation_on_intelligence_test_results	8
+128	2024_11_12_022404_add_table_career_interest_test_results	9
+129	2024_11_14_013440_add_new_column_on_intermediate_participant_purchased_tests	10
+130	2024_11_15_055636_add_table_test_feedback	11
+131	2024_12_05_041324_add_column_setting_on_questions	12
+132	2024_12_18_090340_add_column_code_on_companies	13
+133	2024_12_18_134130_add_column_code_on_users	14
+134	2024_12_19_075523_create_invoices	15
+135	2024_12_19_075546_create_test_payments	15
+136	2024_12_20_033929_add_foreign_key_in_test_payments	16
+137	2024_12_24_062923_add_column_status_on_invoices	17
+138	2024_12_24_092243_add_column_transaction_code_on_invoices	18
+139	2024_12_28_133242_add_column_role_permission_on_project_user_assignment	19
+140	2025_01_03_013249_add_column_interpretation_detai_on_intelligence_test_results	20
+141	2025_01_03_062324_add_column_target_type_on_projects	21
+145	2025_01_03_073803_create_column_user_type_on_project_user_assignments	22
+146	2025_01_04_093423_remove_column_user_type	23
+147	2025_01_07_100123_add_company_test_packages	24
+148	2025_01_07_110557_rename_column_on_company_test_packages	25
+149	2025_01_07_140455_add_column_duration_on_scheduled_test	26
+150	2025_01_08_033534_add_package_test_users	27
+151	2025_01_08_050708_add_column_app_id_on_package__test_users	28
+158	2025_01_09_125433_add_new_column_on_question_categories	29
+160	2025_01_10_064636_add_new_column_voucher_status	30
+161	2025_01_11_064226_add_new_column_intelligence_test_results	31
+162	2025_01_11_064615_add_new_column_career_interest_results	32
+163	2025_01_11_064920_add_new_column_test_feedback	33
+167	2025_01_13_033214_add_new_column_invoices	34
+168	2025_01_13_040715_modify_column_on_invoices	34
+169	2025_01_13_043857_add_foreign_key_in_invoices	35
+170	2025_01_13_101342_change_table_test_payments	36
+171	2025_01_14_023639_add_column_ref_number_in_test_payment	37
+172	2025_01_14_031921_add_foreign_key_in_purchased_tests	38
+179	2025_01_14_130017_add_foreign_key_in_invoices	39
+180	2025_01_15_033905_add_foreign_key_in_test_payments	39
+181	2025_01_16_014321_modify_foreign_key_invoices_test_payments	40
+182	2025_01_20_023310_add_new_column_purchased_test_user_participants	41
+187	2025_01_20_075546_add_new_column_on_invoices	42
+188	2025_01_20_091634_add_new_column_on_invoices	43
+189	2025_01_23_072746_modify_table_invoices	44
+190	2025_01_23_073210_add_table_invoice_purchased_tests	45
+191	2025_01_23_074109_add_table_payment_purchased_tests	46
+192	2025_01_23_074523_modify_table_test_payments	47
+194	2025_01_23_075459_add_table_invoice_payments	48
+195	2025_01_26_025717_modify_table_scheduled_test	49
+197	2025_01_26_033305_add_table_scheduled_package_tests	50
 \.
 
 
@@ -3815,7 +5270,7 @@ COPY public.migrations (id, migration, batch) FROM stdin;
 -- Name: migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.migrations_id_seq', 79, true);
+SELECT pg_catalog.setval('public.migrations_id_seq', 197, true);
 
 
 --

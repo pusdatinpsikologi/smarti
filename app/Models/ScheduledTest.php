@@ -57,8 +57,10 @@ class ScheduledTest extends Model
             ->withTimestamps();
     }
 
-    public function testPackages(): BelongsTo
+    public function testPackages(): BelongsToMany
     {
-        return $this->belongsTo(TestPackage::class, 'package_test_id');
+        return $this->belongsToMany(TestPackage::class, 'scheduled_package_tests')
+            ->using(ScheduledPackageTest::class)
+            ->withTimestamps();
     }
 }
