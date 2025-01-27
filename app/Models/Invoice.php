@@ -34,6 +34,7 @@ class Invoice extends Model
         'batch_id',
         'payment_method',
         'status',
+        'type',
         'virtual_account',
         'bill_id',
         'user_type',

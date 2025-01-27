@@ -13,12 +13,9 @@ class CreateInvoice
         public string $active_date,
         public int $amount,
         public string $description,
-        public string $batch_id,
-        public string $payment_method,
-        public string $virtual_account,
-        public string $bill_id,
-        public string $user_type,
-        public ?array $purchased_test_id_list = null
-    ) {
-    }
+        public ?string $batch_id = null,
+        public ?string $payment_method = null,
+        public ?string $virtual_account = null,
+        public ?string $bill_id = null,
+    ) {}
 }

@@ -14,6 +14,7 @@ class TestPaymentService
 {
     private $dateService;
     private $randomizeService;
+    private $userPermissionServices;
     /**
      * Create a new class instance.
      */
@@ -21,12 +22,13 @@ class TestPaymentService
     {
         $this->dateService = new DateService();
         $this->randomizeService = new RandomizeService();
+        $this->userPermissionServices = new UserPermissionsService();
     }
 
     public function buyScheduledTest(string $merchant_name, int $amount, $test_name, $payment_method)
     {
         $user = Auth::user();
-        $company_id = $user->company_id;
+        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
 
         $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
         $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
@@ -35,219 +37,134 @@ class TestPaymentService
 
         $participant_idn_system_response = $this->checkBill($user->code);
 
-        // ================ UNTUK USER B2B ================
-        if ($company_id !== null) {
-            // kalo data partisipan tes belum ada di IDN system, bikin data student & tagihan baru
-            if ($participant_idn_system_response['status'] === 'failed') {
-                $new_student_and_bill_response_company = $this->createNewStudentAndBill(
-                    $user,
+        // kalo data partisipan tes belum ada di IDN system, bikin data student & tagihan baru
+        if ($participant_idn_system_response['status'] === 'failed') {
+            $new_student_and_bill_response_user = $this->createNewStudentAndBill(
+                $user,
+                $expiry_date,
+                $due_date,
+                $active_date,
+                $merchant_name,
+                $amount,
+                $test_name,
+                $batch_id
+            );
+
+            if ($new_student_and_bill_response_user['status'] === 'success') {
+                Log::info('pembelian test berhasil');
+
+                $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
+
+                $invoice_metadata = new CreateInvoice(
                     $expiry_date,
                     $due_date,
                     $active_date,
-                    $merchant_name,
                     $amount,
-                    $test_name,
-                    $batch_id
+                    "Beli $test_name",
+                    'checkout',
+                    $payment_method,
+                    $virtual_account_response['data']['va_number'],
+                    $new_student_and_bill_response_user['data']['data']['bill_component_list'][0],
                 );
+                $new_invoice = $this->createInvoice($invoice_metadata);
 
-                if ($new_student_and_bill_response_company['status'] === 'success') {
-                    Log::info('pembelian test berhasil');
-
-                    $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
-
-                    $invoice_metadata = new CreateInvoice(
-                        $expiry_date,
-                        $due_date,
-                        $active_date,
-                        $amount,
-                        "Beli $test_name",
-                        'checkout',
-                        $payment_method,
-                        $virtual_account_response['data']['va_number'],
-                        $new_student_and_bill_response_company['data']['data']['bill_component_list'][0],
-                        'company'
-                    );
-                    $new_invoice = $this->createInvoice($invoice_metadata);
-
-                    return (object) [
-                        'status' => 'success',
-                        'message' => "$test_name berhasil dibeli",
-                        'invoice_id' => $new_invoice->id,
-                    ];
-                }
-
-                if ($new_student_and_bill_response_company['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', [
-                        'data' => $new_student_and_bill_response_company['data'],
-                    ]);
-
-                    return (object) [
-                        'status' => 'failed',
-                        'message' => "$test_name gagal dibeli",
-                        'data' => $new_student_and_bill_response_company['data'],
-                    ];
-                }
+                return (object) [
+                    'status' => 'success',
+                    'message' => "$test_name berhasil dibeli",
+                    'invoice_id' => $new_invoice->id,
+                ];
             }
 
-            // kalo data partisipan tes sudah ada di IDN system, bikin tagihan baru aja.
-            if ($participant_idn_system_response['status'] === 'success') {
-                $new_bill_response_company = $this->createNewBill(
-                    $user,
-                    $expiry_date,
-                    $due_date,
-                    $active_date,
-                    $merchant_name,
-                    $amount,
-                    $test_name,
-                    $batch_id
-                );
+            if ($new_student_and_bill_response_user['status'] === 'failed') {
+                Log::error('pembelian test tidak berhasil', [
+                    'data' => $new_student_and_bill_response_user['data'],
+                ]);
 
-                if ($new_bill_response_company['status'] === 'success') {
-                    Log::info('pembelian test berhasil');
-
-                    $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
-
-                    $invoice_metadata = new CreateInvoice(
-                        $expiry_date,
-                        $due_date,
-                        $active_date,
-                        $amount,
-                        "Beli $test_name",
-                        $batch_id,
-                        $payment_method,
-                        $virtual_account_response['data']['va_number'],
-                        $new_bill_response_company['data']['data'],
-                        'company'
-                    );
-                    $new_invoice = $this->createInvoice($invoice_metadata);
-
-                    return (object) [
-                        'status' => 'success',
-                        'message' => "$test_name berhasil dibeli",
-                        'invoice_id' => $new_invoice->id,
-                    ];
-                }
-
-                if ($new_bill_response_company['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', [
-                        'data' => $new_bill_response_company['data'],
-                    ]);
-
-                    return (object) [
-                        'status' => 'failed',
-                        'message' => "$test_name gagal dibeli",
-                        'data' => $new_bill_response_company['data'],
-                    ];
-                }
+                return (object) [
+                    'status' => 'failed',
+                    'message' => "$test_name gagal dibeli",
+                    'data' => $new_student_and_bill_response_user['data'],
+                ];
             }
         }
 
-        // ================ UNTUK USER B2C ================
-        if ($company_id === null) {
-            // kalo data partisipan tes belum ada di IDN system, bikin data student & tagihan baru
-            if ($participant_idn_system_response['status'] === 'failed') {
-                $new_student_and_bill_response_user = $this->createNewStudentAndBill(
-                    $user,
+        // kalo data partisipan tes sudah ada di IDN system, bikin tagihan baru aja.
+        if ($participant_idn_system_response['status'] === 'success') {
+            $new_bill_response_user = $this->createNewBill(
+                $user,
+                $expiry_date,
+                $due_date,
+                $active_date,
+                $merchant_name,
+                $amount,
+                $test_name,
+                $batch_id
+            );
+
+            if ($new_bill_response_user['status'] === 'success') {
+                Log::info('pembelian test berhasil');
+
+                $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
+
+                $invoice_metadata = new CreateInvoice(
                     $expiry_date,
                     $due_date,
                     $active_date,
-                    $merchant_name,
                     $amount,
-                    $test_name,
-                    $batch_id
+                    "Beli $test_name",
+                    $batch_id,
+                    $payment_method,
+                    $virtual_account_response['data']['va_number'],
+                    $new_bill_response_user['data']['data'],
                 );
+                $new_invoice = $this->createInvoice($invoice_metadata);
 
-                if ($new_student_and_bill_response_user['status'] === 'success') {
-                    Log::info('pembelian test berhasil');
-
-                    $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
-
-                    $invoice_metadata = new CreateInvoice(
-                        $expiry_date,
-                        $due_date,
-                        $active_date,
-                        $amount,
-                        "Beli $test_name",
-                        'checkout',
-                        $payment_method,
-                        $virtual_account_response['data']['va_number'],
-                        $new_student_and_bill_response_user['data']['data']['bill_component_list'][0],
-                        'independent'
-                    );
-                    $new_invoice = $this->createInvoice($invoice_metadata);
-
-                    return (object) [
-                        'status' => 'success',
-                        'message' => "$test_name berhasil dibeli",
-                        'invoice_id' => $new_invoice->id,
-                    ];
-                }
-
-                if ($new_student_and_bill_response_user['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', [
-                        'data' => $new_student_and_bill_response_user['data'],
-                    ]);
-
-                    return (object) [
-                        'status' => 'failed',
-                        'message' => "$test_name gagal dibeli",
-                        'data' => $new_student_and_bill_response_user['data'],
-                    ];
-                }
+                return (object) [
+                    'status' => 'success',
+                    'message' => "$test_name berhasil dibeli",
+                    'invoice_id' => $new_invoice->id,
+                ];
             }
 
-            // kalo data partisipan tes sudah ada di IDN system, bikin tagihan baru aja.
-            if ($participant_idn_system_response['status'] === 'success') {
-                $new_bill_response_user = $this->createNewBill(
-                    $user,
-                    $expiry_date,
-                    $due_date,
-                    $active_date,
-                    $merchant_name,
-                    $amount,
-                    $test_name,
-                    $batch_id
-                );
+            if ($new_bill_response_user['status'] === 'failed') {
+                Log::error('pembelian test tidak berhasil', [
+                    'data' => $new_bill_response_user['data'],
+                ]);
 
-                if ($new_bill_response_user['status'] === 'success') {
-                    Log::info('pembelian test berhasil');
-
-                    $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
-
-                    $invoice_metadata = new CreateInvoice(
-                        $expiry_date,
-                        $due_date,
-                        $active_date,
-                        $amount,
-                        "Beli $test_name",
-                        $batch_id,
-                        $payment_method,
-                        $virtual_account_response['data']['va_number'],
-                        $new_bill_response_user['data']['data'],
-                        'independent'
-                    );
-                    $new_invoice = $this->createInvoice($invoice_metadata);
-
-                    return (object) [
-                        'status' => 'success',
-                        'message' => "$test_name berhasil dibeli",
-                        'invoice_id' => $new_invoice->id,
-                    ];
-                }
-
-                if ($new_bill_response_user['status'] === 'failed') {
-                    Log::error('pembelian test tidak berhasil', [
-                        'data' => $new_bill_response_user['data'],
-                    ]);
-
-                    return (object) [
-                        'status' => 'failed',
-                        'message' => "$test_name gagal dibeli",
-                        'data' => $new_bill_response_user['data'],
-                    ];
-                }
+                return (object) [
+                    'status' => 'failed',
+                    'message' => "$test_name gagal dibeli",
+                    'data' => $new_bill_response_user['data'],
+                ];
             }
         }
+    }
+
+    public function buyScheduledTestFree(string $test_name)
+    {
+        $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
+        $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
+        $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\T23:59:59\Z');
+
+        $invoice_metadata = new CreateInvoice(
+            $expiry_date,
+            $due_date,
+            $active_date,
+            0,
+            "Beli $test_name",
+            '-',
+            '-',
+            '-',
+            '-',
+        );
+
+        $new_invoice = $this->createInvoice($invoice_metadata);
+
+        return (object) [
+            'status' => 'success',
+            'message' => "$test_name berhasil dibeli",
+            'invoice_id' => $new_invoice->id,
+        ];
     }
 
     public function createNewStudentAndBill(
@@ -489,7 +406,7 @@ class TestPaymentService
 
     public function createInvoice(CreateInvoice $invoice)
     {
-        $new_invoice = Invoice::query()->create([
+        return Invoice::query()->create([
             'transaction_code' => $this->generateTransactionCode(),
             'transaction_number' => $this->generateInvoiceCode(),
             'expired_at' => $invoice->expired_at,
@@ -500,32 +417,32 @@ class TestPaymentService
             'batch_id' => $invoice->batch_id,
             'payment_method' => strtoupper($invoice->payment_method),
             'virtual_account' => $invoice->virtual_account,
-            'status' => 'provisioned',
+            'status' =>  $invoice->amount === 0 ? 'paid' : 'provisioned',
             'bill_id' => $invoice->bill_id,
             'created_by' => Auth::user()->name,
         ]);
-
-        return $new_invoice;
     }
 
     public function getAllCompanyPurchasedTest()
     {
         $company_id = Auth::user()->company_id;
         $user_name = Auth::user()->name;
+        $user_id = Auth::user()->id;
         $company_name = Auth::user()->companies->name;
 
         $test = PurchasedTest::with([
             'companies',
             'invoices',
-            'testPackages.companies',
+            'testPackages.users',
             'testPayments',
-            'scheduledTests.companies'
+            'scheduledTests.users'
         ])
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('company_id', $company_id);
             })
             ->orderBy('created_at', 'desc')
             ->get();
+
 
         if ($test->isNotEmpty()) {
             $list_purchased_test = [];
@@ -536,8 +453,8 @@ class TestPaymentService
                 if ($test_package_parent->isNotEmpty()) {
                     $invoice = $item->invoices->first();
 
-                    $test_package = $item->testPackages->first()->companies->filter(function ($company) use ($company_id) {
-                        return $company->id == $company_id;
+                    $test_package = $item->testPackages->first()->users->filter(function ($user) use ($user_id) {
+                        return $user->id == $user_id;
                     })->values()->first();
 
                     if (!isset($list_purchased_test[$invoice->transaction_code])) {
@@ -590,14 +507,14 @@ class TestPaymentService
                             ];
                         }, $item->subtests),
                         'user_name' => $user_name,
-                        'company_name' => null,
+                        'company_name' => $company_name,
                         'quantity' => $item->quantity,
                         'basic_price' => $item->total_price,
                     ];
                 } else {
                     $purchased_test_invoices = $item->invoices->first();
-                    $company_scheduled_test = $item->scheduledTests->first()->companies->filter(function ($company) use ($company_id) {
-                        return $company->id == $company_id;
+                    $company_scheduled_test = $item->scheduledTests->first()->users->filter(function ($user) use ($user_id) {
+                        return $user->id == $user_id;
                     })->values()->first();
 
                     $purchased_test_user_metadata = (object) [
@@ -793,6 +710,7 @@ class TestPaymentService
 
     public function getLatestCompanyPurchasedTest()
     {
+        return [];
         $company_id = Auth::user()->company_id;
         $user_name = Auth::user()->name;
         $company_name = Auth::user()->companies->name;

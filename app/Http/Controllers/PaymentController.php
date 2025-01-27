@@ -7,7 +7,6 @@ use App\Models\TestPayment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use PDO;
 
 class PaymentController extends Controller
 {
@@ -63,10 +62,10 @@ class PaymentController extends Controller
             $invoice->status = 'paid';
             $invoice->save();
 
-            $new_payment_record->invoices()->attach($invoice->id);
+            $new_payment_record->invoices()->attach($invoice->id, ['created_by' => $request->input('bill_name')]);
 
             foreach ($invoice->purchasedTests->all() as $purchased_test) {
-                $new_payment_record->purchasedTests()->attach($purchased_test->id);
+                $new_payment_record->purchasedTests()->attach($purchased_test->id, ['created_by' => $request->input('bill_name')]);
             }
 
             return $new_payment_record;

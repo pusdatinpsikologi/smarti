@@ -1467,13 +1467,22 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <hr />
                                 <div class="flex w-full flex-1 items-end justify-between">
-                                    <div class="">
-                                        <p class="text-[20px] font-semibold text-blue-ui">
-                                            @currency($scheduled_test->price)
-                                        </p>
-                                        <p class="text-[9px] font-normal italic text-secondary-gray">
-                                            Belum termasuk Ppn 10%
-                                        </p>
+                                    <div>
+                                        @if ($scheduled_test->price === 0)
+                                            <div>
+                                                <s class="text-gray-400">
+                                                    @currency($scheduled_test->price)
+                                                </s>
+                                                <span class="text-black-ui">Gratis</span>
+                                            </div>
+                                        @else
+                                            <p class="text-[20px] font-semibold text-blue-ui">
+                                                @currency($scheduled_test->price)
+                                            </p>
+                                            <p class="text-[9px] font-normal italic text-secondary-gray">
+                                                Belum termasuk Ppn 10%
+                                            </p>
+                                        @endif
                                     </div>
                                     <div
                                         class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"

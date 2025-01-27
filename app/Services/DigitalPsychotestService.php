@@ -153,27 +153,17 @@ class DigitalPsychotestService
             ->all();
     }
 
-    public function getFavoriteTestStatus($user_id, $company_id, $scheduled_test_query)
+    public function getFavoriteTestStatus($user_id, $scheduled_test_query)
     {
-        if ($company_id === null) {
-            return $scheduled_test_query->users->firstWhere('id', $user_id) === null
-                ? false
-                : $scheduled_test_query->users->firstWhere('id', $user_id)->pivot->is_favorite;
-        }
-
-        if ($company_id !== null) {
-            return $scheduled_test_query->companies->firstWhere('id', $company_id) === null
-                ? false
-                : $scheduled_test_query->companies->firstWhere('id', $company_id)->pivot->is_favorite;
-        }
+        return $scheduled_test_query->users->firstWhere('id', $user_id) === null
+            ? false
+            : $scheduled_test_query->users->firstWhere('id', $user_id)->pivot->is_favorite;
     }
 
     public function getTestDetailById($id)
     {
         $user = Auth::user()->id;
-        $company_id = Auth::user()->company_id;
-
-        $scheduled_test_query = ScheduledTest::with(['tests.subtests', 'users', 'companies'])
+        $scheduled_test_query = ScheduledTest::with(['tests.subtests', 'users'])
             ->where('app_id', $id)
             ->first();
 
@@ -190,7 +180,7 @@ class DigitalPsychotestService
             'duration' => $scheduled_test_query->tests->pluck('duration')->first(),
             'price_category' => $scheduled_test_query->pricing_category,
             'subtests' => $this->reOrderSubtest($scheduled_test_query),
-            'is_favorite' => $this->getFavoriteTestStatus($user, $company_id, $scheduled_test_query),
+            'is_favorite' => $this->getFavoriteTestStatus($user, $scheduled_test_query),
         ];
 
         return $scheduled_test;

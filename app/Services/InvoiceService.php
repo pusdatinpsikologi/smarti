@@ -225,6 +225,25 @@ class InvoiceService
         }
     }
 
+    public function getInvoiceWithFreePayment($invoice_id)
+    {
+        $invoice_query = Invoice::with('testPayments')->where('id', $invoice_id)->first();
+
+        $invoice = (object) [
+            'transaction_code' => $invoice_query->transaction_code,
+        ];
+
+        if ($invoice_query->testPayments->last() !== null) {
+            $invoice->amount = $invoice_query->testPayments->last()->invoice->amount ?? null;
+            $invoice->payment_method = $invoice_query->testPayments->last()->payment_method ?? null;
+            $invoice->virtual_account_number = $invoice_query->testPayments->last()->virtual_account_number ?? null;
+            $invoice->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
+            $invoice_query->status = $invoice_query->status;
+        }
+
+        return $invoice;
+    }
+
     public function checkPurchasedTestUserPaymentStatus($test_id)
     {
         $isRoleB2B = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);

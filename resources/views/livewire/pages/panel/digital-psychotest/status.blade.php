@@ -37,7 +37,11 @@ new #[Layout('layouts.app')] class extends Component {
 
         if (Session::has('invoice_id')) {
             $invoice_id = Session::get('invoice_id');
-            $this->invoice = $this->invoiceService->getInvoiceWithPayment($invoice_id);
+            if ((int) $this->test->price === 0) {
+                $this->invoice = $this->invoiceService->getInvoiceWithFreePayment($invoice_id);
+            } else {
+                $this->invoice = $this->invoiceService->getInvoiceWithPayment($invoice_id);
+            }
         }
 
         $this->breadcrumbs = [
@@ -52,6 +56,13 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+    }
+
+    public function getFormattedPaymentDate($payment_date)
+    {
+        $formatted_date_time = new DateTime($payment_date);
+        $formatted_date_time->modify('+7 hours');
+        return $formatted_date_time->format('H:i:s');
     }
 
     #[On('back to previous page')]
@@ -128,18 +139,35 @@ new #[Layout('layouts.app')] class extends Component {
                 <img src="/private/icons/payment-success.png" alt="" class="h-full w-full" />
             </figure>
 
-            <blockquote class="mt-8 text-center" wire:poll="refreshPaymentStatus">
-                <h5 class="text-xl">Pembayaran Berhasil</h5>
-                <h6 class="text-3xl font-semibold">
-                    <span>
-                        @if (isset($invoice->amount))
-                            @currency($invoice->amount)
-                        @else
-                            @currency(0)
-                        @endif
-                    </span>
-                </h6>
-            </blockquote>
+            @if ($test->price_category === 'paid')
+                <blockquote class="mt-8 text-center" wire:poll="refreshPaymentStatus">
+                    <h5 class="text-xl">Pembayaran Berhasil</h5>
+                    <h6 class="text-3xl font-semibold">
+                        <span>
+                            @if (isset($invoice->amount))
+                                @currency($invoice->amount)
+                            @else
+                                @currency(0)
+                            @endif
+                        </span>
+                    </h6>
+                </blockquote>
+            @endif
+
+            @if ($test->price_category === 'free')
+                <blockquote class="mt-8 text-center">
+                    <h5 class="text-xl">Pembayaran Berhasil</h5>
+                    <h6 class="text-3xl font-semibold">
+                        <span>
+                            @if (isset($invoice->amount))
+                                @currency($invoice->amount)
+                            @else
+                                @currency(0)
+                            @endif
+                        </span>
+                    </h6>
+                </blockquote>
+            @endif
 
             <span class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center">
                 No Transaksi: {{ $invoice->transaction_code }}
@@ -171,7 +199,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="text-xs font-normal">Waktu Transaksi</p>
                                     <strong class="text-lg font-bold">
                                         @if (isset($invoice->payment_date))
-                                            {{ new DateTime($this->invoice->payment_date)->format('H:i:s') }}
+                                            {{ $this->getFormattedPaymentDate($this->invoice->payment_date) }}
                                         @else
                                             -
                                         @endif

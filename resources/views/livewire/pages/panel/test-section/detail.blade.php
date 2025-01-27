@@ -277,8 +277,14 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
-                <img src="{{ $test->thumbnail }}" alt="Thumbnail - {{ $test->name }}" />
+                <source
+                    media="(width >= 0px)"
+                    srcset="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
+                />
+                <img
+                    src="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
+                    alt="Thumbnail - {{ $test->name }}"
+                />
             </picture>
         </figure>
 

@@ -6,6 +6,7 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Route;
 use App\Services\DateService;
 use App\Services\DigitalPsychotestService;
+use App\Services\PurchasedTestServices;
 use Livewire\Attributes\Locked;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -14,15 +15,21 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $dateService;
     private $digitalPsychotestService;
+    private $purchasedTestService;
+
     public $test;
     public $breadcrumbs = [];
     public $isDetailModalOpen = false;
     public $scheduled_test;
 
-    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
-    {
+    public function boot(
+        DigitalPsychotestService $digitalPsychotestService,
+        DateService $dateService,
+        PurchasedTestServices $purchasedTestService,
+    ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
+        $this->purchasedTestService = $purchasedTestService;
     }
 
     public function mount($id)
@@ -67,6 +74,21 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function buy()
     {
+        $list_of_scheduled_test_ids = [];
+        foreach ($this->test->list_scheduled_test as $scheduled_test) {
+            $list_of_scheduled_test_ids[] = $scheduled_test->id;
+        }
+
+        if ((int) $this->test->price === 0) {
+            $this->purchasedTestService->createPurchasedTestWithPackageFree(
+                $this->test->parent_test_package_id,
+                $list_of_scheduled_test_ids,
+                1,
+                $this->test->name,
+            );
+            return $this->redirectRoute('digital-psychotest/package/{id}/detail/status', $this->testId, navigate: true);
+        }
+
         $this->redirectRoute('digital-psychotest/package/{id}/detail/confirmation', $this->testId, navigate: true);
     }
 

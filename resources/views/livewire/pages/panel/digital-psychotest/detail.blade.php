@@ -4,6 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use App\Services\DigitalPsychotestService;
+use App\Services\PurchasedTestServices;
 use App\Services\DateService;
 use Livewire\Attributes\Locked;
 
@@ -13,13 +14,19 @@ new #[Layout('layouts.app')] class extends Component {
 
     private $dateService;
     private $digitalPsychotestService;
+    private $purchasedTestService;
+
     public $test;
     public $breadcrumbs = [];
 
-    public function boot(DigitalPsychotestService $digitalPsychotestService, DateService $dateService)
-    {
+    public function boot(
+        DigitalPsychotestService $digitalPsychotestService,
+        DateService $dateService,
+        PurchasedTestServices $purchasedTestService,
+    ) {
         $this->digitalPsychotestService = $digitalPsychotestService;
         $this->dateService = $dateService;
+        $this->purchasedTestService = $purchasedTestService;
     }
 
     public function mount($id)
@@ -53,7 +60,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function buy()
     {
-        $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
+        if ($this->test->price_category === 'free') {
+            $this->purchasedTestService->createPurchasedTestForFree($this->testId, 1, $this->test->name);
+            return $this->redirectRoute('digital-psychotest/{id}/detail/status', $this->testId, navigate: true);
+        }
+
+        if ($this->test->price_category === 'paid') {
+            return $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
+        }
     }
 
     public function getScheduledDate($date)
@@ -80,9 +94,12 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="col-span-4">
         <figure class="overflow-clip rounded-xl">
             <picture>
-                <source media="(width >= 0px)" srcset="{{ $test->thumbnail }}" />
+                <source
+                    media="(width >= 0px)"
+                    srcset="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
+                />
                 <img
-                    src="{{ $this->test->thumbnail }}"
+                    src="{{ $this->test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                     alt="Thumbnail - {{ $test->name }}"
                     class="h-full w-full object-cover"
                 />
