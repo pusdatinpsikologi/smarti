@@ -850,6 +850,11 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
+        $startime = strtotime($this->selected_start_time->name);
+        $endtime = strtotime($this->selected_end_time->name);
+        $different_time = $endtime - $startime;
+        $total_duration = $different_time / 60;
+
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
         $this->list_of_scheduled_test[] = (object) [
@@ -857,7 +862,7 @@ new #[Layout('layouts.app')] class extends Component {
             'title' => $this->selectedTest->title,
             'desc' => $this->selectedTest->desc,
             'date' => $this->test_date,
-            'duration' => $this->selectedTest->duration,
+            'duration' => $total_duration,
             'totalQuestion' => $this->selectedTest->totalQuestion,
             'start_time' => $this->selected_start_time->name,
             'end_time' => $this->selected_end_time->name,
@@ -1460,7 +1465,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div class="">
                                             <p class="text-xs text-secondary-gray">Durasi</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $scheduled_test->duration }} menit
+                                                {{ $scheduled_test->duration }} Menit
                                             </p>
                                         </div>
                                     </div>

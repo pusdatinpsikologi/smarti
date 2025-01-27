@@ -239,6 +239,7 @@ class ProjectServices
             $new_scheduled_test = ScheduledTest::query()->create([
                 'pricing_category' => $scheduled_test->pricing_category,
                 'basic_price' => $scheduled_test->price,
+                'duration' => $scheduled_test->duration,
                 'start_date' => $this->setScheduledTestTime($scheduled_test->date, $scheduled_test->start_time),
                 'end_date' => $this->setScheduledTestTime($scheduled_test->date, $scheduled_test->end_time),
                 'shift' => $scheduled_test->shift,

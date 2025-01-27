@@ -28,9 +28,9 @@ class Dashboard
 
         if ($B2B_user > 0 && $B2C_user > 0) {
             return (object) ['B2B' => $B2B_user, 'B2C' => $B2C_user];
+        } else {
+            return (object) ['B2B' => null, 'B2C' => null];
         }
-
-        return null;
     }
 
     public function getTotalProjects()

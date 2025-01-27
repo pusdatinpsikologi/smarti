@@ -18,7 +18,7 @@ class ScheduledTest extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['pricing_category', 'basic_price', 'start_date', 'end_date', 'shift', 'code', 'created_by'];
+    protected $fillable = ['pricing_category', 'basic_price', 'start_date', 'end_date', 'shift', 'code', 'created_by', 'duration'];
 
     public function projects(): BelongsToMany
     {
