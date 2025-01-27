@@ -51,25 +51,11 @@ class Company extends Model
             ->withTimestamps();
     }
 
-    public function scheduledTests(): BelongsToMany
-    {
-        return $this->belongsToMany(ScheduledTest::class, 'company_scheduled_tests')
-            ->using(CompanyScheduledTest::class)
-            ->withTimestamps();
-    }
-
     public function purchasedTests(): BelongsToMany
     {
         return $this->belongsToMany(PurchasedTest::class, 'company_purchased_tests')
             ->using(CompanyPurchasedTest::class)
             ->withPivot('start_date', 'end_date', 'subtests')
-            ->withTimestamps();
-    }
-
-    public function testPackages(): BelongsToMany
-    {
-        return $this->belongsToMany(TestPackage::class, 'company_test_packages')
-            ->using(CompanyTestPackage::class)
             ->withTimestamps();
     }
 }

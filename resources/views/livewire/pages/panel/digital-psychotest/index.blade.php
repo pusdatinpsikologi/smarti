@@ -94,7 +94,7 @@ new #[Layout('layouts.app')] class extends Component {
             {{ __('Psikotes Digital') }}
         </h2>
         <div class="flex h-auto w-full">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
         </div>
     </div>
 

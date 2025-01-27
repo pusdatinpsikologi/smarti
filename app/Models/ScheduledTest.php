@@ -34,14 +34,6 @@ class ScheduledTest extends Model
             ->withTimestamps();
     }
 
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_scheduled_tests')
-            ->using(CompanyScheduledTest::class)
-            ->withPivot('app_id', 'is_favorite')
-            ->withTimestamps();
-    }
-
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'scheduled_test_users')

@@ -27,14 +27,6 @@ class TestPackage extends Model
             ->withTimestamps();
     }
 
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_test_packages', 'package_test_id')
-            ->using(CompanyTestPackage::class)
-            ->withPivot('app_id', 'is_favorite')
-            ->withTimestamps();
-    }
-
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'package_test_users', 'package_test_id')

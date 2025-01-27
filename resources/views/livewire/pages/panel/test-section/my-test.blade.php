@@ -133,7 +133,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="px-8">
         <div class="flex flex-col gap-[30px]">
             <div class="flex gap-40 font-inter">
-                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
                 <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
             </div>
 

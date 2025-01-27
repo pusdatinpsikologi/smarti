@@ -14,11 +14,13 @@ class PurchasedTestServices
 {
     private $randomizeService;
     private $testPaymentService;
+    private $userPermissionServices;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
         $this->testPaymentService = new TestPaymentService();
+        $this->userPermissionServices = new UserPermissionsService();
     }
 
     public function createPurchasedTest(
@@ -29,6 +31,10 @@ class PurchasedTestServices
         string $test_name,
         string $payment_method
     ) {
+        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
+        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
+        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
+
         $payment_response = $this->testPaymentService->buyScheduledTest(
             $merchant_name,
             $amount,
@@ -171,7 +177,7 @@ class PurchasedTestServices
             $new_purchased_test->scheduledTests()->attach($scheduled_test->id, ['created_by' => $administrator_name]);
             $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
-            if ($company_id) {
+            if ($isRoleB2B) {
                 $new_purchased_test->companies()->attach($company_id, [
                     'voucher_code' => $new_vouchers->code,
                     'voucher_status' => 'active',
@@ -182,7 +188,7 @@ class PurchasedTestServices
                 ]);
             }
 
-            if ($company_id === null) {
+            if ($isRoleB2C || $isRoleB2BUser) {
                 $new_purchased_test->users()->attach($user_id, [
                     'voucher_code' => $this->randomizeService->setVoucherCode(),
                     'voucher_status' => 'active',
@@ -211,6 +217,10 @@ class PurchasedTestServices
         string $test_name,
         string $payment_method
     ) {
+        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
+        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
+        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
+
         $payment_response = $this->testPaymentService->buyScheduledTest(
             $merchant_name,
             $amount,
@@ -362,7 +372,7 @@ class PurchasedTestServices
 
                 $new_purchased_test->save();
 
-                if ($company_id !== null) {
+                if ($isRoleB2B) {
                     $new_purchased_test->companies()->attach($company_id, [
                         'voucher_code' => $new_vouchers->code,
                         'voucher_status' => 'active',
@@ -373,7 +383,7 @@ class PurchasedTestServices
                     ]);
                 }
 
-                if ($company_id === null) {
+                if ($isRoleB2C || $isRoleB2BUser) {
                     $new_purchased_test->users()->attach($user_id, [
                         'voucher_code' => $this->randomizeService->setVoucherCode(),
                         'voucher_status' => 'active',

@@ -174,11 +174,8 @@ class Dashboard
 
     public function getFavoriteTest()
     {
-        $favorite_test_query = ScheduledTest::with(['users', 'companies', 'tests'])
+        $favorite_test_query = ScheduledTest::with(['users', 'tests'])
             ->whereHas('users', function ($query) {
-                $query->where('is_favorite', true);
-            })
-            ->orWhereHas('companies', function ($query) {
                 $query->where('is_favorite', true);
             })
             ->get()

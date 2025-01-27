@@ -86,7 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div>
         <h2 class="py-8 font-quicksand text-3xl font-bold">{{ __('Tes Favorite Anda') }}</h2>
         <div class="flex h-auto w-full">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
         </div>
     </div>
 
@@ -222,10 +222,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-buttons.primary-button
                                         type="button"
                                         :disabled="false"
-                                        wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->id}}')"
+                                        wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_test_parent_id}}')"
                                         class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
-                                        Detail Tes
+                                        {{ __('Detil Tes') }}
                                     </x-buttons.primary-button>
                                 </div>
                             @endif

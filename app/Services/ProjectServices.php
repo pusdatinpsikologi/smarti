@@ -260,51 +260,43 @@ class ProjectServices
 
         if ($formdata->target_type === 'single') {
             $company = Company::whereCuid($formdata->company_target[0]->id);
-            $company_administrator = User::query()->where('company_id', $company->pluck('id'));
+            $company_pic_name = $company->pluck('pic_name')->first();
+            $company_administrator = User::query()
+                ->where('company_id', $company->pluck('id')->first())
+                ->whereLike('name', '%' . $company_pic_name . '%')->first();
 
             $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
             $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
 
             foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                $new_scheduled_test->companies()->attach($company->pluck('id'));
+                $new_scheduled_test->users()->attach($company_administrator->id);
             }
+
             if ($formdata->isTestPackage) {
-                $new_test_package->companies()->attach($company->pluck('id'));
+                $new_test_package->users()->attach($company_administrator->id);
             }
+
             $new_project->companies()->attach($company->pluck('id'));
         }
 
         if ($formdata->target_type === 'all') {
-            $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
-            $all_b2c_client = User::query()
+            $all_participant = User::query()
                 ->whereHas('roles', function ($query) {
-                    $query->where('name', 'B2C');
+                    $query->whereIn('name', ['B2C', 'B2B Admin', 'B2B User']);
                 })
                 ->get()
                 ->all();
 
-            foreach ($all_company as $company) {
+            foreach ($all_participant as $participant) {
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->companies()->attach($company->id);
+                    $new_scheduled_test->users()->attach($participant->id);
                 }
 
                 if ($formdata->isTestPackage) {
-                    $new_test_package->companies()->attach($company->id);
+                    $new_test_package->users()->attach($participant->id);
                 }
 
-                $new_project->companies()->attach($company->id);
-            }
-
-            foreach ($all_b2c_client as $b2c_client) {
-                foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->users()->attach($b2c_client->id);
-                }
-
-                if ($formdata->isTestPackage) {
-                    $new_test_package->users()->attach($b2c_client->id);
-                }
-
-                $new_project->users()->attach($b2c_client->id);
+                $new_project->users()->attach($participant->id);
             }
         }
 
@@ -489,7 +481,7 @@ class ProjectServices
             ]);
 
             foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                $new_scheduled_test->companies()->attach($company->pluck('id'));
+                $new_scheduled_test->users()->attach($company->pluck('id'));
             }
 
             $selected_project->companies()->sync($company->pluck('id'));
@@ -506,7 +498,7 @@ class ProjectServices
 
             foreach ($all_company as $company) {
                 foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->companies()->attach($company->id);
+                    $new_scheduled_test->users()->attach($company->id);
                 }
                 $selected_project->companies()->sync($company->id);
             }
@@ -581,7 +573,7 @@ class ProjectServices
     public function deleteProjectById(string $project_id)
     {
         $deleted_project = Project::whereCuid($project_id)->first();
-        $scheduled_tests = ScheduledTest::with(['projects', 'companies', 'users', 'tests'])
+        $scheduled_tests = ScheduledTest::with(['projects', 'users', 'tests'])
             ->whereHas('projects', function ($query) use ($deleted_project) {
                 $query->where('project_id', $deleted_project->id);
             })

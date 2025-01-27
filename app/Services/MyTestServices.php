@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\IntelligenceTestResult;
+use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,7 @@ class MyTestServices
 {
     public array $tests;
     protected $userServices;
+    protected $userPermissionServices;
     protected $subtestServices;
     protected $dateService;
     /**
@@ -19,6 +21,7 @@ class MyTestServices
     public function __construct()
     {
         $this->userServices = new UserService();
+        $this->userPermissionServices = new UserPermissionsService();
     }
 
     public function getSubtestObject($subtest, $index)
@@ -58,41 +61,98 @@ class MyTestServices
 
     public function getMyTest($testStatus = null, $query_params = null)
     {
-        $purchased_test_query = PurchasedTestUser::with(['purchasedTest.scheduledTests.users', 'testFeedback'])
-            ->whereHas('purchasedTest', function ($query) use ($query_params) {
-                if ($query_params) {
+        $user_id = Auth::user()->id;
+        $company_id = Auth::user()->company_id;
+
+        $roleNameIsB2C = $this->userPermissionServices->checkUserRole('B2C');
+        $roleNameIsB2B = $this->userPermissionServices->checkUserRole('B2B User');
+
+        if ($roleNameIsB2C) {
+            $test = PurchasedTest::with(['users', 'testPackages', 'scheduledTests.users'])
+                ->when($query_params, function ($query) use ($query_params) {
                     $query->whereLike('name', '%' . $query_params . '%');
-                }
-            })
-            ->where('user_id', Auth::user()->id)
-            ->where('status', $testStatus)
-            ->orderBy('created_at', 'desc')
-            ->get();
+                })
+                ->whereHas('users', function ($query) use ($user_id, $testStatus) {
+                    $query->where('user_id', $user_id)->where('status', $testStatus);
+                })
+                ->orderBy('created_at', 'desc')
+                ->get();
 
-        $my_test = $purchased_test_query
-            ->transform(
-                fn($purchased_test) => (object) [
-                    'id' => $purchased_test->app_id,
-                    'name' => $purchased_test->purchasedTest->name,
-                    'code' => $purchased_test->purchasedTest->code,
-                    'thumbnail' => $purchased_test->purchasedTest->thumbnail,
-                    'description' => $purchased_test->purchasedTest->description,
-                    'start_time' => $purchased_test->start_date,
-                    'end_time' => $purchased_test->end_date,
-                    'shift' => $purchased_test->purchasedTest->shift,
-                    'status' => $purchased_test->status,
-                    'duration' => $purchased_test->purchasedTest->duration,
-                    'feedback_status' => $purchased_test->testFeedback ? 'reviewed' : 'unreviewed',
-                    'is_favorite' =>
-                    $purchased_test->purchasedTest->scheduledTests->first()->users()->first() === null
-                        ? false
-                        : $purchased_test->purchasedTest->scheduledTests->first()->users()->first()->pivot
-                        ->is_favorite,
-                ]
-            )
-            ->all();
+            $my_test = $test->map(function ($purchased_test) use ($user_id) {
+                $purchased_test_user = $purchased_test->users->filter(function ($user) use ($user_id) {
+                    return $user->id == $user_id;
+                })->values()->first();
 
-        return $my_test;
+                $purchased_scheduled_test = $purchased_test->scheduledTests->filter(function ($scheduled_test) use ($purchased_test_user) {
+                    return $scheduled_test->pivot->purchased_test_id === $purchased_test_user->pivot->purchased_test_id;
+                })->values()->first();
+
+                $scheduled_test_user = $purchased_scheduled_test->users->filter(function ($user) use ($user_id) {
+                    return $user->id == $user_id;
+                })->values()->first();
+
+
+                return (object) [
+                    'id' => $purchased_test_user->pivot->app_id,
+                    'name' => $purchased_test->name,
+                    'code' => $purchased_test->code,
+                    'thumbnail' => $purchased_test->thumbnail,
+                    'description' => $purchased_test->description,
+                    'start_time' => $purchased_test_user->pivot->start_date,
+                    'end_time' => $purchased_test_user->pivot->end_date,
+                    'shift' => $purchased_test->shift,
+                    'status' => $purchased_test_user->pivot->status,
+                    'duration' => $purchased_test->duration,
+                    'feedback_status' => $purchased_test_user->pivot->testFeedback ? 'reviewed' : 'unreviewed',
+                    'is_favorite' => $scheduled_test_user->pivot->is_favorite,
+                ];
+            })->all();
+
+            return $my_test;
+        }
+
+        if ($roleNameIsB2B) {
+            $test = PurchasedTest::with(['companies', 'testPackages', 'scheduledTests.companies'])
+                ->when($query_params, function ($query) use ($query_params) {
+                    $query->whereLike('name', '%' . $query_params . '%');
+                })
+                ->whereHas('companies', function ($query) use ($company_id, $testStatus) {
+                    $query->where('company_id', $company_id)->where('status', $testStatus);
+                })
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $my_test = $test->map(function ($purchased_test) use ($company_id) {
+                $company_purchased_test = $purchased_test->companies->filter(function ($company) use ($company_id) {
+                    return $company->id == $company_id;
+                })->values()->first();
+
+                $purchased_scheduled_test = $purchased_test->scheduledTests->filter(function ($scheduled_test) use ($company_purchased_test) {
+                    return $scheduled_test->pivot->purchased_test_id === $company_purchased_test->pivot->purchased_test_id;
+                })->values()->first();
+
+                $scheduled_test_company = $purchased_scheduled_test->companies->filter(function ($company) use ($company_id) {
+                    return $company->id == $company_id;
+                })->values()->first();
+
+                return (object) [
+                    'id' => $scheduled_test_company->pivot->app_id,
+                    'name' => $purchased_test->name,
+                    'code' => $purchased_test->code,
+                    'thumbnail' => $purchased_test->thumbnail,
+                    'description' => $purchased_test->description,
+                    'start_time' => $scheduled_test_company->pivot->start_date,
+                    'end_time' => $scheduled_test_company->pivot->end_date,
+                    'shift' => $purchased_test->shift,
+                    'status' => $scheduled_test_company->pivot->status,
+                    'duration' => $purchased_test->duration,
+                    'feedback_status' => $scheduled_test_company->pivot->testFeedback ? 'reviewed' : 'unreviewed',
+                    'is_favorite' => $scheduled_test_company->pivot->is_favorite,
+                ];
+            })->all();
+
+            return $my_test;
+        }
     }
 
     public function getTestDetailById(string $id)
