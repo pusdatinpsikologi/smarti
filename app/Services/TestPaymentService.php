@@ -28,7 +28,6 @@ class TestPaymentService
     public function buyScheduledTest(string $merchant_name, int $amount, $test_name, $payment_method)
     {
         $user = Auth::user();
-        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
 
         $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
         $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
@@ -710,19 +709,20 @@ class TestPaymentService
 
     public function getLatestCompanyPurchasedTest()
     {
-        return [];
         $company_id = Auth::user()->company_id;
         $user_name = Auth::user()->name;
+        $user_id = Auth::user()->id;
         $company_name = Auth::user()->companies->name;
 
         $purchased_test_query = CompanyPurchasedTest::with([
-            'purchasedTest.scheduledTests.companies',
+            'purchasedTest.scheduledTests.users',
             'purchasedTest.invoices',
             'purchasedTest.testPayments',
         ])
             ->where('company_id', $company_id)
-            ->latest()
+            ->latest('id')
             ->first();
+
 
         if ($purchased_test_query !== null) {
             $my_test = (object) [
@@ -745,36 +745,29 @@ class TestPaymentService
                 'company_name' => $company_name,
             ];
 
-            if (!empty($purchased_test_query->purchasedTest->scheduledTests->all())) {
-                $my_test->is_favorite =
-                    $purchased_test_query->purchasedTest->scheduledTests
-                    ->first()
-                    ->companies()
-                    ->firstWhere('company_id', $company_id) === null
-                    ? false
-                    : $purchased_test_query->purchasedTest->scheduledTests
-                    ->first()
-                    ->companies()
-                    ->firstWhere('company_id', $company_id)->pivot->is_favorite;
+            $user_scheduled_test = $purchased_test_query->purchasedTest->scheduledTests->first()->users->filter(function ($user) use ($user_id) {
+                return $user->id == $user_id;
+            })->values()->first();
+
+
+            if ($user_scheduled_test !== null) {
+                $my_test->is_favorite = $user_scheduled_test->pivot->is_favorite;
             } else {
-                $my_test->is_favorite = null;
+                $my_test->is_favorite = false;
             }
 
+            $purchased_test_invoice = $purchased_test_query->purchasedTest->invoices->first();
+
             if (!empty($purchased_test_query->purchasedTest->testPayments->all())) {
-                $my_test->transaction_date = $purchased_test_query->purchasedTest->testPayments
-                    ->pluck('invoice')
-                    ->first()->active_date;
-                $my_test->transaction_code = $purchased_test_query->purchasedTest->testPayments
-                    ->pluck('invoice')
-                    ->first()->transaction_code;
-                $my_test->transaction_number = $purchased_test_query->purchasedTest->testPayments
-                    ->pluck('invoice')
-                    ->first()->transaction_number;
+                $my_test->transaction_date = $purchased_test_invoice->active_date;
+                $my_test->transaction_code = $purchased_test_invoice->transaction_code;
+                $my_test->transaction_number = $purchased_test_invoice->transaction_number;
                 $my_test->basic_price = $purchased_test_query->purchasedTest->total_price;
                 $my_test->quantity = $purchased_test_query->purchasedTest->quantity;
-                $my_test->amount = $purchased_test_query->purchasedTest->invoices->first()->amount;
-                $my_test->payment_method = $purchased_test_query->purchasedTest->testPayments->first()->payment_method;
-                $my_test->status = $purchased_test_query->purchasedTest->invoices->first()->status;
+                $my_test->amount = $purchased_test_invoice->amount;
+                $my_test->payment_method = $purchased_test_invoice->payment_method;
+                $my_test->status = $purchased_test_invoice->status;
+                $my_test->virtual_account = $purchased_test_invoice->virtual_account;
             } else {
                 $my_test->payment_detail = null;
             }

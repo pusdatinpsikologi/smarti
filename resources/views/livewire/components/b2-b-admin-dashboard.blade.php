@@ -106,9 +106,11 @@
                             </div>
                         @endif
                     </div>
-                    @if (isset($this->latest_payment_transaction->payment_detail))
+                    @if (isset($this->latest_payment_transaction->transaction_code))
                         <div class="flex w-full flex-col gap-y-5 border-t pt-5">
-                            <h1 class="text-lg font-semibold text-[#1F2937]">Tes Asesmen Kelompok</h1>
+                            <h1 class="text-lg font-semibold text-[#1F2937]">
+                                {{ $this->latest_payment_transaction->name }}
+                            </h1>
                             <div class="flex w-full gap-x-[60px]">
                                 <div class="shrink-0">
                                     <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
@@ -262,7 +264,7 @@
         </div>
     </div>
 
-    @if (isset($this->latest_payment_transaction->payment_detail) && $this->latest_payment_transaction->payment_detail !== null)
+    @if (isset($this->latest_payment_transaction->transaction_code))
         <div
             class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
             x-bind:class="{
@@ -389,7 +391,9 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-normal text-secondary-gray">Akun Virtual</h3>
-                            <p class="text-sm font-medium text-[#1F2937]">1234552678882</p>
+                            <p class="text-sm font-medium text-[#1F2937]">
+                                {{ $this->latest_payment_transaction->virtual_account }}
+                            </p>
                         </div>
                         {{--
                             <div class="">
