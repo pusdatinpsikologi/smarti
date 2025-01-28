@@ -24,44 +24,70 @@ class InvoiceService
 
     public function getPurchasedTestItem($invoice)
     {
-        if ($invoice->testPayments->last() === null) {
+        if ($invoice->purchasedTests->isEmpty()) {
             return null;
         }
 
-        if ($invoice->testPayments->last()->purchasedTestUser === null) {
-            $is_package_test = $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->package_test_id;
+        $list_purchased_test = [];
+        foreach ($invoice->purchasedTests as $purchased_test) {
+            $test_package_parent = $purchased_test->testPackages;
 
-            if ($is_package_test !== null) {
-                return (object) [
-                    'name' => $invoice->companyTestPackage->testPackages->first()->name,
-                    'code' => '-',
+            if ($test_package_parent->isNotEmpty()) {
+                if (!isset($list_purchased_test[$invoice->transaction_code])) {
+                    $test_package = (object) [
+                        'id' => $test_package_parent->pluck('app_id')->first(),
+                        'name' => $test_package_parent->pluck('name')->first(),
+                    ];
+                    $list_purchased_test[$invoice->transaction_code] = $test_package;
+                }
+            } else {
+                $single_test =  (object) [
+                    'id' => $purchased_test->app_id,
+                    'name' => $purchased_test->name,
                 ];
-            }
-
-            if ($is_package_test === null) {
-                return (object) [
-                    'name' => $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->name,
-                    'code' => $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->code,
-                ];
+                $list_purchased_test[] = $single_test;
             }
         }
 
-        return (object) [
-            'name' => $invoice->testPayments->last()->purchasedTestUser->purchasedTest->name,
-            'code' => $invoice->testPayments->last()->purchasedTestUser->purchasedTest->code,
-        ];
+        $list_purchased_test = array_values($list_purchased_test);
+
+        return $list_purchased_test;
+    }
+
+    public function getCompanyName($invoice)
+    {
+        if ($invoice->purchasedTests->isEmpty()) {
+            return null;
+        }
+
+        if ($invoice->purchasedTests->isNotEmpty()) {
+            foreach ($invoice->purchasedTests as $purchased_test) {
+                if ($purchased_test->companies->isNotEmpty()) {
+                    return $purchased_test->companies->pluck('name')->first();
+                }
+                if ($purchased_test->users->isNotEmpty()) {
+                    $user_company = $purchased_test->users->pluck('companies')->first();
+
+                    if ($user_company === null) {
+                        return null;
+                    }
+                    return $purchased_test->users->pluck('companies')->first()->name;
+                }
+            }
+        }
     }
 
     public function getPurchasedTestQuantity($invoice)
     {
-        if ($invoice->testPayments->last() === null) {
+        if ($invoice->purchasedTests->isEmpty()) {
             return null;
         }
 
-        if ($invoice->testPayments->last()->purchasedTestUser === null) {
-            return $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->quantity;
+        if ($invoice->purchasedTests->isNotEmpty()) {
+            foreach ($invoice->purchasedTests as $purchased_test) {
+                return $purchased_test->quantity;
+            }
         }
-        return $invoice->testPayments->last()->purchasedTestUser->purchasedTest->quantity;
     }
 
     public function getPurchasedTestBasicPrice($invoice)
@@ -92,27 +118,20 @@ class InvoiceService
 
     public function getAllInvoices($page, $offset, $query_params = null, $status = null)
     {
-        $list_of_invoice_query = Invoice::with([
-            'testPayments.purchasedTestUser.purchasedTest',
-            'testPayments.companyPurchasedTest.purchasedTest.companies',
-            'companyTestPackage',
-            'packageTestUser',
-        ])
+        $list_of_invoice_query = Invoice::with(
+            [
+                'testPayments',
+                'purchasedTests.testPackages',
+                'purchasedTests.users.companies',
+                'purchasedTests.companies',
+            ]
+        )
             ->when($status, function ($query) use ($status) {
                 $query->whereLike('status', '%' . $status . '%');
             })
-            ->when($query_params, function ($query) use ($query_params) {
-                $query
-                    ->whereLike('transaction_number', '%' . $query_params . '%')
-                    ->orWhereHas('testPayments.companyPurchasedTest.purchasedTest.companies', function ($query) use (
-                        $query_params
-                    ) {
-                        $query->whereLike('name', '%' . $query_params . '%');
-                    });
-            })
-
             ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);
+
 
         $invoice_metadata = collect($list_of_invoice_query->items())
             ->transform(
@@ -122,9 +141,9 @@ class InvoiceService
                     'transaction_code' => $invoice->transaction_code,
                     'purchased_test_item' => $this->getPurchasedTestItem($invoice),
                     'amount' => $invoice->amount,
-                    'company_name' => $this->getCompanyPurchasedTestItem($invoice),
+                    'company_name' => $this->getCompanyName($invoice),
                     'payment_date' => $invoice->testPayments->last()->payment_date ?? null,
-                    'payment_method' => $invoice->testPayments->last()->payment_method ?? null,
+                    'payment_method' => $invoice->payment_method,
                     'status' => $invoice->status,
                 ]
             )

@@ -234,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </td>
                                     <td class="px-4 py-4">
                                         @if ($invoice->purchased_test_item !== null)
-                                            {{ $invoice->purchased_test_item->name }}
+                                            {{ $invoice->purchased_test_item[0]->name }}
                                         @else
                                             -
                                         @endif
