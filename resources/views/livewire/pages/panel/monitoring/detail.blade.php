@@ -18,7 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
     public string $purchasedTestId;
 
     #[Locked]
-    public int $company_id;
+    public int|string $company_id;
 
     public $purchased_test;
 
@@ -105,7 +105,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->page,
             $this->itemsPerPage,
         );
-        $this->company_id = $this->purchased_test->company_id;
+
+        $this->company_id = $this->purchased_test->company_id ?? '-';
         $this->list_of_participants = $this->purchased_test->all_participants->participants;
     }
 
@@ -204,25 +205,28 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </li>
 
-            <li class="flex-1 space-y-4">
-                <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    Klien
-                    <hr class="ml-4 w-full" />
-                </h6>
+            @if ($purchased_test->company_id !== null)
+                <li class="flex-1 space-y-4">
+                    <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
+                        Klien
+                        <hr class="ml-4 w-full" />
+                    </h6>
 
-                <div class="flex items-center justify-between text-sm">
-                    <ul class="space-y-2">
-                        <li class="flex items-center gap-x-2">
-                            <x-icon-badge-check />
-                            ID : {{ $purchased_test->company_code }}
-                        </li>
-                        <li class="flex items-center gap-x-2">
-                            <x-icon-building class="h-4 w-4" />
-                            {{ $purchased_test->company_name }}
-                        </li>
-                    </ul>
-                </div>
-            </li>
+                    <div class="flex items-center justify-between text-sm">
+                        <ul class="space-y-2">
+                            <li class="flex items-center gap-x-2">
+                                <x-icon-badge-check />
+                                ID : {{ $purchased_test->company_code }}
+                            </li>
+                            <li class="flex items-center gap-x-2">
+                                <x-icon-building class="h-4 w-4" />
+                                {{ $purchased_test->company_name }}
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            @endif
+
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
                     Detail Tes

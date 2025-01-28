@@ -16,6 +16,28 @@ class TestMonitoringService
         $this->userService = new UserPermissionsService();
     }
 
+    public function getCompanyId($purchase_test)
+    {
+        $company = $purchase_test->companies->pluck('id')->first();
+
+        if ($company !== null) {
+            return $purchase_test->companies->pluck('id')->first();
+        } else {
+            return $purchase_test->users->pluck('companies')->first()?->id;
+        }
+    }
+
+    public function getCompanyCode($purchase_test)
+    {
+        $company = $purchase_test->companies->pluck('code')->first();
+
+        if ($company !== null) {
+            return $purchase_test->companies->pluck('code')->first();
+        } else {
+            return $purchase_test->users->pluck('companies')->first()?->code;
+        }
+    }
+
     public function getCompanyName($purchase_test)
     {
         $company = $purchase_test->companies->pluck('name')->first();
@@ -164,26 +186,14 @@ class TestMonitoringService
             'next_page_url' => $paginated_all_participants->nextPageUrl(),
         ];
 
-        dd($purchased_test_query->companies);
-        $company_id =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->id;
-
-        $company_name =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
-
-        $company_name =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
-
-        $company_code =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->code;
 
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
-            'company_id' => $company_id,
-            'company_name' => $company_name,
-            'company_code' => $company_code,
+            'company_id' => $this->getCompanyId($purchased_test_query),
+            'company_name' => $this->getCompanyName($purchased_test_query),
+            'company_code' => $this->getCompanyCode($purchased_test_query),
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
