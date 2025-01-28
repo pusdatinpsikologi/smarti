@@ -6,6 +6,7 @@ use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\Project;
+use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
 use App\Models\ScheduledTest;
 use App\Models\Test;
@@ -144,23 +145,24 @@ class Dashboard
     public function getLatestDigitalPsychotest()
     {
         $companyId = Auth::user()->companies->id;
-        $digital_psychotest_query = CompanyPurchasedTest::with('purchasedTest')
-            ->where('company_id', $companyId)
-            ->latest()
-            ->first();
+        $user_id = Auth::user()->id;
 
-        if ($digital_psychotest_query !== null) {
-            return (object) [
-                'id' => $digital_psychotest_query->purchasedTest->app_id,
-                'thumbnail' => $digital_psychotest_query->purchasedTest->thumbnail,
-                'name' => $digital_psychotest_query->purchasedTest->name,
-                'description' => $digital_psychotest_query->purchasedTest->description,
-                'start_time' => $digital_psychotest_query->purchasedTest->start_date,
-                'end_time' => $digital_psychotest_query->purchasedTest->end_date,
-            ];
+        $digital_psychotest_query = PurchasedTest::with('users.companies')->whereHas('users.companies', function ($query) use ($companyId, $user_id) {
+            $query->where('company_id', $companyId)->where('user_id', $user_id);
+        })->latest('id')->first();
+
+        if ($digital_psychotest_query === null) {
+            return null;
         }
 
-        return null;
+        return (object) [
+            'id' => $digital_psychotest_query->app_id,
+            'thumbnail' => $digital_psychotest_query->thumbnail,
+            'name' => $digital_psychotest_query->name,
+            'description' => $digital_psychotest_query->description,
+            'start_time' => $digital_psychotest_query->start_date,
+            'end_time' => $digital_psychotest_query->end_date,
+        ];
     }
 
     public function getTotalClient()

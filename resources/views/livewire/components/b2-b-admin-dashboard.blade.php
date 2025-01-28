@@ -146,7 +146,7 @@
                                     </p>
 
                                     <x-badge
-                                        name="{{$this->latest_payment_transaction->status === 'paid' ? __('Lunas') : __('Tes belum dilakukan')}}"
+                                        name="{{$this->latest_payment_transaction->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                                         @class([
                                             'm-auto',
                                             'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->latest_payment_transaction->status === 'paid',

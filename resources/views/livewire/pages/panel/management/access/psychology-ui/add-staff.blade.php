@@ -105,11 +105,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
     }
 
-    public function removeCurrentUpdatedDataHandler()
-    {
-        $this->imported_data = null;
-    }
-
     public function updateImportedAll()
     {
         $importedAll = ! in_array(false, $this->selected_staff);
@@ -552,7 +547,6 @@ new #[Layout('layouts.app')] class extends Component {
         <fieldset
             class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow"
             x-on:click.away.debounce.1="showModalImportStaffs = false"
-            wire:click.away="removeCurrentUpdatedDataHandler"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Peserta Baru</h3>

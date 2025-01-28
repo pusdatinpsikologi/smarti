@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\EmailVerification;
 use App\Notifications\ResetPassword;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,6 +27,25 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'birthdate' => 'date:Y-m-d',
     ];
+
+    protected function gender(): Attribute
+    {
+        if ($this->attributes['gender'] !== null) {
+            return Attribute::make(get: fn(string $value) => ucfirst($value));
+        } else {
+            return Attribute::make(get: fn() => '-');
+        }
+    }
+
+    protected function occupation(): Attribute
+    {
+        if ($this->attributes['occupation'] !== null) {
+            return Attribute::make(get: fn(string $value) => ucfirst($value));
+        } else {
+            return Attribute::make(get: fn() => '-');
+        }
+    }
+
 
     /**
      * The attributes that are mass assignable.
