@@ -16,10 +16,21 @@ class TestMonitoringService
         $this->userService = new UserPermissionsService();
     }
 
+    public function getCompanyName($purchase_test)
+    {
+        $company = $purchase_test->companies->pluck('name')->first();
+
+        if ($company !== null) {
+            return $purchase_test->companies->pluck('name')->first();
+        } else {
+            return $purchase_test->users->pluck('companies')->first()?->name;
+        }
+    }
+
     // UNTUK INTERNAL PSIKOLOGI UI
     public function getPurchasedTestAllParticipant($query_params = null, $participant = null)
     {
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests'])
+        $purchased_test_query = PurchasedTest::with(['companies', 'users.companies', 'participantTests'])
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
@@ -28,8 +39,8 @@ class TestMonitoringService
                     ->whereHas('companies', function ($query) use ($participant) {
                         $query->where('name', $participant);
                     })
-                    ->orWhereHas('users', function ($query) use ($participant) {
-                        $query->where('name', $participant);
+                    ->orWhereHas('users.companies', function ($query) use ($participant) {
+                        $query->where('name', $participant)->orWhere('companies.name', $participant);
                     })
                     ->orWhereHas('participantTests', function ($query) use ($participant) {
                         $query->where('name', $participant);
@@ -38,23 +49,24 @@ class TestMonitoringService
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        $purchased_test_metadata = collect($purchased_test_query->items())
-            ->transform(
-                fn($purchase_test) => (object) [
-                    'id' => $purchase_test->app_id,
-                    'name' => $purchase_test->name,
-                    'code' => $purchase_test->code,
-                    'thumbnail' => $purchase_test->thumbnail,
-                    'company_name' => $purchase_test->companies->first()->name ?? '',
-                    'description' => $purchase_test->description,
-                    'start_date' => $purchase_test->start_date,
-                    'end_date' => $purchase_test->end_date,
-                    'total_participants' =>
-                        $purchase_test->users()->count('user_id') +
-                        $purchase_test->participantTests()->count('participant_test_id'),
-                ]
-            )
-            ->all();
+
+
+        $purchased_test_metadata = collect($purchased_test_query->items())->map(function ($purchase_test) {
+
+            return (object) [
+                'id' => $purchase_test->app_id,
+                'name' => $purchase_test->name,
+                'code' => $purchase_test->code,
+                'thumbnail' => $purchase_test->thumbnail,
+                'company_name' => $this->getCompanyName($purchase_test),
+                'description' => $purchase_test->description,
+                'start_date' => $purchase_test->start_date,
+                'end_date' => $purchase_test->end_date,
+                'total_participants' =>
+                $purchase_test->users()->count('user_id') +
+                    $purchase_test->participantTests()->count('participant_test_id'),
+            ];
+        })->all();
 
         return $purchased_test_metadata;
     }
@@ -84,7 +96,7 @@ class TestMonitoringService
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
                     'total_participants' =>
-                        $purchase_test->users()->count('user_id') +
+                    $purchase_test->users()->count('user_id') +
                         $purchase_test->participantTests()->count('participant_test_id'),
                 ]
             )
@@ -152,6 +164,7 @@ class TestMonitoringService
             'next_page_url' => $paginated_all_participants->nextPageUrl(),
         ];
 
+        dd($purchased_test_query->companies);
         $company_id =
             $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->id;
 
@@ -175,7 +188,7 @@ class TestMonitoringService
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
             'total_participants' =>
-                $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
+            $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
             'all_participants' => $participants,
         ];
