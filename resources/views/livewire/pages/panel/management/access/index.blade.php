@@ -30,6 +30,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $company_filter_number = [5, 10, 15, 20, 30, 50];
     public $company_selected_filter_number;
 
+    public $selected_staff = [];
+    public $hehe = [];
+
     #[Locked]
     public $psychology_ui_id = 'zgbckyfrrcl58n9';
 
@@ -130,6 +133,8 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => '5',
             'type' => 'filter-number',
         ];
+
+        $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), false);
     }
 
     private function setTabData()
@@ -157,6 +162,31 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             Session::put('access-page-tab-selected');
             $this->tabSelected = $this->tab[0]->key;
+        }
+    }
+
+    public function selectAllStaff()
+    {
+        $checkedAll = ! in_array(false, $this->selected_staff);
+
+        if ($checkedAll) {
+            $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), false);
+        } else {
+            $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), true);
+        }
+    }
+
+    public function selectSingleStaff($row_data)
+    {
+        $this->selected_staff[$row_data] = ! $this->selected_staff[$row_data];
+    }
+
+    public function check()
+    {
+        foreach ($this->list_of_psychology_ui->users as $key => $data) {
+            if ($this->selected_staff[$key]) {
+                array_push($this->hehe, $data);
+            }
         }
     }
 
@@ -308,8 +338,35 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-buttons.primary-button>
                 </div>
 
-                <table class="min-w-full text-[15px]">
+                <table class="min-w-full text-[15px]" x-data="{ selected_staff: @entangle('selected_staff') }">
                     <x-tables.table-header>
+                        <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
+                            <label
+                                for="check-all"
+                                class="relative grid aspect-square w-[10px] cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white pl-4"
+                            >
+                                <input
+                                    id="check-all"
+                                    type="checkbox"
+                                    class="peer cursor-pointer appearance-none border-0"
+                                    x-bind:checked="
+                                        ! selected_staff.includes(false) ||
+                                            (selected_staff.includes(true) && selected_staff.includes(false))
+                                    "
+                                    wire:input="selectAllStaff"
+                                />
+                                <x-icon-minus
+                                    stroke-width="4"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': !selected_staff.includes(true) && selected_staff.includes(false) }"
+                                />
+                                <x-icon-check
+                                    stroke-width="3"
+                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                    x-bind:class="{ 'peer-checked:hidden': selected_staff.includes(false) }"
+                                />
+                            </label>
+                        </th>
                         <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
                         <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
                         <th class="min-w-[250px] pl-4 text-start text-sm font-medium">Jabatan</th>
@@ -317,8 +374,19 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-tables.table-header>
 
                     <x-tables.table-body>
-                        @foreach ($this->list_of_psychology_ui->users as $staff)
+                        @foreach ($this->list_of_psychology_ui->users as $key => $staff)
                             <tr class="border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white">
+                                <td class="py-4 pl-5 pr-4 text-left">
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                        <input
+                                            id="check-row-{{ $key }}"
+                                            type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                            x-bind:checked="selected_staff[{{ $key }}]"
+                                            wire:change="selectSingleStaff({{ $key }})"
+                                        />
+                                    </label>
+                                </td>
                                 <td class="px-4 py-4">{{ $staff->name }}</td>
                                 <td class="px-4 py-2">{{ $staff->email }}</td>
                                 <td class="px-4 py-2">{{ $staff->occupation }}</td>

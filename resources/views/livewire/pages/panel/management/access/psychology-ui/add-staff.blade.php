@@ -517,12 +517,10 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     wire:click="addImportedStaff"
                     @class([
-                        'cursor-not-allowed rounded-lg px-4 py-3.5 text-sm font-semibold',
-                        'transition-300 cursor-pointer bg-blue-ui text-white hover:bg-slightly-dark-blue-ui' => in_array(
-                            true,
-                            $this->selected_staff,
-                        ),
-                        'bg-medium-gray text-medium-grey' => ! in_array(true, $this->selected_staff),
+                        'cursor-not-allowed rounded-lg px-4 py-3.5 text-sm font-semibold text-medium-grey',
+                        'transition-300 cursor-pointer bg-blue-ui text-white hover:bg-slightly-dark-blue-ui' =>
+                            in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
+                        'bg-medium-gray' => ! in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
                     ])
                 >
                     {{ __('Simpan Staff Baru') }}
