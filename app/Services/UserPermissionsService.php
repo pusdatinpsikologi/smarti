@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\User;
 use App\Notifications\InternalPsychologyInvitations;
 use App\Notifications\UserInvitations;
+use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -219,16 +220,15 @@ class UserPermissionsService
             'email' => $formData->email,
             'occupation' => $formData->occupation,
             'password' => bcrypt('12345678'),
-            'is_onboard' => true,
             'type' => 'company',
             'birthdate' => $formData->birthdate,
-            'birthplace' => $formData->birthplace,
+            'birthplace' => $formData->birthplace ?? null,
             'gender' => $formData->gender,
-            'education' => $formData->education,
-            'major' => $formData->major,
-            'province' => $formData->province,
-            'city' => $formData->city,
-            'address' => $formData->address,
+            'education' => $formData->education ?? null,
+            'major' => $formData->major ?? null,
+            'province' => $formData->province ?? null,
+            'city' => $formData->city ?? null,
+            'address' => $formData->address ?? null,
             'created_by' => $administrator->email,
         ]);
 
@@ -307,7 +307,17 @@ class UserPermissionsService
     public function setRoleToManyStaff(string $company_id, array $formData): void
     {
         foreach ($formData as $item) {
-            $this->setRoleToSingleStaff($company_id, $item);
+            $payload = new CreateUserRole(
+                $item->name,
+                $item->email,
+                $item->occupation,
+                $item->role,
+                $item->gender,
+                new DateTime($item->birthdate ?? ''),
+                null,
+            );
+
+            $this->setRoleToSingleStaff($company_id, $payload);
         }
     }
 
