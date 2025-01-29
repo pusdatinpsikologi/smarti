@@ -177,7 +177,7 @@ class DigitalPsychotestService
             'end_time' => $scheduled_test_query->end_date,
             'shift' => $scheduled_test_query->shift,
             'price' => $scheduled_test_query->basic_price,
-            'duration' => $scheduled_test_query->tests->pluck('duration')->first(),
+            'duration' => $scheduled_test_query->duration,
             'price_category' => $scheduled_test_query->pricing_category,
             'subtests' => $this->reOrderSubtest($scheduled_test_query),
             'is_favorite' => $this->getFavoriteTestStatus($user, $scheduled_test_query),
@@ -225,6 +225,7 @@ class DigitalPsychotestService
                 ->all(),
             'total_duration' => $test_package_query->testPackages->scheduledTests->sum('duration'),
         ];
+
 
         return $test_package;
     }

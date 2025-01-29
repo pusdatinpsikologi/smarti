@@ -98,24 +98,32 @@ class Dashboard
     public function getLatestVoucher()
     {
         $companyId = Auth::user()->companies->id;
-        $voucher_query = CompanyPurchasedTest::with(['purchasedTest.vouchers', 'purchasedTest.users'])
-            ->where('company_id', $companyId)
-            ->latest()
-            ->first();
+        $user_id = Auth::user()->id;
 
-        if ($voucher_query !== null) {
-            return (object) [
-                'total_voucher' => $voucher_query->purchasedTest->vouchers->pluck('quantity')->first(),
-                'total_participant' =>
-                $voucher_query->purchasedTest->users->count() +
-                    $voucher_query->purchasedTest->participantTests->count(),
-                'test_name' => $voucher_query->purchasedTest->name,
-                'test_code' => $voucher_query->purchasedTest->code,
-                'company_name' => $voucher_query->purchasedTest->companies->pluck('name')->first(),
-            ];
+        $purchased_test_in_company = PurchasedTest::with('users.companies')
+            ->whereHas('users.companies', function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            })->latest('id')->first();
+
+        $purchased_test = PurchasedTest::with(['vouchers', 'users.companies', 'participantTests'])
+            ->whereHas('users.companies', function ($query) use ($companyId, $user_id) {
+                $query->where('company_id', $companyId)->where('user_id', $user_id);
+            })->latest('id')->first();
+
+        $existing_participant_at_company = $purchased_test_in_company->users->where('id', '!=', $user_id)->count();
+        $invitation_participant_at_company = $purchased_test_in_company->participantTests->count();
+
+        if ($purchased_test === null) {
+            return null;
         }
 
-        return null;
+        return (object) [
+            'total_voucher' => $purchased_test->vouchers->pluck('quantity')->first(),
+            'total_participant' => $existing_participant_at_company + $invitation_participant_at_company,
+            'test_name' => $purchased_test->name,
+            'test_code' => $purchased_test->code,
+            'company_name' => $purchased_test->users()->first()->companies->name,
+        ];
     }
 
     public function getLatestTest()

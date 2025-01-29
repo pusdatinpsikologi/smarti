@@ -63,6 +63,7 @@ new #[Layout('layouts.app')] class extends Component {
                 return $item->id === $scheduled_test_id;
             }),
         )[0];
+
         return $this->scheduled_test;
     }
 
@@ -243,14 +244,14 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-col gap-2">
                             <dt class="font-semibold">Total Waktu</dt>
 
-                            <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                            <dd class="text-sm">{{ $this->scheduled_test->duration }} menit</dd>
                         </div>
                     </dl>
                 </div>
 
                 <div class="col-span-8">
-                    <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
-                        {{ $scheduled_test->name }}
+                    <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">
+                        {{ $this->scheduled_test->name }}
                     </h2>
 
                     <div class="flex flex-col gap-y-5">
@@ -259,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <hr class="w-full" />
                         </h4>
                         <p class="text-sm text-gray-500">
-                            {{ $scheduled_test->description }}
+                            {{ $this->scheduled_test->description }}
                         </p>
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
                             Jadwal Tes
@@ -269,13 +270,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <p class="inline-flex items-center">
                                 <x-icon-calendar-check class="h-4 w-4" />
                                 <span class="ml-2">
-                                    {{ $this->getScheduledDate($scheduled_test->start_time) }}
+                                    {{ $this->getScheduledDate($this->scheduled_test->start_time) }}
                                 </span>
                             </p>
                             <p class="inline-flex items-center">
                                 <x-icon-clock-5 class="h-4 w-4" />
                                 <span class="ml-2">
-                                    {{ $this->getScheduledTime($scheduled_test->start_time, $scheduled_test->end_time) }}
+                                    {{ $this->getScheduledTime($this->scheduled_test->start_time, $this->scheduled_test->end_time) }}
                                 </span>
                             </p>
                         </blockquote>

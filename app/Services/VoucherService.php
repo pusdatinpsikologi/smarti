@@ -25,9 +25,10 @@ class VoucherService
     public function getPurchasedTestByCompanyId($query_params = null)
     {
         $company_id = Auth::user()->company_id;
+        $user_id = Auth::user()->id;
+
         $purchased_test_query = PurchasedTest::with([
-            'companies',
-            'users',
+            'users.companies',
             'participantTests',
             'vouchers',
             'invoices',
@@ -36,8 +37,8 @@ class VoucherService
             ->whereHas('invoices', function ($query) {
                 $query->where('status', 'paid');
             })
-            ->whereHas('companies', function ($query) use ($company_id) {
-                $query->where('company_id', $company_id);
+            ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
+                $query->where('company_id', $company_id)->where('user_id', $user_id);
             })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
@@ -45,33 +46,33 @@ class VoucherService
             ->orderBy('created_at', 'desc')
             ->get();
 
+        if ($purchased_test_query === null) {
+            return null;
+        }
 
         $purchased_test_metadata = $purchased_test_query
-            ->transform(
-                fn($purchase_test) => (object) [
+            ->map(function ($purchase_test) use ($user_id) {
+                $existing_participant_at_company = $purchase_test->users()->where('user_id', '!=', $user_id);
+
+                return (object) [
                     'id' => $purchase_test->app_id,
                     'name' => $purchase_test->name,
                     'code' => $purchase_test->code,
                     'thumbnail' => $purchase_test->thumbnail,
-                    'company_name' => $purchase_test->companies === null || $purchase_test->companies->isEmpty() ? null : $purchase_test->companies->first()->name,
+                    'company_name' => $purchase_test->users->first()->companies->name,
                     'description' => $purchase_test->description,
                     'start_date' => $purchase_test->start_date,
                     'end_date' => $purchase_test->end_date,
                     'total_voucher' => $purchase_test->quantity,
-                    'invoice_transaction_code_single_test' => $purchase_test->invoices === null ? null : $purchase_test->invoices->pluck('transaction_code')->first(),
-                    'invoice_transaction_code_test_package' => $purchase_test->testPackages === null ? null : $purchase_test->invoices->pluck('transaction_code')->first(),
-                    'total_reedemed_voucher' =>
-                    $purchase_test->users()->wherePivot('voucher_status', 'redeemed')->count() +
-                        $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
-                    'total_available_voucher' =>
-                    $purchase_test->quantity -
-                        ($purchase_test->users()->wherePivot('voucher_status', 'redeemed')->count() +
+                    'invoice_transaction_code_single_test' => $purchase_test->invoices->pluck('transaction_code')->first(),
+                    'invoice_transaction_code_test_package' => $purchase_test->invoices->pluck('transaction_code')->first(),
+                    'total_reedemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() + $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
+                    'total_available_voucher' => $purchase_test->quantity -
+                        ($existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
                             $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count()),
-                    'total_participants' => $purchase_test->users->count() + $purchase_test->participantTests->count(),
-                ]
-            )
-            ->all();
-
+                    'total_participants' => $existing_participant_at_company->count() + $purchase_test->participantTests()->count(),
+                ];
+            })->all();
 
 
         return $purchased_test_metadata;

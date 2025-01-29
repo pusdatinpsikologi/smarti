@@ -129,6 +129,7 @@ class MyTestServices
             return (object)$item;
         }, $purchased_test_user->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
 
+
         $purchased_test_metadata = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,

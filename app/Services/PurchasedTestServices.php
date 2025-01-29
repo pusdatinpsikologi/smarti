@@ -15,13 +15,11 @@ class PurchasedTestServices
 {
     private $randomizeService;
     private $testPaymentService;
-    private $userPermissionServices;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
         $this->testPaymentService = new TestPaymentService();
-        $this->userPermissionServices = new UserPermissionsService();
     }
 
     public function createPurchasedTest(
@@ -32,10 +30,6 @@ class PurchasedTestServices
         string $test_name,
         string $payment_method
     ) {
-        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
-        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
-        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
-
         $payment_response = $this->testPaymentService->buyScheduledTest(
             $merchant_name,
             $amount,
@@ -50,7 +44,6 @@ class PurchasedTestServices
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
-            $company_id = Auth::user()->company_id;
 
             $scheduled_test_query = ScheduledTest::with([
                 'tests.subtests.measuringInstruments.questions.questionCategories',
@@ -68,7 +61,7 @@ class PurchasedTestServices
                 'basic_price' => $scheduled_test_query->basic_price,
                 'description' => $test_query->description,
                 'type' => $test_query->type,
-                'duration' => $test_query->duration,
+                'duration' => $scheduled_test_query->duration,
                 'total_score' => $test_query->total_score,
                 'thumbnail' => $test_query->thumbnail,
                 'is_use_camera' => $test_query->is_use_camera,
@@ -178,27 +171,14 @@ class PurchasedTestServices
             $new_purchased_test->scheduledTests()->attach($scheduled_test->id, ['created_by' => $administrator_name]);
             $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
-            if ($isRoleB2B) {
-                $new_purchased_test->companies()->attach($company_id, [
-                    'voucher_code' => $new_vouchers->code,
-                    'voucher_status' => 'active',
-                    'subtests' => $subtests,
-                    'start_date' => $scheduled_test->start_date,
-                    'end_date' => $scheduled_test->end_date,
-                    'created_by' => $administrator_name,
-                ]);
-            }
-
-            if ($isRoleB2C || $isRoleB2BUser) {
-                $new_purchased_test->users()->attach($user_id, [
-                    'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => 'active',
-                    'subtests' => $subtests,
-                    'start_date' => $scheduled_test->start_date,
-                    'end_date' => $scheduled_test->end_date,
-                    'created_by' => $administrator_name,
-                ]);
-            }
+            $new_purchased_test->users()->attach($user_id, [
+                'voucher_code' => $new_vouchers->code,
+                'voucher_status' => 'active',
+                'subtests' => $subtests,
+                'start_date' => $scheduled_test->start_date,
+                'end_date' => $scheduled_test->end_date,
+                'created_by' => $administrator_name,
+            ]);
 
             $invoice = Invoice::find($payment_response->invoice_id);
             $invoice->purchasedTests()->attach($new_purchased_test->id, ['created_by' => $administrator_name]);
@@ -214,16 +194,11 @@ class PurchasedTestServices
         int $quantity,
         string $test_name,
     ) {
-        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
-        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
-        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
-
         $payment_response = $this->testPaymentService->buyScheduledTestFree($test_name);
 
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
-            $company_id = Auth::user()->company_id;
 
             $scheduled_test_query = ScheduledTest::with([
                 'tests.subtests.measuringInstruments.questions.questionCategories',
@@ -241,7 +216,7 @@ class PurchasedTestServices
                 'basic_price' => $scheduled_test_query->basic_price,
                 'description' => $test_query->description,
                 'type' => $test_query->type,
-                'duration' => $test_query->duration,
+                'duration' => $scheduled_test_query->duration,
                 'total_score' => $test_query->total_score,
                 'thumbnail' => $test_query->thumbnail,
                 'is_use_camera' => $test_query->is_use_camera,
@@ -351,27 +326,14 @@ class PurchasedTestServices
             $new_purchased_test->scheduledTests()->attach($scheduled_test->id, ['created_by' => $administrator_name]);
             $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
-            if ($isRoleB2B) {
-                $new_purchased_test->companies()->attach($company_id, [
-                    'voucher_code' => $new_vouchers->code,
-                    'voucher_status' => 'active',
-                    'subtests' => $subtests,
-                    'start_date' => $scheduled_test->start_date,
-                    'end_date' => $scheduled_test->end_date,
-                    'created_by' => $administrator_name,
-                ]);
-            }
-
-            if ($isRoleB2C || $isRoleB2BUser) {
-                $new_purchased_test->users()->attach($user_id, [
-                    'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => 'active',
-                    'subtests' => $subtests,
-                    'start_date' => $scheduled_test->start_date,
-                    'end_date' => $scheduled_test->end_date,
-                    'created_by' => $administrator_name,
-                ]);
-            }
+            $new_purchased_test->users()->attach($user_id, [
+                'voucher_code' => $new_vouchers->code,
+                'voucher_status' => 'active',
+                'subtests' => $subtests,
+                'start_date' => $scheduled_test->start_date,
+                'end_date' => $scheduled_test->end_date,
+                'created_by' => $administrator_name,
+            ]);
 
             $invoice = Invoice::find($payment_response->invoice_id);
             $invoice->purchasedTests()->attach($new_purchased_test->id, ['created_by' => $administrator_name]);
@@ -404,10 +366,6 @@ class PurchasedTestServices
         string $test_name,
         string $payment_method
     ) {
-        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
-        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
-        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
-
         $payment_response = $this->testPaymentService->buyScheduledTest(
             $merchant_name,
             $amount,
@@ -422,7 +380,6 @@ class PurchasedTestServices
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
-            $company_id = Auth::user()->company_id;
 
             foreach ($scheduled_test_ids as $scheduled_test_id) {
                 $scheduled_test_query = ScheduledTest::with([
@@ -441,7 +398,7 @@ class PurchasedTestServices
                     'basic_price' => $scheduled_test_query->basic_price,
                     'description' => $test_query->description,
                     'type' => $test_query->type,
-                    'duration' => $test_query->duration,
+                    'duration' => $scheduled_test_query->duration,
                     'total_score' => $test_query->total_score,
                     'thumbnail' => $test_query->thumbnail,
                     'is_use_camera' => $test_query->is_use_camera,
@@ -554,32 +511,16 @@ class PurchasedTestServices
                 $new_purchased_test
                     ->scheduledTests()
                     ->attach($scheduled_test->id, ['created_by' => $administrator_name]);
-
                 $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
-                $new_purchased_test->save();
-
-                if ($isRoleB2B) {
-                    $new_purchased_test->companies()->attach($company_id, [
-                        'voucher_code' => $new_vouchers->code,
-                        'voucher_status' => 'active',
-                        'subtests' => $subtests,
-                        'start_date' => $scheduled_test->start_date,
-                        'end_date' => $scheduled_test->end_date,
-                        'created_by' => $administrator_name,
-                    ]);
-                }
-
-                if ($isRoleB2C || $isRoleB2BUser) {
-                    $new_purchased_test->users()->attach($user_id, [
-                        'voucher_code' => $this->randomizeService->setVoucherCode(),
-                        'voucher_status' => 'active',
-                        'subtests' => $subtests,
-                        'start_date' => $scheduled_test->start_date,
-                        'end_date' => $scheduled_test->end_date,
-                        'created_by' => $administrator_name,
-                    ]);
-                }
+                $new_purchased_test->users()->attach($user_id, [
+                    'voucher_code' => $new_vouchers->code,
+                    'voucher_status' => 'active',
+                    'subtests' => $subtests,
+                    'start_date' => $scheduled_test->start_date,
+                    'end_date' => $scheduled_test->end_date,
+                    'created_by' => $administrator_name,
+                ]);
 
                 $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
                 $new_purchased_test->testPackages()->attach($test_package_query->id);
@@ -601,16 +542,11 @@ class PurchasedTestServices
         int $quantity,
         string $test_name,
     ) {
-        $isRoleB2B = $this->userPermissionServices->checkUserRole('B2B Admin');
-        $isRoleB2BUser = $this->userPermissionServices->checkUserRole('B2B User');
-        $isRoleB2C = $this->userPermissionServices->checkUserRole('B2C');
-
         $payment_response = $this->testPaymentService->buyScheduledTestFree($test_name);
 
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
-            $company_id = Auth::user()->company_id;
             $list_new_purchased_test = [];
 
             foreach ($scheduled_test_ids as $scheduled_test_id) {
@@ -630,7 +566,7 @@ class PurchasedTestServices
                     'basic_price' => $scheduled_test_query->basic_price,
                     'description' => $test_query->description,
                     'type' => $test_query->type,
-                    'duration' => $test_query->duration,
+                    'duration' => $scheduled_test_query->duration,
                     'total_score' => $test_query->total_score,
                     'thumbnail' => $test_query->thumbnail ?? '/private/companies/company_default_thumbnail.jpg',
                     'is_use_camera' => $test_query->is_use_camera,
@@ -743,32 +679,16 @@ class PurchasedTestServices
                 $new_purchased_test
                     ->scheduledTests()
                     ->attach($scheduled_test->id, ['created_by' => $administrator_name]);
-
                 $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
 
-                $new_purchased_test->save();
-
-                if ($isRoleB2B) {
-                    $new_purchased_test->companies()->attach($company_id, [
-                        'voucher_code' => $new_vouchers->code,
-                        'voucher_status' => 'active',
-                        'subtests' => $subtests,
-                        'start_date' => $scheduled_test->start_date,
-                        'end_date' => $scheduled_test->end_date,
-                        'created_by' => $administrator_name,
-                    ]);
-                }
-
-                if ($isRoleB2C || $isRoleB2BUser) {
-                    $new_purchased_test->users()->attach($user_id, [
-                        'voucher_code' => $this->randomizeService->setVoucherCode(),
-                        'voucher_status' => 'active',
-                        'subtests' => $subtests,
-                        'start_date' => $scheduled_test->start_date,
-                        'end_date' => $scheduled_test->end_date,
-                        'created_by' => $administrator_name,
-                    ]);
-                }
+                $new_purchased_test->users()->attach($user_id, [
+                    'voucher_code' => $new_vouchers->code,
+                    'voucher_status' => 'active',
+                    'subtests' => $subtests,
+                    'start_date' => $scheduled_test->start_date,
+                    'end_date' => $scheduled_test->end_date,
+                    'created_by' => $administrator_name,
+                ]);
 
                 $list_new_purchased_test[] = $new_purchased_test;
 
