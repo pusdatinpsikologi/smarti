@@ -40,28 +40,25 @@ class TestMonitoringService
 
     public function getCompanyName($purchase_test)
     {
-        $company = $purchase_test->companies->pluck('name')->first();
+        $user_id = Auth::user()->id;
+        $company = $purchase_test->users()->where('user_id', '!=', $user_id)->first()->companies;
 
-        if ($company !== null) {
-            return $purchase_test->companies->pluck('name')->first();
-        } else {
-            return $purchase_test->users->pluck('companies')->first()?->name;
+        if ($company === null) {
+            return null;
         }
+        return $company->name;
     }
 
     // UNTUK INTERNAL PSIKOLOGI UI
     public function getPurchasedTestAllParticipant($query_params = null, $participant = null)
     {
-        $purchased_test_query = PurchasedTest::with(['companies', 'users.companies', 'participantTests'])
+        $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests', 'users.roles'])
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
             ->when($participant, function ($query) use ($participant) {
                 $query
-                    ->whereHas('companies', function ($query) use ($participant) {
-                        $query->where('name', $participant);
-                    })
-                    ->orWhereHas('users.companies', function ($query) use ($participant) {
+                    ->whereHas('users.companies', function ($query) use ($participant) {
                         $query->where('name', $participant)->orWhere('companies.name', $participant);
                     })
                     ->orWhereHas('participantTests', function ($query) use ($participant) {
@@ -69,11 +66,11 @@ class TestMonitoringService
                     });
             })
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->get();
 
-
-
-        $purchased_test_metadata = collect($purchased_test_query->items())->map(function ($purchase_test) {
+        $purchased_test_metadata = $purchased_test_query->map(function ($purchase_test) {
+            $existing_participant_at_company = $purchase_test->users->where('id', '!=', Auth::user()->id)->where('roles',  '=', 'B2B User')->count();
+            $invitation_participant_at_company = $purchase_test->participantTests->count();
 
             return (object) [
                 'id' => $purchase_test->app_id,
@@ -84,9 +81,7 @@ class TestMonitoringService
                 'description' => $purchase_test->description,
                 'start_date' => $purchase_test->start_date,
                 'end_date' => $purchase_test->end_date,
-                'total_participants' =>
-                $purchase_test->users()->count('user_id') +
-                    $purchase_test->participantTests()->count('participant_test_id'),
+                'total_participants' => $existing_participant_at_company + $invitation_participant_at_company,
             ];
         })->all();
 
@@ -148,12 +143,23 @@ class TestMonitoringService
         }
     }
 
-    public function getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params = null)
+    public function getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params = null)
     {
-        $users = $purchased_test_query->users;
+        $administrator = Auth::user();
+        $company_id = Auth::user()->company_id;
+        $user_id = Auth::user()->id;
+
+        $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests', 'vouchers'])
+            ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
+                $query->where('company_id', $company_id)->where('user_id', $user_id);
+            })
+            ->where('app_id', $id)
+            ->first();
+
+        $existing_participant_at_company = $purchased_test_query->users()->where('user_id', '!=', $user_id);
         $participantTests = $purchased_test_query->participantTests;
 
-        $all_participant_collections = collect($users)
+        $all_participant_collections = collect($existing_participant_at_company->get())
             ->merge($participantTests)
             ->when($query_params, function ($collection) use ($query_params) {
                 return $collection->filter(function ($item) use ($query_params) {
@@ -176,7 +182,7 @@ class TestMonitoringService
                     'test_status' => $this->getTestStatus($participant),
                     'actual_start_test' => $participant->pivot->actual_start_date,
                     'actual_end_test' => $participant->pivot->actual_end_date,
-                    'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                    'voucher_code' => $participant->pivot->voucher_code,
                     'user_test_id' => $participant->pivot->app_id,
                 ]
             )
@@ -197,43 +203,85 @@ class TestMonitoringService
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
-            'company_id' => $this->getCompanyId($purchased_test_query),
-            'company_name' => $this->getCompanyName($purchased_test_query),
-            'company_code' => $this->getCompanyCode($purchased_test_query),
+            'company_id' => $administrator->companies->app_id,
+            'company_name' => $administrator->companies->name,
+            'company_code' => $administrator->companies->code,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
-            'total_participants' =>
-            $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
-            'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
+            'total_participants' => $existing_participant_at_company->count() + $purchased_test_query->participantTests->count(),
             'all_participants' => $participants,
         ];
     }
 
-    public function getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params = null)
-    {
-        $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
-            ->whereHas('companies', function ($query) use ($company_id) {
-                $query->where('company_id', $company_id);
-            })
-            ->where('app_id', $id)
-            ->first();
-
-        $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params);
-
-        return $purchased_test;
-    }
-
     public function getPurchasedTestByIdForPsychologyUI($id, $offset, $page, $query_params = null)
     {
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
+        $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests', 'vouchers', 'users.roles'])
             ->where('app_id', $id)
             ->first();
 
-        $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params);
+        $users = $purchased_test_query->users;
+        $participantTests = $purchased_test_query->participantTests;
 
-        return $purchased_test;
+        $all_participant_collections = collect($users)
+            ->merge($participantTests)
+            ->when($query_params, function ($collection) use ($query_params) {
+                return $collection->filter(function ($item) use ($query_params) {
+                    return stripos($item['name'], $query_params) !== false;
+                });
+            });
+
+        $paginated_all_participants = $all_participant_collections->customPaginate(
+            $all_participant_collections,
+            $offset,
+            $page
+        );
+
+        $all_participants = collect($paginated_all_participants->items())
+            ->filter(function ($participant) {
+                if (! empty($participant->roles)) {
+                    return $participant->roles->pluck('name')->first() !== 'B2B Admin';
+                }
+                return $participant;
+            })
+            ->values()->map(function ($participant) {
+                return (object) [
+                    'id' => $participant->app_id,
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'test_status' => $this->getTestStatus($participant),
+                    'actual_start_test' => $participant->pivot->actual_start_date,
+                    'actual_end_test' => $participant->pivot->actual_end_date,
+                    'voucher_code' => $participant->pivot->voucher_code,
+                    'user_test_id' => $participant->pivot->app_id,
+                ];
+            })
+            ->all();
+
+        $participants = (object) [
+            'participants' => $all_participants,
+            'item_per_page' => $paginated_all_participants->perPage(),
+            'current_page' => $paginated_all_participants->currentPage(),
+            'last_page' => $paginated_all_participants->lastPage(),
+            'total' => $paginated_all_participants->total(),
+            'previous_page_url' => $paginated_all_participants->previousPageUrl(),
+            'next_page_url' => $paginated_all_participants->nextPageUrl(),
+        ];
+
+
+        return (object) [
+            'id' => $purchased_test_query->app_id,
+            'name' => $purchased_test_query->name,
+            'code' => $purchased_test_query->code,
+            'company_id' => $purchased_test_query->users->first()->companies->app_id,
+            'company_name' => $purchased_test_query->users->first()->companies->name,
+            'company_code' => $purchased_test_query->users->first()->companies->code,
+            'start_date' => $purchased_test_query->start_date,
+            'end_date' => $purchased_test_query->end_date,
+            'shift' => $purchased_test_query->shift,
+            'total_participants' => count($all_participants),
+            'all_participants' => $participants,
+        ];
     }
 
     public function getPurchasedTestById($id, $offset, $page, $query_params = null)

@@ -13,12 +13,10 @@ use Illuminate\Support\Facades\Log;
 
 class VoucherService
 {
-    private $userService;
     private $randomizeService;
 
     public function __construct()
     {
-        $this->userService = new UserService();
         $this->randomizeService = new RandomizeService();
     }
 
@@ -93,12 +91,23 @@ class VoucherService
         }
     }
 
-    public function getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params = null)
+    public function getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params = null)
     {
-        $users = $purchased_test_query->users;
+        $company_id = Auth::user()->company_id;
+        $user_id = Auth::user()->id;
+
+        $purchased_test_query = PurchasedTest::with(['users', 'participantTests', 'vouchers'])
+            ->where('app_id', $id)
+            ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
+                $query->where('company_id', $company_id)->where('user_id', $user_id);
+            })
+            ->first();
+
+        $existing_participant_at_company = $purchased_test_query->users()->where('user_id', '!=', $user_id);
         $participantTests = $purchased_test_query->participantTests;
 
-        $all_participant_collections = collect($users)
+
+        $all_participant_collections = collect($existing_participant_at_company->get())
             ->merge($participantTests)
             ->when($query_params, function ($collection) use ($query_params) {
                 return $collection->filter(function ($item) use ($query_params) {
@@ -106,73 +115,42 @@ class VoucherService
                 });
             });
 
-        $all_participants = $all_participant_collections
-            ->transform(
-                fn($participant) => (object) [
-                    'id' => $participant->app_id,
-                    'name' => $participant->name,
-                    'email' => $participant->email,
-                    'gender' => $participant->gender,
-                    'birthdate' => $participant->birthdate,
-                    'test_status' => $this->getTestStatus($participant),
-                    'actual_start_test' => $participant->pivot->actual_start_date,
-                    'actual_end_test' => $participant->pivot->actual_end_date,
-                    'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
-                    'voucher_status' => $participant->pivot->voucher_status,
-                    'user_test_id' => $participant->pivot->app_id,
-                ]
-            )
-            ->all();
 
-        $company_id =
-            $purchased_test_query->companies->first() == null
-            ? null
-            : $purchased_test_query->companies->first()->app_id;
+        $all_participants = $all_participant_collections->map(function ($participant) use ($purchased_test_query) {
+            return (object) [
+                'id' => $participant->app_id,
+                'name' => $participant->name,
+                'email' => $participant->email,
+                'gender' => $participant->gender,
+                'birthdate' => $participant->birthdate,
+                'test_status' => $this->getTestStatus($participant),
+                'actual_start_test' => $participant->pivot->actual_start_date,
+                'actual_end_test' => $participant->pivot->actual_end_date,
+                'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                'voucher_status' => $participant->pivot->voucher_status,
+                'user_test_id' => $participant->pivot->app_id,
+            ];
+        })->all();
 
-        $company_name =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
-
-        $company_name =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->name;
-
-        $company_code =
-            $purchased_test_query->companies->first() == null ? null : $purchased_test_query->companies->first()->code;
 
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
-            'company_id' => $company_id,
-            'company_name' => $company_name,
-            'company_code' => $company_code,
+            'company_id' => $purchased_test_query->users->first()->companies->app_id,
+            'company_name' => $purchased_test_query->users->first()->companies->name,
+            'company_code' => $purchased_test_query->users->first()->companies->code,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
-            'total_participants' =>
-            $purchased_test_query->users->count() + $purchased_test_query->participantTests->count(),
+            'total_participants' => $existing_participant_at_company->count() + $purchased_test_query->participantTests->count(),
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
             'voucher_code' => $purchased_test_query->vouchers()->pluck('code')->first(),
             'total_voucher' => $purchased_test_query->vouchers()->pluck('quantity')->first(),
-            'total_reedemed_voucher' =>
-            $purchased_test_query->users()->wherePivot('voucher_status', 'redeemed')->count() +
+            'total_reedemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
                 $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
             'all_participants' => $all_participants,
         ];
-    }
-
-    public function getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params = null)
-    {
-        $company_id = Auth::user()->company_id;
-        $purchased_test_query = PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers'])
-            ->where('app_id', $id)
-            ->whereHas('companies', function ($query) use ($company_id) {
-                $query->where('company_id', $company_id);
-            })
-            ->first();
-
-        $purchased_test = $this->getPurchasedTestObject($purchased_test_query, $offset, $page, $query_params);
-
-        return $purchased_test;
     }
 
     public function sendTestInvitation(string $purchased_test_parent_id, array $participants)
@@ -182,7 +160,7 @@ class VoucherService
 
         $purchased_test_parent = PurchasedTest::with('vouchers')
             ->whereCuid($purchased_test_parent_id)
-            ->whereHas('companies', function ($query) use ($company_administrator) {
+            ->whereHas('users.companies', function ($query) use ($company_administrator) {
                 $query->where('company_id', $company_administrator);
             })
             ->first();

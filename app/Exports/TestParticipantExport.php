@@ -24,7 +24,7 @@ class TestParticipantExport implements FromQuery, WithMapping, WithHeadings
      */
     public function query()
     {
-        return PurchasedTest::with(['companies', 'users', 'participantTests', 'vouchers']);
+        return PurchasedTest::with(['users.companies', 'participantTests', 'vouchers']);
     }
 
     public function getTestStatus($user)
