@@ -50,12 +50,4 @@ class Company extends Model
             ->using(CompanyProjectAssignment::class)
             ->withTimestamps();
     }
-
-    public function purchasedTests(): BelongsToMany
-    {
-        return $this->belongsToMany(PurchasedTest::class, 'company_purchased_tests')
-            ->using(CompanyPurchasedTest::class)
-            ->withPivot('start_date', 'end_date', 'subtests')
-            ->withTimestamps();
-    }
 }

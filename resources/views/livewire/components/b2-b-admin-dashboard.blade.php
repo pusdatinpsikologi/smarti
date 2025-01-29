@@ -239,8 +239,8 @@
                                 </div>
                                 <div class="my-auto">
                                     <button
-                                        disabled
-                                        class="w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui"
+                                        wire:click="goToVoucherPageDetail('{{ $this->latest_voucher->purchased_test_id }}')"
+                                        class="transition-300 w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                                     >
                                         Distribusikan
                                     </button>

@@ -118,6 +118,7 @@ class Dashboard
         }
 
         return (object) [
+            'purchased_test_id' => $purchased_test->app_id,
             'total_voucher' => $purchased_test->vouchers->pluck('quantity')->first(),
             'total_participant' => $existing_participant_at_company + $invitation_participant_at_company,
             'test_name' => $purchased_test->name,

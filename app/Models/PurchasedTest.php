@@ -44,14 +44,6 @@ class PurchasedTest extends Model
         'created_by',
     ];
 
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_purchased_tests')
-            ->using(CompanyPurchasedTest::class)
-            ->withPivot('start_date', 'end_date', 'subtests')
-            ->withTimestamps();
-    }
-
     public function vouchers(): BelongsToMany
     {
         return $this->belongsToMany(Voucher::class, 'purchased_test_vouchers')
