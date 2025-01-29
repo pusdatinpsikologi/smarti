@@ -943,10 +943,12 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->isTestPackage && ($this->package_price === null || $this->package_price === '')) {
-            $this->showPackagePriceValidationMessage = true;
-            $this->validate(['package_price' => 'required']);
-            return false;
+        if ($this->total_initial_price > 0) {
+            if ($this->isTestPackage && ($this->package_price === null || $this->package_price === '')) {
+                $this->showPackagePriceValidationMessage = true;
+                $this->validate(['package_price' => 'required']);
+                return false;
+            }
         }
     }
 
@@ -1554,8 +1556,8 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:model.live="package_price"
                         x-mask:dynamic="$money($input)"
                         onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ ! $this->isTestPackage ? 'disabled' : '' }}
-                        class="{{ ! $this->isTestPackage ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                        {{ ! $this->isTestPackage || $this->total_initial_price == 0 ? 'disabled' : '' }}
+                        class="{{ ! $this->isTestPackage || $this->total_initial_price == 0 ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                     />
                     @if ($this->showPackagePriceValidationMessage)
                         <x-forms.input-error :messages="$errors->get('package_price')" />

@@ -314,12 +314,18 @@ new #[Layout('layouts.app')] class extends Component {
                             {{ $this->dateService->getFormattedSingleTimes($participant->actual_end_test) }}
                         </td>
 
-                        <td class="flex px-4 py-2">
+                        <td
+                            @class([
+                                'flex cursor-not-allowed px-4 py-2',
+                                'cursor-not-allowed' => $participant->test_status !== 'Selesai',
+                                'cursor-pointer' => $participant->test_status === 'Selesai',
+                            ])
+                        >
                             <x-buttons.primary-button
                                 type="button"
                                 wire:click="redirectToResults('{{ $participant->user_test_id }}')"
                                 disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
-                                class="block w-[60px] bg-soft-blue py-2 text-[14px] text-white"
+                                class="text-white' block w-[60px] bg-soft-blue py-2 text-[14px]"
                             >
                                 <x-icon-test-result class="m-auto h-5 w-5" />
                             </x-buttons.primary-button>

@@ -656,6 +656,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if (isset($this->target_company[$index])) {
             unset($this->target_company[$index]);
+            $this->target_company = array_values($this->target_company);
+            return $this->target_company;
         }
     }
 
@@ -1620,11 +1622,13 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 @if ($this->list_of_test)
                     <div class="thin-scrollbar flex flex-1 flex-col gap-y-[30px] overflow-y-auto bg-white p-[30px]">
-                        @foreach ($this->list_of_test as $test)
+                        @foreach ($this->list_of_test->tests as $test)
                             <div class="flex h-fit w-full gap-x-5 border-b pb-[30px]">
                                 <div
                                     class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center"
-                                    style="background-image: url('{{ $test->thumbnail }}')"
+                                    style="
+                                        background-image: url('{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
+                                    "
                                 ></div>
                                 <div class="flex flex-1 flex-col justify-between">
                                     <div class="w-full">

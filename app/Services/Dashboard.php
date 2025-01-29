@@ -110,12 +110,13 @@ class Dashboard
                 $query->where('company_id', $companyId)->where('user_id', $user_id);
             })->latest('id')->first();
 
-        $existing_participant_at_company = $purchased_test_in_company->users->where('id', '!=', $user_id)->count();
-        $invitation_participant_at_company = $purchased_test_in_company->participantTests->count();
 
-        if ($purchased_test === null) {
+        if ($purchased_test === null || $purchased_test_in_company === null) {
             return null;
         }
+
+        $existing_participant_at_company = $purchased_test_in_company->users->where('id', '!=', $user_id)->count();
+        $invitation_participant_at_company = $purchased_test_in_company->participantTests->count();
 
         return (object) [
             'purchased_test_id' => $purchased_test->app_id,

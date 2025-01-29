@@ -19,39 +19,59 @@ class InvoicesExport implements FromQuery, WithMapping, WithHeadings, WithStyles
      */
     public function query()
     {
-        return Invoice::with([
-            'testPayments.purchasedTestUser.purchasedTest',
-            'testPayments.companyPurchasedTest.purchasedTest.companies',
-        ]);
+        return Invoice::with(['testPayments', 'purchasedTests.users.companies', 'purchasedTests.testPackages']);
     }
 
     public function getPurchasedTestItem($invoice)
     {
-        if ($invoice->testPayments->last() === null) {
+        if ($invoice->purchasedTests->isEmpty()) {
             return null;
         }
 
-        if ($invoice->testPayments->last()->purchasedTestUser === null) {
-            return $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->name;
+        $list_purchased_test = [];
+        foreach ($invoice->purchasedTests as $purchased_test) {
+            $test_package_parent = $purchased_test->testPackages;
+
+            if ($test_package_parent->isNotEmpty()) {
+                if (!isset($list_purchased_test[$invoice->transaction_code])) {
+                    $test_package = (object) [
+                        'id' => $test_package_parent->pluck('app_id')->first(),
+                        'name' => $test_package_parent->pluck('name')->first(),
+                    ];
+                    $list_purchased_test[$invoice->transaction_code] = $test_package;
+                }
+            } else {
+                $single_test =  (object) [
+                    'id' => $purchased_test->app_id,
+                    'name' => $purchased_test->name,
+                ];
+                $list_purchased_test[] = $single_test;
+            }
         }
 
-        return $invoice->testPayments->last()->purchasedTestUser->purchasedTest->name;
+        $list_purchased_test = array_values($list_purchased_test);
+
+        return $list_purchased_test[0]->name;
     }
 
-    public function getCompanyPurchasedTestItem($invoice)
+    public function getCompanyName($invoice)
     {
-        if ($invoice->testPayments->last() === null) {
+        if ($invoice->purchasedTests->isEmpty()) {
             return null;
         }
 
-        if ($invoice->testPayments->last()->purchasedTestUser === null) {
-            return $invoice->testPayments
-                ->last()
-                ->companyPurchasedTest->purchasedTest->companies->pluck('name')
-                ->first();
-        }
+        if ($invoice->purchasedTests->isNotEmpty()) {
+            foreach ($invoice->purchasedTests as $purchased_test) {
+                if ($purchased_test->users->isNotEmpty()) {
+                    $user_company = $purchased_test->users->pluck('companies')->first();
 
-        return null;
+                    if ($user_company === null) {
+                        return null;
+                    }
+                    return $purchased_test->users->pluck('companies')->first()->name;
+                }
+            }
+        }
     }
 
     /**
@@ -63,7 +83,7 @@ class InvoicesExport implements FromQuery, WithMapping, WithHeadings, WithStyles
             $invoice->transaction_number,
             $this->getPurchasedTestItem($invoice),
             $invoice->amount,
-            $this->getCompanyPurchasedTestItem($invoice),
+            $this->getCompanyName($invoice),
             $invoice->testPayments->last() === null
                 ? '-'
                 : date_format(new DateTime($invoice->testPayments->last()->payment_date), 'd/m/y'),

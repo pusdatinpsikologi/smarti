@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\PurchasedTestUser;
 use App\Services\TestPaymentService;
@@ -12,14 +11,12 @@ use Illuminate\Support\Facades\Log;
 class InvoiceService
 {
     private $testPaymentService;
-    private $userService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->testPaymentService = new TestPaymentService();
-        $this->userService = new UserPermissionsService();
     }
 
     public function getPurchasedTestItem($invoice)
@@ -62,9 +59,6 @@ class InvoiceService
 
         if ($invoice->purchasedTests->isNotEmpty()) {
             foreach ($invoice->purchasedTests as $purchased_test) {
-                if ($purchased_test->companies->isNotEmpty()) {
-                    return $purchased_test->companies->pluck('name')->first();
-                }
                 if ($purchased_test->users->isNotEmpty()) {
                     $user_company = $purchased_test->users->pluck('companies')->first();
 
@@ -123,7 +117,6 @@ class InvoiceService
                 'testPayments',
                 'purchasedTests.testPackages',
                 'purchasedTests.users.companies',
-                'purchasedTests.companies',
             ]
         )
             ->when($status, function ($query) use ($status) {
