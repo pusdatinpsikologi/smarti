@@ -71,7 +71,7 @@ class InvoiceService
         }
     }
 
-    public function getPurchasedTestQuantity($invoice)
+    public function getCompanyCode($invoice)
     {
         if ($invoice->purchasedTests->isEmpty()) {
             return null;
@@ -79,21 +79,37 @@ class InvoiceService
 
         if ($invoice->purchasedTests->isNotEmpty()) {
             foreach ($invoice->purchasedTests as $purchased_test) {
-                return $purchased_test->quantity;
+                if ($purchased_test->users->isNotEmpty()) {
+                    $user_company = $purchased_test->users->pluck('companies')->first();
+
+                    if ($user_company === null) {
+                        return null;
+                    }
+                    return $purchased_test->users->pluck('companies')->first()->code;
+                }
             }
         }
     }
 
-    public function getPurchasedTestBasicPrice($invoice)
+    public function getPurchasedTestQuantity($invoice)
     {
-        if ($invoice->testPayments->last() === null) {
+        if ($invoice->purchasedTests->isEmpty()) {
             return null;
         }
 
-        if ($invoice->testPayments->last()->purchasedTestUser === null) {
-            return $invoice->testPayments->last()->companyPurchasedTest->purchasedTest->total_price;
+        return  $invoice->purchasedTests->first()->quantity;
+    }
+
+    public function getPurchasedTestBasicPrice($invoice)
+    {
+        if ($invoice->purchasedTests->isEmpty()) {
+            return null;
         }
-        return $invoice->testPayments->last()->purchasedTestUser->purchasedTest->total_price;
+
+        if ($invoice->purchasedTests->first()->testPackages === null) {
+            return $invoice->purchasedTests->first()->total_price;
+        }
+        return $invoice->purchasedTests->first()->testPackages->pluck('price')->first();
     }
 
     public function getCompanyPurchasedTestItem($invoice, $column_name = 'name')
@@ -157,38 +173,43 @@ class InvoiceService
 
     public function getInvoiceById($id)
     {
-        $invoice = Invoice::with([
-            'testPayments.purchasedTestUser.purchasedTest',
-            'testPayments.companyPurchasedTest.purchasedTest.companies',
-            'testPayments.companyPurchasedTest.purchasedTest.scheduledTests',
-        ])
-            ->where('app_id', $id)
-            ->first();
+
+        $invoice_query = Invoice::with(['testPayments', 'purchasedTests.users.companies', 'purchasedTests.testPackages'])->where('app_id', $id)->first();
+
+
+        $all_purchased_test = [];
+        foreach ($invoice_query->purchasedTests as $purchased_test) {
+            $mapped_purchased_test = (object) [
+                'id' => $purchased_test->app_id,
+                'name' => $purchased_test->name,
+                'price' => $purchased_test->total_price
+            ];
+            $all_purchased_test[] = $mapped_purchased_test;
+        }
 
         $invoice_metadata = (object) [
-            'transaction_number' => $invoice->transaction_number,
-            'transaction_code' => $invoice->transaction_code,
-            'transaction_date' => $invoice->active_date,
-            'updated_date' => $invoice->updated_at,
-            'status' => $invoice->status,
-            'amount' => $invoice->amount,
+            'buyer_name' => $invoice_query->purchasedTests->first()->users->pluck('name')->first(),
+            'company_name' => $this->getCompanyName($invoice_query),
+            'company_code' => $this->getCompanyCode($invoice_query),
+            'package_name' => $invoice_query->purchasedTests->first()->testPackages->first()?->name,
+            'package_test_id' => $invoice_query->purchasedTests->first()->testPackages->first()?->app_id,
+            'purchased_test_item' => $all_purchased_test,
+            'transaction_number' => $invoice_query->transaction_number,
+            'transaction_code' => $invoice_query->transaction_code,
+            'transaction_date' => $invoice_query->active_date,
+            'updated_date' => $invoice_query->updated_at,
+            'status' => $invoice_query->status,
+            'amount' => $invoice_query->amount,
+            'basic_price' => $this->getPurchasedTestBasicPrice($invoice_query),
+            'quantity' => $this->getPurchasedTestQuantity($invoice_query),
         ];
 
-        if ($invoice->testPayments->isNotEmpty()) {
-            $invoice_metadata->buyer_name = $this->getCompanyPurchasedTestItem($invoice, 'pic_name');
-            $invoice_metadata->company_name = $this->getCompanyPurchasedTestItem($invoice);
-            $invoice_metadata->company_code = $this->getCompanyPurchasedTestItem($invoice, 'code');
-            $invoice_metadata->package_test_id = $invoice->testPayments
-                ->last()
-                ->companyPurchasedTest->purchasedTest->scheduledTests->pluck('package_test_id')
-                ->first();
-            $invoice_metadata->purchased_test_item = $this->getPurchasedTestItem($invoice);
-            $invoice_metadata->payment_date = $invoice->testPayments->last()->payment_date ?? null;
-            $invoice_metadata->payment_method = $invoice->testPayments->last()->payment_method ?? null;
-            $invoice_metadata->virtual_account_number = $invoice->testPayments->last()->virtual_account_number ?? null;
-            $invoice_metadata->basic_price = $this->getPurchasedTestBasicPrice($invoice);
-            $invoice_metadata->quantity = $this->getPurchasedTestQuantity($invoice);
+        if ($invoice_query->testPayments->isNotEmpty()) {
+            $invoice_metadata->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
+            $invoice_metadata->payment_method = $invoice_query->payment_method ?? null;
+            $invoice_metadata->virtual_account_number = $invoice_query->virtual_account ?? null;
         }
+
 
         return $invoice_metadata;
     }

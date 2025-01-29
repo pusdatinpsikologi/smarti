@@ -97,148 +97,156 @@ new #[Layout('layouts.app')] class extends Component {
                         <span>{{ date_format(new DateTime($this->invoice->transaction_date), 'd/m/Y') }}</span>
                     </div>
                 </div>
+
                 <div class="flex flex-col gap-[15px] rounded-2xl border border-light-blue bg-[#D9ECFB] p-[30px]">
-                    <div class="flex flex-col gap-5">
+                    <div>
+                        @if ($this->invoice->package_test_id !== null)
+                            <span class="text-sm text-secondary-gray">Nama Paket:</span>
+                            <span class="text-sm font-semibold">{{ $this->invoice->package_name }}</span>
+                        @endif
+
+                        @if ($this->invoice->package_test_id === null)
+                            <span class="text-lg font-bold">
+                                @foreach ($this->invoice->purchased_test_item as $item)
+                                    {{ $item->name }}
+                                @endforeach
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="flex gap-8">
                         <div>
-                            <span class="text-xl font-bold">
-                                @if (isset($this->invoice->purchased_test_item))
-                                    {{ $this->invoice->purchased_test_item->name }}
-                                @else
-                                    -
-                                @endif
+                            <span class="text-sm font-medium text-secondary-gray">Jenis Paket:</span>
+                            <span class="text-sm font-semibold">
+                                {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
                             </span>
                         </div>
-                        <div class="flex gap-8">
-                            <div>
-                                <span class="text-sm font-medium text-secondary-gray">Kode Tes:</span>
+                    </div>
 
-                                @if (isset($this->invoice->purchased_test_item->code))
-                                    <span>{{ $this->invoice->purchased_test_item->code }}</span>
+                    @if ($this->invoice->package_test_id !== null)
+                        <div class="flex flex-col gap-2 px-4">
+                            <ul class="list-disc space-y-3">
+                                @foreach ($this->invoice->purchased_test_item as $item)
+                                    <li class="text-sm text-light-grey">
+                                        <span class="text-black">
+                                            {{ $item->name }} -
+                                            <span class="font-bold">@currency($item->price)</span>
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div>
+                        <hr class="border-[#A7C9EB]" />
+                    </div>
+
+                    <div class="flex flex-col gap-[15px]">
+                        <span class="text-lg font-semibold">Rincian</span>
+                        <div class="flex flex-wrap gap-40">
+                            <div class="flex flex-col">
+                                <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
+
+                                @if (isset($this->invoice->payment_method))
+                                    <span>{{ $this->invoice->payment_method }}</span>
                                 @else
                                     -
                                 @endif
                             </div>
-                            <div>
-                                <span class="text-sm font-medium text-secondary-gray">Jenis Paket:</span>
+                            <div class="flex flex-col">
+                                <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
+
+                                @if (isset($this->invoice->virtual_account_number))
+                                    <span>{{ $this->invoice->virtual_account_number }}</span>
+                                @else
+                                    -
+                                @endif
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
                                 <span>
-                                    @if (isset($this->invoice->package_test_id))
-                                        {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
-                                    @else
-                                        -
-                                    @endif
+                                    {{ $this->dateService->getFormattedDates($this->invoice->updated_date, 'd MMM Y') }}
+                                </span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-sm font-medium text-secondary-gray">Status Pembayaran</span>
+                                <span
+                                    @class([
+                                        'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
+                                        'font-bold text-dark-green' => $this->invoice->status === 'paid',
+                                    ])
+                                >
+                                    {{ $this->invoice->status }}
                                 </span>
                             </div>
                         </div>
-                        <div>
-                            <hr class="border-[#A7C9EB]" />
-                        </div>
+                    </div>
 
-                        <div class="flex flex-col gap-[15px]">
-                            <span class="text-lg font-semibold">Rincian</span>
-                            <div class="flex flex-wrap gap-40">
-                                <div class="flex flex-col">
-                                    <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
-
-                                    @if (isset($this->invoice->payment_method))
-                                        <span>{{ $this->invoice->payment_method }}</span>
+                    <div class="flex flex-col gap-[15px]">
+                        <div class="rounded-xl border border-soft-grey bg-white">
+                            <div class="flex justify-between border-b-[1px] px-4 py-2">
+                                <div class="flex items-center justify-center">
+                                    <span class="text-[15px]">Jumlah</span>
+                                </div>
+                                <div>
+                                    @if (isset($this->invoice->quantity))
+                                        <span>{{ $this->invoice->quantity }}</span>
                                     @else
                                         -
                                     @endif
                                 </div>
-                                <div class="flex flex-col">
-                                    <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
-
-                                    @if (isset($this->invoice->virtual_account_number))
-                                        <span>{{ $this->invoice->virtual_account_number }}</span>
+                            </div>
+                            <div class="flex justify-between border-b-[1px] p-4">
+                                <div>
+                                    <span class="text-[15px]">Harga Tes</span>
+                                </div>
+                                <div class="text-right">
+                                    @if (isset($this->invoice->basic_price))
+                                        <span>@currency($this->invoice->basic_price)</span>
                                     @else
                                         -
                                     @endif
                                 </div>
-                                <div class="flex flex-col">
-                                    <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
-                                    <span>
-                                        {{ $this->dateService->getFormattedDates($this->invoice->updated_date, 'd MMM Y') }}
-                                    </span>
+                            </div>
+                            <div class="flex justify-between border-b-[1px] p-4">
+                                <div>
+                                    <span class="text-[15px]">Ppn 10%</span>
                                 </div>
-                                <div class="flex flex-col">
-                                    <span class="text-sm font-medium text-secondary-gray">Status Pembayaran</span>
-                                    <span
-                                        @class([
-                                            'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
-                                            'font-bold text-dark-green' => $this->invoice->status === 'paid',
-                                        ])
-                                    >
-                                        {{ $this->invoice->status }}
+                                <div class="text-right">
+                                    @if (isset($this->invoice->basic_price))
+                                        <span>@currency($this->invoice->basic_price / 10)</span>
+                                    @else
+                                        -
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="flex justify-between border-b-[1px] px-4 py-2">
+                                <div class="flex items-center justify-center">
+                                    <span class="text-[15px]">Diskon</span>
+                                </div>
+                                <div>
+                                    <span>@currency(0)</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between p-4 font-bold">
+                                <div>
+                                    <span class="text-[15px]">Total Bayar</span>
+                                </div>
+                                <div>
+                                    <span class="font-bold text-blue-ui">
+                                        @currency($this->invoice->amount)
                                     </span>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="flex flex-col gap-[15px]">
-                            <div class="rounded-xl border border-soft-grey bg-white">
-                                <div class="flex justify-between border-b-[1px] px-4 py-2">
-                                    <div class="flex items-center justify-center">
-                                        <span class="text-[15px]">Jumlah</span>
-                                    </div>
-                                    <div>
-                                        @if (isset($this->invoice->quantity))
-                                            <span>{{ $this->invoice->quantity }}</span>
-                                        @else
-                                            -
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="flex justify-between border-b-[1px] p-4">
-                                    <div>
-                                        <span class="text-[15px]">Harga Tes</span>
-                                    </div>
-                                    <div class="text-right">
-                                        @if (isset($this->invoice->basic_price))
-                                            <span>@currency($this->invoice->basic_price)</span>
-                                        @else
-                                            -
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="flex justify-between border-b-[1px] p-4">
-                                    <div>
-                                        <span class="text-[15px]">Ppn 10%</span>
-                                    </div>
-                                    <div class="text-right">
-                                        @if (isset($this->invoice->basic_price))
-                                            <span>@currency($this->invoice->basic_price / 10)</span>
-                                        @else
-                                            -
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="flex justify-between border-b-[1px] px-4 py-2">
-                                    <div class="flex items-center justify-center">
-                                        <span class="text-[15px]">Diskon</span>
-                                    </div>
-                                    <div>
-                                        <span>@currency(0)</span>
-                                    </div>
-                                </div>
-                                <div class="flex justify-between p-4 font-bold">
-                                    <div>
-                                        <span class="text-[15px]">Total Bayar</span>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-blue-ui">
-                                            @currency($this->invoice->amount)
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-2">
-                            <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
-                                {{ __('Upload Bukti Pembayaran') }}
-                                <livewire:components.image-uploader :image="$image" />
-                            </label>
-                        </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
+                            {{ __('Upload Bukti Pembayaran') }}
+                            <livewire:components.image-uploader :image="$image" />
+                        </label>
                     </div>
                 </div>
             </div>
