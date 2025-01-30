@@ -6,6 +6,7 @@ use App\Http\Middleware\CheckInvitedUser;
 use App\Http\Middleware\CheckSubtestIdOnProgress;
 use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
+use App\Http\Middleware\CheckUserDashboard;
 use App\Http\Middleware\CheckUserOnboard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'onboard' => CheckUserOnboard::class,
+            'user-dashboard' => CheckUserDashboard::class,
             'test-participants' => CheckTestParticipants::class,
             'invited-user' => CheckInvitedUser::class,
             'permission' => PermissionMiddleware::class,

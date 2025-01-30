@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
+use App\Livewire\Actions\Logout;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userService;
@@ -20,22 +21,24 @@ new #[Layout('layouts.app')] class extends Component {
     public $showModal = false;
     public $showNewPasswordModal = false;
     public $maximum_date;
+    public $user;
 
     public function setFormData()
     {
-        $user = Auth::user();
+        $this->user = Auth::user();
 
-        $this->profile->name = $user->name;
-        $this->profile->email = $user->email;
-        $this->profile->phone_number = $user->phone_number ?? '';
-        $this->profile->gender = $user->gender ?? '';
-        $this->profile->birthplace = $user->birthplace ?? '';
-        $this->profile->birthdate = $user->birthdate === null ? date('Y-m-d') : $user->birthdate->format('Y-m-d');
-        $this->profile->education = $user->education ?? '';
-        $this->profile->major = $user->major ?? '';
-        $this->profile->address = $user->address ?? '';
-        $this->profile->province = $user->province ?? '';
-        $this->profile->city = $user->city ?? '';
+        $this->profile->name = $this->user->name;
+        $this->profile->email = $this->user->email;
+        $this->profile->phone_number = $this->user->phone_number ?? '';
+        $this->profile->gender = $this->user->gender === null ? $profile->gender : '';
+        $this->profile->birthplace = $this->user->birthplace ?? '';
+        $this->profile->birthdate =
+            $this->user->birthdate === null ? date('Y-m-d') : $this->user->birthdate->format('Y-m-d');
+        $this->profile->education = $this->user->education ?? '';
+        $this->profile->major = $this->user->major ?? '';
+        $this->profile->address = $this->user->address ?? '';
+        $this->profile->province = $this->user->province ?? '';
+        $this->profile->city = $this->user->city ?? '';
     }
 
     public function mount()
@@ -54,34 +57,19 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function updateProfileInformation()
     {
-        $user = Auth::user();
+        $this->user = Auth::user();
 
         $validated = $this->validate();
 
-        $user->fill($validated);
+        $this->user->fill($validated);
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
+        if ($this->user->isDirty('email')) {
+            $this->user->email_verified_at = null;
         }
 
-        $user->save();
+        $this->user->save();
 
-        $this->dispatch('profile-updated', name: $user->name);
-    }
-
-    public function sendVerification()
-    {
-        $user = Auth::user();
-
-        if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('dashboard', absolute: false));
-
-            return;
-        }
-
-        $user->sendEmailVerificationNotification();
-
-        Session::flash('status', 'verification-link-sent');
+        $this->dispatch('show-toast', title: 'Perubahan Profil', description: 'Profil anda berhasil diperbaharui');
     }
 
     public function confirmCurrentPassword()
@@ -103,6 +91,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function showPasswordModal()
     {
         $this->showModal = true;
+        $this->dispatch('change current password');
     }
 
     public function cancelChangePassword()
@@ -131,8 +120,25 @@ new #[Layout('layouts.app')] class extends Component {
         ]);
 
         $this->reset('password', 'password_confirmation');
+        $this->dispatch(
+            'show-toast',
+            title: 'Update Password Berhasil',
+            description: 'Password Anda telah diperbaharui, silahkan login kembali',
+        );
+        $this->dispatch('logout');
+    }
 
-        $this->dispatch('password-updated');
+    #[On('redirect to logout')]
+    public function redirectToLogout()
+    {
+        $this->dispatch('logout');
+    }
+
+    public function logout(Logout $logout): void
+    {
+        $logout();
+
+        $this->redirectRoute('login', navigate: true);
     }
 
     public function backToProfile()
@@ -178,6 +184,8 @@ new #[Layout('layouts.app')] class extends Component {
                         <livewire:components.divider />
                     </div>
 
+                    <x-custom-toast icon="alert-check" />
+
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-1">
                             <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
@@ -210,23 +218,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-error class="mt-2" :messages="$errors->get('profile.email')" />
 
                                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
-                                    <div>
+                                    <div wire:init="redirectToLogout">
                                         <p class="mt-2 text-sm text-gray-800 dark:text-gray-200">
-                                            {{ __('Your email address is unverified.') }}
-
-                                            <button
-                                                wire:click.prevent="sendVerification"
-                                                class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
-                                            >
-                                                {{ __('Click here to re-send the verification email.') }}
-                                            </button>
+                                            {{ __('Email anda sudah berubah, silahkan untuk login kembali.') }}
                                         </p>
-
-                                        @if (session('status') === 'verification-link-sent')
-                                            <p class="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
-                                                {{ __('A new verification link has been sent to your email address.') }}
-                                            </p>
-                                        @endif
                                     </div>
                                 @endif
                             </div>
@@ -253,7 +248,10 @@ new #[Layout('layouts.app')] class extends Component {
                                                 Ubah Password
                                             </x-buttons.primary-button>
                                             <x-forms.modal modalOpen="modalOpen">
-                                                <form wire:submit="confirmCurrentPassword">
+                                                <form
+                                                    wire:submit="confirmCurrentPassword"
+                                                    x-data="{ showPassword: false }"
+                                                >
                                                     <div class="mt-4 flex flex-col gap-4">
                                                         <div class="flex items-center justify-center">
                                                             <x-icon-pass-key />
@@ -265,14 +263,65 @@ new #[Layout('layouts.app')] class extends Component {
                                                             </p>
                                                         </div>
 
-                                                        <x-forms.text-input-toggle-password
-                                                            wire:model="current_password"
-                                                            id="hs_toggle_password"
-                                                            identifier="hs_toggle_password"
-                                                            name="current_password"
-                                                            type="password"
-                                                            class="flex w-full flex-1"
-                                                        />
+                                                        <div class="relative">
+                                                            <input
+                                                                wire:model="current_password"
+                                                                id="current-password"
+                                                                :type="showPassword ? 'text' : 'password'"
+                                                                name="current_password"
+                                                                required
+                                                                autocomplete="current-password"
+                                                                class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                class="absolute end-0 top-0 rounded-e-md p-3.5"
+                                                                @click="showPassword = !showPassword"
+                                                            >
+                                                                <svg
+                                                                    class="size-3.5 flex-shrink-0 text-gray-400 dark:text-neutral-600"
+                                                                    width="24"
+                                                                    height="24"
+                                                                    viewBox="0 0 24 24"
+                                                                    fill="none"
+                                                                    stroke="currentColor"
+                                                                    stroke-width="2"
+                                                                    stroke-linecap="round"
+                                                                    stroke-linejoin="round"
+                                                                >
+                                                                    <path
+                                                                        class="hs-password-active:hidden"
+                                                                        d="M9.88 9.88a3 3 0 1 0 4.24 4.24"
+                                                                    ></path>
+                                                                    <path
+                                                                        class="hs-password-active:hidden"
+                                                                        d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"
+                                                                    ></path>
+                                                                    <path
+                                                                        class="hs-password-active:hidden"
+                                                                        d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"
+                                                                    ></path>
+                                                                    <line
+                                                                        class="hs-password-active:hidden"
+                                                                        x1="2"
+                                                                        x2="22"
+                                                                        y1="2"
+                                                                        y2="22"
+                                                                    ></line>
+                                                                    <path
+                                                                        class="hs-password-active:block hidden"
+                                                                        d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"
+                                                                    ></path>
+                                                                    <circle
+                                                                        class="hs-password-active:block hidden"
+                                                                        cx="12"
+                                                                        cy="12"
+                                                                        r="3"
+                                                                    ></circle>
+                                                                </svg>
+                                                            </button>
+                                                        </div>
+
                                                         <x-forms.input-error
                                                             class="mt-2"
                                                             :messages="$errors->get('current_password')"
@@ -299,8 +348,15 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
 
                                     {{-- create new password modal --}}
+
                                     <div wire:key="{{ rand() }}">
-                                        <div x-data="{ modalOpen: $wire.entangle('showNewPasswordModal') }">
+                                        <div
+                                            x-data="{
+                                                modalOpen: $wire.entangle('showNewPasswordModal'),
+                                                showPassword: false,
+                                                showConfirmationPassword: false,
+                                            }"
+                                        >
                                             <x-forms.modal modalOpen="modalOpen">
                                                 <form wire:submit="updatePassword">
                                                     <div class="mt-4 flex flex-col gap-4">
@@ -321,14 +377,65 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 :value="__('Password Baru')"
                                                                 class="font-semibold"
                                                             />
-                                                            <x-forms.text-input-toggle-password
-                                                                wire:model="password"
-                                                                id="hs_toggle_password"
-                                                                identifier="hs_toggle_password"
-                                                                name="password"
-                                                                type="password"
-                                                                class="flex w-full flex-1"
-                                                            />
+
+                                                            <div class="relative">
+                                                                <input
+                                                                    wire:model="password"
+                                                                    :type="showPassword ? 'text' : 'password'"
+                                                                    name="current_password"
+                                                                    required
+                                                                    autocomplete="current-password"
+                                                                    class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    class="absolute end-0 top-0 rounded-e-md p-3.5"
+                                                                    @click="showPassword = !showPassword"
+                                                                >
+                                                                    <svg
+                                                                        class="size-3.5 flex-shrink-0 text-gray-400 dark:text-neutral-600"
+                                                                        width="24"
+                                                                        height="24"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        stroke-width="2"
+                                                                        stroke-linecap="round"
+                                                                        stroke-linejoin="round"
+                                                                    >
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M9.88 9.88a3 3 0 1 0 4.24 4.24"
+                                                                        ></path>
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"
+                                                                        ></path>
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"
+                                                                        ></path>
+                                                                        <line
+                                                                            class="hs-password-active:hidden"
+                                                                            x1="2"
+                                                                            x2="22"
+                                                                            y1="2"
+                                                                            y2="22"
+                                                                        ></line>
+                                                                        <path
+                                                                            class="hs-password-active:block hidden"
+                                                                            d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"
+                                                                        ></path>
+                                                                        <circle
+                                                                            class="hs-password-active:block hidden"
+                                                                            cx="12"
+                                                                            cy="12"
+                                                                            r="3"
+                                                                        ></circle>
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+
                                                             <x-forms.input-error
                                                                 class="mt-2"
                                                                 :messages="$errors->get('password')"
@@ -339,14 +446,63 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 :value="__('Konfirmasi Password')"
                                                                 class="font-semibold"
                                                             />
-                                                            <x-forms.text-input-toggle-password
-                                                                wire:model="password_confirmation"
-                                                                id="hs_toggle_password"
-                                                                identifier="hs_toggle_password"
-                                                                name="password_confirmation"
-                                                                type="password"
-                                                                class="flex w-full flex-1"
-                                                            />
+                                                            <div class="relative">
+                                                                <input
+                                                                    wire:model="password_confirmation"
+                                                                    :type="showConfirmationPassword ? 'text' : 'password'"
+                                                                    name="current_password"
+                                                                    required
+                                                                    autocomplete="current-password"
+                                                                    class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    class="absolute end-0 top-0 rounded-e-md p-3.5"
+                                                                    @click="showConfirmationPassword = !showConfirmationPassword"
+                                                                >
+                                                                    <svg
+                                                                        class="size-3.5 flex-shrink-0 text-gray-400 dark:text-neutral-600"
+                                                                        width="24"
+                                                                        height="24"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        stroke-width="2"
+                                                                        stroke-linecap="round"
+                                                                        stroke-linejoin="round"
+                                                                    >
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M9.88 9.88a3 3 0 1 0 4.24 4.24"
+                                                                        ></path>
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"
+                                                                        ></path>
+                                                                        <path
+                                                                            class="hs-password-active:hidden"
+                                                                            d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"
+                                                                        ></path>
+                                                                        <line
+                                                                            class="hs-password-active:hidden"
+                                                                            x1="2"
+                                                                            x2="22"
+                                                                            y1="2"
+                                                                            y2="22"
+                                                                        ></line>
+                                                                        <path
+                                                                            class="hs-password-active:block hidden"
+                                                                            d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"
+                                                                        ></path>
+                                                                        <circle
+                                                                            class="hs-password-active:block hidden"
+                                                                            cx="12"
+                                                                            cy="12"
+                                                                            r="3"
+                                                                        ></circle>
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
                                                             <x-forms.input-error
                                                                 class="mt-2"
                                                                 :messages="$errors->get('password_confirmation')"
@@ -560,11 +716,15 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="float-right">
             <livewire:components.need-help-button />
         </div>
-
-        <div wire:key="{{ rand() }}">
-            <div x-data="{ toastOpen: false }">
-                <x-toast toastOpen="toastOpen">Berhasil perbaharui data anda.</x-toast>
-            </div>
-        </div>
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('logout', () => {
+            setTimeout(() => {
+                $wire.logout();
+            }, 3000);
+        });
+    </script>
+@endscript

@@ -58,7 +58,7 @@ Route::middleware('auth')->group(function () {
     Volt::route('profile', 'pages.panel.profile.index')->name('profile');
     Volt::route('profile/edit', 'pages.panel.profile.edit')->name('profile/edit');
 
-    Volt::route('onboard', 'pages.onboard.content')->name('onboard');
+    Volt::route('onboard', 'pages.onboard.content')->middleware('user-dashboard')->name('onboard');
 
     Volt::route('profile-filling', 'pages.onboard.profile-filling')->name('profile-filling');
 

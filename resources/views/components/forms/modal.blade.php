@@ -14,7 +14,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click="{{ $modalOpen }} = false"
-                class="absolute inset-0 h-full w-full bg-white bg-opacity-70 backdrop-blur-sm"
+                class="absolute inset-0 h-full w-full bg-black/30"
             ></div>
             <div
                 x-show="{{ $modalOpen }}"
@@ -40,11 +40,7 @@
                             stroke-width="1.5"
                             stroke="currentColor"
                         >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M6 18L18 6M6 6l12 12"
-                            />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>

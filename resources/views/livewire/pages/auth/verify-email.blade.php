@@ -8,58 +8,39 @@ use Livewire\Volt\Component;
 use App\Notifications\EmailVerification;
 
 new #[Layout('layouts.authentication')] class extends Component {
+    public $user;
     public $inputCode;
     public $emailAddress;
     public $disabled_reverify = true;
 
     public function mount()
     {
-        $user = session()->get('user-data');
-        $this->emailAddress = $user->email;
-        if ($user->hasVerifiedEmail()) {
+        $this->user = session()->get('user-data');
+        $this->emailAddress = $this->user->email;
+
+        if ($this->user->hasVerifiedEmail()) {
             $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
-
             return;
         }
-        $this->sendVerificationCode();
+
+        $this->user->notify(new EmailVerification());
+
         $this->dispatch('play the countdown');
-    }
-
-    public function sendVerificationCode()
-    {
-        $user = session()->get('user-data');
-        $expiresAt = Session::get('verification_code_expires_at');
-
-        if ($expiresAt && now()->lessThan($expiresAt)) {
-            return;
-        }
-
-        $expiresAt = $user->created_at->addMinutes(10);
-        Session::put('verification_code', $user->verification_code);
-        Session::put('verification_code_expires_at', $expiresAt);
-
-        $user->notify(new EmailVerification());
     }
 
     public function verifyCode()
     {
-        $user = session()->get('user-data');
-        $sessionCode = Session::get('verification_code');
-        $expiresAt = Session::get('verification_code_expires_at');
-
-        if (! $expiresAt || now()->greaterThan($expiresAt)) {
+        if ($this->user->updated_at->diffInMinutes(now()) > 10) {
             session()->flash('error', 'Kode verifikasi telah kedaluwarsa.');
             return;
         }
 
-        if ((int) $this->inputCode == $sessionCode) {
-            Session::forget('verification_code');
-            Session::forget('verification_code_expires_at');
-            $user->update([
+        if ((int) $this->inputCode == $this->user->verification_code) {
+            $this->user->update([
                 'email_verified_at' => now(),
             ]);
-            session()->flash('message', 'Email berhasil diverifikasi.');
 
+            session()->flash('message', 'Email berhasil diverifikasi.');
             return redirect()->route('onboard');
         } else {
             session()->flash('error', 'Kode verifikasi salah.');
@@ -91,9 +72,6 @@ new #[Layout('layouts.authentication')] class extends Component {
         $user->update([
             'verification_code' => $verificationCode,
         ]);
-
-        Session::put('verification_code', $user->verification_code);
-        Session::put('verification_code_expires_at', $expiresAt);
 
         session()->flash('message', 'Kode verifikasi baru telah dikirim.');
         $user->notify(new EmailVerification());
