@@ -65,7 +65,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->totalAmount = $this->initialFirstAmount;
         $this->list_of_banks = [
             'Mandiri' => 'mandiri',
-            'BSI' => 'bsi',
+            'BSI' => 'bsm',
             'BCA' => 'bca',
             'Danamon' => 'danamon',
             'BNI' => 'bni',

@@ -23,6 +23,8 @@ new #[Layout('layouts.app')] class extends Component {
     private $randomizeService;
 
     public $file;
+    public $toast_type;
+    public $toast_icon;
 
     #[Locked]
     public string $purchased_test_id;
@@ -97,6 +99,8 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
         $this->purchased_test_id = $id;
+        $this->toast_type = 'success';
+        $this->toast_icon = 'alert-check';
 
         $this->breadcrumbs = [
             (object) [
@@ -250,6 +254,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->showModalImportParticipants = false;
             $this->isShowModalNewParticipant = false;
+            $this->participant_limit_message = '';
             $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
             $this->list_participant_candidate = [];
         }
@@ -517,6 +522,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function sendTestInvitation()
     {
         $selected_participant = [];
+
         foreach ($this->participant_data as $key => $data) {
             if ($this->list_participant[$key]) {
                 array_push($selected_participant, $data);
@@ -524,6 +530,17 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $status = $this->voucherService->sendTestInvitation($this->purchased_test_id, $selected_participant);
+
+        if ($status === 'Please check participant email') {
+            $this->toast_type = 'error';
+            $this->toast_icon = '';
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Undangan Tes',
+                description: 'Email Partisipan sudah pernah digunakan, mohon periksa kembali',
+            );
+            return;
+        }
 
         if ($status === 'Test Invitation Sent!') {
             $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
@@ -534,6 +551,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->participant_data = $this->purchased_test->all_participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
+            $this->toast_type = 'success';
+            $this->dispatch('show-toast', title: 'Undangan Tes', description: 'Undangan Tes berhasil dikirim');
         }
     }
 
@@ -563,6 +582,8 @@ new #[Layout('layouts.app')] class extends Component {
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">
             {{ $this->purchased_test->name }}
         </h2>
+
+        <x-custom-toast icon="{{ $this->toast_icon }}" type="{{ $this->toast_type }}" />
 
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
@@ -758,7 +779,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="flex select-none flex-row items-center gap-x-2">
                     <x-buttons.primary-button
-                        disabled="{{$this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher ? '' : 'disabled' }}"
+                        disabled="{{$this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher && $this->purchased_test->total_voucher !== count($this->participant_data) ? '' : 'disabled' }}"
                         @class([
                             'transition-300 rounded-xl px-4 py-[14px] text-sm font-semibold',
                             'cursor-not-allowed bg-medium-gray font-semibold text-medium-grey' =>
@@ -908,7 +929,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <button
                         wire:click="deleteParticipant"
-                        class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-3 text-red-500 hover:bg-red-200"
+                        class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-1 text-red-500 hover:bg-red-200"
                     >
                         <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
                     </button>

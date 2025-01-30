@@ -165,6 +165,7 @@ class VoucherService
             })
             ->first();
 
+
         $formatted_birthdate = null;
 
         foreach ($participants as $participant) {
@@ -176,13 +177,22 @@ class VoucherService
                     $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
                 }
 
-                $new_participant_test = ParticipantTest::query()->create([
-                    'name' => $participant->name,
-                    'email' => $participant->email,
-                    'gender' => $participant->gender,
-                    'birthdate' => $formatted_birthdate,
-                    'created_by' => $purchased_test_parent->created_by,
-                ]);
+                try {
+                    $new_participant_test = ParticipantTest::query()->create([
+                        'name' => $participant->name,
+                        'email' => $participant->email,
+                        'gender' => $participant->gender,
+                        'birthdate' => $formatted_birthdate,
+                        'created_by' => $purchased_test_parent->created_by,
+                    ]);
+                } catch (\Throwable $th) {
+                    $response_message = $th->getMessage();
+
+                    if (str_contains($response_message, 'duplicate key value violates unique constraint')) {
+                        return 'Please check participant email';
+                    }
+                }
+
 
                 $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
                     'company_id' => $company_administrator,

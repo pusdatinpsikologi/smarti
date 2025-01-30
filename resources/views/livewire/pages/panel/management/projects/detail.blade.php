@@ -135,7 +135,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if (! $close) {
             $this->projectService->deleteProjectById($this->projectID);
-            $this->redirectRoute('projects', navigate: true);
+            $this->dispatch('show-toast', title: 'Hapus Proyek', description: 'Proyek berhasil dihapus!');
+            $this->dispatch('delete project success');
         }
         $this->isDeleteModalOpen = false;
     }
@@ -157,6 +158,8 @@ new #[Layout('layouts.app')] class extends Component {
     class="flex h-screen w-full flex-col overflow-y-auto pb-10 pl-8 pr-[38px] pt-10"
     x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }"
 >
+    <x-custom-toast icon="alert-check" />
+
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <p class="mt-[10px] font-quicksand text-3xl font-bold">{{ $this->project_name }}</p>
 
@@ -288,3 +291,13 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.delete-modal :title="'Proyek'" :message="$project_name" />
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('delete project success', () => {
+            setInterval(() => {
+                $wire.backToPreviousPage();
+            }, 3000);
+        });
+    </script>
+@endscript

@@ -102,7 +102,6 @@ class TestPaymentService
 
             if ($new_bill_response_user['status'] === 'success') {
                 Log::info('pembelian test berhasil');
-
                 $virtual_account_response = $this->checkPaymentMethod($user->code, $payment_method);
 
                 $invoice_metadata = new CreateInvoice(
@@ -141,6 +140,7 @@ class TestPaymentService
 
     public function buyScheduledTestFree(string $test_name)
     {
+
         $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
         $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
         $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\T23:59:59\Z');
@@ -308,6 +308,9 @@ class TestPaymentService
                 $payment_method_response = $response->json()['data'];
                 $payment_method_target = array_values(
                     array_filter($payment_method_response, function ($item) use ($payment_method) {
+                        if ($payment_method === 'BSI') {
+                            return $item['merchant_Label'] === 'bsm';
+                        }
                         return $item['merchant_Label'] === strtolower($payment_method);
                     })
                 )[0];
