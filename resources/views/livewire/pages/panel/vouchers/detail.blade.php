@@ -552,7 +552,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_data = $this->purchased_test->all_participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
             $this->toast_type = 'success';
-            $this->dispatch('show-toast', title: 'Undangan Tes', description: 'Undangan Tes berhasil dikirim');
+            $this->dispatch('show-toast-success', title: 'Undangan Tes', description: 'Undangan Tes berhasil dikirim');
         }
     }
 
@@ -583,7 +583,8 @@ new #[Layout('layouts.app')] class extends Component {
             {{ $this->purchased_test->name }}
         </h2>
 
-        <x-custom-toast icon="{{ $this->toast_icon }}" type="{{ $this->toast_type }}" />
+        <x-toast-success />
+        <x-toast-error />
 
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
