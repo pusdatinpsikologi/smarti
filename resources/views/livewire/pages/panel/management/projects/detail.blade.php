@@ -135,7 +135,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if (! $close) {
             $this->projectService->deleteProjectById($this->projectID);
-            $this->dispatch('show-toast', title: 'Hapus Proyek', description: 'Proyek berhasil dihapus!');
+            $this->dispatch('show-toast-error', title: 'Hapus Proyek', description: 'Proyek berhasil dihapus!');
             $this->dispatch('delete project success');
         }
         $this->isDeleteModalOpen = false;
@@ -158,7 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
     class="flex h-screen w-full flex-col overflow-y-auto pb-10 pl-8 pr-[38px] pt-10"
     x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }"
 >
-    <x-custom-toast icon="alert-check" />
+    <x-toast-error />
 
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <p class="mt-[10px] font-quicksand text-3xl font-bold">{{ $this->project_name }}</p>

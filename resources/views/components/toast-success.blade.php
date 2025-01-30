@@ -10,7 +10,8 @@
                 show = false
             }, 3000)
         })
-    ">
+    "
+>
     <div
         x-show="show"
         x-transition:enter="transition duration-300 ease-out"
@@ -19,9 +20,12 @@
         x-transition:leave="transition duration-300 ease-in"
         x-transition:leave-start="translate-y-0 opacity-100"
         x-transition:leave-end="translate-y-4 opacity-0"
-        class="fixed left-0 right-0 top-4 z-50 m-auto w-1/3 rounded-lg border-t-2 border-t-[#14B8A6] bg-smooth-green p-4 text-white shadow-lg">
-        <div class="flex gap-2">
-            <x-icon-alert-check class="h-8 w-8" />
+        class="fixed left-0 right-0 top-4 z-50 m-auto w-1/3 rounded-lg border-t-2 border-t-[#14B8A6] bg-smooth-green p-4 text-white shadow-lg"
+    >
+        <div class="flex gap-4">
+            <div class="my-auto">
+                <x-icon-toast-success class="h-6 w-6" />
+            </div>
 
             <div>
                 <p x-text="title" class="font-semibold text-tertiary-green"></p>

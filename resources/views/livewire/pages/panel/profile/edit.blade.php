@@ -69,7 +69,11 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->user->save();
 
-        $this->dispatch('show-toast', title: 'Perubahan Profil', description: 'Profil anda berhasil diperbaharui');
+        $this->dispatch(
+            'show-toast-success',
+            title: 'Perubahan Profil',
+            description: 'Profil anda berhasil diperbaharui',
+        );
     }
 
     public function confirmCurrentPassword()
@@ -121,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->reset('password', 'password_confirmation');
         $this->dispatch(
-            'show-toast',
+            'show-toast-success',
             title: 'Update Password Berhasil',
             description: 'Password Anda telah diperbaharui, silahkan login kembali',
         );
@@ -184,7 +188,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <livewire:components.divider />
                     </div>
 
-                    <x-custom-toast icon="alert-check" />
+                    <x-toast-success />
 
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-1">

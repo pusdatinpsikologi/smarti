@@ -68,19 +68,26 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->companyService->addNewCompany($companyDTO);
 
+        $this->dispatch(
+            'show-toast-success',
+            title: 'Perusahaan Baru',
+            description: 'Perusahaan berhasil ditambahkan!',
+        );
+        $this->dispatch('new company added');
         $this->reset();
-        $this->redirectRoute('access', navigate: true);
     }
 
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/access', navigate: true);
+        $this->redirectRoute('access', navigate: true);
     }
 };
 ?>
 
 <section class="flex h-screen flex-col gap-[30px] p-8" x-data="{ navigation: 'second-nav' }">
+    <x-toast-success />
+
     <div>
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Perusahaan</h2>
@@ -160,29 +167,15 @@ new #[Layout('layouts.app')] class extends Component {
                 </label>
 
                 <label for="form.occupation" class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="form.occupation" :value="__('Jabatan')" class="font-semibold" />
-                    <label for="form.occupation" class="mt-1 block w-full rounded-lg bg-white shadow-text-input">
-                        <select
-                            id="form.occupation"
-                            name="form.occupation"
-                            autofocus
-                            wire:model="form.occupation"
-                            class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
-                        >
-                            <option value="" disabled selected class="text-neutral-400">Project Manager</option>
-                            <option value="Telekomunikasi">Project Manager</option>
-                            <option value="Transportasi">Data Analyst</option>
-                            <option value="Logistik">Software Developer</option>
-                            <option value="Pertambangan">Digital Marketing Specialist</option>
-                            <option value="Energi">Systems Engineer</option>
-                            <option value="Properti">UI/UX Designer</option>
-                            <option value="Konstruksi">Accountant</option>
-                            <option value="Kesehatan">Human Resources Manager</option>
-                            <option value="Asuransi">Cybersecurity Expert</option>
-                            <option value="Pendidikan">Business Consultant</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </label>
+                    <x-forms.input-label for="form-occupation" :value="__('Jabatan')" class="font-semibold" />
+                    <x-forms.text-input
+                        id="form-occupation"
+                        class="mt-1 block w-full"
+                        name="form.occupation"
+                        autofocus
+                        autocomplete="off"
+                        wire:model="form.occupation"
+                    />
                     <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                 </label>
             </fieldset>
@@ -210,3 +203,13 @@ new #[Layout('layouts.app')] class extends Component {
         </form>
     </div>
 </section>
+
+@script
+    <script>
+        Livewire.on('new company added', () => {
+            setInterval(() => {
+                $wire.backToPreviousPage();
+            }, 2000);
+        });
+    </script>
+@endscript

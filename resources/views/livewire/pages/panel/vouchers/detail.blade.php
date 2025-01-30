@@ -23,8 +23,6 @@ new #[Layout('layouts.app')] class extends Component {
     private $randomizeService;
 
     public $file;
-    public $toast_type;
-    public $toast_icon;
 
     #[Locked]
     public string $purchased_test_id;
@@ -99,8 +97,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function mount($id)
     {
         $this->purchased_test_id = $id;
-        $this->toast_type = 'success';
-        $this->toast_icon = 'alert-check';
 
         $this->breadcrumbs = [
             (object) [
@@ -532,8 +528,6 @@ new #[Layout('layouts.app')] class extends Component {
         $status = $this->voucherService->sendTestInvitation($this->purchased_test_id, $selected_participant);
 
         if ($status === 'Please check participant email') {
-            $this->toast_type = 'error';
-            $this->toast_icon = '';
             $this->dispatch(
                 'show-toast-error',
                 title: 'Undangan Tes',
@@ -551,7 +545,6 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->participant_data = $this->purchased_test->all_participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
-            $this->toast_type = 'success';
             $this->dispatch('show-toast-success', title: 'Undangan Tes', description: 'Undangan Tes berhasil dikirim');
         }
     }

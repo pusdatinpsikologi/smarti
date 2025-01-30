@@ -22,8 +22,10 @@
         x-transition:leave-end="translate-y-4 opacity-0"
         class="fixed left-0 right-0 top-4 z-50 m-auto w-1/3 rounded-lg border-t-2 border-t-medium-red bg-soft-red p-4 text-white shadow-lg"
     >
-        <div class="flex gap-2">
-            <x-icon-alert-check class="h-8 w-8" />
+        <div class="flex gap-4">
+            <div class="my-auto">
+                <x-icon-toast-error class="h-6 w-6" />
+            </div>
 
             <div>
                 <p x-text="title" class="font-semibold text-medium-red"></p>

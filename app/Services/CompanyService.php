@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTO\Companies\CreateCompany;
 use App\Models\Company;
 use App\Models\User;
+use App\Notifications\UserInvitations;
 use Illuminate\Support\Facades\Auth;
 
 class CompanyService
@@ -156,7 +157,6 @@ class CompanyService
             'name' => $new_company->pic_name,
             'email' => $new_company->email,
             'password' => bcrypt('12345678'),
-            'is_onboard' => true,
             'type' => 'company',
             'occupation' => $new_company->occupation,
             'created_by' => $administrator->email,
@@ -165,6 +165,14 @@ class CompanyService
         $company_staff->companies()->associate($new_company);
         $company_staff->save();
         $this->userPermissionService->assignRoleToB2BAdmin($company_staff->app_id);
+        $company_staff->notify(
+            new UserInvitations(
+                $company_staff->email,
+                $company_staff->name,
+                $new_company->name,
+                url('register/company/invitation?email=' . $company_staff->email . '&name=' . $company_staff->name)
+            )
+        );
 
         return $new_company;
     }

@@ -30,7 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected function gender(): Attribute
     {
-        if ($this->attributes['gender'] !== null) {
+        if (isset($this->attributes['gender']) === true) {
             return Attribute::make(get: fn(string $value) => ucfirst($value));
         } else {
             return Attribute::make(get: fn() => '-');
@@ -39,7 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected function occupation(): Attribute
     {
-        if ($this->attributes['occupation'] !== null) {
+        if (isset($this->attributes['occupation']) === true) {
             return Attribute::make(get: fn(string $value) => ucfirst($value));
         } else {
             return Attribute::make(get: fn() => '-');
