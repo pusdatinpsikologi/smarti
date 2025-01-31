@@ -458,14 +458,16 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
+        $birth_date_object = new DateTime($this->birth_date);
+
         $new_participant = (object) [
             'id' => count($this->participant_data) + 1,
             'user_id' => null,
             'name' => $this->full_name,
             'email' => $this->email_address,
             'gender' => $this->gender_type === '' ? null : $this->gender_type,
-            'birthdate' => $this->birth_date === '' ? null : $this->birth_date,
-            'voucher_code' => $this->purchased_test->voucher_code,
+            'birthdate' => $this->birth_date === '' ? null : $birth_date_object,
+            'voucher_code' => $this->randomizeService->setVoucherCode(),
             'voucher_status' => null,
         ];
         $new_participant->age = $this->userService->getParticipantAge($new_participant->birthdate);

@@ -221,7 +221,7 @@
 
                             <hr />
                             <p class="text-sm font-normal">
-                                {{ $favorite_test->description }}
+                                {{ substr($favorite_test->description, 0, 100) }}
                             </p>
 
                             <div class="h-[1px] w-full bg-gray-200"></div>

@@ -633,7 +633,6 @@ new #[Layout('layouts.app')] class extends Component {
                 id="test_description"
                 cols="30"
                 rows="10"
-                maxlength="100"
                 wire:model.live="test_description"
             ></textarea>
             <span class="space-y-1 text-sm text-red-600 dark:text-red-400">

@@ -103,6 +103,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addSingleStaff()
     {
+        $this->validate();
+
         $payload = new CreateUserRole(
             $this->form->name,
             $this->form->email,
@@ -287,7 +289,6 @@ new #[Layout('layouts.app')] class extends Component {
                             id="name"
                             class="mt-1 block w-full"
                             name="name"
-                            required
                             autofocus
                             autocomplete="off"
                             wire:model="form.name"
@@ -300,7 +301,6 @@ new #[Layout('layouts.app')] class extends Component {
                             id="email"
                             class="mt-1 block w-full"
                             name="email"
-                            required
                             autofocus
                             autocomplete="off"
                             wire:model="form.email"
@@ -315,7 +315,6 @@ new #[Layout('layouts.app')] class extends Component {
                             id="occupation"
                             class="mt-1 block w-full"
                             name="occupation"
-                            required
                             autofocus
                             autocomplete="off"
                             wire:model="form.occupation"

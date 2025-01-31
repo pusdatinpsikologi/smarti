@@ -312,7 +312,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full flex-1 flex-col gap-y-4 p-5">
                         <p class="text-base font-semibold">{{ $test->name }}</p>
                         <p class="text-sm font-normal text-secondary-gray">
-                            {{ $test->description }}
+                            {{ substr($test->description, 0, 100) }}
                         </p>
                         <div class="flex w-full flex-1 items-end">
                             <div class="h-[1px] w-full bg-soft-grey"></div>

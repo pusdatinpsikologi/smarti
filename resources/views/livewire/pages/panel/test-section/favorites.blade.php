@@ -159,7 +159,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <hr />
                             @else
                                 <p class="text-sm font-normal">
-                                    {{ $test->description }}
+                                    {{ substr($test->description, 0, 100) }}
                                 </p>
                                 <div class="flex items-center">
                                     <p class="text-xs font-medium">Jadwal Tes</p>
@@ -200,10 +200,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     </x-buttons.primary-button>
                                 </a>
                             @else
-                                <div class="flex flex-1 items-end justify-between gap-2 font-bold">
-                                    <div
-                                        class="{{ $test->price_category === 'free' ? 'flex h-2/3 w-full items-center' : '' }}"
-                                    >
+                                <div class="flex flex-1 items-center justify-between gap-2 font-bold">
+                                    <div>
                                         @if ($test->price_category === 'free')
                                             <div>
                                                 <s class="text-gray-400">
@@ -223,7 +221,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="button"
                                         :disabled="false"
                                         wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_test_parent_id}}')"
-                                        class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                                        class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
                                         {{ __('Detil Tes') }}
                                     </x-buttons.primary-button>

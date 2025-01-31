@@ -92,6 +92,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addSingleStaff()
     {
+        $this->validate();
         $payload = new CreateUserRole(
             $this->form->name,
             $this->form->email,
@@ -103,6 +104,8 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
+        $this->dispatch('show-toast-success', title: 'Tambah Staff', description: 'Staff berhasil ditambahkan!');
+        $this->dispatch('new staff added');
     }
 
     public function updateImportedAll()
@@ -232,8 +235,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->addSingleStaff();
         $this->showModalImportStaffs = false;
-
-        $this->redirectRoute('access', navigate: true);
     }
 
     public function addImportedStaff()
@@ -267,6 +268,8 @@ new #[Layout('layouts.app')] class extends Component {
         </nav>
     </hgroup>
 
+    <x-toast-success />
+
     @if ($this->tabSelected === 'input')
         <article class="flex w-full flex-col px-12">
             <form wire:submit="addStaff" class="space-y-4">
@@ -277,11 +280,11 @@ new #[Layout('layouts.app')] class extends Component {
                             id="name"
                             class="mt-1 block w-full"
                             name="name"
-                            required
                             autofocus
                             autocomplete="off"
-                            wire:model="form.name"
+                            wire:model.live="form.name"
                         />
+                        <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
                     </label>
 
                     <label for="email" class="flex flex-1 flex-col gap-1">
@@ -290,11 +293,15 @@ new #[Layout('layouts.app')] class extends Component {
                             id="email"
                             class="mt-1 block w-full"
                             name="email"
-                            required
                             autofocus
                             autocomplete="off"
-                            wire:model="form.email"
+                            wire:model.live="form.email"
                         />
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                            @error('form.email')
+                                {{ $message }}
+                            @enderror
+                        </p>
                     </label>
                 </fieldset>
 
@@ -305,17 +312,17 @@ new #[Layout('layouts.app')] class extends Component {
                             id="occupation"
                             class="mt-1 block w-full"
                             name="occupation"
-                            required
                             autofocus
                             autocomplete="off"
-                            wire:model="form.occupation"
+                            wire:model.live="form.occupation"
                         />
+                        <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                     </label>
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
                         <select
-                            wire:model="form.role"
+                            wire:model.live="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih</option>
@@ -323,6 +330,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
                         </select>
+                        <x-forms.input-error :messages="$errors->get('form.role')" class="mt-2" />
                     </label>
                 </fieldset>
 
@@ -330,13 +338,14 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="gender" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
                         <select
-                            wire:model="form.gender"
+                            wire:model.live="form.gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih</option>
                             <option value="pria">Pria</option>
                             <option value="wanita">Wanita</option>
                         </select>
+                        <x-forms.input-error :messages="$errors->get('form.gender')" class="mt-2" />
                     </label>
 
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
@@ -728,3 +737,13 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.warning-modal :message="$warning_message" />
     @endif
 </main>
+
+@script
+    <script>
+        Livewire.on('new staff added', () => {
+            setInterval(() => {
+                $wire.backToPreviousPage();
+            }, 2000);
+        });
+    </script>
+@endscript

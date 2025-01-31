@@ -163,7 +163,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endforeach
                             @else
                                 <p class="text-sm font-normal">
-                                    {{ $test->description }}
+                                    {{ substr($test->description, 0, 100) }}
                                 </p>
                                 <div class="flex items-center">
                                     <p class="text-xs font-medium">Jadwal Tes</p>

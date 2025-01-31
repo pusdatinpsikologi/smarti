@@ -7,39 +7,55 @@ use Livewire\Form;
 
 class StaffFilling extends Form
 {
-    #[Validate('required|string|max:255')]
+    #[Validate]
     public string $name = '';
 
-    #[Validate('required|string|max:255')]
+    #[Validate]
     public string $email = '';
 
-    #[Validate('required|string|max:255')]
+    #[Validate]
     public string $occupation = '';
 
-    #[Validate('required|string|email')]
+    #[Validate]
     public string $role = '';
 
-    #[Validate('required|string|max:255')]
     public string $level = '';
 
-    #[Validate('required|string|max:255')]
     public string $major = '';
 
-    #[Validate('required|string|max:255')]
+    #[Validate]
     public string $gender = '';
 
-    #[Validate('required|string|max:255')]
     public string $birthdate = '';
 
-    #[Validate('required|string|max:255')]
     public string $birthplace = '';
 
-    #[Validate('required|string|max:255')]
     public string $province = '';
 
-    #[Validate('required|string|max:255')]
     public string $city = '';
 
-    #[Validate('required|string|max:255')]
     public string $address = '';
+
+    public function rules()
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255',
+            'occupation' => 'required|string|max:255',
+            'role' => 'required|string',
+            'gender' => 'required|string',
+        ];
+    }
+
+    protected function messages()
+    {
+        return [
+            'name.required' => 'Silahkan isi',
+            'email.required' => 'Silahkan isi',
+            'email.email' => 'Silahkan isi alamat email yang valid',
+            'occupation.required' => 'Silahkan isi',
+            'role.required' => 'Silahkan isi',
+            'gender.required' => 'Silahkan isi',
+        ];
+    }
 }

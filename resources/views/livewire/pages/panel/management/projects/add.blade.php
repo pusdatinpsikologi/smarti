@@ -1296,7 +1296,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (! is_null($this->selectedTest))
                     <div class="flex w-full">
                         <div class="mr-[60px] w-[410px] text-sm text-secondary-gray">
-                            <p>{{ $this->selectedTest->desc }}</p>
+                            <p>{{ substr($this->selectedTest->desc, 0, 100) }}</p>
                         </div>
                         <div class="mr-[100px] text-sm text-secondary-gray">
                             <p>Jumlah Soal</p>
@@ -1441,7 +1441,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
                                     />
                                 </div>
-                                <p class="text-sm text-secondary-gray">{{ $scheduled_test->desc }}</p>
+                                <p class="text-sm text-secondary-gray">{{ substr($scheduled_test->desc, 0, 100) }}</p>
                                 <div class="flex w-full gap-x-[30px]">
                                     <div class="flex-1">
                                         <div class="mb-5">
@@ -1611,7 +1611,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         <h1 class="tex-[#1F2937] font-quicksand text-[20px] font-semibold">
                                             {{ $test->name }}
                                         </h1>
-                                        <p class="text-sm text-secondary-gray">{{ $test->description }}</p>
+                                        <p class="text-sm text-secondary-gray">
+                                            {{ substr($test->description, 0, 100) }}
+                                        </p>
                                     </div>
                                     <div class="flex w-[287px] justify-between">
                                         <div class="">

@@ -144,7 +144,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                             <p class="text-sm font-normal">
-                                {{ $purchased_test->description }}
+                                {{ substr($purchased_test->description, 0, 100) }}
                             </p>
                             <div class="flex items-center">
                                 <p class="text-xs font-medium">Jadwal Tes</p>
