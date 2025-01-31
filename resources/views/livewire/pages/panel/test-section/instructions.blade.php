@@ -568,6 +568,22 @@ new #[Layout('layouts.test-base')] class extends Component {
 
 @script
     <script>
+        Livewire.hook('component.init', ({ component, cleanup }) => {
+            document.addEventListener("contextmenu", function (event) {
+                event.preventDefault();
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "F12" ||
+                    (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) ||
+                    (event.ctrlKey && event.key === "U")
+                ) {
+                    event.preventDefault();
+                }
+            });
+        });
+
         const videoPreview = document.getElementById('videoPreview');
 
         history.pushState(null, null, location.href);

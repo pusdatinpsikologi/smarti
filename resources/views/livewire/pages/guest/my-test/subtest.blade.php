@@ -213,6 +213,22 @@ new #[Layout('layouts.guest')] class extends Component {
 
 @script
     <script>
+        Livewire.hook('component.init', ({ component, cleanup }) => {
+            document.addEventListener("contextmenu", function (event) {
+                event.preventDefault();
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (
+                    event.key === "F12" ||
+                    (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) ||
+                    (event.ctrlKey && event.key === "U")
+                ) {
+                    event.preventDefault();
+                }
+            });
+        });
+
         const HOUR = 3600;
         const MINUTE = 60;
         const SECOND = 1;
