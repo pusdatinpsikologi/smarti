@@ -105,7 +105,7 @@ new #[Layout('layouts.test')] class extends Component {
                     <span id="timer" class="px-1 text-lg font-semibold empty:px-0">00:00</span>
                     <input type="hidden" value="{{ $this->subtest_duration }}" />
                 </div>
-                @if (! str_contains($this->testName, 'Minat') && ! str_contains($this->subtestName, 'Working'))
+                @if (! str_contains($this->test->category_name, 'Minat') && ! str_contains($this->subtestName, 'Working'))
                     <div class="absolute left-1/2 -z-10 h-screen border"></div>
                 @endif
             </div>

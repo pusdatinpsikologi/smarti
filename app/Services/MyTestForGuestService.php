@@ -9,12 +9,16 @@ use DateTime;
 class MyTestForGuestService
 {
     protected $subtestServices;
+    protected $userServices;
     protected $dateService;
 
     /**
      * Create a new class instance.
      */
-    public function __construct() {}
+    public function __construct()
+    {
+        $this->userServices = new UserService();
+    }
 
     public function getSubtestObject($subtest, $index)
     {
@@ -181,6 +185,7 @@ class MyTestForGuestService
                 array_keys($purchased_test_user->subtests)
             ),
             'status' => $purchased_test_user->status,
+            'category_name' => $purchased_test_user->purchasedTest->category_name,
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
         ];
@@ -205,6 +210,7 @@ class MyTestForGuestService
         $participant_purchased_test = ParticipantPurchasedTest::with([
             'testIntelligenceResult',
             'careerInterestTestResult',
+            'participant'
         ])
             ->whereCuid($id)
             ->firstOrFail();
@@ -224,11 +230,22 @@ class MyTestForGuestService
             ];
         }, $participant_purchased_test->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
 
+        $mapped_normative_profile = array_map(function ($item) {
+            return (object)$item;
+        }, $participant_purchased_test->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
+
+        $actual_date_object = new DateTime($participant_purchased_test->actual_start_date);
         $purchased_test = (object) [
             'id' => $participant_purchased_test->app_id,
             'category_name' => $participant_purchased_test->purchasedTest->category_name,
             'name' => $participant_purchased_test->purchasedTest->name,
+            'participant_birthdate' => $participant_purchased_test->participant->birthdate->format('d/m/Y'),
+            'actual_date' => $actual_date_object->format('d/m/Y'),
+            'participant_age' => $this->userServices->getUserAgeByBirthdate($participant_purchased_test->participant->birthdate),
+            'participant_gender' => $participant_purchased_test->participant->gender,
+            'participant_education' => $participant_purchased_test->participant->education,
             'duration' => $participant_purchased_test->purchasedTest->duration,
+            'participant_name' => $participant_purchased_test->participant->name,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
@@ -242,6 +259,11 @@ class MyTestForGuestService
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
                     ];
+
+                    if (isset($subtest['std_error'])) {
+                        $subtest_metadata->std_error = $subtest['std_error'];
+                    }
+                    return $subtest_metadata;
                 },
                 $participant_purchased_test->subtests,
                 array_keys($participant_purchased_test->subtests)
@@ -266,6 +288,10 @@ class MyTestForGuestService
             || str_contains($participant_purchased_test->purchasedTest->category_name, 'Bakat')
         ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+            $purchased_test->ipsative_profile = $participant_purchased_test->careerInterestTestResult()->latest()->first()->ipsative_profile ?? '';
+            $purchased_test->normative_profile = $mapped_normative_profile ?? '';
+            $purchased_test->validity_of_answer = $participant_purchased_test->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
+            $purchased_test->answer_consistency = $participant_purchased_test->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
         }
 
         return $purchased_test;

@@ -190,7 +190,7 @@ class NormativeQuestionsGuest extends Component
             }
         }
 
-        if ($this->questionAt === 8) {
+        if (count($this->question->choices->items) === 1) {
             return count($this->like) === 1 && collect($this->like)->every(fn($value) => trim($value) !== '');
         }
 
