@@ -148,12 +148,14 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="w-[316px]">
             <div
                 class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
-                style="background-image: url({{ $this->test->thumbnail }})"
+                style="
+                    background-image: url({{ $this->test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }});
+                "
             ></div>
             <div class="w-full space-y-4 p-5">
                 <h3 class="text-base font-semibold text-[#1F2937]">{{ $this->test->name }}</h3>
                 <p class="text-justify text-sm tracking-tighter text-secondary-gray">
-                    {{ $this->test->description }}
+                    {{ substr($this->test->description, 0, 100) }}
                 </p>
                 <x-text-line text="Jadwal Test" />
                 <div class="flex h-[48px] w-full items-center justify-between">
