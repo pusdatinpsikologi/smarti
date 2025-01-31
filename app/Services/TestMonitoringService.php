@@ -288,8 +288,9 @@ class TestMonitoringService
     {
         $isB2BUser = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
         $isPsychologyUIUser = $this->userService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
+        $isPractitioner = $this->userService->checkUserRole('Practitioner');
 
-        if ($isB2BUser) {
+        if ($isB2BUser || $isPractitioner) {
             return $this->getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params);
         }
 

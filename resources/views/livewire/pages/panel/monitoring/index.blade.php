@@ -15,6 +15,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $isUIRoles;
     public $isB2BRoles;
+    public $isPractitionerRoles;
 
     public array $list_of_company = [];
     public $selected_company;
@@ -37,12 +38,13 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->isUIRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin ', 'Staff']);
         $this->isB2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $this->isPractitionerRoles = $this->userPermissionService->checkUserRole('Practitioner');
 
         if ($this->isUIRoles) {
             $this->list_of_purchased_test = $this->testMonitoringService->getPurchasedTestAllParticipant();
         }
 
-        if ($this->isB2BRoles) {
+        if ($this->isB2BRoles || $this->isPractitionerRoles) {
             $this->list_of_purchased_test = $this->testMonitoringService->getPurchasedTestByCompanyId();
         }
 
