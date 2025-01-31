@@ -187,7 +187,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <hr />
                                     <p class="text-justify text-sm font-normal">
-                                        {{ $test->description }}
+                                        {{ substr($test->description, 0, 100) }}
                                     </p>
 
                                     <div class="flex items-center">

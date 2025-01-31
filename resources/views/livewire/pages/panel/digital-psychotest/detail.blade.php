@@ -60,14 +60,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function buy()
     {
-        if ($this->test->price_category === 'free') {
-            $this->purchasedTestService->createPurchasedTestForFree($this->testId, 1, $this->test->name);
-            return $this->redirectRoute('digital-psychotest/{id}/detail/status', $this->testId, navigate: true);
-        }
-
-        if ($this->test->price_category === 'paid') {
-            return $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
-        }
+        return $this->redirectRoute('digital-psychotest/{id}/detail/confirmation', $this->testId, navigate: true);
     }
 
     public function getScheduledDate($date)

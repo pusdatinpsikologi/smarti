@@ -145,22 +145,34 @@ new #[Layout('layouts.app')] class extends Component {
             $list_of_scheduled_test_ids[] = $scheduled_test->id;
         }
 
-        $purchased_test_response = $this->purchasedTestService->createPurchasedTestWithPackage(
-            $this->test->parent_test_package_id,
-            $list_of_scheduled_test_ids,
-            $this->quantity,
-            $this->selected_merchant,
-            $this->totalAmount,
-            $this->test->name,
-            $this->selected_merchant,
-        );
+        if ((int) $this->test->price > 0) {
+            $purchased_test_response = $ths->purchasedTestService->createPurchasedTestWithPackage(
+                $this->test->parent_test_package_id,
+                $list_of_scheduled_test_ids,
+                $this->quantity,
+                $this->selected_merchant,
+                $this->totalAmount,
+                $this->test->name,
+                $this->selected_merchant,
+            );
 
-        if ($purchased_test_response === 'Payment Failed!') {
-            $this->dispatch('payment failed');
-            return;
+            if ($purchased_test_response === 'Payment Failed!') {
+                $this->dispatch('payment failed');
+                return;
+            }
+
+            $this->redirectRoute('digital-psychotest/package/{id}/detail/payment', $this->testId, navigate: true);
         }
 
-        $this->redirectRoute('digital-psychotest/package/{id}/detail/payment', $this->testId, navigate: true);
+        if ((int) $this->test->price === 0) {
+            $this->purchasedTestService->createPurchasedTestWithPackageFree(
+                $this->test->parent_test_package_id,
+                $list_of_scheduled_test_ids,
+                $this->quantity,
+                $this->test->name,
+            );
+            return $this->redirectRoute('digital-psychotest/package/{id}/detail/status', $this->testId, navigate: true);
+        }
     }
 };
 ?>
@@ -316,28 +328,30 @@ new #[Layout('layouts.app')] class extends Component {
                 </li>
             </ul>
 
-            <div class="flex flex-col gap-2">
-                <p class="text-base font-medium">Pilih Pembayaran</p>
-                <div class="flex gap-4">
-                    <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
-                        @if ($selected_merchant == null)
-                            <span class="text-secondary-gray">Belum dipilih</span>
-                        @endif
+            @if ($test->price === 0)
+                <div class="flex flex-col gap-2">
+                    <p class="text-base font-medium">Pilih Pembayaran</p>
+                    <div class="flex gap-4">
+                        <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
+                            @if ($selected_merchant == null)
+                                <span class="text-secondary-gray">Belum dipilih</span>
+                            @endif
 
-                        @if ($selected_merchant != null)
-                            <span>Akun Virtual - {{ $selected_merchant }}</span>
-                        @endif
-                    </div>
-                    <div class="m-auto flex items-center justify-center">
-                        <x-buttons.primary-button
-                            wire:click="choosePaymentMethod"
-                            class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                        >
-                            Pilih Metode
-                        </x-buttons.primary-button>
+                            @if ($selected_merchant != null)
+                                <span>Akun Virtual - {{ $selected_merchant }}</span>
+                            @endif
+                        </div>
+                        <div class="m-auto flex items-center justify-center">
+                            <x-buttons.primary-button
+                                wire:click="choosePaymentMethod"
+                                class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                            >
+                                Pilih Metode
+                            </x-buttons.primary-button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
             <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
                 <button
@@ -347,7 +361,7 @@ new #[Layout('layouts.app')] class extends Component {
                     Batal
                 </button>
                 <x-buttons.primary-button
-                    disabled="{{$selected_merchant == null}}"
+                    disabled="{{$selected_merchant == null && $test->price === 0}}"
                     class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
                     type="button"
                     wire:click="pay"
