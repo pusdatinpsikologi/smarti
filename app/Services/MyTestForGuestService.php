@@ -253,7 +253,7 @@ class MyTestForGuestService
             ),
             'subtests' => array_map(
                 function ($subtest) {
-                    return (object) [
+                    $subtest_metadata = (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
