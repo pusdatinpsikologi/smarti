@@ -16,6 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $userPermissionService;
     private $dateService;
     public $B2BRoles;
+    public $PractitionerRoles;
     private $digitalPsychotestService;
     private $purchasedTestService;
 
@@ -61,6 +62,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $this->PractitionerRoles = $this->userPermissionService->checkUserRole(['Practitioner']);
         $this->quantity = 1;
         $this->initialFirstAmount = $this->test->price + $this->test->price / 10;
         $this->totalAmount = $this->initialFirstAmount;
@@ -287,7 +289,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
                     Jumlah
                     <div class="flex gap-4">
-                        @if (! empty($B2BRoles))
+                        @if (! empty($B2BRoles) || ! empty($PractitionerRoles))
                             <div
                                 @class([
                                     'rounded-lg border border-soft-grey p-1 shadow-sm',
@@ -302,7 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <span>{{ $quantity }}</span>
 
-                        @if (! empty($B2BRoles))
+                        @if (! empty($B2BRoles) || ! empty($PractitionerRoles))
                             <div
                                 class="cursor-pointer rounded-lg border border-soft-grey p-1 shadow-sm"
                                 wire:click="addQuantity"
