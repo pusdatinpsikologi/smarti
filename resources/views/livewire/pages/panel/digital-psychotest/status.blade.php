@@ -76,7 +76,9 @@ new #[Layout('layouts.app')] class extends Component {
         Session::forget('invoice_id');
 
         $is_B2B_admin = $this->userPermissionService->checkUserRole('B2B Admin');
-        $route_name = $is_B2B_admin ? 'monitoring' : 'my-test';
+        $is_practitioner = $this->userPermissionService->checkUserRole('Practitioner');
+
+        $route_name = $is_B2B_admin || $is_practitioner ? 'monitoring' : 'my-test';
 
         $this->redirectRoute($route_name, navigate: true);
     }
