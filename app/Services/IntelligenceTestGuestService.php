@@ -31,15 +31,18 @@ class IntelligenceTestGuestService
         $userAge = $this->userService->getParticipantAge($birthdate);
         $readingComprehensionNorms = ReadingComprehensionNorm::query();
 
-        $rawScore = $readingComprehensionNorms
+        $reading_comprhe_norms = $readingComprehensionNorms
             ->where('age', $userAge)
             ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
             ->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $reading_comprhe_norms->scores);
+        $standard_error = (float) $reading_comprhe_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
     public function getWorkingMemoryScore(int $correctAnswersCount, $birthdate)
@@ -47,15 +50,15 @@ class IntelligenceTestGuestService
         $userAge = $this->userService->getParticipantAge($birthdate);
         $workingMemoryNorms = WorkingMemoryNorm::query();
 
-        $rawScore = $workingMemoryNorms
-            ->where('age', $userAge)
-            ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
-            ->first();
+        $work_memory_norms = $workingMemoryNorms->where('age', $userAge)->where('raw', $correctAnswersCount)->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $work_memory_norms->scores);
+        $standard_error = (float) $work_memory_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
     public function getQuantitativeScore(int $correctAnswersCount, $birthdate)
@@ -63,15 +66,15 @@ class IntelligenceTestGuestService
         $userAge = $this->userService->getParticipantAge($birthdate);
         $quantitativeNorms = QuantitativeNorm::query();
 
-        $rawScore = $quantitativeNorms
-            ->where('age', $userAge)
-            ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
-            ->first();
+        $quantitative_norms = $quantitativeNorms->where('age', $userAge)->where('raw', $correctAnswersCount)->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $quantitative_norms->scores);
+        $standard_error = (float) $quantitative_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
     public function getInductionScore(int $correctAnswersCount, $birthdate)
@@ -79,47 +82,47 @@ class IntelligenceTestGuestService
         $userAge = $this->userService->getParticipantAge($birthdate);
         $inductionNorms = InductionNorm::query();
 
-        $rawScore = $inductionNorms
-            ->where('age', $userAge)
-            ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
-            ->first();
+        $induction_norms = $inductionNorms->where('age', $userAge)->where('raw', $correctAnswersCount)->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $induction_norms->scores);
+        $standard_error = (float) $induction_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
-    public function getVisualizationScore(int $correctAnswersCount, $birthdate): int
+    public function getVisualizationScore(int $correctAnswersCount, $birthdate): object
     {
         $userAge = $this->userService->getParticipantAge($birthdate);
-        $inductionNorms = VisualizationNorm::query();
+        $visualizationNorms = VisualizationNorm::query();
 
-        $rawScore = $inductionNorms
-            ->where('age', $userAge)
-            ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
-            ->first();
+        $visual_norms = $visualizationNorms->where('age', $userAge)->where('raw', $correctAnswersCount)->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $visual_norms->scores);
+        $standard_error = (float) $visual_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
-    public function getPerceptualSpeedScore(int $correctAnswersCount, $birthdate): int
+    public function getPerceptualSpeedScore(int $correctAnswersCount, $birthdate): object
     {
         $userAge = $this->userService->getParticipantAge($birthdate);
         $perceptualSpeedNorms = PerceptualSpeedNorm::query();
 
-        $rawScore = $perceptualSpeedNorms
-            ->where('age', $userAge)
-            ->where('raw', $correctAnswersCount)
-            ->pluck('scores')
-            ->first();
+        $perceptual_norms = $perceptualSpeedNorms->where('age', $userAge)->where('raw', $correctAnswersCount)->first();
 
-        $score = round((float) $rawScore);
+        $score = round((float) $perceptual_norms->scores);
+        $standard_error = (float) $perceptual_norms->std_error;
 
-        return $score;
+        return (object) [
+            'score' => $score,
+            'standard_error' => $standard_error,
+        ];
     }
 
     public function answerTheQuestion(
@@ -204,8 +207,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Reading Comprehension') {
-            $score = $this->getReadingComprehensionScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $reading_compre = $this->getReadingComprehensionScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $reading_compre->score;
+            $subtests[$subtestKey]['std_error'] = $reading_compre->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
@@ -214,8 +218,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
-            $score = $this->getWorkingMemoryScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $working_memory = $this->getWorkingMemoryScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $working_memory->score;
+            $subtests[$subtestKey]['std_error'] = $working_memory->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
@@ -224,8 +229,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
-            $score = $this->getQuantitativeScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $quantitative = $this->getQuantitativeScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $quantitative->score;
+            $subtests[$subtestKey]['std_error'] = $quantitative->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
@@ -234,8 +240,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Induction') {
-            $score = $this->getInductionScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $induction = $this->getInductionScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $induction->score;
+            $subtests[$subtestKey]['std_error'] = $induction->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
@@ -244,8 +251,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Visualization') {
-            $score = $this->getVisualizationScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $visualization = $this->getVisualizationScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $visualization->score;
+            $subtests[$subtestKey]['std_error'] = $visualization->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
@@ -254,8 +262,9 @@ class IntelligenceTestGuestService
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
-            $score = $this->getPerceptualSpeedScore($correctAnswersCount, $purchased_test->participant->birthdate);
-            $subtests[$subtestKey]['totalScore'] = $score;
+            $perceptual_speed = $this->getPerceptualSpeedScore($correctAnswersCount, $purchased_test->participant->birthdate);
+            $subtests[$subtestKey]['totalScore'] = $perceptual_speed->score;
+            $subtests[$subtestKey]['std_error'] = $perceptual_speed->standard_error;
             $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);

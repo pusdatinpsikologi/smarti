@@ -39,7 +39,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public function goToFeedbackPage()
     {
-        $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
+        $this->redirectRoute('guest/my-test/{id}/feedback', $this->testId, navigate: true);
     }
 
     public function generateIQReports()
