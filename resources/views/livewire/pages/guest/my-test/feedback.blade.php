@@ -142,7 +142,7 @@ new #[Layout('layouts.guest')] class extends Component {
             <div
                 class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
                 style="
-                    background-image: url({{ $this->test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }});
+                    background-image: url('{{ $this->test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
                 "
             ></div>
             <div class="w-full space-y-4 p-5">
