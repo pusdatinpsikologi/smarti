@@ -2,10 +2,14 @@
 
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Livewire\Attributes\Locked;
 use App\Services\MyTestForGuestService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.guest')] class extends Component {
+    #[Locked]
+    public string $test_code;
+
     private $testServices;
     public $testId;
     public $test;
@@ -22,6 +26,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->testId = $id;
         $this->test = $this->testServices->getTestResultById($this->testId);
         $this->listOfSubtest = $this->test->subtests;
+        $this->test_code = request()->query('test_code');
 
         $this->breadcrumbs = [
             (object) [
@@ -39,7 +44,11 @@ new #[Layout('layouts.guest')] class extends Component {
 
     public function goToFeedbackPage()
     {
-        $this->redirectRoute('guest/my-test/{id}/feedback', $this->testId, navigate: true);
+        $this->redirectRoute(
+            'guest/my-test/{id}/feedback',
+            [$this->testId, 'test_code' => $this->test_code],
+            navigate: true,
+        );
     }
 
     public function generateIQReports()
