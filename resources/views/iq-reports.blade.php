@@ -35,15 +35,19 @@
             #page-two {
                 page-break-after: always;
             }
+
+            h3 {
+                margin: 0px;
+            }
         </style>
     </head>
     <body>
         <div id="page-one">
-            <h3 style="text-align: center">Laporan Intelegensi</h3>
+            <h3 style="text-align: center; padding-bottom: 20px">Laporan Intelegensi</h3>
 
             <div class="flex flex-col gap-4" id="first-container">
-                <div class="margin-custom">
-                    <h3>Identitas</h3>
+                <div class="margin-custom" style="padding-bottom: 20px">
+                    <h3 style="padding-left: 2px">Identitas</h3>
                     <table>
                         <tr>
                             <td>Nama</td>
@@ -80,7 +84,7 @@
 
                 <div id="test-result-container" class="margin-custom">
                     <h3>Hasil Tes Intelegensi</h3>
-                    <p style="text-align: justify">
+                    <p style="text-align: justify; margin-top: 0px">
                         Individu memiliki skor IQ
                         <span style="font-weight: bold">{{ $iq_reports_data[0]->total_score }}</span>
                         yang termasuk dalam klasifikasi
@@ -757,30 +761,52 @@
 
         <div id="page-two"></div>
 
-        <p style="text-align: justify; font-size: 14px" class="margin-custom">
-            Berdasarkan bagan tersebut, maka dapat diketahui bahwa subjek memiliki skor tertinggi pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
-            dan memiliki skor terendah pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }}</span>
-            Interpretasi Berdasarkan hasil tes intelegensi, individu memperoleh skor IQ sebesar
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->total_score }}</span>
-            Berdasarkan klasifikasi umum, skor ini menempatkan individu dalam kategori kecerdasan
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->interpretation }}</span>
-            Kategori ini menunjukkan bahwa individu memiliki kemampuan .... Analisis lebih lanjut dari hasil subtes
-            menunjukkan variasi dalam performa individu. Skor tertinggi diperoleh pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
-            , sedangkan skor terendah dicapai pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }}</span>
-            Penilaian ini dibandingkan dengan rata-rata anak seusia individu, memberikan gambaran yang lebih jelas
-            mengenai kekuatan dan kelemahan individu. Pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
-            di mana individu meraih skor tertinggi, hasil ini mengindikasikan bahwa individu memiliki kemampuan yang
-            sangat baik dalam .......... Kemampuan ini penting karena ........... Sebaliknya, pada subtes
-            <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }}</span>
-            ,di mana individu memperoleh skor terendah, hasil ini menunjukkan bahwa individu mungkin menghadapi
-            tantangan dalam .......... Hal ini penting untuk diperhatikan karena .......... Secara keseluruhan, hasil
-            tes ini memberikan wawasan yang mendalam tentang profil intelegensi individu, yang dapat digunakan untuk
-            pengembangan strategi pendidikan dan intervensi yang sesuai guna memaksimalkan potensi individu.
-        </p>
+        <div style="margin-top: 100px" class="margin-custom">
+            <p style="text-align: justify; font-size: 14px">
+                Berdasarkan bagan tersebut, maka dapat diketahui bahwa subjek memiliki skor tertinggi pada subtes
+                <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
+                dan memiliki skor terendah pada subtes
+                <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }}.</span>
+            </p>
+
+            <div style="text-align: justify; font-size: 14px">
+                <span style="font-weight: bold">Interpretasi</span>
+                <p style="margin-top: 0px">
+                    Berdasarkan hasil tes intelegensi, individu memperoleh skor IQ sebesar
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->total_score }}</span>
+                    Berdasarkan klasifikasi umum, skor ini menempatkan individu dalam kategori kecerdasan
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->interpretation }}</span>
+                    Kategori ini menunjukkan bahwa individu memiliki kemampuan ....
+                </p>
+
+                <p>
+                    Analisis lebih lanjut dari hasil subtes menunjukkan variasi dalam performa individu. Skor tertinggi
+                    diperoleh pada subtes
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }},</span>
+                    sedangkan skor terendah dicapai pada subtes
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }}</span>
+                    Penilaian ini dibandingkan dengan rata-rata anak seusia individu, memberikan gambaran yang lebih
+                    jelas mengenai kekuatan dan kelemahan individu.
+                </p>
+                <p>
+                    Pada subtes
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
+                    di mana individu meraih skor tertinggi, hasil ini mengindikasikan bahwa individu memiliki kemampuan
+                    yang sangat baik dalam .......... Kemampuan ini penting karena ...........
+                </p>
+
+                <p>
+                    Sebaliknya, pada subtes
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }},</span>
+                    di mana individu memperoleh skor terendah, hasil ini menunjukkan bahwa individu mungkin menghadapi
+                    tantangan dalam .......... Hal ini penting untuk diperhatikan karena ..........
+                </p>
+                <p>
+                    Secara keseluruhan, hasil tes ini memberikan wawasan yang mendalam tentang profil intelegensi
+                    individu, yang dapat digunakan untuk pengembangan strategi pendidikan dan intervensi yang sesuai
+                    guna memaksimalkan potensi individu.
+                </p>
+            </div>
+        </div>
     </body>
 </html>
