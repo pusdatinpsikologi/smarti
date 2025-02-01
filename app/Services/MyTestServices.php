@@ -378,48 +378,114 @@ class MyTestServices
 
     public function getTestResultDetailById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with(['user', 'testIntelligenceResult', 'testFeedback'])
-            ->whereCuid($id)
-            ->firstOrFail();
-
-        $filtered_subtest = array_values(
-            array_filter($purchased_test_user->subtests, function ($subtest) {
-                return $subtest['totalScore'] > 0;
+        $purchased_test_query = PurchasedTest::with([
+            'users',
+            'participantTests',
+        ])
+            ->whereHas('users', function ($query) use ($id) {
+                $query->where('purchased_test_users.app_id', $id);
             })
-        );
+            ->orWhereHas('participantTests', function ($query) use ($id) {
+                $query->where('participant_purchased_tests.app_id', $id);
+            })
+            ->first();
 
-        $list_of_subtest = array_map(function ($subtest) {
-            return (object) [
-                'id' => $subtest['id'],
-                'name' => $subtest['title'],
-            ];
-        }, $purchased_test_user->subtests);
+        $filtered_user = $purchased_test_query->users->filter(function ($user) {
+            return $user->roles->pluck('name')->first() === 'B2B User';
+        })->values();
 
-        $mapped_dimension_profile = array_map(function ($item) {
-            return (object) [
-                'id' => $item['name'],
-                'name' => $item['name'],
-                'score' => $item['scores'],
-                'description' => $item['description'],
-            ];
-        }, $purchased_test_user->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+
+        if ($filtered_user->isEmpty() && $purchased_test_query->participantTests->isEmpty()) {
+            return null;
+        }
+
+        $filtered_subtest = [];
+        $list_of_subtest = [];
+        $purchased_test_user = null;
+        $mapped_dimension_profile = [];
+
+
+        if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $filtered_subtest = array_values(
+                array_filter($purchased_test_query->participantTests->first()->pivot->subtests, function ($subtest) {
+                    return $subtest['totalScore'] > 0;
+                })
+            );
+        }
+
+        if ($filtered_user->isNotEmpty()) {
+            $filtered_subtest = array_values(
+                array_filter($purchased_test_query->users->first()->pivot->subtests, function ($subtest) {
+                    return $subtest['totalScore'] > 0;
+                })
+            );
+        }
+
+        if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $list_of_subtest = array_map(function ($subtest) {
+                return (object) [
+                    'id' => $subtest['id'],
+                    'name' => $subtest['title'],
+                ];
+            }, $purchased_test_query->participantTests->first()->pivot->subtests);
+        }
+
+        if ($filtered_user->isNotEmpty()) {
+            $list_of_subtest = array_map(function ($subtest) {
+                return (object) [
+                    'id' => $subtest['id'],
+                    'name' => $subtest['title'],
+                ];
+            }, $purchased_test_query->users->first()->pivot->subtest);
+        }
+
+        if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $mapped_dimension_profile = array_map(function ($item) {
+                return (object) [
+                    'id' => $item['name'],
+                    'name' => $item['name'],
+                    'score' => $item['scores'],
+                    'description' => $item['description'],
+                ];
+            }, $purchased_test_query->participantTests->first()->pivot->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+        }
+
+        if ($filtered_user->isNotEmpty()) {
+            $mapped_dimension_profile = array_map(function ($item) {
+                return (object) [
+                    'id' => $item['name'],
+                    'name' => $item['name'],
+                    'score' => $item['scores'],
+                    'description' => $item['description'],
+                ];
+            }, $purchased_test_query->users->first()->pivot->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+        }
+
+        if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $purchased_test_user = $purchased_test_query->participantTests->first();
+        }
+
+        if ($filtered_user->isNotEmpty()) {
+            $purchased_test_user = $purchased_test_query->users->first()->pivot;
+        }
+
 
         $purchased_test = (object) [
-            'id' => $purchased_test_user->app_id,
-            'code' => $purchased_test_user->purchasedTest->code,
-            'name' => $purchased_test_user->purchasedTest->name,
-            'user_name' => $purchased_test_user->user->name,
-            'user_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->user->birthdate),
-            'user_gender' => $purchased_test_user->user->gender,
-            'duration' => $purchased_test_user->purchasedTest->duration,
-            'start_date' => $purchased_test_user->start_date,
-            'end_date' => $purchased_test_user->end_date,
-            'actual_start_time' => $purchased_test_user->actual_start_date,
-            'actual_end_time' => $purchased_test_user->actual_end_date,
+            'id' => $purchased_test_user->pivot->app_id,
+            'code' => $purchased_test_query->code,
+            'name' => $purchased_test_query->name,
+            'user_name' => $purchased_test_user->name,
+            'user_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->birthdate),
+            'user_gender' => $purchased_test_user->gender,
+            'duration' => $purchased_test_query->duration,
+            'start_date' => $purchased_test_user->pivot->start_date,
+            'end_date' => $purchased_test_user->pivot->end_date,
+            'actual_start_time' => $purchased_test_user->pivot->actual_start_date,
+            'actual_end_time' => $purchased_test_user->pivot->actual_end_date,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
-                }, $purchased_test_user->subtests)
+                }, $purchased_test_user->pivot->subtests)
             ),
             'list_of_subtest' => $list_of_subtest,
             'subtests' => array_map(
@@ -434,29 +500,29 @@ class MyTestServices
                 $filtered_subtest,
                 array_keys($filtered_subtest)
             ),
-            'feedback_id' => $purchased_test_user->testFeedback()->latest()->first(),
-            'status' => $purchased_test_user->status,
-            'interpretation_details' => $purchased_test_user->testIntelligenceResult()->latest()->first()
+            'feedback_id' => $purchased_test_user->pivot->testFeedback()->latest()->first(),
+            'status' => $purchased_test_user->pivot->status,
+            'interpretation_details' => $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()
                 ->interpretation_details,
         ];
 
         if (
-            str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
-            || str_contains($purchased_test_user->purchasedTest->name, 'Intelligence')
-            || str_contains($purchased_test_user->purchasedTest->name, 'Intelegensi')
+            str_contains($purchased_test_query->category_name, 'IQ')
+            || str_contains($purchased_test_query->name, 'Intelligence')
+            || str_contains($purchased_test_query->name, 'Intelegensi')
         ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
-            $purchased_test->total_component = count($purchased_test_user->subtests);
+            $purchased_test->total_component = count($purchased_test_user->pivot->subtests);
             $purchased_test->total_score =
-                $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
+                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->total_score ?? '';
             $purchased_test->interpretation =
-                $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->interpretation ?? '';
         }
 
         if (
-            str_contains($purchased_test_user->purchasedTest->category_name, 'Karir')
-            || str_contains($purchased_test_user->purchasedTest->category_name, 'Minat')
-            || str_contains($purchased_test_user->purchasedTest->category_name, 'Bakat')
+            str_contains($purchased_test_query->category_name, 'Karir')
+            || str_contains($purchased_test_query->category_name, 'Minat')
+            || str_contains($purchased_test_query->category_name, 'Bakat')
         ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
         }

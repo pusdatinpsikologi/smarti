@@ -25,7 +25,7 @@ class CheckB2BAdmin
         $admin_role = $authenticated_user->roles->pluck('name')->first();
         $admin_company_id = $administrator->companies->app_id;
 
-        if ($admin_company_id !== $psychology_ui_id && $admin_role === 'B2B Admin') {
+        if ($admin_company_id !== $psychology_ui_id && ($admin_role === 'B2B Admin' || $admin_role === 'Practitioner')) {
             return redirect()->route('access/company/{id}/staff-list', ['id' => $admin_company_id]);
         }
 
