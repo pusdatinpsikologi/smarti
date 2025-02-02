@@ -62,8 +62,8 @@ class DigitalPsychotestService
                         return $user->id == $userId;
                     })->values()->first();
 
-                    if (!isset($list_scheduled_test[$test_package_parent->first()->id])) {
-                        $list_scheduled_test[$test_package_parent->first()->id] = (object)[
+                    if (!isset($list_scheduled_test[$test_package_parent->first()->app_id])) {
+                        $list_scheduled_test[$test_package_parent->first()->app_id] = (object)[
                             'id' => $test_package->pivot->app_id,
                             'name' => $test_package_parent->pluck('name')->first(),
                             'thumbnail' => $test_package_parent->pluck('thumbnail')->first(),
@@ -74,7 +74,7 @@ class DigitalPsychotestService
                             'price_category' => $item->pricing_category,
                         ];
                     }
-                    $list_scheduled_test[$test_package_parent->first()->id]->list_scheduled_test[] = (object) [
+                    $list_scheduled_test[$test_package_parent->first()->app_id]->list_scheduled_test[] = (object) [
                         'id' => $item->app_id,
                         'name' => $item->tests->pluck('name')->first(),
                         'description' => $item->tests->pluck('description')->first(),
