@@ -10,6 +10,7 @@ import {
     Tooltip,
 } from 'chart.js';
 import './editor';
+import './echo';
 
 window.JSConfetti = JSConfetti;
 window.Chart = Chart;
