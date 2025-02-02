@@ -3,9 +3,15 @@
 namespace App\Services;
 
 use App\DTO\Invoices\CreateInvoice;
-use App\Models\CompanyPurchasedTest;
+use App\DTO\Invoices\CreateInvoiceOffline;
 use App\Models\Invoice;
 use App\Models\PurchasedTest;
+use App\Models\ScheduledTest;
+use App\Models\TestPackage;
+use App\Models\TestPayment;
+use App\Models\User;
+use App\Models\Voucher;
+use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +20,6 @@ class TestPaymentService
 {
     private $dateService;
     private $randomizeService;
-    private $userPermissionServices;
     /**
      * Create a new class instance.
      */
@@ -22,7 +27,6 @@ class TestPaymentService
     {
         $this->dateService = new DateService();
         $this->randomizeService = new RandomizeService();
-        $this->userPermissionServices = new UserPermissionsService();
     }
 
     public function buyScheduledTest(string $merchant_name, int $amount, $test_name, $payment_method)
@@ -140,7 +144,6 @@ class TestPaymentService
 
     public function buyScheduledTestFree(string $test_name)
     {
-
         $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
         $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
         $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\T23:59:59\Z');
@@ -780,5 +783,414 @@ class TestPaymentService
         }
 
         return null;
+    }
+
+    public function createAllInvoiceOfflineForTestPackage(CreateInvoiceOffline $invoice)
+    {
+        $administrator_name = Auth::user()->name;
+
+        $active_date = new DateTime($invoice->transaction_date);
+        $active_date_for_expiry = new DateTime($invoice->transaction_date);
+        $active_date_for_due = new DateTime($invoice->transaction_date);
+
+        $expiry_date = $active_date_for_expiry->modify('+1 year');
+        $expiry_date = $expiry_date->format('Y-m-d\T23:59:59\Z');
+
+        $due_date = $active_date_for_due->modify('+1 day');
+        $due_date = $due_date->format('Y-m-d\T23:59:59\Z');
+
+        $new_invoice = Invoice::query()->create([
+            'transaction_code' => $this->generateTransactionCode(),
+            'transaction_number' => $invoice->transaction_number,
+            'expired_at' => $expiry_date,
+            'due_date' => $due_date,
+            'active_date' => $active_date->format('Y-m-d\T00:00:00\Z'),
+            'amount' => $invoice->amount,
+            'description' => "Beli $invoice->test_name",
+            'batch_id' => '-',
+            'payment_method' =>  '-',
+            'virtual_account' => '-',
+            'type' =>  'offline',
+            'bill_id' => '-',
+            'created_by' => $administrator_name,
+            'status' => 'provisioned',
+            'buyer_name' => $invoice->buyer_name,
+        ]);
+
+
+        foreach ($invoice->scheduled_test_ids as $scheduled_test) {
+            $scheduled_test_query = ScheduledTest::with([
+                'tests.subtests.measuringInstruments.questions.questionCategories',
+                'tests.subtests.measuringInstruments.questions.literatures',
+            ])
+                ->where('app_id', $scheduled_test->id)
+                ->first();
+
+            $test_query = $scheduled_test_query->tests->first();
+
+            $scheduled_test = (object) [
+                'id' => $scheduled_test_query->id,
+                'code' => $scheduled_test_query->code,
+                'name' => $test_query->name,
+                'basic_price' => $scheduled_test_query->basic_price,
+                'description' => $test_query->description,
+                'type' => $test_query->type,
+                'duration' => $scheduled_test_query->duration,
+                'total_score' => $test_query->total_score,
+                'thumbnail' => $test_query->thumbnail,
+                'is_use_camera' => $test_query->is_use_camera,
+                'is_use_automatic_assessment' => $test_query->is_use_automatic_assessment,
+                'is_show_test_result' => $test_query->is_show_test_result,
+                'start_date' => $scheduled_test_query->start_date,
+                'end_date' => $scheduled_test_query->end_date,
+                'shift' => $scheduled_test_query->shift,
+                'category_name' => $test_query->testCategories->name,
+            ];
+
+            $subtests = $test_query->subtests
+                ->transform(
+                    fn($subtest, $index) => (object) [
+                        'id' => $subtest->app_id,
+                        'order' => $index + 1,
+                        'title' => $subtest->title,
+                        'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
+                        'settings' => (object) [
+                            'number_of_questions' => $subtest->number_of_questions,
+                            'duration' => $subtest->duration,
+                            'is_have_time_limit' => $subtest->is_have_time_limit,
+                            'is_random_questions' => $subtest->is_random_questions,
+                            'is_random_answers' => $subtest->is_random_answers,
+                        ],
+                        'isComplete' => false,
+                        'totalScore' => 0,
+                        'questions' => $subtest->measuringInstruments
+                            ->flatMap(
+                                fn($measuringInstrument) => ($subtest->is_random_questions
+                                    ? $measuringInstrument->questions
+                                    : $measuringInstrument->questions
+                                )->map(
+                                    fn($question, $index) => (object) [
+                                        'id' => $question->app_id,
+                                        'order' => $index + 1,
+                                        'level' => $question->level,
+                                        'attachment' => $question->attachment,
+                                        'description' => $question->description,
+                                        'instruction_title' => $question->questionCategories->instruction_title,
+                                        'instruction_description' =>
+                                        $question->questionCategories->instruction_description,
+                                        'literature_title' =>
+                                        $question->literatures !== null ? $question->literatures->title : null,
+                                        'literature_content' =>
+                                        $question->literatures !== null
+                                            ? $question->literatures->content
+                                            : null,
+                                        'sample_question_description' =>
+                                        $question->questionCategories->sample_question_description !== null
+                                            ? $question->questionCategories->sample_question_description
+                                            : null,
+                                        'sample_question_attachment' =>
+                                        $question->questionCategories->sample_question_attachment !== null
+                                            ? $question->questionCategories->sample_question_attachment
+                                            : null,
+                                        'sample_question_choices' =>
+                                        $question->questionCategories->sample_question_choices !== null
+                                            ? $question->questionCategories->sample_question_choices
+                                            : null,
+                                        'sample_question_literature_title' =>
+                                        $question->questionCategories->sample_question_literature_title !== null
+                                            ? $question->questionCategories->sample_question_literature_title
+                                            : null,
+                                        'sample_question_literature_content' =>
+                                        $question->questionCategories->sample_question_literature_content !==
+                                            null
+                                            ? $question->questionCategories->sample_question_literature_content
+                                            : null,
+                                        'choices' => (object) array_merge((array) $question->choices, [
+                                            'userAnswer' => null,
+                                            'answered_at' => null,
+                                        ]),
+                                    ]
+                                )
+                            )
+                            ->all(),
+                    ]
+                )
+                ->all();
+
+            $new_vouchers = Voucher::query()->create([
+                'code' => $this->randomizeService->setVoucherCode(),
+                'quantity' => $invoice->quantity,
+                'expired_at' => $scheduled_test->end_date,
+                'created_by' => $administrator_name,
+            ]);
+
+            $new_purchased_test = PurchasedTest::query()->create([
+                'name' => $scheduled_test->name,
+                'code' => $scheduled_test->code,
+                'description' => $scheduled_test->description,
+                'type' => $scheduled_test->type,
+                'quantity' => $invoice->quantity,
+                'total_price' => $scheduled_test->basic_price,
+                'duration' => $scheduled_test->duration,
+                'total_score' => $scheduled_test->total_score,
+                'thumbnail' => $scheduled_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg',
+                'is_use_camera' => $scheduled_test->is_use_camera,
+                'is_use_automatic_assessment' => $scheduled_test->is_use_automatic_assessment,
+                'is_show_test_result' => $scheduled_test->is_show_test_result,
+                'start_date' => $scheduled_test->start_date,
+                'end_date' => $scheduled_test->end_date,
+                'shift' => $scheduled_test->shift,
+                'category_name' => $scheduled_test->category_name,
+                'subtests' => $subtests,
+                'created_by' => $administrator_name,
+            ]);
+
+            $new_purchased_test
+                ->scheduledTests()
+                ->attach($scheduled_test->id, ['created_by' => $administrator_name]);
+            $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
+
+            $user_in_company = User::with('companies')->whereHas('companies', function ($query) use ($invoice) {
+                $query->where('companies.app_id', $invoice->company_id);
+            })->first();
+
+            $new_purchased_test->users()->attach($user_in_company->id, [
+                'voucher_code' => $new_vouchers->code,
+                'voucher_status' => 'active',
+                'subtests' => $subtests,
+                'start_date' => $scheduled_test->start_date,
+                'end_date' => $scheduled_test->end_date,
+                'created_by' => $administrator_name,
+            ]);
+
+            $test_package_query = TestPackage::whereCuid($invoice->parent_test_package_id)->first();
+            $new_purchased_test->testPackages()->attach($test_package_query->id);
+            $new_invoice->purchasedTests()->attach($new_purchased_test->id, ['created_by' => $administrator_name]);
+        }
+
+        return $new_invoice;
+    }
+
+    public function createInvoiceOfflineForSingleTest(CreateInvoiceOffline $invoice)
+    {
+        $administrator_name = Auth::user()->name;
+
+        $active_date = new DateTime($invoice->transaction_date);
+        $active_date_for_expiry = new DateTime($invoice->transaction_date);
+        $active_date_for_due = new DateTime($invoice->transaction_date);
+
+        $expiry_date = $active_date_for_expiry->modify('+1 year');
+        $expiry_date = $expiry_date->format('Y-m-d\T23:59:59\Z');
+
+        $due_date = $active_date_for_due->modify('+1 day');
+        $due_date = $due_date->format('Y-m-d\T23:59:59\Z');
+
+        $new_invoice = Invoice::query()->create([
+            'transaction_code' => $this->generateTransactionCode(),
+            'transaction_number' => $invoice->transaction_number,
+            'expired_at' => $expiry_date,
+            'due_date' => $due_date,
+            'active_date' => $active_date->format('Y-m-d\T00:00:00\Z'),
+            'amount' => $invoice->amount,
+            'description' => "Beli $invoice->test_name",
+            'batch_id' => '-',
+            'payment_method' =>  '-',
+            'virtual_account' => '-',
+            'type' =>  'offline',
+            'bill_id' => '-',
+            'created_by' => $administrator_name,
+            'status' => 'provisioned',
+            'buyer_name' => $invoice->buyer_name,
+        ]);
+
+        $scheduled_test_query = ScheduledTest::with([
+            'tests.subtests.measuringInstruments.questions.questionCategories',
+            'tests.subtests.measuringInstruments.questions.literatures',
+        ])
+            ->where('app_id', $invoice->scheduled_test_ids)
+            ->first();
+        $test_query = $scheduled_test_query->tests->first();
+
+        $scheduled_test = (object) [
+            'id' => $scheduled_test_query->id,
+            'code' => $scheduled_test_query->code,
+            'name' => $test_query->name,
+            'basic_price' => $scheduled_test_query->basic_price,
+            'description' => $test_query->description,
+            'type' => $test_query->type,
+            'duration' => $scheduled_test_query->duration,
+            'total_score' => $test_query->total_score,
+            'thumbnail' => $test_query->thumbnail,
+            'is_use_camera' => $test_query->is_use_camera,
+            'is_use_automatic_assessment' => $test_query->is_use_automatic_assessment,
+            'is_show_test_result' => $test_query->is_show_test_result,
+            'start_date' => $scheduled_test_query->start_date,
+            'end_date' => $scheduled_test_query->end_date,
+            'shift' => $scheduled_test_query->shift,
+            'category_name' => $test_query->testCategories->name,
+        ];
+
+        $subtests = $test_query->subtests
+            ->transform(
+                fn($subtest, $index) => (object) [
+                    'id' => $subtest->app_id,
+                    'order' => $index + 1,
+                    'title' => $subtest->title,
+                    'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
+                    'settings' => (object) [
+                        'number_of_questions' => $subtest->number_of_questions,
+                        'duration' => $subtest->duration,
+                        'is_have_time_limit' => $subtest->is_have_time_limit,
+                        'is_random_questions' => $subtest->is_random_questions,
+                        'is_random_answers' => $subtest->is_random_answers,
+                    ],
+                    'isComplete' => false,
+                    'totalScore' => 0,
+                    'questions' => $subtest->measuringInstruments
+                        ->flatMap(
+                            fn($measuringInstrument) => ($subtest->is_random_questions
+                                ? $measuringInstrument->questions
+                                : $measuringInstrument->questions
+                            )->map(
+                                fn($question, $index) => (object) [
+                                    'id' => $question->app_id,
+                                    'order' => $index + 1,
+                                    'level' => $question->level,
+                                    'attachment' => $question->attachment,
+                                    'description' => $question->description,
+                                    'instruction_title' => $question->questionCategories->instruction_title,
+                                    'instruction_description' =>
+                                    $question->questionCategories->instruction_description,
+                                    'literature_title' =>
+                                    $question->literatures !== null ? $question->literatures->title : null,
+                                    'literature_content' =>
+                                    $question->literatures !== null ? $question->literatures->content : null,
+                                    'sample_question_description' =>
+                                    $question->questionCategories->sample_question_description !== null
+                                        ? $question->questionCategories->sample_question_description
+                                        : null,
+                                    'sample_question_attachment' =>
+                                    $question->questionCategories->sample_question_attachment !== null
+                                        ? $question->questionCategories->sample_question_attachment
+                                        : null,
+                                    'sample_question_choices' =>
+                                    $question->questionCategories->sample_question_choices !== null
+                                        ? $question->questionCategories->sample_question_choices
+                                        : null,
+                                    'sample_question_literature_title' =>
+                                    $question->questionCategories->sample_question_literature_title !== null
+                                        ? $question->questionCategories->sample_question_literature_title
+                                        : null,
+                                    'sample_question_literature_content' =>
+                                    $question->questionCategories->sample_question_literature_content !== null
+                                        ? $question->questionCategories->sample_question_literature_content
+                                        : null,
+                                    'choices' => (object) array_merge((array) $question->choices, [
+                                        'userAnswer' => null,
+                                        'answered_at' => null,
+                                    ]),
+                                ]
+                            )
+                        )
+                        ->all(),
+                ]
+            )
+            ->all();
+
+        $new_vouchers = Voucher::query()->create([
+            'code' => $this->randomizeService->setVoucherCode(),
+            'quantity' => $invoice->quantity,
+            'expired_at' => $scheduled_test->end_date,
+            'created_by' => $administrator_name,
+        ]);
+
+        $new_purchased_test = PurchasedTest::query()->create([
+            'name' => $scheduled_test->name,
+            'code' => $scheduled_test->code,
+            'description' => $scheduled_test->description,
+            'type' => $scheduled_test->type,
+            'quantity' => $invoice->quantity,
+            'total_price' => $scheduled_test->basic_price,
+            'duration' => $scheduled_test->duration,
+            'total_score' => $scheduled_test->total_score,
+            'thumbnail' => $scheduled_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg',
+            'is_use_camera' => $scheduled_test->is_use_camera,
+            'is_use_automatic_assessment' => $scheduled_test->is_use_automatic_assessment,
+            'is_show_test_result' => $scheduled_test->is_show_test_result,
+            'start_date' => $scheduled_test->start_date,
+            'end_date' => $scheduled_test->end_date,
+            'shift' => $scheduled_test->shift,
+            'category_name' => $scheduled_test->category_name,
+            'subtests' => $subtests,
+            'created_by' => $administrator_name,
+        ]);
+
+        $new_purchased_test->scheduledTests()->attach($scheduled_test->id, ['created_by' => $administrator_name]);
+        $new_purchased_test->vouchers()->attach($new_vouchers->id, ['created_by' => $administrator_name]);
+
+        $user_in_company = User::with('companies')->whereHas('companies', function ($query) use ($invoice) {
+            $query->where('companies.app_id', $invoice->company_id);
+        })->first();
+
+        $new_purchased_test->users()->attach($user_in_company->id, [
+            'voucher_code' => $new_vouchers->code,
+            'voucher_status' => 'active',
+            'subtests' => $subtests,
+            'start_date' => $scheduled_test->start_date,
+            'end_date' => $scheduled_test->end_date,
+            'created_by' => $administrator_name,
+        ]);
+
+        $new_invoice->purchasedTests()->attach($new_purchased_test->id, ['created_by' => $administrator_name]);
+
+        return $new_invoice;
+    }
+
+
+    public function checkProofOfPayment(string $proof_of_payment)
+    {
+        if (str_contains($proof_of_payment, 'private')) {
+            return $proof_of_payment;
+        }
+
+        if ($proof_of_payment !== null) {
+            return '/private/invoices/' . $proof_of_payment;
+        }
+
+        return null;
+    }
+
+
+    public function updatePaymentStatus(string $invoice_id, string $proof_of_payment)
+    {
+        $administrator_name = Auth::user()->name;
+        $invoice = Invoice::whereCuid($invoice_id)->first();
+
+        if ($invoice->status === 'paid' && $invoice->type === 'offline') {
+            $invoice->proof_of_payment = $this->checkProofOfPayment($proof_of_payment);
+            $invoice->updated_by = $administrator_name;
+            $invoice->save();
+            return 'all up-to-date';
+        }
+
+        $invoice->status = 'paid';
+        $invoice->proof_of_payment = $this->checkProofOfPayment($proof_of_payment);
+        $invoice->updated_by = $administrator_name;
+        $invoice->save();
+
+        $new_payment_record = TestPayment::query()->create([
+            'transaction_date' => $invoice->active_date,
+            'amount' => $invoice->amount,
+            'payment_date' => now(),
+            'created_by' => $administrator_name,
+        ]);
+
+        $new_payment_record->invoices()->attach($invoice->id, ['created_by' => $administrator_name]);
+
+        foreach ($invoice->purchasedTests->all() as $purchased_test) {
+            $new_payment_record->purchasedTests()->attach($purchased_test->id, ['created_by' => $administrator_name]);
+        }
+
+        return $new_payment_record;
     }
 }

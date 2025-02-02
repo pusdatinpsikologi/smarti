@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
+use App\Models\PurchasedTestUser;
 use App\Models\User;
 use App\Notifications\TestInvitationForGuests;
 use DateTime;
@@ -96,7 +97,7 @@ class VoucherService
         $company_id = Auth::user()->company_id;
         $user_id = Auth::user()->id;
 
-        $purchased_test_query = PurchasedTest::with(['users', 'participantTests', 'vouchers'])
+        $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests', 'vouchers'])
             ->where('app_id', $id)
             ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
                 $query->where('company_id', $company_id)->where('user_id', $user_id);
@@ -169,6 +170,51 @@ class VoucherService
         $formatted_birthdate = null;
 
         foreach ($participants as $participant) {
+            if ($participant->user_id !== null) {
+                if ($participant->birthdate === null) {
+                    $formatted_birthdate = null;
+                } else {
+                    $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
+                }
+
+                $existing_user = User::where('app_id', $participant->user_id)->first();
+
+                $existing_user->purchasedTests()->attach($purchased_test_parent->id, [
+                    'voucher_code' => $this->randomizeService->setVoucherCode(),
+                    'voucher_status' => 'not_redeemed',
+                    'subtests' => $purchased_test_parent->subtests,
+                    'start_date' => $purchased_test_parent->start_date,
+                    'end_date' => $purchased_test_parent->end_date,
+                    'created_by' => $purchased_test_parent->created_by,
+                ]);
+
+                $new_participant_purchased_test = PurchasedTestUser::where(
+                    'user_id',
+                    $existing_user->id
+                )->first();
+
+                $existing_user->notify(
+                    new TestInvitationForGuests(
+                        $participant->email,
+                        $participant->name,
+                        $purchased_test_parent->name,
+                        $purchased_test_parent->start_date,
+                        $purchased_test_parent->end_date,
+                        $purchased_test_parent->shift,
+                        $company_name,
+                        url(
+                            'guest/register?test_id=' .
+                                $new_participant_purchased_test->app_id .
+                                '&test_code=' .
+                                $existing_user->purchasedTests()->pluck('voucher_code')->first()
+                        ),
+                        $existing_user->purchasedTests()->pluck('voucher_code')->first()
+                    )
+                );
+                Log::info('Email sent to: ' . $participant->email);
+            }
+
+
             if ($participant->user_id === null) {
 
                 if ($participant->birthdate === null) {
@@ -197,7 +243,7 @@ class VoucherService
                 $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
                     'company_id' => $company_administrator,
                     'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => $purchased_test_parent->vouchers->first()->pivot->voucher_status,
+                    'voucher_status' => 'not_redeemed',
                     'subtests' => $purchased_test_parent->subtests,
                     'start_date' => $purchased_test_parent->start_date,
                     'end_date' => $purchased_test_parent->end_date,

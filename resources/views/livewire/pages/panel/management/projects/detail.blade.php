@@ -295,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         Livewire.on('delete project success', () => {
-            setInterval(() => {
+            setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 3000);
         });

@@ -4,15 +4,19 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use App\Services\InvoiceService;
+use App\Services\TestPaymentService;
 use App\Services\DateService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $invoiceService;
+    private $testPaymentService;
     private $dateService;
 
     public string $invoice_id;
     public array $breadcrumbs = [];
+    public $image_error_message;
     public $image;
+    public $existing_image;
 
     public $invoice;
 
@@ -20,6 +24,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->invoiceService = new InvoiceService();
         $this->dateService = new DateService();
+        $this->testPaymentService = new TestPaymentService();
     }
 
     public function mount($id)
@@ -38,6 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
         $this->invoice = $this->invoiceService->getInvoiceById($this->invoice_id);
+        $this->existing_image = $this->invoice->proof_of_payment;
     }
 
     #[On('back to previous page')]
@@ -46,20 +52,40 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectIntended('/invoices', navigate: true);
     }
 
+    #[On('the thumbnail is not empty')]
+    public function uploadedImageTemporary($thumbnail)
+    {
+        $this->image = $thumbnail;
+    }
+
     public function updateInvoices()
     {
-        $this->redirectIntended('/invoices', navigate: true);
+        if ($this->image === null && $this->existing_image === '') {
+            $this->image_error_message = 'Silahkan isi';
+            return false;
+        }
+
+        if ($this->image !== null) {
+            $this->dispatch('please upload proof of payment image');
+        }
+
+        $this->image = $this->image === null ? $this->existing_image : $this->image;
+
+        $this->testPaymentService->updatePaymentStatus($this->invoice_id, $this->image);
+        $this->dispatch('show-toast-success', title: 'Detail Invoice', description: 'Detail Invoice berhasil diupdate');
+        $this->dispatch('update invoice success');
     }
 };
 ?>
 
 <div class="m-8">
-    <div class="flex flex-col gap-[26px]">
+    <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-[11px]">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
             <h2 class="font-quicksand text-3xl font-bold">Detail Invoice</h2>
         </div>
 
+        <x-toast-success />
         <hr />
 
         <div class="flex flex-col gap-5">
@@ -149,7 +175,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
 
                                 @if (isset($this->invoice->payment_method))
-                                    <span>{{ $this->invoice->payment_method }}</span>
+                                    <span class="text-sm">{{ $this->invoice->payment_method }}</span>
                                 @else
                                     -
                                 @endif
@@ -158,14 +184,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
 
                                 @if (isset($this->invoice->virtual_account_number))
-                                    <span>{{ $this->invoice->virtual_account_number }}</span>
+                                    <span class="text-sm">{{ $this->invoice->virtual_account_number }}</span>
                                 @else
                                     -
                                 @endif
                             </div>
                             <div class="flex flex-col">
                                 <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
-                                <span>
+                                <span class="text-sm">
                                     {{ $this->dateService->getFormattedDates($this->invoice->updated_date, 'd MMM Y') }}
                                 </span>
                             </div>
@@ -173,6 +199,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span class="text-sm font-medium text-secondary-gray">Status Pembayaran</span>
                                 <span
                                     @class([
+                                        'text-sm',
                                         'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
                                         'font-bold text-dark-green' => $this->invoice->status === 'paid',
                                     ])
@@ -242,22 +269,68 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
 
-                    <div class="flex flex-col gap-2">
-                        <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
-                            {{ __('Upload Bukti Pembayaran') }}
-                            <livewire:components.image-uploader :image="$image" />
-                        </label>
-                    </div>
+                    @if ($this->invoice->type === 'offline')
+                        <div class="flex flex-col gap-2">
+                            <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
+                                {{ __('Upload Bukti Pembayaran') }}
+                                <livewire:components.image-uploader
+                                    :image="$image"
+                                    :withPreview="true"
+                                    :is_use_exsiting_image="true"
+                                    :existing_image="$existing_image"
+                                />
+                            </label>
+                            @if ($image_error_message !== '')
+                                <p class="text-sm text-red-600 dark:text-red-400">
+                                    {{ $image_error_message }}
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
 
-        <x-buttons.primary-button
-            type="button"
-            wire:click="updateInvoices"
-            class="h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
-        >
-            Otomatis
-        </x-buttons.primary-button>
+        @if ($this->invoice->type === 'offline')
+            <div>
+                <x-buttons.primary-button
+                    type="button"
+                    wire:click="updateInvoices"
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ __('Ubah Status Pembayaran') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToPreviousPage"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        @endif
+
+        @if ($this->invoice->type === 'online')
+            <div>
+                <x-buttons.primary-button
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="backToPreviousPage"
+                >
+                    {{ __('Kembali') }}
+                </x-buttons.primary-button>
+            </div>
+        @endif
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('update invoice success', () => {
+            setTimeout(() => {
+                if ($wire) {
+                    $wire.backToPreviousPage();
+                }
+            }, 2000);
+        });
+    </script>
+@endscript

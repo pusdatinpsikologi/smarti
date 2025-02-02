@@ -48,6 +48,12 @@ class ImageUploader extends Component
         $this->image->storeAs('private/companies', $this->image->getClientOriginalName());
     }
 
+    #[On(('please upload proof of payment image'))]
+    public function storeProofOfPaymentImage()
+    {
+        $this->image->storeAs('private/invoices', $this->image->getClientOriginalName());
+    }
+
     public function render()
     {
         return view('livewire.components.image-uploader');

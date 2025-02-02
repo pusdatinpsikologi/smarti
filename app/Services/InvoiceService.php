@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Invoice;
 use App\Models\PurchasedTestUser;
+use App\Models\ScheduledTest;
 use App\Services\TestPaymentService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -126,6 +127,16 @@ class InvoiceService
         }
     }
 
+    public function getAllScheduledTest()
+    {
+        $list_of_scheduled_test = ScheduledTest::all();
+
+        if ($list_of_scheduled_test->isEmpty()) {
+            return false;
+        }
+        return true;
+    }
+
     public function getAllInvoices($page, $offset, $query_params = null, $status = null)
     {
         $list_of_invoice_query = Invoice::with(
@@ -188,7 +199,7 @@ class InvoiceService
         }
 
         $invoice_metadata = (object) [
-            'buyer_name' => $invoice_query->purchasedTests->first()->users->pluck('name')->first(),
+            'buyer_name' => $invoice_query->buyer_name !== null ? $invoice_query->buyer_name : $invoice_query->purchasedTests->first()->users->pluck('name')->first(),
             'company_name' => $this->getCompanyName($invoice_query),
             'company_code' => $this->getCompanyCode($invoice_query),
             'package_name' => $invoice_query->purchasedTests->first()->testPackages->first()?->name,
@@ -200,8 +211,10 @@ class InvoiceService
             'updated_date' => $invoice_query->updated_at,
             'status' => $invoice_query->status,
             'amount' => $invoice_query->amount,
+            'type' => $invoice_query->type,
             'basic_price' => $this->getPurchasedTestBasicPrice($invoice_query),
             'quantity' => $this->getPurchasedTestQuantity($invoice_query),
+            'proof_of_payment' => $invoice_query->proof_of_payment,
         ];
 
         if ($invoice_query->testPayments->isNotEmpty()) {

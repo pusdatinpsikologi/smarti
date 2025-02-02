@@ -207,7 +207,7 @@ new #[Layout('layouts.app')] class extends Component {
 @script
     <script>
         Livewire.on('new company added', () => {
-            setInterval(() => {
+            setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 2000);
         });

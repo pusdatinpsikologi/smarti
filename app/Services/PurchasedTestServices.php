@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\PurchasedTest;
 use App\Models\ScheduledTest;
@@ -716,5 +717,66 @@ class PurchasedTestServices
 
             return $new_purchased_test;
         }
+    }
+
+    public function getListOfScheduledTestByCompanyId(string $company_id)
+    {
+        $companyId = Company::whereCuid($company_id)->first()->id;
+
+        $scheduled_test_query = ScheduledTest::with(['users', 'testPackages', 'tests'])
+            ->whereHas('users.companies', function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            })
+            ->get();
+
+        if ($scheduled_test_query->isEmpty()) {
+            return [];
+        }
+
+        $list_scheduled_test_package = [];
+        $list_scheduled_single = [];
+
+        foreach ($scheduled_test_query as $scheduled_test) {
+            $test_package_parent = $scheduled_test->testPackages;
+
+            if ($test_package_parent->isNotEmpty()) {
+
+                if (!isset($list_scheduled_test_package[$test_package_parent->first()->id])) {
+                    $list_scheduled_test_package[$test_package_parent->first()->id] = (object) [
+                        'id' => $test_package_parent->pluck('app_id')->first(),
+                        'name' => $test_package_parent->pluck('name')->first(),
+                        'basic_price' => $test_package_parent->pluck('price')->first(),
+                        'type' => 'scheduled-test-package-selectbox'
+                    ];;
+                }
+                $list_scheduled_test_package[$test_package_parent->first()->id]->list_scheduled_test[] = (object) [
+                    'id' => $scheduled_test->app_id,
+                    'name' => $scheduled_test->tests->pluck('name')->first(),
+                    'basic_price' => $scheduled_test->basic_price,
+                ];
+            } else {
+                $list_scheduled_single[] = (object) [
+                    'id' => $scheduled_test->app_id,
+                    'name' => $scheduled_test->tests->pluck('name')->first(),
+                    'basic_price' => $scheduled_test->basic_price,
+                    'type' => 'scheduled-test-selectbox',
+                ];;
+            }
+        }
+
+        $list_scheduled_test_package = array_values($list_scheduled_test_package);
+
+        if (!empty($list_scheduled_single)) {
+            array_unshift($list_scheduled_test_package, (object) [
+                'id' => 'non-package',
+                'name' => 'Non Paket',
+                'type' => 'scheduled-test-package-selectbox',
+            ]);
+        }
+
+        return (object) [
+            'list_scheduled_test_package' => $list_scheduled_test_package,
+            'list_scheduled_single' => $list_scheduled_single,
+        ];
     }
 }

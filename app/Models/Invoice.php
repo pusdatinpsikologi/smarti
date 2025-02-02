@@ -17,10 +17,6 @@ class Invoice extends Model
         return 'app_id';
     }
 
-    protected $casts = [
-        'purchased_test_id_list' => 'array',
-    ];
-
     protected $fillable = [
         'transaction_number',
         'expired_at',
@@ -37,8 +33,7 @@ class Invoice extends Model
         'type',
         'virtual_account',
         'bill_id',
-        'user_type',
-        'purchased_test_id_list',
+        'buyer_name'
     ];
 
     public function testPayments(): BelongsToMany

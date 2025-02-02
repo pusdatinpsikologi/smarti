@@ -14,6 +14,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $filter_number = [5, 10, 15, 20, 30, 50];
 
     public $query_params;
+    public $scheduled_test;
     public $current_invoice_status;
     public array $invoice_status = [];
     public $selected_invoice_status;
@@ -93,6 +94,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
+        $this->scheduled_test = $this->invoiceService->getAllScheduledTest();
     }
 
     #[On('option name changed')]
@@ -184,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex gap-2">
                 <x-buttons.primary-button
                     type="button"
-                    disabled="{{$this->invoices->total === 0}}"
+                    disabled="{{$this->scheduled_test === false}}"
                     wire:click="goToInvoiceCreatePage"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
@@ -211,21 +213,28 @@ new #[Layout('layouts.app')] class extends Component {
             <div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full max-w-full text-[15px] font-medium">
-                        <x-tables.table-header>
-                            <th class="min-w-[110px] py-4 pl-4 text-start font-medium text-secondary-gray">
-                                Nomor Invoice
-                            </th>
-                            <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">Item</th>
-                            <th class="min-w-[150px] pl-2 text-start font-medium text-secondary-gray">Nominal</th>
-                            <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">Perusahaan</th>
-                            <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">Tanggal Bayar</th>
-                            <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Metode</th>
-                            <th class="pl-4 text-start font-medium text-secondary-gray">Status</th>
-                        </x-tables.table-header>
+                        <thead class="bg-[#D9ECFB] normal-case">
+                            <tr>
+                                <th class="min-w-[110px] py-4 pl-4 text-start font-medium text-secondary-gray">
+                                    Nomor Invoice
+                                </th>
+                                <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">Item</th>
+                                <th class="min-w-[150px] pl-2 text-start font-medium text-secondary-gray">Nominal</th>
+                                <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">
+                                    Perusahaan
+                                </th>
+                                <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">
+                                    Tanggal Bayar
+                                </th>
+                                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Metode</th>
+                                <th class="pl-4 text-start font-medium text-secondary-gray">Status</th>
+                            </tr>
+                        </thead>
 
-                        <x-tables.table-body>
+                        <tbody class="min-w-fit">
                             @foreach ($this->invoices->list as $invoice)
                                 <tr
+                                    wire:key="{{ $invoice->id }}"
                                     wire:click="gotoInvoiceDetailPage('{{ $invoice->id }}')"
                                     class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} transition-300 cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                                 >
@@ -276,7 +285,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </td>
                                 </tr>
                             @endforeach
-                        </x-tables.table-body>
+                        </tbody>
                     </table>
                 </div>
                 <livewire:components.pagination
