@@ -299,7 +299,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     @if ($this->feedbackModalState)
         <div
-            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
             wire:click="modalHandler('feedbackModalState')"
         >
             <div
@@ -309,14 +309,13 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-icon-thumbs-up-green-bg />
                 <h1 class="mt-5 text-xl font-bold text-[#1F2937]">Terima Kasih</h1>
                 <p class="mt-[10px] text-center text-base font-medium text-secondary-gray">
-                    Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang
-                    lebih baik lagi.
+                    {{ __('Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang lebih baik lagi.') }}
                 </p>
                 <button
-                    class="mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937]"
+                    class="transition-300 mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937] hover:bg-gray-200"
                     wire:click="backToListTestPage"
                 >
-                    Kembali
+                    {{ __('Kembali') }}
                 </button>
             </div>
         </div>
