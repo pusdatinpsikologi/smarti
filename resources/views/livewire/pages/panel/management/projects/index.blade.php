@@ -151,7 +151,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endforeach
 
-                @if (count($this->list_of_project) < 6)
+                @if (count($this->list_of_project) < 3)
                     <div
                         class="flex h-[356px] w-[315px] shrink-0 flex-col items-center justify-center rounded-lg border bg-radial-gradient-sky py-5"
                     >
@@ -168,8 +168,8 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             </div>
 
-            @if (count($this->list_of_project) > 5)
-                <div class="fixed bottom-4 right-5">
+            @if (count($this->list_of_project) >= 3)
+                <div class="fixed bottom-6 right-5">
                     <x-buttons.primary-button
                         class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
                         wire:click="goToProjectCreationPage"

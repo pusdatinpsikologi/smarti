@@ -203,10 +203,16 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="col-span-4">
                     <figure class="overflow-clip rounded-xl">
                         <picture>
-                            <source media="(width >= 0px)" srcset="{{ $this->scheduled_test->thumbnail }}" />
+                            <source
+                                media="(width >= 0px)"
+                                srcset="
+                                    {{ $this->scheduled_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}
+                                "
+                            />
                             <img
-                                src="{{ $this->scheduled_test->thumbnail }}"
-                                alt="Thumbnail - $this->scheduled_test->name"
+                                src="{{ $this->scheduled_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
+                                alt="Thumbnail - {{ $this->scheduled_test->name }}"
+                                width="100%"
                             />
                         </picture>
                     </figure>
@@ -244,9 +250,11 @@ new #[Layout('layouts.app')] class extends Component {
                             Detil Tes
                             <hr class="w-full" />
                         </h4>
-                        <p class="text-sm text-gray-500">
-                            {{ $this->scheduled_test->description }}
-                        </p>
+                        <div class="h-[100px] overflow-auto">
+                            <p class="text-sm text-gray-500">
+                                {{ $this->scheduled_test->description }}
+                            </p>
+                        </div>
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
                             Jadwal Tes
                             <hr class="w-full" />

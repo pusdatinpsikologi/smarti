@@ -43,6 +43,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_staff_UI;
 
     public $list_of_start_time = [];
+
+    #[Validate('required')]
     public $selected_start_time;
 
     public $list_of_end_time = [];
@@ -344,16 +346,6 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
-        $this->selected_start_time = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
-
-        $this->selected_end_time = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
-
         $this->selected_shift = (object) [
             'id' => '',
             'name' => 'Pilih',
@@ -388,6 +380,7 @@ new #[Layout('layouts.app')] class extends Component {
         return [
             'project_name.required' => 'Silahkan isi',
             'test_date.required' => 'Silahkan isi',
+            'selected_start_time.required' => 'Silahkan isi',
             'pricing_category.required' => 'Silahkan isi',
             'test_price.required' => 'Silahkan isi',
             'package_price.required' => 'Silahkan isi',
@@ -444,99 +437,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
-        }
-
-        if ($selectbox_id === 'start-time') {
-            $this->selected_start_time = (object) [
-                'id' => $option_id,
-                'name' => $option_name,
-            ];
-
-            $this->selected_end_time = (object) [
-                'id' => '',
-                'name' => 'Pilih',
-                'type' => 'end-time',
-            ];
-
-            $this->showStartTimeValidationMessage = false;
-
-            $this->list_of_end_time = [
-                (object) [
-                    'id' => 7,
-                    'name' => '7.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 8,
-                    'name' => '8.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 9,
-                    'name' => '9.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 10,
-                    'name' => '10.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 11,
-                    'name' => '11.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 12,
-                    'name' => '12.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 13,
-                    'name' => '13.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 14,
-                    'name' => '14.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 15,
-                    'name' => '15.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 16,
-                    'name' => '16.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 17,
-                    'name' => '17.00',
-                    'type' => 'end-time',
-                ],
-                (object) [
-                    'id' => 18,
-                    'name' => '18.00',
-                    'type' => 'end-time',
-                ],
-            ];
-
-            $filtered_end_time = array_filter($this->list_of_end_time, function ($item) use ($option_id) {
-                return isset($item->id) && $item->id > (int) $option_id;
-            });
-
-            $this->list_of_end_time = $filtered_end_time;
-        }
-
-        if ($selectbox_id === 'end-time') {
-            $this->selected_end_time = (object) [
-                'id' => $option_id,
-                'name' => $option_name,
-            ];
-
-            $this->showEndTimeValidationMessage = false;
         }
 
         if ($selectbox_id === 'shift') {
@@ -782,13 +682,8 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->selected_start_time->id === null || $this->selected_start_time->id === '') {
-            $this->showStartTimeValidationMessage = true;
-            return false;
-        }
-
-        if ($this->selected_end_time->id === null || $this->selected_end_time->id === '') {
-            $this->showEndTimeValidationMessage = true;
+        $start_time_is_valid = $this->validate(['selected_start_time' => 'required']);
+        if ($start_time_is_valid === 'not valid') {
             return false;
         }
 
@@ -826,21 +721,20 @@ new #[Layout('layouts.app')] class extends Component {
     public function resetSelectedScheduledTest()
     {
         $this->selectedTest = null;
-        $this->reset('test_date', 'pricing_category', 'test_price');
-        $this->selected_start_time = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
-
-        $this->selected_end_time = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
+        $this->reset('test_date', 'pricing_category', 'test_price', 'selected_start_time', 'selected_end_time');
 
         $this->selected_shift = (object) [
             'id' => '',
             'name' => 'Pilih',
         ];
+    }
+
+    public function setStartTime()
+    {
+        $this->selected_end_time = date(
+            'H:i',
+            strtotime("+{$this->selectedTest->duration} minutes", strtotime($this->selected_start_time)),
+        );
     }
 
     public function addScheduledTest()
@@ -850,10 +744,10 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        $startime = strtotime($this->selected_start_time->name);
-        $endtime = strtotime($this->selected_end_time->name);
-        $different_time = $endtime - $startime;
-        $total_duration = $different_time / 60;
+        $startime = new DateTime($this->selected_start_time);
+        $endtime = new DateTime($this->selected_end_time);
+        $interval = $startime->diff($endtime);
+        $total_duration_in_minutes = $interval->h * 60 + $interval->i;
 
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
@@ -862,10 +756,10 @@ new #[Layout('layouts.app')] class extends Component {
             'title' => $this->selectedTest->title,
             'desc' => $this->selectedTest->desc,
             'date' => $this->test_date,
-            'duration' => $total_duration,
+            'duration' => $total_duration_in_minutes,
             'totalQuestion' => $this->selectedTest->totalQuestion,
-            'start_time' => $this->selected_start_time->name,
-            'end_time' => $this->selected_end_time->name,
+            'start_time' => $this->selected_start_time,
+            'end_time' => $this->selected_end_time,
             'price' => (int) $formatted_test_price,
             'pricing_category' => $this->pricing_category,
             'shift' => $this->selected_shift->id,
@@ -1087,7 +981,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     value="{{ $pic_phone_number }}"
                                     onkeypress="return /[0-9]/i.test(event.key)"
                                     {{ $selected_pic_name->id === '' ? 'disabled' : '' }}
-                                    class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
+                                    class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-sm text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
                                 />
                                 <div class="my-auto" wire:click="addTargetCompany">
                                     <x-icon-plus
@@ -1328,11 +1222,17 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
-                                <livewire:components.selectbox
-                                    :data_source="$list_of_start_time"
-                                    :selected_option="$selected_start_time->name"
-                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                                <input
+                                    type="time"
+                                    wire:model.live="selected_start_time"
+                                    wire:input="setStartTime()"
+                                    @class([
+                                        'w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input',
+                                        'bg-medium-gray' => $this->selectedTest === null,
+                                        'bg-white' => $this->selectedTest !== null,
+                                    ])
                                 />
+                                <x-forms.input-error :messages="$errors->get('selected_start_time')" class="mt-2" />
                             </div>
                             @if ($this->showStartTimeValidationMessage)
                                 <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
@@ -1341,10 +1241,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
-                                <livewire:components.selectbox
-                                    :data_source="$list_of_end_time"
-                                    :selected_option="$selected_end_time->name"
-                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                                <input
+                                    type="time"
+                                    wire:model="selected_end_time"
+                                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 shadow-text-input"
+                                    disabled
                                 />
                             </div>
                             @if ($this->showEndTimeValidationMessage)
@@ -1430,7 +1331,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
                         @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
                             <div
-                                class="flex h-[370px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5"
+                                class="flex h-[350px] max-h-[350px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5"
                             >
                                 <div class="flex w-full justify-between">
                                     <p class="text-[16px] font-semibold text-[#1F2937]">
@@ -1577,13 +1478,22 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.image-uploader :image="$image" :withPreview="true" />
     </div>
 
-    <x-buttons.primary-button
-        wire:click="addProject"
-        wire:loading.attr="disabled"
-        class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-    >
-        {{ __('Simpan Proyek') }}
-    </x-buttons.primary-button>
+    <div>
+        <x-buttons.primary-button
+            wire:click="addProject"
+            wire:loading.attr="disabled"
+            class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+        >
+            {{ __('Simpan Proyek') }}
+        </x-buttons.primary-button>
+
+        <x-buttons.primary-button
+            class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            wire:click="backToPreviousPage"
+        >
+            {{ __('Batal') }}
+        </x-buttons.primary-button>
+    </div>
 
     {{-- test modal --}}
     @if ($this->isTestDropdownOpen)
