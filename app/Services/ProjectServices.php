@@ -283,7 +283,7 @@ class ProjectServices
         if ($formdata->target_type === 'all') {
             $all_participant = User::query()
                 ->whereHas('roles', function ($query) {
-                    $query->whereIn('name', ['B2C', 'B2B Admin', 'B2B User']);
+                    $query->whereIn('name', ['B2C', 'B2B Admin', 'B2B User', 'Practitioner']);
                 })
                 ->get()
                 ->all();
@@ -406,111 +406,10 @@ class ProjectServices
         $selected_project->save();
 
         $project_user_assignment = Project::find($selected_project->id);
-        $project_user_assignment->companies()->detach();
+        $company = Company::whereCuid($formdata->company_target[0]->id)->first();
+
+        $project_user_assignment->companies()->sync([$company->id]);
         $project_user_assignment->users()->detach();
-
-        if ($formdata->isTestPackage) {
-            $selected_test_package = TestPackage::whereCuid($formdata->test_package_id);
-            if ($selected_test_package !== null) {
-                $selected_test_package->truncate();
-                $selected_test_package->forceDelete();
-            }
-
-            $new_test_package = TestPackage::query()->create([
-                'name' => $formdata->project_name,
-                'description' => $formdata->package_description,
-                'thumbnail' => $selected_project->thumbnail,
-                'price' => (int) $formdata->package_price,
-                'created_by' => $administrator_email,
-                'updated_by' => $administrator_email,
-            ]);
-        }
-
-        if (!$formdata->isTestPackage) {
-            $existing_scheduled_test = $selected_project->scheduledTests->all();
-
-            foreach ($existing_scheduled_test as $scheduled_test) {
-                $scheduled_test_query = ScheduledTest::whereCuid($scheduled_test->app_id)->first();
-                if ($scheduled_test_query !== null) {
-                    $scheduled_test_query->projects()->detach();
-                    $scheduled_test_query->tests()->detach();
-                    $scheduled_test_query->companies()->detach();
-                    $scheduled_test_query->users()->detach();
-                    $scheduled_test_query->testPackages()->delete();
-                    $scheduled_test_query->forceDelete();
-                }
-            }
-        }
-
-        $all_new_scheduled_test = [];
-        foreach ($formdata->list_of_scheduled_test as $scheduled_test) {
-            $test_id =
-                $scheduled_test->id !== $scheduled_test->test_parent_id
-                ? $scheduled_test->test_parent_id
-                : $scheduled_test->id;
-
-            $test = Test::whereCuid($test_id)->first();
-
-            $new_scheduled_test = ScheduledTest::query()->create([
-                'pricing_category' => $scheduled_test->pricing_category,
-                'basic_price' => $scheduled_test->price,
-                'start_date' => $this->getStartDate($scheduled_test),
-                'end_date' => $this->getEndDate($scheduled_test),
-                'shift' => $scheduled_test->shift,
-                'code' => $this->generateScheduledTestCode(),
-                'created_by' => $administrator_email,
-            ]);
-
-            $new_scheduled_test->tests()->attach($test->id);
-            $selected_project->scheduledTests()->attach($new_scheduled_test->id);
-
-            if ($formdata->isTestPackage) {
-                $new_scheduled_test->testPackages()->associate($new_test_package);
-                $new_scheduled_test->save();
-            }
-
-            $all_new_scheduled_test[] = $new_scheduled_test;
-        }
-
-        if ($formdata->target_type === 'single') {
-            $company = Company::whereCuid($formdata->company_target[0]->id);
-            $company_administrator = User::query()->where('company_id', $company->pluck('id'));
-
-            $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
-            $company_administrator->update([
-                'phone_number' => $formdata->company_target[0]->phone_number,
-            ]);
-
-            foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                $new_scheduled_test->users()->attach($company->pluck('id'));
-            }
-
-            $selected_project->companies()->sync($company->pluck('id'));
-        }
-
-        if ($formdata->target_type === 'all') {
-            $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
-            $all_b2b_client = User::query()
-                ->whereHas('roles', function ($query) {
-                    $query->where('name', 'B2C');
-                })
-                ->get()
-                ->all();
-
-            foreach ($all_company as $company) {
-                foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->users()->attach($company->id);
-                }
-                $selected_project->companies()->sync($company->id);
-            }
-
-            foreach ($all_b2b_client as $b2b_client) {
-                foreach ($all_new_scheduled_test as $new_scheduled_test) {
-                    $new_scheduled_test->users()->attach($b2b_client->id);
-                }
-                $selected_project->users()->attach($b2b_client->id);
-            }
-        }
 
         if (!empty($formdata->list_of_project_manager)) {
             foreach ($formdata->list_of_project_manager as $project_manager) {
@@ -568,6 +467,101 @@ class ProjectServices
             }
         }
 
+        $updated_scheduled_tests = [];
+        $new_scheduled_tests = [];
+
+        foreach ($formdata->list_of_scheduled_test as $scheduled_test) {
+            $scheduled_test_query = ScheduledTest::whereCuid($scheduled_test->id)->first();
+            if ($scheduled_test_query !== null) {
+                $updated_scheduled_tests[] = $scheduled_test_query->id;
+            } else {
+                $new_scheduled_tests[] = $scheduled_test;
+            }
+        }
+
+        if (!empty($updated_scheduled_tests)) {
+            $selected_project->scheduledTests()->sync($updated_scheduled_tests);
+        }
+
+        if (!empty($new_scheduled_tests)) {
+        }
+
+
+        return [];
+
+        // if ($formdata->isTestPackage) {
+        //     $selected_test_package = TestPackage::whereCuid($formdata->test_package_id);
+        //     if ($selected_test_package !== null) {
+        //         $selected_test_package->truncate();
+        //         $selected_test_package->forceDelete();
+        //     }
+
+        //     $new_test_package = TestPackage::query()->create([
+        //         'name' => $formdata->project_name,
+        //         'description' => $formdata->package_description,
+        //         'thumbnail' => $selected_project->thumbnail,
+        //         'price' => (int) $formdata->package_price,
+        //         'created_by' => $administrator_email,
+        //         'updated_by' => $administrator_email,
+        //     ]);
+        // }
+
+        // $all_new_scheduled_test = [];
+        foreach ($formdata->list_of_scheduled_test as $scheduled_test) {
+            $test_id =
+                $scheduled_test->id !== $scheduled_test->test_parent_id
+                ? $scheduled_test->test_parent_id
+                : $scheduled_test->id;
+
+            $test = Test::whereCuid($test_id)->first();
+
+            $new_scheduled_test = ScheduledTest::query()->create([
+                'pricing_category' => $scheduled_test->pricing_category,
+                'basic_price' => $scheduled_test->price,
+                'start_date' => $this->getStartDate($scheduled_test),
+                'end_date' => $this->getEndDate($scheduled_test),
+                'shift' => $scheduled_test->shift,
+                'code' => $this->generateScheduledTestCode(),
+                'created_by' => $administrator_email,
+            ]);
+
+            $new_scheduled_test->tests()->attach($test->id);
+            $selected_project->scheduledTests()->attach($new_scheduled_test->id);
+
+            if ($formdata->isTestPackage) {
+                $new_scheduled_test->testPackages()->associate($new_test_package);
+                $new_scheduled_test->save();
+            }
+
+            $all_new_scheduled_test[] = $new_scheduled_test;
+        }
+
+        // if ($formdata->target_type === 'all') {
+        //     $all_company = Company::all()->whereNotIn('app_id', 'zgbckyfrrcl58n9')->all(); // perusahaan psikologi ui dikecualikan
+        //     $all_b2b_client = User::query()
+        //         ->whereHas('roles', function ($query) {
+        //             $query->where('name', 'B2C');
+        //         })
+        //         ->get()
+        //         ->all();
+
+        //     foreach ($all_company as $company) {
+        //         foreach ($all_new_scheduled_test as $new_scheduled_test) {
+        //             $new_scheduled_test->users()->attach($company->id);
+        //         }
+        //         $selected_project->companies()->sync($company->id);
+        //     }
+
+        //     foreach ($all_b2b_client as $b2b_client) {
+        //         foreach ($all_new_scheduled_test as $new_scheduled_test) {
+        //             $new_scheduled_test->users()->attach($b2b_client->id);
+        //         }
+        //         $selected_project->users()->attach($b2b_client->id);
+        //     }
+        // }
+
+
+
         return $selected_project;
     }
 
@@ -583,7 +577,6 @@ class ProjectServices
 
         foreach ($scheduled_tests as $scheduled_test) {
             $scheduled_test->tests()->detach();
-            $scheduled_test->companies()->detach();
             $scheduled_test->users()->detach();
             $scheduled_test->projects()->detach();
             $scheduled_test->forceDelete();
