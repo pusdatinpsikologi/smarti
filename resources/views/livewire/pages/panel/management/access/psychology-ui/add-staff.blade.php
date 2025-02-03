@@ -212,6 +212,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         foreach ($this->imported_staff as $key => $data) {
             if ($this->selected_staff[$key]) {
+                $data->role = trim($data->role, ' ');
                 array_push($this->list_of_staff, $data);
             }
         }
@@ -505,9 +506,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         name="{{$staff->role }}"
                                         @class([
                                             'm-0 text-sm py-1 px-3.5',
-                                            'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
-                                            'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin',
-                                            'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff',
+                                            'border-[#42494F] bg-[#4C4C4B] text-white' => trim($staff->role, ' ') === 'Super Admin',
+                                            'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => trim($staff->role, ' ') === 'Admin',
+                                            'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => trim($staff->role, ' ') === 'Staff',
                                         ])
                                         isUseIcon
                                         iconPosition="right"

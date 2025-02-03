@@ -300,6 +300,14 @@ class UserPermissionsService
         return $new_staff;
     }
 
+    public function setGender($item)
+    {
+        if (strtolower($item->gender) === 'laki-laki' || strtolower($item->gender) === 'laki laki') {
+            return 'pria';
+        }
+        return 'wanita';
+    }
+
     /**
      *
      * @param CreateUserRole[] $formData
@@ -307,13 +315,15 @@ class UserPermissionsService
     public function setRoleToManyStaff(string $company_id, array $formData): void
     {
         foreach ($formData as $item) {
+            $birthdate_user = $item->birthdate ?? '';
+            $birthdate = DateTime::createFromFormat('d/m/Y H:i:s', $birthdate_user . ' 00:00:00');
             $payload = new CreateUserRole(
                 $item->name,
                 $item->email,
                 $item->occupation,
                 $item->role,
-                $item->gender,
-                new DateTime($item->birthdate ?? ''),
+                $this->setGender($item),
+                $birthdate,
                 null,
             );
 
