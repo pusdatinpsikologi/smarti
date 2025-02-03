@@ -5,8 +5,13 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
+use App\Events\ChatDelivered;
+use App\Services\ChatServices;
+use App\Events\NewChat;
+use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $chatServices;
     private $userPermissionsService;
 
     public $list_staffs = [];
@@ -20,6 +25,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot(UserPermissionsService $userPermissionsService)
     {
         $this->userPermissionsService = $userPermissionsService;
+        $this->chatServices = new ChatServices();
     }
 
     public function mount()
@@ -32,6 +38,13 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $user = json_decode(json_encode($user));
         $this->selected_user = $user;
+    }
+
+    #[On('echo:chat,NewChat')]
+    public function notifyNewChatFromParticipant($event)
+    {
+        $updated_chat_status = $this->chatServices->updateChatStatus($event['id']);
+        broadcast(new ChatDelivered($updated_chat_status));
     }
 
     public function send()

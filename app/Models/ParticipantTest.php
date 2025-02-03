@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Parables\Cuid\GeneratesCuid;
@@ -44,5 +45,10 @@ class ParticipantTest extends Model
             ->using(ParticipantPurchasedTest::class)
             ->withPivot('start_date', 'end_date', 'subtests', 'voucher_code')
             ->withTimestamps();
+    }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'user_id');
     }
 }

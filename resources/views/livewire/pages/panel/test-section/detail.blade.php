@@ -18,6 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $test;
     public array $listOfSubtest;
     public array $breadcrumbs = [];
+    public $isNotified = false;
 
     public function boot()
     {
@@ -366,4 +367,6 @@ new #[Layout('layouts.app')] class extends Component {
             {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
         </x-buttons.primary-button>
     </article>
+
+    <livewire:components.chat-drawer :isNotified="$this->isNotified" />
 </section>
