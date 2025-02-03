@@ -24,7 +24,7 @@
                         />
                     </figure>
                 @else
-                    @if ($is_use_exsiting_image)
+                    @if ($is_use_exsiting_image && $existing_image !== null)
                         <figure class="h-full w-full p-2">
                             <img
                                 src="{{ $existing_image }}"
