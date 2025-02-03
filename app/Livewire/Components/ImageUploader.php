@@ -14,7 +14,7 @@ class ImageUploader extends Component
     public $withPreview = false;
 
     public $is_use_exsiting_image = false;
-    public string $existing_image = '';
+    public string|null $existing_image = '';
 
     #[Validate('image|max:5000')]
     public $image;

@@ -480,6 +480,7 @@ class MyTestServices
             'duration' => $purchased_test_query->duration,
             'start_date' => $purchased_test_user->pivot->start_date,
             'end_date' => $purchased_test_user->pivot->end_date,
+            'category_name' => $purchased_test_query->category_name,
             'actual_start_time' => $purchased_test_user->pivot->actual_start_date,
             'actual_end_time' => $purchased_test_user->pivot->actual_end_date,
             'total_question' => array_sum(
