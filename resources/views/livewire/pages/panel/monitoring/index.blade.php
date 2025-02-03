@@ -127,7 +127,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                         <div class="h-[200px] w-full">
                             <img
-                                src="{{ $purchased_test->thumbnail }}"
+                                src="{{ $purchased_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                                 alt="thumbnail purchased test"
                                 class="h-full w-full object-cover"
                             />
