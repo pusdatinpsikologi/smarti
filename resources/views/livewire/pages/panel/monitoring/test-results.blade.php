@@ -57,7 +57,15 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->test = $this->testServices->getTestResultDetailById($this->testId);
         $this->subtest = $this->test->subtests;
-        $this->content = $this->test->interpretation_details;
+
+        if (
+            str_contains($this->test->category_name, 'IQ') ||
+            str_contains($this->test->category_name, 'Intelligence') ||
+            str_contains($this->test->category_name, 'Intelegensi')
+        ) {
+            $this->content = $this->test->interpretation_details;
+        }
+
         $this->UIAdmin = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
     }
 
