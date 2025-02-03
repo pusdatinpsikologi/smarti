@@ -6,6 +6,7 @@ use Livewire\Attributes\On;
 use App\Services\InvoiceService;
 use App\Services\TestPaymentService;
 use App\Services\DateService;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.app')] class extends Component {
     private $invoiceService;
@@ -75,6 +76,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dispatch('show-toast-success', title: 'Detail Invoice', description: 'Detail Invoice berhasil diupdate');
         $this->dispatch('update invoice success');
     }
+
+    public function generateInvoice()
+    {
+        $pdf = Pdf::loadView('invoice', ['invoice_data' => []]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'Invoice.pdf');
+    }
 };
 ?>
 
@@ -88,9 +97,19 @@ new #[Layout('layouts.app')] class extends Component {
         <x-toast-success />
         <hr />
 
-        <div class="flex flex-col gap-5">
-            <div>
-                <span class="text-lg font-semibold">Nomor Invoice : {{ $this->invoice->transaction_number }}</span>
+        <div class="flex flex-col gap-10">
+            <div class="flex justify-between">
+                <div class="my-auto">
+                    <span class="text-lg font-semibold">Nomor Invoice : {{ $this->invoice->transaction_number }}</span>
+                </div>
+                <x-buttons.primary-button
+                    wire:click="generateInvoice"
+                    class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-sm text-blue-ui hover:bg-blue-200"
+                >
+                    <x-icon-download class="size-5" />
+
+                    {{ __('Download Invoice') }}
+                </x-buttons.primary-button>
             </div>
 
             <div class="flex flex-col gap-[30px]">

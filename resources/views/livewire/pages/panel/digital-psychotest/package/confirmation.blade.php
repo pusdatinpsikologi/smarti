@@ -148,7 +148,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ((int) $this->test->price > 0) {
-            $purchased_test_response = $ths->purchasedTestService->createPurchasedTestWithPackage(
+            $purchased_test_response = $this->purchasedTestService->createPurchasedTestWithPackage(
                 $this->test->parent_test_package_id,
                 $list_of_scheduled_test_ids,
                 $this->quantity,
@@ -330,7 +330,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </li>
             </ul>
 
-            @if ($test->price === 0)
+            @if ($test->price > 0)
                 <div class="flex flex-col gap-2">
                     <p class="text-base font-medium">Pilih Pembayaran</p>
                     <div class="flex gap-4">
@@ -485,6 +485,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         <x-dynamic-component :component="'icon-' . $bank" class="h-40 w-40" />
                                     </div>
                                 @endforeach
+
+                                <div
+                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                >
+                                    {{ __('Transfer/Tunai') }}
+                                </div>
                             </div>
                         </div>
                     </div>

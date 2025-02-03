@@ -192,8 +192,11 @@ class InvoiceService
         foreach ($invoice_query->purchasedTests as $purchased_test) {
             $mapped_purchased_test = (object) [
                 'id' => $purchased_test->app_id,
+                'code' => $purchased_test->code,
                 'name' => $purchased_test->name,
-                'price' => $purchased_test->total_price
+                'price' => $purchased_test->total_price,
+                'start_date' => $purchased_test->start_date,
+                'end_date' => $purchased_test->end_date,
             ];
             $all_purchased_test[] = $mapped_purchased_test;
         }
@@ -222,7 +225,6 @@ class InvoiceService
             $invoice_metadata->payment_method = $invoice_query->payment_method ?? null;
             $invoice_metadata->virtual_account_number = $invoice_query->virtual_account ?? null;
         }
-
 
         return $invoice_metadata;
     }
