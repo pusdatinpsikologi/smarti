@@ -517,26 +517,39 @@ new #[Layout('layouts.app')] class extends Component {
                 </table>
             @endif
 
-            <fieldset class="!mt-8">
-                <button
-                    wire:click="addImportedStaff"
-                    @class([
-                        'cursor-not-allowed rounded-lg px-4 py-3.5 text-sm font-semibold text-medium-grey',
-                        'transition-300 cursor-pointer bg-blue-ui text-white hover:bg-slightly-dark-blue-ui' =>
-                            in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
-                        'bg-medium-gray' => ! in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
-                    ])
-                >
-                    {{ __('Simpan Staff Baru') }}
-                </button>
+            <div class="!mt-8 flex justify-between">
+                <div>
+                    <button
+                        wire:click="addImportedStaff"
+                        @class([
+                            'cursor-not-allowed rounded-lg px-4 py-3.5 text-sm font-semibold text-medium-grey',
+                            'transition-300 cursor-pointer bg-blue-ui text-white hover:bg-slightly-dark-blue-ui' =>
+                                in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
+                            'bg-medium-gray' => ! in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
+                        ])
+                    >
+                        {{ __('Simpan Staff Baru') }}
+                    </button>
 
-                <x-buttons.primary-button
-                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="backToPreviousPage"
-                >
-                    {{ __('Batal') }}
-                </x-buttons.primary-button>
-            </fieldset>
+                    <x-buttons.primary-button
+                        class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                        wire:click="backToPreviousPage"
+                    >
+                        {{ __('Batal') }}
+                    </x-buttons.primary-button>
+                </div>
+
+                <div>
+                    <a
+                        href="/private/downloadable/staff-template.xlsx"
+                        class="transition-300 col-span-4 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                        download="Staff Template"
+                    >
+                        <x-icon-download class="size-3.5" />
+                        <span>Download Template</span>
+                    </a>
+                </div>
+            </div>
         </div>
     @endif
 
@@ -713,7 +726,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </tbody>
             </table>
 
-            <menu class="space-x-5">
+            <div class="space-x-5">
                 <x-buttons.primary-button
                     wire:loading.attr="disabled"
                     type="submit"
@@ -729,7 +742,7 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
-            </menu>
+            </div>
         </fieldset>
     </form>
 
