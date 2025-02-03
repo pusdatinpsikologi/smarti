@@ -166,7 +166,11 @@ new #[Layout('layouts.app')] class extends Component {
         }, $this->users);
 
         foreach ($this->users as $key => $user) {
-            if ($user->role !== 'Super Admin' && $user->role !== 'Admin' && $user->role !== 'Staff') {
+            if (
+                trim($user->role, ' ') !== 'Super Admin' &&
+                trim($user->role, ' ') !== 'Admin' &&
+                trim($user->role, ' ') !== 'Staff'
+            ) {
                 $this->dispatch('role name is not valid');
                 return false;
             }
