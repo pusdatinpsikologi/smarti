@@ -516,8 +516,7 @@ class MyTestServices
                 $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->total_score ?? '';
             $purchased_test->interpretation =
                 $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->interpretation ?? '';
-            $purchased_test->interpretation_details = $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()
-                ->interpretation_details;
+            $purchased_test->interpretation_details = $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()?->interpretation_details;
         }
 
         if (
