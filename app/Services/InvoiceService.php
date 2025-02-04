@@ -220,6 +220,7 @@ class InvoiceService
             'quantity' => $this->getPurchasedTestQuantity($invoice_query),
             'proof_of_payment' => $invoice_query->proof_of_payment,
             'payment_method' => $invoice_query->payment_method ?? null,
+            'admin_fee' => $invoice_query->admin_fee ?? 0,
             'virtual_account_number' => $invoice_query->virtual_account ?? null,
         ];
 

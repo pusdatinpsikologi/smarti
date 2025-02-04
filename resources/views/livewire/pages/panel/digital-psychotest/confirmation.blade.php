@@ -472,6 +472,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         <x-dynamic-component :component="'icon-' . $bank" class="h-40 w-40" />
                                     </div>
                                 @endforeach
+
+                                <div
+                                    class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                >
+                                    {{ __('Transfer/Tunai') }}
+                                </div>
                             </div>
                         </div>
                     </div>

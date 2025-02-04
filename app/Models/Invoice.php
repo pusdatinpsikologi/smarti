@@ -33,7 +33,8 @@ class Invoice extends Model
         'type',
         'virtual_account',
         'bill_id',
-        'buyer_name'
+        'buyer_name',
+        'admin_fee',
     ];
 
     public function testPayments(): BelongsToMany

@@ -17,5 +17,6 @@ class CreateInvoice
         public ?string $payment_method = null,
         public ?string $virtual_account = null,
         public ?string $bill_id = null,
+        public ?int $admin_fee = null,
     ) {}
 }

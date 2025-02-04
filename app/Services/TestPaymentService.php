@@ -68,6 +68,7 @@ class TestPaymentService
                     $payment_method,
                     $virtual_account_response['data']['va_number'],
                     $new_student_and_bill_response_user['data']['data']['bill_component_list'][0],
+                    $virtual_account_response['data']['merchant_admin_fee'],
                 );
                 $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -118,6 +119,7 @@ class TestPaymentService
                     $payment_method,
                     $virtual_account_response['data']['va_number'],
                     $new_bill_response_user['data']['data'],
+                    $virtual_account_response['data']['merchant_admin_fee'],
                 );
                 $new_invoice = $this->createInvoice($invoice_metadata);
 
@@ -158,6 +160,7 @@ class TestPaymentService
             '-',
             '-',
             '-',
+            '-'
         );
 
         $new_invoice = $this->createInvoice($invoice_metadata);
@@ -424,6 +427,7 @@ class TestPaymentService
             'virtual_account' => $invoice->virtual_account,
             'status' =>  $invoice->amount === 0 ? 'paid' : 'provisioned',
             'bill_id' => $invoice->bill_id,
+            'admin_fee' => $invoice->admin_fee,
             'created_by' => Auth::user()->name,
         ]);
     }

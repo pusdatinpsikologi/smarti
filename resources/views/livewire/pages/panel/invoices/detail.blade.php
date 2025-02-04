@@ -88,6 +88,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $invoice_data = [
             'buyer_name' => $this->invoice->buyer_name,
+            'package_name' => $this->invoice->package_name ?? '',
             'company_name' => $this->invoice->company_name ?? '',
             'transaction_date' => date_format(new DateTime($this->invoice->transaction_date), 'd/m/Y'),
             'transaction_code' => $this->invoice->transaction_code,
@@ -97,13 +98,26 @@ new #[Layout('layouts.app')] class extends Component {
             'status' => $this->invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas',
             'purchased_test_item' => $purchased_test_item_mapped,
             'ppn' => $this->invoice->basic_price / 10,
-            'total_price' => $this->invoice->amount,
+            'total_price' => $this->invoice->amount + $this->invoice->admin_fee,
+            'admin_fee' => $this->invoice->admin_fee,
+            'quantity' => $this->invoice->quantity,
+            'basic_price' => $this->invoice->basic_price,
+            'amount' => $this->invoice->amount,
         ];
 
-        $pdf = Pdf::loadView('invoice', ['invoice_data' => $invoice_data]);
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->stream();
-        }, 'Invoice.pdf');
+        if ($this->invoice->package_test_id === null) {
+            $pdf = Pdf::loadView('invoice', ['invoice_data' => $invoice_data]);
+            return response()->streamDownload(function () use ($pdf) {
+                echo $pdf->stream();
+            }, 'Invoice-Single-Test.pdf');
+        }
+
+        if ($this->invoice->package_test_id !== null) {
+            $pdf = Pdf::loadView('invoice-test-package', ['invoice_data' => $invoice_data]);
+            return response()->streamDownload(function () use ($pdf) {
+                echo $pdf->stream();
+            }, 'Invoice-Test-Package.pdf');
+        }
     }
 };
 ?>
