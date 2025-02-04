@@ -138,10 +138,12 @@
                         <td style="border-top: 1px solid #cdcdcd; padding-bottom: 2px"></td>
                         <td style="border-top: 1px solid #cdcdcd; padding-bottom: 2px">
                             <p style="margin: 0">PPN</p>
+                            <p style="margin: 0">Diskon</p>
                             <p style="margin: 0">Biaya Admin</p>
                         </td>
                         <td style="border-top: 1px solid #cdcdcd; padding-bottom: 2px">
                             <p style="margin: 0; padding-bottom: 2px">@currency($invoice_data['ppn'])</p>
+                            <p style="margin: 0; padding-bottom: 2px">@currency(0)</p>
                             <p style="margin: 0; padding-bottom: 2px">@currency($invoice_data['admin_fee'])</p>
                         </td>
                     </tr>
