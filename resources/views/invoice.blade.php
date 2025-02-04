@@ -121,7 +121,7 @@
                         <td style="font-size: 14px">{{ $invoice_data['purchased_test_item'][0]->quantity }}</td>
                         <td style="font-size: 14px">@currency($invoice_data['purchased_test_item'][0]->price)</td>
                         <td style="font-size: 14px">
-                            @currency($invoice_data['purchased_test_item'][0]->price)
+                            @currency($invoice_data['purchased_test_item'][0]->price * $invoice_data['purchased_test_item'][0]->quantity)
                         </td>
                     </tr>
 

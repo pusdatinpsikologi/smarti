@@ -113,7 +113,9 @@
                         <td style="font-weight: bold; padding-bottom: 15px">{{ $invoice_data['package_name'] }}</td>
                         <td style="padding-bottom: 15px">{{ $invoice_data['quantity'] }}</td>
                         <td style="padding-bottom: 15px">@currency($invoice_data['basic_price'])</td>
-                        <td style="padding-bottom: 15px">@currency($invoice_data['basic_price'])</td>
+                        <td style="padding-bottom: 15px">
+                            @currency($invoice_data['basic_price'] * $invoice_data['quantity'])
+                        </td>
                     </tr>
                     @foreach ($invoice_data['purchased_test_item'] as $item)
                         <tr>

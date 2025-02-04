@@ -222,11 +222,8 @@ class InvoiceService
             'payment_method' => $invoice_query->payment_method ?? null,
             'admin_fee' => $invoice_query->admin_fee ?? 0,
             'virtual_account_number' => $invoice_query->virtual_account ?? null,
+            'payment_date' => $invoice_query->testPayments->last()->payment_date ?? null
         ];
-
-        if ($invoice_query->testPayments->isNotEmpty()) {
-            $invoice_metadata->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
-        }
 
         return $invoice_metadata;
     }

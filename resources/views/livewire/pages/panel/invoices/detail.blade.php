@@ -86,6 +86,8 @@ new #[Layout('layouts.app')] class extends Component {
             return $item;
         }, $this->invoice->purchased_test_item ?? []);
 
+        $payment_date_formatted = $this->dateService->getFormattedDates($this->invoice?->payment_date);
+
         $invoice_data = [
             'buyer_name' => $this->invoice->buyer_name,
             'package_name' => $this->invoice->package_name ?? '',
@@ -94,7 +96,7 @@ new #[Layout('layouts.app')] class extends Component {
             'transaction_code' => $this->invoice->transaction_code,
             'transaction_number' => $this->invoice->transaction_number,
             'payment_method' => $this->invoice->payment_method ?? '',
-            'payment_date' => $this->invoice->payment_date ?? '-',
+            'payment_date' => $this->invoice->payment_date === null ? '-' : $payment_date_formatted,
             'status' => $this->invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas',
             'purchased_test_item' => $purchased_test_item_mapped,
             'ppn' => $this->invoice->basic_price / 10,
