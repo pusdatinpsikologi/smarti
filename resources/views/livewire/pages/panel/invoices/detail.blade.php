@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
             'payment_date' => $this->invoice->payment_date === null ? '-' : $payment_date_formatted,
             'status' => $this->invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas',
             'purchased_test_item' => $purchased_test_item_mapped,
-            'ppn' => $this->invoice->basic_price / 10,
+            'ppn' => ($this->invoice->basic_price * $this->invoice->quantity) / 10,
             'total_price' => $this->invoice->amount + $this->invoice->admin_fee,
             'admin_fee' => $this->invoice->admin_fee,
             'quantity' => $this->invoice->quantity,
@@ -298,7 +298,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="text-right">
                                     @if (isset($this->invoice->basic_price))
-                                        <span>@currency($this->invoice->basic_price / 10)</span>
+                                        <span>
+                                            @currency(($this->invoice->basic_price * $this->invoice->quantity) / 10)
+                                        </span>
                                     @else
                                         -
                                     @endif
