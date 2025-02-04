@@ -27,9 +27,9 @@
         x-transition:leave="transition duration-300 ease-in"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="translate-x-full"
-        class="fixed right-0 top-0 z-50 h-full w-[450px] bg-white shadow-lg"
+        class="fixed right-0 top-0 z-50 h-full w-[450px] bg-soft-blue-ui shadow-lg"
     >
-        <div id="header" class="flex h-[62px] justify-between bg-[#005A9E] px-5 py-[15px] text-white">
+        <div id="header" class="bg-dark-blue-ui flex h-[62px] justify-between px-5 py-[15px] text-white">
             <div class="flex gap-2">
                 <x-icon-messages-square-white class="h-7 w-7" />
                 <span class="my-auto font-quicksand text-lg font-bold">Smarti Live Chat</span>
@@ -49,44 +49,36 @@
                 @if ($all_messages->isNotEmpty())
                     @foreach ($all_messages as $item)
                         @php
-                            $isSender = $item->sender_id === auth()->id();
+                            $isSender = $item->sender_id == auth()->id();
                         @endphp
 
                         <li class="{{ $isSender ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
                             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-gray">
-                                <p class="font-semibold text-white">{{ strtoupper(substr($item->message, 0, 1)) }}</p>
+                                <p class="font-semibold text-white">
+                                    {{ strtoupper(substr($item->sender_name, 0, 1)) }}
+                                </p>
                             </div>
-                            {{--
-                                <figure class="aspect-square size-12 overflow-hidden rounded-full">
-                                <div class="h-5 w-5 rounded-full bg-blue-ui"></div>
-
-                                <img
-                                src="/private/avatar/live-chat.png"
-                                alt="Avatar"
-                                class="h-full w-full object-cover object-center"
-                                />
-
-                                </figure>
-                            --}}
 
                             <fieldset class="flex-1 flex-col">
                                 <blockquote
-                                    class="{{ $isSender ? 'bg-light-blue text-gray-800' : 'bg-white' }} rounded-xl p-3 font-medium text-gray-500"
+                                    class="{{ $isSender ? 'bg-light-blue text-gray-800' : 'border bg-white' }} rounded-xl p-3 font-medium text-gray-500"
                                 >
                                     {{ $item->message }}
                                 </blockquote>
 
-                                <div class="{{ $isSender ? 'justify-end' : '' }} flex flex-row items-center gap-1">
-                                    <x-icon-check-check />
-                                    <span class="text-xs">{{ ucfirst($item->status) }}</span>
-                                </div>
+                                @if ($isSender)
+                                    <div class="flex flex-row items-center justify-end gap-1">
+                                        <x-icon-check-check />
+                                        <span class="text-xs">{{ ucfirst($item->status) }}</span>
+                                    </div>
+                                @endif
                             </fieldset>
                         </li>
                     @endforeach
                 @endif
             </ul>
 
-            <form wire:submit="sendChat" class="bg-neutral-100 p-5">
+            <form wire:submit="sendChatToAdmin" class="bg-neutral-100 p-5">
                 <fieldset class="flex items-stretch overflow-hidden rounded-md shadow-text-input">
                     <label class="min-h-full flex-1">
                         <input

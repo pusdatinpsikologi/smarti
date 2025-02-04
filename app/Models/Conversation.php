@@ -19,12 +19,12 @@ class Conversation extends Model
 
     protected $fillable = ['message', 'created_by', 'status'];
 
-    public function sender()
+    public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
 
-    public function receiver()
+    public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'receiver_id');
     }

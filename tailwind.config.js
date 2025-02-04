@@ -50,6 +50,7 @@ export default {
                 'pastel-outline-sky': '#C7E7FF',
                 'pastel-dot-sky': '#94CEFF',
                 'chill-blue-ui': '#3F99DE',
+                'dark-blue-ui': '#005A9E',
                 'light-blue-ui': '#BBE1FE',
                 'light-blue': '#ADDBFF',
                 'secondary-gray': '#6B7280',

@@ -14,13 +14,13 @@ new #[Layout('layouts.app')] class extends Component {
     private $chatServices;
     private $userPermissionsService;
 
-    public $list_staffs = [];
+    public $participant_chats = [];
 
-    public $chat = '';
-    public $chats_received = [];
-    public $chats_sended = [];
-    public $selected_user_id = null;
-    public $selected_user = null;
+    public $messages = '';
+    public $all_messages = [];
+    public $all_messages_received = [];
+    public $all_messages_sended = [];
+    public $selected_participant = null;
 
     public function boot(UserPermissionsService $userPermissionsService)
     {
@@ -30,14 +30,17 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function mount()
     {
-        $this->list_staffs = $this->userPermissionsService->getListOfStaffInCompany('zgbckyfrrcl58n9');
-        $this->initSession();
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
     }
 
-    public function setSelectedUser($user)
+    public function selectParticipant(int $participant_id, string $participant_name)
     {
-        $user = json_decode(json_encode($user));
-        $this->selected_user = $user;
+        $this->selected_participant = (object) [
+            'id' => $participant_id,
+            'name' => $participant_name,
+        ];
+
+        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($participant_id);
     }
 
     #[On('echo:chat,NewChat')]
@@ -47,40 +50,18 @@ new #[Layout('layouts.app')] class extends Component {
         broadcast(new ChatDelivered($updated_chat_status));
     }
 
-    public function send()
+    #[On('echo:chat,ChatDelivered')]
+    public function notifyChatDeliveredToParticipant()
     {
-        $sending = (object) [
-            'chat' => $this->chat,
-            'timestamp' => json_encode(Date::now()->format('Y-m-d H:i:s')),
-        ];
-
-        $this->saveSession($this->chats_sended, $sending);
-        $this->clearChat();
+        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
     }
 
-    private function initSession()
+    public function sendChat()
     {
-        if (
-            Session::has('live-chat-temporary-storage-received') &&
-            Session::has('live-chat-temporary-storage-sended')
-        ) {
-            $this->chats_received = collect(Session::get('live-chat-temporary-storage-received', []))->all();
-            $this->chats_sended = collect(Session::get('live-chat-temporary-storage-sended', []))->all();
-        } else {
-            Session::put('live-chat-temporary-storage-received', []);
-            Session::put('live-chat-temporary-storage-sended', []);
-        }
-    }
-
-    private function saveSession($initial_value, $additional_value)
-    {
-        $this->chats_sended = array_merge($initial_value, [$additional_value]);
-        Session::put('live-chat-temporary-storage-sended', $this->chats_sended);
-    }
-
-    private function clearChat()
-    {
-        $this->chat = '';
+        $new_chat = $this->chatServices->storeChatAsAdmin($this->messages, 'sent');
+        broadcast(new NewChat($new_chat))->toOthers();
+        $this->messages = '';
+        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
     }
 }; ?>
 
@@ -88,78 +69,90 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="w-full font-quicksand text-3xl font-bold">Live Chat</h2>
 
     <article class="mt-8 grid w-full flex-1 grid-cols-12 gap-8">
-        <div class="col-span-3">
+        <div class="col-span-5">
             <livewire:components.search
                 :classNames="['container' => 'w-full', 'input' => 'w-full']"
                 placeholder="{{ __('Cari Tes') }}"
             />
-            <ul class="mt-8 flex flex-col gap-y-4">
-                @foreach ($list_staffs->users as $key => $user)
-                    <label
-                        for="{{ $user->id }}"
-                        class="flex items-center gap-x-2 rounded-md bg-white p-2.5 font-medium shadow-text-input hover:cursor-pointer has-[:checked]:bg-blue-ui has-[:checked]:text-white"
-                    >
-                        <input
-                            id="{{ $user->id }}"
-                            name="user"
-                            type="radio"
-                            class="hidden"
-                            value="{{ $user->id }}"
-                            wire:model="selected_user_id"
-                            wire:change="setSelectedUser({{ json_encode($user) }})"
-                        />
-                        <x-icon-user-2 />
-                        {{ $user->name }}
-                    </label>
-                @endforeach
-            </ul>
+            <div class="h-[620px] overflow-y-auto">
+                <ul class="mt-8 flex flex-col gap-y-4">
+                    @foreach ($participant_chats as $key => $participant)
+                        <label
+                            for="{{ $participant->app_id }}"
+                            class="flex items-center gap-x-2 rounded-md bg-white p-2.5 font-medium shadow-text-input hover:cursor-pointer has-[:checked]:bg-blue-ui has-[:checked]:text-white"
+                        >
+                            <input
+                                id="{{ $participant->app_id }}"
+                                name="user"
+                                type="radio"
+                                class="hidden"
+                                value="{{ $participant->app_id }}"
+                                wire:change="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}')"
+                            />
+                            <x-icon-user-2 />
+                            {{ $participant->name }}
+                        </label>
+                    @endforeach
+                </ul>
+            </div>
         </div>
 
-        <div class="col-span-9">
+        <div class="col-span-7">
             <article class="flex h-full flex-col overflow-hidden rounded-2xl">
-                @if ($selected_user)
-                    <hgroup class="flex items-center justify-between bg-blue-ui p-4 text-white">
+                @if ($selected_participant)
+                    <hgroup class="bg-dark-blue-ui flex items-center justify-between p-4 text-white">
                         <h6 class="flex items-center gap-x-2 font-bold">
                             <x-icon-user-2 />
-                            {{ $selected_user->name ?? '' }}
+                            {{ $selected_participant->name ?? '' }}
                         </h6>
-
-                        <time datetime="25 Okt 2024">25 Okt 2024</time>
                     </hgroup>
 
                     <ul
                         class="flex max-h-[calc(100vh-256px)] flex-1 flex-col space-y-5 overflow-y-scroll border-x px-8 py-5"
                     >
-                        @foreach ($this->chats_sended as $key => $item)
-                            <li class="group flex flex-row gap-4 even:flex-row-reverse">
-                                <figure class="aspect-square size-12 overflow-hidden rounded-full">
-                                    <img
-                                        src="/private/avatar/live-chat.png"
-                                        alt=""
-                                        class="h-full w-full object-cover object-center"
-                                    />
-                                </figure>
+                        @if ($this->all_messages->isEmpty())
+                            <div class="m-auto text-secondary-gray">Belum ada Pesan</div>
+                        @endif
 
-                                <fieldset class="flex-1 flex-col">
-                                    <blockquote
-                                        class="rounded-2xl border-2 bg-white p-5 font-medium text-gray-500 group-even:bg-teal-300 group-even:text-gray-800"
+                        @if ($this->all_messages->isNotEmpty())
+                            @foreach ($this->all_messages as $item)
+                                @php
+                                    $isAdmin = auth()->id() !== $item->sender_id;
+                                @endphp
+
+                                <li class="{{ ! $isAdmin ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
+                                    <div
+                                        class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-gray"
                                     >
-                                        {{ $item->chat }}
-                                    </blockquote>
-                                    <div class="flex flex-row items-center gap-1">
-                                        <x-icon-check-check class="group-even:ml-auto" />
-                                        Sent
+                                        <p class="font-semibold text-white">
+                                            {{ strtoupper(substr($item->sender_name, 0, 1)) }}
+                                        </p>
                                     </div>
-                                </fieldset>
-                            </li>
-                        @endforeach
+
+                                    <fieldset class="flex-1 flex-col">
+                                        <blockquote
+                                            class="{{ ! $isAdmin ? 'bg-light-blue text-gray-800' : 'bg-white ' }} rounded-xl p-3 font-medium text-black"
+                                        >
+                                            {{ $item->message }}
+                                        </blockquote>
+
+                                        @if (! $isAdmin)
+                                            <div class="flex flex-row items-center justify-end gap-1">
+                                                <x-icon-check-check />
+                                                <span class="text-xs">{{ ucfirst($item->status) }}</span>
+                                            </div>
+                                        @endif
+                                    </fieldset>
+                                </li>
+                            @endforeach
+                        @endif
                     </ul>
 
-                    <form wire:submit="send" class="bg-neutral-100 p-5">
+                    <form wire:submit="sendChat" class="bg-neutral-100 p-5">
                         <fieldset class="flex items-stretch overflow-hidden rounded-md shadow-text-input">
                             <label class="min-h-full flex-1">
                                 <input
-                                    wire:model="chat"
+                                    wire:model="messages"
                                     class="min-h-full w-full appearance-none border-0 bg-white"
                                     placeholder="Ketik pesan ..."
                                 />

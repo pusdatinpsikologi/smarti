@@ -139,8 +139,13 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withTimestamps();
     }
 
-    public function conversations(): HasMany
+    public function sentMessages(): HasMany
     {
-        return $this->hasMany(Conversation::class, 'user_id');
+        return $this->hasMany(Conversation::class, 'sender_id');
+    }
+
+    public function receivedMessages(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'receiver_id');
     }
 }

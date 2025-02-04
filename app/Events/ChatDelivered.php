@@ -19,7 +19,7 @@ class ChatDelivered implements ShouldBroadcast
      */
     public function __construct(Conversation $conversation)
     {
-        $this->chat = $conversation;
+        $this->chat = $conversation->load(['sender', 'receiver']);
     }
 
     /**
