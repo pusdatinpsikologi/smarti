@@ -68,10 +68,16 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             <figure class="">
                                 <picture>
-                                    <source media="(width >= 0px)" srcset="/private/thumbnails/IQ-test.jpg/" />
+                                    <source
+                                        media="(width >= 0px)"
+                                        srcset="
+                                            {{ $purchased_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}
+                                        "
+                                    />
                                     <img
-                                        src="/private/thumbnails/IQ-test.jpg/"
-                                        alt="Thumbnail - Test Intelegensi (IQ)"
+                                        src="{{ $purchased_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
+                                        alt="Thumbnail -  {{ $purchased_test->name }}"
+                                        class="h-[200px] max-h-[200px] w-full object-cover"
                                     />
                                 </picture>
                             </figure>

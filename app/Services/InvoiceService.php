@@ -165,6 +165,7 @@ class InvoiceService
                     'payment_date' => $invoice->testPayments->last()->payment_date ?? null,
                     'payment_method' => $invoice->payment_method,
                     'status' => $invoice->status,
+                    'type' => $invoice->type,
                 ]
             )
             ->all();

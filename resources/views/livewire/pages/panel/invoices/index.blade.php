@@ -158,6 +158,21 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return Excel::download(new InvoicesExport(), 'invoices.xlsx');
     }
+
+    public function getInvoiceStatus($invoice)
+    {
+        if ($invoice->type === 'online' && $invoice->status === 'provisioned') {
+            return 'Belum Lunas';
+        }
+
+        if ($invoice->type === 'online' && $invoice->status === 'paid') {
+            return 'Lunas';
+        }
+
+        if ($invoice->type === 'offline') {
+            return 'Tunai';
+        }
+    }
 };
 ?>
 
@@ -269,17 +284,17 @@ new #[Layout('layouts.app')] class extends Component {
                                             @class([
                                                 'rounded-[40px] border px-4 py-1 text-center',
                                                 'w-[120px] border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
-                                                'w-[100px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid',
+                                                'w-[100px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->type === 'offline',
                                             ])
                                         >
                                             <span
                                                 @class([
                                                     'text-sm',
                                                     'text-[#9E8C14]' => $invoice->status === 'provisioned',
-                                                    'text-tertiary-green' => $invoice->status === 'paid',
+                                                    'text-tertiary-green' => $invoice->status === 'paid' || $invoice->type === 'offline',
                                                 ])
                                             >
-                                                {{ $invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas' }}
+                                                {{ $this->getInvoiceStatus($invoice) }}
                                             </span>
                                         </div>
                                     </td>
