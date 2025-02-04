@@ -39,7 +39,7 @@ class ChatServices
     public function getChatMessages()
     {
         $user_id = Auth::user()->id;
-        $chats = Conversation::query()->where('sender_id', $user_id)->get();
+        $chats = Conversation::with(['sender', 'receiver'])->where('sender_id', $user_id)->get();
         return $chats;
     }
 }

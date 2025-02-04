@@ -34,7 +34,8 @@
                 <x-icon-messages-square-white class="h-7 w-7" />
                 <span class="my-auto font-quicksand text-lg font-bold">Smarti Live Chat</span>
             </div>
-            <div class="my-auto cursor-pointer">
+            <div class="my-auto flex cursor-pointer gap-2">
+                <x-icon-minimize-icon class="h-6 w-6" @click="open = false" />
                 <x-icon-close-overlay class="h-6 w-6" @click="open = false" />
             </div>
         </div>
@@ -52,24 +53,32 @@
                         @endphp
 
                         <li class="{{ $isSender ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
-                            <figure class="aspect-square size-12 overflow-hidden rounded-full">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-gray">
+                                <p class="font-semibold text-white">{{ strtoupper(substr($item->message, 0, 1)) }}</p>
+                            </div>
+                            {{--
+                                <figure class="aspect-square size-12 overflow-hidden rounded-full">
+                                <div class="h-5 w-5 rounded-full bg-blue-ui"></div>
+
                                 <img
-                                    src="/private/avatar/live-chat.png"
-                                    alt="Avatar"
-                                    class="h-full w-full object-cover object-center"
+                                src="/private/avatar/live-chat.png"
+                                alt="Avatar"
+                                class="h-full w-full object-cover object-center"
                                 />
-                            </figure>
+
+                                </figure>
+                            --}}
 
                             <fieldset class="flex-1 flex-col">
                                 <blockquote
-                                    class="{{ $isSender ? 'bg-light-blue text-gray-800' : 'bg-white' }} rounded-2xl border-2 p-5 font-medium text-gray-500"
+                                    class="{{ $isSender ? 'bg-light-blue text-gray-800' : 'bg-white' }} rounded-xl p-3 font-medium text-gray-500"
                                 >
                                     {{ $item->message }}
                                 </blockquote>
 
                                 <div class="{{ $isSender ? 'justify-end' : '' }} flex flex-row items-center gap-1">
                                     <x-icon-check-check />
-                                    <span class="text-sm">{{ ucfirst($item->status) }}</span>
+                                    <span class="text-xs">{{ ucfirst($item->status) }}</span>
                                 </div>
                             </fieldset>
                         </li>
