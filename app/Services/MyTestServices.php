@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\IntelligenceTest\IntelligenceInterpretation;
 use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
@@ -288,6 +289,25 @@ class MyTestServices
         return $purchased_test;
     }
 
+
+    public function getIntelligenceInterpretation(string $subtest_name)
+    {
+        $interpretation = IntelligenceInterpretation::query()
+            ->whereLike('subtest_name', '%' . $subtest_name . '%')
+            ->first();
+
+        if ($interpretation == null) {
+            return null;
+        }
+
+        return (object) [
+            'low_intepretation' => $interpretation->low_score_interpretation,
+            'high_intepretation' => $interpretation->high_score_interpretation,
+        ];
+    }
+
+
+
     public function getTestResultById(string $id)
     {
         $purchased_test_user = PurchasedTestUser::with(['testIntelligenceResult', 'careerInterestTestResult', 'user'])
@@ -337,6 +357,8 @@ class MyTestServices
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
+                        'low_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])->low_intepretation,
+                        'high_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])->high_intepretation,
                     ];
 
                     if (isset($subtest['std_error'])) {

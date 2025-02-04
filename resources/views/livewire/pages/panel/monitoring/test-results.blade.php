@@ -78,10 +78,6 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
-    public function updateTestResult()
-    {
-    }
-
     public function cancel()
     {
         $this->redirectRoute('monitoring/{id}/detail', [$this->purchasedTestId], navigate: true);

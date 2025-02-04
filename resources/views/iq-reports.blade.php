@@ -791,15 +791,15 @@
                 <p>
                     Pada subtes
                     <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
-                    di mana individu meraih skor tertinggi, hasil ini mengindikasikan bahwa individu memiliki kemampuan
-                    yang sangat baik dalam .......... Kemampuan ini penting karena ...........
+                    di mana individu meraih skor tertinggi, hasil ini mengindikasikan bahwa
+                    {{ $iq_reports_data[0]->lowest_subtest->high_intepretation }}
                 </p>
 
                 <p>
                     Sebaliknya, pada subtes
                     <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }},</span>
-                    di mana individu memperoleh skor terendah, hasil ini menunjukkan bahwa individu mungkin menghadapi
-                    tantangan dalam .......... Hal ini penting untuk diperhatikan karena ..........
+                    di mana individu memperoleh skor terendah, hasil ini menunjukkan bahwa
+                    {{ $iq_reports_data[0]->lowest_subtest->low_intepretation }}
                 </p>
                 <p>
                     Secara keseluruhan, hasil tes ini memberikan wawasan yang mendalam tentang profil intelegensi
