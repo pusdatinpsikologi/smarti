@@ -23,7 +23,8 @@
                 padding-right: 1cm;
             }
 
-            h3 {
+            h3,
+            h4 {
                 margin: 0px;
             }
 
@@ -51,50 +52,50 @@
         </style>
     </head>
     <body class="margin-custom">
-        <img src="smarti-logo.png" alt="SMARTI logo" style="width: 180px; height: 70px" />
+        <img src="smarti-logo-invoice.png" alt="SMARTI logo" style="width: 180px; height: 45px" />
         <div id="first-section">
             <div style="float: right">
-                <span>Nomor Tagihan:INV/180001/12/24</span>
+                <span>Nomor Tagihan: {{ $invoice_data['transaction_number'] }}</span>
             </div>
         </div>
 
         <div id="second-section">
-            <h3 style="padding-left: 2px">PEMBELI</h3>
+            <h4 style="padding-left: 2px">PEMBELI</h4>
             <table>
                 <tr>
                     <td>Nama</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['buyer_name'] }}</td>
                 </tr>
                 <tr>
                     <td>Perusahaan</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['company_name'] }}</td>
                 </tr>
                 <tr>
                     <td>Tanggal Transaksi</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['transaction_date'] }}</td>
                 </tr>
                 <tr>
                     <td>Nomor Transaksi</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['transaction_code'] }}</td>
                 </tr>
                 <tr>
                     <td>Metode Pembayaran</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['payment_method'] }}</td>
                 </tr>
                 <tr>
                     <td>Tanggal Pembayaran</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['payment_date'] }}</td>
                 </tr>
                 <tr>
                     <td>Status Pembayaran</td>
                     <td>:</td>
-                    <td></td>
+                    <td>{{ $invoice_data['status'] }}</td>
                 </tr>
             </table>
         </div>
@@ -110,18 +111,15 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>test</td>
-                        <td>test</td>
-                        <td>test</td>
-                        <td>test</td>
-                    </tr>
-                    <tr>
-                        <td>test</td>
-                        <td>test</td>
-                        <td>test</td>
-                        <td>test</td>
-                    </tr>
+                    @foreach ($invoice_data['purchased_test_item'] as $item)
+                        <tr>
+                            <td>{{ $item->name }}</td>
+                            <td>{{ $item->quantity }}</td>
+                            <td>@currency($item->price)</td>
+                            <td>@currency($item->total_price)</td>
+                        </tr>
+                    @endforeach
+
                     <tr>
                         <td></td>
                         <td></td>
@@ -130,8 +128,8 @@
                             <p style="margin: 0">Biaya Admin</p>
                         </td>
                         <td>
-                            <p style="margin: 0">@currency(4000)</p>
-                            <p style="margin: 0">@currency(3000)</p>
+                            <p style="margin: 0">@currency($invoice_data['ppn'])</p>
+                            <p style="margin: 0">@currency(6500)</p>
                         </td>
                     </tr>
                     <tr>
@@ -141,7 +139,9 @@
                             <p style="margin: 0; font-weight: bold; font-size: 18px">Total Harga</p>
                         </td>
                         <td>
-                            <p style="margin: 0; font-weight: bold; font-size: 18px">@currency(4000)</p>
+                            <p style="margin: 0; font-weight: bold; font-size: 18px">
+                                @currency($invoice_data['total_price'])
+                            </p>
                         </td>
                     </tr>
                 </tbody>

@@ -107,7 +107,7 @@ class InvoiceService
             return null;
         }
 
-        if ($invoice->purchasedTests->first()->testPackages === null) {
+        if ($invoice->purchasedTests->first()->testPackages->isEmpty()) {
             return $invoice->purchasedTests->first()->total_price;
         }
         return $invoice->purchasedTests->first()->testPackages->pluck('price')->first();
@@ -195,6 +195,7 @@ class InvoiceService
                 'code' => $purchased_test->code,
                 'name' => $purchased_test->name,
                 'price' => $purchased_test->total_price,
+                'quantity' => $purchased_test->quantity,
                 'start_date' => $purchased_test->start_date,
                 'end_date' => $purchased_test->end_date,
             ];
@@ -218,12 +219,12 @@ class InvoiceService
             'basic_price' => $this->getPurchasedTestBasicPrice($invoice_query),
             'quantity' => $this->getPurchasedTestQuantity($invoice_query),
             'proof_of_payment' => $invoice_query->proof_of_payment,
+            'payment_method' => $invoice_query->payment_method ?? null,
+            'virtual_account_number' => $invoice_query->virtual_account ?? null,
         ];
 
         if ($invoice_query->testPayments->isNotEmpty()) {
             $invoice_metadata->payment_date = $invoice_query->testPayments->last()->payment_date ?? null;
-            $invoice_metadata->payment_method = $invoice_query->payment_method ?? null;
-            $invoice_metadata->virtual_account_number = $invoice_query->virtual_account ?? null;
         }
 
         return $invoice_metadata;

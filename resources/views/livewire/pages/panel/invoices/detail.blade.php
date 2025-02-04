@@ -79,7 +79,28 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function generateInvoice()
     {
-        $pdf = Pdf::loadView('invoice', ['invoice_data' => []]);
+        $purchased_test_item_mapped = array_map(function ($item) {
+            $item->start_test = $this->dateService->getFormattedDates($item->start_date);
+            $item->scheduled_date = $this->dateService->getFormattedTimes($item->start_date, $item->end_date);
+            $item->total_price = $item->price * $item->quantity;
+            return $item;
+        }, $this->invoice->purchased_test_item ?? []);
+
+        $invoice_data = [
+            'buyer_name' => $this->invoice->buyer_name,
+            'company_name' => $this->invoice->company_name ?? '',
+            'transaction_date' => date_format(new DateTime($this->invoice->transaction_date), 'd/m/Y'),
+            'transaction_code' => $this->invoice->transaction_code,
+            'transaction_number' => $this->invoice->transaction_number,
+            'payment_method' => $this->invoice->payment_method ?? '',
+            'payment_date' => $this->invoice->payment_date ?? '-',
+            'status' => $this->invoice->status === 'provisioned' ? 'Belum Lunas' : 'Lunas',
+            'purchased_test_item' => $purchased_test_item_mapped,
+            'ppn' => $this->invoice->basic_price / 10,
+            'total_price' => $this->invoice->amount,
+        ];
+
+        $pdf = Pdf::loadView('invoice', ['invoice_data' => $invoice_data]);
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
         }, 'Invoice.pdf');
