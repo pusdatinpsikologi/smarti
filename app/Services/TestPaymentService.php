@@ -160,7 +160,7 @@ class TestPaymentService
             '-',
             '-',
             '-',
-            '-'
+            0
         );
 
         $new_invoice = $this->createInvoice($invoice_metadata);
