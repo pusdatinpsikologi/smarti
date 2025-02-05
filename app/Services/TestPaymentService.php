@@ -172,6 +172,36 @@ class TestPaymentService
         ];
     }
 
+    public function buyScheduledTestManualTransfer(
+        $amount,
+        $test_name,
+    ) {
+        $active_date = $this->dateService->getFormattedDateWithTimezone('now', 'Y-m-d\T00:00:00\Z');
+        $expiry_date = $this->dateService->getFormattedDateWithTimezone('+1 year', 'Y-m-d\T23:59:59\Z');
+        $due_date = $this->dateService->getFormattedDateWithTimezone('+1 day', 'Y-m-d\T23:59:59\Z');
+
+        $invoice_metadata = new CreateInvoice(
+            $expiry_date,
+            $due_date,
+            $active_date,
+            $amount,
+            "Beli $test_name",
+            '-',
+            'Transfer/Tunai',
+            '-',
+            '-',
+            0
+        );
+
+        $new_invoice = $this->createInvoice($invoice_metadata);
+
+        return (object) [
+            'status' => 'success',
+            'message' => "$test_name berhasil dibeli",
+            'invoice_id' => $new_invoice->id,
+        ];
+    }
+
     public function createNewStudentAndBill(
         $user,
         $expiry_date,

@@ -600,11 +600,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
                             @else
-                                <div class="">
-                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">
-                                        Batas Waktu Pembayaran
-                                    </p>
-                                    <p id="duedate-counter" class="text-sm font-medium text-blue-ui">--:--:--</p>
+                                <div>
+                                    @if ($this->modalData->payment_method !== 'TRANSFER/TUNAI')
+                                        <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                            Batas Waktu Pembayaran
+                                        </p>
+                                        <p id="duedate-counter" class="text-sm font-medium text-blue-ui">--:--:--</p>
+                                    @endif
                                 </div>
                             @endif
                         </div>
@@ -839,8 +841,10 @@ new #[Layout('layouts.app')] class extends Component {
                 }
             }
 
-            const timer = setInterval(updateCountdown, 1000);
-            updateCountdown();
+            if ($wire.modalData.payment_method !== 'TRANSFER/TUNAI') {
+                const timer = setInterval(updateCountdown, 1000);
+                updateCountdown();
+            }
         });
     </script>
 @endscript

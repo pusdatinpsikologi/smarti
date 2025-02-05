@@ -131,7 +131,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function pay()
     {
-        if ($this->test->price_category === 'paid') {
+        if ($this->test->price_category === 'paid' && $this->selected_merchant !== 'Transfer/Tunai') {
             $purchased_test_response = $this->purchasedTestService->createPurchasedTest(
                 $this->testId,
                 $this->quantity,
@@ -147,6 +147,17 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             $this->redirectRoute('digital-psychotest/{id}/detail/payment', $this->testId, navigate: true);
+        }
+
+        if ($this->test->price_category === 'paid' && $this->selected_merchant === 'Transfer/Tunai') {
+            $this->purchasedTestService->createPurchasedTestWithManualTransfer(
+                $this->testId,
+                $this->quantity,
+                $this->totalAmount,
+                $this->test->name,
+            );
+
+            $this->redirectRoute('digital-psychotest/{id}/detail/manual-payment', $this->testId, navigate: true);
         }
 
         if ($this->test->price_category === 'free') {
@@ -474,6 +485,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endforeach
 
                                 <div
+                                    wire:click="setMerchant('Transfer/Tunai')"
                                     class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
                                 >
                                     {{ __('Transfer/Tunai') }}
