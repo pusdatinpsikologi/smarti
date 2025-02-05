@@ -391,13 +391,20 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                 </dt>
 
-                <div class="-mt-[2px] flex items-center justify-center space-y-5 border-t bg-slate-50 px-5 py-8">
-                    <x-buttons.primary-button
-                        wire:click.prevent="checkPaymentProcedures"
-                        class="transition-300 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
-                    >
-                        Cek Cara Bayar
-                    </x-buttons.primary-button>
+                <div class="-mt-[2px] border-t bg-slate-50 px-5 py-8">
+                    <p class="mb-4 text-[15px] text-secondary-gray">
+                        Langkah-langkah pembayaran Tunai melalui Transfer:
+                    </p>
+                    <ol class="ml-5 list-decimal space-y-2 text-[15px] text-secondary-gray">
+                        <li>Lakukan Transfer ke Bank BNI dengan Nomor Rekening [xxxxxxxx] a/n. [xxxxxxxx].</li>
+                        <li>Masukan jumlah pembayaran sesuai nominal yang telah ditentukan.</li>
+                        <li>
+                            Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor
+                            WA [xxxxxxxxx].
+                        </li>
+                        <li>[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu.</li>
+                        <li>Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran.</li>
+                    </ol>
                 </div>
             </menu>
         </dl>
