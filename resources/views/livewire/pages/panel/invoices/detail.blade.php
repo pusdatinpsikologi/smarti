@@ -327,7 +327,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
 
-                    @if ($this->invoice->type === 'offline')
+                    @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
                         <div class="flex flex-col gap-2">
                             <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
                                 {{ __('Upload Bukti Pembayaran') }}
@@ -349,7 +349,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
 
-        @if ($this->invoice->type === 'offline')
+        @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
             <div>
                 <x-buttons.primary-button
                     type="button"
@@ -368,7 +368,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
 
-        @if ($this->invoice->type === 'online')
+        @if ($this->invoice->type === 'online' && $this->invoice->payment_method !== 'TRANSFER/TUNAI')
             <div>
                 <x-buttons.primary-button
                     class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"

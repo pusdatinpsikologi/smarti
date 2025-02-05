@@ -1200,7 +1200,7 @@ class TestPaymentService
         $administrator_name = Auth::user()->name;
         $invoice = Invoice::whereCuid($invoice_id)->first();
 
-        if ($invoice->status === 'paid' && $invoice->type === 'offline') {
+        if (($invoice->status === 'paid' && $invoice->type === 'offline') || ($invoice->status === 'paid' && $invoice->payment_method === 'TRANSFER/TUNAI')) {
             $invoice->proof_of_payment = $this->checkProofOfPayment($proof_of_payment);
             $invoice->updated_by = $administrator_name;
             $invoice->save();
