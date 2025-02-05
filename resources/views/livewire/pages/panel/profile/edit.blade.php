@@ -717,9 +717,11 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             </div>
         </form>
-        <div class="float-right">
+        {{--
+            <div class="float-right">
             <livewire:components.need-help-button />
-        </div>
+            </div>
+        --}}
     </div>
 </div>
 

@@ -23,9 +23,11 @@ new #[Layout('layouts.authentication')] class extends Component {
             {{ __('Kembali ke Login') }}
         </x-buttons.primary-button>
     </div>
-    <div class="fixed bottom-8 flex">
+    {{--
+        <div class="fixed bottom-8 flex">
         <div class="fixed bottom-5 right-10">
-            <livewire:components.need-help-button />
+        <livewire:components.need-help-button />
         </div>
-    </div>
+        </div>
+    --}}
 </div>

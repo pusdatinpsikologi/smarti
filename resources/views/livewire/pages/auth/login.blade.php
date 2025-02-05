@@ -143,9 +143,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <a href="/register" wire:navigate class="font-bold text-blue-600">Daftar</a>
             </span>
         </div>
-        <div class="fixed bottom-5 right-10">
+        {{--
+            <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
-        </div>
+            </div>
+        --}}
     </div>
 </div>
 

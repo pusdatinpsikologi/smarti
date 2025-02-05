@@ -155,9 +155,11 @@ new #[Layout('layouts.authentication')] class extends Component {
                 </span>
             </button>
         </div>
-        <div class="fixed bottom-5 right-10">
+        {{--
+            <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
-        </div>
+            </div>
+        --}}
     </div>
 </div>
 

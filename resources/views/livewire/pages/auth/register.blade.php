@@ -85,7 +85,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             <div class="mt-10 flex items-center justify-end">
                 <x-buttons.primary-button
                     wire:click="register"
-                    class="hover:bg-slightly-dark-blue-ui w-full bg-blue-ui px-4 py-[14px] text-sm text-white"
+                    class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ __('Lanjutkan') }}
                 </x-buttons.primary-button>
@@ -99,8 +99,10 @@ new #[Layout('layouts.authentication')] class extends Component {
                 <a href="/login" wire:navigate class="font-bold text-blue-600">Login disini</a>
             </span>
         </div>
-        <div class="fixed bottom-5 right-10">
+        {{--
+            <div class="fixed bottom-5 right-10">
             <livewire:components.need-help-button />
-        </div>
+            </div>
+        --}}
     </div>
 </div>
