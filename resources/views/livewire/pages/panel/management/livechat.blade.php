@@ -182,7 +182,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </fieldset>
                     </form>
                 @else
-                    <div class="h-full w-full bg-gray-200 shadow-text-input"></div>
+                    <div class="flex h-full w-full items-center justify-center bg-white shadow-lg">
+                        <span class="text-secondary-gray">Silahkan pilih pesan dari peserta Tes</span>
+                    </div>
                 @endif
             </article>
         </div>
