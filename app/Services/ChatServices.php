@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\ChatRead;
 use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -48,12 +49,32 @@ class ChatServices
         return $new_chat;
     }
 
-    public function updateChatStatus($chat_id)
+    public function updateChatStatusFromSentToDelivered($chat_id)
     {
-        $selected_chat = Conversation::query()->where('id', $chat_id)->first();
+        $selected_chat = Conversation::query()
+            ->where('id', $chat_id)
+            ->first();
+
         $selected_chat->status = 'delivered';
         $selected_chat->save();
         return $selected_chat;
+    }
+
+    public function updateChatStatusFromDeliveredToReadByChatId($chat_id, $sender_id)
+    {
+        $selected_chat = Conversation::query()
+            ->where('id', $chat_id)
+            ->where('sender_id', $sender_id)
+            ->first();
+
+
+        if ($selected_chat !== null) {
+            $selected_chat->status = 'read';
+            $selected_chat->save();
+
+            broadcast(new ChatRead($selected_chat));
+            return $selected_chat;
+        }
     }
 
     public function getAllUnreadChatMessagesFromAdmin()
@@ -74,6 +95,7 @@ class ChatServices
             ->where('receiver_id', $user_id);
 
         $chats->update(['read_at' => now()]);
+
         return $chats;
     }
 
@@ -84,8 +106,10 @@ class ChatServices
             ->where('sender_id', $sender_id);
 
         $chats->update(['read_at' => now()]);
+
         return $chats;
     }
+
 
     public function getChatMessages()
     {
@@ -93,6 +117,7 @@ class ChatServices
         $chats = Conversation::with(['sender', 'receiver'])
             ->where('sender_id', $user_id)
             ->orWhere('receiver_id', $user_id)
+            ->orderBy('created_at', 'asc')
             ->get();
 
         $mapped_chats = $chats->map(function ($chat) {
@@ -115,6 +140,7 @@ class ChatServices
         $chats = Conversation::with(['sender', 'receiver'])
             ->where('sender_id', $user_id)
             ->orWhere('receiver_id', $user_id)
+            ->orderBy('created_at', 'asc')
             ->get();
 
         $mapped_chats = $chats->map(function ($chat) {

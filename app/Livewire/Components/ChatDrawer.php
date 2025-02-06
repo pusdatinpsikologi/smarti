@@ -16,6 +16,8 @@ class ChatDrawer extends Component
     public $all_messages;
     public $all_unread_messages;
     public $isOpenDrawer = false;
+    public $chat_id = null;
+    public $sender_id = null;
 
     public function boot()
     {
@@ -33,28 +35,40 @@ class ChatDrawer extends Component
         $this->isOpenDrawer = true;
         $this->chatServices->readAllChatMessagesParticipant();
         $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
+
+        if ($this->chat_id !== null) {
+            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($this->chat_id, $this->sender_id);
+        }
     }
 
     #[On('echo:chat,ChatDelivered')]
     public function chatDeliveredFromParticipantToAdmin($event)
     {
-        $this->chatServices->updateChatStatus($event['id']);
+        $this->sender_id = $event['user']['id'];
+        $this->chat_id = $event['id'];
         $this->all_messages = $this->chatServices->getChatMessages();
 
         if ($this->isOpenDrawer === false) {
             $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
         }
+
+        if ($this->isOpenDrawer === true) {
+            $this->chatServices->readAllChatMessagesParticipant();
+            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['id']);
+        }
+    }
+
+    #[On('echo:chat,ChatRead')]
+    public function chatReadFromParticipantToAdmin()
+    {
+        $this->all_messages = $this->chatServices->getChatMessages();
     }
 
     #[On('echo:chat,NewChat')]
     public function chatFromParticipantToAdmin($event)
     {
-        $updated_chat_status = $this->chatServices->updateChatStatus($event['id']);
+        $updated_chat_status = $this->chatServices->updateChatStatusFromSentToDelivered($event['id']);
         broadcast(new ChatDelivered($updated_chat_status));
-
-        if ($this->isOpenDrawer === true) {
-            $this->chatServices->readAllChatMessagesParticipant();
-        }
     }
 
     public function sendChatToAdmin()
