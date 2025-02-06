@@ -1,13 +1,13 @@
-<div x-data="{ open: false }">
+<div x-data="{ open: $wire.entangle('isOpenDrawer') }">
     <div
         class="transition-300 fixed bottom-6 right-5 flex cursor-pointer gap-2 rounded-[40px] bg-white px-5 py-2 shadow-lg hover:bg-blue-100"
-        @click="open = true"
+        wire:click="openDrawer"
     >
         <x-icon-message-square class="h-7 w-7" />
 
         <span class="my-auto font-semibold text-badge-blue">{{ __('Smarti Live Chat') }}</span>
 
-        @if ($this->isNotified)
+        @if ($this->all_unread_messages > 0)
             <div class="my-auto h-2 w-2 rounded-full bg-medium-red"></div>
         @endif
     </div>
@@ -29,7 +29,7 @@
         x-transition:leave-end="translate-x-full"
         class="fixed right-0 top-0 z-50 h-full w-[450px] bg-soft-blue-ui shadow-lg"
     >
-        <div id="header" class="bg-dark-blue-ui flex h-[62px] justify-between px-5 py-[15px] text-white">
+        <div id="header" class="flex h-[62px] justify-between bg-dark-blue-ui px-5 py-[15px] text-white">
             <div class="flex gap-2">
                 <x-icon-messages-square-white class="h-7 w-7" />
                 <span class="my-auto font-quicksand text-lg font-bold">Smarti Live Chat</span>

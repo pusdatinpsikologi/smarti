@@ -14,7 +14,8 @@ class ChatDrawer extends Component
 
     public $messages;
     public $all_messages;
-    public $isNotified = false;
+    public $all_unread_messages;
+    public $isOpenDrawer = false;
 
     public function boot()
     {
@@ -24,20 +25,36 @@ class ChatDrawer extends Component
     public function mount()
     {
         $this->all_messages = $this->chatServices->getChatMessages();
+        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
+    }
+
+    public function openDrawer()
+    {
+        $this->isOpenDrawer = true;
+        $this->chatServices->readAllChatMessagesParticipant();
+        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
     }
 
     #[On('echo:chat,ChatDelivered')]
-    public function notifyChatDeliveredForAdmin($event)
+    public function chatDeliveredFromParticipantToAdmin($event)
     {
         $this->chatServices->updateChatStatus($event['id']);
         $this->all_messages = $this->chatServices->getChatMessages();
+
+        if ($this->isOpenDrawer === false) {
+            $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
+        }
     }
 
     #[On('echo:chat,NewChat')]
-    public function notifyNewChatToAdmin($event)
+    public function chatFromParticipantToAdmin($event)
     {
         $updated_chat_status = $this->chatServices->updateChatStatus($event['id']);
         broadcast(new ChatDelivered($updated_chat_status));
+
+        if ($this->isOpenDrawer === true) {
+            $this->chatServices->readAllChatMessagesParticipant();
+        }
     }
 
     public function sendChatToAdmin()

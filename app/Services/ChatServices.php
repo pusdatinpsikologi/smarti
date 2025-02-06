@@ -42,7 +42,7 @@ class ChatServices
         ]);
 
         $new_chat->sender()->associate($administrator_id);
-        $new_chat->receiver()->associate(6);
+        $new_chat->receiver()->associate($participant_id);
         $new_chat->save();
 
         return $new_chat;
@@ -50,10 +50,41 @@ class ChatServices
 
     public function updateChatStatus($chat_id)
     {
-        $selected_chat = Conversation::with(['sender', 'receiver'])->where('id', $chat_id)->first();
+        $selected_chat = Conversation::query()->where('id', $chat_id)->first();
         $selected_chat->status = 'delivered';
         $selected_chat->save();
         return $selected_chat;
+    }
+
+    public function getAllUnreadChatMessagesFromAdmin()
+    {
+        $user_id = Auth::user()->id;
+        $chats = Conversation::with('receiver')
+            ->where('read_at', null)
+            ->where('receiver_id', $user_id)->count();
+
+        return $chats;
+    }
+
+    public function readAllChatMessagesParticipant()
+    {
+        $user_id = Auth::user()->id;
+        $chats = Conversation::with('receiver')
+            ->where('read_at', null)
+            ->where('receiver_id', $user_id);
+
+        $chats->update(['read_at' => now()]);
+        return $chats;
+    }
+
+    public function readAllChatMessagesFromParticipant(string $sender_id)
+    {
+        $chats = Conversation::with('sender')
+            ->where('read_at', null)
+            ->where('sender_id', $sender_id);
+
+        $chats->update(['read_at' => now()]);
+        return $chats;
     }
 
     public function getChatMessages()
@@ -75,6 +106,7 @@ class ChatServices
                 'created_at' => $chat->created_at,
             ];
         });
+
         return $mapped_chats;
     }
 
@@ -105,22 +137,27 @@ class ChatServices
         $participant_chats = User::with(['sentMessages', 'receivedMessages'])
             ->whereHas('roles', function ($query) {
                 $query->whereIn('name', ['B2C', 'B2B User']);
-            })->whereHas('sentMessages', function ($query) {
-                $query->whereNotNull('id');
             })
-            ->whereHas('receivedMessages', function ($query) {
-                $query->whereNotNull('id');
+            ->where(function ($query) {
+                $query
+                    ->whereHas('sentMessages')
+                    ->orWhereHas('receivedMessages');
             })
             ->get();
 
+
         $participant_chats_mapped = $participant_chats->map(function ($participant) {
+            $unread_chat = $participant->sentMessages->filter(function ($chat) {
+                return $chat->read_at === null;
+            })->count();
+
             return (object)[
                 'app_id' => $participant->app_id,
                 'id' => $participant->id,
                 'name' => $participant->name,
+                'total_unread_chat' => $unread_chat,
             ];
         })->all();
-
 
         return $participant_chats_mapped;
     }

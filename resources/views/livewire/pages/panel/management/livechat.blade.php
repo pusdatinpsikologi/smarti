@@ -41,24 +41,34 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($participant_id);
+        $this->chatServices->readAllChatMessagesFromParticipant($participant_id);
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
     }
 
     #[On('echo:chat,NewChat')]
-    public function notifyNewChatFromParticipant($event)
+    public function chatFromAdminToParticipant($event)
     {
         $updated_chat_status = $this->chatServices->updateChatStatus($event['id']);
         broadcast(new ChatDelivered($updated_chat_status));
     }
 
     #[On('echo:chat,ChatDelivered')]
-    public function notifyChatDeliveredToParticipant()
+    public function chatDeliveredFromAdminToParticipant($event)
     {
-        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
+
+        if ($this->selected_participant !== null) {
+            $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
+        }
+
+        if ($this->selected_participant === null) {
+            $this->all_messages = $this->chatServices->getAllParticipantChats();
+        }
     }
 
     public function sendChat()
     {
-        $new_chat = $this->chatServices->storeChatAsAdmin($this->messages, 'sent');
+        $new_chat = $this->chatServices->storeChatAsAdmin($this->messages, 'sent', $this->selected_participant->id);
         broadcast(new NewChat($new_chat))->toOthers();
         $this->messages = '';
         $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
@@ -79,18 +89,26 @@ new #[Layout('layouts.app')] class extends Component {
                     @foreach ($participant_chats as $key => $participant)
                         <label
                             for="{{ $participant->app_id }}"
-                            class="flex items-center gap-x-2 rounded-md bg-white p-2.5 font-medium shadow-text-input hover:cursor-pointer has-[:checked]:bg-blue-ui has-[:checked]:text-white"
+                            class="transition-300 flex items-center justify-between gap-x-4 rounded-md bg-white p-2.5 font-medium shadow-text-input hover:cursor-pointer hover:bg-blue-100 has-[:checked]:bg-blue-ui has-[:checked]:text-white"
                         >
-                            <input
-                                id="{{ $participant->app_id }}"
-                                name="user"
-                                type="radio"
-                                class="hidden"
-                                value="{{ $participant->app_id }}"
-                                wire:change="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}')"
-                            />
-                            <x-icon-user-2 />
-                            {{ $participant->name }}
+                            <div class="flex gap-2">
+                                <input
+                                    id="{{ $participant->app_id }}"
+                                    name="user"
+                                    type="radio"
+                                    class="hidden"
+                                    value="{{ $participant->app_id }}"
+                                    wire:change="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}')"
+                                />
+                                <x-icon-user-2 />
+                                {{ $participant->name }}
+                            </div>
+
+                            @if ($participant->total_unread_chat > 0)
+                                <div
+                                    class="my-auto h-3 w-3 rounded-full bg-medium-red text-center text-xs font-semibold text-white"
+                                ></div>
+                            @endif
                         </label>
                     @endforeach
                 </ul>
@@ -100,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="col-span-7">
             <article class="flex h-full flex-col overflow-hidden rounded-2xl">
                 @if ($selected_participant)
-                    <hgroup class="bg-dark-blue-ui flex items-center justify-between p-4 text-white">
+                    <hgroup class="flex items-center justify-between bg-dark-blue-ui p-4 text-white">
                         <h6 class="flex items-center gap-x-2 font-bold">
                             <x-icon-user-2 />
                             {{ $selected_participant->name ?? '' }}
