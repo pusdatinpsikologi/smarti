@@ -104,6 +104,7 @@ class MyTestForGuestService
         $participant_purchased_test = ParticipantPurchasedTest::query()->whereCuid($id)->firstOrFail();
         $purchased_test = (object) [
             'id' => $participant_purchased_test->app_id,
+            'participant_id' => $participant_purchased_test->participant->id,
             'participant_name' => $participant_purchased_test->participant->name,
             'name' => $participant_purchased_test->purchasedTest->name,
             'thumbnail' => $participant_purchased_test->purchasedTest->thumbnail,

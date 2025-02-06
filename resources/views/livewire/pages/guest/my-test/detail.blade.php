@@ -118,4 +118,6 @@ new #[Layout('layouts.guest')] class extends Component {
             Lanjut
         </x-buttons.primary-button>
     </article>
+
+    <livewire:components.chat-drawer-participant :participant_id="$this->test->participant_id" />
 </section>

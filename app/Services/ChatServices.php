@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Events\ChatRead;
 use App\Models\Conversation;
+use App\Models\ParticipantTest;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -171,20 +172,37 @@ class ChatServices
             })
             ->get();
 
+        $guest_chats = ParticipantTest::with(['sentMessages', 'receivedMessages'])
+            ->where(function ($query) {
+                $query
+                    ->whereHas('sentMessages')
+                    ->orWhereHas('receivedMessages');
+            })
+            ->get();
 
-        $participant_chats_mapped = $participant_chats->map(function ($participant) {
+        $participant_chat_merge = collect($participant_chats)->merge($guest_chats);
+
+        $all_participant_chats_mapped = $participant_chat_merge->map(function ($participant) {
             $unread_chat = $participant->sentMessages->filter(function ($chat) {
                 return $chat->read_at === null;
             })->count();
+
+            $participant_type = '';
+            if (isset($participant->type)) {
+                $participant_type = $participant->type;
+            } else {
+                $participant_type = 'guest';
+            }
 
             return (object)[
                 'app_id' => $participant->app_id,
                 'id' => $participant->id,
                 'name' => $participant->name,
                 'total_unread_chat' => $unread_chat,
+                'type' => $participant_type,
             ];
         })->all();
 
-        return $participant_chats_mapped;
+        return $all_participant_chats_mapped;
     }
 }

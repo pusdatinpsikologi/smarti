@@ -8,11 +8,13 @@ use Livewire\Attributes\Layout;
 use App\Events\ChatDelivered;
 use App\Events\ChatRead;
 use App\Services\ChatServices;
+use App\Services\ChatParticipantServices;
 use App\Events\NewChat;
 use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     private $chatServices;
+    private $chatParticipantServices;
     private $userPermissionsService;
 
     public $participant_chats = [];
@@ -30,6 +32,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->userPermissionsService = $userPermissionsService;
         $this->chatServices = new ChatServices();
+        $this->chatParticipantServices = new ChatParticipantServices();
     }
 
     public function mount()
@@ -37,14 +40,22 @@ new #[Layout('layouts.app')] class extends Component {
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
     }
 
-    public function selectParticipant(int $participant_id, string $participant_name)
+    public function selectParticipant(int $participant_id, string $participant_name, string $participant_type)
     {
         $this->selected_participant = (object) [
             'id' => $participant_id,
             'name' => $participant_name,
+            'type' => $participant_type,
         ];
 
-        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($participant_id);
+        if ($this->selected_participant->type === 'guest') {
+            $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant($participant_id);
+        }
+
+        if ($this->selected_participant->type !== 'guest') {
+            $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($participant_id);
+        }
+
         $this->chatServices->readAllChatMessagesFromParticipant($participant_id);
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
 
@@ -60,6 +71,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function chatFromAdminToParticipant($event)
     {
         $updated_chat_status = $this->chatServices->updateChatStatusFromSentToDelivered($event['id']);
+        broadcast(new ChatDelivered($updated_chat_status));
+    }
+
+    #[On('echo:chat-participant,NewChatParticipant')]
+    public function chatFromAdminToParticipantGuest($event)
+    {
+        $updated_chat_status = $this->chatParticipantServices->updateChatStatusFromSentToDelivered($event['id']);
         broadcast(new ChatDelivered($updated_chat_status));
     }
 
@@ -84,13 +102,56 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    #[On('echo:chat-participant,ChatParticipantDelivered')]
+    public function chatDeliveredFromAdminToParticipantGuest($event)
+    {
+        $this->sender_id = $event['user']['id'];
+        $this->chat_id = $event['id'];
+
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
+
+        if ($this->selected_participant !== null) {
+            $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant(
+                $this->selected_participant->id,
+            );
+            $this->participant_chats = $this->chatServices->getAllParticipantChats();
+
+            $this->chatParticipantServices->readAllChatMessagesFromParticipant($this->selected_participant->id);
+            $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId(
+                $event['id'],
+                $event['user']['id'],
+            );
+        }
+
+        if ($this->selected_participant === null) {
+            $this->all_messages = $this->chatServices->getAllParticipantChats();
+        }
+    }
+
     #[On('echo:chat,ChatRead')]
-    public function chatReadFromAdminToParticipant($event)
+    public function chatReadFromAdminToParticipantGuest($event)
     {
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
 
         if ($this->selected_participant !== null) {
             $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
+            $this->participant_chats = $this->chatServices->getAllParticipantChats();
+        }
+
+        if ($this->selected_participant === null) {
+            $this->all_messages = $this->chatServices->getAllParticipantChats();
+        }
+    }
+
+    #[On('echo:chat-participant,ChatParticipantRead')]
+    public function chatReadFromAdminToParticipant($event)
+    {
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
+
+        if ($this->selected_participant !== null) {
+            $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant(
+                $this->selected_participant->id,
+            );
             $this->participant_chats = $this->chatServices->getAllParticipantChats();
         }
 
@@ -131,7 +192,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="radio"
                                     class="hidden"
                                     value="{{ $participant->app_id }}"
-                                    wire:click="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}')"
+                                    wire:click="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}', '{{ $participant->type }}')"
                                 />
                                 <x-icon-user-2 />
                                 {{ $participant->name }}
