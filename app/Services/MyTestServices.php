@@ -404,8 +404,12 @@ class MyTestServices
     public function getTestResultDetailById(string $id)
     {
         $purchased_test_query = PurchasedTest::with([
-            'users',
-            'participantTests',
+            'users' => function ($query) use ($id) {
+                $query->where('purchased_test_users.app_id', $id);
+            },
+            'participantTests' => function ($query) use ($id) {
+                $query->where('participant_purchased_tests.app_id', $id);
+            },
         ])
             ->whereHas('users', function ($query) use ($id) {
                 $query->where('purchased_test_users.app_id', $id);
@@ -491,7 +495,7 @@ class MyTestServices
         }
 
         if ($filtered_user->isNotEmpty()) {
-            $purchased_test_user = $purchased_test_query->users->first()->pivot;
+            $purchased_test_user = $purchased_test_query->users->first();
         }
 
 
@@ -571,21 +575,46 @@ class MyTestServices
 
     public function getTestFeedbackById(string $id)
     {
-        $purchased_test_user = PurchasedTestUser::with('testIntelligenceResult')->whereCuid($id)->firstOrFail();
+        $purchased_test_query = PurchasedTest::with([
+            'users' => function ($query) use ($id) {
+                $query->where('purchased_test_users.app_id', $id);
+            },
+            'participantTests' => function ($query) use ($id) {
+                $query->where('participant_purchased_tests.app_id', $id);
+            },
+        ])
+            ->whereHas('users', function ($query) use ($id) {
+                $query->where('purchased_test_users.app_id', $id);
+            })
+            ->orWhereHas('participantTests', function ($query) use ($id) {
+                $query->where('participant_purchased_tests.app_id', $id);
+            })
+            ->first();
+
+        $purchased_test_user = null;
+
+        if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $purchased_test_user = $purchased_test_query->participantTests->first();
+        }
+
+        if ($purchased_test_query->users->isNotEmpty()) {
+            $purchased_test_user = $purchased_test_query->users->first();
+        }
+
 
         $purchased_test = (object) [
             'id' => $purchased_test_user->app_id,
-            'name' => $purchased_test_user->purchasedTest->name,
-            'description' => $purchased_test_user->purchasedTest->description,
-            'thumbnail' => $purchased_test_user->purchasedTest->thumbnail,
-            'duration' => $purchased_test_user->purchasedTest->duration,
-            'start_time' => $purchased_test_user->start_date,
-            'end_time' => $purchased_test_user->end_date,
-            'shift' => $purchased_test_user->purchasedTest->shift,
+            'name' => $purchased_test_query->name,
+            'description' => $purchased_test_query->description,
+            'thumbnail' => $purchased_test_query->thumbnail,
+            'duration' => $purchased_test_query->duration,
+            'start_time' => $purchased_test_user->pivot->start_date,
+            'end_time' => $purchased_test_user->pivot->end_date,
+            'shift' => $purchased_test_query->shift,
             'total_question' => array_sum(
                 array_map(function ($subtest) {
                     return $subtest['settings']['number_of_questions'] ?? 0;
-                }, $purchased_test_user->subtests)
+                }, $purchased_test_user->pivot->subtests)
             ),
             'subtests' => array_map(
                 function ($subtest) {
@@ -595,11 +624,11 @@ class MyTestServices
                         'name' => $subtest['title'],
                     ];
                 },
-                $purchased_test_user->subtests,
-                array_keys($purchased_test_user->subtests)
+                $purchased_test_user->pivot->subtests,
+                array_keys($purchased_test_user->pivot->subtests)
             ),
-            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+            'total_score' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()->total_score,
+            'interpretation' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()->interpretation,
         ];
 
         return $purchased_test;

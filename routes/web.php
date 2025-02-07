@@ -140,7 +140,7 @@ Route::middleware('auth')->group(function () {
         Volt::route('my-test/{id}/feedback', 'pages.panel.test-section.feedback')->name('my-test/{id}/feedback');
     });
 
-    Volt::route('monitoring/{id}/test/{testId}/feedback', 'pages.panel.test-section.feedback-readonly')->name(
+    Volt::route('monitoring/{id}/test/{testId}/feedback-readonly', 'pages.panel.test-section.feedback-readonly')->name(
         'monitoring/{id}/test/{testId}/feedback'
     ); // untuk admin UI.
 

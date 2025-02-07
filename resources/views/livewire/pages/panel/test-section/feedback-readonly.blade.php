@@ -182,11 +182,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 id="star-{{ $i }}"
                                 class="peer hidden"
                                 value="{{ $i }}"
+                                disabled
                                 wire:model.live="rating"
                                 {{ $this->feedback && $this->feedback->test_instruction_rating === $i ? 'checked' : '' }}
                             />
                             <x-icon-star
-                                class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-medium-grey' }} cursor-pointer"
+                                class="{{ $this->rating >= $i ? 'text-blue-ui' : 'text-medium-grey' }} cursor-not-allowed"
                             />
                         </label>
                     @endfor
@@ -202,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex gap-2">
                     <label
                         for="status1"
-                        class="flex cursor-pointer items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="flex cursor-not-allowed items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
@@ -210,6 +211,7 @@ new #[Layout('layouts.app')] class extends Component {
                             id="status1"
                             class="peer hidden"
                             value="0"
+                            disabled
                             wire:change="technicalProblemCheck"
                             wire:model.live="isHaveTechnicalProblems"
                         />
@@ -218,7 +220,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
                     <label
                         for="status2"
-                        class="flex cursor-pointer items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
+                        class="flex cursor-not-allowed items-center gap-x-1 rounded-lg border border-soft-grey bg-white px-3 py-2 text-[15px] font-medium text-[#1F2937] has-[:checked]:bg-[#DBEAFE] has-[:checked]:text-blue-ui"
                     >
                         <input
                             type="radio"
@@ -226,6 +228,7 @@ new #[Layout('layouts.app')] class extends Component {
                             id="status2"
                             class="peer hidden"
                             value="1"
+                            disabled
                             wire:change="technicalProblemCheck"
                             wire:model.live="isHaveTechnicalProblems"
                         />
@@ -270,35 +273,11 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             <x-buttons.primary-button
-                class="rounded bg-blue-ui px-3 py-2 text-[15px] text-white"
+                class="transition-300 rounded bg-blue-ui px-3 py-2 text-[15px] text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="backToResultPage"
             >
                 {{ __('Kembali ke Halaman Hasil Tes') }}
             </x-buttons.primary-button>
         </div>
     </div>
-    @if ($this->feedbackModalState)
-        <div
-            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
-            wire:click="modalHandler('feedbackModalState')"
-        >
-            <div
-                class="flex h-[326px] w-[450px] flex-col items-center rounded-lg bg-white p-10"
-                onclick="event.stopPropagation()"
-            >
-                <x-icon-thumbs-up-green-bg />
-                <h1 class="mt-5 text-xl font-bold text-[#1F2937]">Terima Kasih</h1>
-                <p class="mt-[10px] text-center text-base font-medium text-secondary-gray">
-                    Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang
-                    lebih baik lagi.
-                </p>
-                <button
-                    class="mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937]"
-                    wire:click="backToListTestPage"
-                >
-                    Kembali
-                </button>
-            </div>
-        </div>
-    @endif
 </div>

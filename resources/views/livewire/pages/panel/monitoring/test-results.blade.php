@@ -86,7 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function goToFeedbackPage()
     {
         $this->redirectRoute(
-            'monitoring/{id}/test/{testId}/feedback',
+            'monitoring/{id}/test/{testId}/feedback-readonly',
             [$this->purchasedTestId, $this->testId],
             navigate: true,
         );

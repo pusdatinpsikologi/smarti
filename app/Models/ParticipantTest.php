@@ -43,17 +43,17 @@ class ParticipantTest extends Model
     {
         return $this->belongsToMany(PurchasedTest::class, 'participant_purchased_tests')
             ->using(ParticipantPurchasedTest::class)
-            ->withPivot('start_date', 'end_date', 'subtests', 'voucher_code')
+            ->withPivot('start_date', 'end_date', 'subtests', 'voucher_code', 'voucher_status')
             ->withTimestamps();
     }
 
     public function sentMessages(): HasMany
     {
-        return $this->hasMany(Conversation::class, 'sender_id');
+        return $this->hasMany(ConversationParticipantTest::class, 'sender_id');
     }
 
     public function receivedMessages(): HasMany
     {
-        return $this->hasMany(Conversation::class, 'receiver_id');
+        return $this->hasMany(ConversationParticipantTest::class, 'receiver_id');
     }
 }
