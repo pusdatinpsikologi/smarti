@@ -25,23 +25,28 @@
             <div
                 class="flex w-[660px] max-w-full flex-col gap-4 rounded-md bg-white p-8 text-left text-[#718096] shadow-md"
             >
-                <p class="text-black-ui">Halo {{ $name }}!,</p>
+                <p class="text-black-ui">Halo {{ $name }},</p>
 
                 <div class="flex flex-col gap-1">
-                    <p>Perusahaan {{ $company_name }} mengundang Anda untuk membuat akun di SMARTI.</p>
+                    <p>Selamat! Anda telah berhasil ditambahkan di aplikasi SMARTI oleh {{ $company_name }}.</p>
                 </div>
 
                 <div class="flex flex-col gap-1">
                     <p>
+                        Sekarang, Anda bisa mulai menggunakan aplikasi SMARTI untuk berbagai kebutuhan Tes Psikologi.
                         Klik
                         <a href="{{ $invitation_url }}" class="text-blue-500 hover:underline">disini</a>
-                        atau salin link berikut ini di browser
                     </p>
                     <p class="break-words">
+                        atau salin link berikut ini di browser untuk verifikasi data diri.
                         <a href="{{ $invitation_url }}" class="text-blue-500 hover:underline">
                             {{ $invitation_url }}
                         </a>
                     </p>
+                </div>
+
+                <div>
+                    <p>Selamat menggunakan SMARTI</p>
                 </div>
 
                 <div>
