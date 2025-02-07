@@ -775,8 +775,7 @@
                     Berdasarkan hasil tes intelegensi, individu memperoleh skor IQ sebesar
                     <span style="font-weight: bold">{{ $iq_reports_data[0]->total_score }}</span>
                     Berdasarkan klasifikasi umum, skor ini menempatkan individu dalam kategori kecerdasan
-                    <span style="font-weight: bold">{{ $iq_reports_data[0]->interpretation }}</span>
-                    Kategori ini menunjukkan bahwa individu memiliki kemampuan ....
+                    <span style="font-weight: bold">{{ $iq_reports_data[0]->interpretation }}.</span>
                 </p>
 
                 <p>
@@ -792,14 +791,14 @@
                     Pada subtes
                     <span style="font-weight: bold">{{ $iq_reports_data[0]->highest_subtest->name }}</span>
                     di mana individu meraih skor tertinggi, hasil ini mengindikasikan bahwa
-                    {{ $iq_reports_data[0]->lowest_subtest->high_intepretation }}
+                    {{ $iq_reports_data[0]->highest_subtest->high_interpretation }}
                 </p>
 
                 <p>
                     Sebaliknya, pada subtes
                     <span style="font-weight: bold">{{ $iq_reports_data[0]->lowest_subtest->name }},</span>
                     di mana individu memperoleh skor terendah, hasil ini menunjukkan bahwa
-                    {{ $iq_reports_data[0]->lowest_subtest->low_intepretation }}
+                    {{ $iq_reports_data[0]->lowest_subtest->low_interpretation }}
                 </p>
                 <p>
                     Secara keseluruhan, hasil tes ini memberikan wawasan yang mendalam tentang profil intelegensi

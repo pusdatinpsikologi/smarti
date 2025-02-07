@@ -218,8 +218,8 @@ class MyTestForGuestService
         }
 
         return (object) [
-            'low_intepretation' => $interpretation->low_score_interpretation,
-            'high_intepretation' => $interpretation->high_score_interpretation,
+            'low_interpretation' => $interpretation->low_score_interpretation,
+            'high_interpretation' => $interpretation->high_score_interpretation,
         ];
     }
 
@@ -276,8 +276,8 @@ class MyTestForGuestService
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
-                        'low_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_intepretation,
-                        'high_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_intepretation,
+                        'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
+                        'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
                     ];
 
                     if (isset($subtest['std_error'])) {
