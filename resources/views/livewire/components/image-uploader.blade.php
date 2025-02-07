@@ -11,8 +11,15 @@
         class="hidden"
         accept="image/jpg, image/jpeg, image/png"
         wire:model="image"
+        {{ $isDisabled ? 'disabled' : '' }}
     />
-    <div class="mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
+    <div
+        @class([
+            'mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5',
+            'hover:cursor-not-allowed' => $isDisabled,
+            'hover:cursor-pointer' => ! $isDisabled,
+        ])
+    >
         @if ($withPreview)
             <div class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]">
                 @if ($image)

@@ -13,9 +13,7 @@ class TestService
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function getAllTests($query_params = null, $offset = null)
     {
@@ -77,7 +75,7 @@ class TestService
             'name' => $formdata->test_name,
             'type' => $formdata->test_type,
             'thumbnail' =>
-                $formdata->test_thumbnail !== null ? '/private/thumbnails/' . $formdata->test_thumbnail : null,
+            $formdata->test_thumbnail !== null ? '/private/thumbnails/' . $formdata->test_thumbnail : null,
             'description' => $formdata->test_description,
             'duration' => $formdata->test_duration,
             'total_score' => $formdata->total_score,
@@ -146,6 +144,7 @@ class TestService
             'type' => $test_query->type,
             'thumbnail' => $test_query->thumbnail,
             'duration' => $test_query->duration,
+            'status' => $test_query->status,
             'is_show_test_result' => $test_query->is_show_test_result,
             'is_use_camera' => $test_query->is_use_camera,
             'total_questions' => $test_query->subtests->sum(function ($subtest) {

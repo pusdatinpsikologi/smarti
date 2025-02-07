@@ -123,7 +123,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Tambah Tes',
+                'name' => 'Detil Tes',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -630,7 +630,11 @@ new #[Layout('layouts.app')] class extends Component {
                 name="test_name"
                 id="test_name"
                 wire:model.live="test_name"
-                class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
+                {{ $this->test->status === 'activated' ? 'readonly' : '' }}
+                @class([
+                    'w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0',
+                    'cursor-not-allowed' => $this->test->status === 'activated',
+                ])
             />
             <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
                 @error('test_name')
@@ -646,6 +650,7 @@ new #[Layout('layouts.app')] class extends Component {
                     :image="$image"
                     :withPreview="true"
                     :is_use_exsiting_image="true"
+                    :isDisabled="$this->test->status === 'activated' ? true : false"
                     :existing_image="$test->thumbnail === null? '':$test->thumbnail"
                 />
             </div>
@@ -655,10 +660,15 @@ new #[Layout('layouts.app')] class extends Component {
             <p class="mb-[10px] text-[14px] font-semibold">Deskripsi Tes</p>
             <textarea
                 name="test_description"
-                class="h-[120px] max-h-[120px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                @class([
+                    'h-[120px] max-h-[120px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input',
+                    'cursor-not-allowed' => $this->test->status === 'activated',
+                    'cursor-pointer' => $this->test->status !== 'activated',
+                ])
                 id="test_description"
                 cols="30"
                 rows="10"
+                {{ $this->test->status === 'activated' ? 'readonly' : '' }}
                 wire:model.live="test_description"
             ></textarea>
             <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
@@ -675,6 +685,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <livewire:components.selectbox
                         :data_source="$test_type"
+                        :disabled="$this->test->status==='activated'"
                         :selected_option="$selected_test_type->name"
                     />
                 </div>
@@ -703,11 +714,19 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <label
                         for="group_camera"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        @class([
+                            'transition-300 relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]',
+                            'cursor-not-allowed' => $this->test->status === 'activated',
+                            'cursor-pointer' => $this->test->status !== 'activated',
+                        ])
                     >
                         <label
                             for="group_camera"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            @class([
+                                'transition-300 h-[100%] w-1/2 rounded-full bg-white has-[:checked]:translate-x-full',
+                                'cursor-not-allowed' => $this->test->status === 'activated',
+                                'cursor-pointer' => $this->test->status !== 'activated',
+                            ])
                         >
                             <input
                                 type="checkbox"
@@ -715,6 +734,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="group_camera"
                                 id="group_camera"
                                 wire:model="is_use_camera"
+                                {{ $this->test->status === 'activated' ? 'disabled' : '' }}
                             />
                         </label>
                     </label>
@@ -727,11 +747,19 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <label
                         for="group_testResult"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        @class([
+                            'transition-300 relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]',
+                            'cursor-not-allowed' => $this->test->status === 'activated',
+                            'cursor-pointer' => $this->test->status !== 'activated',
+                        ])
                     >
                         <label
                             for="group_testResult"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            @class([
+                                'transition-300 h-[100%] w-1/2 rounded-full bg-white has-[:checked]:translate-x-full',
+                                'cursor-not-allowed' => $this->test->status === 'activated',
+                                'cursor-pointer' => $this->test->status !== 'activated',
+                            ])
                         >
                             <input
                                 type="checkbox"
@@ -739,6 +767,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="group_testResult"
                                 id="group_testResult"
                                 wire:model="is_show_test_result"
+                                {{ $this->test->status === 'activated' ? 'disabled' : '' }}
                             />
                         </label>
                     </label>
@@ -760,6 +789,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <livewire:components.selectbox
                     :data_source="$list_of_test_category"
+                    :disabled="$this->test->status === 'activated'"
                     :selected_option="$selected_test_category->name"
                 />
 
@@ -896,6 +926,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 wire:click="save"
+                disabled="$this->test->status === 'activated"
                 class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             >
                 Simpan Tes Baru
