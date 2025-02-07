@@ -28,7 +28,7 @@
                 <p class="text-black-ui">Halo {{ $name }},</p>
 
                 <div class="flex flex-col gap-1">
-                    <p>Selamat! Anda telah berhasil ditambahkan di aplikasi SMARTI oleh {{ $company_name }}.</p>
+                    <p>Selamat! Anda telah berhasil ditambahkan di aplikasi SMARTI oleh SMARTI Admin.</p>
                 </div>
 
                 <div class="flex flex-col gap-1">
