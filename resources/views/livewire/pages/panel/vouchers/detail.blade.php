@@ -226,6 +226,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    // untuk partisipan tamu
     public function addSelectedParticipantCandidate()
     {
         foreach ($this->list_participant_candidate as $key => $data) {
@@ -234,28 +235,39 @@ new #[Layout('layouts.app')] class extends Component {
             }
         }
 
-        $this->participant_data = [];
-
         if (! empty($this->selected_participant_candidate)) {
-            foreach ($this->selected_participant_candidate as $data) {
-                array_push($this->participant_data, $data);
+            $new_participant = $this->voucherService->addGuestParticipant(
+                $this->purchased_test_id,
+                $this->selected_participant_candidate,
+            );
+
+            if (count($this->participant_data) === 0) {
+                $this->participant_data = $new_participant;
+            } else {
+                $this->participant_data = array_merge($this->participant_data, $new_participant);
             }
 
-            if (empty($this->purchased_test->all_participants)) {
-                $this->participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
+            if ($this->participant_data !== null) {
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Peserta Tes',
+                    description: 'Peserta tes berhasil ditambahkan',
+                );
+
+                $this->list_participant = array_fill(0, count($this->participant_data), false);
+                $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
+
+                $this->showModalImportParticipants = false;
+                $this->isShowModalNewParticipant = false;
+
+                $this->participant_limit_message = '';
+                $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+                $this->list_participant_candidate = [];
             }
-
-            $this->list_participant = array_fill(0, count($this->participant_data), false);
-            $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
-
-            $this->showModalImportParticipants = false;
-            $this->isShowModalNewParticipant = false;
-            $this->participant_limit_message = '';
-            $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
-            $this->list_participant_candidate = [];
         }
     }
 
+    //untuk partisipan staff
     public function addSelectedExistingParticipantCandidate()
     {
         foreach ($this->list_existing_participant_candidate as $key => $data) {
@@ -742,35 +754,6 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="searchQuery"
                         />
                     </label>
-
-                    <label class="relative select-none rounded-lg border bg-white shadow-text-input">
-                        <button
-                            class="flex w-full items-center gap-x-2 px-4 py-2.5 text-gray-500"
-                            x-on:click="showDropdownFilterByStatus = !showDropdownFilterByStatus"
-                        >
-                            {{-- <span class="text-base font-medium" x-text="filterByStatus || 'Semua'"></span> --}}
-
-                            <x-icon-chevrons-up-down class="h-4 w-4" />
-                        </button>
-
-                        <ul
-                            class="absolute left-0 top-12 z-20 hidden w-fit min-w-full rounded-lg border bg-white"
-                            x-bind:class="{
-                                'hidden': ! showDropdownFilterByStatus,
-                                'block': showDropdownFilterByStatus,
-                            }"
-                            x-on:click.away="showDropdownFilterByStatus = false"
-                            x-show="showDropdownFilterByStatus"
-                        >
-                            @foreach ($this->availableStatus as $key => $item)
-                                <li
-                                    class="inline-flex w-full cursor-pointer items-center justify-between gap-x-2 text-nowrap px-4 py-3.5 text-gray-500 hover:bg-slate-100"
-                                    {{-- x-on:click="filterByStatus = '{{ $item }}'" --}}
-                                    x-text="'{{ $item }}' || 'Semua'"
-                                ></li>
-                            @endforeach
-                        </ul>
-                    </label>
                 </div>
 
                 <div class="flex select-none flex-row items-center gap-x-2">
@@ -1117,7 +1100,6 @@ new #[Layout('layouts.app')] class extends Component {
                     type="submit"
                     disabled="{{ array_filter($this->selectedParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                    wire:click="addSelectedParticipantCandidate"
                 >
                     {{ __('Tambah Data Peserta') }}
                 </x-buttons.primary-button>

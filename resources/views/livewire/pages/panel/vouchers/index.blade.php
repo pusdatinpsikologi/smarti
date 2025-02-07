@@ -127,13 +127,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     ])
                                 >
                                     Jumlah Voucher Tersedia :
-                                    @if ($purchased_test->total_reedemed_voucher === 0)
-                                            {{ $purchased_test->total_voucher }}/{{ $purchased_test->total_voucher }}
-                                    @endif
-
-                                    @if ($purchased_test->total_reedemed_voucher !== 0)
-                                            {{ $purchased_test->total_available_voucher }}/{{ $purchased_test->total_voucher }}
-                                    @endif
+                                    {{ $purchased_test->total_available_voucher }}
                                 </button>
                             </menu>
                         </div>

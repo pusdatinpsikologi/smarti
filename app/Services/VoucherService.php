@@ -181,7 +181,7 @@ class VoucherService
 
                 $existing_user->purchasedTests()->attach($purchased_test_parent->id, [
                     'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => 'not_redeemed',
+                    'voucher_status' => 'active',
                     'subtests' => $purchased_test_parent->subtests,
                     'start_date' => $purchased_test_parent->start_date,
                     'end_date' => $purchased_test_parent->end_date,
@@ -281,6 +281,65 @@ class VoucherService
             return 'Test Invitation Failed';
         }
         return 'Test Invitation Sent!';
+    }
+
+    public function addGuestParticipant(string $purchased_test_parent_id, array $participants)
+    {
+        $company_administrator = Auth::user()->company_id;
+
+        $purchased_test_parent = PurchasedTest::with('vouchers')
+            ->whereCuid($purchased_test_parent_id)
+            ->whereHas('users.companies', function ($query) use ($company_administrator) {
+                $query->where('company_id', $company_administrator);
+            })
+            ->first();
+
+        $formatted_birthdate = null;
+        $new_participant_test = null;
+        $all_participants = [];
+
+        foreach ($participants as $participant) {
+            if ($participant->birthdate === null) {
+                $formatted_birthdate = null;
+            } else {
+                $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
+            }
+
+            try {
+                $new_participant_test = ParticipantTest::query()->create([
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'gender' => $participant->gender,
+                    'birthdate' => $formatted_birthdate,
+                    'created_by' => $purchased_test_parent->created_by,
+                ]);
+            } catch (\Throwable $th) {
+                $response_message = $th->getMessage();
+                return $response_message;
+            }
+
+            $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
+                'company_id' => $company_administrator,
+                'voucher_code' => $this->randomizeService->setVoucherCode(),
+                'voucher_status' => 'active',
+                'subtests' => $purchased_test_parent->subtests,
+                'start_date' => $purchased_test_parent->start_date,
+                'end_date' => $purchased_test_parent->end_date,
+                'created_by' => $purchased_test_parent->created_by,
+            ]);
+
+            $all_participants[] = (object)[
+                'id' => $new_participant_test->app_id,
+                'name' => $new_participant_test->name,
+                'email' => $new_participant_test->email,
+                'gender' => $new_participant_test->gender,
+                'birthdate' => $new_participant_test->birthdate,
+                'voucher_code' => $new_participant_test->purchasedTests->first()->pivot->voucher_code,
+                'voucher_status' => $new_participant_test->purchasedTests->first()->pivot->voucher_status
+            ];
+        }
+
+        return $all_participants;
     }
 
     public function getAllStaffInCompany()
