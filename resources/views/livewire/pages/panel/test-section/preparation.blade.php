@@ -22,6 +22,9 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $subtest;
     public $breadcrumbs = [];
     public $is_use_camera;
+    public $isAgree = false;
+    public $isCannotStartTest = true;
+    public $isCameraActive = false;
 
     public function boot()
     {
@@ -54,6 +57,15 @@ new #[Layout('layouts.test-base')] class extends Component {
         ];
     }
 
+    public function checkAgreement()
+    {
+        $this->isCannotStartTest = true;
+
+        if ($this->isAgree) {
+            $this->isCannotStartTest = false;
+        }
+    }
+
     #[On('camera-active')]
     public function setCameraSettings()
     {
@@ -64,6 +76,15 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function startTest()
     {
+        if ($this->is_use_camera && $this->isCameraActive === false) {
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Pengaturan Kamera',
+                description: 'Tes ini wajib menggunakan kamera, silahkan aktifkan kamera anda',
+            );
+            return;
+        }
+
         $this->redirectRoute(
             'my-test/{id}/subtest/{subtestId}/instructions',
             [$this->testId, $this->subtestId],
@@ -78,12 +99,17 @@ new #[Layout('layouts.test-base')] class extends Component {
     }
 }; ?>
 
-<section class="flex w-full flex-wrap justify-between gap-10 p-6" x-data="{ isCameraActive: false }">
+<section
+    class="flex w-full flex-wrap justify-between gap-10 p-6"
+    x-data="{ isCameraActive: $wire.entangle('isCameraActive') }"
+>
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Persiapan Tes</h2>
     </blockquote>
+
+    <x-toast-error />
 
     <article class="basis-5/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky px-8 py-5">
         <h4 class="text-nowrap font-semibold">01 Aktifkan Kamera</h4>
@@ -130,7 +156,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         </label>
     </article>
 
-    <article class="basis-6/12 space-y-8 py-5" x-data="{ isAgree: false }">
+    <article class="basis-6/12 space-y-8 py-5">
         <h4 class="text-nowrap font-semibold">02 Pernyataan</h4>
         <p class="mt-8">
             Dengan ini, saya {{ $fullName }} menyatakan :
@@ -160,9 +186,10 @@ new #[Layout('layouts.test-base')] class extends Component {
                 class="flex w-fit cursor-pointer items-center gap-x-4 has-[*:disabled]:cursor-not-allowed has-[*:disabled]:opacity-50"
             >
                 <input
-                    x-model="isAgree"
+                    wire:model="isAgree"
                     id="agree_check"
                     type="checkbox"
+                    wire:change="checkAgreement"
                     class="cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
                 />
                 <span class="select-none font-medium text-blue-ui">Setuju</span>
@@ -171,8 +198,8 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="hover:bg-slightly-dark-blue-ui bg-blue-ui px-4 py-2 text-white disabled:bg-gray-200 disabled:text-gray-400"
-            x-bind:disabled="!isAgree"
+            class="bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
+            :disabled="$this->isCannotStartTest"
             wire:click="startTest"
         >
             Masuk
