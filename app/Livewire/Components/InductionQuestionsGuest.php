@@ -64,8 +64,9 @@ class InductionQuestionsGuest extends Component
 
     public function moveToPreviousQuestion()
     {
-        $this->questionAt = max(1, $this->questionAt - 1);
-        $this->question = $this->questionList[$this->questionAt];
+        if ($this->questionAt > 1) {
+            $this->answerUnoptimisticQuestion();
+        }
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
@@ -87,6 +88,19 @@ class InductionQuestionsGuest extends Component
         )[0];
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
         $this->questionAt = min($this->questionList, $this->questionAt + 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
+    public function getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
     }
 
@@ -113,6 +127,31 @@ class InductionQuestionsGuest extends Component
         );
 
         $this->getLatestSubtest($updated_subtest);
+    }
+
+    public function answerUnoptimisticQuestion()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            if ($this->selectedAnswer === null) {
+                $array_of_answer = null;
+            } else {
+                $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+            }
+        }
+
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $array_of_answer
+        );
+
+        $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
     }
 
     public function moveToNextQuestion()
