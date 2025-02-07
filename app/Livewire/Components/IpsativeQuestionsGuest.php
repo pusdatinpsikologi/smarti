@@ -62,8 +62,9 @@ class IpsativeQuestionsGuest extends Component
 
     public function moveToPreviousQuestion()
     {
-        $this->questionAt = max(1, $this->questionAt - 1);
-        $this->question = $this->questionList[$this->questionAt];
+        if ($this->questionAt > 1) {
+            $this->answerUnoptimisticQuestion();
+        }
         $this->mostLikeOption = $this->question->choices->userAnswer->most_like ?? null;
         $this->leastLikeOption = $this->question->choices->userAnswer->least_like ?? null;
     }
@@ -90,6 +91,19 @@ class IpsativeQuestionsGuest extends Component
         $this->question = $this->questionList[$this->questionAt];
     }
 
+    public function getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
     public function answerTheQuestion()
     {
         $this->currentQuestionId = $this->question->id;
@@ -103,6 +117,21 @@ class IpsativeQuestionsGuest extends Component
         );
 
         $this->getLatestSubtest($updated_subtest);
+    }
+
+    public function answerUnoptimisticQuestion()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $updated_subtest = $this->careerInterestTestService->answerIpsativeQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->mostLikeOption,
+            $this->leastLikeOption
+        );
+
+        $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
     }
 
     public function moveToNextQuestion()

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Guest\UpdateParticipant;
+use App\Models\IntelligenceTest\IntelligenceInterpretation;
 use App\Models\ParticipantPurchasedTest;
 use DateTime;
 
@@ -206,6 +207,22 @@ class MyTestForGuestService
         return $subtest['id'];
     }
 
+    public function getIntelligenceInterpretation(string $subtest_name)
+    {
+        $interpretation = IntelligenceInterpretation::query()
+            ->whereLike('subtest_name', '%' . $subtest_name . '%')
+            ->first();
+
+        if ($interpretation == null) {
+            return null;
+        }
+
+        return (object) [
+            'low_intepretation' => $interpretation->low_score_interpretation,
+            'high_intepretation' => $interpretation->high_score_interpretation,
+        ];
+    }
+
     public function getTestResultById(string $id)
     {
         $participant_purchased_test = ParticipantPurchasedTest::with([
@@ -259,6 +276,8 @@ class MyTestForGuestService
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
+                        'low_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_intepretation,
+                        'high_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_intepretation,
                     ];
 
                     if (isset($subtest['std_error'])) {

@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Livewire\Components;
+
 use App\Services\CareerInterestTestService;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -53,8 +55,9 @@ class NormativeOccupationQuestions extends Component
 
     public function moveToPreviousQuestion()
     {
-        $this->questionAt = max(1, $this->questionAt - 1);
-        $this->question = $this->questionList[$this->questionAt];
+        if ($this->questionAt > 1) {
+            $this->answerUnoptimisticQuestion();
+        }
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer ?? [];
@@ -87,6 +90,19 @@ class NormativeOccupationQuestions extends Component
         $this->question = $this->questionList[$this->questionAt];
     }
 
+    public function getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_values(
+            array_filter($this->subtest, function ($item) {
+                return $item->id === $this->subtestId;
+            })
+        )[0];
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
     public function answerTheQuestion()
     {
         $this->currentQuestionId = $this->question->id;
@@ -99,6 +115,20 @@ class NormativeOccupationQuestions extends Component
         );
 
         $this->getLatestSubtest($updated_subtest);
+    }
+
+    public function answerUnoptimisticQuestion()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $updated_subtest = $this->careerInterestTestService->answerNormativeOccupationQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->like
+        );
+
+        $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
     }
 
     public function moveToNextQuestion()

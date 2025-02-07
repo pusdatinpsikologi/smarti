@@ -357,8 +357,8 @@ class MyTestServices
                         'order' => $subtest['order'],
                         'name' => $subtest['title'],
                         'total_score' => $subtest['totalScore'],
-                        'low_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])->low_intepretation,
-                        'high_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])->high_intepretation,
+                        'low_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_intepretation,
+                        'high_intepretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_intepretation,
                     ];
 
                     if (isset($subtest['std_error'])) {
@@ -370,6 +370,7 @@ class MyTestServices
                 array_keys($purchased_test_user->subtests)
             ),
         ];
+
 
         if (
             str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
