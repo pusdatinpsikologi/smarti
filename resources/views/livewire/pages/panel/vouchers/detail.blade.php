@@ -133,8 +133,6 @@ new #[Layout('layouts.app')] class extends Component {
             $this->maximum_participants =
                 $this->purchased_test->total_voucher - $this->purchased_test->total_reedemed_voucher;
         }
-
-        $this->list_participant = array_fill(0, count($this->participant_data), false);
     }
 
     public function rules()
@@ -785,10 +783,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="check-all"
                                     type="checkbox"
                                     class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="
-                                        ! list_participant.includes(false) ||
-                                            (list_participant.includes(true) && list_participant.includes(false))
-                                    "
+                                    {{--
+    x-bind:checked="
+    ! list_participant.includes(false) ||
+    (list_participant.includes(true) && list_participant.includes(false))
+    "
+--}}
                                     wire:input="selectAllParticipant"
                                 />
                                 <x-icon-minus
@@ -852,6 +852,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                         x-bind:checked="list_participant[{{ $key }}]"
                                         wire:change="selectParticipantByRowId({{ $key }})"
+                                        {{ $participant->voucher_status === 'redeemed' ? 'disabled' : '' }}
                                     />
                                 </label>
                             </td>
@@ -890,7 +891,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{ $participant->voucher_status === null ? 'Aktif' : ucfirst($participant->voucher_status) }}
                             </td>
                             <td class="line-clamp-1 min-w-24 max-w-24 text-center">
-                                <x-icon-pencil-line class="mx-auto text-blue-ui" />
+                                <x-icon-pencil-line
+                                    @class([
+                                        'mx-auto h-5 w-5 text-blue-ui',
+                                        'cursor-not-allowed' => $participant->voucher_status === 'redeemed',
+                                        'cursor-pointer' => $participant->voucher_status !== 'redeemed',
+                                    ])
+                                />
                             </td>
                         </tr>
                     @endforeach
