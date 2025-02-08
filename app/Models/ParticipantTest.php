@@ -43,7 +43,7 @@ class ParticipantTest extends Model
     {
         return $this->belongsToMany(PurchasedTest::class, 'participant_purchased_tests')
             ->using(ParticipantPurchasedTest::class)
-            ->withPivot('start_date', 'end_date', 'subtests', 'voucher_code', 'voucher_status')
+            ->withPivot('app_id', 'start_date', 'end_date', 'subtests', 'voucher_code', 'voucher_status')
             ->withTimestamps();
     }
 

@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\ParticipantPurchasedTest;
 use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
-use App\Models\PurchasedTestUser;
 use App\Models\User;
 use App\Notifications\TestInvitationForGuests;
 use DateTime;
@@ -166,120 +164,31 @@ class VoucherService
             })
             ->first();
 
-
-        $formatted_birthdate = null;
-
         foreach ($participants as $participant) {
-            if ($participant->user_id !== null) {
-                if ($participant->birthdate === null) {
-                    $formatted_birthdate = null;
-                } else {
-                    $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
-                }
+            $selected_participant = ParticipantTest::where('app_id', $participant->id)->first();
 
-                $existing_user = User::where('app_id', $participant->user_id)->first();
+            $selected_participant->notify(
+                new TestInvitationForGuests(
+                    $participant->email,
+                    $participant->name,
+                    $purchased_test_parent->name,
+                    $purchased_test_parent->start_date,
+                    $purchased_test_parent->end_date,
+                    $purchased_test_parent->shift,
+                    $company_name,
+                    url(
+                        'guest/register?test_id=' .
+                            $participant->user_test_id .
+                            '&test_code=' .
+                            $participant->voucher_code
+                    ),
+                    $participant->voucher_code
+                )
+            );
 
-                $existing_user->purchasedTests()->attach($purchased_test_parent->id, [
-                    'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => 'active',
-                    'subtests' => $purchased_test_parent->subtests,
-                    'start_date' => $purchased_test_parent->start_date,
-                    'end_date' => $purchased_test_parent->end_date,
-                    'created_by' => $purchased_test_parent->created_by,
-                ]);
-
-                $new_participant_purchased_test = PurchasedTestUser::where(
-                    'user_id',
-                    $existing_user->id
-                )->first();
-
-                $existing_user->notify(
-                    new TestInvitationForGuests(
-                        $participant->email,
-                        $participant->name,
-                        $purchased_test_parent->name,
-                        $purchased_test_parent->start_date,
-                        $purchased_test_parent->end_date,
-                        $purchased_test_parent->shift,
-                        $company_name,
-                        url(
-                            'guest/register?test_id=' .
-                                $new_participant_purchased_test->app_id .
-                                '&test_code=' .
-                                $existing_user->purchasedTests()->pluck('voucher_code')->first()
-                        ),
-                        $existing_user->purchasedTests()->pluck('voucher_code')->first()
-                    )
-                );
-                Log::info('Email sent to: ' . $participant->email);
-            }
-
-
-            if ($participant->user_id === null) {
-
-                if ($participant->birthdate === null) {
-                    $formatted_birthdate = null;
-                } else {
-                    $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
-                }
-
-                try {
-                    $new_participant_test = ParticipantTest::query()->create([
-                        'name' => $participant->name,
-                        'email' => $participant->email,
-                        'gender' => $participant->gender,
-                        'birthdate' => $formatted_birthdate,
-                        'created_by' => $purchased_test_parent->created_by,
-                    ]);
-                } catch (\Throwable $th) {
-                    $response_message = $th->getMessage();
-
-                    if (str_contains($response_message, 'duplicate key value violates unique constraint')) {
-                        return 'Please check participant email';
-                    }
-                }
-
-
-                $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
-                    'company_id' => $company_administrator,
-                    'voucher_code' => $this->randomizeService->setVoucherCode(),
-                    'voucher_status' => 'not_redeemed',
-                    'subtests' => $purchased_test_parent->subtests,
-                    'start_date' => $purchased_test_parent->start_date,
-                    'end_date' => $purchased_test_parent->end_date,
-                    'created_by' => $purchased_test_parent->created_by,
-                ]);
-
-                $new_participant_purchased_test = ParticipantPurchasedTest::where(
-                    'participant_test_id',
-                    $new_participant_test->id
-                )->first();
-
-                $new_participant_test->notify(
-                    new TestInvitationForGuests(
-                        $participant->email,
-                        $participant->name,
-                        $purchased_test_parent->name,
-                        $purchased_test_parent->start_date,
-                        $purchased_test_parent->end_date,
-                        $purchased_test_parent->shift,
-                        $company_name,
-                        url(
-                            'guest/register?test_id=' .
-                                $new_participant_purchased_test->app_id .
-                                '&test_code=' .
-                                $new_participant_test->purchasedTests()->pluck('voucher_code')->first()
-                        ),
-                        $new_participant_test->purchasedTests()->pluck('voucher_code')->first()
-                    )
-                );
-                Log::info('Email sent to: ' . $participant->email);
-            }
+            Log::info('Email sent to: ' . $participant->email);
         }
 
-        if (!$new_participant_test) {
-            return 'Test Invitation Failed';
-        }
         return 'Test Invitation Sent!';
     }
 
@@ -335,7 +244,8 @@ class VoucherService
                 'gender' => $new_participant_test->gender,
                 'birthdate' => $new_participant_test->birthdate,
                 'voucher_code' => $new_participant_test->purchasedTests->first()->pivot->voucher_code,
-                'voucher_status' => $new_participant_test->purchasedTests->first()->pivot->voucher_status
+                'voucher_status' => $new_participant_test->purchasedTests->first()->pivot->voucher_status,
+                'user_test_id' => $new_participant_test->purchasedTests->first()->pivot->app_id,
             ];
         }
 
