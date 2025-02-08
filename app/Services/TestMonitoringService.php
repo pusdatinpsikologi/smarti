@@ -209,6 +209,7 @@ class TestMonitoringService
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
+            'category_name' => $purchased_test_query->category_name,
             'total_participants' => $existing_participant_at_company->count() + $purchased_test_query->participantTests->count(),
             'all_participants' => $participants,
         ];

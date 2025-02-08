@@ -5,7 +5,7 @@ namespace App\Exports;
 use App\Exports\Sheets\IQCompleteSheet;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class TestParticipantExport implements WithMultipleSheets
+class IQExport implements WithMultipleSheets
 {
     private $purchasedTestId;
 

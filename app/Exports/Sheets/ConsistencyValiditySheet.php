@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Exports\Sheets;
+
+use App\Models\PurchasedTest;
+use App\Services\DateService;
+use App\Services\UserService;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithTitle;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
+class ConsistencyValiditySheet implements FromQuery, WithTitle, WithMapping, WithHeadings, WithStyles
+{
+
+    private $purchasedTestId;
+    private $dateService;
+    private $userService;
+
+    /**
+     * Create a new class instance.
+     */
+    public function __construct(string $purchasedTestId)
+    {
+        $this->purchasedTestId = $purchasedTestId;
+        $this->dateService = new DateService();
+        $this->userService = new UserService();
+    }
+
+    public function query()
+    {
+        return PurchasedTest::with(['users.companies', 'participantTests', 'vouchers', 'users.roles']);
+    }
+
+    public function getTestStatus($user)
+    {
+        if ($user->pivot->status == 'done') {
+            return 'Selesai';
+        }
+
+        if ($user->pivot->status == 'available' || $user->pivot->status == 'available on condition') {
+            return 'Aktif';
+        }
+
+        if ($user->pivot->status == 'expired') {
+            return 'Kadaluarsa';
+        }
+    }
+
+
+    public function prepareRows($rows)
+    {
+        $selected_rows = $rows->where('app_id', $this->purchasedTestId);
+
+        return $selected_rows
+            ->transform(function ($purchased_test) {
+                $users = $purchased_test->users->all();
+                $participantTests = $purchased_test->participantTests->all();
+
+                $filtered_user = array_filter($users, function ($user) {
+                    return $user->roles->pluck('name')->first() === 'B2C';
+                });
+
+                $all_participant_collections = collect($filtered_user)->merge($participantTests)->all();
+
+                $participants = [];
+                foreach ($all_participant_collections as $item) {
+                    $participants[] = [
+                        'exam_number' => $purchased_test->vouchers->pluck('code')->first(),
+                        'name' => $item->name,
+                        'email' => $item->email,
+                        'gender' => $item->gender,
+                        'birthdate' => $this->userService->getParticipantAge($item->birthdate),
+                        'test_status' => $this->getTestStatus($item),
+                        'actual_start_test' => $this->dateService->getFormattedSingleTimes(
+                            $item->pivot->actual_start_date
+                        ),
+                        'actual_end_test' => $this->dateService->getFormattedSingleTimes($item->pivot->actual_end_date),
+                        'consistency' => $item->pivot->careerInterestTestResult()->latest()->first()->consistency_of_answer,
+                        'validity' => $item->pivot->careerInterestTestResult()->latest()->first()->validity_of_answer,
+
+                    ];
+                }
+
+                return $participants;
+            })
+            ->flatten(1);
+    }
+
+    /**
+     * @param PurchasedTest $purchased_test
+     */
+    public function map($purchased_test): array
+    {
+        return [$purchased_test];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            1  => ['font' => ['bold' => true]],
+            'I1:J1' => [
+                'fill' => [
+                    'fillType' => Fill::FILL_SOLID,
+                    'startColor' => ['argb' => 'fff2cc'],
+                ]
+            ]
+        ];
+    }
+
+    public function headings(): array
+    {
+        return ['Nomor Ujian', 'Nama', 'Email', 'Jenis Kelamin', 'Usia', 'Status Tes', 'Tes Mulai', 'Tes Selesai', 'Consistency', 'Validity'];
+    }
+
+    public function title(): string
+    {
+        return 'Minat Bakat - Consistency & Validity';
+    }
+}

@@ -7,7 +7,8 @@ use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\TestMonitoringService;
 use App\Services\DateService;
-use App\Exports\TestParticipantExport;
+use App\Exports\IQExport;
+use App\Exports\CareerInterestExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -164,7 +165,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function export()
     {
-        return Excel::download(new TestParticipantExport($this->purchasedTestId), 'test_participant.xlsx');
+        if (str_contains($this->purchased_test->category_name, 'Minat')) {
+            return Excel::download(new CareerInterestExport($this->purchasedTestId), 'Career-Interest-Reports.xlsx');
+        } else {
+            return Excel::download(new IQExport($this->purchasedTestId), 'IQ-Reports.xlsx');
+        }
     }
 
     #[On('back to previous page')]
