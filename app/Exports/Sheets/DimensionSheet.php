@@ -75,7 +75,7 @@ class DimensionSheet implements FromQuery, WithTitle, WithMapping, WithHeadings,
                 $participants = [];
                 foreach ($all_participant_collections as $item) {
                     $participants[] = [
-                        'exam_number' => $purchased_test->vouchers->pluck('code')->first(),
+                        'exam_number' => $item->pivot->voucher_code,
                         'name' => $item->name,
                         'email' => $item->email,
                         'gender' => $item->gender,

@@ -71,13 +71,13 @@ class IQCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadings
 
                     $filtered_subtest = array_values(
                         array_filter($item->pivot->subtests, function ($subtest) {
-                            return $subtest['totalScore'] > 0;
+                            return $subtest['isComplete'] === true;
                         })
                     );
 
                     if (count($filtered_subtest) > 0 && count($filtered_subtest) === $total_subtest) {
                         $participants[] = [
-                            'exam_number' => $purchased_test->vouchers->pluck('code')->first(),
+                            'exam_number' => $item->pivot->voucher_code,
                             'name' => $item->name,
                             'email' => $item->email,
                             'gender' => $item->gender,

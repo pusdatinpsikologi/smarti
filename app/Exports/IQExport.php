@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Exports\Sheets\IQCompleteSheet;
+use App\Exports\Sheets\IQNotCompleteSheet;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class IQExport implements WithMultipleSheets
@@ -16,9 +17,9 @@ class IQExport implements WithMultipleSheets
 
     public function sheets(): array
     {
-
         return [
             new IQCompleteSheet($this->purchasedTestId),
+            new IQNotCompleteSheet($this->purchasedTestId),
         ];
     }
 }

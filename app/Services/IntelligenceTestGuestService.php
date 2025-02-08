@@ -210,7 +210,7 @@ class IntelligenceTestGuestService
             $reading_compre = $this->getReadingComprehensionScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $reading_compre->score;
             $subtests[$subtestKey]['std_error'] = $reading_compre->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
@@ -221,7 +221,7 @@ class IntelligenceTestGuestService
             $working_memory = $this->getWorkingMemoryScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $working_memory->score;
             $subtests[$subtestKey]['std_error'] = $working_memory->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
@@ -232,7 +232,7 @@ class IntelligenceTestGuestService
             $quantitative = $this->getQuantitativeScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $quantitative->score;
             $subtests[$subtestKey]['std_error'] = $quantitative->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
@@ -243,7 +243,7 @@ class IntelligenceTestGuestService
             $induction = $this->getInductionScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $induction->score;
             $subtests[$subtestKey]['std_error'] = $induction->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
@@ -254,7 +254,7 @@ class IntelligenceTestGuestService
             $visualization = $this->getVisualizationScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $visualization->score;
             $subtests[$subtestKey]['std_error'] = $visualization->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
@@ -265,7 +265,7 @@ class IntelligenceTestGuestService
             $perceptual_speed = $this->getPerceptualSpeedScore($correctAnswersCount, $purchased_test->participant->birthdate);
             $subtests[$subtestKey]['totalScore'] = $perceptual_speed->score;
             $subtests[$subtestKey]['std_error'] = $perceptual_speed->standard_error;
-            $subtests[$subtestKey]['isComplete'] = true;
+            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->status = 'done';

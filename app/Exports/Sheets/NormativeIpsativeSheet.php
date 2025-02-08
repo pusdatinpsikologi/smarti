@@ -99,7 +99,7 @@ class NormativeIpsativeSheet implements FromQuery, WithTitle, WithMapping, WithH
                 $participants = [];
                 foreach ($all_participant_collections as $item) {
                     $participants[] = [
-                        'exam_number' => $purchased_test->vouchers->pluck('code')->first(),
+                        'exam_number' => $item->pivot->voucher_code,
                         'name' => $item->name,
                         'email' => $item->email,
                         'gender' => $item->gender,
