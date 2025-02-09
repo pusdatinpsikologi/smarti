@@ -302,7 +302,7 @@ class UserPermissionsService
 
     public function setGender($item)
     {
-        if (strtolower($item->gender) === 'laki-laki' || strtolower($item->gender) === 'laki laki') {
+        if (strtolower($item->gender) === 'laki-laki' || strtolower($item->gender) === 'laki laki' || strtolower($item->gender) === 'pria') {
             return 'pria';
         }
         return 'wanita';

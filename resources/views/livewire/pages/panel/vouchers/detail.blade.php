@@ -13,6 +13,7 @@ use App\Services\UserService;
 use App\Services\VoucherService;
 use App\Services\RandomizeService;
 use Livewire\WithFileUploads;
+use App\DTO\Tests\UpdateParticipantTest;
 
 new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
@@ -45,6 +46,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $showModalImportParticipants = false;
     public $showModalExistingParticipants = false;
     public $showModalInputParticipants = false;
+    public $showModalUpdateParticipants = false;
+    public $targeted_participant_id = '';
 
     public $filtered_items;
     public $rendered_items;
@@ -71,6 +74,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $participant_limit_message = '';
 
     public $isConfirmationModalOpen = false;
+    public $isDeleteConfirmationModalOpen = false;
     public $confirmation_message = '';
     public $isShowModalNewParticipant = false;
 
@@ -82,6 +86,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public string $gender_type = '';
     public string $birth_date = '';
+    public string $age = '';
 
     public $showBirthdateValidationMessage = '';
     public $showGenderValidationMessage = '';
@@ -133,6 +138,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->maximum_participants =
                 $this->purchased_test->total_voucher - $this->purchased_test->total_reedemed_voucher;
         }
+
+        $this->list_participant = array_fill(0, count($this->participant_data), false);
     }
 
     public function rules()
@@ -227,6 +234,8 @@ new #[Layout('layouts.app')] class extends Component {
     // untuk partisipan tamu
     public function addSelectedParticipantCandidate()
     {
+        $this->selected_participant_candidate = [];
+
         foreach ($this->list_participant_candidate as $key => $data) {
             if ($this->selectedParticipantCandidate[$key]) {
                 array_push($this->selected_participant_candidate, $data);
@@ -238,6 +247,15 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->purchased_test_id,
                 $this->selected_participant_candidate,
             );
+
+            if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
+                $this->dispatch(
+                    'show-toast-error',
+                    title: 'Peserta Tes',
+                    description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+                );
+                return;
+            }
 
             if (count($this->participant_data) === 0) {
                 $this->participant_data = $new_participant;
@@ -268,35 +286,57 @@ new #[Layout('layouts.app')] class extends Component {
     //untuk partisipan staff
     public function addSelectedExistingParticipantCandidate()
     {
+        $this->selected_existing_participant_candidate = [];
+
         foreach ($this->list_existing_participant_candidate as $key => $data) {
             if ($this->selectedExistingParticipantCandidate[$key]) {
                 array_push($this->selected_existing_participant_candidate, $data);
             }
         }
 
-        $this->participant_data = [];
-
         if (! empty($this->selected_existing_participant_candidate)) {
-            foreach ($this->selected_existing_participant_candidate as $data) {
-                array_push($this->participant_data, $data);
-            }
-
-            if (empty($this->purchased_test->all_participants)) {
-                $this->participant_data = array_slice($this->participant_data, 0, $this->itemsPerPage);
-            }
-
-            $this->list_participant = array_fill(0, count($this->participant_data), false);
-            $this->selectedExistingParticipantCandidate = array_fill(
-                0,
-                count($this->list_existing_participant_candidate),
-                false,
+            $new_participant = $this->voucherService->addExistingParticipant(
+                $this->purchased_test_id,
+                $this->selected_existing_participant_candidate,
             );
 
-            $this->showModalExistingParticipants = false;
-            $this->isShowModalNewParticipant = false;
+            if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
+                $this->dispatch(
+                    'show-toast-error',
+                    title: 'Peserta Tes',
+                    description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+                );
+                return;
+            }
 
-            $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
-            $this->list_participant_candidate = [];
+            if (count($this->participant_data) === 0) {
+                $this->participant_data = $new_participant;
+            } else {
+                $this->participant_data = array_merge($this->participant_data, $new_participant);
+            }
+
+            if ($this->participant_data !== null) {
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Peserta Tes',
+                    description: 'Peserta tes berhasil ditambahkan',
+                );
+
+                $this->list_participant = array_fill(0, count($this->participant_data), false);
+                $this->selectedExistingParticipantCandidate = array_fill(
+                    0,
+                    count($this->list_existing_participant_candidate),
+                    false,
+                );
+
+                $this->showModalExistingParticipants = false;
+                $this->isShowModalNewParticipant = false;
+
+                $this->participant_limit_message = '';
+                $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+                $this->list_existing_participant_candidate = [];
+                $this->selected_existing_participant_candidate = [];
+            }
         }
     }
 
@@ -310,6 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->participant_limit_message = '';
         $this->showModalImportParticipants = false;
+        $this->showModalExistingParticipants = false;
 
         $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
     }
@@ -415,24 +456,22 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $selectedIds = array_column($selected_participant, 'id');
+        $delete_response = $this->voucherService->deleteParticipant($selectedIds);
 
-        $current_participant_data = array_values(
-            array_filter($this->participant_data, function ($participant_data) use ($selectedIds) {
-                return ! in_array($participant_data->id, $selectedIds);
-            }),
-        );
+        if ($delete_response === 'Delete Success!') {
+            $this->dispatch('show-toast-success', title: 'Peserta Tes', description: 'Peserta tes berhasil dihapus');
 
-        $current_selected_participant_candidate = array_values(
-            array_filter($this->selected_participant_candidate, function ($participant_data) use ($selectedIds) {
-                return ! in_array($participant_data->id, $selectedIds);
-            }),
-        );
+            $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+                $this->purchased_test_id,
+                $this->page,
+                $this->itemsPerPage,
+            );
 
-        $this->participant_data = $current_participant_data;
-        $this->selected_participant_candidate = $current_selected_participant_candidate;
-        $this->list_participant = array_fill(0, count($this->participant_data), false);
+            $this->participant_data = $this->purchased_test->all_participants;
+            $this->list_participant = array_fill(0, count($this->participant_data), false);
 
-        return $this->participant_data;
+            return $this->participant_data;
+        }
     }
 
     public function checkIfAllInputValid()
@@ -468,26 +507,111 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        $birth_date_object = new DateTime($this->birth_date);
+        $birthdate_object = new DateTime($this->birth_date);
+        $this->birth_date = $birthdate_object->format('d/m/Y');
 
-        $new_participant = (object) [
+        $new_participant_metadata = (object) [
             'id' => count($this->participant_data) + 1,
             'user_id' => null,
             'name' => $this->full_name,
             'email' => $this->email_address,
             'gender' => $this->gender_type === '' ? null : $this->gender_type,
-            'birthdate' => $this->birth_date === '' ? null : $birth_date_object,
+            'birthdate' => $this->birth_date === '' ? null : $this->birth_date,
             'voucher_code' => $this->randomizeService->setVoucherCode(),
             'voucher_status' => null,
         ];
-        $new_participant->age = $this->userService->getParticipantAge($new_participant->birthdate);
 
-        $this->participant_data[] = $new_participant;
-        $this->list_participant = array_fill(0, count($this->participant_data), false);
+        $new_participant = $this->voucherService->addGuestParticipant($this->purchased_test_id, [
+            $new_participant_metadata,
+        ]);
 
-        $this->showModalImportParticipants = false;
-        $this->showModalInputParticipants = false;
-        $this->clearNewParticipantFormInput();
+        if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Peserta Tes',
+                description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+            );
+            return;
+        }
+
+        if (count($this->participant_data) === 0) {
+            $this->participant_data = $new_participant;
+        } else {
+            $this->participant_data = array_merge($this->participant_data, $new_participant);
+        }
+
+        if ($this->participant_data !== null) {
+            $this->dispatch(
+                'show-toast-success',
+                title: 'Peserta Tes',
+                description: 'Peserta tes berhasil ditambahkan',
+            );
+
+            $this->list_participant = array_fill(0, count($this->participant_data), false);
+
+            $this->showModalImportParticipants = false;
+            $this->showModalInputParticipants = false;
+            $this->clearNewParticipantFormInput();
+        }
+    }
+
+    public function showModalEditParticipant($participant)
+    {
+        $this->showModalUpdateParticipants = true;
+        $participant_object = json_decode($participant);
+
+        $this->targeted_participant_id = $participant_object->id;
+        $this->full_name = $participant_object->name;
+        $this->email_address = $participant_object->email;
+        $this->gender_type = $participant_object->gender;
+
+        $birthdate_object = new DateTime($participant_object->birthdate);
+        $this->birth_date = $birthdate_object->format('Y-m-d');
+
+        $this->age = $this->userService->getParticipantAge($birthdate_object);
+    }
+
+    public function updateParticipantTest()
+    {
+        $all_input_valid = $this->checkIfAllInputValid();
+        if ($all_input_valid === false) {
+            return;
+        }
+
+        $birth_date_object = new DateTime($this->birth_date);
+
+        $updated_participant = new UpdateParticipantTest(
+            $this->full_name,
+            $this->email_address,
+            $birth_date_object,
+            $this->gender_type,
+        );
+
+        $update_response = $this->voucherService->updateParticipant(
+            $this->targeted_participant_id,
+            $updated_participant,
+        );
+
+        if (str_contains($update_response, 'duplicate key value')) {
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Peserta Tes',
+                description: 'Email sudah digunakan, silahkan pilih email yang berbeda',
+            );
+            return;
+        }
+
+        if ($update_response === 'Updated Successfully') {
+            $this->dispatch('show-toast-success', title: 'Peserta Tes', description: 'Peserta tes berhasil diupdate');
+            $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+                $this->purchased_test_id,
+                $this->page,
+                $this->itemsPerPage,
+            );
+            $this->participant_data = $this->purchased_test->all_participants;
+            $this->list_participant = array_fill(0, count($this->participant_data), false);
+            $this->showModalUpdateParticipants = false;
+        }
     }
 
     #[On('paginate item')]
@@ -506,18 +630,29 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showModalInputParticipants = false;
     }
 
+    public function cancelUpdateParticipant()
+    {
+        $this->showModalUpdateParticipants = false;
+    }
+
     public function showModalNewParticipant()
     {
         $this->isShowModalNewParticipant = true;
     }
 
     #[On('confirm')]
-    public function confirm(bool $close)
+    public function confirm(bool $close, string $data)
     {
-        if ($close) {
+        if ($close && $data === 'sentInvitation') {
             $this->sendTestInvitation();
         }
+
+        if ($close && $data === 'deleteParticipant') {
+            $this->deleteParticipant();
+        }
+
         $this->isConfirmationModalOpen = false;
+        $this->isDeleteConfirmationModalOpen = false;
     }
 
     public function openConfirmationModal()
@@ -525,6 +660,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->confirmation_message =
             'Voucher akan didistribusikan kepada partisipan yang dipilih, pastikan partisipan yang dipilih sudah benar';
         $this->isConfirmationModalOpen = true;
+    }
+
+    public function openDeleteConfirmationModal()
+    {
+        $this->confirmation_message = 'Apakah anda ingin menghapus data peserta tes ini?';
+        $this->isDeleteConfirmationModalOpen = true;
     }
 
     public function sendTestInvitation()
@@ -573,6 +714,7 @@ new #[Layout('layouts.app')] class extends Component {
         'showModalImportParticipants': @entangle('showModalImportParticipants'),
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'showModalExistingParticipants': @entangle('showModalExistingParticipants'),
+        'showModalUpdateParticipants': @entangle('showModalUpdateParticipants'),
         'showDropdownItemsPerPage': false,
         'showDropdownFilterByStatus': false,
     }"
@@ -783,12 +925,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="check-all"
                                     type="checkbox"
                                     class="peer cursor-pointer appearance-none border-0"
-                                    {{--
-    x-bind:checked="
-    ! list_participant.includes(false) ||
-    (list_participant.includes(true) && list_participant.includes(false))
-    "
---}}
+                                    x-bind:checked="
+                                        ! list_participant.includes(false) ||
+                                            (list_participant.includes(true) && list_participant.includes(false))
+                                    "
                                     wire:input="selectAllParticipant"
                                 />
                                 <x-icon-minus
@@ -884,7 +1024,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 @class([
                                     'line-clamp-1 min-w-40 max-w-40 text-center text-sm',
-                                    'text-[#14B8A6]' => $participant->voucher_status === null,
+                                    'text-[#14B8A6]' => $participant->voucher_status === 'active',
                                     'text-secondary-gray' => $participant->voucher_status === 'redeemed',
                                 ])
                             >
@@ -897,6 +1037,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         'cursor-not-allowed' => $participant->voucher_status === 'redeemed',
                                         'cursor-pointer' => $participant->voucher_status !== 'redeemed',
                                     ])
+                                    wire:click="showModalEditParticipant('{{ json_encode($participant) }}')"
                                 />
                             </td>
                         </tr>
@@ -914,7 +1055,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
 
                     <button
-                        wire:click="deleteParticipant"
+                        wire:click="openDeleteConfirmationModal"
                         class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-1 text-red-500 hover:bg-red-200"
                     >
                         <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
@@ -1112,6 +1253,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
+                    type="button"
                     class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                     wire:click="cancelAddParticipantCandidate"
                 >
@@ -1136,7 +1278,7 @@ new #[Layout('layouts.app')] class extends Component {
     >
         <fieldset class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
-                <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Peserta Baru</h3>
+                <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Pengguna Terdaftar</h3>
                 <p
                     class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
                 >
@@ -1299,12 +1441,12 @@ new #[Layout('layouts.app')] class extends Component {
                     type="submit"
                     disabled="{{ array_filter($this->selectedExistingParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                    wire:click="addSelectedExistingParticipantCandidate"
                 >
                     {{ __('Tambah Data Peserta') }}
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
+                    type="button"
                     wire:click="cancelAddParticipantCandidate"
                     class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 >
@@ -1421,8 +1563,136 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
 
                 <x-buttons.primary-button
+                    type="button"
                     class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                     wire:click="cancelAddNewParticipant"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        </fieldset>
+    </form>
+
+    {{-- ================= EDIT PARTICIPANTS VIA FORM MODAL ================= --}}
+    <form
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
+        wire:submit="updateParticipantTest"
+        x-bind:class="{
+            'hidden': ! showModalUpdateParticipants,
+            'grid': showModalUpdateParticipants,
+        }"
+        x-show="showModalUpdateParticipants"
+    >
+        <fieldset class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow">
+            <h4 class="font-quicksand text-3xl font-bold">Edit Data Peserta</h4>
+            <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
+                <label for="full_name" class="col-span-2 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                    <input
+                        id="full_name"
+                        wire:model.live="full_name"
+                        type="text"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                    />
+                    <x-forms.input-error :messages="$errors->get('full_name')" class="mt-2" />
+                </label>
+
+                <label for="email_address" class="col-span-2 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Alamat Email</h6>
+                    <input
+                        id="email_address"
+                        wire:model.live="email_address"
+                        type="email"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                    />
+                    <x-forms.input-error :messages="$errors->get('email_address')" class="mt-2" />
+                </label>
+                <label for="birth_date" class="col-span-2 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
+                    <input
+                        id="birth_date"
+                        wire:model="birth_date"
+                        type="date"
+                        max="{{ $maximumDate }}"
+                        wire:change="changeBirthdate"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                    />
+                    @if ($this->showBirthdateValidationMessage)
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    @endif
+                </label>
+                <label for="birth_date" class="col-span-1 space-y-2.5">
+                    <h6 class="text-sm font-semibold">Usia</h6>
+                    <input
+                        id="age"
+                        type="text"
+                        value="{{ $this->age }}"
+                        disabled
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                    />
+                </label>
+                <label
+                    for="gender_type"
+                    x-data="{ showList: false, genderType: @entangle('gender_type') }"
+                    class="relative col-span-1 space-y-2.5"
+                >
+                    <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
+                    <button
+                        type="button"
+                        x-on:click="showList = !showList"
+                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-sm text-gray-500 shadow-text-input"
+                    >
+                        <span x-text="genderType || 'Pilih'" x-bind:class="{ 'text-black': genderType }"></span>
+                        <x-icon-chevron-down class="ml-auto text-black" />
+                    </button>
+                    <input id="gender_type" wire:model="gender_type" type="hidden" />
+                    @if ($this->showGenderValidationMessage)
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    @endif
+
+                    <ul
+                        x-show="showList"
+                        class="absolute top-[75px] z-20 w-full rounded-lg border bg-white text-sm shadow-text-input"
+                    >
+                        <li
+                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                            x-on:click="
+                                genderType = 'Pria'
+                                showList = false
+                                document.getElementById('gender_type').value = 'Pria'
+                                document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                            "
+                            wire:change="changeGender"
+                        >
+                            Pria
+                        </li>
+                        <li
+                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
+                            x-on:click="
+                                genderType = 'Wanita'
+                                showList = false
+                                document.getElementById('gender_type').value = 'Wanita'
+                                document.getElementById('gender_type').dispatchEvent(new Event('input'))
+                            "
+                            wire:change="changeGender"
+                        >
+                            Wanita
+                        </li>
+                    </ul>
+                </label>
+            </menu>
+
+            <div class="flex flex-col gap-2">
+                <button
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ __('Simpan Data') }}
+                </button>
+
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="cancelUpdateParticipant"
                 >
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
@@ -1501,9 +1771,19 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isConfirmationModalOpen)
         <livewire:components.confirmation-modal
+            data="sentInvitation"
             :message="$confirmation_message"
             :positive_confirm_text="'Distribusikan'"
             :negative_confirm_text="'Cek ulang data'"
+        />
+    @endif
+
+    @if ($this->isDeleteConfirmationModalOpen)
+        <livewire:components.confirmation-modal
+            data="deleteParticipant"
+            :message="$confirmation_message"
+            :positive_confirm_text="'Ya'"
+            :negative_confirm_text="'Batal'"
         />
     @endif
 </section>

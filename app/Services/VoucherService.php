@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTO\Tests\UpdateParticipantTest;
 use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
 use App\Models\User;
@@ -13,10 +14,12 @@ use Illuminate\Support\Facades\Log;
 class VoucherService
 {
     private $randomizeService;
+    private $userPermissionService;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function getPurchasedTestByCompanyId($query_params = null)
@@ -125,7 +128,7 @@ class VoucherService
                 'test_status' => $this->getTestStatus($participant),
                 'actual_start_test' => $participant->pivot->actual_start_date,
                 'actual_end_test' => $participant->pivot->actual_end_date,
-                'voucher_code' => $purchased_test_query->vouchers->pluck('code')->first(),
+                'voucher_code' => $participant->pivot->voucher_code,
                 'voucher_status' => $participant->pivot->voucher_status,
                 'user_test_id' => $participant->pivot->app_id,
             ];
@@ -150,6 +153,24 @@ class VoucherService
                 $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
             'all_participants' => $all_participants,
         ];
+    }
+
+    public function deleteParticipant($participant_ids)
+    {
+        foreach ($participant_ids as $participant_id) {
+            $existing_participant = User::whereCuid($participant_id)->first();
+            $participant_guest = ParticipantTest::whereCuid($participant_id)->first();
+
+            if ($existing_participant !== null) {
+                $existing_participant->purchasedTests()->detach();
+            }
+
+            if ($participant_guest !== null) {
+                $participant_guest->purchasedTests()->detach();
+            }
+        }
+
+        return 'Delete Success!';
     }
 
     public function sendTestInvitation(string $purchased_test_parent_id, array $participants)
@@ -214,17 +235,30 @@ class VoucherService
                 $formatted_birthdate = DateTime::createFromFormat('d/m/Y', $participant->birthdate)->format('Y-m-d');
             }
 
-            try {
-                $new_participant_test = ParticipantTest::query()->create([
-                    'name' => $participant->name,
-                    'email' => $participant->email,
-                    'gender' => $participant->gender,
-                    'birthdate' => $formatted_birthdate,
-                    'created_by' => $purchased_test_parent->created_by,
-                ]);
-            } catch (\Throwable $th) {
-                $response_message = $th->getMessage();
-                return $response_message;
+            $existing_participant_based_on_user = ParticipantTest::where('email', $participant->email)->first();
+            $existing_participant_based_on_purchased_test = ParticipantTest::where('email', $participant->email)->whereHas('purchasedTests', function ($query) use ($purchased_test_parent) {
+                $query->where('purchased_tests.id', $purchased_test_parent->id);
+            })->first();
+
+
+            if ($existing_participant_based_on_purchased_test !== null) {
+                return 'Partisipan sudah terdaftar, silahkan tambah peserta baru.';
+            }
+
+            if ($existing_participant_based_on_purchased_test === null) {
+                if ($existing_participant_based_on_user !== null) {
+                    $new_participant_test = $existing_participant_based_on_user;
+                }
+
+                if ($existing_participant_based_on_user === null) {
+                    $new_participant_test = ParticipantTest::query()->create([
+                        'name' => $participant->name,
+                        'email' => $participant->email,
+                        'gender' => $this->userPermissionService->setGender($participant),
+                        'birthdate' => $formatted_birthdate,
+                        'created_by' => $purchased_test_parent->created_by,
+                    ]);
+                }
             }
 
             $new_participant_test->purchasedTests()->attach($purchased_test_parent->id, [
@@ -250,6 +284,95 @@ class VoucherService
         }
 
         return $all_participants;
+    }
+
+    public function addExistingParticipant(string $purchased_test_parent_id, array $participants)
+    {
+        $company_administrator = Auth::user()->company_id;
+
+        $purchased_test_parent = PurchasedTest::with('vouchers')
+            ->whereCuid($purchased_test_parent_id)
+            ->whereHas('users.companies', function ($query) use ($company_administrator) {
+                $query->where('company_id', $company_administrator);
+            })
+            ->first();
+
+        $all_participants = [];
+
+        foreach ($participants as $participant) {
+            $existing_participant = User::where('email', $participant->email)->first();
+            $existing_participant_based_on_purchased_test = User::where('email', $participant->email)->whereHas('purchasedTests', function ($query) use ($purchased_test_parent) {
+                $query->where('purchased_tests.id', $purchased_test_parent->id);
+            })->first();
+
+            if ($existing_participant_based_on_purchased_test !== null) {
+                return 'Partisipan sudah terdaftar, silahkan tambah peserta baru.';
+            }
+
+            $existing_participant->purchasedTests()->attach($purchased_test_parent->id, [
+                'user_id' => $existing_participant->id,
+                'voucher_code' => $this->randomizeService->setVoucherCode(),
+                'voucher_status' => 'active',
+                'subtests' => $purchased_test_parent->subtests,
+                'start_date' => $purchased_test_parent->start_date,
+                'end_date' => $purchased_test_parent->end_date,
+                'created_by' => $purchased_test_parent->created_by,
+            ]);
+
+            $all_participants[] = (object)[
+                'id' => $existing_participant->app_id,
+                'name' => $existing_participant->name,
+                'email' => $existing_participant->email,
+                'gender' => $existing_participant->gender,
+                'birthdate' => $existing_participant->birthdate,
+                'voucher_code' => $existing_participant->purchasedTests->first()->pivot->voucher_code,
+                'voucher_status' => $existing_participant->purchasedTests->first()->pivot->voucher_status,
+                'user_test_id' => $existing_participant->purchasedTests->first()->pivot->app_id,
+            ];
+        }
+
+        return $all_participants;
+    }
+
+    public function updateParticipant(string $id, UpdateParticipantTest $form)
+    {
+        $administrator = Auth::user()->name;
+
+        $participant_guest = ParticipantTest::whereCuid($id)->first();
+        $existing_participant = User::whereCuid($id)->first();
+
+        if ($existing_participant !== null) {
+            try {
+                $existing_participant->name = $form->name;
+                $existing_participant->email = $form->email;
+                $existing_participant->birthdate = $form->birthdate;
+                $existing_participant->gender = $this->userPermissionService->setGender($form);
+                if ($existing_participant->isDirty('email')) {
+                    $existing_participant->email_verified_at = null;
+                }
+                $existing_participant->updated_by = $administrator;
+                $existing_participant->save();
+            } catch (\Throwable $th) {
+                $error_message = $th->getMessage();
+                return $error_message;
+            }
+        }
+
+        if ($participant_guest !== null) {
+            try {
+                $participant_guest->name = $form->name;
+                $participant_guest->email = $form->email;
+                $participant_guest->birthdate = $form->birthdate;
+                $participant_guest->gender = $form->gender;
+                $participant_guest->updated_by = $administrator;
+                $participant_guest->save();
+            } catch (\Throwable $th) {
+                $error_message = $th->getMessage();
+                return $error_message;
+            }
+        }
+
+        return 'Updated Successfully';
     }
 
     public function getAllStaffInCompany()

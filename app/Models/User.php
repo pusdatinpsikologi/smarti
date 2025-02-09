@@ -121,7 +121,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(PurchasedTest::class, 'purchased_test_users')
             ->using(PurchasedTestUser::class)
-            ->withPivot('start_date', 'end_date', 'subtests')
+            ->withPivot('app_id', 'start_date', 'end_date', 'subtests', 'voucher_code', 'voucher_status')
             ->withTimestamps();
     }
 
