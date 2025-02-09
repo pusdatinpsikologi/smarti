@@ -14,10 +14,15 @@ new #[Layout('layouts.profile')] class extends Component {
 
     public function mount()
     {
+        $existing_birthdate = auth()->user()->birthdate;
+        $birthdate_object = new DateTime($existing_birthdate);
+
+        $existing_gender = auth()->user()->gender;
+
         $this->step = 1;
         $this->form->birthplace = '';
-        $this->form->birthdate = date('Y-m-d');
-        $this->form->gender = 'pria';
+        $this->form->birthdate = $existing_birthdate === null ? date('Y-m-d') : $birthdate_object->format('Y-m-d');
+        $this->form->gender = $existing_gender ?? 'pria';
         $this->form->education = 'SD';
         $this->form->major = '';
         $this->form->address = '';
