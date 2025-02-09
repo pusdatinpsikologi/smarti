@@ -153,10 +153,10 @@ new #[Layout('layouts.app')] class extends Component {
         </p>
         <input
             type="text"
-            name="price"
-            id="price"
+            name="category_name"
+            id="category_name"
             autocomplete="off"
-            class="texts-gray-500 w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+            class="w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-gray-500 shadow-text-input"
             wire:model="categoryName"
         />
         <x-forms.input-error class="mt-2" :messages="$errors->get('categoryName')" />
@@ -176,7 +176,7 @@ new #[Layout('layouts.app')] class extends Component {
             @foreach ($this->test_components as $index => $component)
                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                     <div class="relative flex h-full flex-1 items-center">
-                        <p class="text-[15px] font-medium text-secondary-gray">{{ $component->name }}</p>
+                        <p class="text-[15px] text-sm font-medium text-secondary-gray">{{ $component->name }}</p>
                         <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
                     </div>
                     <x-icon-eye class="text-[#1F2937]" />
@@ -204,24 +204,24 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     </div>
-    <div class="mb-[182px]">
+
+    <div class="my-2 flex gap-2">
         <x-buttons.primary-button
             type="button"
             :disabled="false"
             wire:click="save"
-            class="mr-[10px] w-fit rounded-md bg-blue-ui px-2 py-2 text-[15px] font-semibold text-white"
+            class="transition-300 mr-[10px] w-fit rounded-md bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
         >
-            Simpan Kategori Tes
+            {{ __('Simpan Kategori Tes') }}
         </x-buttons.primary-button>
 
-        <a href="/tests">
-            <x-buttons.primary-button
-                type="button"
-                :disabled="false"
-                class="w-fit rounded-md border-none bg-transparent px-2 py-2 text-[15px] font-semibold text-secondary-gray hover:bg-transparent"
-            >
-                Batal
-            </x-buttons.primary-button>
-        </a>
+        <x-buttons.primary-button
+            type="button"
+            :disabled="false"
+            wire:click="backToPreviousPage"
+            class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+        >
+            Batal
+        </x-buttons.primary-button>
     </div>
 </div>

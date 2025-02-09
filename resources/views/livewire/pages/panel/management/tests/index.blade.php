@@ -222,6 +222,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isConfirmationModalOpen = true;
     }
 
+    public function goToTestComponentEditPage($id)
+    {
+        $this->redirectRoute('tests/components/{id}/edit', $id, navigate: true);
+    }
+
     #[On('confirm')]
     public function confirm(bool $close, $data)
     {
@@ -353,15 +358,19 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
                             <x-icon-puzzle class="h-6 w-6" />
                         </div>
-                        <div
-                            class="flex h-full w-full cursor-pointer items-center p-5 hover:bg-[#FFFEF7]"
-                            x-on:click="isCollapsed = ! isCollapsed"
-                        >
-                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">{{ $category->name }}</p>
+                        <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                            <div class="flex gap-3">
+                                <p class="flex-1 text-sm font-semibold text-[#1F2937]">{{ $category->name }}</p>
+                                <x-icon-pencil-line
+                                    class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                    wire:click="goToTestComponentEditPage('{{ $category->id }}')"
+                                />
+                            </div>
                             <div class="flex items-center">
                                 <x-icon-list-line class="mr-2" />
                                 <p class="mr-10 text-sm">{{ $category->total_component }} Komponen</p>
                                 <div
+                                    x-on:click="isCollapsed = ! isCollapsed"
                                     class="transition-transform duration-500 ease-in-out"
                                     :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"
                                 >
@@ -383,24 +392,13 @@ new #[Layout('layouts.app')] class extends Component {
                             @foreach ($category->components as $component)
                                 <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $component->id }}">
                                     <div class="relative flex h-full flex-1 items-center">
-                                        <p class="text-[15px] font-medium text-secondary-gray">
+                                        <p class="text-sm font-medium text-secondary-gray">
                                             {{ $component->name }}
                                         </p>
                                         <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
                                     </div>
-                                    <x-icon-eye class="text-[#1F2937]" />
-                                    <x-icon-trash-2 class="text-solid-red" />
                                 </div>
                             @endforeach
-
-                            <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
-                                <div class="flex-1" x-data="{ isDropdownOpen: false }"></div>
-                                <x-icon-eye class="text-[#1F2937]" />
-                                <x-icon-plus
-                                    class="{{ $this->selected_test_component->name === 'Pilih Komponen' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
-                                    wire:click="addComponent"
-                                />
-                            </div>
                         </div>
                     </div>
                 </div>

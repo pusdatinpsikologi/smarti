@@ -32,6 +32,51 @@ class TestCategoryService
         return $newTestCategory;
     }
 
+    public function getSingleTestCategory($id)
+    {
+        $test_category_query = TestCategory::with('testComponents')->where('app_id', $id)->first();
+
+        $test_category_metadata = (object) [
+            'id' => $test_category_query->app_id,
+            'name' => $test_category_query->name,
+            'components' => collect($test_category_query->testComponents)
+                ->transform(
+                    fn($component) => (object) [
+                        'id' => $component->app_id,
+                        'name' => $component->name,
+                        'type' => 'test-category-component',
+                    ]
+                )
+                ->all(),
+            'total_component' => $test_category_query->testComponents->count(),
+        ];
+
+        return $test_category_metadata;
+    }
+
+    public function editTestCategory(string $id, CreateTestCategory $formData)
+    {
+        $administrator = Auth::user();
+
+        $newTestCategory = TestCategory::whereCuid($id)->first();
+        $newTestCategory->name = $formData->categoryName;
+        $newTestCategory->created_by = $administrator->email;
+        $newTestCategory->updated_by = $administrator->email;
+        $newTestCategory->save();
+
+        $testComponents = array_map(function ($component) {
+            $test_component = TestComponent::whereCuid($component->id)->firstOrFail();
+            return $test_component->id;
+        }, $formData->testComponents);
+
+        $newTestCategory->testComponents()->syncWithPivotValues(
+            $testComponents,
+            ['created_by' => $administrator->email, 'updated_by' => $administrator->email]
+        );
+
+        return $newTestCategory;
+    }
+
     public function getAllTestCategory($offset, $query_params = null)
     {
         $test_category_query = TestCategory::with('testComponents')

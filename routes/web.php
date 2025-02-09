@@ -269,6 +269,10 @@ Route::middleware('auth')->group(function () {
             'tests/components/add'
         );
 
+        Volt::route('tests/components/{id}/edit', 'pages.panel.management.tests.components.edit')->name(
+            'tests/components/{id}/edit'
+        );
+
         Volt::route('tests/{id}/detail', 'pages.panel.management.tests.detail')->name('tests/{id}/detail');
         Volt::route('livechat', 'pages.panel.management.livechat')->name('livechat');
     });
