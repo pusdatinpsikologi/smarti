@@ -232,11 +232,13 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($close && $this->test_status == 'activated') {
             $this->testService->deactivateTestById($data);
+            $this->dispatch('show-toast-success', title: 'Aktivasi Tes', description: 'Test berhasil dinonaktifkan!');
             $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
         if ($close && $this->test_status == 'deactivated') {
             $this->testService->activateTestById($data);
+            $this->dispatch('show-toast-success', title: 'Aktivasi Tes', description: 'Test berhasil diaktifkan!');
             $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
@@ -291,6 +293,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected === 'test')
+        <x-toast-success />
         <div class="flex flex-wrap gap-6 px-8">
             @foreach ($this->list_of_test->tests as $test)
                 <div

@@ -901,14 +901,6 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <p class="text-sm font-medium">0 menit</p>
                                             </div>
                                         </div>
-                                        <div class="flex flex-1 items-end">
-                                            <button
-                                                type="button"
-                                                class="rounded-lg bg-[#DBEAFE] px-[16px] py-[14px] text-[15px] font-semibold text-blue-ui"
-                                            >
-                                                Detail Subtest
-                                            </button>
-                                        </div>
                                     </div>
                                 @endif
                             </div>

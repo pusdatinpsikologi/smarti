@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTO\Tests\CreateTest;
 use App\DTO\Tests\UpdateTest;
+use App\Models\ScheduledTest;
 use App\Models\Subtest;
 use App\Models\Test;
 use App\Models\TestCategory;
@@ -181,11 +182,30 @@ class TestService
         ];
     }
 
+
+    public function toggleTestPackageStatus(string $test_id, string $status)
+    {
+        $list_scheduled_test_associate_with_test = ScheduledTest::with('testPackages')
+            ->whereHas('tests', function ($query) use ($test_id) {
+                $query->where('tests.id', $test_id);
+            })->get();
+
+        if ($list_scheduled_test_associate_with_test->isNotEmpty()) {
+            foreach ($list_scheduled_test_associate_with_test as $scheduled_test) {
+                if ($scheduled_test->testPackages->isNotEmpty()) {
+                    $scheduled_test->testPackages()->first()->update(['status' => $status]);
+                }
+            }
+        }
+    }
+
     public function deactivateTestById($id)
     {
         $test = Test::whereCuid($id)->first();
         $test->status = 'deactivated';
         $test->save();
+
+        $this->toggleTestPackageStatus($test->id, 'deactivated');
 
         return $test->status;
     }
@@ -195,6 +215,8 @@ class TestService
         $test = Test::whereCuid($id)->first();
         $test->status = 'activated';
         $test->save();
+
+        $this->toggleTestPackageStatus($test->id, 'active');
 
         return $test->status;
     }

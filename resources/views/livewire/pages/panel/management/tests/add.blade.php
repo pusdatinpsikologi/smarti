@@ -26,7 +26,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_component;
     public $list_of_measuring_instrument;
     public $component_id;
-    public $testComponentID;
     public array $list_of_test_component = [];
 
     public $test_type;
@@ -357,9 +356,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->component_id = (int) $index;
 
-        $this->testComponentID = $this->list_of_component[$this->component_id]->id;
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID);
-        $this->list_of_test_component = $this->testComponentService->getAllTestComponent($this->testComponentID);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+        $this->list_of_test_component = $this->testComponentService->getAllTestComponent($this->component_id);
 
         if ($source) {
             $this->$source = ! $this->$source;
@@ -373,7 +371,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function searchSubtest($query)
     {
         $this->queryParamSubtest = $query;
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID, $query);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id, $query);
     }
 
     public function selectSubtest($subtest)
@@ -483,13 +481,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         $new_subtest = new CreateSubtest(
             $this->subtest_name,
-            $this->testComponentID,
+            $this->component_id,
             $this->getMeasuringInstrumentID(),
             $subtest_settings,
         );
 
         $this->subtestService->createSubtest($new_subtest);
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->testComponentID);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
         $this->addSubtestModal = false;
         $this->selectSubtestModal = true;
@@ -788,11 +786,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     @endif
 
                                     @if (empty($component->subtest))
-                                        <div class="transition-300 p-2 hover:rounded-full hover:bg-blue-300">
-                                            <x-icon-plus
-                                                class="transition-300 h-6 w-6 cursor-pointer text-[#1F2937]"
-                                                wire:click="modalHandler('selectSubtestModal', false, '{{ $index }}')"
-                                            />
+                                        <div
+                                            class="transition-300 p-2 hover:rounded-full hover:bg-blue-300"
+                                            wire:click="modalHandler('selectSubtestModal', false, '{{ $component->id }}')"
+                                        >
+                                            <x-icon-plus class="transition-300 h-6 w-6 cursor-pointer text-[#1F2937]" />
                                         </div>
                                     @endif
                                 </div>
@@ -854,14 +852,6 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <p class="text-sm font-medium">0 menit</p>
                                             </div>
                                         </div>
-                                        <div class="flex flex-1 items-end">
-                                            <button
-                                                type="button"
-                                                class="rounded-lg bg-[#DBEAFE] px-[16px] py-[14px] text-[15px] font-semibold text-blue-ui"
-                                            >
-                                                Detail Subtest
-                                            </button>
-                                        </div>
                                     </div>
                                 @endif
                             </div>
@@ -910,7 +900,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 type="button"
                                 :disabled="false"
                                 class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                                wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
+                                wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
                             >
                                 Tambah Subtes
                             </x-buttons.primary-button>
@@ -1011,7 +1001,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->addSubtestModal)
             <div
                 class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30"
-                wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal')"
+                wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
             >
                 <div
                     class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"

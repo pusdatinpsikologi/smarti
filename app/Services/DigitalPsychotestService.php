@@ -50,14 +50,13 @@ class DigitalPsychotestService
             ->orderBy('updated_at', 'desc')
             ->get();
 
-
         if ($scheduled_test->isNotEmpty()) {
             $list_scheduled_test = [];
 
             foreach ($scheduled_test->all() as $item) {
                 $test_package_parent = $item->testPackages;
 
-                if ($test_package_parent->isNotEmpty()) {
+                if ($test_package_parent->isNotEmpty() && $test_package_parent->first()->status === 'active') {
                     $test_package =  $item->testPackages->first()->users->filter(function ($user) use ($userId) {
                         return $user->id == $userId;
                     })->values()->first();
@@ -87,20 +86,22 @@ class DigitalPsychotestService
                         return $user->id == $userId;
                     })->values()->first();
 
-                    $list_scheduled_test[] = (object) [
-                        'id' => $user_scheduled_test->pivot->app_id,
-                        'scheduled_parent_test_id' => $item->app_id,
-                        'name' => $item->tests->pluck('name')->first(),
-                        'thumbnail' => $item->tests->pluck('thumbnail')->first(),
-                        'description' => $item->tests->pluck('description')->first(),
-                        'is_favorite' => $user_scheduled_test->pivot->is_favorite,
-                        'start_time' => $item->start_date,
-                        'end_time' => $item->end_date,
-                        'shift' => $item->shift,
-                        'price' => $item->basic_price,
-                        'price_category' => $item->pricing_category,
-                        'is_package' => false
-                    ];
+                    if ($item->tests->first()->status === 'activated') {
+                        $list_scheduled_test[] = (object) [
+                            'id' => $user_scheduled_test->pivot->app_id,
+                            'scheduled_parent_test_id' => $item->app_id,
+                            'name' => $item->tests->pluck('name')->first(),
+                            'thumbnail' => $item->tests->pluck('thumbnail')->first(),
+                            'description' => $item->tests->pluck('description')->first(),
+                            'is_favorite' => $user_scheduled_test->pivot->is_favorite,
+                            'start_time' => $item->start_date,
+                            'end_time' => $item->end_date,
+                            'shift' => $item->shift,
+                            'price' => $item->basic_price,
+                            'price_category' => $item->pricing_category,
+                            'is_package' => false
+                        ];
+                    }
                 }
             }
 

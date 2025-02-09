@@ -10,7 +10,6 @@ use Livewire\Component;
 
 class ChatDrawerParticipant extends Component
 {
-
     private $chatServices;
 
     public $messages;
@@ -49,7 +48,7 @@ class ChatDrawerParticipant extends Component
     {
         $this->sender_id = $event['user']['id'];
         $this->chat_id = $event['id'];
-        $this->all_messages = $this->chatServices->getChatMessages();
+        $this->all_messages = $this->chatServices->getChatMessages($this->participant_id);
 
         if ($this->isOpenDrawer === false) {
             $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin($this->participant_id);

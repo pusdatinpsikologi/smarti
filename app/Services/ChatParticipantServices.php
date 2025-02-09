@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Events\ChatParticipantRead;
 use App\Models\ConversationParticipantTest;
+use App\Models\ParticipantTest;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -110,9 +111,15 @@ class ChatParticipantServices
 
     public function getChatMessages($participant_id)
     {
+        $participant_app_id = ParticipantTest::where('id', $participant_id)->first()->app_id;
+
         $chats = ConversationParticipantTest::with(['sender', 'receiver'])
-            ->where('sender_id', $participant_id)
-            ->orWhere('receiver_id', $participant_id)
+            ->whereHas('sender', function ($query) use ($participant_app_id) {
+                $query->where('app_id', $participant_app_id);
+            })
+            ->orWhereHas('receiver', function ($query) use ($participant_app_id) {
+                $query->where('app_id', $participant_app_id);
+            })
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -120,7 +127,9 @@ class ChatParticipantServices
             return (object)[
                 'id' => $chat->id,
                 'sender_id' => $chat->sender->id,
+                'sender_app_id' => $chat->sender->app_id,
                 'receiver_id' => $chat->receiver->id,
+                'receiver_app_id' => $chat->receiver->app_id,
                 'sender_name' => $chat->sender->name,
                 'message' => $chat->message,
                 'status' => $chat->status,
@@ -133,9 +142,15 @@ class ChatParticipantServices
 
     public function getChatMessagesFromParticipant(int $user_id)
     {
+        $participant_app_id = ParticipantTest::where('id', $user_id)->first()->app_id;
+
         $chats = ConversationParticipantTest::with(['sender', 'receiver'])
-            ->where('sender_id', $user_id)
-            ->orWhere('receiver_id', $user_id)
+            ->whereHas('sender', function ($query) use ($participant_app_id) {
+                $query->where('app_id', $participant_app_id);
+            })
+            ->orWhereHas('receiver', function ($query) use ($participant_app_id) {
+                $query->where('app_id', $participant_app_id);
+            })
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -143,7 +158,9 @@ class ChatParticipantServices
             return (object)[
                 'id' => $chat->id,
                 'sender_id' => $chat->sender->id,
+                'sender_app_id' => $chat->sender->app_id,
                 'receiver_id' => $chat->receiver->id,
+                'receiver_app_id' => $chat->receiver->app_id,
                 'sender_name' => $chat->sender->name,
                 'message' => $chat->message,
                 'status' => $chat->status,

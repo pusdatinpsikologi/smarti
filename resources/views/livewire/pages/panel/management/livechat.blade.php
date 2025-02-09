@@ -6,7 +6,9 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use App\Events\ChatDelivered;
+use App\Events\ChatParticipantDelivered;
 use App\Events\ChatRead;
+use App\Events\ChatParticipantRead;
 use App\Services\ChatServices;
 use App\Services\ChatParticipantServices;
 use App\Events\NewChat;
@@ -48,22 +50,30 @@ new #[Layout('layouts.app')] class extends Component {
             'type' => $participant_type,
         ];
 
+        $this->participant_chats = $this->chatServices->getAllParticipantChats();
+
         if ($this->selected_participant->type === 'guest') {
             $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant($participant_id);
+            $this->chatParticipantServices->readAllChatMessagesFromParticipant($participant_id);
+
+            if ($this->chat_id !== null) {
+                $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId(
+                    $this->chat_id,
+                    $this->selected_participant->id,
+                );
+            }
         }
 
         if ($this->selected_participant->type !== 'guest') {
             $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($participant_id);
-        }
+            $this->chatServices->readAllChatMessagesFromParticipant($participant_id);
 
-        $this->chatServices->readAllChatMessagesFromParticipant($participant_id);
-        $this->participant_chats = $this->chatServices->getAllParticipantChats();
-
-        if ($this->chat_id !== null) {
-            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId(
-                $this->chat_id,
-                $this->selected_participant->id,
-            );
+            if ($this->chat_id !== null) {
+                $this->chatServices->updateChatStatusFromDeliveredToReadByChatId(
+                    $this->chat_id,
+                    $this->selected_participant->id,
+                );
+            }
         }
     }
 
@@ -78,7 +88,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function chatFromAdminToParticipantGuest($event)
     {
         $updated_chat_status = $this->chatParticipantServices->updateChatStatusFromSentToDelivered($event['id']);
-        broadcast(new ChatDelivered($updated_chat_status));
+        broadcast(new ChatParticipantDelivered($updated_chat_status));
     }
 
     #[On('echo:chat,ChatDelivered')]
@@ -228,6 +238,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->all_messages->isNotEmpty())
                             @foreach ($this->all_messages as $item)
+                                @dump($item)
                                 @php
                                     $isAdmin = auth()->id() !== $item->sender_id;
                                 @endphp

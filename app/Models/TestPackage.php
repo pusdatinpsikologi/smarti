@@ -18,7 +18,7 @@ class TestPackage extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['name', 'description', 'thumbnail', 'price', 'created_by', 'updated_by'];
+    protected $fillable = ['name', 'description', 'thumbnail', 'price', 'created_by', 'updated_by', 'status'];
 
     public function scheduledTests(): BelongsToMany
     {
