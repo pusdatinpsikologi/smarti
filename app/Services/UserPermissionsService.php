@@ -120,6 +120,7 @@ class UserPermissionsService
             Permission::findByName('view-access'),
             Permission::findByName('view-invoices'),
             Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-livechat'),
         ];
 
         foreach ($permissions as $permission) {
@@ -142,6 +143,7 @@ class UserPermissionsService
             Permission::findByName('view-access'),
             Permission::findByName('view-invoices'),
             Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-livechat'),
         ];
 
         foreach ($permissions as $permission) {
@@ -163,6 +165,7 @@ class UserPermissionsService
             Permission::findByName('view-projects'),
             Permission::findByName('view-invoices'),
             Permission::findByName('view-monitoring-test'),
+            Permission::findByName('view-livechat'),
         ];
 
         foreach ($permissions as $permission) {

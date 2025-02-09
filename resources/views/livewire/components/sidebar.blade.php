@@ -135,7 +135,7 @@
             @endcan
         </div>
 
-        @canany(['view-question-bank', 'view-tests', 'view-projects', 'view-access'])
+        @canany(['view-question-bank', 'view-tests', 'view-projects', 'view-access', 'view-livechat'])
             <div id="manajement-section">
                 <div class="px-10">
                     <span class="text-sm font-bold text-white">
@@ -195,7 +195,7 @@
                     </x-navigations.sidebar-link>
                 @endcan
 
-                @can('view-access')
+                @can('view-livechat')
                     <x-navigations.sidebar-link
                         :href="route('livechat')"
                         wire:navigate
