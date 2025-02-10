@@ -392,12 +392,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function selectAllParticipant()
     {
-        $checkedAll = ! in_array(false, $this->list_participant);
+        $all_active = array_filter($this->participant_data, function ($item) {
+            return $item->voucher_status === 'active';
+        });
 
-        if ($checkedAll) {
-            $this->list_participant = array_fill(0, count($this->list_participant), false);
-        } else {
-            $this->list_participant = array_fill(0, count($this->list_participant), true);
+        $isAllSelected = count($all_active) === count(array_filter($this->list_participant));
+
+        foreach ($all_active as $key => $item) {
+            $this->list_participant[$key] = ! $isAllSelected;
         }
     }
 
@@ -668,6 +670,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isDeleteConfirmationModalOpen = true;
     }
 
+    public function checkIfAllVoucherStatusIsActive($array)
+    {
+        return array_reduce(
+            $array,
+            function ($carry, $item) {
+                return $carry && $item->voucher_status === 'active';
+            },
+            true,
+        );
+    }
+
     public function sendTestInvitation()
     {
         $selected_participant = [];
@@ -932,11 +945,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 <input
                                     id="check-all"
                                     type="checkbox"
+                                    {{ $this->checkIfAllVoucherStatusIsActive($this->participant_data) ? '' : 'disabled' }}
                                     class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="
-                                        ! list_participant.includes(false) ||
-                                            (list_participant.includes(true) && list_participant.includes(false))
-                                    "
+                                    x-bind:checked="list_participant.includes(true)"
                                     wire:input="selectAllParticipant"
                                 />
                                 <x-icon-minus
