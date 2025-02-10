@@ -200,7 +200,7 @@ class VoucherService
                         $purchased_test_parent->end_date,
                         $purchased_test_parent->shift,
                         $company_name,
-                        url('/login'),
+                        url('/my-test'),
                         $participant->voucher_code
                     )
                 );
