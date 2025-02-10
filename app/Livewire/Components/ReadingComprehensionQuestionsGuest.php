@@ -145,7 +145,7 @@ class ReadingComprehensionQuestionsGuest extends Component
             }
         }
 
-        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
+        $updated_subtest = $this->intelligenceTestGuestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
