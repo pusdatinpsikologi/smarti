@@ -11,9 +11,7 @@ class SubtestService
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function createSubtest(CreateSubtest $formData)
     {
@@ -45,7 +43,7 @@ class SubtestService
 
     public function getAllSubtest($component_id = null, $query_params = null)
     {
-        $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories'])
+        $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories', 'measuringInstruments.questions'])
             ->whereHas('testComponents', function ($query) use ($query_params, $component_id) {
                 $query->where('test_component_id', $component_id);
 
@@ -74,7 +72,13 @@ class SubtestService
                     'measuring_instrument' => $subtest->measuringInstruments
                         ->transform(
                             fn($measuringInstrument) => (object) [
-                                'name' => $measuringInstrument->name,
+                                'id' => $measuringInstrument->app_id,
+                                'name' => $measuringInstrument->name . ' ' . '(' . $measuringInstrument->code . ')',
+                                'question_category' => $measuringInstrument->questionCategories->type->value,
+                                'total_questions' => $measuringInstrument->questions->count(),
+                                'total_easy_questions' => $measuringInstrument->questions->where('level', 'Easy')->count(),
+                                'total_medium_questions' => $measuringInstrument->questions->where('level', 'Medium')->count(),
+                                'total_hard_questions' => $measuringInstrument->questions->where('level', 'Hard')->count(),
                                 'type' => $measuringInstrument->questionCategories->type->value,
                             ]
                         )
@@ -84,5 +88,16 @@ class SubtestService
             ->all();
 
         return $subtests;
+    }
+
+    public function deleteSubtest($subtest_id)
+    {
+        $subtest = Subtest::with(['measuringInstruments', 'tests'])->whereCuid($subtest_id)->first();
+
+        $subtest->measuringInstruments()->detach();
+        $subtest->tests()->detach();
+        $subtest->delete();
+
+        return $subtest;
     }
 }
