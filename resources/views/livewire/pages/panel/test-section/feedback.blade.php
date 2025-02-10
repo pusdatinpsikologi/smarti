@@ -20,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $rating = 0;
     public $technical_problems = [];
     public $feedback;
+    public $purchased_test_id;
 
     public array $technical_problem_lists = [];
     public $addition_technical_problems = null;
@@ -41,6 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->test = $this->testServices->getTestFeedbackById($id);
         $this->feedback = $this->testFeedbackService->get($id);
+        $this->purchased_test_id = $id;
 
         if ($this->feedback !== null) {
             $this->getInitialValueForFeedbackComponent($this->feedback);
@@ -117,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->addition_technical_problems,
         );
 
-        $this->testFeedbackService->create($this->test->id, $feedback);
+        $this->testFeedbackService->create($this->purchased_test_id, $feedback);
         $this->feedbackModalState = true;
     }
 

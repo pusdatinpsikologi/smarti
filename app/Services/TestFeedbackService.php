@@ -63,13 +63,14 @@ class TestFeedbackService
             $purchased_test = $purchased_test_query->users->first();
         }
 
+
         if ($purchased_test !== null) {
             return (object) [
-                'id' => $purchased_test->pivot->testFeedback->app_id,
-                'test_instruction_rating' => $purchased_test->pivot->testFeedback->test_instruction_rating,
-                'is_have_technical_problems' => $purchased_test->pivot->testFeedback->is_have_technical_problems,
-                'technical_problems' => $purchased_test->pivot->testFeedback->technical_problems,
-                'addition_technical_problems' => $purchased_test->pivot->testFeedback->addition_technical_problems,
+                'id' => $purchased_test->pivot->testFeedback?->app_id,
+                'test_instruction_rating' => $purchased_test->pivot->testFeedback?->test_instruction_rating,
+                'is_have_technical_problems' => $purchased_test->pivot->testFeedback?->is_have_technical_problems,
+                'technical_problems' => $purchased_test->pivot->testFeedback?->technical_problems,
+                'addition_technical_problems' => $purchased_test->pivot->testFeedback?->addition_technical_problems,
             ];
         }
 
