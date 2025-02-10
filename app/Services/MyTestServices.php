@@ -99,8 +99,8 @@ class MyTestServices
                 'shift' => $purchased_test->shift,
                 'status' => $purchased_test_user->pivot->status,
                 'duration' => $purchased_test->duration,
-                'feedback_status' => $purchased_test_user->pivot->testFeedback ? 'reviewed' : 'unreviewed',
-                'is_favorite' => $scheduled_test_user->pivot->is_favorite,
+                'feedback_status' => $purchased_test_user?->pivot->testFeedback ? 'reviewed' : 'unreviewed',
+                'is_favorite' => $scheduled_test_user?->pivot->is_favorite,
             ];
         })->all();
 

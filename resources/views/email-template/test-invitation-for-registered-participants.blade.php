@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <x-metadata.meta />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-        <x-metadata.styles />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet" />
+
+        <title>{{ config('app.name', 'SMARTI UI') }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -16,17 +23,17 @@
                 </span>
             </div>
             <div
-                class="flex w-[660px] max-w-[660px] flex-col gap-4 rounded-md bg-white p-8 text-left text-[#718096] shadow-md"
+                class="flex w-[660px] max-w-full flex-col gap-4 rounded-md bg-white p-8 text-left text-[#718096] shadow-md"
             >
-                <p>Email undangan tes untuk jenis tes IQ {{ $test_type }}</p>
+                <p>Email undangan tes untuk jenis tes {{ $test_type }}</p>
                 <p class="text-black-ui">Halo {{ $name }}!,</p>
 
                 <div class="flex flex-col gap-1">
-                    <p>Perusahaan PT {{ $company_name }} mengundang Anda untuk mengikuti Tes</p>
-                    <p>IQ yang akan dilaksanakan pada:</p>
+                    <p>Perusahaan {{ $company_name }} mengundang Anda untuk mengikuti Tes</p>
+                    <p>{{ $test_type }} yang akan dilaksanakan pada:</p>
                     <p>Tanggal: {{ $start_date }}</p>
                     <p>Shift: {{ $shift }}</p>
-                    <p>Jam: {{ $schedule }}</p>
+                    <p>Jam: {{ $time }}</p>
                 </div>
 
                 <div class="flex flex-col gap-1">
@@ -34,14 +41,14 @@
                         Klik
                         <a href="{{ $test_invitation_url }}" class="text-blue-500 hover:underline">disini</a>
                         atau salin link berikut ini di browser
-                        <span>
-                            <a href="{{ $test_invitation_url }}" class="text-blue-500 hover:underline">
-                                {{ $test_invitation_url }}
-                            </a>
-                        </span>
+                    </p>
+                    <p class="break-words">
+                        <a href="{{ $test_invitation_url }}" class="text-blue-500 hover:underline">
+                            {{ $test_invitation_url }}
+                        </a>
                     </p>
 
-                    <p>Berikut adalah nomor ujian Anda : {{ $exam_number }}</p>
+                    <p>Berikut adalah nomor ujian Anda : {{ $voucher_code }}</p>
 
                     <p>Anda hanya dapat mengikuti tes pada jam dan waktu yang ditentukan</p>
                 </div>

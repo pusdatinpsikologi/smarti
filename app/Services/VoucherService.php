@@ -7,6 +7,7 @@ use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
 use App\Models\User;
 use App\Notifications\TestInvitationForGuests;
+use App\Notifications\TestInvitationForRegisteredParticipants;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -186,28 +187,48 @@ class VoucherService
             ->first();
 
         foreach ($participants as $participant) {
-            $selected_participant = ParticipantTest::where('app_id', $participant->id)->first();
+            $existing_participant = User::whereCuid($participant->id)->first();
+            $guest_participant = ParticipantTest::whereCuid($participant->id)->first();
 
-            $selected_participant->notify(
-                new TestInvitationForGuests(
-                    $participant->email,
-                    $participant->name,
-                    $purchased_test_parent->name,
-                    $purchased_test_parent->start_date,
-                    $purchased_test_parent->end_date,
-                    $purchased_test_parent->shift,
-                    $company_name,
-                    url(
-                        'guest/register?test_id=' .
-                            $participant->user_test_id .
-                            '&test_code=' .
-                            $participant->voucher_code
-                    ),
-                    $participant->voucher_code
-                )
-            );
+            if ($existing_participant !== null) {
+                $existing_participant->notify(
+                    new TestInvitationForRegisteredParticipants(
+                        $participant->email,
+                        $participant->name,
+                        $purchased_test_parent->name,
+                        $purchased_test_parent->start_date,
+                        $purchased_test_parent->end_date,
+                        $purchased_test_parent->shift,
+                        $company_name,
+                        url('/login'),
+                        $participant->voucher_code
+                    )
+                );
+                Log::info('Email sent to: ' . $participant->email);
+            }
 
-            Log::info('Email sent to: ' . $participant->email);
+            if ($guest_participant !== null) {
+                $guest_participant->notify(
+                    new TestInvitationForGuests(
+                        $participant->email,
+                        $participant->name,
+                        $purchased_test_parent->name,
+                        $purchased_test_parent->start_date,
+                        $purchased_test_parent->end_date,
+                        $purchased_test_parent->shift,
+                        $company_name,
+                        url(
+                            'guest/register?test_id=' .
+                                $participant->user_test_id .
+                                '&test_code=' .
+                                $participant->voucher_code
+                        ),
+                        $participant->voucher_code
+                    )
+                );
+
+                Log::info('Email sent to: ' . $participant->email);
+            }
         }
 
         return 'Test Invitation Sent!';
