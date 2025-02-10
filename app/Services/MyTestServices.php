@@ -456,7 +456,7 @@ class MyTestServices
                     'id' => $subtest['id'],
                     'name' => $subtest['title'],
                 ];
-            }, $purchased_test_query->participantTests->first()->pivot->subtests);
+            }, $purchased_test_query->participantTests->first()?->pivot->subtests);
         }
 
         if ($filtered_user->isNotEmpty()) {
@@ -465,7 +465,7 @@ class MyTestServices
                     'id' => $subtest['id'],
                     'name' => $subtest['title'],
                 ];
-            }, $purchased_test_query->users->first()->pivot->subtest);
+            }, $purchased_test_query->users->first()?->pivot->subtests);
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
