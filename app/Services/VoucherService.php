@@ -299,15 +299,20 @@ class VoucherService
                 'created_by' => $purchased_test_parent->created_by,
             ]);
 
+
+            $purchased_test_user = $new_participant_test->purchasedTests->filter(function ($purchased_test) use ($purchased_test_parent_id) {
+                return $purchased_test->app_id === $purchased_test_parent_id;
+            });
+
             $all_participants[] = (object)[
                 'id' => $new_participant_test->app_id,
                 'name' => $new_participant_test->name,
                 'email' => $new_participant_test->email,
                 'gender' => $new_participant_test->gender,
                 'birthdate' => $new_participant_test->birthdate,
-                'voucher_code' => $new_participant_test->purchasedTests->first()->pivot->voucher_code,
-                'voucher_status' => $new_participant_test->purchasedTests->first()->pivot->voucher_status,
-                'user_test_id' => $new_participant_test->purchasedTests->first()->pivot->app_id,
+                'voucher_code' => $purchased_test_user->first()->pivot->voucher_code,
+                'voucher_status' => $purchased_test_user->first()->pivot->voucher_status,
+                'user_test_id' => $purchased_test_user->first()->pivot->app_id,
             ];
         }
 
@@ -347,15 +352,19 @@ class VoucherService
                 'created_by' => $purchased_test_parent->created_by,
             ]);
 
+            $purchased_test_user = $existing_participant->purchasedTests->filter(function ($purchased_test) use ($purchased_test_parent_id) {
+                return $purchased_test->app_id === $purchased_test_parent_id;
+            });
+
             $all_participants[] = (object)[
                 'id' => $existing_participant->app_id,
                 'name' => $existing_participant->name,
                 'email' => $existing_participant->email,
                 'gender' => $existing_participant->gender,
                 'birthdate' => $existing_participant->birthdate,
-                'voucher_code' => $existing_participant->purchasedTests->first()->pivot->voucher_code,
-                'voucher_status' => $existing_participant->purchasedTests->first()->pivot->voucher_status,
-                'user_test_id' => $existing_participant->purchasedTests->first()->pivot->app_id,
+                'voucher_code' => $purchased_test_user->first()->pivot->voucher_code,
+                'voucher_status' => $purchased_test_user->first()->pivot->voucher_status,
+                'user_test_id' => $purchased_test_user->first()->pivot->app_id,
             ];
         }
 

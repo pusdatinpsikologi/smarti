@@ -20,6 +20,7 @@
                     'w-auto' => $positive_confirm_text !== 'Ya',
                 ])
                 wire:click="confirm(true)"
+                wire:loading.attr="disabled"
             >
                 {{ $positive_confirm_text }}
             </button>
