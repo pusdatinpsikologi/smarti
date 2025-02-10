@@ -179,7 +179,6 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-[15px] text-sm font-medium text-secondary-gray">{{ $component->name }}</p>
                         <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
                     </div>
-                    <x-icon-eye class="text-[#1F2937]" />
                     <div
                         class="cursor-pointer rounded-full border-solid-red p-2 hover:border hover:bg-soft-red"
                         wire:click="removeComponent({{ $index }})"
@@ -196,7 +195,6 @@ new #[Layout('layouts.app')] class extends Component {
                         :selected_option="$selected_test_component->name"
                     />
                 </div>
-                <x-icon-eye class="text-[#1F2937]" />
                 <x-icon-plus
                     class="{{ $this->selected_test_component->name === 'Pilih Komponen' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
                     wire:click="addComponent"
