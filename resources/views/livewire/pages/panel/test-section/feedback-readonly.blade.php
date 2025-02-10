@@ -134,7 +134,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="w-[316px]">
             <div
                 class="h-[200px] w-full overflow-hidden rounded-lg bg-cover bg-center"
-                style="background-image: url({{ $this->test->thumbnail }})"
+                style="background-image: url('{{ $this->test->thumbnail }}')"
             ></div>
             <div class="w-full space-y-4 p-5">
                 <h3 class="text-base font-semibold text-[#1F2937]">{{ $this->test->name }}</h3>
