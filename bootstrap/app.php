@@ -3,6 +3,7 @@
 use App\Http\Middleware\CheckB2BAdmin;
 use App\Http\Middleware\CheckIfUserLoggedIn;
 use App\Http\Middleware\CheckInvitedUser;
+use App\Http\Middleware\CheckParticipantVoucherStatus;
 use App\Http\Middleware\CheckSubtestIdOnProgress;
 use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'logged-in-user' => CheckIfUserLoggedIn::class,
             'subtest-status' => CheckSubtestStatus::class,
             'subtest-on-progress' => CheckSubtestIdOnProgress::class,
+            'voucher-status' => CheckParticipantVoucherStatus::class,
         ]);
         $middleware->validateCsrfTokens(
             except: ['/api/payment-callback', 'https://online.psikologi.ui.ac.id/api/payment-callback']

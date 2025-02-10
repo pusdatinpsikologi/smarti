@@ -135,7 +135,6 @@ class VoucherService
             ];
         })->all();
 
-
         return (object) [
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
@@ -191,6 +190,10 @@ class VoucherService
             $guest_participant = ParticipantTest::whereCuid($participant->id)->first();
 
             if ($existing_participant !== null) {
+                $existing_participant->purchasedTests()->updateExistingPivot($purchased_test_parent->id, [
+                    'voucher_status' => 'sent',
+                    'updated_by' => Auth::user()->email,
+                ]);
                 $existing_participant->notify(
                     new TestInvitationForRegisteredParticipants(
                         $participant->email,
@@ -208,6 +211,10 @@ class VoucherService
             }
 
             if ($guest_participant !== null) {
+                $guest_participant->purchasedTests()->updateExistingPivot($purchased_test_parent->id, [
+                    'voucher_status' => 'sent',
+                    'updated_by' => Auth::user()->email,
+                ]);
                 $guest_participant->notify(
                     new TestInvitationForGuests(
                         $participant->email,

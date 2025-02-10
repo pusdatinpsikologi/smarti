@@ -651,7 +651,7 @@ new #[Layout('layouts.app')] class extends Component {
                     :withPreview="true"
                     :is_use_exsiting_image="true"
                     :isDisabled="$this->test->status === 'activated' ? true : false"
-                    :existing_image="$test->thumbnail === null? '':$test->thumbnail"
+                    :existing_image="$test->thumbnail === null? '/private/companies/company_default_thumbnail.jpg':$test->thumbnail"
                 />
             </div>
         </div>

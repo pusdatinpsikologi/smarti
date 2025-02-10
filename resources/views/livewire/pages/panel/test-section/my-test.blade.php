@@ -109,6 +109,8 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
+        $this->testService->redeemTest($id);
+
         $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
     }
 

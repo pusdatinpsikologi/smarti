@@ -694,4 +694,17 @@ class MyTestServices
         }
         return true;
     }
+
+    public function redeemTest(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::whereCuid($id)->first();
+
+        if ($purchased_test_user->voucher_status === 'redeemed') {
+            return;
+        }
+
+        $purchased_test_user->voucher_status = 'redeemed';
+        $purchased_test_user->updated_by = Auth::user()->email;
+        $purchased_test_user->save();
+    }
 }

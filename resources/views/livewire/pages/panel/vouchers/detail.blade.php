@@ -702,6 +702,14 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function getVoucherStatus($participant)
+    {
+        if ($participant->voucher_status === 'expired') {
+            return 'Not Redeemed';
+        }
+        return ucfirst($participant->voucher_status);
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -992,7 +1000,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                         x-bind:checked="list_participant[{{ $key }}]"
                                         wire:change="selectParticipantByRowId({{ $key }})"
-                                        {{ $participant->voucher_status === 'redeemed' ? 'disabled' : '' }}
+                                        {{ $participant->voucher_status === 'sent' || $participant->voucher_status === 'redeemed' ? 'disabled' : '' }}
                                     />
                                 </label>
                             </td>
@@ -1024,21 +1032,20 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 @class([
                                     'line-clamp-1 min-w-40 max-w-40 text-center text-sm',
-                                    'text-[#14B8A6]' => $participant->voucher_status === 'active',
-                                    'text-secondary-gray' => $participant->voucher_status === 'redeemed',
+                                    'text-blue-ui' => $participant->voucher_status === 'active',
+                                    'text-medium-red' => $participant->voucher_status === 'expired',
+                                    'text-secondary-gray' => $participant->voucher_status === 'redeemed' || $participant->voucher_status === 'sent',
                                 ])
                             >
-                                {{ $participant->voucher_status === null ? 'Aktif' : ucfirst($participant->voucher_status) }}
+                                {{ $participant->voucher_status === null ? 'Aktif' : $this->getVoucherStatus($participant) }}
                             </td>
                             <td class="line-clamp-1 min-w-24 max-w-24 text-center">
-                                <x-icon-pencil-line
-                                    @class([
-                                        'mx-auto h-5 w-5 text-blue-ui',
-                                        'cursor-not-allowed' => $participant->voucher_status === 'redeemed',
-                                        'cursor-pointer' => $participant->voucher_status !== 'redeemed',
-                                    ])
-                                    wire:click="showModalEditParticipant('{{ json_encode($participant) }}')"
-                                />
+                                @if ($participant->voucher_status === 'active')
+                                    <x-icon-pencil-line
+                                        class="mx-auto h-5 w-5 cursor-pointer text-blue-ui"
+                                        wire:click="showModalEditParticipant('{{ json_encode($participant) }}')"
+                                    />
+                                @endif
                             </td>
                         </tr>
                     @endforeach
