@@ -87,7 +87,7 @@ class NormativeIpsativeSheet implements FromQuery, WithTitle, WithMapping, WithH
 
         return $selected_rows
             ->transform(function ($purchased_test) {
-                $users = $purchased_test->users->all();
+                $users = $purchased_test->users;
                 $participantTests = $purchased_test->participantTests->all();
 
                 $filtered_user = $users->filter(function ($user) {
