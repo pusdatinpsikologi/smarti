@@ -66,9 +66,9 @@ class DimensionSheet implements FromQuery, WithTitle, WithMapping, WithHeadings,
                 $users = $purchased_test->users->all();
                 $participantTests = $purchased_test->participantTests->all();
 
-                $filtered_user = array_filter($users, function ($user) {
-                    return $user->roles->pluck('name')->first() === 'B2C';
-                });
+                $filtered_user = $users->filter(function ($user) {
+                    return $user->roles->pluck('name')->intersect(['B2B User', 'B2C'])->isNotEmpty();
+                })->values()->all();
 
                 $all_participant_collections = collect($filtered_user)->merge($participantTests)->all();
 
