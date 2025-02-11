@@ -17,7 +17,12 @@ class ProjectServices
 {
     public function getAllProjects($query_params = null, $testStatus = null)
     {
+        $administrator_id = Auth::user()->id;
+
         $project_query = Project::with(['companies', 'users', 'scheduledTests.tests'])
+            ->whereHas('users', function ($query) use ($administrator_id) {
+                $query->where('user_id', $administrator_id);
+            })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
