@@ -474,13 +474,15 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
                 $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
                 if (! empty($this->list_of_component)) {
-                    $subtest_target = array_values(
-                        array_filter($this->list_of_component, function ($item) {
-                            return $item->subtest?->id === $this->subtest_id;
-                        }),
-                    )[0];
-                    $subtest_target->subtest = null;
-                    $this->list_of_component = array_values($this->list_of_component);
+                    $subtest_target = array_filter($this->list_of_component, function ($item) {
+                        return $item->subtest?->id === $this->subtest_id;
+                    });
+
+                    if (! empty($subtest_target)) {
+                        $subtest_target_values = array_values($subtest_target);
+                        $subtest_target_values[0]->subtest = null;
+                        $this->list_of_component = array_values($this->list_of_component);
+                    }
                 }
                 $this->isDeleteSubtestModalOpen = false;
             }
@@ -492,6 +494,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function modalHandler($source, $secondSource = false, $index = null)
     {
+        if ($this->test->status === 'activated') {
+            return;
+        }
+
         $this->component_id = (int) $index;
 
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
@@ -572,6 +578,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showModalDeleteSubtestComponent($index)
     {
+        if ($this->test->status === 'activated') {
+            return;
+        }
+
         $this->subtest_component_index = (int) $index;
         $this->isDeleteSubtestComponentModalOpen = true;
     }
@@ -852,7 +862,6 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex w-full flex-col gap-y-10 overflow-y-auto scroll-smooth p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-
     <x-toast-success />
     <div class="flex flex-col gap-10">
         <div class="flex w-full flex-col gap-2">
@@ -1089,14 +1098,22 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <p class="text-lg font-semibold">{{ $component->subtest->title }}</p>
                                             </div>
                                             <div class="flex gap-x-5">
-                                                <div class="cursor-pointer">
+                                                <div
+                                                    @class([
+                                                        'cursor-not-allowed' => $this->test->status === 'activated',
+                                                        'cursor-pointer' => $this->test->status === 'deactivated',
+                                                    ])
+                                                >
                                                     <x-icon-trash-2
                                                         class="text-solid-red"
                                                         wire:click="showModalDeleteSubtestComponent('{{$index}}')"
                                                     />
                                                 </div>
                                                 <div
-                                                    class="cursor-pointer"
+                                                    @class([
+                                                        'cursor-not-allowed' => $this->test->status === 'activated',
+                                                        'cursor-pointer' => $this->test->status === 'deactivated',
+                                                    ])
                                                     wire:click="modalHandler('selectSubtestModal', false, '{{ $component->id }}')"
                                                 >
                                                     <x-icon-pencil-line class="h-5 w-5 text-[#1F2937]" />

@@ -480,13 +480,15 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
                 $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
                 if (! empty($this->list_of_component)) {
-                    $subtest_target = array_values(
-                        array_filter($this->list_of_component, function ($item) {
-                            return $item->subtest?->id === $this->subtest_id;
-                        }),
-                    )[0];
-                    $subtest_target->subtest = null;
-                    $this->list_of_component = array_values($this->list_of_component);
+                    $subtest_target = array_filter($this->list_of_component, function ($item) {
+                        return $item->subtest?->id === $this->subtest_id;
+                    });
+
+                    if (! empty($subtest_target)) {
+                        $subtest_target_values = array_values($subtest_target);
+                        $subtest_target_values[0]->subtest = null;
+                        $this->list_of_component = array_values($this->list_of_component);
+                    }
                 }
                 $this->isDeleteSubtestModalOpen = false;
             }

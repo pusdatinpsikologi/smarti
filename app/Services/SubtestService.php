@@ -96,11 +96,12 @@ class SubtestService
     {
         $subtest = Subtest::with(['measuringInstruments', 'tests'])->whereCuid($subtest_id)->first();
 
-        $subtest->measuringInstruments()->detach();
-        $subtest->tests()->detach();
-        $subtest->delete();
-
-        return $subtest;
+        if ($subtest !== null) {
+            $subtest->measuringInstruments()->detach();
+            $subtest->tests()->detach();
+            $subtest->delete();
+            return $subtest;
+        }
     }
 
 
