@@ -16,9 +16,8 @@ class Settings
         public int $number_of_points,
         public int $score_maximum,
         public int $duration,
-        public int $number_of_easy_questions,
-        public int $number_of_medium_questions,
-        public int $number_of_hard_questions
-    ) {
-    }
+        public ?int $number_of_easy_questions,
+        public ?int $number_of_medium_questions,
+        public ?int $number_of_hard_questions
+    ) {}
 }

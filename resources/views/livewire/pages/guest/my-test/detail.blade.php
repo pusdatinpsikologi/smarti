@@ -68,7 +68,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
             <ul class="flex flex-col">
                 @foreach ($this->listOfSubtest as $item)
-                    <li class="!my-0 inline-flex items-center gap-x-2 text-nowrap border-b px-4 py-2">
+                    <li class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm">
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                         {{ $item->name }}
                     </li>

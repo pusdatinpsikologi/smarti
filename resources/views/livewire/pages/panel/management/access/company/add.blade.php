@@ -13,6 +13,10 @@ new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
     public $list_of_companies;
     private $companyService;
+    public $isConfirmationModalOpen = false;
+    public $confirmation_message = '';
+    public $isPractitioner = false;
+
     protected $listeners = ['uploadedImageTemporary' => 'handleUploadedImage'];
 
     public $image;
@@ -48,6 +52,25 @@ new #[Layout('layouts.app')] class extends Component {
         $this->image = $thumbnail;
     }
 
+    public function showModalConfirmation()
+    {
+        $this->confirmation_message = 'Apakah Anda ingin menambahkan perusahaan ini sebagai praktisi?';
+        $this->isConfirmationModalOpen = true;
+    }
+
+    #[On('confirm')]
+    public function confirm(bool $close)
+    {
+        $this->isPractitioner = false;
+
+        if ($close) {
+            $this->isPractitioner = true;
+            $this->addNewCompany();
+        }
+
+        $this->isConfirmationModalOpen = false;
+    }
+
     public function addNewCompany()
     {
         $this->validate();
@@ -64,6 +87,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->form->email,
             '',
             $this->image !== null ? '/private/companies/' . $this->image : null,
+            $this->isPractitioner,
         );
 
         $this->companyService->addNewCompany($companyDTO);
@@ -94,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <div class="flex w-full flex-col">
-        <form wire:submit="addNewCompany" class="space-y-4">
+        <form class="space-y-4">
             <fieldset class="flex w-full justify-between gap-x-5">
                 <label for="name" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="name" :value="__('Nama Perusahaan')" class="font-semibold" />
@@ -187,7 +211,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             <fieldset class="!mt-8">
                 <button
-                    type="submit"
+                    type="button"
+                    wire:click="showModalConfirmation"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                 >
                     Simpan Perusahaan Baru
@@ -202,6 +227,15 @@ new #[Layout('layouts.app')] class extends Component {
             </fieldset>
         </form>
     </div>
+
+    @if ($this->isConfirmationModalOpen)
+        <livewire:components.confirmation-modal
+            :showExitButton="false"
+            :message="$confirmation_message"
+            :positive_confirm_text="'Ya, tambahkan'"
+            :negative_confirm_text="'Tidak'"
+        />
+    @endif
 </section>
 
 @script

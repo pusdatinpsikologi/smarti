@@ -14,7 +14,7 @@ class CreateCompany
         public string $pic_name,
         public string $email,
         public string $password,
-        public ?string $thumbnail = null
-    ) {
-    }
+        public ?string $thumbnail = null,
+        public ?bool $isPractitioner = null
+    ) {}
 }

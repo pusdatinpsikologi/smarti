@@ -2,9 +2,12 @@
     <div
         class="relative flex min-h-[307px] w-[400px] flex-col items-center justify-center gap-y-5 rounded-2xl bg-white p-10"
     >
-        <div class="transition-300 absolute right-5 top-5 cursor-pointer rounded-full p-2 hover:bg-gray-200">
-            <x-icon-x class="h-5 w-5" wire:click="confirm(false)" />
-        </div>
+        @if ($this->showExitButton)
+            <div class="transition-300 absolute right-5 top-5 cursor-pointer rounded-full p-2 hover:bg-gray-200">
+                <x-icon-x class="h-5 w-5" wire:click="confirm(false)" />
+            </div>
+        @endif
+
         <x-icon-rounded-warning-icon />
         <div class="text-center">
             <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">Konfirmasi</h1>

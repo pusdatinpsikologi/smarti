@@ -9,6 +9,8 @@ class ConfirmationModal extends Component
     public $message;
     public $data;
 
+    public $showExitButton = true;
+
     public $positive_confirm_text = 'Ya';
     public $negative_confirm_text = 'Batal';
 

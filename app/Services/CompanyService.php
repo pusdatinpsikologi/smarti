@@ -164,7 +164,13 @@ class CompanyService
 
         $company_staff->companies()->associate($new_company);
         $company_staff->save();
-        $this->userPermissionService->assignRoleToB2BAdmin($company_staff->app_id);
+
+        if ($formData->isPractitioner) {
+            $this->userPermissionService->assignRoleToPractitioner($company_staff->app_id);
+        } else {
+            $this->userPermissionService->assignRoleToB2BAdmin($company_staff->app_id);
+        }
+
         $company_staff->notify(
             new UserInvitations(
                 $company_staff->email,
