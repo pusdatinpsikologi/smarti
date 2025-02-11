@@ -86,7 +86,7 @@ class DigitalPsychotestService
                         return $user->id == $userId;
                     })->values()->first();
 
-                    if ($item->tests->first()->status === 'activated') {
+                    if ($item->tests->first()->status === 'active') {
                         $list_scheduled_test[] = (object) [
                             'id' => $user_scheduled_test->pivot->app_id,
                             'scheduled_parent_test_id' => $item->app_id,
