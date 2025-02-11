@@ -22,7 +22,7 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->step = 1;
         $this->form->birthplace = '';
         $this->form->birthdate = $existing_birthdate === null ? date('Y-m-d') : $birthdate_object->format('Y-m-d');
-        $this->form->gender = $existing_gender ?? 'pria';
+        $this->form->gender = $existing_gender === '-' ? 'pria' : $existing_gender;
         $this->form->education = 'SD';
         $this->form->major = '';
         $this->form->address = '';

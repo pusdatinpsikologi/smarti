@@ -178,7 +178,7 @@ new #[Layout('layouts.app')] class extends Component {
         </span>
 
         <span>
-            <h3 class="text-sm font-semibold text-secondary-gray">Tenpat Lahir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">Tempat Lahir</h3>
             <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
         </span>
         <span class="border-l pl-[30px]">
