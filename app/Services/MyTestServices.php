@@ -284,8 +284,8 @@ class MyTestServices
             ),
             'category_name' => $purchased_test_user->purchasedTest->category_name,
             'status' => $purchased_test_user->status,
-            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
-            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
+            'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()?->total_score ?? '',
+            'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()?->interpretation ?? '',
         ];
 
         return $purchased_test;
@@ -381,9 +381,9 @@ class MyTestServices
         ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_score =
-                $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
+                $purchased_test_user->testIntelligenceResult()->latest()->first()?->total_score ?? '';
             $purchased_test->interpretation =
-                $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+                $purchased_test_user->testIntelligenceResult()->latest()->first()?->interpretation ?? '';
         }
 
         if (
@@ -542,9 +542,9 @@ class MyTestServices
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_component = count($purchased_test_user->pivot->subtests);
             $purchased_test->total_score =
-                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->total_score ?? '';
+                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()?->total_score ?? '';
             $purchased_test->interpretation =
-                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+                $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()?->interpretation ?? '';
             $purchased_test->interpretation_details = $purchased_test_user->pivot->testIntelligenceResult()->latest()->first()?->interpretation_details;
         }
 
@@ -627,8 +627,8 @@ class MyTestServices
                 $purchased_test_user->pivot->subtests,
                 array_keys($purchased_test_user->pivot->subtests)
             ),
-            'total_score' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()->total_score,
-            'interpretation' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()->interpretation,
+            'total_score' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()?->total_score,
+            'interpretation' => $purchased_test_user->pivot->testIntelligenceResult()->latest()?->first()?->interpretation,
         ];
 
         return $purchased_test;
