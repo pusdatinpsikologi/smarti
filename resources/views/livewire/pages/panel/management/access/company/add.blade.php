@@ -65,9 +65,9 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($close) {
             $this->isPractitioner = true;
-            $this->addNewCompany();
         }
 
+        $this->addNewCompany();
         $this->isConfirmationModalOpen = false;
     }
 
