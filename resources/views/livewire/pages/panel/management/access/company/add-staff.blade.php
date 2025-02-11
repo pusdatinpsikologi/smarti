@@ -260,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/access', navigate: true);
+        $this->redirectRoute('access', ['t' => 'perusahaan'], navigate: true);
     }
 }; ?>
 

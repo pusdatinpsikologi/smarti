@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectRoute('access', navigate: true);
+        $this->redirectRoute('access', ['t' => 'perusahaan'], navigate: true);
     }
 };
 ?>
@@ -219,6 +219,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </button>
 
                 <x-buttons.primary-button
+                    type="button"
                     wire:click="backToPreviousPage"
                     class="transition-300 h-fit border-none px-4 py-3.5 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 >

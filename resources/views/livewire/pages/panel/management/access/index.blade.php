@@ -5,7 +5,6 @@ use Livewire\Attributes\Layout;
 use App\Services\UserPermissionsService;
 use App\Services\CompanyService;
 use App\DTO\Users\UpdateUserRole;
-use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
@@ -16,7 +15,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_companies;
 
     public $tab;
-    public $tabSelected;
+
+    #[Url(as: 't')]
+    public $tabSelected = 'psikologi-ui';
 
     public $itemsPerPage = 5;
     public $companyItemsPerPage = 5;
@@ -31,7 +32,20 @@ new #[Layout('layouts.app')] class extends Component {
     public $company_selected_filter_number;
 
     public $selected_staff = [];
-    public $hehe = [];
+
+    public $maximumDate = null;
+    public $showBirthdateValidationMessage = '';
+    public $showGenderValidationMessage = '';
+    public $isShowFormStaff = false;
+
+    public string $staff_name;
+    public string $staff_email;
+    public string $staff_occupation;
+    public string $staff_gender;
+    public string $staff_birthdate;
+    public string $staff_birthplace;
+    public string $staff_role;
+    public $list_of_available_roles;
 
     #[Locked]
     public $psychology_ui_id = 'zgbckyfrrcl58n9';
@@ -53,6 +67,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         // daftar perusahaan(B2B) yang terdaftar di SMARTI
         $this->list_of_companies = $this->companyService->getAllRegisteredCompanies(null, $this->companyItemsPerPage);
+
+        $this->list_of_available_roles = $this->userPermissionsService->getAllUIRoles();
+
+        $this->maximumDate = now()
+            ->subYears(5)
+            ->toDateString();
 
         $this->setTabData();
 
@@ -156,13 +176,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'total_data' => $this->list_of_companies->total_company,
             ],
         ];
-
-        if (Session::get('access-page-tab-selected')) {
-            $this->tabSelected = Session::get('access-page-tab-selected');
-        } else {
-            Session::put('access-page-tab-selected');
-            $this->tabSelected = $this->tab[0]->key;
-        }
     }
 
     public function selectAllStaff()
@@ -236,7 +249,6 @@ new #[Layout('layouts.app')] class extends Component {
     function changeTab($tab)
     {
         $this->tabSelected = $tab;
-        Session::put('access-page-tab-selected', $tab);
     }
 
     #[On('option name changed')]
@@ -304,6 +316,21 @@ new #[Layout('layouts.app')] class extends Component {
             $this->itemsPerPage,
         );
     }
+
+    public function selectStaff(string $staff)
+    {
+        $this->isShowFormStaff = true;
+        $staff_object = json_decode($staff);
+
+        $this->staff_name = $staff_object->name;
+        $this->staff_email = $staff_object->email;
+        $this->staff_occupation = $staff_object->occupation;
+    }
+
+    public function cancelEditStaff()
+    {
+        $this->isShowFormStaff = false;
+    }
 }; ?>
 
 <div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
@@ -349,10 +376,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="check-all"
                                     type="checkbox"
                                     class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="
-                                        ! selected_staff.includes(false) ||
-                                            (selected_staff.includes(true) && selected_staff.includes(false))
-                                    "
+                                    x-bind:checked="selected_staff.includes(true)"
                                     wire:input="selectAllStaff"
                                 />
                                 <x-icon-minus
@@ -375,7 +399,11 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <x-tables.table-body>
                         @foreach ($this->list_of_psychology_ui->users as $key => $staff)
-                            <tr class="border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white">
+                            <tr
+                                wire:key="{{ $staff->id }}"
+                                wire:click="selectStaff('{{ json_encode($staff) }}')"
+                                class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                            >
                                 <td class="py-4 pl-5 pr-4 text-left">
                                     <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                         <input
@@ -463,4 +491,126 @@ new #[Layout('layouts.app')] class extends Component {
             </article>
         @endif
     </main>
+
+    @if ($this->isShowFormStaff)
+        <form
+            class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
+        >
+            <div class="flex w-full max-w-[750px] flex-col gap-y-4 space-y-4 rounded-[20px] bg-white px-10 py-8 shadow">
+                <h4 class="font-quicksand text-2xl font-bold">{{ __('Ubah Data Pengguna') }}</h4>
+                <fieldset class="flex w-full gap-4">
+                    <div class="flex-1">
+                        <label for="full_name" class="col-span-2 space-y-2.5">
+                            <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                            <input
+                                id="full_name"
+                                wire:model.live="staff_name"
+                                type="text"
+                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                            />
+                            <x-forms.input-error :messages="$errors->get('full_name')" class="mt-2" />
+                        </label>
+                    </div>
+
+                    <div class="flex-1">
+                        <label for="email_address" class="col-span-2 space-y-2.5">
+                            <h6 class="text-sm font-semibold">Alamat Email</h6>
+                            <input
+                                id="email_address"
+                                wire:model.live="staff_email"
+                                type="email"
+                                class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
+                            />
+                            <x-forms.input-error :messages="$errors->get('email_address')" class="mt-2" />
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="flex w-full gap-4">
+                    <label for="occupation" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="occupation" :value="__('Jabatan')" />
+                        <x-forms.text-input
+                            id="occupation"
+                            class="mt-1 block w-full"
+                            name="occupation"
+                            autofocus
+                            autocomplete="off"
+                            wire:model.live="form.occupation"
+                        />
+                        <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
+                    </label>
+
+                    <label for="role" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="role" :value="__('Peran')" />
+                        <select
+                            wire:model.live="form.role"
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih</option>
+                            @foreach ($list_of_available_roles as $key => $role)
+                                <option value="{{ $role->id }}">{{ $role->name }}</option>
+                            @endforeach
+                        </select>
+                        <x-forms.input-error :messages="$errors->get('form.role')" class="mt-2" />
+                    </label>
+                </fieldset>
+
+                <fieldset class="flex w-full gap-4">
+                    <label for="gender" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
+                        <select
+                            wire:model.live="form.gender"
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <option value="" default class="text-gray-500">Pilih</option>
+                            <option value="pria">Pria</option>
+                            <option value="wanita">Wanita</option>
+                        </select>
+                        <x-forms.input-error :messages="$errors->get('form.gender')" class="mt-2" />
+                    </label>
+
+                    <label for="birthdate" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthdate" :value="__('Tanggal Lahir')" />
+                        <x-forms.text-input
+                            id="birthdate"
+                            class="mt-1 block w-full"
+                            name="birthdate"
+                            type="date"
+                            autofocus
+                            max="{{$maximumDate}}"
+                            wire:model="form.birthdate"
+                        />
+                    </label>
+
+                    <label for="birthplace" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="birthplace" :value="__('Tempat Lahir')" />
+                        <x-forms.text-input
+                            id="birthplace"
+                            class="mt-1 block w-full"
+                            name="birthplace"
+                            autofocus
+                            autocomplete="off"
+                            wire:model="form.birthplace"
+                        />
+                    </label>
+                </fieldset>
+
+                <div class="flex gap-2">
+                    <x-buttons.primary-button
+                        class="transition-300 w-[150px] rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    >
+                        {{ __('Update Data') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button
+                        type="button"
+                        class="transition-300 h-fit w-[100px] border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                        wire:click="cancelEditStaff"
+                    >
+                        {{ __('Batal') }}
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        </form>
+    @endif
 </div>
