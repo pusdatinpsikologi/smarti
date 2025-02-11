@@ -8,6 +8,7 @@ use App\DTO\Users\UpdateUserRole;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Validate;
 
 new #[Layout('layouts.app')] class extends Component {
     private $userPermissionsService;
@@ -38,13 +39,26 @@ new #[Layout('layouts.app')] class extends Component {
     public $showGenderValidationMessage = '';
     public $isShowFormStaff = false;
 
+    public string $staff_id;
+
+    #[Validate]
     public string $staff_name;
+
+    #[Validate]
     public string $staff_email;
+
+    #[Validate]
     public string $staff_occupation;
+
+    #[Validate]
     public string $staff_gender;
-    public string $staff_birthdate;
-    public string $staff_birthplace;
+
+    public null|string $staff_birthdate = '';
+    public null|string $staff_birthplace = '';
+
+    #[Validate]
     public string $staff_role;
+
     public $list_of_available_roles;
 
     #[Locked]
@@ -194,32 +208,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selected_staff[$row_data] = ! $this->selected_staff[$row_data];
     }
 
-    public function check()
-    {
-        foreach ($this->list_of_psychology_ui->users as $key => $data) {
-            if ($this->selected_staff[$key]) {
-                array_push($this->hehe, $data);
-            }
-        }
-    }
-
-    public function updateSingleStaff(string $appId)
-    {
-        // TODO: ganti sesuai inputan user
-        // kontrak payload
-        $updated_staff = new UpdateUserRole(
-            'staff baru',
-            'staff1@psycho.com',
-            'Staff',
-            'mimin',
-            'pria',
-            new DateTime('1995-01-01'),
-            'Banjarnegara',
-        );
-
-        $this->userPermissionsService->updateSingleStaff($appId, $updated_staff);
-    }
-
     public function deleteSingleStaff(string $appId)
     {
         $this->userPermissionsService->deleteSingleStaff($appId);
@@ -322,9 +310,64 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isShowFormStaff = true;
         $staff_object = json_decode($staff);
 
+        $birthdate_object = new DateTime($staff_object->birthdate ?? '');
+
+        $this->staff_id = $staff_object->id;
         $this->staff_name = $staff_object->name;
         $this->staff_email = $staff_object->email;
         $this->staff_occupation = $staff_object->occupation;
+        $this->staff_role = $staff_object->role;
+        $this->staff_gender = $staff_object->gender;
+        $this->staff_birthdate = $staff_object->birthdate === null ? date('Y-m-d') : $birthdate_object->format('Y-m-d');
+        $this->staff_birthplace = $staff_object->birthplace;
+    }
+
+    public function rules()
+    {
+        return [
+            'staff_name' => 'required',
+            'staff_email' => 'required|email',
+            'staff_occupation' => 'required',
+            'staff_role' => 'required',
+            'staff_gender' => 'required',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'staff_name.required' => __('Silahkan isi'),
+            'staff_email.required' => __('Silahkan isi'),
+            'staff_email.email' => __('Silahkan isi sesuai dengan format email'),
+            'staff_occupation.required' => __('Silahkan isi'),
+            'staff_role.required' => __('Silahkan isi'),
+            'staff_gender.required' => __('Silahkan isi'),
+        ];
+    }
+
+    public function updateStaff()
+    {
+        $this->validate();
+
+        $updated_staff = new UpdateUserRole(
+            $this->staff_name,
+            $this->staff_email,
+            $this->staff_occupation,
+            $this->staff_role,
+            $this->staff_gender,
+            $this->staff_birthdate,
+            $this->staff_birthplace,
+        );
+
+        $this->userPermissionsService->updateSingleStaff($this->staff_id, $updated_staff);
+        $this->dispatch('show-toast-success', title: 'Staff UI', description: 'Data Staff berhasil diubah!');
+
+        $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+            $this->psychology_ui_id,
+            $this->currentPage,
+            $this->itemsPerPage,
+        );
+        $this->isShowFormStaff = false;
     }
 
     public function cancelEditStaff()
@@ -345,6 +388,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </hgroup>
 
+    <x-toast-success />
     <main>
         @if ($this->tabSelected === 'psikologi-ui')
             <div class="flex flex-col gap-7">
@@ -494,56 +538,58 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isShowFormStaff)
         <form
+            wire:submit.prevent="updateStaff"
             class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
         >
             <div class="flex w-full max-w-[750px] flex-col gap-y-4 space-y-4 rounded-[20px] bg-white px-10 py-8 shadow">
                 <h4 class="font-quicksand text-2xl font-bold">{{ __('Ubah Data Pengguna') }}</h4>
                 <fieldset class="flex w-full gap-4">
                     <div class="flex-1">
-                        <label for="full_name" class="col-span-2 space-y-2.5">
+                        <label for="staff_name" class="col-span-2 space-y-2.5">
                             <h6 class="text-sm font-semibold">Nama Peserta</h6>
                             <input
-                                id="full_name"
+                                id="staff_name"
                                 wire:model.live="staff_name"
                                 type="text"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
                             />
-                            <x-forms.input-error :messages="$errors->get('full_name')" class="mt-2" />
+                            <x-forms.input-error :messages="$errors->get('staff_name')" class="mt-2" />
                         </label>
                     </div>
 
                     <div class="flex-1">
-                        <label for="email_address" class="col-span-2 space-y-2.5">
+                        <label for="staff_email" class="col-span-2 space-y-2.5">
                             <h6 class="text-sm font-semibold">Alamat Email</h6>
                             <input
-                                id="email_address"
+                                id="staff_email"
                                 wire:model.live="staff_email"
                                 type="email"
                                 class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
                             />
-                            <x-forms.input-error :messages="$errors->get('email_address')" class="mt-2" />
+                            <x-forms.input-error :messages="$errors->get('staff_email')" class="mt-2" />
                         </label>
                     </div>
                 </fieldset>
 
                 <fieldset class="flex w-full gap-4">
-                    <label for="occupation" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="occupation" :value="__('Jabatan')" />
+                    <label for="staff_occupation" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="staff_occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
-                            id="occupation"
+                            id="staff_occupation"
                             class="mt-1 block w-full"
-                            name="occupation"
+                            name="staff_occupation"
                             autofocus
                             autocomplete="off"
-                            wire:model.live="form.occupation"
+                            wire:model.live="staff_occupation"
                         />
-                        <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
+                        <x-forms.input-error :messages="$errors->get('staff_occupation')" class="mt-2" />
                     </label>
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="role" :value="__('Peran')" />
+                        <x-forms.input-label for="staff_role" :value="__('Peran')" />
                         <select
-                            wire:model.live="form.role"
+                            id="staff_role"
+                            wire:model.live="staff_role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih</option>
@@ -551,22 +597,21 @@ new #[Layout('layouts.app')] class extends Component {
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
                         </select>
-                        <x-forms.input-error :messages="$errors->get('form.role')" class="mt-2" />
+                        <x-forms.input-error :messages="$errors->get('staff_role')" class="mt-2" />
                     </label>
                 </fieldset>
 
                 <fieldset class="flex w-full gap-4">
-                    <label for="gender" class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
+                    <label for="staff_gender" class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="staff_gender" :value="__('Jenis Kelamin')" />
                         <select
-                            wire:model.live="form.gender"
+                            wire:model="staff_gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih</option>
-                            <option value="pria">Pria</option>
-                            <option value="wanita">Wanita</option>
+                            <option value="Pria">Pria</option>
+                            <option value="Wanita">Wanita</option>
                         </select>
-                        <x-forms.input-error :messages="$errors->get('form.gender')" class="mt-2" />
+                        <x-forms.input-error :messages="$errors->get('staff_gender')" class="mt-2" />
                     </label>
 
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
@@ -578,7 +623,7 @@ new #[Layout('layouts.app')] class extends Component {
                             type="date"
                             autofocus
                             max="{{$maximumDate}}"
-                            wire:model="form.birthdate"
+                            wire:model="staff_birthdate"
                         />
                     </label>
 
@@ -590,13 +635,15 @@ new #[Layout('layouts.app')] class extends Component {
                             name="birthplace"
                             autofocus
                             autocomplete="off"
-                            wire:model="form.birthplace"
+                            wire:model="staff_birthplace"
                         />
                     </label>
                 </fieldset>
 
                 <div class="flex gap-2">
                     <x-buttons.primary-button
+                        wire:loading.attr="disabled"
+                        wire:target="updateStaff"
                         class="transition-300 w-[150px] rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
                         {{ __('Update Data') }}

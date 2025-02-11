@@ -350,16 +350,19 @@ class UserPermissionsService
         }
     }
 
-    public function updateSingleStaff(string $appId, UpdateUserRole $formData): User
+    public function updateSingleStaff(string $staff_id, UpdateUserRole $formData): User
     {
-        $staff = User::find($appId);
+        $staff = User::whereCuid($staff_id)->first();
 
         $staff->name = $formData->name;
         $staff->email = $formData->email;
+        if ($staff->isDirty('email')) {
+            $staff->email_verified_at = null;
+        }
         $staff->occupation = $formData->occupation;
         $staff->birthdate = $formData->birthdate;
         $staff->birthplace = $formData->birthplace;
-        $staff->gender = $formData->gender;
+        $staff->gender = strtolower($formData->gender);
         $staff->syncRoles($formData->role);
 
         $staff->save();
