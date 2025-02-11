@@ -476,9 +476,20 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             if ($data === 'subtest') {
-                $this->subtestService->deleteSubtest($this->subtest_id);
+                $delete_subtest_response = $this->subtestService->deleteSubtest($this->subtest_id);
+
+                if ($delete_subtest_response === 'Subtest is used in test') {
+                    $this->dispatch(
+                        'show-toast-error',
+                        title: 'Subtest',
+                        description: 'Subtes tidak dapat dihapus karna masih digunakan oleh Tes yang aktif.',
+                    );
+                    return;
+                }
+
                 $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
                 $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+
                 if (! empty($this->list_of_component)) {
                     $subtest_target = array_filter($this->list_of_component, function ($item) {
                         return $item->subtest?->id === $this->subtest_id;
@@ -824,6 +835,8 @@ new #[Layout('layouts.app')] class extends Component {
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <x-toast-success />
+    <x-toast-error />
+
     <div class="flex flex-col gap-10">
         <div class="flex w-full flex-col gap-2">
             <x-forms.input-label for="test_name" :value="__('Nama Tes')" class="font-semibold" />
@@ -1213,9 +1226,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         @endif
                                     </div>
                                     <div class="flex flex-1 items-end justify-end gap-x-[25px]">
-                                        <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
-                                            <x-icon-trash-2 class="cursor-pointer text-solid-red" />
-                                        </div>
+                                        @if (! $subtest->is_designed_by_admin)
+                                            <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
+                                                <x-icon-trash-2 class="cursor-pointer text-solid-red" />
+                                            </div>
+                                        @endif
+
                                         <div wire:click="showModalEditSubtest('{{ json_encode($subtest) }}')">
                                             <x-icon-pencil-line class="h-5 w-5 cursor-pointer text-[#1F2937]" />
                                         </div>

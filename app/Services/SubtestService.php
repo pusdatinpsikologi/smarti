@@ -85,6 +85,7 @@ class SubtestService
                             ]
                         )
                         ->all(),
+                    'is_designed_by_admin' => $subtest->is_designed_by_admin,
                 ]
             )
             ->all();
@@ -97,6 +98,16 @@ class SubtestService
         $subtest = Subtest::with(['measuringInstruments', 'tests'])->whereCuid($subtest_id)->first();
 
         if ($subtest !== null) {
+            if ($subtest->tests->isNotEmpty()) {
+                $subtest_is_used_in_test = $subtest->tests->filter(function ($item) {
+                    return $item->status === 'activated';
+                });
+
+                if ($subtest_is_used_in_test->isNotEmpty()) {
+                    return 'Subtest is used in test';
+                }
+            }
+
             $subtest->measuringInstruments()->detach();
             $subtest->tests()->detach();
             $subtest->delete();

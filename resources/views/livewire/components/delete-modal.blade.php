@@ -1,4 +1,4 @@
-<div class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40">
+<div class="fixed left-0 top-0 z-20 flex h-full w-full items-center justify-center bg-black/40">
     <div
         class="relative flex min-h-[307px] w-[400px] flex-col items-center justify-center gap-y-5 rounded-2xl bg-white p-10"
     >
