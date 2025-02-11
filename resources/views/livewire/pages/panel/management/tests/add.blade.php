@@ -479,6 +479,15 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->subtestService->deleteSubtest($this->subtest_id);
                 $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
                 $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+                if (! empty($this->list_of_component)) {
+                    $subtest_target = array_values(
+                        array_filter($this->list_of_component, function ($item) {
+                            return $item->subtest?->id === $this->subtest_id;
+                        }),
+                    )[0];
+                    $subtest_target->subtest = null;
+                    $this->list_of_component = array_values($this->list_of_component);
+                }
                 $this->isDeleteSubtestModalOpen = false;
             }
         }
@@ -766,7 +775,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->testService->createTest($new_test);
-        $this->redirectRoute('tests', navigate: true);
+        $this->backToPreviousPage();
     }
 
     public function cancel()
@@ -876,7 +885,7 @@ new #[Layout('layouts.app')] class extends Component {
                         id="total_duration_input"
                         disabled
                         value="{{ $this->test_duration }} menit"
-                        class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-secondary-gray shadow-text-input"
+                        class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
                     />
                     <p class="text-xs text-[#1F2937]">
                         {{ __('Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes') }}
