@@ -51,6 +51,7 @@ class SubtestService
                     $query->whereLike('title', '%' . $query_params . '%');
                 }
             })
+            ->orderBy('created_at', 'desc')
             ->paginate(20);
 
         $subtests = collect($subtest_query->items())
@@ -73,6 +74,7 @@ class SubtestService
                         ->transform(
                             fn($measuringInstrument) => (object) [
                                 'id' => $measuringInstrument->app_id,
+                                'code' => $measuringInstrument->code,
                                 'name' => $measuringInstrument->name . ' ' . '(' . $measuringInstrument->code . ')',
                                 'question_category' => $measuringInstrument->questionCategories->type->value,
                                 'total_questions' => $measuringInstrument->questions->count(),
@@ -97,6 +99,33 @@ class SubtestService
         $subtest->measuringInstruments()->detach();
         $subtest->tests()->detach();
         $subtest->delete();
+
+        return $subtest;
+    }
+
+
+    public function editSubtest(string $subtestId, CreateSubtest $formData)
+    {
+        $subtest = Subtest::whereCuid($subtestId)->first();
+        $subtest->title = $formData->name;
+        $subtest->number_of_questions = $formData->settings->number_of_questions;
+        $subtest->number_of_easy_questions = $formData->settings->number_of_easy_questions;
+        $subtest->number_of_medium_questions = $formData->settings->number_of_medium_questions;
+        $subtest->number_of_hard_questions = $formData->settings->number_of_hard_questions;
+        $subtest->number_of_points = $formData->settings->number_of_points;
+        $subtest->score_maximum = $formData->settings->score_maximum;
+        $subtest->duration = $formData->settings->duration;
+        $subtest->is_random_questions = $formData->settings->is_random_questions;
+        $subtest->is_back_to_previous_question = $formData->settings->is_back_to_previous_question;
+        $subtest->is_random_answers = $formData->settings->is_random_answers;
+        $subtest->is_have_time_limit = $formData->settings->is_have_time_limit;
+        $subtest->save();
+
+        $measuring_instrument_ids = [];
+        foreach ($formData->measuring_instrument_id as $measuring_instrument) {
+            $measuring_instrument_ids[] = MeasuringInstrument::whereCuid($measuring_instrument)->pluck('id')->first();
+        }
+        $subtest->measuringInstruments()->sync($measuring_instrument_ids);
 
         return $subtest;
     }
