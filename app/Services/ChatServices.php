@@ -189,7 +189,7 @@ class ChatServices
 
         $participant_chats = User::with(['sentMessages', 'receivedMessages', 'sentParticipantMessages', 'receivedParticipantMessages'])
             ->whereHas('roles', function ($query) {
-                $query->whereIn('name', ['B2C', 'B2B User', 'B2B Admin']);
+                $query->whereIn('name', ['B2C', 'B2B User', 'B2B Admin', 'Practitioner']);
             })
             ->where(function ($query) use ($administrator) {
                 $query
