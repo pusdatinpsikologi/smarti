@@ -61,7 +61,7 @@
 
                             <fieldset class="flex-1 flex-col">
                                 <blockquote
-                                    class="{{ $isSender ? 'bg-soft-green text-gray-800' : 'border bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
+                                    class="{{ $isSender ? 'bg-bubble-green text-gray-800' : 'border bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
                                 >
                                     {{ $item->message }}
                                 </blockquote>

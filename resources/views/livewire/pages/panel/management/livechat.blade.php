@@ -272,7 +272,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <fieldset class="flex-1 flex-col">
                                         <blockquote
-                                            class="{{ $isAdmin ? 'bg-soft-green text-gray-800' : 'bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
+                                            class="{{ $isAdmin ? 'bg-bubble-green text-gray-800' : 'bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
                                         >
                                             {{ $item->message }}
                                         </blockquote>

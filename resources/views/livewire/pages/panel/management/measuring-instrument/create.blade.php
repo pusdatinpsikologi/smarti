@@ -360,7 +360,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full select-none flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
+<div class="flex w-full select-none flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">Buat Alat Ukur Baru</h2>
     <div class="*:mb-[30px]">

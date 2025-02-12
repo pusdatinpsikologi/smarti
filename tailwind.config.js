@@ -68,7 +68,7 @@ export default {
                 'dark-green': '#009F7D',
                 'slight-grey': '#E1E1E1',
                 'secondary-green': '#16A34A',
-                'soft-green': '#99F6E4',
+                'bubble-green': '#99F6E4',
                 'soft-blue': '#DBEAFE',
                 'smooth-green': '#CCFBF1',
                 'medium-gray': '#F3F4F6',
