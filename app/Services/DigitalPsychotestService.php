@@ -50,6 +50,7 @@ class DigitalPsychotestService
             ->orderBy('updated_at', 'desc')
             ->get();
 
+
         if ($scheduled_test->isNotEmpty()) {
             $list_scheduled_test = [];
 
@@ -86,7 +87,7 @@ class DigitalPsychotestService
                         return $user->id == $userId;
                     })->values()->first();
 
-                    if ($item->tests->first()->status === 'active') {
+                    if ($item->tests->first()->status === 'active' || $item->tests->first()->status === 'activated') {
                         $list_scheduled_test[] = (object) [
                             'id' => $user_scheduled_test->pivot->app_id,
                             'scheduled_parent_test_id' => $item->app_id,

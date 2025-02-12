@@ -60,9 +60,11 @@ class ChatParticipantServices
             ->where('id', $chat_id)
             ->first();
 
-        $selected_chat->status = 'delivered';
-        $selected_chat->save();
-        return $selected_chat;
+        if ($selected_chat !== null) {
+            $selected_chat->status = 'delivered';
+            $selected_chat->save();
+            return $selected_chat;
+        }
     }
 
     public function updateChatStatusFromDeliveredToReadByChatId($chat_id)

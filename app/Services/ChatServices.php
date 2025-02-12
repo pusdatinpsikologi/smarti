@@ -62,9 +62,11 @@ class ChatServices
             ->where('id', $chat_id)
             ->first();
 
-        $selected_chat->status = 'delivered';
-        $selected_chat->save();
-        return $selected_chat;
+        if ($selected_chat !== null) {
+            $selected_chat->status = 'delivered';
+            $selected_chat->save();
+            return $selected_chat;
+        }
     }
 
     public function updateChatStatusFromDeliveredToReadByChatId($chat_id, $sender_id)
@@ -187,7 +189,7 @@ class ChatServices
 
         $participant_chats = User::with(['sentMessages', 'receivedMessages'])
             ->whereHas('roles', function ($query) {
-                $query->whereIn('name', ['B2C', 'B2B User']);
+                $query->whereIn('name', ['B2C', 'B2B User', 'B2B Admin']);
             })
             ->where(function ($query) use ($administrator) {
                 $query

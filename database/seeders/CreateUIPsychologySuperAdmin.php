@@ -46,6 +46,7 @@ class CreateUIPsychologySuperAdmin extends Seeder
             Permission::findByName('view-tests'),
             Permission::findByName('view-projects'),
             Permission::findByName('view-access'),
+            Permission::findByName('view-livechat'),
         ];
 
         foreach ($permissions as $permission) {
