@@ -198,13 +198,16 @@ class MyTestForGuestService
     public function getSubtestByOrder(string $purchasedTestId, int $order)
     {
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
-        $subtest = array_values(
-            array_filter($purchased_test->subtests, function ($item) use ($order) {
-                return $item['order'] === $order;
-            })
-        )[0];
 
-        return $subtest['id'];
+        if ($purchased_test !== null) {
+            $subtest = array_values(
+                array_filter($purchased_test->subtests, function ($item) use ($order) {
+                    return $item['order'] === $order;
+                })
+            )[0];
+
+            return $subtest['id'];
+        }
     }
 
     public function getIntelligenceInterpretation(string $subtest_name)

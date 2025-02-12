@@ -47,12 +47,12 @@ class ParticipantTest extends Model
             ->withTimestamps();
     }
 
-    public function sentParticipantMessages(): MorphMany
+    public function sentMessages(): MorphMany
     {
         return $this->morphMany(ConversationParticipantTest::class, 'sender');
     }
 
-    public function receivedParticipantMessages(): MorphMany
+    public function receivedMessages(): MorphMany
     {
         return $this->morphMany(ConversationParticipantTest::class, 'receiver');
     }

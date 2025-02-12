@@ -202,19 +202,50 @@ class ChatServices
             })
             ->get();
 
-        $guest_chats = ParticipantTest::with(['sentParticipantMessages', 'receivedParticipantMessages'])
+
+        $guest_chats = ParticipantTest::with(['sentMessages', 'receivedMessages'])
             ->where(function ($query) {
                 $query
-                    ->whereHas('sentParticipantMessages')
-                    ->orWhereHas('receivedParticipantMessages');
+                    ->whereHas('sentMessages')
+                    ->orWhereHas('receivedMessages');
             })
             ->get();
 
+        $latest_message_from_participant = $participant_chats->sortByDesc(function ($user) {
+            $latestSent = $user->sentMessages->last();
+            $latestReceived = $user->receivedMessages->last();
 
-        $participant_chat_merge = collect($participant_chats)->merge($guest_chats);
+            return max(
+                $latestSent ? $latestSent->updated_at : null,
+                $latestReceived ? $latestReceived->updated_at : null
+            );
+        });
+
+        $latest_message_from_guest = $guest_chats->sortByDesc(function ($user) {
+            $latestSent = $user->sentMessages->last();
+            $latestReceived = $user->receivedMessages->last();
+
+            return max(
+                $latestSent ? $latestSent->updated_at : null,
+                $latestReceived ? $latestReceived->updated_at : null
+            );
+        });
+
+        $participant_chat_merge = collect($latest_message_from_participant)
+            ->merge($latest_message_from_guest)
+            ->sortByDesc(function ($user) {
+                $latestSentParticipant = optional($user->sentMessages->sortByDesc('updated_at')->first())->updated_at;
+                $latestReceivedParticipant = optional($user->receivedMessages->sortByDesc('updated_at')->first())->updated_at;
+
+                $latestSentGuest = optional($user->sentMessages->sortByDesc('updated_at')->first())->updated_at;
+                $latestReceivedGuest = optional($user->receivedMessages->sortByDesc('updated_at')->first())->updated_at;
+
+                return max($latestSentParticipant, $latestReceivedParticipant, $latestSentGuest, $latestReceivedGuest);
+            });
+
 
         $all_participant_chats_mapped = $participant_chat_merge->map(function ($participant) {
-            $unread_chat = $participant->sentParticipantMessages->filter(function ($chat) {
+            $unread_chat = $participant->sentMessages->filter(function ($chat) {
                 return $chat->read_at === null;
             })->count();
 

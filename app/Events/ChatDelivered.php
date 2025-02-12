@@ -17,7 +17,7 @@ class ChatDelivered implements ShouldBroadcast
     /**
      * Create a new event instance.
      */
-    public function __construct(Conversation $conversation)
+    public function __construct(?Conversation $conversation = null)
     {
         $this->chat = $conversation->load(['sender', 'receiver']);
     }
