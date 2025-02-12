@@ -17,17 +17,20 @@ class ChatParticipantServices
 
     public function storeChatAsParticipant($participant_id, string $message, string $status)
     {
+        $participant = ParticipantTest::whereCuid($participant_id)->first();
+
         $administrator = User::whereHas('roles', function ($query) {
             $query->where('name', 'Super Admin');
         })->first();
+
 
         $new_chat = ConversationParticipantTest::query()->create([
             'message' => $message,
             'status' => $status,
         ]);
 
-        $new_chat->sender()->associate($participant_id);
-        $new_chat->receiver()->associate($administrator->id);
+        $new_chat->sender()->associate($participant);
+        $new_chat->receiver()->associate($administrator);
         $new_chat->save();
 
         return $new_chat;
@@ -35,15 +38,17 @@ class ChatParticipantServices
 
     public function storeChatAsAdmin(string $message, string $status, $participant_id = null)
     {
-        $administrator_id = Auth::user()->id;
+        $administrator = Auth::user();
+
+        $participant = ParticipantTest::whereCuid($participant_id)->first();
 
         $new_chat = ConversationParticipantTest::query()->create([
             'message' => $message,
             'status' => $status,
         ]);
 
-        $new_chat->sender()->associate($administrator_id);
-        $new_chat->receiver()->associate($participant_id);
+        $new_chat->sender()->associate($administrator);
+        $new_chat->receiver()->associate($participant);
         $new_chat->save();
 
         return $new_chat;
@@ -60,13 +65,19 @@ class ChatParticipantServices
         return $selected_chat;
     }
 
-    public function updateChatStatusFromDeliveredToReadByChatId($chat_id, $sender_id)
+    public function updateChatStatusFromDeliveredToReadByChatId($chat_id)
     {
         $selected_chat = ConversationParticipantTest::query()
-            ->where('id', $chat_id)
-            ->where('sender_id', $sender_id)
-            ->first();
-
+            ->where(function ($query) use ($chat_id) {
+                $query->where('id', $chat_id)
+                    ->where('sender_type', ParticipantTest::class)
+                    ->orWhere('sender_type', User::class);
+            })
+            ->orWhere(function ($query) use ($chat_id) {
+                $query->where('id', $chat_id)
+                    ->where('receiver_type', User::class)
+                    ->orWhere('receiver_type', ParticipantTest::class);
+            })->latest()->first();
 
         if ($selected_chat !== null) {
             $selected_chat->status = 'read';
@@ -77,42 +88,39 @@ class ChatParticipantServices
         }
     }
 
-    public function getAllUnreadChatMessagesFromAdmin($participant_id)
+    public function getAllUnreadChatMessagesFromAdmin()
     {
         $chats = ConversationParticipantTest::with('receiver')
             ->where('read_at', null)
-            ->where('receiver_id', $participant_id)->count();
+            ->where('receiver_type', ParticipantTest::class)->count();
 
         return $chats;
     }
 
-    public function readAllChatMessagesParticipant($participant_id)
+    public function readAllChatMessagesParticipant()
     {
         $chats = ConversationParticipantTest::with('receiver')
             ->where('read_at', null)
-            ->where('receiver_id', $participant_id);
+            ->where('receiver_type', ParticipantTest::class);
 
         $chats->update(['read_at' => now()]);
 
         return $chats;
     }
 
-    public function readAllChatMessagesFromParticipant(string $sender_id)
+    public function readAllChatMessagesFromParticipant()
     {
         $chats = ConversationParticipantTest::with('sender')
             ->where('read_at', null)
-            ->where('sender_id', $sender_id);
+            ->where('sender_type', ParticipantTest::class);
 
         $chats->update(['read_at' => now()]);
 
         return $chats;
     }
 
-
-    public function getChatMessages($participant_id)
+    public function getChatMessages($participant_app_id)
     {
-        $participant_app_id = ParticipantTest::where('id', $participant_id)->first()->app_id;
-
         $chats = ConversationParticipantTest::with(['sender', 'receiver'])
             ->whereHas('sender', function ($query) use ($participant_app_id) {
                 $query->where('app_id', $participant_app_id);
@@ -127,9 +135,9 @@ class ChatParticipantServices
             return (object)[
                 'id' => $chat->id,
                 'sender_id' => $chat->sender->id,
-                'sender_app_id' => $chat->sender->app_id,
+                'sender_type' => $chat->sender_type,
                 'receiver_id' => $chat->receiver->id,
-                'receiver_app_id' => $chat->receiver->app_id,
+                'receiver_type' => $chat->receiver_type,
                 'sender_name' => $chat->sender->name,
                 'message' => $chat->message,
                 'status' => $chat->status,
@@ -140,10 +148,8 @@ class ChatParticipantServices
         return $mapped_chats;
     }
 
-    public function getChatMessagesFromParticipant(int $user_id)
+    public function getChatMessagesFromParticipant(string $participant_app_id)
     {
-        $participant_app_id = ParticipantTest::where('id', $user_id)->first()->app_id;
-
         $chats = ConversationParticipantTest::with(['sender', 'receiver'])
             ->whereHas('sender', function ($query) use ($participant_app_id) {
                 $query->where('app_id', $participant_app_id);
@@ -158,9 +164,9 @@ class ChatParticipantServices
             return (object)[
                 'id' => $chat->id,
                 'sender_id' => $chat->sender->id,
-                'sender_app_id' => $chat->sender->app_id,
+                'sender_type' => $chat->sender_type,
                 'receiver_id' => $chat->receiver->id,
-                'receiver_app_id' => $chat->receiver->app_id,
+                'receiver_type' => $chat->receiver_type,
                 'sender_name' => $chat->sender->name,
                 'message' => $chat->message,
                 'status' => $chat->status,

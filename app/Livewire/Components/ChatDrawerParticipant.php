@@ -29,14 +29,14 @@ class ChatDrawerParticipant extends Component
     public function mount()
     {
         $this->all_messages = $this->chatServices->getChatMessages($this->participant_id);
-        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin($this->participant_id);
+        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
     }
 
     public function openDrawer()
     {
         $this->isOpenDrawer = true;
-        $this->chatServices->readAllChatMessagesParticipant($this->participant_id);
-        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin($this->participant_id);
+        $this->chatServices->readAllChatMessagesParticipant();
+        $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
 
         if ($this->chat_id !== null) {
             $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($this->chat_id, $this->sender_id);
@@ -46,17 +46,17 @@ class ChatDrawerParticipant extends Component
     #[On('echo:chat-participant,ChatParticipantDelivered')]
     public function chatDeliveredFromParticipantToAdmin($event)
     {
-        $this->sender_id = $event['user']['id'];
+        $this->sender_id = $event['user']['app_id'];
         $this->chat_id = $event['id'];
         $this->all_messages = $this->chatServices->getChatMessages($this->participant_id);
 
         if ($this->isOpenDrawer === false) {
-            $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin($this->participant_id);
+            $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
         }
 
         if ($this->isOpenDrawer === true) {
-            $this->chatServices->readAllChatMessagesParticipant($this->participant_id);
-            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['id']);
+            $this->chatServices->readAllChatMessagesParticipant();
+            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['app_id']);
         }
     }
 

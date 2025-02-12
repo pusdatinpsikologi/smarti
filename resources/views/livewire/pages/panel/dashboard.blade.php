@@ -57,4 +57,6 @@ new #[Layout('layouts.app')] class extends Component {
             :isPractitioner="$practitionerRole"
         />
     @endif
+
+    <livewire:components.chat-drawer />
 </div>

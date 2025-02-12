@@ -42,6 +42,7 @@ class ChatRead implements ShouldBroadcast
             'message' => $this->chat->message,
             'status' => $this->chat->status,
             'user' => [
+                'app_id' => $this->chat->sender->app_id,
                 'id' => $this->chat->sender->id,
                 'name' => $this->chat->sender->name,
             ]

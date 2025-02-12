@@ -119,6 +119,12 @@ class UserService
         return $username[0];
     }
 
+    public function getUserAppId(): string
+    {
+        $user = Auth::user();
+        return $user->app_id;
+    }
+
     public function getRoleName()
     {
         $user = Auth::user();

@@ -310,4 +310,6 @@ new #[Layout('layouts.app')] class extends Component {
             {{ __('Edit Data Profile') }}
         </x-buttons.primary-button>
     </div>
+
+    <livewire:components.chat-drawer />
 </div>

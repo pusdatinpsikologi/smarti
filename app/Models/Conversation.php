@@ -17,7 +17,7 @@ class Conversation extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['message', 'created_by', 'status'];
+    protected $fillable = ['message', 'created_by', 'status', 'sender_app_id', 'receiver_app_id', 'read_at'];
 
     public function sender(): BelongsTo
     {

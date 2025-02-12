@@ -44,7 +44,7 @@ class ChatDrawer extends Component
     #[On('echo:chat,ChatDelivered')]
     public function chatDeliveredFromParticipantToAdmin($event)
     {
-        $this->sender_id = $event['user']['id'];
+        $this->sender_id = $event['user']['app_id'];
         $this->chat_id = $event['id'];
         $this->all_messages = $this->chatServices->getChatMessages();
 
@@ -54,7 +54,7 @@ class ChatDrawer extends Component
 
         if ($this->isOpenDrawer === true) {
             $this->chatServices->readAllChatMessagesParticipant();
-            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['id']);
+            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['app_id']);
         }
     }
 

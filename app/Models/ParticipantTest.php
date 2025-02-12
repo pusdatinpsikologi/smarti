@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Parables\Cuid\GeneratesCuid;
@@ -47,13 +47,13 @@ class ParticipantTest extends Model
             ->withTimestamps();
     }
 
-    public function sentMessages(): HasMany
+    public function sentParticipantMessages(): MorphMany
     {
-        return $this->hasMany(ConversationParticipantTest::class, 'sender_id');
+        return $this->morphMany(ConversationParticipantTest::class, 'sender');
     }
 
-    public function receivedMessages(): HasMany
+    public function receivedParticipantMessages(): MorphMany
     {
-        return $this->hasMany(ConversationParticipantTest::class, 'receiver_id');
+        return $this->morphMany(ConversationParticipantTest::class, 'receiver');
     }
 }

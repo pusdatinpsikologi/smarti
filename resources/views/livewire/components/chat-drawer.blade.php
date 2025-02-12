@@ -49,7 +49,7 @@
                 @if ($all_messages->isNotEmpty())
                     @foreach ($all_messages as $item)
                         @php
-                            $isSender = $item->sender_id == auth()->id();
+                            $isSender = auth()->id() === $item->sender_id;
                         @endphp
 
                         <li class="{{ $isSender ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
@@ -61,7 +61,7 @@
 
                             <fieldset class="flex-1 flex-col">
                                 <blockquote
-                                    class="{{ $isSender ? 'bg-light-blue text-gray-800' : 'border bg-white' }} rounded-xl p-3 font-medium text-gray-500"
+                                    class="{{ $isSender ? 'bg-soft-green text-gray-800' : 'border bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
                                 >
                                     {{ $item->message }}
                                 </blockquote>
@@ -69,7 +69,9 @@
                                 @if ($isSender)
                                     <div class="flex flex-row items-center justify-end gap-1">
                                         <x-icon-check-check />
-                                        <span class="text-xs">{{ ucfirst($item->status) }}</span>
+                                        <span class="text-[11px] text-secondary-gray">
+                                            {{ ucfirst($item->status) }}
+                                        </span>
                                     </div>
                                 @endif
                             </fieldset>

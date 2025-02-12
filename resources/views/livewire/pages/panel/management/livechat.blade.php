@@ -10,12 +10,15 @@ use App\Events\ChatParticipantDelivered;
 use App\Events\ChatRead;
 use App\Events\ChatParticipantRead;
 use App\Services\ChatServices;
+use App\Services\UserService;
 use App\Services\ChatParticipantServices;
 use App\Events\NewChat;
+use App\Events\NewChatParticipant;
 use Livewire\Attributes\On;
 
 new #[Layout('layouts.app')] class extends Component {
     private $chatServices;
+    private $userServices;
     private $chatParticipantServices;
     private $userPermissionsService;
 
@@ -30,19 +33,23 @@ new #[Layout('layouts.app')] class extends Component {
     public $sender_id = null;
     public $chat_id = null;
 
+    public string $admin_id;
+
     public function boot(UserPermissionsService $userPermissionsService)
     {
         $this->userPermissionsService = $userPermissionsService;
         $this->chatServices = new ChatServices();
         $this->chatParticipantServices = new ChatParticipantServices();
+        $this->userServices = new UserService();
     }
 
     public function mount()
     {
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
+        $this->admin_id = $this->userServices->getUserAppId();
     }
 
-    public function selectParticipant(int $participant_id, string $participant_name, string $participant_type)
+    public function selectParticipant(string $participant_id, string $participant_name, string $participant_type)
     {
         $this->selected_participant = (object) [
             'id' => $participant_id,
@@ -54,13 +61,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->selected_participant->type === 'guest') {
             $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant($participant_id);
-            $this->chatParticipantServices->readAllChatMessagesFromParticipant($participant_id);
+            $this->chatParticipantServices->readAllChatMessagesFromParticipant();
 
             if ($this->chat_id !== null) {
-                $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId(
-                    $this->chat_id,
-                    $this->selected_participant->id,
-                );
+                $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId($this->chat_id);
             }
         }
 
@@ -94,7 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('echo:chat,ChatDelivered')]
     public function chatDeliveredFromAdminToParticipant($event)
     {
-        $this->sender_id = $event['user']['id'];
+        $this->sender_id = $event['user']['app_id'];
         $this->chat_id = $event['id'];
 
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
@@ -104,7 +108,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_chats = $this->chatServices->getAllParticipantChats();
 
             $this->chatServices->readAllChatMessagesFromParticipant($this->selected_participant->id);
-            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['id']);
+            $this->chatServices->updateChatStatusFromDeliveredToReadByChatId($event['id'], $event['user']['app_id']);
         }
 
         if ($this->selected_participant === null) {
@@ -115,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('echo:chat-participant,ChatParticipantDelivered')]
     public function chatDeliveredFromAdminToParticipantGuest($event)
     {
-        $this->sender_id = $event['user']['id'];
+        $this->sender_id = $event['user']['app_id'];
         $this->chat_id = $event['id'];
 
         $this->participant_chats = $this->chatServices->getAllParticipantChats();
@@ -126,11 +130,8 @@ new #[Layout('layouts.app')] class extends Component {
             );
             $this->participant_chats = $this->chatServices->getAllParticipantChats();
 
-            $this->chatParticipantServices->readAllChatMessagesFromParticipant($this->selected_participant->id);
-            $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId(
-                $event['id'],
-                $event['user']['id'],
-            );
+            $this->chatParticipantServices->readAllChatMessagesFromParticipant();
+            $this->chatParticipantServices->updateChatStatusFromDeliveredToReadByChatId($event['id']);
         }
 
         if ($this->selected_participant === null) {
@@ -172,10 +173,24 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function sendChat()
     {
-        $new_chat = $this->chatServices->storeChatAsAdmin($this->messages, 'sent', $this->selected_participant->id);
-        broadcast(new NewChat($new_chat))->toOthers();
+        if ($this->selected_participant->type === 'guest') {
+            $new_chat = $this->chatParticipantServices->storeChatAsAdmin(
+                $this->messages,
+                'sent',
+                $this->selected_participant->id,
+            );
+
+            broadcast(new NewChatParticipant($new_chat))->toOthers();
+            $this->all_messages = $this->chatParticipantServices->getChatMessagesFromParticipant(
+                $this->selected_participant->id,
+            );
+        } else {
+            $new_chat = $this->chatServices->storeChatAsAdmin($this->messages, 'sent', $this->selected_participant->id);
+            broadcast(new NewChat($new_chat))->toOthers();
+            $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
+        }
+
         $this->messages = '';
-        $this->all_messages = $this->chatServices->getChatMessagesFromParticipant($this->selected_participant->id);
     }
 }; ?>
 
@@ -202,7 +217,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     type="radio"
                                     class="hidden"
                                     value="{{ $participant->app_id }}"
-                                    wire:click="selectParticipant('{{ $participant->id }}', '{{ $participant->name }}', '{{ $participant->type }}')"
+                                    wire:click="selectParticipant('{{ $participant->app_id }}', '{{ $participant->name }}', '{{ $participant->type }}')"
                                 />
                                 <x-icon-user-2 />
                                 {{ $participant->name }}
@@ -238,12 +253,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->all_messages->isNotEmpty())
                             @foreach ($this->all_messages as $item)
-                                @dump($item)
                                 @php
-                                    $isAdmin = auth()->id() !== $item->sender_id;
+                                    if ($this->selected_participant->type === 'guest') {
+                                        $isAdmin = $item->sender_type === App\Models\User::class;
+                                    } else {
+                                        $isAdmin = auth()->id() === $item->sender_id;
+                                    }
                                 @endphp
 
-                                <li class="{{ ! $isAdmin ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
+                                <li class="{{ $isAdmin ? 'flex-row-reverse' : '' }} group flex flex-row gap-4">
                                     <div
                                         class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-gray"
                                     >
@@ -254,15 +272,17 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <fieldset class="flex-1 flex-col">
                                         <blockquote
-                                            class="{{ ! $isAdmin ? 'bg-light-blue text-gray-800' : 'bg-white ' }} rounded-xl p-3 font-medium text-black"
+                                            class="{{ $isAdmin ? 'bg-soft-green text-gray-800' : 'bg-white text-secondary-gray' }} h-auto rounded-xl p-3 font-medium"
                                         >
                                             {{ $item->message }}
                                         </blockquote>
 
-                                        @if (! $isAdmin)
+                                        @if ($isAdmin)
                                             <div class="flex flex-row items-center justify-end gap-1">
                                                 <x-icon-check-check />
-                                                <span class="text-xs">{{ ucfirst($item->status) }}</span>
+                                                <span class="text-[11px] text-secondary-gray">
+                                                    {{ ucfirst($item->status) }}
+                                                </span>
                                             </div>
                                         @endif
                                     </fieldset>
