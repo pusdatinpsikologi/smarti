@@ -570,6 +570,11 @@ new #[Layout('layouts.app')] class extends Component {
         return $this->test_duration;
     }
 
+    public function calculateSubtestTotalPoint()
+    {
+        $this->subtest_total_score = (int) $this->subtest_total_question * (int) $this->subtest_total_point;
+    }
+
     public function addTotalScore($subtest_score)
     {
         $this->total_score += $subtest_score;
@@ -1122,7 +1127,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     ])
                                                 >
                                                     <x-icon-trash-2
-                                                        class="text-solid-red"
+                                                        class="h-6 w-6 text-solid-red"
                                                         wire:click="showModalDeleteSubtestComponent('{{$index}}')"
                                                     />
                                                 </div>
@@ -1133,7 +1138,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     ])
                                                     wire:click="modalHandler('selectSubtestModal', false, '{{ $component->id }}')"
                                                 >
-                                                    <x-icon-pencil-line class="h-5 w-5 text-[#1F2937]" />
+                                                    <x-icon-pencil-line class="h-6 w-6 text-[#1F2937]" />
                                                 </div>
                                             </div>
                                         </div>
@@ -1212,17 +1217,17 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="modalHandler('selectSubtestModal')"
             >
                 <div
-                    class="{{ count($this->list_of_subtest) <= 2 ? 'h-auto' : 'h-[90%]' }} flex w-[80%] flex-col rounded-[20px] bg-white px-[30px] py-[30px]"
+                    class="{{ count($this->list_of_subtest) <= 2 ? 'h-auto' : 'h-[70%]' }} flex w-[70%] flex-col rounded-xl bg-white px-[30px] py-[30px]"
                     onclick="event.stopPropagation()"
                 >
-                    <div class="mb-[28px] flex w-full items-center justify-between">
+                    <div class="mb-4 flex w-full items-center justify-between">
                         <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Pilih Subtest</p>
                         <div class="flex h-fit gap-x-5">
                             <livewire:components.search placeholder="{{ __('Cari Nama Subtes') }}" />
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
                             >
                                 Tambah Subtes
@@ -1231,14 +1236,16 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
                         @foreach ($this->list_of_subtest as $index => $subtest)
-                            <div class="flex max-h-fit min-h-[280px] w-full shrink-0 gap-x-5 rounded-lg border p-5">
-                                <div class="flex flex-1 flex-col gap-y-5">
-                                    <p class="font-quicksand text-lg font-semibold">
+                            <div
+                                class="flex max-h-fit min-h-[200px] w-full shrink-0 gap-x-5 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
+                            >
+                                <div class="flex min-w-[300px] max-w-[700px] flex-1 flex-col gap-y-4">
+                                    <p class="max-w-[700px] truncate font-quicksand text-lg font-semibold">
                                         <span class="text-blue-ui">{{ $subtest->title }}</span>
                                         : {{ $subtest->measuring_instrument[0]->name }}
                                     </p>
 
-                                    <div class="grid w-full grid-cols-4 gap-y-[20px]">
+                                    <div class="grid w-full grid-cols-4 gap-[20px]">
                                         <div class="">
                                             <p class="text-xs">Tipe Soal</p>
                                             <p class="text-sm font-medium">
@@ -1264,54 +1271,64 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
 
-                                <div class="flex h-full w-[300px] shrink-0 flex-col">
-                                    <div class="flex w-full justify-between">
-                                        <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">Opsi Tes</p>
-                                        <button
-                                            class="transition-300 rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                                            wire:click="selectSubtest('{{ json_encode($subtest) }}')"
-                                        >
-                                            Pilih
-                                        </button>
+                                <div class="flex flex-col">
+                                    <div class="flex h-full w-[300px] flex-col">
+                                        <div class="flex w-full justify-between">
+                                            <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
+                                                Opsi Tes
+                                            </p>
+                                            <button
+                                                class="transition-300 rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                                                wire:click="selectSubtest('{{ json_encode($subtest) }}')"
+                                            >
+                                                Pilih
+                                            </button>
+                                        </div>
+
+                                        <div class="flex flex-col justify-center">
+                                            @if ($subtest->is_random_questions)
+                                                <div class="mt-5 flex gap-x-3 py-[5px]">
+                                                    <x-icon-check class="text-[#2563EB]" />
+                                                    <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
+                                                </div>
+                                            @endif
+
+                                            @if ($subtest->is_back_to_previous_question)
+                                                <div class="flex gap-x-3 py-[5px]">
+                                                    <x-icon-check class="text-[#2563EB]" />
+                                                    <p class="text-xs text-[#1F2937]">
+                                                        Kembali ke Partanyaan Sebelumnya
+                                                    </p>
+                                                </div>
+                                            @endif
+
+                                            @if ($subtest->is_random_answers)
+                                                <div class="flex gap-x-3 py-[5px]">
+                                                    <x-icon-check class="text-[#2563EB]" />
+                                                    <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
+                                                </div>
+                                            @endif
+
+                                            @if ($subtest->is_have_time_limit)
+                                                <div class="flex gap-x-3 py-[5px]">
+                                                    <x-icon-check class="text-[#2563EB]" />
+                                                    <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
-                                    <div class="flex flex-col justify-center">
-                                        @if ($subtest->is_random_questions)
-                                            <div class="mt-5 flex gap-x-3 py-[5px]">
-                                                <x-icon-check class="text-[#2563EB]" />
-                                                <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
-                                            </div>
-                                        @endif
 
-                                        @if ($subtest->is_back_to_previous_question)
-                                            <div class="flex gap-x-3 py-[5px]">
-                                                <x-icon-check class="text-[#2563EB]" />
-                                                <p class="text-xs text-[#1F2937]">Kembali ke Partanyaan Sebelumnya</p>
-                                            </div>
-                                        @endif
+                                    <div>
+                                        <div class="flex flex-1 items-end justify-end gap-4">
+                                            @if (! $subtest->is_designed_by_admin)
+                                                <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
+                                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
+                                                </div>
+                                            @endif
 
-                                        @if ($subtest->is_random_answers)
-                                            <div class="flex gap-x-3 py-[5px]">
-                                                <x-icon-check class="text-[#2563EB]" />
-                                                <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
+                                            <div wire:click="showModalEditSubtest('{{ json_encode($subtest) }}')">
+                                                <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
                                             </div>
-                                        @endif
-
-                                        @if ($subtest->is_have_time_limit)
-                                            <div class="flex gap-x-3 py-[5px]">
-                                                <x-icon-check class="text-[#2563EB]" />
-                                                <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
-                                            </div>
-                                        @endif
-                                    </div>
-                                    <div class="flex flex-1 items-end justify-end gap-x-[25px]">
-                                        @if (! $subtest->is_designed_by_admin)
-                                            <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
-                                                <x-icon-trash-2 class="cursor-pointer text-solid-red" />
-                                            </div>
-                                        @endif
-
-                                        <div wire:click="showModalEditSubtest('{{ json_encode($subtest) }}')">
-                                            <x-icon-pencil-line class="h-5 w-5 cursor-pointer text-[#1F2937]" />
                                         </div>
                                     </div>
                                 </div>
@@ -1326,7 +1343,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->addSubtestModal)
             <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30">
                 <div
-                    class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                    class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                     onclick="event.stopPropagation()"
                 >
                     <div class="pb-5">
@@ -1515,7 +1532,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         wire:model="subtest_total_question"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                     <x-forms.input-error
                                         :messages="$errors->get('subtest_total_question')"
@@ -1533,7 +1550,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:model.live="subtest_total_point"
                                         wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                     <x-forms.input-error
                                         :messages="$errors->get('subtest_total_point')"
@@ -1551,7 +1568,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         autocomplete="off"
                                         wire:model.live="subtest_total_score"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                 </div>
                             </div>
@@ -1568,7 +1585,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_easy_questions')"
@@ -1588,7 +1605,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_medium_questions')"
@@ -1605,7 +1622,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_hard_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_hard_questions')"
@@ -1628,7 +1645,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 autocomplete="off"
                                 {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                 wire:model.live="total_subtest_duration"
-                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                             />
                             <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
                         </div>
@@ -1662,7 +1679,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->editSubtestModal)
             <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30">
                 <div
-                    class="thin-scrollbar flex h-[90%] w-[80%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                    class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                     onclick="event.stopPropagation()"
                 >
                     <div class="pb-5">
@@ -1851,7 +1868,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         wire:model="subtest_total_question"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                     <x-forms.input-error
                                         :messages="$errors->get('subtest_total_question')"
@@ -1869,7 +1886,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:model.live="subtest_total_point"
                                         wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                 </div>
                                 <div>
@@ -1883,7 +1900,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         autocomplete="off"
                                         wire:model.live="subtest_total_score"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                     <x-forms.input-error
                                         :messages="$errors->get('subtest_total_score')"
@@ -1903,7 +1920,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_easy_questions')"
@@ -1923,7 +1940,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_medium_questions')"
@@ -1940,7 +1957,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             autocomplete="off"
                                             {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_hard_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_hard_questions')"
@@ -1963,7 +1980,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 autocomplete="off"
                                 {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                 wire:model.live="total_subtest_duration"
-                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                             />
                             <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
                         </div>

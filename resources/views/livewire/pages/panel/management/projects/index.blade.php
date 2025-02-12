@@ -118,13 +118,13 @@ new #[Layout('layouts.app')] class extends Component {
                         ></div>
                         <div class="flex flex-1 flex-col px-5 py-3">
                             <div class="text-xs font-normal text-secondary-gray">
-                                <h3 class="text-base font-semibold text-[#1F2937]">{{ $project->name }}</h3>
-                                <p>
+                                <h3 class="text-lg font-semibold text-[#1F2937]">{{ $project->name }}</h3>
+                                <p class="text-sm">
                                     {{ $project->code }}
                                 </p>
                                 @if ($project->target_type === 'single')
                                     @foreach ($project->company as $company)
-                                        <p wire:key="{{ $company->id }}">{{ $company->name }}</p>
+                                        <p wire:key="{{ $company->id }}" class="text-sm">{{ $company->name }}</p>
                                     @endforeach
                                 @endif
 
@@ -141,11 +141,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 >
                                     Detil Proyek
                                 </span>
-                                <button
-                                    class="h-full rounded-lg border border-blue-ui px-3 text-center font-inter text-lg font-[800]"
-                                >
-                                    <x-icon-option />
-                                </button>
                             </div>
                         </div>
                     </div>
