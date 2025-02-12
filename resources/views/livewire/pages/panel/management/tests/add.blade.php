@@ -619,6 +619,7 @@ new #[Layout('layouts.app')] class extends Component {
             str_contains($this->measuring_instrument_code, 'MIMI')
         ) {
             $this->validate([
+                'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
                 'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
                 'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
                 'total_subtest_hard_questions' => "required|numeric|max:{$this->reduceTotalHardQuestion()}",
@@ -670,6 +671,7 @@ new #[Layout('layouts.app')] class extends Component {
             str_contains($this->measuring_instrument_code, 'MIMI')
         ) {
             $this->validate([
+                'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
                 'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
                 'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
                 'total_subtest_hard_questions' => "required|numeric|max:{$this->reduceTotalHardQuestion()}",
