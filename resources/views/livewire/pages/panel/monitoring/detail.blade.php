@@ -352,4 +352,5 @@ new #[Layout('layouts.app')] class extends Component {
             :total-page="$this->purchased_test->all_participants->total"
         />
     </div>
+    <livewire:components.chat-drawer />
 </section>

@@ -154,7 +154,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>
-    <div class="px-8">
+    <div class="px-8 pb-4">
         <form wire:submit="updateProfileInformation" class="space-y-6">
             <div class="mx-auto flex flex-col gap-10">
                 <div
@@ -722,6 +722,7 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.need-help-button />
             </div>
         --}}
+        <livewire:components.chat-drawer />
     </div>
 </div>
 

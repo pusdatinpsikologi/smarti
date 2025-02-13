@@ -231,4 +231,5 @@ new #[Layout('layouts.app')] class extends Component {
             </x-buttons.primary-button>
         </article>
     </blockquote>
+    <livewire:components.chat-drawer />
 </section>

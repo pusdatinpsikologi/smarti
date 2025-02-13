@@ -384,6 +384,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
 
                     <x-buttons.primary-button
+                        type="button"
                         class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                         wire:click="backToPreviousPage"
                     >
@@ -532,6 +533,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </button>
 
                     <x-buttons.primary-button
+                        type="button"
                         class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                         wire:click="backToPreviousPage"
                     >
@@ -737,6 +739,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
+                    type="button"
                     class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                     wire:click="cancelAddStaff"
                 >
@@ -749,4 +752,6 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->showRoleWarning)
         <livewire:components.warning-modal :message="$warning_message" />
     @endif
+
+    <livewire:components.chat-drawer />
 </main>

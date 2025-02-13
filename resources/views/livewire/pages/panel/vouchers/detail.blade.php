@@ -1804,4 +1804,6 @@ new #[Layout('layouts.app')] class extends Component {
             :negative_confirm_text="'Batal'"
         />
     @endif
+
+    <livewire:components.chat-drawer />
 </section>

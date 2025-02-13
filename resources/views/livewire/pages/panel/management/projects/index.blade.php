@@ -164,7 +164,9 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             @if (count($this->list_of_project) >= 3)
-                <div class="fixed bottom-6 right-5">
+                <livewire:components.chat-drawer />
+
+                <div class="fixed bottom-20 right-5">
                     <x-buttons.primary-button
                         class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
                         wire:click="goToProjectCreationPage"

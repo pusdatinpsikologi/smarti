@@ -290,6 +290,8 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->isDeleteModalOpen)
         <livewire:components.delete-modal :title="'Proyek'" :message="$project_name" />
     @endif
+
+    <livewire:components.chat-drawer />
 </div>
 
 @script

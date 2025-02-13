@@ -56,7 +56,7 @@ new #[Layout('layouts.app')] class extends Component {
             :isB2B="$B2BRoles"
             :isPractitioner="$practitionerRole"
         />
-    @endif
 
-    <livewire:components.chat-drawer />
+        <livewire:components.chat-drawer />
+    @endif
 </div>

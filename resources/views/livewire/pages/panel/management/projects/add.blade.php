@@ -1577,6 +1577,8 @@ new #[Layout('layouts.app')] class extends Component {
             :negative_confirm_text="'Cek ulang data'"
         />
     @endif
+
+    <livewire:components.chat-drawer />
 </div>
 
 @script

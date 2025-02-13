@@ -355,4 +355,6 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
     @endif
+
+    <livewire:components.chat-drawer />
 </div>
