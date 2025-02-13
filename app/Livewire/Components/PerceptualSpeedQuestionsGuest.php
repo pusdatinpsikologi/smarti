@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Services\IntelligenceTestGuestService;
+use App\Services\MyTestForGuestService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -13,6 +14,7 @@ class PerceptualSpeedQuestionsGuest extends Component
     #[Locked]
     public string $test_code;
 
+    private $testServices;
     public $question;
 
     public string $answer;
@@ -30,15 +32,18 @@ class PerceptualSpeedQuestionsGuest extends Component
 
     public $subtest;
     public $subtestName;
+    public $totalSubtest;
 
     public string $subtestId;
     public string $testId;
     public int $subtestOrder;
+    public $is_show_test_result;
 
     public $isModalOpen = false;
 
     public function boot()
     {
+        $this->testServices = new MyTestForGuestService();
         $this->intelligenceTestService = new IntelligenceTestGuestService();
     }
 
@@ -158,6 +163,14 @@ class PerceptualSpeedQuestionsGuest extends Component
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
+    public function getNextSubtestId()
+    {
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+
+        return $next_subtest_id;
+    }
+
     #[On('times up')]
     public function openModal()
     {
@@ -183,14 +196,28 @@ class PerceptualSpeedQuestionsGuest extends Component
             $array_of_answer ?? []
         );
 
-        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
+        $isLastSubtest = $this->subtestOrder === $this->totalSubtest;
+        $isAllSubtestComplete = $this->totalSubtest === 6;
 
-        if (Session::has('is_camera_active')) {
-            $this->dispatch('stream ended');
-        } else {
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
+
+        if ($final_score_response === 'Final score added!') {
+            if (Session::has('is_camera_active')) {
+                $this->dispatch('stream ended');
+            } else {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('guest/my-test/{id}/live-results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                } else {
+                    $this->redirectRoute('guest/my-test/{id}/results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                }
+            }
+        }
+
+        if ($final_score_response === 'Move to next Subtest') {
+            $next_subtest_id = $this->getNextSubtestId();
             $this->redirectRoute(
-                'guest/my-test/{id}/live-results',
-                [$this->testId, 'test_code' => $this->test_code],
+                'guest/my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $next_subtest_id, 'test_code' => $this->test_code],
                 navigate: true
             );
         }

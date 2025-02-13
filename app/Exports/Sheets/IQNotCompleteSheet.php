@@ -70,14 +70,9 @@ class IQNotCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadi
                 foreach ($all_participant_collections as $item) {
                     $total_subtest = count($item->pivot->subtests);
 
-                    $filtered_subtest = array_values(
-                        array_filter($item->pivot->subtests, function ($subtest) {
-                            return $subtest['isComplete'] === true;
-                        })
-                    );
-
-                    if (count($filtered_subtest) > 0 && count($filtered_subtest) !== $total_subtest) {
+                    if ($total_subtest < 6) {
                         $participantsData = [
+                            'exam_number' => $item->pivot->voucher_code,
                             'name' => $item->name,
                             'email' => $item->email,
                             'gender' => $item->gender,
@@ -90,7 +85,7 @@ class IQNotCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadi
                         ];
 
                         foreach ($item->pivot->subtests as $value) {
-                            $participantsData[$value['title']] = $value['isComplete'] ? $value['totalScore'] : 0;
+                            $participantsData[$value['name']] = $value['totalScore'];
                         }
 
                         $participants[] = $participantsData;

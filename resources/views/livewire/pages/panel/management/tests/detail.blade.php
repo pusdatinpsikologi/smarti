@@ -879,7 +879,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-10 overflow-y-auto scroll-smooth p-8">
+<div class="flex w-full flex-col gap-y-5 overflow-y-auto scroll-smooth p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <x-toast-success />

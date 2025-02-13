@@ -26,10 +26,12 @@ class PerceptualSpeedQuestions extends Component
 
     public $subtest;
     public $subtestName;
+    public $totalSubtest;
 
     public string $subtestId;
     public string $testId;
     public int $subtestOrder;
+    public $is_show_test_result;
 
     public $isModalOpen = false;
 
@@ -153,6 +155,14 @@ class PerceptualSpeedQuestions extends Component
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
     }
 
+    public function getNextSubtestId()
+    {
+        $next_order = $this->subtestOrder + 1;
+        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+
+        return $next_subtest_id;
+    }
+
     #[On('times up')]
     public function openModal()
     {
@@ -178,12 +188,30 @@ class PerceptualSpeedQuestions extends Component
             $array_of_answer ?? []
         );
 
-        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
+        $isLastSubtest = $this->subtestOrder === $this->totalSubtest;
+        $isAllSubtestComplete = $this->totalSubtest === 6;
 
-        if (Session::has('is_camera_active')) {
-            $this->dispatch('stream ended');
-        } else {
-            $this->redirectRoute('my-test/{id}/live-results', [$this->testId], navigate: true);
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
+
+        if ($final_score_response === 'Final score added!') {
+            if (Session::has('is_camera_active')) {
+                $this->dispatch('stream ended');
+            } else {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('my-test/{id}/live-results', [$this->testId], navigate: true);
+                } else {
+                    $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+                }
+            }
+        }
+
+        if ($final_score_response === 'Move to next Subtest') {
+            $next_subtest_id = $this->getNextSubtestId();
+            $this->redirectRoute(
+                'my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $next_subtest_id],
+                navigate: true
+            );
         }
     }
 

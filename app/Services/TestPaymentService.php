@@ -542,7 +542,7 @@ class TestPaymentService
                         'subtests' => array_map(function ($subtest) {
                             return (object) [
                                 'id' => $subtest['id'],
-                                'name' => $subtest['title'],
+                                'name' => $subtest['name'],
                             ];
                         }, $item->subtests),
                         'user_name' => $user_name,
@@ -573,7 +573,7 @@ class TestPaymentService
                         'subtests' => array_map(function ($subtest) {
                             return (object) [
                                 'id' => $subtest['id'],
-                                'name' => $subtest['title'],
+                                'name' => $subtest['name'],
                             ];
                         }, $item->subtests),
                         'user_name' => $user_name,
@@ -685,7 +685,7 @@ class TestPaymentService
                         'subtests' => array_map(function ($subtest) {
                             return (object) [
                                 'id' => $subtest['id'],
-                                'name' => $subtest['title'],
+                                'name' => $subtest['name'],
                             ];
                         }, $item->subtests),
                         'user_name' => $user_name,
@@ -716,7 +716,7 @@ class TestPaymentService
                         'subtests' => array_map(function ($subtest) {
                             return (object) [
                                 'id' => $subtest['id'],
-                                'name' => $subtest['title'],
+                                'name' => $subtest['name'],
                             ];
                         }, $item->subtests),
                         'user_name' => $user_name,
@@ -782,7 +782,7 @@ class TestPaymentService
                 'subtests' => array_map(function ($subtest) {
                     return (object) [
                         'id' => $subtest['id'],
-                        'name' => $subtest['title'],
+                        'name' => $subtest['name'],
                     ];
                 }, $purchased_test_query->subtests),
                 'user_name' => $user_name,

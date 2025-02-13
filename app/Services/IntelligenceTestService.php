@@ -166,14 +166,40 @@ class IntelligenceTestService
         return $purchased_test;
     }
 
-    public function calculateSubtestScore(string $purchasedTestId, string $subtestId)
+    public function setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete)
+    {
+        if (!$isLastSubtest) {
+            $purchased_test->save();
+
+            return 'Move to next Subtest';
+        }
+
+        if ($isLastSubtest) {
+            $purchased_test->status = 'done';
+            $purchased_test->actual_end_date = new DateTime('now');
+            $purchased_test->save();
+
+            if ($isAllSubtestComplete) {
+                $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
+                $final_score = round($all_subtest_scores / 6);
+                $this->createIntelligenceTestResult($purchased_test, $final_score);
+            }
+
+            if (!$isAllSubtestComplete) {
+                $this->createIntelligenceTestResult($purchased_test, 0);
+            }
+
+            return 'Final score added!';
+        }
+    }
+
+    public function calculateSubtestScore(string $purchasedTestId, string $subtestId, $isLastSubtest, $isAllSubtestComplete)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
-        $score = 0;
         $correctAnswersCount = 0;
 
         if ($subtestKey !== false) {
@@ -215,73 +241,66 @@ class IntelligenceTestService
             $reading_compre = $this->getReadingComprehensionScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $reading_compre->score;
             $subtests[$subtestKey]['std_error'] = $reading_compre->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->save();
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
             $working_memory = $this->getWorkingMemoryScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $working_memory->score;
             $subtests[$subtestKey]['std_error'] = $working_memory->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->save();
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
             $quantitative = $this->getQuantitativeScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $quantitative->score;
             $subtests[$subtestKey]['std_error'] = $quantitative->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->save();
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Induction') {
             $induction = $this->getInductionScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $induction->score;
             $subtests[$subtestKey]['std_error'] = $induction->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->save();
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Visualization') {
             $visualization = $this->getVisualizationScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $visualization->score;
             $subtests[$subtestKey]['std_error'] = $visualization->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->save();
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
             $perceptual_speed = $this->getPerceptualSpeedScore($correctAnswersCount);
             $subtests[$subtestKey]['totalScore'] = $perceptual_speed->score;
             $subtests[$subtestKey]['std_error'] = $perceptual_speed->standard_error;
-            $subtests[$subtestKey]['isComplete'] = $correctAnswersCount > 0 ? true : false;
+            $subtests[$subtestKey]['isComplete'] = true;
 
             $purchased_test->subtests = array_values($subtests);
-            $purchased_test->status = 'done';
             $purchased_test->updated_at = new DateTime('now');
-            $purchased_test->actual_end_date = new DateTime('now');
-            $purchased_test->save();
-
-            $all_subtest_scores = array_sum(array_column($subtests, 'totalScore'));
-            $final_score = round($all_subtest_scores / 6);
-
-            $this->createIntelligenceTestResult($purchased_test, $final_score);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
         }
     }
 

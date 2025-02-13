@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\IntelligenceTestGuestService;
 use App\Services\MyTestForGuestService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -23,9 +24,11 @@ class QuantitativeQuestionsGuest extends Component
     public string $testId;
     public string $subtestId;
     public $subtestName;
+    public $totalSubtest;
 
     public $answer;
     public int $subtestOrder;
+    public $is_show_test_result;
 
     public $selectedAnswer;
     public $additionAnswer;
@@ -201,14 +204,31 @@ class QuantitativeQuestionsGuest extends Component
             $array_of_answer ?? []
         );
 
-        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
-        $next_subtest_id = $this->getNextSubtestId();
+        $isLastSubtest = $this->subtestOrder === $this->totalSubtest;
+        $isAllSubtestComplete = $this->totalSubtest === 6;
 
-        $this->redirectRoute(
-            'guest/my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->testId, $next_subtest_id, 'test_code' => $this->test_code],
-            navigate: true
-        );
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
+
+        if ($final_score_response === 'Final score added!') {
+            if (Session::has('is_camera_active')) {
+                $this->dispatch('stream ended');
+            } else {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('guest/my-test/{id}/live-results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                } else {
+                    $this->redirectRoute('guest/my-test/{id}/results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                }
+            }
+        }
+
+        if ($final_score_response === 'Move to next Subtest') {
+            $next_subtest_id = $this->getNextSubtestId();
+            $this->redirectRoute(
+                'guest/my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $next_subtest_id, 'test_code' => $this->test_code],
+                navigate: true
+            );
+        }
     }
 
     public function render()

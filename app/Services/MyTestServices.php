@@ -30,7 +30,7 @@ class MyTestServices
         return (object) [
             'id' => $subtest['id'],
             'order' => $subtest['order'],
-            'name' => $subtest['title'],
+            'name' => $subtest['name'],
             'isComplete' => $subtest['isComplete'],
             'totalScore' => $subtest['totalScore'],
             'measuring_instrument' => $subtest['measuring_instrument'],
@@ -144,7 +144,7 @@ class MyTestServices
             'subtests' => array_map(function ($subtest) {
                 $subtest_metadata = (object) [
                     'id' => $subtest['id'],
-                    'name' => $subtest['title'],
+                    'name' => $subtest['name'],
                     'settings' => (object) [
                         'number_of_questions' => $subtest['settings']['number_of_questions'],
                         'duration' => $subtest['settings']['duration'],
@@ -214,7 +214,7 @@ class MyTestServices
                         $subtest_metadata = (object) [
                             'id' => $subtest['id'],
                             'order' => $subtest['order'],
-                            'name' => $subtest['title'],
+                            'name' => $subtest['name'],
                             'total_score' => $subtest['totalScore'],
                             'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
                             'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
@@ -357,7 +357,7 @@ class MyTestServices
                     $subtest_metadata = (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
-                        'name' => $subtest['title'],
+                        'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
                         'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
                         'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
@@ -454,7 +454,7 @@ class MyTestServices
             $list_of_subtest = array_map(function ($subtest) {
                 return (object) [
                     'id' => $subtest['id'],
-                    'name' => $subtest['title'],
+                    'name' => $subtest['name'],
                 ];
             }, $purchased_test_query->participantTests->first()?->pivot->subtests);
         }
@@ -463,7 +463,7 @@ class MyTestServices
             $list_of_subtest = array_map(function ($subtest) {
                 return (object) [
                     'id' => $subtest['id'],
-                    'name' => $subtest['title'],
+                    'name' => $subtest['name'],
                 ];
             }, $purchased_test_query->users->first()?->pivot->subtests);
         }
@@ -523,7 +523,7 @@ class MyTestServices
                     return (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
-                        'name' => $subtest['title'],
+                        'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
                     ];
                 },
@@ -621,7 +621,7 @@ class MyTestServices
                     return (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
-                        'name' => $subtest['title'],
+                        'name' => $subtest['name'],
                     ];
                 },
                 $purchased_test_user->pivot->subtests,

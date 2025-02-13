@@ -126,8 +126,8 @@ new #[Layout('layouts.app')] class extends Component {
         $newTestCategory = new CreateTestCategory($this->categoryName, $this->test_components);
 
         $this->testCategoryService->createTestCategory($newTestCategory);
-
-        $this->redirectRoute('tests', ['t' => 'test-category'], navigate: true);
+        $this->dispatch('show-toast-success', title: 'Kategori Tes', description: 'Kategori tes berhasil ditambahkan!');
+        $this->dispatch('new test component created');
     }
 
     #[On('back to previous page')]
@@ -137,11 +137,13 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-9 pr-[56px]">
+<div class="flex h-screen w-full flex-col gap-y-5 overflow-y-auto pl-9 pr-[56px]">
     <div class="pt-9">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h1 class="mt-3 text-3xl font-bold">Kategori Tes Baru</h1>
     </div>
+
+    <x-toast-success />
 
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
@@ -223,3 +225,13 @@ new #[Layout('layouts.app')] class extends Component {
         </x-buttons.primary-button>
     </div>
 </div>
+
+@script
+    <script>
+        Livewire.on('new test component created', () => {
+            setTimeout(() => {
+                $wire.backToPreviousPage();
+            }, 2000);
+        });
+    </script>
+@endscript

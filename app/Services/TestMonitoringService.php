@@ -53,6 +53,12 @@ class TestMonitoringService
     public function getPurchasedTestAllParticipant($query_params = null, $participant = null)
     {
         $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests', 'users.roles'])
+            ->whereHas('users.roles', function ($query) {
+                $query->whereIn('name', [
+                    'B2C',
+                    'B2B User'
+                ]);
+            })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
@@ -68,8 +74,9 @@ class TestMonitoringService
             ->orderBy('created_at', 'desc')
             ->get();
 
+
         $purchased_test_metadata = $purchased_test_query->map(function ($purchase_test) {
-            $existing_participant_at_company = $purchase_test->users->where('id', '!=', Auth::user()->id)->where('roles',  '=', 'B2B User')->count();
+            $existing_participant = $purchase_test->users->count();
             $invitation_participant_at_company = $purchase_test->participantTests->count();
 
             return (object) [
@@ -81,7 +88,7 @@ class TestMonitoringService
                 'description' => $purchase_test->description,
                 'start_date' => $purchase_test->start_date,
                 'end_date' => $purchase_test->end_date,
-                'total_participants' => $existing_participant_at_company + $invitation_participant_at_company,
+                'total_participants' =>  $existing_participant + $invitation_participant_at_company,
             ];
         })->all();
 
@@ -274,9 +281,9 @@ class TestMonitoringService
             'id' => $purchased_test_query->app_id,
             'name' => $purchased_test_query->name,
             'code' => $purchased_test_query->code,
-            'company_id' => $purchased_test_query->users->first()->companies->app_id,
-            'company_name' => $purchased_test_query->users->first()->companies->name,
-            'company_code' => $purchased_test_query->users->first()->companies->code,
+            'company_id' => $purchased_test_query->users->first()->companies?->app_id,
+            'company_name' => $purchased_test_query->users->first()->companies?->name,
+            'company_code' => $purchased_test_query->users->first()->companies?->code,
             'start_date' => $purchased_test_query->start_date,
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,

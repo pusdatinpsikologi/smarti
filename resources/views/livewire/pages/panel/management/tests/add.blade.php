@@ -790,7 +790,8 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->testService->createTest($new_test);
-        $this->backToPreviousPage();
+        $this->dispatch('show-toast-success', title: 'Tes', description: 'Tes berhasil dibuat!');
+        $this->dispatch('new test created');
     }
 
     public function cancel()
@@ -833,7 +834,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-10 overflow-y-scroll p-8">
+<div class="flex w-full flex-col gap-y-5 overflow-y-scroll p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <x-toast-success />
@@ -846,6 +847,7 @@ new #[Layout('layouts.app')] class extends Component {
                 type="text"
                 name="test_name"
                 id="test_name"
+                autocomplete="off"
                 wire:model.live="test_name"
                 class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
             />
@@ -867,7 +869,7 @@ new #[Layout('layouts.app')] class extends Component {
             <p class="mb-[10px] text-[14px] font-semibold">Deskripsi Tes</p>
             <textarea
                 name="test_description"
-                class="h-[120px] max-h-[120px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                class="h-[120px] max-h-[120px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                 id="test_description"
                 cols="30"
                 rows="10"
@@ -1955,6 +1957,12 @@ new #[Layout('layouts.app')] class extends Component {
                     break;
                 }
             }
+        });
+
+        Livewire.on('new test created', () => {
+            setTimeout(() => {
+                $wire.backToPreviousPage();
+            }, 2000);
         });
     </script>
 @endscript

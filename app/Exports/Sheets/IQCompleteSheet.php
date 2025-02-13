@@ -76,7 +76,7 @@ class IQCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadings
                         })
                     );
 
-                    if (count($filtered_subtest) > 0 && count($filtered_subtest) === $total_subtest) {
+                    if ($total_subtest === 6) {
                         $participants[] = [
                             'exam_number' => $item->pivot->voucher_code,
                             'name' => $item->name,

@@ -5,6 +5,7 @@ namespace App\Livewire\Components;
 use Livewire\Component;
 use App\Services\MyTestServices;
 use App\Services\IntelligenceTestService;
+use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\On;
 
 class VisualizationQuestions extends Component
@@ -27,10 +28,12 @@ class VisualizationQuestions extends Component
 
     public $subtest;
     public $subtestName;
+    public $totalSubtest;
 
     public string $subtestId;
     public string $testId;
     public int $subtestOrder;
+    public $is_show_test_result;
 
     public $isModalOpen = false;
 
@@ -189,14 +192,31 @@ class VisualizationQuestions extends Component
             $array_of_answer ?? []
         );
 
-        $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId);
-        $next_subtest_id = $this->getNextSubtestId();
+        $isLastSubtest = $this->subtestOrder === $this->totalSubtest;
+        $isAllSubtestComplete = $this->totalSubtest === 6;
 
-        $this->redirectRoute(
-            'my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->testId, $next_subtest_id],
-            navigate: true
-        );
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
+
+        if ($final_score_response === 'Final score added!') {
+            if (Session::has('is_camera_active')) {
+                $this->dispatch('stream ended');
+            } else {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('my-test/{id}/live-results', [$this->testId], navigate: true);
+                } else {
+                    $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+                }
+            }
+        }
+
+        if ($final_score_response === 'Move to next Subtest') {
+            $next_subtest_id = $this->getNextSubtestId();
+            $this->redirectRoute(
+                'my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $next_subtest_id],
+                navigate: true
+            );
+        }
     }
 
     public function render()

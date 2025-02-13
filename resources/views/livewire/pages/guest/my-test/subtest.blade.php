@@ -23,6 +23,8 @@ new #[Layout('layouts.guest')] class extends Component {
     public string $subtestName;
 
     public $subtest;
+    public $totalSubtest;
+
     public $testName;
     public $subtestMeasuringInstrument;
     public $is_use_camera = false;
@@ -53,6 +55,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
+        $this->totalSubtest = count($this->test->subtests);
         $this->subtest_duration = $this->subtest->settings->duration * 60; // minute to second
         $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
     }
@@ -120,6 +123,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
@@ -129,6 +134,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
@@ -138,6 +145,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
@@ -147,6 +156,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
@@ -156,6 +167,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
@@ -165,6 +178,8 @@ new #[Layout('layouts.guest')] class extends Component {
                     :subtest-id="$this->subtestId"
                     :subtest="$this->subtest"
                     :subtest-order="$this->subtestOrder"
+                    :total-subtest="$this->totalSubtest"
+                    :is_show_test_result="$this->is_show_test_result"
                 />
 
                 @break
