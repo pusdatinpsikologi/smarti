@@ -122,10 +122,13 @@ new #[Layout('layouts.profile')] class extends Component {
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
-                    <x-forms.select-box wire:model="form.gender">
-                        <option value="pria">Pria</option>
-                        <option value="wanita">Wanita</option>
-                    </x-forms.select-box>
+                    <select
+                        wire:model="form.gender"
+                        class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
+                    >
+                        <option value="Pria">Pria</option>
+                        <option value="Wanita">Wanita</option>
+                    </select>
                 </div>
             </div>
             <div

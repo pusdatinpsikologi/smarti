@@ -103,10 +103,12 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate]
     public $total_subtest_hard_questions;
 
+    public int $measuring_instrument_index;
     public string $measuring_instrument_code;
     public array $targeted_measuring_instrument = [];
 
     public $isDeleteSubtestComponentModalOpen = false;
+    public $isDeleteMeasuringModalOpen = false;
     public $isDeleteSubtestModalOpen = false;
 
     public $showTestTypeValidationMessage = false;
@@ -469,6 +471,12 @@ new #[Layout('layouts.app')] class extends Component {
                 }
             }
 
+            if ($data === 'measuring-instrument') {
+                $this->removeTargetMeasuringInstrument($this->measuring_instrument_index);
+                $this->dispatch('show-toast-success', title: 'Alat Ukur', description: 'Alat Ukur berhasil dihapus');
+                $this->isDeleteMeasuringModalOpen = false;
+            }
+
             if ($data === 'subtest') {
                 $delete_subtest_response = $this->subtestService->deleteSubtest($this->subtest_id);
 
@@ -603,6 +611,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->isDeleteSubtestComponentModalOpen = true;
     }
 
+    public function showModalDeleteMeasuringInstrument($index)
+    {
+        $this->measuring_instrument_index = (int) $index;
+        $this->isDeleteMeasuringModalOpen = true;
+    }
+
     public function showModalDeleteSubtest(string $id)
     {
         $this->subtest_id = $id;
@@ -652,6 +666,12 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function removeTargetMeasuringInstrument($id)
+    {
+        unset($this->targeted_measuring_instrument[$id]);
+        $this->targeted_measuring_instrument = $this->targeted_measuring_instrument;
+    }
+
     public function saveSubtest()
     {
         $this->validate([
@@ -660,6 +680,10 @@ new #[Layout('layouts.app')] class extends Component {
             'subtest_total_point' => 'required',
             'total_subtest_duration' => 'required',
         ]);
+
+        if (empty($this->targeted_measuring_instrument)) {
+            return false;
+        }
 
         if (
             str_contains($this->measuring_instrument_code, 'MIMC') ||
@@ -712,6 +736,10 @@ new #[Layout('layouts.app')] class extends Component {
             'subtest_total_point' => 'required',
             'total_subtest_duration' => 'required',
         ]);
+
+        if (empty($this->targeted_measuring_instrument)) {
+            return false;
+        }
 
         if (
             str_contains($this->measuring_instrument_code, 'MIMC') ||
@@ -1396,31 +1424,43 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="test_name"
                                         disabled
                                         wire:model="question_type"
-                                        class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                                        class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
                                     />
 
                                     <x-icon-plus
-                                        class="h-8 w-8 cursor-pointer text-[#14B8A6]"
+                                        class="h-8 w-8 {{$this->selected_measuring_instrument->id === '' ? 'cursor-not-allowed' : 'cursor-pointer'}} text-[#14B8A6]"
                                         wire:click="addTargetMeasuringInstrument"
                                     />
                                 </div>
                             </div>
 
                             @if ($this->targeted_measuring_instrument)
-                                @foreach ($this->targeted_measuring_instrument as $measuring_instrument)
+                                @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
                                     <div class="mt-4 flex w-full gap-x-5 text-sm">
-                                        <div class="w-full">
+                                        <div class="w-full flex-1">
                                             <p class="pl-4">{{ $measuring_instrument->name }}</p>
                                             <hr class="my-3 border-light-blue" />
                                         </div>
-                                        <div class="w-full">
-                                            <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
-                                            <hr class="my-3 border-light-blue" />
+                                        <div class="flex w-full flex-1">
+                                            <div class="w-full">
+                                                <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                                <hr class="my-3 border-light-blue" />
+                                            </div>
+                                            <x-icon-trash-2
+                                                class="h-6 w-6 cursor-pointer text-solid-red"
+                                                wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
+                                            />
                                         </div>
                                     </div>
                                 @endforeach
                             @endif
                         </div>
+
+                        @if (empty($this->targeted_measuring_instrument))
+                            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                {{ __('Silahkan pilih alat ukur') }}
+                            </span>
+                        @endif
                     @endif
 
                     <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
@@ -1677,7 +1717,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         {{-- ================= EDIT SUBTEST  MODAL ================= --}}
         @if ($this->editSubtestModal)
-            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30">
+            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center">
                 <div
                     class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                     onclick="event.stopPropagation()"
@@ -1732,7 +1772,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         id="test_name"
                                         disabled
                                         wire:model="question_type"
-                                        class="w-full select-none rounded-lg border border-gray-200 bg-soft-grey px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                                        class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
                                     />
 
                                     <x-icon-plus
@@ -1743,20 +1783,31 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             @if ($this->targeted_measuring_instrument)
-                                @foreach ($this->targeted_measuring_instrument as $measuring_instrument)
+                                @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
                                     <div class="mt-4 flex w-full gap-x-5 text-sm">
-                                        <div class="w-full">
+                                        <div class="w-full flex-1">
                                             <p class="pl-4">{{ $measuring_instrument->name }}</p>
                                             <hr class="my-3 border-light-blue" />
                                         </div>
-                                        <div class="w-full">
-                                            <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
-                                            <hr class="my-3 border-light-blue" />
+                                        <div class="flex w-full flex-1">
+                                            <div class="w-full">
+                                                <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                                <hr class="my-3 border-light-blue" />
+                                            </div>
+                                            <x-icon-trash-2
+                                                class="h-6 w-6 cursor-pointer text-solid-red"
+                                                wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
+                                            />
                                         </div>
                                     </div>
                                 @endforeach
                             @endif
                         </div>
+                        @if (empty($this->targeted_measuring_instrument))
+                            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                {{ __('Silahkan pilih alat ukur') }}
+                            </span>
+                        @endif
                     @endif
 
                     <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
@@ -2014,6 +2065,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isDeleteSubtestComponentModalOpen)
         <livewire:components.delete-modal title="Subtest" message="Subtest" data="subtest-component" />
+    @endif
+
+    @if ($this->isDeleteMeasuringModalOpen)
+        <livewire:components.delete-modal title="Alat Ukur" message="Alat Ukur" data="measuring-instrument" />
     @endif
 
     @if ($this->isDeleteSubtestModalOpen)
