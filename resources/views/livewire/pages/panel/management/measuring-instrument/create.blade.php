@@ -360,7 +360,9 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full select-none flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
+<div
+    class="{{ $this->selectQuestionModalState ? 'h-screen' : '' }} flex w-full select-none flex-col pb-5 pl-8 pr-[56px] pt-8"
+>
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">Buat Alat Ukur Baru</h2>
     <div class="*:mb-[30px]">
@@ -900,7 +902,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- modal instructions --}}
     @if ($this->selectInstructionsModalState)
         <div
-            class="absolute left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
@@ -1119,7 +1121,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectQuestionModalState)
-        <div class="absolute left-0 top-0 h-screen w-full bg-black/30 p-5 backdrop-blur-md">
+        <div class="absolute left-0 top-0 h-screen w-full bg-black/30 p-5">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"

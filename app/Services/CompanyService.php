@@ -203,7 +203,7 @@ class CompanyService
         return $list_of_company;
     }
 
-    public function getPicNameByCompanyId(string $id = null)
+    public function getPicNameByCompanyId(?string $id = null)
     {
         $company = Company::whereCuid($id)->get()->all();
 

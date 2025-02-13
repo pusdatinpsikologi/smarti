@@ -7,10 +7,12 @@ use App\Events\NewChat;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use App\Services\ChatServices;
+use App\Services\UserPermissionsService;
 
 class ChatDrawer extends Component
 {
     private $chatServices;
+    private $userPermissionService;
 
     public $messages;
     public $all_messages;
@@ -18,16 +20,20 @@ class ChatDrawer extends Component
     public $isOpenDrawer = false;
     public $chat_id = null;
     public $sender_id = null;
+    public $psychologyRoles;
+
 
     public function boot()
     {
         $this->chatServices = new ChatServices();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function mount()
     {
         $this->all_messages = $this->chatServices->getChatMessages();
         $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
+        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin ']);
     }
 
     public function openDrawer()
