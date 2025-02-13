@@ -1156,9 +1156,9 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
                         @foreach ($this->list_of_subtest as $index => $subtest)
                             <div
-                                class="flex max-h-fit min-h-[200px] w-full shrink-0 gap-x-5 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
+                                class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
                             >
-                                <div class="flex min-w-[300px] max-w-[700px] flex-1 flex-col gap-y-4">
+                                <div class="flex min-w-[300px] max-w-[700px] flex-col gap-y-4">
                                     <p class="max-w-[700px] truncate font-quicksand text-lg font-semibold">
                                         <span class="text-blue-ui">{{ $subtest->title }}</span>
                                         : {{ $subtest->measuring_instrument[0]->name }}
@@ -1190,8 +1190,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
 
-                                <div class="flex flex-col">
-                                    <div class="flex h-full w-[300px] flex-col">
+                                <div class="flex w-full flex-1 flex-col">
+                                    <div class="flex h-full w-full flex-col">
                                         <div class="flex w-full justify-between">
                                             <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
                                                 Opsi Tes
