@@ -7,7 +7,7 @@ use Livewire\Attributes\Url;
 use Livewire\Attributes\Locked;
 use App\Services\TestMonitoringService;
 use App\Services\DateService;
-use App\Exports\IQExport;
+use App\Exports\Sheets\IQReportsSheet;
 use App\Exports\CareerInterestExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -168,7 +168,7 @@ new #[Layout('layouts.app')] class extends Component {
         if (str_contains($this->purchased_test->category_name, 'Minat')) {
             return Excel::download(new CareerInterestExport($this->purchasedTestId), 'Career-Interest-Reports.xlsx');
         } else {
-            return Excel::download(new IQExport($this->purchasedTestId), 'IQ-Reports.xlsx');
+            return Excel::download(new IQReportsSheet($this->purchasedTestId), 'IQ-Reports.xlsx');
         }
     }
 

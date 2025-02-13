@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class IQNotCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadings, WithStyles
+class IQReportsSheet implements FromQuery, WithTitle, WithMapping, WithHeadings, WithStyles
 {
 
     private $purchasedTestId;
@@ -68,28 +68,25 @@ class IQNotCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadi
 
                 $participants = [];
                 foreach ($all_participant_collections as $item) {
-                    $total_subtest = count($item->pivot->subtests);
 
-                    if ($total_subtest < 6) {
-                        $participantsData = [
-                            'exam_number' => $item->pivot->voucher_code,
-                            'name' => $item->name,
-                            'email' => $item->email,
-                            'gender' => $item->gender,
-                            'birthdate' => $this->userService->getParticipantAge($item->birthdate),
-                            'test_status' => $this->getTestStatus($item),
-                            'actual_start_test' => $this->dateService->getFormattedSingleTimes(
-                                $item->pivot->actual_start_date
-                            ),
-                            'actual_end_test' => $this->dateService->getFormattedSingleTimes($item->pivot->actual_end_date),
-                        ];
+                    $participantsData = [
+                        'exam_number' => $item->pivot->voucher_code,
+                        'name' => $item->name,
+                        'email' => $item->email,
+                        'gender' => $item->gender,
+                        'birthdate' => $this->userService->getParticipantAge($item->birthdate),
+                        'test_status' => $this->getTestStatus($item),
+                        'actual_start_test' => $this->dateService->getFormattedSingleTimes(
+                            $item->pivot->actual_start_date
+                        ),
+                        'actual_end_test' => $this->dateService->getFormattedSingleTimes($item->pivot->actual_end_date),
+                    ];
 
-                        foreach ($item->pivot->subtests as $value) {
-                            $participantsData[$value['name']] = $value['totalScore'];
-                        }
-
-                        $participants[] = $participantsData;
+                    foreach ($item->pivot->subtests as $value) {
+                        $participantsData[$value['name']] = $value['totalScore'];
                     }
+
+                    $participants[] = $participantsData;
                 }
 
                 return $participants;
@@ -125,6 +122,6 @@ class IQNotCompleteSheet implements FromQuery, WithTitle, WithMapping, WithHeadi
 
     public function title(): string
     {
-        return 'IQ Not Complete';
+        return 'IQ Reports';
     }
 }
