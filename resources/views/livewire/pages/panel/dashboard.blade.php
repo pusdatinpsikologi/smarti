@@ -27,7 +27,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->username = $this->userService->getUsername();
 
-        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin ']);
+        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
 
         $this->B2BRoles = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
 

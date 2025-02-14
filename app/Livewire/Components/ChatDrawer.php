@@ -33,7 +33,7 @@ class ChatDrawer extends Component
     {
         $this->all_messages = $this->chatServices->getChatMessages();
         $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
-        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin ']);
+        $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
     }
 
     public function openDrawer()
