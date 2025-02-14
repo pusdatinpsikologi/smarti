@@ -301,7 +301,7 @@ new #[Layout('layouts.app')] class extends Component {
         --}}
     </x-cards.project-group-card>
 
-    <div class="fixed bottom-0 right-5">
+    <div class="fixed -bottom-4 left-60">
         <x-buttons.primary-button
             type="button"
             class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
