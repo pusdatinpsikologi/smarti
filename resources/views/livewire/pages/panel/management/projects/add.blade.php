@@ -581,8 +581,45 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_test = $this->testService->getAllTests($query);
     }
 
+    public function getExistingStaffWithRoles()
+    {
+        if (
+            ! empty($this->list_of_project_manager) ||
+            ! empty($this->list_of_psychology_user) ||
+            ! empty($this->list_of_supervisor) ||
+            ! empty($this->list_of_support)
+        ) {
+            $merged_array = array_merge(
+                $this->list_of_project_manager,
+                $this->list_of_psychology_user,
+                $this->list_of_supervisor,
+                $this->list_of_support,
+            );
+            $all_staff_ids = array_column($merged_array, 'id');
+
+            $is_staff_is_exist = array_filter($all_staff_ids, function ($id) {
+                return $id === $this->selected_staff_UI->id;
+            });
+
+            if (! empty($is_staff_is_exist)) {
+                $this->dispatch(
+                    'show-toast-error',
+                    title: 'Staff',
+                    description: 'Staff hanya boleh ditugaskan satu peran saja.',
+                );
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function addStaff()
     {
+        if ($this->getExistingStaffWithRoles() === true) {
+            return;
+        }
+
         if ($this->selected_role->name === 'Manager Proyek') {
             $this->list_of_project_manager[] = (object) [
                 'id' => $this->selected_staff_UI->id,
@@ -916,6 +953,8 @@ new #[Layout('layouts.app')] class extends Component {
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <x-toast-success />
+    <x-toast-error />
+
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
         <input

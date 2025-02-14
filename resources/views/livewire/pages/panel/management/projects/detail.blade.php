@@ -199,22 +199,25 @@ new #[Layout('layouts.app')] class extends Component {
                 </p>
             </div>
         </div>
-        <div class="flex w-fit flex-col items-center justify-center gap-y-4">
-            <button
-                wire:click="showModalDelete"
-                class="transition-300 flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red hover:bg-red-200"
-            >
-                <x-icon-trash-2 class="text-tertiary-red" />
-                {{ __('Hapus Proyek') }}
-            </button>
-            <button
-                wire:click="goToEditPage"
-                class="transition-300 flex w-full items-center justify-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-            >
-                <x-icon-pencil-line class="h-5 w-5 text-blue-ui" />
-                {{ __('Ubah Proyek') }}
-            </button>
-        </div>
+
+        @if ($this->project->permission === 'edit-project')
+            <div class="flex w-fit flex-col items-center justify-center gap-y-4">
+                <button
+                    wire:click="showModalDelete"
+                    class="transition-300 flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red hover:bg-red-200"
+                >
+                    <x-icon-trash-2 class="text-tertiary-red" />
+                    {{ __('Hapus Proyek') }}
+                </button>
+                <button
+                    wire:click="goToEditPage"
+                    class="transition-300 flex w-full items-center justify-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                >
+                    <x-icon-pencil-line class="h-5 w-5 text-blue-ui" />
+                    {{ __('Ubah Proyek') }}
+                </button>
+            </div>
+        @endif
     </div>
     <div class="mt-[30px] w-full">
         <div class="mb-4 flex w-full items-center gap-x-4">

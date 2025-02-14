@@ -95,6 +95,8 @@ class ProjectServices
 
     public function getProjectById(string $projectId)
     {
+        $administrator = Auth::user();
+
         $project_query = Project::with([
             'companies',
             'users',
@@ -112,11 +114,14 @@ class ProjectServices
                 return (object) [
                     'id' => $user->app_id,
                     'name' => $user->name,
-
                     'role_permission' => $this->getRolePermission($user->pivot),
                 ];
             })
             ->all();
+
+        $role_permission_access = array_values(array_filter($user_role_permission, function ($user) use ($administrator) {
+            return $user->id === $administrator->app_id;
+        }))[0];
 
         $project = (object) [
             'id' => $project_query->app_id,
@@ -124,6 +129,7 @@ class ProjectServices
             'name' => $project_query->name,
             'target_type' => $project_query->target_type,
             'thumbnail' => $project_query->thumbnail,
+            'permission' => $role_permission_access->role_permission[0]->permission,
             'list_of_company' => collect($project_query->companies)
                 ->transform(
                     fn($company) => (object) [
@@ -331,7 +337,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Psikolog',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $psychology_user->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
@@ -346,7 +352,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Supervisor',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $supervisor->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
@@ -361,7 +367,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Support',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $support->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
@@ -481,7 +487,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Psikologi',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $psychology_user->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
@@ -495,7 +501,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Supervisor',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $supervisor->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
@@ -509,7 +515,7 @@ class ProjectServices
                     'role_permission' => [
                         (object) [
                             'role' => 'Support',
-                            'permission' => $project_manager->access === 'Editor' ? 'edit-project' : 'view-project',
+                            'permission' => $support->access === 'Editor' ? 'edit-project' : 'view-project',
                         ],
                     ],
                 ]);
