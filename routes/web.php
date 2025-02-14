@@ -231,6 +231,9 @@ Route::middleware('auth')->group(function () {
         Volt::route('measuring-instrument/{id}/detail', 'pages.panel.management.measuring-instrument.detail')
             ->name('measuring-instrument/{id}/detail')
             ->middleware('permission:view-question-bank');
+
+        Volt::route('measuring-instrument/{id}/edit', 'pages.panel.management.measuring-instrument.edit')
+            ->name('measuring-instrument/{id}/edit');
     });
 
     Route::middleware('permission:view-access')->group(function () {

@@ -14,9 +14,7 @@ class MeasuringInstrumentService
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function getAllMeasuringInstruments($page, $offset, $query_params = null)
     {
@@ -69,7 +67,13 @@ class MeasuringInstrumentService
             'instruction_title' => $measuring_instrument_query->questionCategories->instruction_title,
             'instruction_description' => $measuring_instrument_query->questionCategories->instruction_description,
             'sample_question_description' =>
-                $measuring_instrument_query->questionCategories->sample_question_description,
+            $measuring_instrument_query->questionCategories->sample_question_description,
+            'sample_question_choices' => $measuring_instrument_query->questionCategories->sample_question_choices,
+            'sample_question_attachment' => $measuring_instrument_query->questionCategories->sample_question_attachment,
+            'sample_question_literature_title' =>
+            $measuring_instrument_query->questionCategories->sample_question_literature_title,
+            'sample_question_literature_content' =>
+            $measuring_instrument_query->questionCategories->sample_question_literature_content,
             'questions' => collect($measuring_instrument_query->questions)
                 ->transform(
                     fn($question) => (object) [

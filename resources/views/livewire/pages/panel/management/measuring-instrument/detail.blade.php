@@ -51,9 +51,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('question-bank', ['t' => 'measuring_instruments'], navigate: true);
     }
 
-    function getLastUpdatedAt($date)
+    public function getLastUpdatedAt($date)
     {
         return $this->dateService->getFormattedDates($date);
+    }
+
+    public function goToEditPage()
+    {
+        $this->redirectRoute('measuring-instrument/{id}/edit', $this->measuringInstrumentId, navigate: true);
     }
 }; ?>
 
@@ -149,8 +154,9 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex gap-x-4">
             <x-buttons.primary-button
+                type="button"
                 class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
-                wire:loading.attr="disabled"
+                wire:click="goToEditPage"
             >
                 {{ __('Edit Alat Ukur') }}
             </x-buttons.primary-button>
