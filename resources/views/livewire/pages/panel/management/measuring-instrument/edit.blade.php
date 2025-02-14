@@ -59,6 +59,10 @@ new #[Layout('layouts.app')] class extends Component {
     #[Url(as: 'q')]
     public $queryParamQuestion;
 
+    public $showQuestionTypeValidationMessage = false;
+    public $showInstructionValidationMessage = false;
+    public $showQuestionsValidationMessage = false;
+
     public function boot(
         MeasuringInstrumentService $measuringInstrumentService,
         QuestionServices $questionService,
@@ -241,6 +245,7 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
         }
 
+        $this->showQuestionTypeValidationMessage = false;
         $this->selectedQuestions = [];
         $this->selectedInstructions = null;
         $this->selectedSampleQuestions = [];
@@ -322,9 +327,30 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
+    public function validateAllRequiredField()
+    {
+        if ($this->questionType === null) {
+            $this->showQuestionTypeValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selectedInstructions === null) {
+            $this->showInstructionValidationMessage = true;
+            return false;
+        }
+
+        if ($this->selectedQuestions === null || empty($this->selectedQuestions)) {
+            $this->showQuestionsValidationMessage = true;
+            return false;
+        }
+    }
+
     public function save()
     {
-        $this->validateOnly('measuringInstrumentName');
+        $all_field_is_valid = $this->validateAllRequiredField();
+        if (! $all_field_is_valid) {
+            return;
+        }
 
         $this->selectedQuestionIds = array_map(function ($item) {
             return $item->id;
@@ -414,7 +440,10 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div
-    class="{{ $this->selectQuestionModalState ? 'h-screen' : '' }} flex w-full select-none flex-col pb-5 pl-8 pr-[56px] pt-8"
+    @class([
+        'h-screen' => $this->selectQuestionModalState || $this->selectSampleQuestionModalState || $this->selectInstructionsModalState,
+        'flex w-full select-none flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8',
+    ])
 >
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
@@ -462,6 +491,11 @@ new #[Layout('layouts.app')] class extends Component {
                     </label>
                 @endforeach
             </div>
+            @if ($this->showQuestionTypeValidationMessage)
+                <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi') }}
+                </span>
+            @endif
         </div>
         <x-cards.project-group-card
             :classNames="['card' => 'flex-col']"
@@ -486,6 +520,12 @@ new #[Layout('layouts.app')] class extends Component {
                     Buat Instruksi Baru
                 </x-buttons.primary-button>
             </div>
+
+            @if ($this->showInstructionValidationMessage && empty($this->selectedInstructions))
+                <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi') }}
+                </span>
+            @endif
 
             @if (! is_null($selectedInstructions))
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
@@ -865,6 +905,12 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-plus />
                     Tambah Soal
                 </x-buttons.primary-button>
+
+                @if ($this->showQuestionsValidationMessage)
+                    <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
+                        {{ __('Silahkan isi') }}
+                    </span>
+                @endif
             @else
                 <div class="w-full space-y-[15px]">
                     @foreach ($selectedQuestions as $question)
@@ -944,13 +990,13 @@ new #[Layout('layouts.app')] class extends Component {
             class="transition-300 mt-5 h-fit rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="save"
         >
-            Simpan Alat Ukur
+            {{ __('Simpan Alat Ukur') }}
         </button>
         <button
             class="transition-300 h-fit border-none px-4 py-3.5 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
             wire:click="backToPreviousPage"
         >
-            Batal
+            {{ __('Batal') }}
         </button>
     </div>
 
