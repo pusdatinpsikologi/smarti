@@ -6,12 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Parables\Cuid\GeneratesCuid;
 
 class PackageTestUser extends Pivot
 {
-    use HasFactory, GeneratesCuid, SoftDeletes;
+    use HasFactory, GeneratesCuid;
 
     public static function cuidColumn(): string
     {

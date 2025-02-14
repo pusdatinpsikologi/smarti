@@ -359,6 +359,7 @@ new #[Layout('layouts.app')] class extends Component {
             (object) [
                 'id' => auth()->user()->app_id ?? '',
                 'name' => auth()->user()->name,
+                'is_default' => true,
                 'access' => 'Editor',
             ],
         ];
@@ -544,18 +545,26 @@ new #[Layout('layouts.app')] class extends Component {
         if ($title == 'Staff') {
             if ($this->modalMetadata->role == 'Manager Proyek') {
                 $this->deleteProjectManager($data);
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Manager Proyek',
+                    description: 'Manager Proyek berhasil dihapus',
+                );
             }
 
             if ($this->modalMetadata->role == 'Psikolog') {
                 $this->deletePsychologyUser($data);
+                $this->dispatch('show-toast-success', title: 'Psikolog', description: 'Psikolog berhasil dihapus');
             }
 
             if ($this->modalMetadata->role == 'Supervisor') {
                 $this->deleteSupervisor($data);
+                $this->dispatch('show-toast-success', title: 'Supervisor', description: 'Supervisor berhasil dihapus');
             }
 
             if ($this->modalMetadata->role == 'Support') {
                 $this->deleteSupport($data);
+                $this->dispatch('show-toast-success', title: 'Support', description: 'Support berhasil dihapus');
             }
         }
 
@@ -578,6 +587,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_project_manager[] = (object) [
                 'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
+                'is_default' => false,
                 'access' => $this->selected_access->name,
             ];
         }
@@ -902,9 +912,10 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div class="flex w-full flex-col gap-y-10 overflow-y-auto p-8 pb-10">
+<div class="flex w-full flex-col gap-y-5 overflow-y-auto p-8 pb-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
+    <x-toast-success />
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
         <input
@@ -1081,10 +1092,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
-                                <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
-                                />
+                                @if (! $project_manager->is_default)
+                                    <x-icon-minus-circle
+                                        class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                                        wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
+                                    />
+                                @endif
                             </div>
                         @endforeach
                     @endif

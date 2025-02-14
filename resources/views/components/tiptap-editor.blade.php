@@ -1,5 +1,9 @@
+@php
+    $isEditable = $isEditable ?? true;
+@endphp
+
 <div
-    x-data="setupEditor(@entangle($attributes['wire:model']))"
+    x-data="setupEditor(@entangle($attributes['wire:model']), {{ json_encode($isEditable) }})"
     x-init="() => init($refs.editor)"
     wire:ignore
     {{ $attributes->whereDoesntStartWith('wire:model') }}

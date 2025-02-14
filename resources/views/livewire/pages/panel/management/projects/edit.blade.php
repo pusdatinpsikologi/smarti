@@ -684,18 +684,26 @@ new #[Layout('layouts.app')] class extends Component {
         if ($title == 'Staff') {
             if ($this->modalMetadata->role == 'Manager Proyek') {
                 $this->deleteProjectManager($data);
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Manager Proyek',
+                    description: 'Manager Proyek berhasil dihapus',
+                );
             }
 
             if ($this->modalMetadata->role == 'Psikolog') {
                 $this->deletePsychologyUser($data);
+                $this->dispatch('show-toast-success', title: 'Psikolog', description: 'Psikolog berhasil dihapus');
             }
 
             if ($this->modalMetadata->role == 'Supervisor') {
                 $this->deleteSupervisor($data);
+                $this->dispatch('show-toast-success', title: 'Supervisor', description: 'Supervisor berhasil dihapus');
             }
 
             if ($this->modalMetadata->role == 'Support') {
                 $this->deleteSupport($data);
+                $this->dispatch('show-toast-success', title: 'Support', description: 'Support berhasil dihapus');
             }
         }
 
@@ -718,6 +726,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->list_of_project_manager[] = (object) [
                 'id' => $this->selected_staff_UI->id,
                 'name' => $this->selected_staff_UI->name,
+                'is_default' => false,
                 'access' => $this->selected_access->name,
             ];
         }
@@ -862,6 +871,14 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->package_price !== '') {
             $this->reset('package_price');
         }
+    }
+
+    public function setStartTime()
+    {
+        $this->selected_end_time = date(
+            'H:i',
+            strtotime("+{$this->selectedTest->duration} minutes", strtotime($this->selected_start_time)),
+        );
     }
 
     public function addScheduledTest()
@@ -1030,6 +1047,8 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex w-full flex-col gap-y-10 overflow-y-auto pb-10 pl-8 pr-[38px] pt-10">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
+    <x-toast-success />
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
         <input
@@ -1206,10 +1225,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
                                     />
                                 </div>
-                                <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
-                                />
+                                @if (! $project_manager->is_default)
+                                    <x-icon-minus-circle
+                                        class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                                        wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
+                                    />
+                                @endif
                             </div>
                         @endforeach
                     @endif
@@ -1305,7 +1326,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @endif
                     <x-buttons.primary-button
                         type="button"
-                        disabled="{{ empty($this->target_company) ? 'disabled' : '' }}"
+                        disabled
                         class="transition-300 shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                         wire:click="testModalHandler"
                     >
@@ -1346,10 +1367,15 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
-                                <livewire:components.selectbox
-                                    :data_source="$list_of_start_time"
-                                    :selected_option="$selected_start_time->name"
-                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                                <input
+                                    type="time"
+                                    wire:model.live="selected_start_time"
+                                    wire:input="setStartTime()"
+                                    @class([
+                                        'w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input',
+                                        'bg-medium-gray' => $this->selectedTest === null,
+                                        'bg-white' => $this->selectedTest !== null,
+                                    ])
                                 />
                             </div>
                             @if ($this->showStartTimeValidationMessage)
@@ -1359,10 +1385,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
-                                <livewire:components.selectbox
-                                    :data_source="$list_of_end_time"
-                                    :selected_option="$selected_end_time->name"
-                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
+                                <input
+                                    type="time"
+                                    wire:model="selected_end_time"
+                                    class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 shadow-text-input"
+                                    disabled
                                 />
                             </div>
                             @if ($this->showEndTimeValidationMessage)
@@ -1454,10 +1481,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="text-[16px] font-semibold text-[#1F2937]">
                                         {{ $scheduled_test->title }}
                                     </p>
-                                    <x-icon-trash-2
-                                        class="cursor-pointer text-solid-red"
-                                        wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
-                                    />
                                 </div>
                                 <p class="text-sm text-secondary-gray">{{ $scheduled_test->description }}</p>
                                 <div class="flex w-full gap-x-[30px]">
@@ -1525,17 +1548,20 @@ new #[Layout('layouts.app')] class extends Component {
                     <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
                     <label
                         for="group_test"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        disabled
+                        class="transition-300 relative flex h-[28px] w-[50px] cursor-not-allowed items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
                     >
                         <label
                             for="group_test"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            disabled
+                            class="transition-300 h-[100%] w-1/2 cursor-not-allowed rounded-full bg-white has-[:checked]:translate-x-full"
                         >
                             <input
                                 type="checkbox"
                                 class="hidden"
                                 name="group_test"
                                 id="group_test"
+                                disabled
                                 wire:model.live="isTestPackage"
                                 wire:change="resetPackagePrice"
                             />
@@ -1564,8 +1590,8 @@ new #[Layout('layouts.app')] class extends Component {
                         id="price"
                         wire:model.live="package_price"
                         x-mask:dynamic="$money($input)"
+                        disabled
                         onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ ! $this->isTestPackage ? 'disabled' : '' }}
                         class="{{ ! $this->isTestPackage ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
                     />
                     @if ($this->showPackagePriceValidationMessage)
@@ -1576,7 +1602,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div class="flex flex-col gap-2">
                 <p class="text-sm font-semibold">Deskripsi Paket</p>
-                <x-tiptap-editor wire:model="content"></x-tiptap-editor>
+                <x-tiptap-editor wire:model="content" :isEditable="false"></x-tiptap-editor>
             </div>
         </div>
     </x-cards.project-group-card>

@@ -6,9 +6,8 @@ import Underline from '@tiptap/extension-underline';
 import Image from '@tiptap/extension-image';
 
 document.addEventListener('alpine:init', () => {
-    window.setupEditor = function (content) {
+    window.setupEditor = function (content, isEditable) {
         let editor;
-
         return {
             content: content,
             init(element) {
@@ -19,6 +18,7 @@ document.addEventListener('alpine:init', () => {
                         },
                     },
                     element: element,
+                    editable: isEditable,
                     extensions: [
                         StarterKit.configure({
                             orderedList: {
