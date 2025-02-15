@@ -65,6 +65,7 @@ class MeasuringInstrumentService
             'code' => $measuring_instrument_query->code,
             'name' => $measuring_instrument_query->name,
             'type' => $measuring_instrument_query->questionCategories->type,
+            'instruction_id' => $measuring_instrument_query->questionCategories->app_id,
             'instruction_title' => $measuring_instrument_query->questionCategories->instruction_title,
             'instruction_description' => $measuring_instrument_query->questionCategories->instruction_description,
             'sample_question_description' =>

@@ -87,7 +87,19 @@ new #[Layout('layouts.app')] class extends Component {
             $this->existing_measuring_instruments->type->value,
         );
 
-        $this->selectedInstructions = $this->list_of_instruction[0];
+        $this->selectedInstructions = (object) [
+            'id' => $this->existing_measuring_instruments->instruction_id,
+            'title' => $this->existing_measuring_instruments->instruction_title,
+            'description' => $this->existing_measuring_instruments->instruction_description,
+            'sample_question_description' => $this->existing_measuring_instruments->sample_question_description,
+            'sample_question_choices' => $this->existing_measuring_instruments->sample_question_choices,
+            'sample_question_attachment' => $this->existing_measuring_instruments->sample_question_attachment,
+            'sample_question_literature_title' =>
+                $this->existing_measuring_instruments->sample_question_literature_title,
+            'sample_question_literature_content' =>
+                $this->existing_measuring_instruments->sample_question_literature_content,
+        ];
+
         $this->selectedQuestions = $this->existing_measuring_instruments->questions;
 
         $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
