@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTO\MeasuringInstrument\CreateInstruction;
 use App\DTO\MeasuringInstrument\CreateMeasuringInstrument;
+use App\DTO\MeasuringInstrument\UpdateMeasuringInstrument;
 use App\Models\MeasuringInstrument;
 use App\Models\Question;
 use App\Models\QuestionCategory;
@@ -14,9 +15,7 @@ class MeasuringInstrumentService
     /**
      * Create a new class instance.
      */
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     public function getAllMeasuringInstruments($page, $offset, $query_params = null)
     {
@@ -69,7 +68,13 @@ class MeasuringInstrumentService
             'instruction_title' => $measuring_instrument_query->questionCategories->instruction_title,
             'instruction_description' => $measuring_instrument_query->questionCategories->instruction_description,
             'sample_question_description' =>
-                $measuring_instrument_query->questionCategories->sample_question_description,
+            $measuring_instrument_query->questionCategories->sample_question_description,
+            'sample_question_choices' => $measuring_instrument_query->questionCategories->sample_question_choices,
+            'sample_question_attachment' => $measuring_instrument_query->questionCategories->sample_question_attachment,
+            'sample_question_literature_title' =>
+            $measuring_instrument_query->questionCategories->sample_question_literature_title,
+            'sample_question_literature_content' =>
+            $measuring_instrument_query->questionCategories->sample_question_literature_content,
             'questions' => collect($measuring_instrument_query->questions)
                 ->transform(
                     fn($question) => (object) [
@@ -152,6 +157,32 @@ class MeasuringInstrumentService
 
         $new_measuring_instrument->questions()->attach($questionIds);
         return $new_measuring_instrument;
+    }
+
+    public function updateMeasuringInstrument(UpdateMeasuringInstrument $formData)
+    {
+        $selected_measuring_instrument = MeasuringInstrument::whereCuid($formData->measuringInstrumentId)->first();
+        $selected_measuring_instrument->name = $formData->name;
+        $selected_measuring_instrument->updated_by = Auth::user()->email;
+
+        $question_categories = QuestionCategory::whereCuid($formData->questionCategoryId)->first();
+
+        $questionIds = [];
+        foreach ($formData->questionsId as $id) {
+            $question = Question::whereCuid($id)->first();
+            $questionIds[] = $question->id;
+
+            if ($question->question_category_id === null) {
+                $question->questionCategories()->associate($question_categories->id);
+                $question->save();
+            }
+        }
+
+        $selected_measuring_instrument->question_category_id = $question_categories->id;
+        $selected_measuring_instrument->save();
+        $selected_measuring_instrument->questions()->sync($questionIds);
+
+        return $selected_measuring_instrument;
     }
 
     public function createInstruction(CreateInstruction $formData)
