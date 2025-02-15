@@ -520,7 +520,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="w-[150px] whitespace-nowrap">
                                         <p class="text-xs text-secondary-gray">Update Terakhir</p>
                                         <p class="mt-px truncate font-semibold text-[#1F2937]">
-                                            {{ $measuring_instrument->updated_by }}
                                             {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>
                                     </div>

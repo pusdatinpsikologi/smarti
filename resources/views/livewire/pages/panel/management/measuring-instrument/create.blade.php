@@ -29,6 +29,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $selectedQuestionType;
     public $list_of_instruction;
     public $questionType;
+    public $selected_question_index = null;
 
     #[Validate('required')]
     public $instructionTitle;
@@ -42,6 +43,7 @@ new #[Layout('layouts.app')] class extends Component {
     // modal
     public $selectInstructionsModalState = false;
     public $deleteModalState;
+    public $showDeleteQuestionModal = false;
     public $deleteModalData;
     public $selectQuestionModalState = false;
     public $selectSampleQuestionModalState = false;
@@ -208,6 +210,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->question = $he;
     }
 
+    public function deleteQuestion($question_index)
+    {
+        $this->selected_question_index = $question_index;
+        $this->showDeleteQuestionModal = true;
+    }
+
     public function deleteModalHandler($instructionID, $instructionTitle)
     {
         $this->deleteModalData = (object) [
@@ -222,12 +230,19 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('delete')]
     function delete(string $title, $data = null, bool $close = false)
     {
-        if ($close) {
-            $this->deleteModalState = false;
-        } else {
-            $this->selectedInstructions = null;
-            $this->deleteModalState = false;
+        if (! $close) {
+            if ($data === 'delete-question') {
+                unset($this->selectedQuestions[$this->selected_question_index]);
+                $this->selectedQuestions = $this->selectedQuestions;
+                $this->showDeleteQuestionModal = false;
+            } else {
+                $this->selectedInstructions = null;
+                $this->deleteModalState = false;
+            }
         }
+
+        $this->deleteModalState = false;
+        $this->showDeleteQuestionModal = false;
     }
 
     #[On('search something')]
@@ -860,63 +875,71 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                 @endif
             @else
-                <div class="w-full space-y-[15px]">
-                    @foreach ($selectedQuestions as $question)
-                        <div
-                            @class([
-                                'h-fit w-full cursor-pointer rounded-xl border odd:bg-white even:bg-soft-blue-sky',
-                                'hover:bg-medium-green' => $question->level === 'Easy',
-                                'hover:bg-light-yellow' => $question->level === 'Medium',
-                                'hover:bg-red-100' => $question->level === 'Hard',
-                            ])
-                            wire:key="{{ $question->id }}"
-                        >
-                            <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
-                                <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-                                    <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
-                                </div>
-                                <div class="flex h-full w-full items-center overflow-hidden p-5">
-                                    <div class="flex min-w-0 flex-1 gap-x-5">
-                                        <div class="h-full shrink-0 pr-[13px]">
-                                            <p
-                                                class="text-xs text-[#4e586d]"
-                                                class="min-w-[130px] text-xs text-[#6B7280]"
-                                            >
-                                                Kode Soal
-                                            </p>
-                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
-                                                {{ $question->code }}
-                                            </p>
-                                        </div>
-                                        <div
-                                            class="h-full min-w-0 max-w-full shrink grow overflow-hidden font-semibold text-[#1F2937]"
-                                        >
-                                            <p class="text-xs text-[#6B7280]">Soal</p>
+                <div class="max-h-[280px] w-full space-y-[15px] overflow-y-auto">
+                    @foreach ($selectedQuestions as $index => $question)
+                        <div class="flex gap-2">
+                            <div
+                                @class([
+                                    'h-fit w-[92%] max-w-[92%] cursor-pointer rounded-xl border odd:bg-white even:bg-soft-blue-sky',
+                                    'hover:bg-medium-green' => $question->level === 'Easy',
+                                    'hover:bg-light-yellow' => $question->level === 'Medium',
+                                    'hover:bg-red-100' => $question->level === 'Hard',
+                                ])
+                                wire:key="{{ $question->id }}"
+                            >
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                        <x-icon-file-text class="h-[28px] w-[28px] text-[#000000]" />
+                                    </div>
+                                    <div class="flex h-full w-full items-center overflow-hidden p-5">
+                                        <div class="flex min-w-0 flex-1 gap-x-5">
+                                            <div class="h-full shrink-0 pr-[13px]">
+                                                <p
+                                                    class="text-xs text-[#4e586d]"
+                                                    class="min-w-[130px] text-xs text-[#6B7280]"
+                                                >
+                                                    Kode Soal
+                                                </p>
+                                                <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                    {{ $question->code }}
+                                                </p>
+                                            </div>
                                             <div
-                                                class="question-desc mt-px overflow-hidden text-ellipsis whitespace-nowrap"
+                                                class="h-full min-w-0 max-w-full shrink grow overflow-hidden font-semibold text-[#1F2937]"
                                             >
-                                                {!! $question->description !!}
+                                                <p class="text-xs text-[#6B7280]">Soal</p>
+                                                <div
+                                                    class="question-desc mt-px overflow-hidden text-ellipsis whitespace-nowrap"
+                                                >
+                                                    {!! $question->description !!}
+                                                </div>
+                                            </div>
+                                            <div class="h-full shrink-0 pr-[42px]">
+                                                <p class="min-w-[110px] text-xs text-[#6B7280]">Level</p>
+                                                <p
+                                                    @class([
+                                                        'mt-px text-sm font-semibold',
+                                                        'text-solid-green' => $question->level === 'Easy',
+                                                        'text-yellow-ui' => $question->level === 'Medium',
+                                                        'text-solid-red' => $question->level === 'Hard',
+                                                    ])
+                                                >
+                                                    {{ $question->level }}
+                                                </p>
                                             </div>
                                         </div>
-                                        <div class="h-full shrink-0 pr-[42px]">
-                                            <p class="min-w-[110px] text-xs text-[#6B7280]">Level</p>
-                                            <p
-                                                @class([
-                                                    'mt-px text-sm font-semibold',
-                                                    'text-solid-green' => $question->level === 'Easy',
-                                                    'text-yellow-ui' => $question->level === 'Medium',
-                                                    'text-solid-red' => $question->level === 'Hard',
-                                                ])
-                                            >
-                                                {{ $question->level }}
-                                            </p>
-                                        </div>
+                                        <x-icon-chevron-right
+                                            height="17"
+                                            class="transition-300 h-6 w-6 shrink-0 cursor-pointer text-[#1F2937]"
+                                        />
                                     </div>
-                                    <x-icon-chevron-right
-                                        height="17"
-                                        class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-[#1F2937]"
-                                    />
                                 </div>
+                            </div>
+                            <div class="my-auto">
+                                <x-icon-trash-2
+                                    class="h-6 w-6 cursor-pointer text-[#DC2626]"
+                                    wire:click="deleteQuestion('{{ $index }}')"
+                                />
                             </div>
                         </div>
                     @endforeach
@@ -937,13 +960,13 @@ new #[Layout('layouts.app')] class extends Component {
             class="transition-300 mt-5 h-fit rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="save"
         >
-            Simpan Alat Ukur
+            {{ __('Simpan Alat Ukur') }}
         </button>
         <button
             class="transition-300 h-fit border-none px-4 py-3.5 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
             wire:click="backToPreviousPage"
         >
-            Batal
+            {{ __('Batal') }}
         </button>
     </div>
 
@@ -954,7 +977,11 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
-                class="thin-scrollbar h-[60%] w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]"
+                @class([
+                    'thin-scrollbar w-[80%] overflow-y-auto rounded-lg bg-[#F7F7F7] px-[50px] py-[40px]',
+                    'h-auto' => count($this->list_of_instruction) < 5,
+                    'h-[60%]' => count($this->list_of_instruction) >= 5,
+                ])
                 onclick="event.stopPropagation()"
             >
                 <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
@@ -1704,6 +1731,10 @@ new #[Layout('layouts.app')] class extends Component {
             :data="$deleteModalData->data"
             :message="$deleteModalData->message"
         />
+    @endif
+
+    @if ($this->showDeleteQuestionModal)
+        <livewire:components.delete-modal title="Soal" data="delete-question" message="Soal" />
     @endif
 </div>
 
