@@ -2,17 +2,70 @@
 
 use App\Services\UserService;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Volt\Component;
-use App\Livewire\Forms\Profile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use App\Livewire\Actions\Logout;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
+    use WithFileUploads;
+
     private $userService;
-    public Profile $profile;
+
+    #[Validate('required|string|max:255')]
+    public string $name = '';
+
+    #[Validate('required|string|lowercase|email|max:255')]
+    public string $email = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $phone_number = '';
+
+    #[Validate('required|string|in:pria,wanita')]
+    public string $gender = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $birthplace = '';
+
+    #[Validate('required')]
+    public string $birthdate = '';
+
+    #[Validate('nullable')]
+    public string $education = 'SD';
+
+    #[Validate('nullable')]
+    public string $major = '';
+
+    #[Validate('nullable')]
+    public string $address = '';
+
+    #[Validate('nullable|string')]
+    public string $province = '';
+
+    #[Validate('nullable')]
+    public string $city = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $company_name = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $company_occupation = '';
+
+    #[Validate('nullable|string')]
+    public string $company_sector = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $company_province = '';
+
+    #[Validate('nullable|string|max:255')]
+    public string $company_city = '';
+
+    #[Validate('nullable|string')]
+    public string $company_address = '';
 
     public string $current_password = '';
     public string $password = '';
@@ -23,22 +76,38 @@ new #[Layout('layouts.app')] class extends Component {
     public $maximum_date;
     public $user;
 
+    public $file;
+    public array $files = [];
+    public $filesName = [];
+
+    public $own_documents = [];
+
+    public $showModalDeleteExistingDocument = false;
+    public $existing_document_id = null;
+
     public function setFormData()
     {
         $this->user = Auth::user();
 
-        $this->profile->name = $this->user->name;
-        $this->profile->email = $this->user->email;
-        $this->profile->phone_number = $this->user->phone_number ?? '';
-        $this->profile->gender = $this->user->gender === null ? $profile->gender : '';
-        $this->profile->birthplace = $this->user->birthplace ?? '';
-        $this->profile->birthdate =
-            $this->user->birthdate === null ? date('Y-m-d') : $this->user->birthdate->format('Y-m-d');
-        $this->profile->education = $this->user->education ?? '';
-        $this->profile->major = $this->user->major ?? '';
-        $this->profile->address = $this->user->address ?? '';
-        $this->profile->province = $this->user->province ?? '';
-        $this->profile->city = $this->user->city ?? '';
+        $this->name = $this->user->name;
+        $this->email = $this->user->email;
+        $this->phone_number = $this->user->phone_number ?? '';
+        $this->gender = $this->user->gender === null ? $profile->gender : '';
+        $this->birthplace = $this->user->birthplace ?? '';
+        $this->birthdate = $this->user->birthdate === null ? date('Y-m-d') : $this->user->birthdate->format('Y-m-d');
+        $this->education = $this->user->education ?? '';
+        $this->major = $this->user->major ?? '';
+        $this->address = $this->user->address ?? '';
+        $this->province = $this->user->province ?? '';
+        $this->city = $this->user->city ?? '';
+        $this->company_name = $this->user->companies->name ?? '';
+        $this->company_occupation = $this->user->companies->occupation ?? '';
+        $this->company_sector = $this->user->companies->sector ?? '';
+        $this->company_province = $this->user->companies->province ?? '';
+        $this->company_city = $this->user->companies->city ?? '';
+        $this->company_address = $this->user->companies->address ?? '';
+
+        $this->own_documents = $this->userService->getOwnDocuments();
     }
 
     public function mount()
@@ -59,7 +128,19 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->user = Auth::user();
 
-        $validated = $this->validate();
+        $validated = $this->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|max:255|email',
+            'gender' => 'required|string',
+            'birthdate' => 'required|string',
+            'phone_number' => 'nullable|string|max:255',
+            'birthplace' => 'nullable|string|max:255',
+            'education' => 'nullable|string|max:255',
+            'major' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'province' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+        ]);
 
         $this->user->fill($validated);
 
@@ -67,13 +148,40 @@ new #[Layout('layouts.app')] class extends Component {
             $this->user->email_verified_at = null;
         }
 
+        if (! empty($this->files)) {
+            foreach ($this->files as $file) {
+                $file->original_file->storeAs('private/own-documents', $file->original_name);
+            }
+
+            $document_response = $this->userService->storeOwnDocument($this->files);
+
+            if ($document_response === 'file already exists') {
+                return $this->dispatch(
+                    'show-toast-error',
+                    title: 'Duplikasi Dokumen',
+                    description: 'Dokumen sudah pernah disimpan, silahkan untuk mengunggah dokumen yang berbeda',
+                );
+            }
+        }
+
         $this->user->save();
+
+        if ($this->user->hasRole(['B2B Admin', 'Super Admin', 'Admin'])) {
+            $this->user->companies->name = $this->company_name;
+            $this->user->companies->occupation = $this->company_occupation;
+            $this->user->companies->sector = $this->company_sector;
+            $this->user->companies->province = $this->company_province;
+            $this->user->companies->city = $this->company_city;
+            $this->user->companies->address = $this->company_address;
+            $this->user->companies->save();
+        }
 
         $this->dispatch(
             'show-toast-success',
             title: 'Perubahan Profil',
             description: 'Profil anda berhasil diperbaharui',
         );
+        $this->dispatch('profile updated');
     }
 
     public function confirmCurrentPassword()
@@ -149,13 +257,79 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->redirectRoute('profile', navigate: true);
     }
+
+    public function uploadedImageTemporary()
+    {
+        if (! empty($this->files)) {
+            foreach ($this->files as $file) {
+                if ($file->original_name === $this->file->getClientOriginalName()) {
+                    return $this->dispatch(
+                        'show-toast-error',
+                        title: 'Duplikasi Dokumen',
+                        description: 'Mohon untuk mengunggah dokumen yang berbeda',
+                    );
+                }
+            }
+        }
+
+        $this->files[] = (object) [
+            'id' => $this->file->getClientOriginalName(),
+            'name' => pathinfo($this->file->getClientOriginalName(), PATHINFO_FILENAME),
+            'original_name' => $this->file->getClientOriginalName(),
+            'size' => round($this->file->getSize() / 1024),
+            'mime' => $this->file->getMimeType(),
+            'original_file' => $this->file,
+        ];
+
+        foreach ($this->files as $index => $file) {
+            $this->filesName[$index] = $file->name;
+        }
+    }
+
+    public function changeFileName($index)
+    {
+        $this->files[$index]->name = $this->filesName[$index];
+    }
+
+    public function removeFile($index)
+    {
+        unset($this->files[$index]);
+        unset($this->filesName[$index]);
+        $this->files = array_values($this->files);
+    }
+
+    public function downloadDocument($document)
+    {
+        $document_object = json_decode($document);
+        return redirect()->route('secure.download.own-document', ['filename' => $document_object->original_file_name]);
+    }
+
+    public function showModalDeleteOwnDocument($id)
+    {
+        $this->existing_document_id = $id;
+        $this->showModalDeleteExistingDocument = true;
+    }
+
+    #[On('delete')]
+    function delete(string $title, $data = null, bool $close = false)
+    {
+        if (! $close) {
+            if ($data === 'delete-own-document') {
+                $this->userService->deleteOwnDocument($this->existing_document_id);
+                $this->dispatch('show-toast-success', title: 'Dokumen', description: 'Dokumen berhasil dihapus!');
+                $this->own_documents = $this->userService->getOwnDocuments();
+                $this->showModalDeleteExistingDocument = false;
+            }
+        }
+        $this->showModalDeleteExistingDocument = false;
+    }
 };
 ?>
 
 <div>
     <h2 class="p-8 font-quicksand text-3xl font-bold">Profile</h2>
     <div class="px-8 pb-4">
-        <form wire:submit="updateProfileInformation" class="space-y-6">
+        <form wire:submit="updateProfileInformation" class="space-y-10">
             <div class="mx-auto flex flex-col gap-10">
                 <div
                     class="relative mx-auto flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
@@ -189,21 +363,21 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <x-toast-success />
+                    <x-toast-error />
 
                     <div class="flex flex-col gap-4">
                         <div class="flex flex-col gap-1">
                             <x-forms.input-label for="name" :value="__('Nama Lengkap')" class="font-semibold" />
                             <x-forms.text-input
-                                wire:model="profile.name"
+                                wire:model="name"
                                 id="name"
                                 name="name"
                                 type="text"
                                 class="mt-1 block w-full"
-                                required
                                 autofocus
                                 autocomplete="name"
                             />
-                            <x-forms.input-error class="mt-2" :messages="$errors->get('profile.name')" />
+                            <x-forms.input-error class="mt-2" :messages="$errors->get('name')" />
                         </div>
 
                         <div class="flex gap-5">
@@ -211,15 +385,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
 
                                 <x-forms.text-input
-                                    wire:model="profile.email"
+                                    wire:model="email"
                                     id="email"
                                     name="email"
                                     type="email"
                                     class="mt-1 block w-full"
-                                    required
                                     autocomplete="username"
                                 />
-                                <x-forms.input-error class="mt-2" :messages="$errors->get('profile.email')" />
+                                <x-forms.input-error class="mt-2" :messages="$errors->get('email')" />
 
                                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
                                     <div wire:init="redirectToLogout">
@@ -273,7 +446,6 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 id="current-password"
                                                                 :type="showPassword ? 'text' : 'password'"
                                                                 name="current_password"
-                                                                required
                                                                 autocomplete="current-password"
                                                                 class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                                             />
@@ -387,7 +559,6 @@ new #[Layout('layouts.app')] class extends Component {
                                                                     wire:model="password"
                                                                     :type="showPassword ? 'text' : 'password'"
                                                                     name="current_password"
-                                                                    required
                                                                     autocomplete="current-password"
                                                                     class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                                                 />
@@ -455,7 +626,6 @@ new #[Layout('layouts.app')] class extends Component {
                                                                     wire:model="password_confirmation"
                                                                     :type="showConfirmationPassword ? 'text' : 'password'"
                                                                     name="current_password"
-                                                                    required
                                                                     autocomplete="current-password"
                                                                     class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                                                 />
@@ -557,11 +727,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="profile.phone_number"
+                                    wire:model="phone_number"
                                     id="phone_number"
                                     name="phone_number"
                                     class="mt-1 block w-full"
-                                    required
                                     type="text"
                                     onkeypress="return /[0-9]/i.test(event.key)"
                                 />
@@ -569,7 +738,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
-                                <x-forms.select-box wire:model.fill="profile.gender">
+                                <x-forms.select-box wire:model.fill="gender">
                                     <option value="pria">Pria</option>
                                     <option value="wanita">Wanita</option>
                                 </x-forms.select-box>
@@ -585,11 +754,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
 
                                 <x-forms.text-input
-                                    wire:model="profile.birthplace"
+                                    wire:model="birthplace"
                                     id="birthplace"
                                     name="birthplace"
                                     class="mt-1 block w-full"
-                                    required
                                 />
                             </div>
 
@@ -600,7 +768,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
                                 <input
-                                    wire:model="profile.birthdate"
+                                    wire:model="birthdate"
                                     type="date"
                                     id="birthdate"
                                     name="birthdate"
@@ -637,7 +805,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
 
                                 <x-forms.select-box
-                                    wire:model="profile.education"
+                                    wire:model="education"
                                     x-model="selectedValue"
                                     @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
                                 >
@@ -650,7 +818,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-1">
                                 <x-forms.input-label for="major" :value="__('Jurusan')" class="font-semibold" />
                                 <x-forms.text-input
-                                    wire:model="profile.major"
+                                    wire:model="major"
                                     id="major"
                                     name="major"
                                     class="mt-1 block w-full"
@@ -667,7 +835,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.text-area wire:model="profile.address" class="h-[107px]" placeholder="" />
+                                <x-forms.text-area wire:model="address" class="h-[107px]" placeholder="" />
                             </div>
                         </div>
 
@@ -675,7 +843,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
 
-                                <x-forms.select-box wire:model="profile.province">
+                                <x-forms.select-box wire:model="province">
                                     <option value="" disabled>Pilih</option>
                                     <option value="jakarta">Jakarta</option>
                                     <option value="jabar">Jawa Barat</option>
@@ -685,7 +853,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                             <div class="flex flex-1 flex-col gap-1">
                                 <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
-                                <x-forms.select-box wire:model="profile.city">
+                                <x-forms.select-box wire:model="city">
                                     <option value="" disabled>Pilih</option>
                                     <option value="depok">Depok</option>
                                     <option value="jakarta">Jakarta</option>
@@ -693,6 +861,294 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                     </div>
+                </section>
+
+                @if ($this->user->hasRole(['B2B Admin', 'Super Admin', 'Admin']))
+                    <section class="flex flex-col gap-4">
+                        <div>
+                            <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
+                                {{ __('Perusahaan') }}
+                            </h2>
+                            <livewire:components.divider />
+                        </div>
+
+                        <div class="flex flex-col gap-4">
+                            <div class="flex gap-5">
+                                <div class="flex flex-1 flex-col gap-1">
+                                    <x-forms.input-label
+                                        for="company_name"
+                                        :value="__('Nama Perusahaan')"
+                                        class="font-semibold"
+                                    />
+
+                                    <x-forms.text-input
+                                        wire:model="company_name"
+                                        id="company_name"
+                                        name="company_name"
+                                        class="mt-1 block w-full"
+                                        type="text"
+                                    />
+                                </div>
+                            </div>
+                            <div class="flex gap-5">
+                                <div class="flex flex-1 flex-col gap-1">
+                                    <x-forms.input-label
+                                        for="company_occupation"
+                                        :value="__('Jabatan di Perusahaan')"
+                                        class="font-semibold"
+                                    />
+
+                                    <x-forms.text-input
+                                        wire:model="company_occupation"
+                                        id="company_occupation"
+                                        name="company_occupation"
+                                        class="mt-1 block w-full"
+                                        type="text"
+                                    />
+                                </div>
+
+                                <div class="flex flex-1 flex-col gap-2">
+                                    <x-forms.input-label
+                                        for="form.sector"
+                                        :value="__('Industri')"
+                                        class="font-semibold"
+                                    />
+                                    <select
+                                        id="form.sector"
+                                        name="form.sector"
+                                        autofocus
+                                        wire:model="company_sector"
+                                        class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                    >
+                                        <option value="" disabled selected class="text-neutral-400">
+                                            Consumer Goods
+                                        </option>
+                                        <option value="Consumer Goods">Consumer Goods</option>
+                                        <option value="Telekomunikasi">Telekomunikasi</option>
+                                        <option value="Transportasi">Transportasi</option>
+                                        <option value="Logistik">Logistik</option>
+                                        <option value="Pertambangan">Pertambangan</option>
+                                        <option value="Energi">Energi</option>
+                                        <option value="Properti">Properti</option>
+                                        <option value="Konstruksi">Konstruksi</option>
+                                        <option value="Kesehatan">Kesehatan</option>
+                                        <option value="Asuransi">Asuransi</option>
+                                        <option value="Pendidikan">Pendidikan</option>
+                                        <option value="Hukum">Hukum</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-5">
+                                <div class="flex flex-1 flex-col gap-2">
+                                    <x-forms.input-label
+                                        for="company_province"
+                                        :value="__('Provinsi')"
+                                        class="font-semibold"
+                                    />
+
+                                    <x-forms.select-box wire:model="company_province">
+                                        <option value="" disabled>Pilih</option>
+                                        <option value="jakarta">Jakarta</option>
+                                        <option value="jabar">Jawa Barat</option>
+                                        <option value="jatim">Jawa Timur</option>
+                                    </x-forms.select-box>
+                                </div>
+
+                                <div class="flex flex-1 flex-col gap-1">
+                                    <x-forms.input-label
+                                        for="company_city"
+                                        :value="__('Kota')"
+                                        class="font-semibold"
+                                    />
+                                    <x-forms.select-box wire:model="company_city">
+                                        <option value="" disabled>Pilih</option>
+                                        <option value="depok">Depok</option>
+                                        <option value="jakarta">Jakarta</option>
+                                    </x-forms.select-box>
+                                </div>
+                            </div>
+
+                            <div class="flex">
+                                <div class="flex flex-1 flex-col gap-2">
+                                    <x-forms.input-label
+                                        for="company_address"
+                                        :value="__('Alamat Lengkap')"
+                                        class="font-semibold"
+                                    />
+                                    <x-forms.text-area wire:model="company_address" class="h-[107px]" placeholder="" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                @endif
+
+                <section>
+                    <div class="mb-4">
+                        <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
+                            {{ __('Dokumen') }}
+                        </h2>
+                        <livewire:components.divider />
+                    </div>
+
+                    <label
+                        for="file-uploader"
+                        class="flex w-full flex-col justify-between"
+                        x-data="{ uploading: false, progress: 0 }"
+                        x-on:livewire-upload-start="uploading = true"
+                        x-on:livewire-upload-finish="(uploading = false), $wire.uploadedImageTemporary()"
+                        x-on:livewire-upload-cancel="uploading = false"
+                        x-on:livewire-upload-error="uploading = false"
+                        x-on:livewire-upload-progress="progress = $event.detail.progress"
+                    >
+                        <input
+                            id="file-uploader"
+                            name="file-uploader"
+                            type="file"
+                            hidden
+                            class="hidden"
+                            accept="image/jpg, image/jpeg, image/png"
+                            wire:model="file"
+                        />
+                        <div
+                            @class([
+                                'mt-1 flex w-full flex-1 cursor-pointer gap-x-5 rounded-xl border bg-slate-50 p-5',
+                            ])
+                        >
+                            <div
+                                class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                            >
+                                <div class="flex h-full flex-col items-center justify-center">
+                                    <figure class="w-[70px]">
+                                        <x-icon-three-cover-image />
+                                    </figure>
+                                    <p class="mt-5 font-medium text-gray-800">
+                                        Drop your files here or
+                                        <span class="font-semibold text-blue-600">Browse</span>
+                                    </p>
+                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5" x-show="uploading">
+                            <progress
+                                max="100"
+                                x-bind:value="progress"
+                                class="w-full"
+                                for="file-uploader"
+                            ></progress>
+                        </div>
+                    </label>
+
+                    @if (! empty($files))
+                        <div class="mt-5">
+                            <x-forms.input-label for="province" :value="__('Nama Dokumen')" class="font-semibold" />
+                            <div class="flex flex-col gap-4">
+                                @foreach ($files as $index => $file)
+                                    <div class="flex gap-5">
+                                        <div class="my-auto flex-1">
+                                            <x-forms.text-input
+                                                id="name"
+                                                name="name"
+                                                type="text"
+                                                class="mt-1 block w-full"
+                                                placeholder="Isi Nama Dokumen"
+                                                wire:model="filesName.{{ $index }}"
+                                                wire:input="changeFileName('{{ $index }}')"
+                                            />
+                                        </div>
+                                        <div class="flex flex-1 flex-col">
+                                            <div class="flex w-full gap-2">
+                                                <div
+                                                    class="my-auto rounded-lg border border-gray-200 bg-white px-3 py-3"
+                                                >
+                                                    <x-icon-paperclip class="h-5 w-5" />
+                                                </div>
+                                                <div class="w-full">
+                                                    <p class="font-semibold">{{ $file->original_name }}</p>
+                                                    <p class="text-xs text-secondary-gray">{{ $file->size }} KB</p>
+                                                </div>
+                                                <div
+                                                    class="my-auto cursor-pointer"
+                                                    wire:click="removeFile('{{ $index }}')"
+                                                >
+                                                    <x-icon-trash-2 class="h-5 w-5 text-solid-red" />
+                                                </div>
+                                            </div>
+
+                                            <div class="flex gap-2">
+                                                <progress max="100" value="100" class="mt-[5px] w-full"></progress>
+                                                <p class="text-sm font-bold">100%</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </section>
+
+                <section class="flex flex-col gap-2">
+                    @foreach ($this->own_documents as $document)
+                        <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                            <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                                <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                    <x-icon-paperclip class="h-[28px] w-[28px]" />
+                                </div>
+                                <div
+                                    class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
+                                >
+                                    <div class="h-full">
+                                        <p
+                                            class="text-xs text-[#4e586d]"
+                                            class="min-w-[150px] text-xs text-secondary-gray"
+                                        >
+                                            Nama Dokumen
+                                        </p>
+                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
+                                    </div>
+
+                                    <div class="h-full">
+                                        <p class="text-xs text-secondary-gray">Nama File</p>
+                                        <p
+                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                        >
+                                            {{ $document->original_file_name }}
+                                        </p>
+                                    </div>
+
+                                    <div class="">
+                                        <p class="text-xs text-secondary-gray">Size</p>
+                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                            {{ $document->size }} KB
+                                        </p>
+                                    </div>
+
+                                    <div class="">
+                                        <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                            {{ $document->created_at->format('d/m/Y') }}
+                                        </p>
+                                    </div>
+
+                                    <div class="flex gap-4">
+                                        <x-icon-download
+                                            height="17"
+                                            wire:click="downloadDocument('{{ json_encode($document) }}')"
+                                            class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
+                                        />
+
+                                        <x-icon-trash-2
+                                            height="17"
+                                            wire:click="showModalDeleteOwnDocument('{{ $document->id }}')"
+                                            class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-solid-red"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </section>
             </div>
 
@@ -724,6 +1180,10 @@ new #[Layout('layouts.app')] class extends Component {
         --}}
         <livewire:components.chat-drawer />
     </div>
+
+    @if ($this->showModalDeleteExistingDocument)
+        <livewire:components.delete-modal title="Dokumen" data="delete-own-document" message="Dokumen" />
+    @endif
 </div>
 
 @script
@@ -732,6 +1192,12 @@ new #[Layout('layouts.app')] class extends Component {
             setTimeout(() => {
                 $wire.logout();
             }, 3000);
+        });
+
+        Livewire.on('profile updated', () => {
+            setTimeout(() => {
+                $wire.backToProfile();
+            }, 2000);
         });
     </script>
 @endscript

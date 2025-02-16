@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PaymentController;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
@@ -49,6 +50,24 @@ Route::get('/private/{folder}/{subfolder}/{section}/{filename}', function ($fold
     $file_path = Storage::disk('private')->path($folder . '/' . $subfolder . '/' . $section . '/' . $filename);
     return response()->file($file_path);
 });
+
+Route::get('/download/own-document/{filename}', function ($filename) {
+    $filePath = storage_path("app/private/own-documents/{$filename}");
+
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return Response::download($filePath);
+})->name('secure.download.own-document');
+
+Route::get('/download/shared-document/{filename}', function ($filename) {
+    $filePath = storage_path("app/private/shared-documents/{$filename}");
+
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return Response::download($filePath);
+})->name('secure.download.shared-document');
 
 Route::middleware('auth')->group(function () {
     Volt::route('dashboard', 'pages.panel.dashboard')

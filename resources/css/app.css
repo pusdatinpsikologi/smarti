@@ -113,6 +113,23 @@ body {
     animation: closePage 1s linear;
 }
 
+progress::-webkit-progress-bar {
+    background-color: #eee;
+    border-radius: 10px;
+    height: 10px;
+}
+
+progress::-webkit-progress-value {
+    background-color: #2563eb;
+    border-radius: 10px;
+}
+
+/* For Firefox */
+progress::-moz-progress-bar {
+    background-color: #2563eb;
+    border-radius: 10px;
+}
+
 @keyframes openPage {
     0% {
         transform: perspective(1500px) rotateY(0deg);

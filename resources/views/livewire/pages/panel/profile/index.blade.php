@@ -3,11 +3,13 @@
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
-use App\Services\CompanyService;
+use App\Services\UserService;
 
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component {
+    private $userService;
+
     public $tab;
     public $tabSelected;
     public $user;
@@ -34,27 +36,30 @@ new #[Layout('layouts.app')] class extends Component {
     public $companyCity;
     public $companyAddress;
 
-    public function boot(CompanyService $companyService)
+    public $own_documents = [];
+
+    public function boot()
     {
-        $this->companyService = $companyService;
+        $this->userService = new UserService();
     }
 
     public function mount()
     {
         $this->user = Auth::user();
+        $this->own_documents = $this->userService->getOwnDocuments();
 
         $this->tab = [
             (object) [
-                'key' => 'documents',
+                'key' => 'own-documents',
                 'label' => 'Dokumen Anda',
                 'icon' => 'file',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
-                'total_data' => 0,
+                'total_data' => count($this->own_documents),
             ],
             (object) [
-                'key' => 'share',
+                'key' => 'shared-documents',
                 'label' => 'Berbagi Dokumen ',
                 'icon' => 'share-2',
                 'counter' => true,
@@ -98,7 +103,10 @@ new #[Layout('layouts.app')] class extends Component {
             $company = $this->user->companies()->first();
             $this->companyName = $company?->name ?? null;
             $this->sector = $company?->sector ?? null;
-            $this->positionInCompany = $company?->occupation ?? null;
+            $this->positionInCompany = $this->user->occupation ?? null;
+            $this->companyProvince = $company?->province ?? null;
+            $this->companyCity = $company?->city ?? null;
+            $this->companyAddress = $company?->address ?? null;
         }
     }
 }; ?>
@@ -136,13 +144,13 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
             <p class="text-sm font-semibold">{{ $this->name }}</p>
-            <div class="mt-[30px] flex w-full">
-                <div class="flex-1">
+            <div class="mt-[30px] grid grid-cols-2">
+                <div>
                     <h3 class="text-sm font-semibold text-secondary-gray">Email</h3>
                     <p class="text-sm font-semibold">{{ $this->email }}</p>
                 </div>
-                <div class="flex flex-1 justify-between">
-                    <span>
+                <div class="flex justify-between">
+                    <span class="border-l pl-[30px]">
                         <h3 class="text-sm font-semibold text-secondary-gray">Password</h3>
                         <input
                             type="password"
@@ -166,46 +174,62 @@ new #[Layout('layouts.app')] class extends Component {
     <x-cards.project-group-card
         :title="'Data Anda'"
         :border="true"
-        :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey pl-10 pr-[101px] gap-y-[30px]']"
+        :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey gap-y-[30px]']"
     >
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
-            <p class="text-sm font-semibold">{{ $this->phoneNumber === '' ? '-' : $this->phoneNumber }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->phoneNumber === '' || $this->phoneNumber === null ? '-' : $this->phoneNumber }}
+            </p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jenis Kelamin</h3>
-            <p class="text-sm font-semibold">{{ $this->gender === '' ? '-' : $this->gender }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->gender === '' || $this->gender === null ? '-' : $this->gender }}
+            </p>
         </span>
 
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Tempat Lahir</h3>
-            <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->personalCity === '' || $this->personalCity === null ? '-' : $this->personalCity }}
+            </p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
             <p class="text-sm font-semibold">
-                {{ $this->birthdate === '' || $this->birthdate === null ? '-' : $this->birthdate->format('d/m/Y') }}
+                {{ $this->birthdate === '' || $this->birthdate === null || $this->birthdate === null ? '-' : $this->birthdate->format('d/m/Y') }}
             </p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Pendidikan Terakhir</h3>
-            <p class="text-sm font-semibold">{{ $this->lastEducation === '' ? '-' : $this->lastEducation }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->lastEducation === '' || $this->lastEducation === null ? '-' : $this->lastEducation }}
+            </p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Jurusan</h3>
-            <p class="text-sm font-semibold">{{ $this->major === '' ? '-' : $this->major }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->major === '' || $this->major === null ? '-' : $this->major }}
+            </p>
         </span>
         <span class="col-span-2">
             <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-            <p class="text-sm font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->personalAddress === '' || $this->personalAddress === null ? '-' : $this->personalAddress }}
+            </p>
         </span>
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
-            <p class="text-sm font-semibold">{{ $this->personalProvince === '' ? '-' : $this->personalProvince }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->personalProvince === '' || $this->personalProvince === null ? '-' : $this->personalProvince }}
+            </p>
         </span>
         <span class="border-l pl-[30px]">
             <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-            <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+            <p class="text-sm font-semibold">
+                {{ $this->personalCity === '' || $this->personalCity === null ? '-' : $this->personalCity }}
+            </p>
         </span>
     </x-cards.project-group-card>
 
@@ -213,7 +237,7 @@ new #[Layout('layouts.app')] class extends Component {
         <x-cards.project-group-card
             :title="'Perusahaan'"
             :border="true"
-            :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey pl-10 pr-[101px] gap-y-[30px]']"
+            :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey gap-y-[30px]']"
         >
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
@@ -232,16 +256,20 @@ new #[Layout('layouts.app')] class extends Component {
             <span>
                 <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
                 <p class="text-sm font-semibold">
-                    {{ $this->personalProvince === '' ? '-' : $this->personalProvince }}
+                    {{ $this->companyProvince === '' || $this->companyProvince === null ? '-' : $this->companyProvince }}
                 </p>
             </span>
             <span class="border-l pl-[30px]">
                 <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
-                <p class="text-sm font-semibold">{{ $this->personalCity === '' ? '-' : $this->personalCity }}</p>
+                <p class="text-sm font-semibold">
+                    {{ $this->companyCity === '' || $this->companyCity === null ? '-' : $this->companyCity }}
+                </p>
             </span>
             <span class="col-span-2">
                 <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
-                <p class="text-sm font-semibold">{{ $this->personalAddress === '' ? '-' : $this->personalAddress }}</p>
+                <p class="text-sm font-semibold">
+                    {{ $this->companyAddress === '' || $this->companyAddress === null ? '-' : $this->companyAddress }}
+                </p>
             </span>
         </x-cards.project-group-card>
     @endif
@@ -255,50 +283,74 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </div>
 
-        <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
-            <span class="text-gray-500">Belum ada Dokumen</span>
-        </div>
-        {{--
-            @for ($i = 0; $i < 3; $i++)
-            <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
-            <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
-            <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-            <x-icon-paperclip class="h-[28px] w-[28px]" />
+        @if ($this->tabSelected === 'own-documents')
+            @if (count($this->own_documents) === 0)
+                <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+                    <span class="text-gray-500">Belum ada Dokumen</span>
+                </div>
+            @endif
+
+            @if (count($this->own_documents) > 0)
+                @foreach ($this->own_documents as $document)
+                    <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                        <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                            <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                <x-icon-paperclip class="h-[28px] w-[28px]" />
+                            </div>
+                            <div
+                                class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
+                            >
+                                <div class="h-full">
+                                    <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
+                                        Nama Dokumen
+                                    </p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
+                                </div>
+
+                                <div class="h-full">
+                                    <p class="text-xs text-secondary-gray">Nama File</p>
+                                    <p
+                                        class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                    >
+                                        {{ $document->original_file_name }}
+                                    </p>
+                                </div>
+
+                                <div class="">
+                                    <p class="text-xs text-secondary-gray">Size</p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->size }} KB</p>
+                                </div>
+
+                                <div class="">
+                                    <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                        {{ $document->created_at->format('d/m/Y') }}
+                                    </p>
+                                </div>
+
+                                <div class="flex gap-4">
+                                    <x-icon-download
+                                        height="17"
+                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-blue-ui"
+                                    />
+
+                                    <x-icon-trash-2
+                                        height="17"
+                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-solid-red"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+        @endif
+
+        @if ($this->tabSelected === 'shared-documents')
+            <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+                <span class="text-gray-500">Belum ada Dokumen</span>
             </div>
-            <div class="flex h-full w-full items-center overflow-hidden p-5">
-            <div class="flex min-w-0 flex-1 gap-x-5">
-            <div class="h-full w-[220px] shrink-0 pr-[13px]">
-            <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
-            Nama Dokumen
-            </p>
-            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">KTP</p>
-            </div>
-            <div class="h-full min-w-0 max-w-full shrink grow overflow-hidden">
-            <p class="text-xs text-secondary-gray">Nama File</p>
-            <p
-            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-[20px] font-semibold text-[#1F2937]"
-            >
-            Image.png
-            </p>
-            </div>
-            <div class="h-full min-w-[80px] shrink-0 pr-[36px]">
-            <p class="text-xs text-secondary-gray">Size</p>
-            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">30kb</p>
-            </div>
-            <div class="h-full w-fit shrink-0">
-            <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
-            <p class="mt-px text-[20px] font-semibold text-[#1F2937]">01/10/24</p>
-            </div>
-            </div>
-            <x-icon-download
-            height="17"
-            class="transition-300 h-[35px] w-[35px] shrink-0 cursor-pointer text-blue-ui"
-            />
-            </div>
-            </div>
-            </div>
-            @endfor
-        --}}
+        @endif
     </x-cards.project-group-card>
 
     <div class="fixed -bottom-4 left-60">

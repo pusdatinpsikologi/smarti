@@ -159,4 +159,16 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->morphMany(ConversationParticipantTest::class, 'receiver');
     }
+
+    public function uploadedDocuments(): HasMany
+    {
+        return $this->hasMany(Document::class, 'uploader_id');
+    }
+
+    public function sharedDocuments(): BelongsToMany
+    {
+        return $this->belongsToMany(Document::class, 'document_users')
+            ->using(DocumentUser::class)
+            ->withTimestamps();
+    }
 }

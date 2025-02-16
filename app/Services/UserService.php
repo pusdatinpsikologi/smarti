@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTO\Users\CreateUser;
 use App\DTO\Users\UpdateUser;
+use App\Models\Document;
 use App\Models\User;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
@@ -150,4 +151,70 @@ class UserService
         $user->save();
         return $user;
     }
+
+
+    public function storeOwnDocument(array $files)
+    {
+        $user = Auth::user();
+
+        $existingDocument = Document::where('uploader_id', $user->id)
+            ->whereIn('original_file_name', collect($files)->pluck('original_name'))
+            ->exists();
+
+        if ($existingDocument) {
+            return 'file already exists';
+        }
+
+        foreach ($files as $file) {
+            $new_own_document = Document::query()->create([
+                'name' => $file->name,
+                'original_file_name' => $file->original_name,
+                'size' => $file->size,
+                'file_path' => 'private/own-documents/' . $file->original_name,
+                'mime_type' => $file->mime,
+                'created_by' => $user->email,
+            ]);
+            $new_own_document->uploader()->associate($user);
+            $new_own_document->save();
+        }
+
+        return $new_own_document;
+    }
+
+    public function getOwnDocuments()
+    {
+        $user = Auth::user();
+        $own_documents = Document::where('uploader_id', $user->id)
+            ->get();
+
+        $mapped_own_documents = $own_documents->map(function ($document) {
+            return (object) [
+                'id' => $document->app_id,
+                'name' => $document->name,
+                'original_file_name' => $document->original_file_name,
+                'size' => $document->size,
+                'mime_type' => $document->mime_type,
+                'created_at' => $document->created_at,
+            ];
+        });
+
+        return $mapped_own_documents;
+    }
+
+    public function deleteOwnDocument($id)
+    {
+        $user = Auth::user();
+        $document = Document::where('uploader_id', $user->id)->whereCuid($id)->first();
+
+        if ($document !== null) {
+            $document->delete();
+        }
+    }
+
+    public function getProvince()
+    {
+        return ['aceh', 'sumatera utara', 'sumatera barat', 'riau', 'jambi', 'sumatera selatan', 'bengkulu', 'lampung', 'kepulauan bangka belitung', 'kepulauan riau', 'DKI jakarta', 'jawa barat', 'jawa tengah', 'DI yogyakarta', 'jawa timur', 'banten', 'bali', 'nusa tenggaran barat', 'nusa tenggara timur', 'kalimantan barat', 'kalimantan tengah', 'kalimantan selatan', 'kalimantan timur', 'kalimantan utara', 'sulawesi utara', 'sulawesi tengah', 'sulawesi selatan', 'sulawesi tenggara', 'gorontalo', 'sulawesi barat', 'maluku', 'maluku utara', 'papua', 'papua barat'];
+    }
+
+    public function getCityByProvince($province) {}
 }
