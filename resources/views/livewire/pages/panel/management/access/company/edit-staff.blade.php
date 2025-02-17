@@ -85,7 +85,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->form->occupation = $this->staff->occupation;
         $this->form->gender = $this->staff->gender;
         $this->form->role = $this->staff->role;
-        $this->form->birthdate = $this->staff->birthdate->format('Y-m-d');
+        $this->form->birthdate = $this->staff->birthdate === null ? '' : $this->staff->birthdate->format('Y-m-d');
         $this->form->birthplace = $this->staff->birthplace;
         $this->form->education = $this->staff->education;
         $this->form->major = $this->staff->major;
