@@ -873,11 +873,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <x-forms.select-box wire:model="province" wire:change="changeCity">
                                     <option value="" disabled>Pilih</option>
-                                    @foreach ($this->list_of_province as $item)
-                                        <option value="{{ $item }}">
-                                            {{ $item }}
-                                        </option>
-                                    @endforeach
+                                    @if (! empty($this->list_of_province))
+                                        @foreach ($this->list_of_province as $item)
+                                            <option value="{{ $item }}">
+                                                {{ $item }}
+                                            </option>
+                                        @endforeach
+                                    @endif
                                 </x-forms.select-box>
                             </div>
 
@@ -885,9 +887,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
                                 <x-forms.select-box wire:model="city">
                                     <option value="" disabled>Pilih</option>
-                                    @foreach ($this->list_of_city as $item)
-                                        <option value="{{ $item }}">{{ $item }}</option>
-                                    @endforeach
+                                    @if (! empty($this->list_of_city))
+                                        @foreach ($this->list_of_city as $item)
+                                            <option value="{{ $item }}">{{ $item }}</option>
+                                        @endforeach
+                                    @endif
                                 </x-forms.select-box>
                             </div>
                         </div>
@@ -981,11 +985,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <x-forms.select-box wire:model="company_province" wire:change="changeCompanyCity">
                                         <option value="" disabled>Pilih</option>
-                                        @foreach ($this->list_of_province as $item)
-                                            <option value="{{ $item }}">
-                                                {{ $item }}
-                                            </option>
-                                        @endforeach
+                                        @if (! empty($this->list_of_province))
+                                            @foreach ($this->list_of_province as $item)
+                                                <option value="{{ $item }}">
+                                                    {{ $item }}
+                                                </option>
+                                            @endforeach
+                                        @endif
                                     </x-forms.select-box>
                                 </div>
 
@@ -997,9 +1003,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                     <x-forms.select-box wire:model="company_city">
                                         <option value="" disabled>Pilih</option>
-                                        @foreach ($this->list_of_city_company as $item)
-                                            <option value="{{ $item }}">{{ $item }}</option>
-                                        @endforeach
+                                        @if (! empty($this->list_of_city_company))
+                                            @foreach ($this->list_of_city_company as $item)
+                                                <option value="{{ $item }}">{{ $item }}</option>
+                                            @endforeach
+                                        @endif
                                     </x-forms.select-box>
                                 </div>
                             </div>

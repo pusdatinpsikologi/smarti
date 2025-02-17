@@ -195,20 +195,24 @@ new #[Layout('layouts.profile')] class extends Component {
                     <x-forms.input-label for="form.province" :value="__('Provinsi')" />
                     <x-forms.select-box wire:model="form.province" wire:change="changeCity">
                         <option value="" disabled>Pilih</option>
-                        @foreach ($this->list_of_province as $item)
-                            <option value="{{ $item }}">
-                                {{ $item }}
-                            </option>
-                        @endforeach
+                        @if (! empty($this->list_of_province))
+                            @foreach ($this->list_of_province as $item)
+                                <option value="{{ $item }}">
+                                    {{ $item }}
+                                </option>
+                            @endforeach
+                        @endif
                     </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="city" :value="__('Kota')" />
                     <x-forms.select-box wire:model="form.city">
                         <option value="" disabled>Pilih</option>
-                        @foreach ($this->list_of_city as $item)
-                            <option value="{{ $item }}">{{ $item }}</option>
-                        @endforeach
+                        @if (! empty($this->list_of_city))
+                            @foreach ($this->list_of_city as $item)
+                                <option value="{{ $item }}">{{ $item }}</option>
+                            @endforeach
+                        @endif
                     </x-forms.select-box>
                 </div>
             </div>

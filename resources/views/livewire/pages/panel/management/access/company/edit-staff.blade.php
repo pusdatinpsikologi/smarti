@@ -429,11 +429,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <x-forms.select-box wire:model="form.province" wire:change="changeCity">
                             <option value="" disabled>Pilih</option>
-                            @foreach ($this->list_of_province as $item)
-                                <option value="{{ $item }}">
-                                    {{ $item }}
-                                </option>
-                            @endforeach
+                            @if (! empty($this->list_of_province))
+                                @foreach ($this->list_of_province as $item)
+                                    <option value="{{ $item }}">
+                                        {{ $item }}
+                                    </option>
+                                @endforeach
+                            @endif
                         </x-forms.select-box>
                     </div>
 
@@ -441,9 +443,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <x-forms.input-label for="form.city" :value="__('Kota')" class="font-semibold" />
                         <x-forms.select-box wire:model="form.city">
                             <option value="" disabled>Pilih</option>
-                            @foreach ($this->list_of_city as $item)
-                                <option value="{{ $item }}">{{ $item }}</option>
-                            @endforeach
+                            @if (! empty($this->list_of_city))
+                                @foreach ($this->list_of_city as $item)
+                                    <option value="{{ $item }}">{{ $item }}</option>
+                                @endforeach
+                            @endif
                         </x-forms.select-box>
                     </div>
                 </div>
