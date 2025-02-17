@@ -88,6 +88,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $showModalDeleteExistingDocument = false;
     public $existing_document_id = null;
 
+    public $list_of_province = [];
+    public $list_of_city = [];
+    public $list_of_city_company = [];
+
     public function setFormData()
     {
         $this->user = Auth::user();
@@ -109,6 +113,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_province = $this->user->companies->province ?? '';
         $this->company_city = $this->user->companies->city ?? '';
         $this->company_address = $this->user->companies->address ?? '';
+
+        $this->list_of_province = $this->userService->getProvince();
 
         $this->own_documents = $this->userService->getOwnDocuments();
     }
@@ -134,6 +140,16 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->major = $this->user->major ?? '';
         }
+    }
+
+    public function changeCity()
+    {
+        $this->list_of_city = $this->userService->getCityByProvince($this->province);
+    }
+
+    public function changeCompanyCity()
+    {
+        $this->list_of_city_company = $this->userService->getCityByProvince($this->company_province);
     }
 
     public function updateProfileInformation()
@@ -850,11 +866,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
 
-                                <x-forms.select-box wire:model="province">
+                                <x-forms.select-box wire:model="province" wire:change="changeCity">
                                     <option value="" disabled>Pilih</option>
-                                    <option value="jakarta">Jakarta</option>
-                                    <option value="jabar">Jawa Barat</option>
-                                    <option value="jatim">Jawa Timur</option>
+                                    @foreach ($this->list_of_province as $item)
+                                        <option value="{{ $item }}">
+                                            {{ $item }}
+                                        </option>
+                                    @endforeach
                                 </x-forms.select-box>
                             </div>
 
@@ -862,8 +880,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
                                 <x-forms.select-box wire:model="city">
                                     <option value="" disabled>Pilih</option>
-                                    <option value="depok">Depok</option>
-                                    <option value="jakarta">Jakarta</option>
+                                    @foreach ($this->list_of_city as $item)
+                                        <option value="{{ $item }}">{{ $item }}</option>
+                                    @endforeach
                                 </x-forms.select-box>
                             </div>
                         </div>
@@ -955,11 +974,13 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="font-semibold"
                                     />
 
-                                    <x-forms.select-box wire:model="company_province">
+                                    <x-forms.select-box wire:model="company_province" wire:change="changeCompanyCity">
                                         <option value="" disabled>Pilih</option>
-                                        <option value="jakarta">Jakarta</option>
-                                        <option value="jabar">Jawa Barat</option>
-                                        <option value="jatim">Jawa Timur</option>
+                                        @foreach ($this->list_of_province as $item)
+                                            <option value="{{ $item }}">
+                                                {{ $item }}
+                                            </option>
+                                        @endforeach
                                     </x-forms.select-box>
                                 </div>
 
@@ -971,8 +992,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                     <x-forms.select-box wire:model="company_city">
                                         <option value="" disabled>Pilih</option>
-                                        <option value="depok">Depok</option>
-                                        <option value="jakarta">Jakarta</option>
+                                        @foreach ($this->list_of_city_company as $item)
+                                            <option value="{{ $item }}">{{ $item }}</option>
+                                        @endforeach
                                     </x-forms.select-box>
                                 </div>
                             </div>
