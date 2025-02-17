@@ -303,7 +303,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-cards.project-group-card
         :title="'Dokumen'"
         :border="true"
-        :classNames="['card' => 'bg-white flex-col justify-between border-soft-grey px-10  gap-y-[30px]']"
+        :classNames="['card' => 'bg-white flex-col justify-between border-soft-grey px-10  gap-y-3']"
     >
         <div class="flex w-full justify-center">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />

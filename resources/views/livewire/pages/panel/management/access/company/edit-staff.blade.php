@@ -555,7 +555,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (count($this->own_documents) > 0)
                     <div class="flex flex-col gap-2">
                         @foreach ($this->own_documents as $document)
-                            <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                            <div class="mb-3 h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
                                 <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                     <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                                         <x-icon-paperclip class="h-[28px] w-[28px]" />
@@ -628,7 +628,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if (count($this->shared_documents) > 0)
                     @foreach ($this->shared_documents as $document)
-                        <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                        <div class="mb-3 h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
                                     <x-icon-paperclip class="h-[28px] w-[28px]" />
