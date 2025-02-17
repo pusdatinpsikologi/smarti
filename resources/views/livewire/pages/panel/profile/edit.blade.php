@@ -1124,65 +1124,69 @@ new #[Layout('layouts.app')] class extends Component {
                 </section>
 
                 <section class="flex flex-col gap-2">
-                    @foreach ($this->own_documents as $document)
-                        <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
-                            <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
-                                <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
-                                    <x-icon-paperclip class="h-[28px] w-[28px]" />
-                                </div>
-                                <div
-                                    class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
-                                >
-                                    <div class="h-full">
-                                        <p
-                                            class="text-xs text-[#4e586d]"
-                                            class="min-w-[150px] text-xs text-secondary-gray"
-                                        >
-                                            Nama Dokumen
-                                        </p>
-                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
+                    @if (! empty($this->own_documents))
+                        @foreach ($this->own_documents as $document)
+                            <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                        <x-icon-paperclip class="h-[28px] w-[28px]" />
                                     </div>
+                                    <div
+                                        class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
+                                    >
+                                        <div class="h-full">
+                                            <p
+                                                class="text-xs text-[#4e586d]"
+                                                class="min-w-[150px] text-xs text-secondary-gray"
+                                            >
+                                                Nama Dokumen
+                                            </p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->name }}
+                                            </p>
+                                        </div>
 
-                                    <div class="h-full">
-                                        <p class="text-xs text-secondary-gray">Nama File</p>
-                                        <p
-                                            class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
-                                        >
-                                            {{ $document->original_file_name }}
-                                        </p>
-                                    </div>
+                                        <div class="h-full">
+                                            <p class="text-xs text-secondary-gray">Nama File</p>
+                                            <p
+                                                class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                            >
+                                                {{ $document->original_file_name }}
+                                            </p>
+                                        </div>
 
-                                    <div class="">
-                                        <p class="text-xs text-secondary-gray">Size</p>
-                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">
-                                            {{ $document->size }} KB
-                                        </p>
-                                    </div>
+                                        <div class="">
+                                            <p class="text-xs text-secondary-gray">Size</p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->size }} KB
+                                            </p>
+                                        </div>
 
-                                    <div class="">
-                                        <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
-                                        <p class="mt-px text-sm font-semibold text-[#1F2937]">
-                                            {{ $document->created_at->format('d/m/Y') }}
-                                        </p>
-                                    </div>
+                                        <div class="">
+                                            <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->created_at->format('d/m/Y') }}
+                                            </p>
+                                        </div>
 
-                                    <div class="flex gap-4">
-                                        <x-icon-download
-                                            height="17"
-                                            wire:click="downloadDocument('{{ json_encode($document) }}')"
-                                            class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
-                                        />
+                                        <div class="flex gap-4">
+                                            <x-icon-download
+                                                height="17"
+                                                wire:click="downloadDocument('{{ json_encode($document) }}')"
+                                                class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
+                                            />
 
-                                        <x-icon-trash-2
-                                            height="17"
-                                            wire:click="showModalDeleteOwnDocument('{{ $document->id }}')"
-                                            class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-solid-red"
-                                        />
+                                            <x-icon-trash-2
+                                                height="17"
+                                                wire:click="showModalDeleteOwnDocument('{{ $document->id }}')"
+                                                class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-solid-red"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforeach
+                    @endif
                 </section>
             </div>
 
