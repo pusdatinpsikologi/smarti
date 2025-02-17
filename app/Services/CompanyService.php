@@ -237,7 +237,7 @@ class CompanyService
             'name' => $staff->name,
             'email' => $staff->email,
             'role' => $staff->roles->pluck('name')->first(),
-            'occupation' => $staff->occupation,
+            'occupation' => $staff->companies->occupation,
             'gender' => $staff->gender,
             'birthdate' => $staff->birthdate,
             'birthplace' => $staff->birthplace,

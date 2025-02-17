@@ -47,6 +47,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $showRoleWarning = false;
     public $warning_message = '';
 
+    public $list_of_province = [];
+    public $list_of_city = [];
+
     public function boot(
         UserPermissionsService $userPermissionsService,
         CompanyService $companyService,
@@ -99,6 +102,7 @@ new #[Layout('layouts.app')] class extends Component {
             ->toDateString();
 
         $this->selected_staff = array_fill(0, count($this->imported_staff), false);
+        $this->list_of_province = $this->userService->getProvince();
     }
 
     public function addSingleStaff()
@@ -205,6 +209,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $tab;
     }
 
+    public function changeEducation()
+    {
+        if ($this->form->education === 'SD' || $this->form->education === 'SMP' || $this->form->education === 'SMA') {
+            $this->form->major = '';
+        }
+    }
+
+    public function changeCity()
+    {
+        $this->list_of_city = $this->userService->getCityByProvince($this->form->province);
+    }
+
     public function cancelAddStaff()
     {
         $this->showModalImportStaffs = false;
@@ -274,7 +290,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <main
-    class="flex h-screen flex-col items-center"
+    class="flex h-screen flex-col items-center overflow-y-auto"
     x-data="{
         'showModalImportStaffs': @entangle('showModalImportStaffs'),
     }"
@@ -379,15 +395,23 @@ new #[Layout('layouts.app')] class extends Component {
                             class="font-semibold"
                         />
 
-                        <x-forms.select-box
-                            wire:model="form.education"
-                            x-model="selectedValue"
-                            @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                        <select
+                            wire:model.live="form.education"
+                            wire:change="changeEducation"
+                            class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <template x-for="option in educationOptions">
-                                <option x-text="option"></option>
-                            </template>
-                        </x-forms.select-box>
+                            <option value="" default class="text-gray-500">Pilih</option>
+                            <option value="SD">SD</option>
+                            <option value="SMP">SMP</option>
+                            <option value="SMA">SMA</option>
+                            <option value="D1">D1</option>
+                            <option value="D2">D2</option>
+                            <option value="D3">D3</option>
+                            <option value="D4">D4</option>
+                            <option value="S1">S1</option>
+                            <option value="S2">S2</option>
+                            <option value="S3">S3</option>
+                        </select>
                     </div>
 
                     <div class="flex flex-1 flex-col gap-1">
@@ -397,7 +421,7 @@ new #[Layout('layouts.app')] class extends Component {
                             id="major"
                             name="major"
                             class="mt-1 block w-full"
-                            x-bind:disabled="disabled"
+                            disabled="{{$this->form->education === ''  || $this->form->education === 'SD' || $this->form->education === 'SMP'}}"
                         />
                     </div>
                 </fieldset>
@@ -445,22 +469,25 @@ new #[Layout('layouts.app')] class extends Component {
                 <fieldset>
                     <div class="flex gap-5">
                         <div class="flex flex-1 flex-col gap-2">
-                            <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
+                            <x-forms.input-label for="form.province" :value="__('Provinsi')" class="font-semibold" />
 
-                            <x-forms.select-box wire:model="form.province">
+                            <x-forms.select-box wire:model="form.province" wire:change="changeCity">
                                 <option value="" disabled>Pilih</option>
-                                <option value="jakarta">Jakarta</option>
-                                <option value="jabar">Jawa Barat</option>
-                                <option value="jatim">Jawa Timur</option>
+                                @foreach ($this->list_of_province as $item)
+                                    <option value="{{ $item }}">
+                                        {{ $item }}
+                                    </option>
+                                @endforeach
                             </x-forms.select-box>
                         </div>
 
                         <div class="flex flex-1 flex-col gap-1">
-                            <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
+                            <x-forms.input-label for="form.city" :value="__('Kota')" class="font-semibold" />
                             <x-forms.select-box wire:model="form.city">
                                 <option value="" disabled>Pilih</option>
-                                <option value="depok">Depok</option>
-                                <option value="jakarta">Jakarta</option>
+                                @foreach ($this->list_of_city as $item)
+                                    <option value="{{ $item }}">{{ $item }}</option>
+                                @endforeach
                             </x-forms.select-box>
                         </div>
                     </div>

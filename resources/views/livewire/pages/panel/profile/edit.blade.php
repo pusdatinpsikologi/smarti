@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->name = $this->user->name;
         $this->email = $this->user->email;
         $this->phone_number = $this->user->phone_number ?? '';
-        $this->gender = $this->user->gender === null ? $profile->gender : '';
+        $this->gender = $this->user->gender === null ? '' : $this->user->gender;
         $this->birthplace = $this->user->birthplace ?? '';
         $this->birthdate = $this->user->birthdate === null ? date('Y-m-d') : $this->user->birthdate->format('Y-m-d');
         $this->education = $this->user->education ?? '';
@@ -115,6 +115,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_address = $this->user->companies->address ?? '';
 
         $this->list_of_province = $this->userService->getProvince();
+        $this->list_of_city = $this->userService->getCityByProvince($this->province);
+        $this->list_of_city_company = $this->userService->getCityByProvince($this->company_province);
 
         $this->own_documents = $this->userService->getOwnDocuments();
     }
@@ -170,6 +172,7 @@ new #[Layout('layouts.app')] class extends Component {
             'city' => 'nullable|string|max:255',
         ]);
 
+        $validated['gender'] = strtolower($validated['gender']);
         $this->user->fill($validated);
 
         if ($this->user->isDirty('email')) {
@@ -236,7 +239,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function cancelChangePassword()
     {
-        $this->reset();
+        $this->current_password = '';
+        $this->password = '';
+        $this->password_confirmation = '';
         $this->resetErrorBag();
         $this->showModal = false;
         $this->showNewPasswordModal = false;
@@ -755,7 +760,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-1">
                                 <x-forms.input-label
                                     for="phone_number"
-                                    :value="__('Nomer Ponsel')"
+                                    :value="__('Nomor Ponsel')"
                                     class="font-semibold"
                                 />
 
@@ -772,8 +777,8 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
                                 <x-forms.select-box wire:model.fill="gender">
-                                    <option value="pria">Pria</option>
-                                    <option value="wanita">Wanita</option>
+                                    <option value="Pria">Pria</option>
+                                    <option value="Wanita">Wanita</option>
                                 </x-forms.select-box>
                             </div>
                         </div>

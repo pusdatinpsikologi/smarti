@@ -12,6 +12,14 @@ new #[Layout('layouts.profile')] class extends Component {
     public $maximumDate = null;
     public ProfileFilling $form;
 
+    public $list_of_province = [];
+    public $list_of_city = [];
+
+    public function boot(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+
     public function mount()
     {
         $existing_birthdate = auth()->user()->birthdate;
@@ -40,11 +48,8 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->maximumDate = now()
             ->subYears(5)
             ->toDateString();
-    }
 
-    public function boot(UserService $userService)
-    {
-        $this->userService = $userService;
+        $this->list_of_province = $this->userService->getProvince();
     }
 
     public function increaseStep()
@@ -60,6 +65,18 @@ new #[Layout('layouts.profile')] class extends Component {
         $this->step--;
     }
 
+    public function changeEducation()
+    {
+        if ($this->form->education === 'SD' || $this->form->education === 'SMP' || $this->form->education === 'SMA') {
+            $this->form->major = '';
+        }
+    }
+
+    public function changeCity()
+    {
+        $this->list_of_city = $this->userService->getCityByProvince($this->form->province);
+    }
+
     public function save()
     {
         $appId = auth()->user()->app_id;
@@ -67,7 +84,7 @@ new #[Layout('layouts.profile')] class extends Component {
         $userDTO = new UpdateUser(
             $this->form->birthplace,
             new DateTime($this->form->birthdate),
-            $this->form->gender,
+            strtolower($this->form->gender),
             $this->form->education,
             $this->form->major,
             $this->form->address,
@@ -175,19 +192,23 @@ new #[Layout('layouts.profile')] class extends Component {
             </div>
             <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="province" :value="__('Provinsi')" />
-                    <x-forms.select-box wire:model="form.province">
+                    <x-forms.input-label for="form.province" :value="__('Provinsi')" />
+                    <x-forms.select-box wire:model="form.province" wire:change="changeCity">
                         <option value="" disabled>Pilih</option>
-                        <option value="jabar">Jawa Barat</option>
-                        <option value="jatim">Jawa Timur</option>
+                        @foreach ($this->list_of_province as $item)
+                            <option value="{{ $item }}">
+                                {{ $item }}
+                            </option>
+                        @endforeach
                     </x-forms.select-box>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="city" :value="__('Kota')" />
                     <x-forms.select-box wire:model="form.city">
                         <option value="" disabled>Pilih</option>
-                        <option value="depok">Depok</option>
-                        <option value="jakarta">Jakarta</option>
+                        @foreach ($this->list_of_city as $item)
+                            <option value="{{ $item }}">{{ $item }}</option>
+                        @endforeach
                     </x-forms.select-box>
                 </div>
             </div>
@@ -200,10 +221,11 @@ new #[Layout('layouts.profile')] class extends Component {
                     id="phone_number"
                     class="mt-1 block w-full"
                     name="phone_number"
-                    required
                     autofocus
                     autocomplete="off"
                     wire:model="form.phone_number"
+                    type="text"
+                    onkeypress="return /[0-9]/i.test(event.key)"
                 />
             </div>
         @endif

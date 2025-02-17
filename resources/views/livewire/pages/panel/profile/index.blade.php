@@ -129,7 +129,7 @@ new #[Layout('layouts.app')] class extends Component {
             $company = $this->user->companies()->first();
             $this->companyName = $company?->name ?? null;
             $this->sector = $company?->sector ?? null;
-            $this->positionInCompany = $this->user->occupation ?? null;
+            $this->positionInCompany = $company->occupation ?? null;
             $this->companyProvince = $company?->province ?? null;
             $this->companyCity = $company?->city ?? null;
             $this->companyAddress = $company?->address ?? null;
@@ -218,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
         <span>
             <h3 class="text-sm font-semibold text-secondary-gray">Tempat Lahir</h3>
             <p class="text-sm font-semibold">
-                {{ $this->personalCity === '' || $this->personalCity === null ? '-' : $this->personalCity }}
+                {{ $this->birthplace === '' || $this->birthplace === null ? '-' : $this->birthplace }}
             </p>
         </span>
         <span class="border-l pl-[30px]">

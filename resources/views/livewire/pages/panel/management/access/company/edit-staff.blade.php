@@ -50,6 +50,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $showModalDeleteExistingDocument = false;
     public $existing_document_id = null;
 
+    public $list_of_province = [];
+    public $list_of_city = [];
+
     public function boot(
         UserPermissionsService $userPermissionsService,
         CompanyService $companyService,
@@ -100,6 +103,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->form->province = $this->staff->province;
         $this->form->city = $this->staff->city;
 
+        $this->list_of_province = $this->userService->getProvince();
+        $this->list_of_city = $this->userService->getCityByProvince($this->form->province);
+
         $this->own_documents = $this->userService->getOwnDocumentsAdmin($this->staff->id);
         $this->shared_documents = $this->userService->getSharedDocumentFromUser($this->staff->id);
 
@@ -140,6 +146,11 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->form->major = $this->staff->major ?? '';
         }
+    }
+
+    public function changeCity()
+    {
+        $this->list_of_city = $this->userService->getCityByProvince($this->form->province);
     }
 
     public function uploadedImageTemporary()
@@ -414,22 +425,25 @@ new #[Layout('layouts.app')] class extends Component {
             <fieldset>
                 <div class="flex gap-5">
                     <div class="flex flex-1 flex-col gap-2">
-                        <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
+                        <x-forms.input-label for="form.province" :value="__('Provinsi')" class="font-semibold" />
 
-                        <x-forms.select-box wire:model="form.province">
+                        <x-forms.select-box wire:model="form.province" wire:change="changeCity">
                             <option value="" disabled>Pilih</option>
-                            <option value="jakarta">Jakarta</option>
-                            <option value="jabar">Jawa Barat</option>
-                            <option value="jatim">Jawa Timur</option>
+                            @foreach ($this->list_of_province as $item)
+                                <option value="{{ $item }}">
+                                    {{ $item }}
+                                </option>
+                            @endforeach
                         </x-forms.select-box>
                     </div>
 
                     <div class="flex flex-1 flex-col gap-1">
-                        <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
+                        <x-forms.input-label for="form.city" :value="__('Kota')" class="font-semibold" />
                         <x-forms.select-box wire:model="form.city">
                             <option value="" disabled>Pilih</option>
-                            <option value="depok">Depok</option>
-                            <option value="jakarta">Jakarta</option>
+                            @foreach ($this->list_of_city as $item)
+                                <option value="{{ $item }}">{{ $item }}</option>
+                            @endforeach
                         </x-forms.select-box>
                     </div>
                 </div>

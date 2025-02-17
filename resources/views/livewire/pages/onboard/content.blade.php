@@ -103,7 +103,6 @@ Efektivitas Organisasi',
 
         function handlePage(target) {
             const thisPage = target;
-            console.log(thisPage);
             const index = thisPage.getAttribute('data-index');
             if (index == 1 || index == 4) {
                 return;
@@ -134,7 +133,6 @@ Efektivitas Organisasi',
                 }
             }
         }
-        console.log(pages[pages.length - 2]);
         nexts.forEach((slide, index) => {
             slide.addEventListener('click', (event) => handlePage(pages[index]));
         });
