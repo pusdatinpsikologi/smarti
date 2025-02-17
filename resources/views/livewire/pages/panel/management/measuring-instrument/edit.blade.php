@@ -173,11 +173,24 @@ new #[Layout('layouts.app')] class extends Component {
 
             if (empty($this->selectedQuestions)) {
                 $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
+                $this->question = $this->list_of_question[0]; // always retrieve the first question
             } else {
-                $this->list_of_question = $this->list_of_question;
+                $this->list_of_question = array_map(function ($item) {
+                    $item->isSelected = false;
+                    return $item;
+                }, $this->list_of_question);
+
+                foreach (array_column($this->selectedQuestions, 'code') as $code) {
+                    $this->list_of_question = array_map(function ($item) use ($code) {
+                        if ($item->code === $code) {
+                            $item->isSelected = true;
+                            $this->question = $item;
+                        }
+                        return $item;
+                    }, $this->list_of_question);
+                }
             }
 
-            $this->question = $this->list_of_question[0]; // always retrieve the first question
             $this->queryParamQuestion = '';
             $this->showContentValidationMessage = false;
             $this->showSampleQuestionValidationMessage = false;
@@ -301,7 +314,8 @@ new #[Layout('layouts.app')] class extends Component {
         if (! $close) {
             if ($data === 'delete-question') {
                 unset($this->selectedQuestions[$this->selected_question_index]);
-                $this->selectedQuestions = $this->selectedQuestions;
+                $this->selectedQuestions = array_values($this->selectedQuestions);
+
                 $this->showDeleteQuestionModal = false;
             } else {
                 $this->selectedInstructions = null;
