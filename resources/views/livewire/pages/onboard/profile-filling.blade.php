@@ -15,20 +15,27 @@ new #[Layout('layouts.profile')] class extends Component {
     public function mount()
     {
         $existing_birthdate = auth()->user()->birthdate;
+        $existing_birthplace = auth()->user()->birthplace;
         $birthdate_object = new DateTime($existing_birthdate);
+        $existing_education = auth()->user()->education;
+        $existing_major = auth()->user()->major;
+        $existing_address = auth()->user()->address;
+        $existing_province = auth()->user()->province;
+        $existing_city = auth()->user()->city;
+        $existing_phone_number = auth()->user()->phone_number;
 
         $existing_gender = auth()->user()->gender;
 
         $this->step = 1;
-        $this->form->birthplace = '';
+        $this->form->birthplace = $existing_birthplace === null ? '' : $existing_birthplace;
         $this->form->birthdate = $existing_birthdate === null ? date('Y-m-d') : $birthdate_object->format('Y-m-d');
         $this->form->gender = $existing_gender === '-' ? 'pria' : $existing_gender;
-        $this->form->education = 'SD';
-        $this->form->major = '';
-        $this->form->address = '';
-        $this->form->province = '';
-        $this->form->city = '';
-        $this->form->phone_number = '';
+        $this->form->education = $existing_education === null ? '' : $existing_education;
+        $this->form->major = $existing_major === null ? '' : $existing_major;
+        $this->form->address = $existing_address === null ? '' : $existing_address;
+        $this->form->province = $existing_province === null ? '' : $existing_province;
+        $this->form->city = $existing_city === null ? '' : $existing_city;
+        $this->form->phone_number = $existing_phone_number === null ? '' : $existing_phone_number;
 
         $this->maximumDate = now()
             ->subYears(5)
@@ -131,40 +138,35 @@ new #[Layout('layouts.profile')] class extends Component {
                     </select>
                 </div>
             </div>
-            <div
-                class="flex gap-5"
-                x-data="{
-                    disabled: true,
-                    selectedValue: '',
-                    educationOptions: [
-                        'SD',
-                        'SMP',
-                        'SMA',
-                        'D1',
-                        'D2',
-                        'D3',
-                        'D4',
-                        'S1',
-                        'S2',
-                        'S3',
-                    ],
-                }"
-            >
+            <div class="flex gap-5">
                 <div class="flex flex-1 flex-col gap-1">
-                    <x-forms.input-label for="education" :value="__('Pendidikan Terakhir')" />
-                    <x-forms.select-box
-                        wire:model="form.education"
-                        x-model="selectedValue"
-                        @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                    <x-forms.input-label for="education" :value="__('Pendidikan Terakhir')" class="font-semibold" />
+
+                    <select
+                        wire:model.live="form.education"
+                        wire:change="changeEducation"
+                        class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                     >
-                        <template x-for="option in educationOptions">
-                            <option x-text="option"></option>
-                        </template>
-                    </x-forms.select-box>
+                        <option value="" default class="text-gray-500">Pilih</option>
+                        <option value="SD">SD</option>
+                        <option value="SMP">SMP</option>
+                        <option value="SMA">SMA</option>
+                        <option value="D1">D1</option>
+                        <option value="D2">D2</option>
+                        <option value="D3">D3</option>
+                        <option value="D4">D4</option>
+                        <option value="S1">S1</option>
+                        <option value="S2">S2</option>
+                        <option value="S3">S3</option>
+                    </select>
                 </div>
                 <div class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="major" :value="__('Jurusan')" />
-                    <x-forms.text-input name="major" x-bind:disabled="disabled" wire:model="form.major" />
+                    <x-forms.text-input
+                        name="major"
+                        disabled="{{$this->form->education === ''  || $this->form->education === 'SD' || $this->form->education === 'SMP'}}"
+                        wire:model="form.major"
+                    />
                 </div>
             </div>
             <div class="flex flex-col gap-1">
