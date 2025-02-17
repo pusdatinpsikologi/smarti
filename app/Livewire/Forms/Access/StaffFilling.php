@@ -19,22 +19,22 @@ class StaffFilling extends Form
     #[Validate]
     public string $role = '';
 
-    public string $education = '';
+    public ?string $education = '';
 
-    public string $major = '';
+    public ?string $major = '';
 
     #[Validate]
     public string $gender = '';
 
-    public string $birthdate = '';
+    public ?string $birthdate = '';
 
-    public string $birthplace = '';
+    public ?string $birthplace = '';
 
-    public string $province = '';
+    public ?string $province = '';
 
-    public string $city = '';
+    public ?string $city = '';
 
-    public string $address = '';
+    public ?string $address = '';
 
     public function rules()
     {
