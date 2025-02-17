@@ -181,6 +181,36 @@ class UserService
         return $new_own_document;
     }
 
+    public function storeOwnDocumentAndShareWithOthers(array $files, string $receiver_id)
+    {
+        $user = Auth::user();
+        $receiver = User::where('app_id', $receiver_id)->first();
+
+        $existingDocument = Document::where('uploader_id', $user->id)
+            ->whereIn('original_file_name', collect($files)->pluck('original_name'))
+            ->exists();
+
+        if ($existingDocument) {
+            return 'file already exists';
+        }
+
+        foreach ($files as $file) {
+            $new_own_document = Document::with('receiver')->create([
+                'name' => $file->name,
+                'original_file_name' => $file->original_name,
+                'size' => $file->size,
+                'file_path' => 'private/own-documents/' . $file->original_name,
+                'mime_type' => $file->mime,
+                'created_by' => $user->email,
+            ]);
+            $new_own_document->uploader()->associate($user);
+            $new_own_document->receiver()->attach($user, ['document_id' => $new_own_document->id, 'receiver_id' => $receiver->id, 'created_by' => $user->email]);
+            $new_own_document->save();
+        }
+
+        return $new_own_document;
+    }
+
     public function getOwnDocuments()
     {
         $user = Auth::user();
@@ -199,6 +229,30 @@ class UserService
         });
 
         return $mapped_own_documents;
+    }
+
+    public function getSharedDocuments()
+    {
+        $user = Auth::user();
+        $own_documents = Document::with('receiver')
+            ->whereHas('receiver', function ($query) use ($user) {
+                $query->where('receiver_id', $user->id);
+            })
+            ->get();
+
+        $mapped_shared_documents = $own_documents->map(function ($document) {
+            return (object) [
+                'id' => $document->app_id,
+                'name' => $document->name,
+                'original_file_name' => $document->original_file_name,
+                'size' => $document->size,
+                'mime_type' => $document->mime_type,
+                'created_at' => $document->created_at,
+                'uploader' => $document->created_by,
+            ];
+        });
+
+        return $mapped_shared_documents;
     }
 
     public function deleteOwnDocument($id)

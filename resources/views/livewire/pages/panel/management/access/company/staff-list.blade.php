@@ -162,6 +162,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('access', navigate: true);
     }
+
+    public function goToEditStaffPage($id)
+    {
+        $this->redirectRoute('access/company/{id}/staff/{staff_id}/edit', [$this->company_id, $id], navigate: true);
+    }
 }; ?>
 
 <div class="flex h-screen flex-col gap-[30px] p-8" x-data="{ showModalListStaff: @entangle('showModalListStaff') }">
@@ -247,7 +252,11 @@ new #[Layout('layouts.app')] class extends Component {
 
             <x-tables.table-body>
                 @foreach ($this->list_of_staff->users as $key => $staff)
-                    <tr class="border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white">
+                    <tr
+                        wire:key="{{ $staff->id }}"
+                        wire:click="goToEditStaffPage('{{ $staff->id }}')"
+                        class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                    >
                         <td class="py-4 pl-5 pr-4 text-left">
                             <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
                                 <input

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTO\Companies\CreateCompany;
+use App\DTO\Users\CreateUserRole;
 use App\Models\Company;
 use App\Models\User;
 use App\Notifications\UserInvitations;
@@ -221,5 +222,56 @@ class CompanyService
     {
         $company = Company::whereCuid($id)->get()->firstOrFail();
         return $company->name;
+    }
+
+    public function getStaffByCompanyId($company_id, $staff_id)
+    {
+        $staff = User::with('companies')
+            ->whereHas('companies', function ($query) use ($company_id) {
+                $query->where('app_id', $company_id);
+            })->where('app_id', $staff_id)
+            ->first();
+
+        return (object)[
+            'id' => $staff->app_id,
+            'name' => $staff->name,
+            'email' => $staff->email,
+            'role' => $staff->roles->pluck('name')->first(),
+            'occupation' => $staff->occupation,
+            'gender' => $staff->gender,
+            'birthdate' => $staff->birthdate,
+            'birthplace' => $staff->birthplace,
+            'education' => $staff->education,
+            'major' => $staff->major,
+            'address' => $staff->address,
+            'province' => $staff->province,
+            'city' => $staff->city,
+        ];
+    }
+
+
+    public function updateStaffByCompanyId($company_id, $staff_id, CreateUserRole $formData)
+    {
+        $staff = User::with('companies')
+            ->whereHas('companies', function ($query) use ($company_id) {
+                $query->where('app_id', $company_id);
+            })->where('app_id', $staff_id)
+            ->first();
+
+        $staff->name = $formData->name;
+        $staff->email = $formData->email;
+        $staff->occupation = $formData->occupation;
+        $staff->gender = $formData->gender;
+        $staff->birthdate = $formData->birthdate;
+        $staff->birthplace = $formData->birthplace;
+        $staff->education = $formData->education;
+        $staff->major = $formData->major;
+        $staff->address = $formData->address;
+        $staff->province = $formData->province;
+        $staff->city = $formData->city;
+        $staff->updated_by = Auth::user()->email;
+        $staff->syncRoles($formData->role);
+
+        $staff->save();
     }
 }

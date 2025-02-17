@@ -37,6 +37,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $companyAddress;
 
     public $own_documents = [];
+    public $shared_documents = [];
 
     public function boot()
     {
@@ -47,6 +48,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->user = Auth::user();
         $this->own_documents = $this->userService->getOwnDocuments();
+        $this->shared_documents = $this->userService->getSharedDocuments();
 
         $this->tab = [
             (object) [
@@ -58,16 +60,24 @@ new #[Layout('layouts.app')] class extends Component {
                 'textCounterColor' => '#1982D2',
                 'total_data' => count($this->own_documents),
             ],
-            (object) [
+        ];
+
+        if (
+            auth()
+                ->user()
+                ->hasRole(['B2B Admin', 'B2B User', 'B2C', 'Practitioner'])
+        ) {
+            $this->tab[1] = (object) [
                 'key' => 'shared-documents',
-                'label' => 'Berbagi Dokumen ',
+                'label' => 'Dokumen Yang Dibagikan Untuk Anda',
                 'icon' => 'share-2',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1982D2',
-                'total_data' => 0,
-            ],
-        ];
+                'total_data' => count($this->shared_documents),
+            ];
+        }
+
         $this->tabSelected = $this->tab[0]->key;
         $this->setUserData();
     }
@@ -81,7 +91,22 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('profile/edit', navigate: true);
     }
-    function setUserData()
+
+    public function downloadDocument($document)
+    {
+        $document_object = json_decode($document);
+        return redirect()->route('secure.download.own-document', ['filename' => $document_object->original_file_name]);
+    }
+
+    public function downloadSharedDocument($document)
+    {
+        $document_object = json_decode($document);
+        return redirect()->route('secure.download.shared-document', [
+            'filename' => $document_object->original_file_name,
+        ]);
+    }
+
+    public function setUserData()
     {
         $user = $this->user;
         $this->name = $user->name;
@@ -331,7 +356,8 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex gap-4">
                                     <x-icon-download
                                         height="17"
-                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-blue-ui"
+                                        wire:click="downloadDocument('{{ json_encode($document) }}')"
+                                        class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
                                     />
 
                                     <x-icon-trash-2
@@ -347,9 +373,67 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
 
         @if ($this->tabSelected === 'shared-documents')
-            <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
-                <span class="text-gray-500">Belum ada Dokumen</span>
-            </div>
+            @if (count($this->shared_documents) === 0)
+                <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+                    <span class="text-gray-500">Belum ada Dokumen</span>
+                </div>
+            @endif
+
+            @if (count($this->shared_documents) > 0)
+                @foreach ($this->shared_documents as $document)
+                    <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                        <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                            <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                <x-icon-paperclip class="h-[28px] w-[28px]" />
+                            </div>
+                            <div
+                                class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
+                            >
+                                <div class="h-full">
+                                    <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
+                                        Nama Dokumen
+                                    </p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
+                                </div>
+
+                                <div class="h-full">
+                                    <p class="text-xs text-secondary-gray">Nama File</p>
+                                    <p
+                                        class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                    >
+                                        {{ $document->original_file_name }}
+                                    </p>
+                                </div>
+
+                                <div class="">
+                                    <p class="text-xs text-secondary-gray">Size</p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->size }} KB</p>
+                                </div>
+
+                                <div class="">
+                                    <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                    <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                        {{ $document->created_at->format('d/m/Y') }}
+                                    </p>
+                                </div>
+
+                                <div class="flex gap-4">
+                                    <x-icon-download
+                                        height="17"
+                                        wire:click="downloadSharedDocument('{{ json_encode($document) }}')"
+                                        class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
+                                    />
+
+                                    <x-icon-trash-2
+                                        height="17"
+                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-solid-red"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
         @endif
     </x-cards.project-group-card>
 

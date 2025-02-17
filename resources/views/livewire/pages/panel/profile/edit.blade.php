@@ -124,6 +124,15 @@ new #[Layout('layouts.app')] class extends Component {
         $this->userService = $userService;
     }
 
+    public function changeEducation()
+    {
+        if ($this->education === 'SD' || $this->education === 'SMP' || $this->education === 'SMA') {
+            $this->major = '';
+        } else {
+            $this->major = $this->user->major ?? '';
+        }
+    }
+
     public function updateProfileInformation()
     {
         $this->user = Auth::user();
@@ -778,25 +787,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
 
-                        <div
-                            class="flex gap-5"
-                            x-data="{
-                                disabled: true,
-                                selectedValue: '',
-                                educationOptions: [
-                                    'SD',
-                                    'SMP',
-                                    'SMA',
-                                    'D1',
-                                    'D2',
-                                    'D3',
-                                    'D4',
-                                    'S1',
-                                    'S2',
-                                    'S3',
-                                ],
-                            }"
-                        >
+                        <div class="flex gap-5">
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label
                                     for="education"
@@ -804,15 +795,23 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.select-box
-                                    wire:model="education"
-                                    x-model="selectedValue"
-                                    @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                                <select
+                                    wire:model.live="education"
+                                    wire:change="changeEducation"
+                                    class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                                 >
-                                    <template x-for="option in educationOptions">
-                                        <option x-text="option"></option>
-                                    </template>
-                                </x-forms.select-box>
+                                    <option value="" default class="text-gray-500">Pilih</option>
+                                    <option value="SD">SD</option>
+                                    <option value="SMP">SMP</option>
+                                    <option value="SMA">SMA</option>
+                                    <option value="D1">D1</option>
+                                    <option value="D2">D2</option>
+                                    <option value="D3">D3</option>
+                                    <option value="D4">D4</option>
+                                    <option value="S1">S1</option>
+                                    <option value="S2">S2</option>
+                                    <option value="S3">S3</option>
+                                </select>
                             </div>
 
                             <div class="flex flex-1 flex-col gap-1">
@@ -822,7 +821,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     id="major"
                                     name="major"
                                     class="mt-1 block w-full"
-                                    x-bind:disabled="disabled"
+                                    disabled="{{$this->education === ''  || $this->education === 'SD' || $this->education === 'SMP'}}"
                                 />
                             </div>
                         </div>
@@ -1008,7 +1007,7 @@ new #[Layout('layouts.app')] class extends Component {
                             type="file"
                             hidden
                             class="hidden"
-                            accept="image/jpg, image/jpeg, image/png"
+                            accept="image/jpg, image/jpeg, image/png, application/pdf"
                             wire:model="file"
                         />
                         <div

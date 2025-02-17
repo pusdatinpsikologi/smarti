@@ -113,6 +113,11 @@ new #[Layout('layouts.app')] class extends Component {
             $this->form->gender,
             $this->form->birthdate === '' ? null : new DateTime($this->form->birthdate),
             $this->form->birthplace === '' ? null : $this->form->birthplace,
+            $this->form->education === '' ? null : $this->form->education,
+            $this->form->major === '' ? null : $this->form->major,
+            $this->form->address === '' ? null : $this->form->address,
+            $this->form->province === '' ? null : $this->form->province,
+            $this->form->city === '' ? null : $this->form->city,
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
@@ -245,8 +250,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->addSingleStaff();
         $this->showModalImportStaffs = false;
-
-        $this->redirectRoute('access', navigate: true);
+        $this->dispatch(
+            'show-toast-success',
+            title: 'Staff Baru',
+            description: 'Staff berhasil ditambahkan!, Email undangan berhasil dikirimkan',
+        );
+        $this->dispatch('new staff added');
     }
 
     public function addImportedStaff()
@@ -260,7 +269,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectRoute('access', ['t' => 'perusahaan'], navigate: true);
+        $this->redirectRoute('access/company/{id}/staff-list', $this->company_id, navigate: true);
     }
 }; ?>
 
@@ -273,12 +282,14 @@ new #[Layout('layouts.app')] class extends Component {
     <hgroup class="flex w-full flex-col items-start px-12 py-8">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">{{ __('Tambah Pengguna') }}</h2>
 
         <nav class="mx-auto mt-8">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
         </nav>
     </hgroup>
+
+    <x-toast-success />
 
     @if ($this->tabSelected === 'input')
         <article class="flex w-full flex-col px-12">
@@ -292,8 +303,9 @@ new #[Layout('layouts.app')] class extends Component {
                             name="name"
                             autofocus
                             autocomplete="off"
-                            wire:model="form.name"
+                            wire:model.live="form.name"
                         />
+                        <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
                     </label>
 
                     <label for="email" class="flex flex-1 flex-col gap-1">
@@ -304,12 +316,35 @@ new #[Layout('layouts.app')] class extends Component {
                             name="email"
                             autofocus
                             autocomplete="off"
-                            wire:model="form.email"
+                            wire:model.live="form.email"
                         />
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                            @error('form.email')
+                                {{ $message }}
+                            @enderror
+                        </p>
                     </label>
                 </fieldset>
 
-                <fieldset class="flex w-full justify-between gap-x-5">
+                <fieldset
+                    class="flex w-full justify-between gap-x-5"
+                    x-data="{
+                        disabled: true,
+                        selectedValue: '',
+                        educationOptions: [
+                            'SD',
+                            'SMP',
+                            'SMA',
+                            'D1',
+                            'D2',
+                            'D3',
+                            'D4',
+                            'S1',
+                            'S2',
+                            'S3',
+                        ],
+                    }"
+                >
                     <label for="occupation" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="occupation" :value="__('Jabatan')" />
                         <x-forms.text-input
@@ -318,14 +353,15 @@ new #[Layout('layouts.app')] class extends Component {
                             name="occupation"
                             autofocus
                             autocomplete="off"
-                            wire:model="form.occupation"
+                            wire:model.live="form.occupation"
                         />
+                        <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                     </label>
 
                     <label for="role" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="role" :value="__('Peran')" />
                         <select
-                            wire:model="form.role"
+                            wire:model.live="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih</option>
@@ -333,20 +369,51 @@ new #[Layout('layouts.app')] class extends Component {
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
                         </select>
+                        <x-forms.input-error :messages="$errors->get('form.role')" class="mt-2" />
                     </label>
+
+                    <div class="flex flex-1 flex-col gap-2">
+                        <x-forms.input-label
+                            for="education"
+                            :value="__('Pendidikan Terakhir')"
+                            class="font-semibold"
+                        />
+
+                        <x-forms.select-box
+                            wire:model="form.education"
+                            x-model="selectedValue"
+                            @change="disabled = selectedValue === 'SD' || selectedValue === 'SMP'"
+                        >
+                            <template x-for="option in educationOptions">
+                                <option x-text="option"></option>
+                            </template>
+                        </x-forms.select-box>
+                    </div>
+
+                    <div class="flex flex-1 flex-col gap-1">
+                        <x-forms.input-label for="major" :value="__('Jurusan')" class="font-semibold" />
+                        <x-forms.text-input
+                            wire:model="form.major"
+                            id="major"
+                            name="major"
+                            class="mt-1 block w-full"
+                            x-bind:disabled="disabled"
+                        />
+                    </div>
                 </fieldset>
 
                 <fieldset class="flex w-full justify-between gap-x-5">
                     <label for="gender" class="flex flex-1 flex-col gap-1">
                         <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" />
                         <select
-                            wire:model="form.gender"
+                            wire:model.live="form.gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">Pilih</option>
                             <option value="pria">Pria</option>
                             <option value="wanita">Wanita</option>
                         </select>
+                        <x-forms.input-error :messages="$errors->get('form.gender')" class="mt-2" />
                     </label>
 
                     <label for="birthdate" class="flex flex-1 flex-col gap-1">
@@ -373,6 +440,37 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model="form.birthplace"
                         />
                     </label>
+                </fieldset>
+
+                <fieldset>
+                    <div class="flex gap-5">
+                        <div class="flex flex-1 flex-col gap-2">
+                            <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
+
+                            <x-forms.select-box wire:model="form.province">
+                                <option value="" disabled>Pilih</option>
+                                <option value="jakarta">Jakarta</option>
+                                <option value="jabar">Jawa Barat</option>
+                                <option value="jatim">Jawa Timur</option>
+                            </x-forms.select-box>
+                        </div>
+
+                        <div class="flex flex-1 flex-col gap-1">
+                            <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
+                            <x-forms.select-box wire:model="form.city">
+                                <option value="" disabled>Pilih</option>
+                                <option value="depok">Depok</option>
+                                <option value="jakarta">Jakarta</option>
+                            </x-forms.select-box>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <div class="flex flex-1 flex-col gap-2">
+                        <x-forms.input-label for="address" :value="__('Alamat Lengkap')" class="font-semibold" />
+                        <x-forms.text-area wire:model="form.address" class="h-[107px]" placeholder="" />
+                    </div>
                 </fieldset>
 
                 <fieldset class="!mt-8">
@@ -755,3 +853,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     <livewire:components.chat-drawer />
 </main>
+
+@script
+    <script>
+        Livewire.on('new staff added', () => {
+            setTimeout(() => {
+                $wire.backToPreviousPage();
+            }, 2000);
+        });
+    </script>
+@endscript

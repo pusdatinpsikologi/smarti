@@ -19,7 +19,7 @@ class StaffFilling extends Form
     #[Validate]
     public string $role = '';
 
-    public string $level = '';
+    public string $education = '';
 
     public string $major = '';
 

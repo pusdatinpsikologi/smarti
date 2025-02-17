@@ -269,6 +269,10 @@ Route::middleware('auth')->group(function () {
             'access/company/{id}/add-staff'
         );
 
+        Volt::route('access/company/{id}/staff/{staff_id}/edit', 'pages.panel.management.access.company.edit-staff')->name(
+            'access/company/{id}/staff/{staff_id}/edit'
+        );
+
         Volt::route('access/company/{id}/staff-list', 'pages.panel.management.access.company.staff-list')->name(
             'access/company/{id}/staff-list'
         );
