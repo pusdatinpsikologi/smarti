@@ -204,7 +204,7 @@ class UserService
                 'created_by' => $user->email,
             ]);
             $new_own_document->uploader()->associate($user);
-            $new_own_document->receiver()->attach($user, ['document_id' => $new_own_document->id, 'receiver_id' => $receiver->id, 'created_by' => $user->email]);
+            $new_own_document->receiver()->attach($receiver->id, ['uploader_id' => $user->id, 'created_by' => $user->email]);
             $new_own_document->save();
         }
 
@@ -215,6 +215,32 @@ class UserService
     {
         $user = Auth::user();
         $own_documents = Document::where('uploader_id', $user->id)
+            ->get();
+
+        $mapped_own_documents = $own_documents->map(function ($document) {
+            return (object) [
+                'id' => $document->app_id,
+                'name' => $document->name,
+                'original_file_name' => $document->original_file_name,
+                'size' => $document->size,
+                'mime_type' => $document->mime_type,
+                'created_at' => $document->created_at,
+            ];
+        });
+
+        return $mapped_own_documents;
+    }
+
+    public function getOwnDocumentsAdmin(string $receiver_id)
+    {
+        $user = Auth::user();
+        $receiver = User::where('app_id', $receiver_id)->first();
+
+        $own_documents = Document::with('receiver')
+            ->where('uploader_id', $user->id)
+            ->whereHas('receiver', function ($query) use ($receiver) {
+                $query->where('receiver_id', $receiver->id);
+            })
             ->get();
 
         $mapped_own_documents = $own_documents->map(function ($document) {
@@ -255,12 +281,45 @@ class UserService
         return $mapped_shared_documents;
     }
 
+    public function getSharedDocumentFromUser(string $uploader_id)
+    {
+        $uploader = User::where('app_id', $uploader_id)->first();
+        $own_documents = Document::with('receiver')->where('uploader_id', $uploader->id)
+            ->get();
+
+        $mapped_shared_documents = $own_documents->map(function ($document) {
+            return (object) [
+                'id' => $document->app_id,
+                'name' => $document->name,
+                'original_file_name' => $document->original_file_name,
+                'size' => $document->size,
+                'mime_type' => $document->mime_type,
+                'created_at' => $document->created_at,
+                'uploader' => $document->created_by,
+            ];
+        });
+
+        return $mapped_shared_documents;
+    }
+
     public function deleteOwnDocument($id)
     {
         $user = Auth::user();
         $document = Document::where('uploader_id', $user->id)->whereCuid($id)->first();
 
         if ($document !== null) {
+            $document->delete();
+        }
+    }
+
+    public function deleteOwnDocumentAndShareWithOthers(string $document_id, string $receiver_id)
+    {
+        $user = Auth::user();
+        $receiver = User::where('app_id', $receiver_id)->first();
+        $document = Document::with('receiver')->whereCuid($document_id)->where('uploader_id', $user->id)->first();
+
+        if ($document !== null) {
+            $document->receiver()->detach($receiver->id);
             $document->delete();
         }
     }

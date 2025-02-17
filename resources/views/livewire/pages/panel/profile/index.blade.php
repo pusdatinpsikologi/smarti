@@ -69,7 +69,7 @@ new #[Layout('layouts.app')] class extends Component {
         ) {
             $this->tab[1] = (object) [
                 'key' => 'shared-documents',
-                'label' => 'Dokumen Yang Dibagikan Untuk Anda',
+                'label' => 'Berbagi Dokumen',
                 'icon' => 'share-2',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -81,6 +81,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tabSelected = $this->tab[0]->key;
         $this->setUserData();
     }
+
     #[On('changeTab')]
     function changeTab($tab)
     {
@@ -353,16 +354,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
 
-                                <div class="flex gap-4">
+                                <div class="flex">
                                     <x-icon-download
                                         height="17"
                                         wire:click="downloadDocument('{{ json_encode($document) }}')"
                                         class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
-                                    />
-
-                                    <x-icon-trash-2
-                                        height="17"
-                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-solid-red"
                                     />
                                 </div>
                             </div>
@@ -417,16 +413,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
 
-                                <div class="flex gap-4">
+                                <div class="flex">
                                     <x-icon-download
                                         height="17"
                                         wire:click="downloadSharedDocument('{{ json_encode($document) }}')"
                                         class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
-                                    />
-
-                                    <x-icon-trash-2
-                                        height="17"
-                                        class="transition-300 h-5 w-5 shrink-0 cursor-not-allowed text-solid-red"
                                     />
                                 </div>
                             </div>

@@ -3,6 +3,7 @@
 use App\Services\UserService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -76,7 +77,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $maximum_date;
     public $user;
 
+    #[Validate('image|max:2048')]
     public $file;
+
     public array $files = [];
     public $filesName = [];
 
@@ -260,6 +263,11 @@ new #[Layout('layouts.app')] class extends Component {
         $logout();
 
         $this->redirectRoute('login', navigate: true);
+    }
+
+    public function showImageValidation()
+    {
+        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
     }
 
     public function backToProfile()
@@ -998,7 +1006,7 @@ new #[Layout('layouts.app')] class extends Component {
                         x-on:livewire-upload-start="uploading = true"
                         x-on:livewire-upload-finish="(uploading = false), $wire.uploadedImageTemporary()"
                         x-on:livewire-upload-cancel="uploading = false"
-                        x-on:livewire-upload-error="uploading = false"
+                        x-on:livewire-upload-error="(uploading = false), $wire.showImageValidation()"
                         x-on:livewire-upload-progress="progress = $event.detail.progress"
                     >
                         <input
@@ -1007,7 +1015,7 @@ new #[Layout('layouts.app')] class extends Component {
                             type="file"
                             hidden
                             class="hidden"
-                            accept="image/jpg, image/jpeg, image/png, application/pdf"
+                            accept="image/jpg, image/jpeg, image/png, application/pdf, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             wire:model="file"
                         />
                         <div
@@ -1026,7 +1034,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         Drop your files here or
                                         <span class="font-semibold text-blue-600">Browse</span>
                                     </p>
-                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
                                 </div>
                             </div>
                         </div>

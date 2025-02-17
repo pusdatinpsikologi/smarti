@@ -27,7 +27,7 @@ class Document extends Model
 
     public function receiver(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'document_users', 'uploader_id', 'receiver_id')
+        return $this->belongsToMany(User::class, 'document_users', 'document_id', 'receiver_id')
             ->using(DocumentUser::class)
             ->withTimestamps();
     }

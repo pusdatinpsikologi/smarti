@@ -37,7 +37,14 @@ new #[Layout('layouts.app')] class extends Component {
     public $maximumDate = null;
 
     public $own_documents = [];
+    public $shared_documents = [];
+
+    public $tab;
+    public $tabSelected;
+
+    #[Validate('image|max:2048')]
     public $file;
+
     public array $files = [];
     public $filesName = [];
     public $showModalDeleteExistingDocument = false;
@@ -93,7 +100,37 @@ new #[Layout('layouts.app')] class extends Component {
         $this->form->province = $this->staff->province;
         $this->form->city = $this->staff->city;
 
-        $this->own_documents = $this->userService->getOwnDocuments();
+        $this->own_documents = $this->userService->getOwnDocumentsAdmin($this->staff->id);
+        $this->shared_documents = $this->userService->getSharedDocumentFromUser($this->staff->id);
+
+        $this->tab = [
+            (object) [
+                'key' => 'own-documents',
+                'label' => 'Dokumen Anda',
+                'icon' => 'file',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1982D2',
+                'total_data' => count($this->own_documents),
+            ],
+            (object) [
+                'key' => 'shared-documents',
+                'label' => 'Berbagi Dokumen',
+                'icon' => 'share-2',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1982D2',
+                'total_data' => count($this->shared_documents),
+            ],
+        ];
+
+        $this->tabSelected = $this->tab[0]->key;
+    }
+
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
     }
 
     public function changeEducation()
@@ -162,13 +199,19 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if (! $close) {
             if ($data === 'delete-own-document') {
-                $this->userService->deleteOwnDocument($this->existing_document_id);
+                $this->userService->deleteOwnDocumentAndShareWithOthers($this->existing_document_id, $this->staff->id);
                 $this->dispatch('show-toast-success', title: 'Dokumen', description: 'Dokumen berhasil dihapus!');
-                $this->own_documents = $this->userService->getOwnDocuments();
+                $this->own_documents = $this->userService->getOwnDocumentsAdmin($this->staff->id);
+                $this->tab[0]->total_data = count($this->own_documents);
                 $this->showModalDeleteExistingDocument = false;
             }
         }
         $this->showModalDeleteExistingDocument = false;
+    }
+
+    public function showImageValidation()
+    {
+        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
     }
 
     public function updateSingleStaff()
@@ -234,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
     <x-toast-error />
 
     <article class="flex w-full flex-col px-12">
-        <form wire:submit="updateSingleStaff" class="mb-8 space-y-4">
+        <form class="mb-8 space-y-4">
             <fieldset class="flex w-full justify-between gap-x-5">
                 <label for="name" class="flex flex-1 flex-col gap-1">
                     <x-forms.input-label for="name" :value="__('Nama')" />
@@ -398,115 +441,193 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-forms.text-area wire:model="form.address" class="h-[107px]" placeholder="" />
                 </div>
             </fieldset>
+        </form>
+        @if (auth()->user()->hasRole(['Super Admin', 'Admin', 'Staff']))
+            <div>
+                <div class="mb-4">
+                    <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
+                        {{ __('Dokumen') }}
+                    </h2>
+                    <livewire:components.divider />
+                </div>
 
-            @if (auth()->user()->hasRole(['Super Admin', 'Admin', 'Staff']))
-                <fieldset>
-                    <div class="mb-4">
-                        <h2 class="mb-1 text-lg font-medium text-gray-900 dark:text-gray-100">
-                            {{ __('Dokumen') }}
-                        </h2>
-                        <livewire:components.divider />
-                    </div>
-
-                    <label
-                        for="file-uploader"
-                        class="flex w-full flex-col justify-between"
-                        x-data="{ uploading: false, progress: 0 }"
-                        x-on:livewire-upload-start="uploading = true"
-                        x-on:livewire-upload-finish="(uploading = false), $wire.uploadedImageTemporary()"
-                        x-on:livewire-upload-cancel="uploading = false"
-                        x-on:livewire-upload-error="uploading = false"
-                        x-on:livewire-upload-progress="progress = $event.detail.progress"
+                <label
+                    for="file-uploader"
+                    class="flex w-full flex-col justify-between"
+                    x-data="{ uploading: false, progress: 0 }"
+                    x-on:livewire-upload-start="uploading = true"
+                    x-on:livewire-upload-finish="(uploading = false), $wire.uploadedImageTemporary()"
+                    x-on:livewire-upload-cancel="uploading = false"
+                    x-on:livewire-upload-error="(uploading = false), $wire.showImageValidation()"
+                    x-on:livewire-upload-progress="progress = $event.detail.progress"
+                >
+                    <input
+                        id="file-uploader"
+                        name="file-uploader"
+                        type="file"
+                        hidden
+                        class="hidden"
+                        accept="image/jpg, image/jpeg, image/png, application/pdf, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        wire:model="file"
+                    />
+                    <div
+                        @class([
+                            'mt-1 flex w-full flex-1 cursor-pointer gap-x-5 rounded-xl border bg-slate-50 p-5',
+                        ])
                     >
-                        <input
-                            id="file-uploader"
-                            name="file-uploader"
-                            type="file"
-                            hidden
-                            class="hidden"
-                            accept="image/jpg, image/jpeg, image/png, application/pdf"
-                            wire:model="file"
-                        />
                         <div
-                            @class([
-                                'mt-1 flex w-full flex-1 cursor-pointer gap-x-5 rounded-xl border bg-slate-50 p-5',
-                            ])
+                            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
                         >
-                            <div
-                                class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
-                            >
-                                <div class="flex h-full flex-col items-center justify-center">
-                                    <figure class="w-[70px]">
-                                        <x-icon-three-cover-image />
-                                    </figure>
-                                    <p class="mt-5 font-medium text-gray-800">
-                                        Drop your files here or
-                                        <span class="font-semibold text-blue-600">Browse</span>
-                                    </p>
-                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
-                                </div>
+                            <div class="flex h-full flex-col items-center justify-center">
+                                <figure class="w-[70px]">
+                                    <x-icon-three-cover-image />
+                                </figure>
+                                <p class="mt-5 font-medium text-gray-800">
+                                    Drop your files here or
+                                    <span class="font-semibold text-blue-600">Browse</span>
+                                </p>
+                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
                             </div>
                         </div>
-                        <div class="mt-5" x-show="uploading">
-                            <progress
-                                max="100"
-                                x-bind:value="progress"
-                                class="w-full"
-                                for="file-uploader"
-                            ></progress>
-                        </div>
-                    </label>
+                    </div>
+                    <div class="mt-5" x-show="uploading">
+                        <progress max="100" x-bind:value="progress" class="w-full" for="file-uploader"></progress>
+                    </div>
+                </label>
 
-                    @if (! empty($files))
-                        <div class="mt-5">
-                            <x-forms.input-label for="province" :value="__('Nama Dokumen')" class="font-semibold" />
-                            <div class="flex flex-col gap-4">
-                                @foreach ($files as $index => $file)
-                                    <div class="flex gap-5">
-                                        <div class="my-auto flex-1">
-                                            <x-forms.text-input
-                                                id="name"
-                                                name="name"
-                                                type="text"
-                                                class="mt-1 block w-full"
-                                                placeholder="Isi Nama Dokumen"
-                                                wire:model="filesName.{{ $index }}"
-                                                wire:input="changeFileName('{{ $index }}')"
-                                            />
+                @if (! empty($files))
+                    <div class="mt-5">
+                        <x-forms.input-label for="province" :value="__('Nama Dokumen')" class="font-semibold" />
+                        <div class="flex flex-col gap-4">
+                            @foreach ($files as $index => $file)
+                                <div class="flex gap-5">
+                                    <div class="my-auto flex-1">
+                                        <x-forms.text-input
+                                            id="name"
+                                            name="name"
+                                            type="text"
+                                            class="mt-1 block w-full"
+                                            placeholder="Isi Nama Dokumen"
+                                            wire:model="filesName.{{ $index }}"
+                                            wire:input="changeFileName('{{ $index }}')"
+                                        />
+                                    </div>
+                                    <div class="flex flex-1 flex-col">
+                                        <div class="flex w-full gap-2">
+                                            <div class="my-auto rounded-lg border border-gray-200 bg-white px-3 py-3">
+                                                <x-icon-paperclip class="h-5 w-5" />
+                                            </div>
+                                            <div class="w-full">
+                                                <p class="font-semibold">{{ $file->original_name }}</p>
+                                                <p class="text-xs text-secondary-gray">{{ $file->size }} KB</p>
+                                            </div>
+                                            <div
+                                                class="my-auto cursor-pointer"
+                                                wire:click="removeFile('{{ $index }}')"
+                                            >
+                                                <x-icon-trash-2 class="h-5 w-5 text-solid-red" />
+                                            </div>
                                         </div>
-                                        <div class="flex flex-1 flex-col">
-                                            <div class="flex w-full gap-2">
-                                                <div
-                                                    class="my-auto rounded-lg border border-gray-200 bg-white px-3 py-3"
-                                                >
-                                                    <x-icon-paperclip class="h-5 w-5" />
-                                                </div>
-                                                <div class="w-full">
-                                                    <p class="font-semibold">{{ $file->original_name }}</p>
-                                                    <p class="text-xs text-secondary-gray">{{ $file->size }} KB</p>
-                                                </div>
-                                                <div
-                                                    class="my-auto cursor-pointer"
-                                                    wire:click="removeFile('{{ $index }}')"
-                                                >
-                                                    <x-icon-trash-2 class="h-5 w-5 text-solid-red" />
-                                                </div>
-                                            </div>
 
-                                            <div class="flex gap-2">
-                                                <progress max="100" value="100" class="mt-[5px] w-full"></progress>
-                                                <p class="text-sm font-bold">100%</p>
-                                            </div>
+                                        <div class="flex gap-2">
+                                            <progress max="100" value="100" class="mt-[5px] w-full"></progress>
+                                            <p class="text-sm font-bold">100%</p>
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
-                </fieldset>
+                    </div>
+                @endif
+            </div>
 
-                <fieldset class="flex flex-col gap-2">
-                    @foreach ($this->own_documents as $document)
+            <div class="my-6 flex w-full justify-center">
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+            </div>
+
+            @if ($this->tabSelected === 'own-documents')
+                @if (count($this->own_documents) === 0)
+                    <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+                        <span class="text-gray-500">Belum ada Dokumen</span>
+                    </div>
+                @endif
+
+                @if (count($this->own_documents) > 0)
+                    <div class="flex flex-col gap-2">
+                        @foreach ($this->own_documents as $document)
+                            <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
+                                        <x-icon-paperclip class="h-[28px] w-[28px]" />
+                                    </div>
+                                    <div
+                                        class="grid h-full w-full grid-cols-[40%_30%_10%_15%_auto] items-center overflow-hidden p-5"
+                                    >
+                                        <div class="h-full">
+                                            <p
+                                                class="text-xs text-[#4e586d]"
+                                                class="min-w-[150px] text-xs text-secondary-gray"
+                                            >
+                                                Nama Dokumen
+                                            </p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->name }}
+                                            </p>
+                                        </div>
+
+                                        <div class="h-full">
+                                            <p class="text-xs text-secondary-gray">Nama File</p>
+                                            <p
+                                                class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                            >
+                                                {{ $document->original_file_name }}
+                                            </p>
+                                        </div>
+
+                                        <div class="">
+                                            <p class="text-xs text-secondary-gray">Size</p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->size }} KB
+                                            </p>
+                                        </div>
+
+                                        <div class="">
+                                            <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                            <p class="mt-px text-sm font-semibold text-[#1F2937]">
+                                                {{ $document->created_at->format('d/m/Y') }}
+                                            </p>
+                                        </div>
+
+                                        <div class="flex gap-4">
+                                            <x-icon-download
+                                                height="17"
+                                                wire:click="downloadDocument('{{ json_encode($document) }}')"
+                                                class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
+                                            />
+
+                                            <x-icon-trash-2
+                                                height="17"
+                                                wire:click="showModalDeleteOwnDocument('{{ $document->id }}')"
+                                                class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-solid-red"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            @endif
+
+            @if ($this->tabSelected === 'shared-documents')
+                @if (count($this->shared_documents) === 0)
+                    <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
+                        <span class="text-gray-500">Belum ada Dokumen</span>
+                    </div>
+                @endif
+
+                @if (count($this->shared_documents) > 0)
+                    @foreach ($this->shared_documents as $document)
                         <div class="h-fit w-full rounded-xl border bg-white hover:cursor-pointer">
                             <div class="flex h-[74px] w-full overflow-hidden rounded-xl border shadow-sm">
                                 <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#CFDEE9]">
@@ -551,40 +672,35 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="flex gap-4">
                                         <x-icon-download
                                             height="17"
-                                            wire:click="downloadDocument('{{ json_encode($document) }}')"
+                                            wire:click="downloadSharedDocument('{{ json_encode($document) }}')"
                                             class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-blue-ui"
-                                        />
-
-                                        <x-icon-trash-2
-                                            height="17"
-                                            wire:click="showModalDeleteOwnDocument('{{ $document->id }}')"
-                                            class="transition-300 h-5 w-5 shrink-0 cursor-pointer text-solid-red"
                                         />
                                     </div>
                                 </div>
                             </div>
                         </div>
                     @endforeach
-                </fieldset>
+                @endif
             @endif
+        @endif
 
-            <fieldset class="!mt-8">
-                <button
-                    type="submit"
-                    class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
-                >
-                    Simpan Staff Baru
-                </button>
+        <div class="mb-5 mt-12">
+            <button
+                type="button"
+                wire:click="updateSingleStaff"
+                class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
+            >
+                Simpan Staff Baru
+            </button>
 
-                <x-buttons.primary-button
-                    type="button"
-                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="backToPreviousPage"
-                >
-                    {{ __('Batal') }}
-                </x-buttons.primary-button>
-            </fieldset>
-        </form>
+            <x-buttons.primary-button
+                type="button"
+                class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                wire:click="backToPreviousPage"
+            >
+                {{ __('Batal') }}
+            </x-buttons.primary-button>
+        </div>
     </article>
 
     @if ($this->showModalDeleteExistingDocument)
