@@ -24,7 +24,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $invoice;
     public $isConfirmationModalOpen = false;
-    public $isConfirmationModalAfterPaidOpen = false;
     public $warning_message = '';
     public $isDeleteModalOpen = false;
     public $proof_of_payment_index = 0;
@@ -97,22 +96,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
     }
 
-    public function showModalAfterPaid()
-    {
-        $this->isConfirmationModalAfterPaidOpen = true;
-    }
-
     public function showWarningModal()
     {
-        if ($this->proof_of_payments !== null) {
-            foreach ($this->proof_of_payments as $proof) {
-                if ($proof === null) {
-                    $this->showImageValidationMessage = true;
-                    return false;
+        if ($this->invoice->status !== 'paid') {
+            if ($this->proof_of_payments !== null) {
+                foreach ($this->proof_of_payments as $proof) {
+                    if ($proof === null) {
+                        $this->showImageValidationMessage = true;
+                        return false;
+                    }
                 }
             }
         }
-
         $invoice_status = $this->invoice->status;
         $invoice_status_text = $this->invoice->status === 'provisioned' ? 'Lunas Bersyarat?' : 'Lunas?';
         $this->warning_message = "Apakah anda ingin mengubah Status Pembayaran menjadi $invoice_status_text";
@@ -124,7 +119,6 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($confirm === 'close') {
             $this->isConfirmationModalOpen = false;
-            $this->isConfirmationModalAfterPaidOpen = false;
             return;
         }
 
@@ -150,17 +144,6 @@ new #[Layout('layouts.app')] class extends Component {
                 if ($this->invoice->status === 'conditional payment') {
                     $this->isConfirmationModalOpen = false;
                 }
-            }
-        }
-
-        if ($data === 'save after paid') {
-            if ($confirm === true) {
-                $this->updateInvoices('paid');
-                $this->isConfirmationModalAfterPaidOpen = false;
-            }
-
-            if ($confirm === false) {
-                $this->isConfirmationModalAfterPaidOpen = false;
             }
         }
     }
@@ -485,6 +468,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="file"
                                         hidden
                                         class="hidden"
+                                        {{ $this->invoice->status === 'paid' ? 'disabled' : '' }}
                                         accept="image/jpg, image/jpeg, image/png"
                                         wire:model="proof_of_payments.{{ $index }}"
                                     />
@@ -530,12 +514,15 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="m-auto">
                                     @if ($index === count($proof_of_payments) - 1)
                                         <div class="flex gap-4">
-                                            <x-buttons.primary-button
-                                                wire:click="addProofOfPayment"
-                                                class="border-none bg-transparent"
-                                            >
-                                                <x-icon-plus class="h-8 w-8 text-gray-700" />
-                                            </x-buttons.primary-button>
+                                            @if ($this->invoice->status !== 'paid')
+                                                <x-buttons.primary-button
+                                                    wire:click="addProofOfPayment"
+                                                    class="border-none bg-transparent"
+                                                >
+                                                    <x-icon-plus class="h-8 w-8 text-gray-700" />
+                                                </x-buttons.primary-button>
+                                            @endif
+
                                             @if ($proof_of_payments[$index] !== null && $this->invoice->status === 'paid')
                                                 <x-icon-download
                                                     height="17"
@@ -546,12 +533,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         </div>
                                     @else
                                         <div class="flex gap-4">
-                                            <x-buttons.primary-button
-                                                wire:click.prevent="removeProofOfPayment({{ $index }})"
-                                                class="border-none bg-transparent"
-                                            >
-                                                <x-icon-trash-2 class="h-7 w-7 text-solid-red" />
-                                            </x-buttons.primary-button>
+                                            @if ($this->invoice->status !== 'paid')
+                                                <x-buttons.primary-button
+                                                    wire:click.prevent="removeProofOfPayment({{ $index }})"
+                                                    class="border-none bg-transparent"
+                                                >
+                                                    <x-icon-trash-2 class="h-7 w-7 text-solid-red" />
+                                                </x-buttons.primary-button>
+                                            @endif
 
                                             @if ($proof_of_payments[$index] !== null && $this->invoice->status === 'paid')
                                                 <x-icon-download
@@ -576,11 +565,11 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
 
-        @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
+        @if ($this->invoice->status !== 'paid' && ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI'))
             <div>
                 <x-buttons.primary-button
                     type="button"
-                    wire:click="{{$this->invoice->status=== 'paid'? 'showModalAfterPaid' : 'showWarningModal'}}"
+                    wire:click="showWarningModal"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ $this->invoice->status !== 'paid' ? __('Ubah Status Pembayaran') : __('Simpan Invoice') }}
@@ -595,7 +584,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
 
-        @if ($this->invoice->status === 'paid' && ($this->invoice->payment_method !== 'TRANSFER/TUNAI' && $this->invoice->payment_method !== '-'))
+        @if ($this->invoice->status === 'paid')
             <div>
                 <x-buttons.primary-button
                     class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
@@ -611,14 +600,6 @@ new #[Layout('layouts.app')] class extends Component {
                 :message="$warning_message"
                 negative_confirm_text="Tidak"
                 data="save before paid"
-            />
-        @endif
-
-        @if ($this->isConfirmationModalAfterPaidOpen)
-            <livewire:components.confirmation-modal
-                message="Yakin simpan Invoice?"
-                negative_confirm_text="Tidak"
-                data="save after paid"
             />
         @endif
 
