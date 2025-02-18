@@ -18,8 +18,13 @@ class ImageUploader extends Component
 
     public $isDisabled = false;
 
-    #[Validate('image|max:5000')]
+    #[Validate('image|max:2048')]
     public $image;
+
+    public function showImageValidation()
+    {
+        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+    }
 
     public function uploadedImageTemporary()
     {

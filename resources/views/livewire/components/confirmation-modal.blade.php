@@ -4,7 +4,7 @@
     >
         @if ($this->showExitButton)
             <div class="transition-300 absolute right-5 top-5 cursor-pointer rounded-full p-2 hover:bg-gray-200">
-                <x-icon-x class="h-5 w-5" wire:click="confirm(false)" />
+                <x-icon-x class="h-5 w-5" wire:click="confirm('close')" />
             </div>
         @endif
 

@@ -1,8 +1,11 @@
 <label
     for="image-uploader"
     class="flex w-full flex-col justify-between"
+    x-on:livewire-upload-error="$wire.showImageValidation()"
     x-on:livewire-upload-finish="$wire.uploadedImageTemporary()"
 >
+    <x-toast-error />
+
     <input
         id="image-uploader"
         name="image-uploader"
@@ -57,7 +60,7 @@
                     Drop your files here or
                     <span class="font-semibold text-blue-600">Browse</span>
                 </p>
-                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
             </div>
         </div>
     </div>

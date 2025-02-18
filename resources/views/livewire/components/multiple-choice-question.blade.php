@@ -1,4 +1,6 @@
 <div class="flex flex-col gap-5">
+    <x-toast-error />
+
     <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
         <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
         <livewire:components.selectbox
@@ -96,7 +98,11 @@
 
     @if ($selected_choice_type->id === 'Gambar')
         @foreach ($inputs as $index => $input)
-            <label for="image-uploader-{{ $index }}" class="flex w-full flex-col justify-between">
+            <label
+                for="image-uploader-{{ $index }}"
+                class="flex w-full flex-col justify-between"
+                x-on:livewire-upload-error="$wire.showImageValidation()"
+            >
                 <input
                     id="image-uploader-{{ $index }}"
                     name="image-uploader-{{ $index }}"
@@ -172,7 +178,7 @@
     <div class="flex gap-2">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}

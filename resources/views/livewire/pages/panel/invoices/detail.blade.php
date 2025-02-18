@@ -3,23 +3,31 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use App\Services\InvoiceService;
 use App\Services\TestPaymentService;
 use App\Services\DateService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
+    use WithFileUploads;
+
     private $invoiceService;
     private $testPaymentService;
     private $dateService;
 
     public string $invoice_id;
     public array $breadcrumbs = [];
-    public $image_error_message;
-    public $image;
-    public $existing_image;
+
+    public $showImageValidationMessage;
 
     public $invoice;
+    public $isConfirmationModalOpen = false;
+    public $warning_message = '';
+
+    #[Validate(['proof_of_payments.*' => 'image|max:2048'])]
+    public $proof_of_payments = [];
 
     public function boot()
     {
@@ -44,7 +52,12 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
         $this->invoice = $this->invoiceService->getInvoiceById($this->invoice_id);
-        $this->existing_image = $this->invoice->proof_of_payment;
+
+        if (! empty($this->invoice->proof_of_payment)) {
+            $this->proof_of_payments = $this->invoice->proof_of_payment;
+        } else {
+            $this->proof_of_payments[] = null;
+        }
     }
 
     #[On('back to previous page')]
@@ -53,26 +66,106 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectIntended('/invoices', navigate: true);
     }
 
-    #[On('the thumbnail is not empty')]
-    public function uploadedImageTemporary($thumbnail)
+    public function addProofOfPayment()
     {
-        $this->image = $thumbnail;
+        dump($this->proof_of_payments);
+        $this->proof_of_payments[] = null;
     }
 
-    public function updateInvoices()
+    public function removeProofOfPayment($index)
     {
-        if ($this->image === null && $this->existing_image === '') {
-            $this->image_error_message = 'Silahkan isi';
-            return false;
+        unset($this->proof_of_payments[$index]);
+        $this->proof_of_payments = array_values($this->proof_of_payments);
+    }
+
+    public function removeImageValidation()
+    {
+        $this->showImageValidationMessage = false;
+    }
+
+    public function showImageValidation()
+    {
+        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+    }
+
+    public function showWarningModal()
+    {
+        if ($this->proof_of_payments !== null) {
+            foreach ($this->proof_of_payments as $proof) {
+                if ($proof === null) {
+                    $this->showImageValidationMessage = true;
+                    return false;
+                }
+            }
         }
 
-        if ($this->image !== null) {
-            $this->dispatch('please upload proof of payment image');
+        $invoice_status = $this->invoice->status;
+        $invoice_status_text = $this->invoice->status === 'provisioned' ? 'Lunas Bersyarat?' : 'Lunas?';
+        $this->warning_message = "Apakah anda ingin mengubah Status Pembayaran menjadi $invoice_status_text";
+        $this->isConfirmationModalOpen = true;
+    }
+
+    #[On('confirm')]
+    public function confirm(bool|string $confirm)
+    {
+        if ($confirm === 'close') {
+            $this->isConfirmationModalOpen = false;
+            return;
         }
 
-        $this->image = $this->image === null ? $this->existing_image : $this->image;
+        if ($confirm === true) {
+            if ($this->invoice->status === 'provisioned') {
+                $this->updateInvoices('conditional payment');
+                $this->isConfirmationModalOpen = false;
+            }
 
-        $this->testPaymentService->updatePaymentStatus($this->invoice_id, $this->image);
+            if ($this->invoice->status === 'conditional payment') {
+                $this->updateInvoices('paid');
+                $this->isConfirmationModalOpen = false;
+            }
+        }
+
+        if ($confirm === false) {
+            if ($this->invoice->status === 'provisioned') {
+                $this->updateInvoices('paid');
+                $this->isConfirmationModalOpen = false;
+            }
+
+            if ($this->invoice->status === 'conditional payment') {
+                $this->isConfirmationModalOpen = false;
+            }
+        }
+    }
+
+    public function getInvoiceStatus(string $status)
+    {
+        if ($status === 'provisioned') {
+            return 'Belum Lunas';
+        }
+        if ($status === 'paid') {
+            return 'Lunas';
+        }
+        if ($status === 'conditional payment') {
+            return 'Lunas Bersyarat';
+        }
+    }
+
+    public function updateInvoices(string $invoice_status)
+    {
+        if ($this->proof_of_payments !== null) {
+            $mapped_proof_of_payments = array_map(function ($proof) {
+                if (! is_string($proof)) {
+                    $proof->storeAs('private/invoices', $proof->getClientOriginalName());
+                    return '/private/invoices/' . $proof->getClientOriginalName();
+                }
+
+                if (is_string($proof)) {
+                    return $proof;
+                }
+            }, $this->proof_of_payments);
+        }
+
+        $this->testPaymentService->updatePaymentStatus($this->invoice_id, $mapped_proof_of_payments, $invoice_status);
         $this->dispatch('show-toast-success', title: 'Detail Invoice', description: 'Detail Invoice berhasil diupdate');
         $this->dispatch('update invoice success');
     }
@@ -126,12 +219,14 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="m-8">
     <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-[11px]">
+        <div class="flex flex-col gap-5">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
             <h2 class="font-quicksand text-3xl font-bold">Detail Invoice</h2>
         </div>
 
         <x-toast-success />
+        <x-toast-error />
+
         <hr />
 
         <div class="flex flex-col gap-10">
@@ -257,10 +352,10 @@ new #[Layout('layouts.app')] class extends Component {
                                     @class([
                                         'text-sm',
                                         'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
-                                        'font-bold text-dark-green' => $this->invoice->status === 'paid',
+                                        'font-bold text-dark-green' => $this->invoice->status === 'paid' || $this->invoice->status === 'conditional payment',
                                     ])
                                 >
-                                    {{ $this->invoice->status }}
+                                    {{ $this->getInvoiceStatus($this->invoice->status) }}
                                 </span>
                             </div>
                         </div>
@@ -328,32 +423,98 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
-                        <div class="flex flex-col gap-2">
-                            <label for="image-uploader" class="flex flex-1 flex-col gap-1 font-semibold">
-                                {{ __('Upload Bukti Pembayaran') }}
-                                <livewire:components.image-uploader
-                                    :image="$image"
-                                    :withPreview="true"
-                                    :is_use_exsiting_image="true"
-                                    :existing_image="$existing_image"
+                        @foreach ($proof_of_payments as $index => $proof)
+                            <label
+                                x-on:livewire-upload-error="$wire.showImageValidation()"
+                                x-on:livewire-upload-finish="$wire.removeImageValidation()"
+                                for="image-uploader-{{ $index }}"
+                                class="flex w-full flex-col justify-between"
+                            >
+                                <input
+                                    id="image-uploader-{{ $index }}"
+                                    name="image-uploader-{{ $index }}"
+                                    type="file"
+                                    hidden
+                                    class="hidden"
+                                    {{ $this->invoice->status === 'paid' ? 'disabled' : '' }}
+                                    accept="image/jpg, image/jpeg, image/png"
+                                    wire:model="proof_of_payments.{{ $index }}"
                                 />
+
+                                <div class="flex gap-5">
+                                    <div
+                                        class="{{ $this->invoice->status === 'paid' ? 'cursor-not-allowed' : 'cursor-pointer' }} mt-1 flex w-full flex-1 gap-x-5 rounded-xl border bg-slate-50 p-5"
+                                    >
+                                        <div
+                                            class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]"
+                                        >
+                                            @if ($this->proof_of_payments[$index])
+                                                <figure class="h-full w-full p-2">
+                                                    <img
+                                                        src="{{ is_string($this->proof_of_payments[$index]) ? $this->proof_of_payments[$index] : $this->proof_of_payments[$index]->temporaryUrl() }}"
+                                                        alt="Image Preview"
+                                                        class="h-full w-full rounded-lg object-cover"
+                                                    />
+                                                </figure>
+                                            @else
+                                                <x-icon-development-modular />
+                                            @endif
+                                        </div>
+
+                                        <div
+                                            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                                        >
+                                            <div class="flex h-full flex-col items-center justify-center">
+                                                <figure class="w-[70px]">
+                                                    <x-icon-three-cover-image />
+                                                </figure>
+                                                <p class="mt-5 font-medium text-gray-800">
+                                                    Drop your files here or
+                                                    <span class="font-semibold text-blue-600">Browse</span>
+                                                </p>
+                                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if ($this->invoice->status !== 'paid')
+                                        <div class="m-auto">
+                                            @if ($index === count($proof_of_payments) - 1)
+                                                <x-buttons.primary-button
+                                                    wire:click="addProofOfPayment"
+                                                    class="border-none bg-transparent"
+                                                >
+                                                    <x-icon-plus class="h-8 w-8 text-gray-700" />
+                                                </x-buttons.primary-button>
+                                            @else
+                                                <x-buttons.primary-button
+                                                    wire:click.prevent="removeProofOfPayment({{ $index }})"
+                                                    class="border-none bg-transparent"
+                                                >
+                                                    <x-icon-trash-2 class="h-8 w-8 text-solid-red" />
+                                                </x-buttons.primary-button>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
                             </label>
-                            @if ($image_error_message !== '')
-                                <p class="text-sm text-red-600 dark:text-red-400">
-                                    {{ $image_error_message }}
-                                </p>
-                            @endif
-                        </div>
+                        @endforeach
+
+                        @if ($showImageValidationMessage)
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                Silahkan isi Bukti Pembayaran yang masih kosong
+                            </p>
+                        @endif
                     @endif
                 </div>
             </div>
         </div>
 
-        @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
+        @if (($this->invoice->type === 'offline' && $this->invoice->status !== 'paid') || ($this->invoice->payment_method === 'TRANSFER/TUNAI' && $this->invoice->status !== 'paid'))
             <div>
                 <x-buttons.primary-button
                     type="button"
-                    wire:click="updateInvoices"
+                    wire:click="showWarningModal"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
                     {{ __('Ubah Status Pembayaran') }}
@@ -368,7 +529,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
 
-        @if ($this->invoice->type === 'online' && $this->invoice->payment_method !== 'TRANSFER/TUNAI')
+        @if ($this->invoice->status === 'paid')
             <div>
                 <x-buttons.primary-button
                     class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
@@ -377,6 +538,10 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ __('Kembali') }}
                 </x-buttons.primary-button>
             </div>
+        @endif
+
+        @if ($this->isConfirmationModalOpen)
+            <livewire:components.confirmation-modal :message="$warning_message" negative_confirm_text="Tidak" />
         @endif
     </div>
 </div>

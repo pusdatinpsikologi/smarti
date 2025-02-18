@@ -906,11 +906,17 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('confirm')]
-    public function confirm(bool $close)
+    public function confirm(bool|string $close)
     {
-        if ($close) {
+        if ($close === 'close') {
+            $this->isConfirmationModalOpen = false;
+            return;
+        }
+
+        if ($close === true) {
             $this->save();
         }
+
         $this->isConfirmationModalOpen = false;
     }
 

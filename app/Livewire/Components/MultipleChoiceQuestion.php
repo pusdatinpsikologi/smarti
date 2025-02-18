@@ -26,7 +26,7 @@ class MultipleChoiceQuestion extends Component
     public $showTextValidationMessage;
     public $showImageValidationMessage;
 
-    #[Validate('image|max:1024')]
+    #[Validate('image|max:2048')]
     public $attachment;
 
     public $questionType;
@@ -126,6 +126,11 @@ class MultipleChoiceQuestion extends Component
             ];
             $this->showAnswerValidationMessage = false;
         }
+    }
+
+    public function showImageValidation()
+    {
+        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
     }
 
     public function addInput()

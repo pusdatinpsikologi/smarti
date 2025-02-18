@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\CompanyPurchasedTest;
 use App\Models\Invoice;
 use App\Models\ParticipantPurchasedTest;
 use App\Models\Project;

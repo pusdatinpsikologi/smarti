@@ -37,6 +37,10 @@ class Invoice extends Model
         'admin_fee',
     ];
 
+    protected $casts = [
+        'proof_of_payment' => 'array',
+    ];
+
     public function testPayments(): BelongsToMany
     {
         return $this->belongsToMany(TestPayment::class, 'invoice_test_payments')

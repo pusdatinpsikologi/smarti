@@ -643,13 +643,19 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('confirm')]
-    public function confirm(bool $close, string $data)
+    public function confirm(bool|string $close, string $data)
     {
-        if ($close && $data === 'sentInvitation') {
+        if ($close === 'close') {
+            $this->isConfirmationModalOpen = false;
+            $this->isDeleteConfirmationModalOpen = false;
+            return;
+        }
+
+        if ($close === true && $data === 'sentInvitation') {
             $this->sendTestInvitation();
         }
 
-        if ($close && $data === 'deleteParticipant') {
+        if ($close === true && $data === 'deleteParticipant') {
             $this->deleteParticipant();
         }
 

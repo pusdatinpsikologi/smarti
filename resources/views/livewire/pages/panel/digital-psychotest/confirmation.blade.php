@@ -125,6 +125,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setMerchant($merchant)
     {
+        if ($merchant !== 'Transfer/Tunai') {
+            return;
+        }
         $this->selected_merchant = $merchant;
         $this->toggleModal = false;
     }
@@ -478,7 +481,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div
                                         wire:key="{{ $key }}"
                                         wire:click="setMerchant('{{ $key }}')"
-                                        class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5 hover:border-blue-ui hover:bg-blue-100"
+                                        class="transition-300 flex h-[112px] w-[152px] max-w-[152px] cursor-not-allowed items-center justify-center rounded-xl border-2 border-[#EBF0EE] bg-[#FCFCFC] px-5 py-5"
                                     >
                                         <x-dynamic-component :component="'icon-' . $bank" class="h-40 w-40" />
                                     </div>

@@ -165,12 +165,22 @@ new #[Layout('layouts.app')] class extends Component {
             return 'Belum Lunas';
         }
 
-        if ($invoice->type === 'online' && $invoice->status === 'paid') {
+        if (
+            ($invoice->type === 'online' && $invoice->status === 'paid') ||
+            ($invoice->type === 'offline' && $invoice->status === 'paid')
+        ) {
             return 'Lunas';
         }
 
-        if ($invoice->type === 'offline') {
+        if ($invoice->type === 'offline' && $invoice->status === 'provisioned') {
             return 'Tunai';
+        }
+
+        if (
+            ($invoice->type === 'online' && $invoice->status === 'conditional payment') ||
+            ($invoice->type === 'offline' && $invoice->status === 'conditional payment')
+        ) {
+            return 'Lunas Bersyarat';
         }
     }
 };
@@ -279,19 +289,19 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         {{ $invoice->payment_method === null ? '-' : $invoice->payment_method }}
                                     </td>
-                                    <td class="px-4 py-4">
+                                    <td class="py-4 pl-4 pr-20">
                                         <div
                                             @class([
                                                 'rounded-[40px] border px-4 py-1 text-center',
                                                 'w-[120px] border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
-                                                'w-[100px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->type === 'offline',
+                                                'w-[180px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
                                             ])
                                         >
                                             <span
                                                 @class([
                                                     'text-sm',
                                                     'text-[#9E8C14]' => $invoice->status === 'provisioned',
-                                                    'text-tertiary-green' => $invoice->status === 'paid' || $invoice->type === 'offline',
+                                                    'text-tertiary-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
                                                 ])
                                             >
                                                 {{ $this->getInvoiceStatus($invoice) }}

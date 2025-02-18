@@ -20,6 +20,7 @@ class TestPaymentService
 {
     private $dateService;
     private $randomizeService;
+
     /**
      * Create a new class instance.
      */
@@ -27,6 +28,109 @@ class TestPaymentService
     {
         $this->dateService = new DateService();
         $this->randomizeService = new RandomizeService();
+    }
+
+    public function reOrderSubtest($scheduled_test_query)
+    {
+        $subtestOrder = [];
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'IQ')
+            || str_contains($scheduled_test_query->testCategories->name, 'Intelligence')
+            || str_contains($scheduled_test_query->testCategories->name, 'Intelegensi')
+        ) {
+            $subtestOrder = [
+                'Reading Comprehension',
+                'Working Memory',
+                'Quantitative',
+                'Induction',
+                'Visualization',
+                'Perceptual Speed',
+            ];
+        }
+
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'Minat')
+            || str_contains($scheduled_test_query->testCategories->name, 'Karir')
+            || str_contains($scheduled_test_query->testCategories->name, 'Bakat')
+        ) {
+            $subtestOrder = [
+                'Ipsative-Activity preferences',
+                'Ipsative-Occupation preferences',
+                'Normative-Activity Preferences & Perceived Competence',
+                'Normative-Occupation Preferences',
+            ];
+        }
+
+        $orderMap = array_flip($subtestOrder);
+
+        return $scheduled_test_query->subtests
+            ->sortBy(function ($subtest) use ($orderMap) {
+                return $orderMap[$subtest->title] ?? PHP_INT_MAX;
+            })
+            ->values()
+            ->map(
+                fn($subtest, $index) => (object) [
+                    'id' => $subtest->app_id,
+                    'order' => $index + 1,
+                    'name' => $subtest->title,
+                    'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
+                    'settings' => (object) [
+                        'number_of_questions' => $subtest->number_of_questions,
+                        'duration' => $subtest->duration,
+                        'is_have_time_limit' => $subtest->is_have_time_limit,
+                        'is_random_questions' => $subtest->is_random_questions,
+                        'is_random_answers' => $subtest->is_random_answers,
+                    ],
+                    'totalScore' => 0,
+                    'isComplete' => false,
+                    'questions' => $subtest->measuringInstruments
+                        ->flatMap(
+                            fn($measuringInstrument) => ($subtest->is_random_questions
+                                ? $measuringInstrument->questions
+                                : $measuringInstrument->questions
+                            )->map(
+                                fn($question, $index) => (object) [
+                                    'id' => $question->app_id,
+                                    'order' => $index + 1,
+                                    'level' => $question->level,
+                                    'attachment' => $question->attachment,
+                                    'description' => $question->description,
+                                    'instruction_title' => $question->questionCategories->instruction_title,
+                                    'instruction_description' =>
+                                    $question->questionCategories->instruction_description,
+                                    'literature_title' =>
+                                    $question->literatures !== null ? $question->literatures->title : null,
+                                    'literature_content' =>
+                                    $question->literatures !== null ? $question->literatures->content : null,
+                                    'sample_question_description' =>
+                                    $question->questionCategories->sample_question_description !== null
+                                        ? $question->questionCategories->sample_question_description
+                                        : null,
+                                    'sample_question_attachment' =>
+                                    $question->questionCategories->sample_question_attachment !== null
+                                        ? $question->questionCategories->sample_question_attachment
+                                        : null,
+                                    'sample_question_choices' =>
+                                    $question->questionCategories->sample_question_choices !== null
+                                        ? $question->questionCategories->sample_question_choices
+                                        : null,
+                                    'sample_question_literature_title' =>
+                                    $question->questionCategories->sample_question_literature_title !== null
+                                        ? $question->questionCategories->sample_question_literature_title
+                                        : null,
+                                    'sample_question_literature_content' =>
+                                    $question->questionCategories->sample_question_literature_content !== null
+                                        ? $question->questionCategories->sample_question_literature_content
+                                        : null,
+                                    'choices' => (object) array_merge((array) $question->choices, [
+                                        'userAnswer' => null,
+                                        'answered_at' => null,
+                                    ]),
+                                ]
+                            )
+                        )->all(),
+                ]
+            )->all();
     }
 
     public function buyScheduledTest(string $merchant_name, int $amount, $test_name, $payment_method)
@@ -766,8 +870,6 @@ class TestPaymentService
             ->latest('id')
             ->first();
 
-
-
         if ($purchased_test_query !== null) {
             $my_test = (object) [
                 'id' => $purchased_test_query->app_id,
@@ -881,75 +983,7 @@ class TestPaymentService
                 'category_name' => $test_query->testCategories->name,
             ];
 
-            $subtests = $test_query->subtests
-                ->transform(
-                    fn($subtest, $index) => (object) [
-                        'id' => $subtest->app_id,
-                        'order' => $index + 1,
-                        'title' => $subtest->title,
-                        'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
-                        'settings' => (object) [
-                            'number_of_questions' => $subtest->number_of_questions,
-                            'duration' => $subtest->duration,
-                            'is_have_time_limit' => $subtest->is_have_time_limit,
-                            'is_random_questions' => $subtest->is_random_questions,
-                            'is_random_answers' => $subtest->is_random_answers,
-                        ],
-                        'isComplete' => false,
-                        'totalScore' => 0,
-                        'questions' => $subtest->measuringInstruments
-                            ->flatMap(
-                                fn($measuringInstrument) => ($subtest->is_random_questions
-                                    ? $measuringInstrument->questions
-                                    : $measuringInstrument->questions
-                                )->map(
-                                    fn($question, $index) => (object) [
-                                        'id' => $question->app_id,
-                                        'order' => $index + 1,
-                                        'level' => $question->level,
-                                        'attachment' => $question->attachment,
-                                        'description' => $question->description,
-                                        'instruction_title' => $question->questionCategories->instruction_title,
-                                        'instruction_description' =>
-                                        $question->questionCategories->instruction_description,
-                                        'literature_title' =>
-                                        $question->literatures !== null ? $question->literatures->title : null,
-                                        'literature_content' =>
-                                        $question->literatures !== null
-                                            ? $question->literatures->content
-                                            : null,
-                                        'sample_question_description' =>
-                                        $question->questionCategories->sample_question_description !== null
-                                            ? $question->questionCategories->sample_question_description
-                                            : null,
-                                        'sample_question_attachment' =>
-                                        $question->questionCategories->sample_question_attachment !== null
-                                            ? $question->questionCategories->sample_question_attachment
-                                            : null,
-                                        'sample_question_choices' =>
-                                        $question->questionCategories->sample_question_choices !== null
-                                            ? $question->questionCategories->sample_question_choices
-                                            : null,
-                                        'sample_question_literature_title' =>
-                                        $question->questionCategories->sample_question_literature_title !== null
-                                            ? $question->questionCategories->sample_question_literature_title
-                                            : null,
-                                        'sample_question_literature_content' =>
-                                        $question->questionCategories->sample_question_literature_content !==
-                                            null
-                                            ? $question->questionCategories->sample_question_literature_content
-                                            : null,
-                                        'choices' => (object) array_merge((array) $question->choices, [
-                                            'userAnswer' => null,
-                                            'answered_at' => null,
-                                        ]),
-                                    ]
-                                )
-                            )
-                            ->all(),
-                    ]
-                )
-                ->all();
+            $subtests = $this->reOrderSubtest($test_query);
 
             $new_vouchers = Voucher::query()->create([
                 'code' => $this->randomizeService->setVoucherCode(),
@@ -1064,72 +1098,7 @@ class TestPaymentService
             'category_name' => $test_query->testCategories->name,
         ];
 
-        $subtests = $test_query->subtests
-            ->transform(
-                fn($subtest, $index) => (object) [
-                    'id' => $subtest->app_id,
-                    'order' => $index + 1,
-                    'title' => $subtest->title,
-                    'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
-                    'settings' => (object) [
-                        'number_of_questions' => $subtest->number_of_questions,
-                        'duration' => $subtest->duration,
-                        'is_have_time_limit' => $subtest->is_have_time_limit,
-                        'is_random_questions' => $subtest->is_random_questions,
-                        'is_random_answers' => $subtest->is_random_answers,
-                    ],
-                    'isComplete' => false,
-                    'totalScore' => 0,
-                    'questions' => $subtest->measuringInstruments
-                        ->flatMap(
-                            fn($measuringInstrument) => ($subtest->is_random_questions
-                                ? $measuringInstrument->questions
-                                : $measuringInstrument->questions
-                            )->map(
-                                fn($question, $index) => (object) [
-                                    'id' => $question->app_id,
-                                    'order' => $index + 1,
-                                    'level' => $question->level,
-                                    'attachment' => $question->attachment,
-                                    'description' => $question->description,
-                                    'instruction_title' => $question->questionCategories->instruction_title,
-                                    'instruction_description' =>
-                                    $question->questionCategories->instruction_description,
-                                    'literature_title' =>
-                                    $question->literatures !== null ? $question->literatures->title : null,
-                                    'literature_content' =>
-                                    $question->literatures !== null ? $question->literatures->content : null,
-                                    'sample_question_description' =>
-                                    $question->questionCategories->sample_question_description !== null
-                                        ? $question->questionCategories->sample_question_description
-                                        : null,
-                                    'sample_question_attachment' =>
-                                    $question->questionCategories->sample_question_attachment !== null
-                                        ? $question->questionCategories->sample_question_attachment
-                                        : null,
-                                    'sample_question_choices' =>
-                                    $question->questionCategories->sample_question_choices !== null
-                                        ? $question->questionCategories->sample_question_choices
-                                        : null,
-                                    'sample_question_literature_title' =>
-                                    $question->questionCategories->sample_question_literature_title !== null
-                                        ? $question->questionCategories->sample_question_literature_title
-                                        : null,
-                                    'sample_question_literature_content' =>
-                                    $question->questionCategories->sample_question_literature_content !== null
-                                        ? $question->questionCategories->sample_question_literature_content
-                                        : null,
-                                    'choices' => (object) array_merge((array) $question->choices, [
-                                        'userAnswer' => null,
-                                        'answered_at' => null,
-                                    ]),
-                                ]
-                            )
-                        )
-                        ->all(),
-                ]
-            )
-            ->all();
+        $subtests = $this->reOrderSubtest($test_query);
 
         $new_vouchers = Voucher::query()->create([
             'code' => $this->randomizeService->setVoucherCode(),
@@ -1195,20 +1164,13 @@ class TestPaymentService
     }
 
 
-    public function updatePaymentStatus(string $invoice_id, string $proof_of_payment)
+    public function updatePaymentStatus(string $invoice_id, array $proof_of_payment, string $invoice_status)
     {
         $administrator_name = Auth::user()->name;
         $invoice = Invoice::whereCuid($invoice_id)->first();
 
-        if (($invoice->status === 'paid' && $invoice->type === 'offline') || ($invoice->status === 'paid' && $invoice->payment_method === 'TRANSFER/TUNAI')) {
-            $invoice->proof_of_payment = $this->checkProofOfPayment($proof_of_payment);
-            $invoice->updated_by = $administrator_name;
-            $invoice->save();
-            return 'all up-to-date';
-        }
-
-        $invoice->status = 'paid';
-        $invoice->proof_of_payment = $this->checkProofOfPayment($proof_of_payment);
+        $invoice->status = $invoice_status;
+        $invoice->proof_of_payment = $proof_of_payment;
         $invoice->updated_by = $administrator_name;
         $invoice->save();
 
