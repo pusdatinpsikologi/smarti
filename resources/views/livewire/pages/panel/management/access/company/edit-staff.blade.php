@@ -501,8 +501,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <x-icon-three-cover-image />
                                 </figure>
                                 <p class="mt-5 font-medium text-gray-800">
-                                    Drop your files here or
-                                    <span class="font-semibold text-blue-600">Browse</span>
+                                    <span class="font-semibold text-blue-600">Browse File</span>
                                 </p>
                                 <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
                             </div>

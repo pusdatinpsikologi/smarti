@@ -60,6 +60,16 @@ Route::get('/download/own-document/{filename}', function ($filename) {
     return Response::download($filePath);
 })->name('secure.download.own-document');
 
+Route::get('/download/invoices/{filename}', function ($filename) {
+    $filePath = storage_path("app/private/invoices/{$filename}");
+
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return Response::download($filePath);
+})->name('secure.download.invoices');
+
+
 Route::get('/download/shared-document/{filename}', function ($filename) {
     $filePath = storage_path("app/private/shared-documents/{$filename}");
 

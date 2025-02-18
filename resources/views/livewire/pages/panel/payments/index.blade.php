@@ -579,7 +579,9 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
-                                <p class="text-sm font-medium">{{ $this->modalData->payment_method }}</p>
+                                <p class="text-sm font-medium">
+                                    {{ $this->modalData->payment_method === '-' ? 'TRANSFER/TUNAI' : $this->modalData->payment_method }}
+                                </p>
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>

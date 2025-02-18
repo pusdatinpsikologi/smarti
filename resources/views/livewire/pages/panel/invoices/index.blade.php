@@ -161,7 +161,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function getInvoiceStatus($invoice)
     {
-        if ($invoice->type === 'online' && $invoice->status === 'provisioned') {
+        if (
+            ($invoice->type === 'online' && $invoice->status === 'provisioned') ||
+            ($invoice->type === 'offline' && $invoice->status === 'provisioned')
+        ) {
             return 'Belum Lunas';
         }
 
@@ -170,10 +173,6 @@ new #[Layout('layouts.app')] class extends Component {
             ($invoice->type === 'offline' && $invoice->status === 'paid')
         ) {
             return 'Lunas';
-        }
-
-        if ($invoice->type === 'offline' && $invoice->status === 'provisioned') {
-            return 'Tunai';
         }
 
         if (
@@ -292,10 +291,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="py-4 pl-4 pr-20">
                                         <div
                                             @class([
-                                                'rounded-[40px] border px-4 py-1 text-center',
-                                                'w-[120px] border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
-                                                'w-[150px]' => $invoice->status === 'conditional payment',
-                                                'w-auto' => $invoice->status === 'paid',
+                                                'w-[150px] rounded-[40px] border px-4 py-1 text-center',
+                                                'border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
                                                 'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
                                             ])
                                         >

@@ -26,6 +26,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $isConfirmationModalOpen = false;
     public $isConfirmationModalAfterPaidOpen = false;
     public $warning_message = '';
+    public $isDeleteModalOpen = false;
+    public $proof_of_payment_index = 0;
 
     #[Validate(['proof_of_payments.*' => 'image|max:2048'])]
     public $proof_of_payments = [];
@@ -74,8 +76,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function removeProofOfPayment($index)
     {
-        unset($this->proof_of_payments[$index]);
-        $this->proof_of_payments = array_values($this->proof_of_payments);
+        if ($this->proof_of_payments[$index] === null) {
+            unset($this->proof_of_payments[$index]);
+            $this->proof_of_payments = array_values($this->proof_of_payments);
+        }
+
+        if ($this->proof_of_payments[$index] !== null) {
+            $this->proof_of_payment_index = $index;
+            $this->isDeleteModalOpen = true;
+        }
     }
 
     public function removeImageValidation()
@@ -156,6 +165,17 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    #[On('delete')]
+    public function deleteDocument($title, $data, $close)
+    {
+        if (! $close) {
+            unset($this->proof_of_payments[$this->proof_of_payment_index]);
+            $this->proof_of_payments = array_values($this->proof_of_payments);
+            $this->dispatch('show-toast-success', title: 'Hapus Dokumen', description: 'Dokumen berhasil dihapus!');
+        }
+        $this->isDeleteModalOpen = false;
+    }
+
     public function getInvoiceStatus(string $status)
     {
         if ($status === 'provisioned') {
@@ -187,6 +207,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testPaymentService->updatePaymentStatus($this->invoice_id, $mapped_proof_of_payments, $invoice_status);
         $this->dispatch('show-toast-success', title: 'Detail Invoice', description: 'Detail Invoice berhasil diupdate');
         $this->dispatch('update invoice success');
+    }
+
+    public function downloadDocument($document)
+    {
+        return redirect()->route('secure.download.invoices', [
+            'filename' => basename($document),
+        ]);
     }
 
     public function generateInvoice()
@@ -345,7 +372,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
 
                                 @if (isset($this->invoice->payment_method))
-                                    <span class="text-sm">{{ $this->invoice->payment_method }}</span>
+                                    <span class="text-sm">
+                                        {{ $this->invoice->payment_method === '-' ? 'TRANSFER/TUNAI' : $this->invoice->payment_method }}
+                                    </span>
                                 @else
                                     -
                                 @endif
@@ -443,77 +472,98 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
                         @foreach ($proof_of_payments as $index => $proof)
-                            <label
-                                x-on:livewire-upload-error="$wire.showImageValidation()"
-                                x-on:livewire-upload-finish="$wire.removeImageValidation()"
-                                for="image-uploader-{{ $index }}"
-                                class="flex w-full flex-col justify-between"
-                            >
-                                <input
-                                    id="image-uploader-{{ $index }}"
-                                    name="image-uploader-{{ $index }}"
-                                    type="file"
-                                    hidden
-                                    class="hidden"
-                                    accept="image/jpg, image/jpeg, image/png"
-                                    wire:model="proof_of_payments.{{ $index }}"
-                                />
+                            <div class="flex gap-4">
+                                <label
+                                    x-on:livewire-upload-error="$wire.showImageValidation()"
+                                    x-on:livewire-upload-finish="$wire.removeImageValidation()"
+                                    for="image-uploader-{{ $index }}"
+                                    class="flex w-full flex-col justify-between"
+                                >
+                                    <input
+                                        id="image-uploader-{{ $index }}"
+                                        name="image-uploader-{{ $index }}"
+                                        type="file"
+                                        hidden
+                                        class="hidden"
+                                        accept="image/jpg, image/jpeg, image/png"
+                                        wire:model="proof_of_payments.{{ $index }}"
+                                    />
 
-                                <div class="flex gap-5">
-                                    <div
-                                        class="mt-1 flex w-full flex-1 cursor-pointer gap-x-5 rounded-xl border bg-slate-50 p-5"
-                                    >
+                                    <div class="flex gap-5">
                                         <div
-                                            class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]"
+                                            class="mt-1 flex w-full flex-1 cursor-pointer gap-x-5 rounded-xl border bg-slate-50 p-5"
                                         >
-                                            @if ($this->proof_of_payments[$index])
-                                                <figure class="h-full w-full p-2">
-                                                    <img
-                                                        src="{{ is_string($this->proof_of_payments[$index]) ? $this->proof_of_payments[$index] : $this->proof_of_payments[$index]->temporaryUrl() }}"
-                                                        alt="Image Preview"
-                                                        class="h-full w-full rounded-lg object-cover"
-                                                    />
-                                                </figure>
-                                            @else
-                                                <x-icon-development-modular />
-                                            @endif
-                                        </div>
+                                            <div
+                                                class="flex h-60 w-[341px] shrink-0 items-center justify-center rounded-lg bg-[#D9ECFB]"
+                                            >
+                                                @if ($this->proof_of_payments[$index])
+                                                    <figure class="h-full w-full p-2">
+                                                        <img
+                                                            src="{{ is_string($this->proof_of_payments[$index]) ? $this->proof_of_payments[$index] : $this->proof_of_payments[$index]->temporaryUrl() }}"
+                                                            alt="Image Preview"
+                                                            class="h-full w-full rounded-lg object-cover"
+                                                        />
+                                                    </figure>
+                                                @else
+                                                    <x-icon-development-modular />
+                                                @endif
+                                            </div>
 
-                                        <div
-                                            class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
-                                        >
-                                            <div class="flex h-full flex-col items-center justify-center">
-                                                <figure class="w-[70px]">
-                                                    <x-icon-three-cover-image />
-                                                </figure>
-                                                <p class="mt-5 font-medium text-gray-800">
-                                                    Drop your files here or
-                                                    <span class="font-semibold text-blue-600">Browse</span>
-                                                </p>
-                                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 2MB</p>
+                                            <div
+                                                class="flex h-60 flex-1 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-white"
+                                            >
+                                                <div class="flex h-full flex-col items-center justify-center">
+                                                    <figure class="w-[70px]">
+                                                        <x-icon-three-cover-image />
+                                                    </figure>
+                                                    <p class="mt-5 font-medium text-gray-800">
+                                                        <span class="font-semibold text-blue-600">Browse File</span>
+                                                    </p>
+                                                    <p class="mt-1 text-sm font-medium text-gray-400">
+                                                        Maximum size: 2MB
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-
-                                    <div class="m-auto">
-                                        @if ($index === count($proof_of_payments) - 1)
+                                </label>
+                                <div class="m-auto">
+                                    @if ($index === count($proof_of_payments) - 1)
+                                        <div class="flex gap-4">
                                             <x-buttons.primary-button
                                                 wire:click="addProofOfPayment"
                                                 class="border-none bg-transparent"
                                             >
                                                 <x-icon-plus class="h-8 w-8 text-gray-700" />
                                             </x-buttons.primary-button>
-                                        @else
+                                            @if ($proof_of_payments[$index] !== null && $this->invoice->status === 'paid')
+                                                <x-icon-download
+                                                    height="17"
+                                                    wire:click="downloadDocument('{{ $proof_of_payments[$index] }}')"
+                                                    class="transition-300 h-7 w-7 shrink-0 cursor-pointer text-blue-ui"
+                                                />
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="flex gap-4">
                                             <x-buttons.primary-button
                                                 wire:click.prevent="removeProofOfPayment({{ $index }})"
                                                 class="border-none bg-transparent"
                                             >
-                                                <x-icon-trash-2 class="h-8 w-8 text-solid-red" />
+                                                <x-icon-trash-2 class="h-7 w-7 text-solid-red" />
                                             </x-buttons.primary-button>
-                                        @endif
-                                    </div>
+
+                                            @if ($proof_of_payments[$index] !== null && $this->invoice->status === 'paid')
+                                                <x-icon-download
+                                                    height="17"
+                                                    wire:click="downloadDocument('{{ $proof_of_payments[$index] }}')"
+                                                    class="transition-300 h-7 w-7 shrink-0 cursor-pointer text-blue-ui"
+                                                />
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
-                            </label>
+                            </div>
                         @endforeach
 
                         @if ($showImageValidationMessage)
@@ -545,7 +595,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
 
-        @if ($this->invoice->status === 'paid' && $this->invoice->payment_method !== 'TRANSFER/TUNAI')
+        @if ($this->invoice->status === 'paid' && ($this->invoice->payment_method !== 'TRANSFER/TUNAI' && $this->invoice->payment_method !== '-'))
             <div>
                 <x-buttons.primary-button
                     class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
@@ -570,6 +620,10 @@ new #[Layout('layouts.app')] class extends Component {
                 negative_confirm_text="Tidak"
                 data="save after paid"
             />
+        @endif
+
+        @if ($this->isDeleteModalOpen)
+            <livewire:components.delete-modal title="Bukti Pembayaran" message="Dokumen" />
         @endif
     </div>
 </div>
