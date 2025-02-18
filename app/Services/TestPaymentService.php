@@ -1169,6 +1169,13 @@ class TestPaymentService
         $administrator_name = Auth::user()->name;
         $invoice = Invoice::whereCuid($invoice_id)->first();
 
+        if ($invoice->status === 'paid') {
+            $invoice->proof_of_payment = $proof_of_payment;
+            $invoice->updated_by = $administrator_name;
+            $invoice->save();
+            return 'all up to date!';
+        }
+
         $invoice->status = $invoice_status;
         $invoice->proof_of_payment = $proof_of_payment;
         $invoice->updated_by = $administrator_name;

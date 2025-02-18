@@ -236,7 +236,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->invoices->total > 0)
             <div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-scroll">
                     <table class="min-w-full max-w-full text-[15px] font-medium">
                         <thead class="bg-[#D9ECFB] normal-case">
                             <tr>
@@ -294,7 +294,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             @class([
                                                 'rounded-[40px] border px-4 py-1 text-center',
                                                 'w-[120px] border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
-                                                'w-[180px] border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
+                                                'w-[150px]' => $invoice->status === 'conditional payment',
+                                                'w-auto' => $invoice->status === 'paid',
+                                                'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
                                             ])
                                         >
                                             <span

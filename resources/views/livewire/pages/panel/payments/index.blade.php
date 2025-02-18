@@ -249,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
                         name="{{$item->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                         @class([
                             'absolute right-2 top-2',
-                            'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid',
+                            'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid' || $item->status === 'conditional payment',
                             'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $item->status === 'provisioned',
                         ])
                         isUseIcon
@@ -534,7 +534,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="{{$this->modalData->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                                 @class([
                                     'm-auto',
-                                    'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid',
+                                    'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment',
                                     'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $this->modalData->status === 'provisioned',
                                 ])
                                 isUseIcon
