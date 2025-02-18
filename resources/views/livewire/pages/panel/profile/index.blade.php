@@ -39,6 +39,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $own_documents = [];
     public $shared_documents = [];
 
+    public $photos = null;
+
     public function boot()
     {
         $this->userService = new UserService();
@@ -112,6 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
         $user = $this->user;
         $this->name = $user->name;
         $this->email = $user->email;
+        $this->photos = $user->avatar;
 
         $this->phoneNumber = $user->phone_number;
         $this->gender = $user->gender;
@@ -137,19 +140,16 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col overflow-y-auto bg-white p-8 *:mb-10">
+<div class="flex w-full flex-col overflow-y-auto p-8 *:mb-10">
     <h2 class="font-quicksand text-3xl font-bold">Profile</h2>
 
     <section class="flex w-full flex-col gap-10">
         <div
             class="relative mx-auto mb-5 flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
         >
-            @if (true)
+            @if ($this->photos !== null)
                 <div class="h-full w-full overflow-hidden rounded-full">
-                    <div
-                        class="h-full w-full bg-cover"
-                        style="background-image: url('/private/avatar/profile-avatar.png')"
-                    ></div>
+                    <div class="h-full w-full bg-cover" style="background-image: url('{{ $this->photos }}')"></div>
                 </div>
             @else
                 <x-icon-user class="h-20 w-20" />

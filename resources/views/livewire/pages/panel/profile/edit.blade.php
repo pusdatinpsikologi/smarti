@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use App\Livewire\Actions\Logout;
 use Livewire\WithFileUploads;
+use Spatie\Image\Image;
+use Spatie\Image\Enums\Fit;
 
 new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
@@ -92,6 +94,11 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_city = [];
     public $list_of_city_company = [];
 
+    public $existing_photos = null;
+
+    #[Validate('image|max:2048')]
+    public $photos = null;
+
     public function setFormData()
     {
         $this->user = Auth::user();
@@ -113,6 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->company_province = $this->user->companies->province ?? '';
         $this->company_city = $this->user->companies->city ?? '';
         $this->company_address = $this->user->companies->address ?? '';
+        $this->existing_photos = $this->user->avatar;
 
         $this->list_of_province = $this->userService->getProvince();
         $this->list_of_city = $this->userService->getCityByProvince($this->province);
@@ -128,6 +136,23 @@ new #[Layout('layouts.app')] class extends Component {
         $this->maximum_date = now()
             ->subYears(5)
             ->toDateString();
+    }
+
+    public function uploadedPhotosTemporary()
+    {
+        return Image::useImageDriver('gd')
+            ->loadFile($this->photos->getPathName())
+            ->fit(Fit::Crop, 800, 800)
+            ->save();
+    }
+
+    public function uploadedPhotosTemporaryError()
+    {
+        $this->dispatch(
+            'show-toast-error',
+            title: 'Foto Profil',
+            description: 'Ukuran file terlalu besar, maksimum 2MB',
+        );
     }
 
     public function boot(UserService $userService)
@@ -177,6 +202,11 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->user->isDirty('email')) {
             $this->user->email_verified_at = null;
+        }
+
+        if ($this->photos !== null) {
+            $this->photos->storeAs('private/avatar', $this->photos->getClientOriginalName());
+            $this->user->avatar = '/private/avatar/' . $this->photos->getClientOriginalName();
         }
 
         if (! empty($this->files)) {
@@ -372,22 +402,33 @@ new #[Layout('layouts.app')] class extends Component {
                 <div
                     class="relative mx-auto flex h-[134px] w-[134px] items-center justify-center rounded-full bg-slate-100"
                 >
-                    @if (true)
+                    @if ($this->photos)
                         <div class="h-full w-full overflow-hidden rounded-full">
                             <div
                                 class="h-full w-full bg-cover"
-                                style="background-image: url('/private/avatar/profile-avatar.png')"
+                                style="background-image: url('{{ $this->photos->temporaryUrl() }}')"
                             ></div>
                         </div>
                     @else
-                        <x-icon-user class="h-20 w-20" />
+                        @if ($this->existing_photos)
+                            <div class="h-full w-full overflow-hidden rounded-full">
+                                <div
+                                    class="h-full w-full bg-cover"
+                                    style="background-image: url('{{ $this->existing_photos }}')"
+                                ></div>
+                            </div>
+                        @else
+                            <x-icon-user class="h-20 w-20" />
+                        @endif
                     @endif
 
                     <label
                         for="profile"
+                        x-on:livewire-upload-finish="$wire.uploadedPhotosTemporary()"
+                        x-on:livewire-upload-error="$wire.uploadedPhotosTemporaryError()"
                         class="absolute bottom-0 right-0 inline-flex cursor-pointer rounded-md bg-slate-100 p-[11px] shadow-md"
                     >
-                        <input type="file" name="profile" id="profile" class="hidden" />
+                        <input type="file" name="profile" id="profile" class="hidden" wire:model="photos" />
 
                         <x-icon-camera />
                     </label>

@@ -21,6 +21,7 @@
         "parables/laravel-cuid2": "^1.0",
         "pusher/pusher-php-server": "^7.2",
         "resend/resend-php": "^0.12.0",
+        "spatie/image": "^3.8",
         "spatie/laravel-permission": "^6.9",
         "visus/cuid2": "^4.1"
     },

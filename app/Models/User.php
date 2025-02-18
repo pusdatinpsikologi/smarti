@@ -35,7 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
         if (isset($this->attributes['gender']) === true) {
             return Attribute::make(get: fn(string $value) => ucfirst($value));
         } else {
-            return Attribute::make(get: fn() => '-');
+            return Attribute::make(get: fn() => null);
         }
     }
 
