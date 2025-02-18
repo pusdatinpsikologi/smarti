@@ -246,7 +246,7 @@ new #[Layout('layouts.app')] class extends Component {
                     "
                 >
                     <x-badge
-                        name="{{$item->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
+                        name="{{$item->status === 'paid' || $item->status === 'conditional payment' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                         @class([
                             'absolute right-2 top-2',
                             'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid' || $item->status === 'conditional payment',
@@ -254,7 +254,7 @@ new #[Layout('layouts.app')] class extends Component {
                         ])
                         isUseIcon
                     >
-                        @if ($item->status === 'paid')
+                        @if ($item->status === 'paid' || $item->status === 'conditional payment')
                             <x-icon-test-checklist class="m-auto h-4 w-4" />
                         @endif
 
@@ -531,7 +531,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge
-                                name="{{$this->modalData->status === 'paid' ? __('Lunas') : __('Menunggu Pembayaran')}}"
+                                name="{{$this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment' ? __('Lunas') : __('Menunggu Pembayaran')}}"
                                 @class([
                                     'm-auto',
                                     'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment',
@@ -539,7 +539,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 ])
                                 isUseIcon
                             >
-                                @if ($this->modalData->status === 'paid')
+                                @if ($this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment')
                                     <x-icon-test-checklist class="m-auto h-4 w-4" />
                                 @endif
 
@@ -580,7 +580,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
                                 <p class="text-sm font-medium">
-                                    {{ $this->modalData->payment_method === '-' ? 'TRANSFER/TUNAI' : $this->modalData->payment_method }}
+                                    {{ $this->modalData->payment_method }}
                                 </p>
                             </div>
                             <div class="">

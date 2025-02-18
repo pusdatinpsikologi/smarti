@@ -373,7 +373,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 @if (isset($this->invoice->payment_method))
                                     <span class="text-sm">
-                                        {{ $this->invoice->payment_method === '-' ? 'TRANSFER/TUNAI' : $this->invoice->payment_method }}
+                                        {{ $this->invoice->payment_method }}
                                     </span>
                                 @else
                                     -
