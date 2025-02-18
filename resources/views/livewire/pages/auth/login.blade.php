@@ -44,15 +44,17 @@ new #[Layout('layouts.authentication')] class extends Component {
             <div>
                 <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
                 <x-forms.text-input
-                    wire:model="form.email"
+                    wire:model.live="form.email"
                     id="email"
                     class="mt-1 block w-full"
-                    type="email"
                     name="email"
-                    autofocus
                     autocomplete="off"
                 />
-                <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                    @error('form.email')
+                        {{ $message }}
+                    @enderror
+                </p>
             </div>
 
             <div class="mt-4">
@@ -60,7 +62,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
                 <div class="relative">
                     <input
-                        wire:model="form.password"
+                        wire:model.live="form.password"
                         id="input-with-password"
                         type="password"
                         name="password"
