@@ -28,7 +28,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $this->form->authenticate();
 
-        Session::regenerate();
+        Session::regenerate(true);
 
         $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
     }
