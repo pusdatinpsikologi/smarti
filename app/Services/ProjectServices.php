@@ -279,8 +279,11 @@ class ProjectServices
                 ->where('company_id', $company->pluck('id')->first())
                 ->whereLike('name', '%' . $company_pic_name . '%')->first();
 
-            $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
-            $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+            if ($company_administrator !== null) {
+                $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+                $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+            }
+
 
             foreach ($all_new_scheduled_test as $new_scheduled_test) {
                 $new_scheduled_test->users()->attach($company_administrator->id);
@@ -431,8 +434,10 @@ class ProjectServices
                 ->where('company_id', $company->pluck('id')->first())
                 ->whereLike('name', '%' . $company_pic_name . '%')->first();
 
-            $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
-            $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+            if ($company_administrator !== null) {
+                $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+                $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+            }
 
             $project_user_assignment->companies()->sync([$company->pluck('id')->first()]);
 
