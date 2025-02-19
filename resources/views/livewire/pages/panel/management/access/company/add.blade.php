@@ -59,7 +59,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 
     #[On('confirm')]
-    public function confirm(bool|string $close)
+    public function confirm(bool|string $confirm)
     {
         if ($confirm === 'close') {
             $this->isConfirmationModalOpen = false;
@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->isPractitioner = false;
 
-        if ($close === true) {
+        if ($confirm === true) {
             $this->isPractitioner = true;
         }
 
