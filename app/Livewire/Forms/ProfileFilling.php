@@ -10,7 +10,7 @@ class ProfileFilling extends Form
     public string $birthplace;
 
     public string $birthdate;
-    public string $gender;
+    public ?string $gender;
 
     public string $education;
     public string $major;
