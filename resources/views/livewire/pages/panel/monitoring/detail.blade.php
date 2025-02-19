@@ -165,7 +165,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function export()
     {
-        if (str_contains($this->purchased_test->category_name, 'Minat')) {
+        if (str_contains($this->purchased_test?->category_name, 'Minat')) {
             return Excel::download(new CareerInterestExport($this->purchasedTestId), 'Career-Interest-Reports.xlsx');
         } else {
             return Excel::download(new IQReportsSheet($this->purchasedTestId), 'IQ-Reports.xlsx');
