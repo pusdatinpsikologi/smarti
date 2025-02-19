@@ -16,16 +16,6 @@ new #[Layout('layouts.authentication')] class extends Component {
     {
         $this->validate();
 
-        $user = User::where('email', $this->form->email)->first();
-
-        if ($user && Hash::check($this->form->password, $user->password)) {
-            $userData = [
-                'created_at' => $user->created_at,
-                'verification_code' => (int) $user->verification_code,
-            ];
-            session()->put('user-data', $user);
-        }
-
         $this->form->authenticate();
 
         Session::regenerate();
