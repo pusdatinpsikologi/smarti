@@ -66,10 +66,32 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($is_package) {
             $isFavorite = $this->digitalPsychotestService->setFavoriteTestPackage($testId);
+            if ($isFavorite) {
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Paket Tes',
+                    description: 'Paket Tes berhasil ditambahkan ke Favorit!',
+                );
+            } else {
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Paket Tes',
+                    description: 'Paket Tes berhasil dihapus dari Favorit!',
+                );
+            }
         }
 
         if (! $is_package) {
             $isFavorite = $this->digitalPsychotestService->setFavoriteTest($testId);
+            if ($isFavorite) {
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Tes',
+                    description: 'Tes berhasil ditambahkan ke Favorit!',
+                );
+            } else {
+                $this->dispatch('show-toast-success', title: 'Tes', description: 'Tes berhasil dihapus dari Favorit!');
+            }
         }
 
         $this->availableTests = $this->digitalPsychotestService->getAllDigitalPsychotest();
@@ -97,6 +119,8 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
         </div>
     </div>
+
+    <x-toast-success />
 
     <div class="flex w-full flex-1 flex-col flex-wrap">
         @if (empty($this->availableTests))
