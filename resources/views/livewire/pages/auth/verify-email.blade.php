@@ -15,7 +15,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
     public function mount()
     {
-        $this->user = session()->get('user-data');
+        $this->user = auth()->user();
         $this->emailAddress = $this->user->email;
 
         if ($this->user->hasVerifiedEmail()) {

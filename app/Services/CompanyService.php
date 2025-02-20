@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\User;
 use App\Notifications\UserInvitations;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class CompanyService
 {
@@ -59,16 +60,25 @@ class CompanyService
 
     public function create(CreateCompany $formData)
     {
-        return Company::query()->create([
-            'code' => $this->generateCompanyCode(),
-            'name' => $formData->name,
-            'sector' => $formData->sector,
-            'occupation' => $formData->occupation,
-            'pic_name' => $formData->pic_name,
-            'email' => $formData->email,
-            'password' => $formData->password,
-            'created_by' => $formData->email,
-        ]);
+        try {
+            $new_company = Company::query()->create([
+                'code' => $this->generateCompanyCode(),
+                'name' => $formData->name,
+                'sector' => $formData->sector,
+                'occupation' => $formData->occupation,
+                'pic_name' => $formData->pic_name,
+                'email' => $formData->email,
+                'password' => $formData->password,
+                'created_by' => $formData->email,
+            ]);
+        } catch (\Throwable $th) {
+            Log::error('Company create error: ' . $th->getMessage());
+            if (str_contains($th->getMessage(), 'duplicate key value violates')) {
+                return 'Company Email already exists';
+            }
+        }
+
+        return $new_company;
     }
 
     public function getAllRegisteredCompanies($query_params = null, $offset = null)
@@ -140,17 +150,24 @@ class CompanyService
     {
         $administrator = Auth::user();
 
-        $new_company = Company::query()->create([
-            'code' => $this->generateCompanyCode(),
-            'name' => $formData->name,
-            'sector' => $formData->sector,
-            'pic_name' => $formData->pic_name,
-            'email' => $formData->email,
-            'occupation' => $formData->occupation,
-            'password' => bcrypt('12345678'),
-            'thumbnail' => $formData->thumbnail,
-            'created_by' => $administrator->email,
-        ]);
+        try {
+            $new_company = Company::query()->create([
+                'code' => $this->generateCompanyCode(),
+                'name' => $formData->name,
+                'sector' => $formData->sector,
+                'pic_name' => $formData->pic_name,
+                'email' => $formData->email,
+                'occupation' => $formData->occupation,
+                'password' => bcrypt('12345678'),
+                'thumbnail' => $formData->thumbnail,
+                'created_by' => $administrator->email,
+            ]);
+        } catch (\Throwable $th) {
+            Log::error('Add New Company create error: ' . $th->getMessage());
+            if (str_contains($th->getMessage(), 'duplicate key value violates')) {
+                return 'Company Email already exists';
+            }
+        }
 
         $company_staff = User::query()->create([
             'code' => $this->randomizeService->generateUserCode(),
@@ -259,7 +276,13 @@ class CompanyService
             ->first();
 
         $staff->name = $formData->name;
+
         $staff->email = $formData->email;
+        $staff->companies->email = $formData->email;
+
+        if ($staff->isDirty('email')) {
+            $staff->email_verified_at = null;
+        }
         $staff->occupation = $formData->occupation;
         $staff->gender = $formData->gender;
         $staff->birthdate = $formData->birthdate;

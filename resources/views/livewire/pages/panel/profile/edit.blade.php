@@ -22,7 +22,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    #[Validate('required|string|lowercase|email|max:255')]
+    #[Validate('required|string|lowercase|email|max:255|unique:users,email')]
     public string $email = '';
 
     #[Validate('nullable|string|max:255')]
@@ -185,7 +185,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $validated = $this->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|max:255|email',
+            'email' => 'required|string|max:255|email|unique:users,email',
             'gender' => 'required|string',
             'birthdate' => 'required|string',
             'phone_number' => 'nullable|string|max:255',
@@ -242,7 +242,6 @@ new #[Layout('layouts.app')] class extends Component {
             title: 'Perubahan Profil',
             description: 'Profil anda berhasil diperbaharui',
         );
-        $this->dispatch('profile updated');
     }
 
     public function confirmCurrentPassword()
@@ -464,7 +463,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <x-forms.input-label for="email" :value="__('Email')" class="font-semibold" />
 
                                 <x-forms.text-input
-                                    wire:model="email"
+                                    wire:model.live="email"
                                     id="email"
                                     name="email"
                                     type="email"
@@ -1278,12 +1277,6 @@ new #[Layout('layouts.app')] class extends Component {
             setTimeout(() => {
                 $wire.logout();
             }, 3000);
-        });
-
-        Livewire.on('profile updated', () => {
-            setTimeout(() => {
-                $wire.backToProfile();
-            }, 2000);
         });
     </script>
 @endscript

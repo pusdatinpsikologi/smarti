@@ -100,7 +100,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->form->education = $this->staff->education;
         $this->form->major = $this->staff->major;
         $this->form->address = $this->staff->address;
-        $this->form->province = $this->staff->province;
+        $this->form->province = $this->staff->province ?? '';
         $this->form->city = $this->staff->city;
 
         $this->list_of_province = $this->userService->getProvince();

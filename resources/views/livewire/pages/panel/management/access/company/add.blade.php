@@ -54,6 +54,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showModalConfirmation()
     {
+        $this->validate();
+
         $this->confirmation_message = 'Apakah Anda ingin menambahkan perusahaan ini sebagai praktisi?';
         $this->isConfirmationModalOpen = true;
     }
@@ -67,7 +69,6 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->isPractitioner = false;
-
         if ($confirm === true) {
             $this->isPractitioner = true;
         }
@@ -78,8 +79,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function addNewCompany()
     {
-        $this->validate();
-
         if ($this->image !== null) {
             $this->dispatch('please upload company thumbnail');
         }
@@ -133,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
                         name="name"
                         autofocus
                         autocomplete="off"
-                        wire:model="form.name"
+                        wire:model.live="form.name"
                     />
                     <x-forms.input-error :messages="$errors->get('form.name')" class="mt-2" />
                 </label>
@@ -145,7 +144,7 @@ new #[Layout('layouts.app')] class extends Component {
                             id="form.sector"
                             name="form.sector"
                             autofocus
-                            wire:model="form.sector"
+                            wire:model.live="form.sector"
                             class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                         >
                             <option value="" disabled selected class="text-neutral-400">Consumer Goods</option>
@@ -177,7 +176,7 @@ new #[Layout('layouts.app')] class extends Component {
                         name="form.pic_name"
                         autofocus
                         autocomplete="off"
-                        wire:model="form.pic_name"
+                        wire:model.live="form.pic_name"
                     />
                     <x-forms.input-error :messages="$errors->get('form.pic_name')" class="mt-2" />
                 </label>
@@ -190,9 +189,13 @@ new #[Layout('layouts.app')] class extends Component {
                         name="email"
                         autofocus
                         type="email"
-                        wire:model="form.email"
+                        wire:model.live="form.email"
                     />
-                    <x-forms.input-error :messages="$errors->get('form.email')" class="mt-2" />
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        @error('form.email')
+                            {{ $message }}
+                        @enderror
+                    </p>
                 </label>
 
                 <label for="form.occupation" class="flex flex-1 flex-col gap-1">
@@ -203,7 +206,7 @@ new #[Layout('layouts.app')] class extends Component {
                         name="form.occupation"
                         autofocus
                         autocomplete="off"
-                        wire:model="form.occupation"
+                        wire:model.live="form.occupation"
                     />
                     <x-forms.input-error :messages="$errors->get('form.occupation')" class="mt-2" />
                 </label>
@@ -236,7 +239,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isConfirmationModalOpen)
         <livewire:components.confirmation-modal
-            :showExitButton="false"
             :message="$confirmation_message"
             :positive_confirm_text="'Ya, tambahkan'"
             :negative_confirm_text="'Tidak'"

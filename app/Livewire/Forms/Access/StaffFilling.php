@@ -10,7 +10,7 @@ class StaffFilling extends Form
     #[Validate]
     public string $name = '';
 
-    #[Validate]
+    #[Validate('required|string|email|unique:users,email')]
     public string $email = '';
 
     #[Validate]
@@ -24,7 +24,7 @@ class StaffFilling extends Form
     public ?string $major = '';
 
     #[Validate]
-    public string $gender = '';
+    public ?string $gender = '';
 
     public ?string $birthdate = '';
 
@@ -53,6 +53,7 @@ class StaffFilling extends Form
             'name.required' => 'Silahkan isi',
             'email.required' => 'Silahkan isi',
             'email.email' => 'Silahkan isi alamat email yang valid',
+            'email.unique' => 'Email sudah digunakan, silahkan gunakan email yang berbeda',
             'occupation.required' => 'Silahkan isi',
             'role.required' => 'Silahkan isi',
             'gender.required' => 'Silahkan isi',

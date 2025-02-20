@@ -31,6 +31,7 @@ class ChatDrawer extends Component
 
     public function mount()
     {
+        $this->isOpenDrawer = false;
         $this->all_messages = $this->chatServices->getChatMessages();
         $this->all_unread_messages = $this->chatServices->getAllUnreadChatMessagesFromAdmin();
         $this->psychologyRoles = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);

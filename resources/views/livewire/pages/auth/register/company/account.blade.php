@@ -81,6 +81,14 @@ new #[Layout('layouts.authentication')] class extends Component {
 
         $company = $this->companyService->create($companyDTO);
 
+        if ($company === 'Company Email already exists') {
+            return $this->dispatch(
+                'show-toast-error',
+                title: 'Email Perusahaan',
+                description: 'Email sudah pernah digunakan, silahkan gunakan email yang berbeda',
+            );
+        }
+
         $user_data = array_merge($account_profile, [
             'type' => $account_type,
             'verification_code' => $this->randomizeService->setVerificationCode(),
@@ -127,9 +135,15 @@ new #[Layout('layouts.authentication')] class extends Component {
 
 <div class="grid h-full place-items-center">
     <div class="flex h-full w-[400px] flex-col justify-center gap-8">
-        <a href="/register" wire:navigate class="w-fit rounded-lg border bg-white px-3 py-[10px] shadow-chevron-button">
+        <a
+            href="/register/company/profile"
+            wire:navigate
+            class="w-fit rounded-lg border bg-white px-3 py-[10px] shadow-chevron-button"
+        >
             <x-icon-chevron-left class="h-4 w-4" />
         </a>
+
+        <x-toast-error />
 
         <div>
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
@@ -198,7 +212,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </fieldset>
 
             <x-buttons.primary-button
-                class="hover:bg-slightly-dark-blue-ui w-full bg-blue-ui px-4 py-[14px] text-sm text-white"
+                class="w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-slightly-dark-blue-ui"
             >
                 Daftar
             </x-buttons.primary-button>

@@ -44,14 +44,14 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate]
     public string $staff_name;
 
-    #[Validate]
+    #[Validate('required|string|email|unique:users,email')]
     public string $staff_email;
 
     #[Validate]
     public string $staff_occupation;
 
     #[Validate]
-    public string $staff_gender;
+    public ?string $staff_gender;
 
     public null|string $staff_birthdate = '';
     public null|string $staff_birthplace = '';
@@ -326,7 +326,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return [
             'staff_name' => 'required',
-            'staff_email' => 'required|email',
+            'staff_email' => 'required|string|email|unique:users,email',
             'staff_occupation' => 'required',
             'staff_role' => 'required',
             'staff_gender' => 'required',
@@ -339,6 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
             'staff_name.required' => __('Silahkan isi'),
             'staff_email.required' => __('Silahkan isi'),
             'staff_email.email' => __('Silahkan isi sesuai dengan format email'),
+            'staff_email.unique' => __('Email sudah digunakan, silahkan gunakan email yang berbeda'),
             'staff_occupation.required' => __('Silahkan isi'),
             'staff_role.required' => __('Silahkan isi'),
             'staff_gender.required' => __('Silahkan isi'),
