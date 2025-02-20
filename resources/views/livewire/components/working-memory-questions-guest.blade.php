@@ -193,6 +193,10 @@
                 const nextButton = document.querySelector('#next-button');
                 const answer = document.getElementById('selectedAnswer');
 
+                answer.onpaste = function (event) {
+                    event.preventDefault();
+                };
+
                 const disableInput = () => {
                     answer.setAttribute('disabled', 'disabled');
                 };
