@@ -439,9 +439,6 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     </hgroup>
 
-    <x-toast-success />
-    <x-toast-error />
-
     <main>
         @if ($this->tabSelected === 'psikologi-ui')
             <div class="flex flex-col gap-7">
@@ -610,6 +607,9 @@ new #[Layout('layouts.app')] class extends Component {
             </article>
         @endif
     </main>
+
+    <x-toast-success />
+    <x-toast-error />
 
     @if ($this->isShowFormStaff)
         <form
