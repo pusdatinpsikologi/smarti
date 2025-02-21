@@ -334,20 +334,23 @@ class UserPermissionsService
         }
     }
 
-    public function deleteSingleStaff(string $appId): bool
+    public function deleteStaffAccess(array $staff_ids)
     {
-        $user_with_id = User::find($appId);
-        return $user_with_id->delete();
-    }
+        $staff_in_projects = User::with('projects')->whereIn('app_id', $staff_ids)->whereHas('projects')->get();
 
-    /**
-     * @param string[] $appIds
-     */
-    public function deleteManyStaff(array $appIds): void
-    {
-        foreach ($appIds as $appId) {
-            $this->deleteSingleStaff($appId);
+        if ($staff_in_projects->isNotEmpty()) {
+            return 'Cannot delete Staff';
         }
+
+        foreach ($staff_ids as $staff_id) {
+            $staff = User::whereCuid($staff_id)
+                ->first();
+
+            $staff->roles()->detach();
+            $staff->delete();
+        }
+
+        return 'Delete Staff Successfully!';
     }
 
     public function updateSingleStaff(string $staff_id, UpdateUserRole $formData): User

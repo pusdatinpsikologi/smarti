@@ -63,6 +63,7 @@ export default {
                 'tertiary-green': '#115E59',
                 'tertiary-red': '#991B1B',
                 'medium-red': '#EF4444',
+                'slight-red': '#D63C3C',
                 'soft-blue-sky': '#ECF3F8',
                 'soft-green': '#F7FFFA',
                 'dark-green': '#009F7D',

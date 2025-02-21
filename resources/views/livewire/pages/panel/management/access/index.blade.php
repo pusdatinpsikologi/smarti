@@ -38,6 +38,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $showBirthdateValidationMessage = '';
     public $showGenderValidationMessage = '';
     public $isShowFormStaff = false;
+    public $isConfirmationModalOpen = false;
 
     public string $staff_id;
 
@@ -194,28 +195,27 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function selectAllStaff()
     {
-        $checkedAll = ! in_array(false, $this->selected_staff);
+        $staff_except_logged_in_staff = array_values(
+            array_filter($this->list_of_psychology_ui->users, function ($item) {
+                return $item->id !== Auth::user()->app_id;
+            }),
+        );
 
-        if ($checkedAll) {
+        $isAllSelected = count($staff_except_logged_in_staff) === count($this->list_of_psychology_ui->users);
+
+        if (in_array(true, $this->selected_staff)) {
             $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), false);
-        } else {
-            $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), true);
+            return;
+        }
+
+        foreach ($staff_except_logged_in_staff as $key => $item) {
+            $this->selected_staff[$key] = ! $isAllSelected;
         }
     }
 
     public function selectSingleStaff($row_data)
     {
         $this->selected_staff[$row_data] = ! $this->selected_staff[$row_data];
-    }
-
-    public function deleteSingleStaff(string $appId)
-    {
-        $this->userPermissionsService->deleteSingleStaff($appId);
-    }
-
-    public function deleteManyStaff(array $appId)
-    {
-        $this->userPermissionsService->deleteManyStaff($appId);
     }
 
     public function redirectToAddPage()
@@ -375,6 +375,56 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->isShowFormStaff = false;
     }
+
+    public function openConfirmationModal()
+    {
+        $this->isConfirmationModalOpen = true;
+    }
+
+    public function removeStaffAcess()
+    {
+        $staff_ids = [];
+        foreach ($this->list_of_psychology_ui->users as $key => $staff_id) {
+            if ($this->selected_staff[$key]) {
+                $staff_ids[] = $staff_id;
+            }
+        }
+        $selectedIds = array_column($staff_ids, 'id');
+        $delete_response = $this->userPermissionsService->deleteStaffAccess($selectedIds);
+
+        if ($delete_response === 'Cannot delete Staff') {
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Akses Staff',
+                description: 'Tidak dapat menghapus akses, masih ada staff yang ditugaskan dalam sebuah Proyek',
+            );
+            return;
+        }
+
+        if ($delete_response === 'Delete Staff Successfully!') {
+            $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->psychology_ui_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+            );
+            $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), false);
+            $this->dispatch('show-toast-success', title: 'Akses Staff', description: 'Berhasil menghapus akses Staff');
+        }
+    }
+
+    #[On('confirm')]
+    public function confirm(bool|string $close)
+    {
+        if ($close === 'close' || $close === false) {
+            $this->isConfirmationModalOpen = false;
+            return;
+        }
+
+        if ($close === true) {
+            $this->removeStaffAcess();
+            $this->isConfirmationModalOpen = false;
+        }
+    }
 }; ?>
 
 <div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
@@ -390,6 +440,8 @@ new #[Layout('layouts.app')] class extends Component {
     </hgroup>
 
     <x-toast-success />
+    <x-toast-error />
+
     <main>
         @if ($this->tabSelected === 'psikologi-ui')
             <div class="flex flex-col gap-7">
@@ -410,78 +462,100 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-buttons.primary-button>
                 </div>
 
-                <table class="min-w-full text-[15px]" x-data="{ selected_staff: @entangle('selected_staff') }">
-                    <x-tables.table-header>
-                        <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
-                            <label
-                                for="check-all"
-                                class="relative grid aspect-square w-[10px] cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white pl-4"
-                            >
-                                <input
-                                    id="check-all"
-                                    type="checkbox"
-                                    class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="selected_staff.includes(true)"
-                                    wire:input="selectAllStaff"
-                                />
-                                <x-icon-minus
-                                    stroke-width="4"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': !selected_staff.includes(true) && selected_staff.includes(false) }"
-                                />
-                                <x-icon-check
-                                    stroke-width="3"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': selected_staff.includes(false) }"
-                                />
-                            </label>
-                        </th>
-                        <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
-                        <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
-                        <th class="min-w-[250px] pl-4 text-start text-sm font-medium">Jabatan</th>
-                        <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
-                    </x-tables.table-header>
+                <div x-data="{ selected_staff: @entangle('selected_staff') }">
+                    <table class="min-w-full text-[15px]">
+                        <x-tables.table-header>
+                            <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
+                                <label
+                                    for="check-all"
+                                    class="relative grid aspect-square w-[10px] cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white pl-4"
+                                >
+                                    <input
+                                        id="check-all"
+                                        type="checkbox"
+                                        class="peer cursor-pointer appearance-none border-0"
+                                        x-bind:checked="selected_staff.includes(true)"
+                                        wire:input="selectAllStaff"
+                                    />
+                                    <x-icon-minus
+                                        stroke-width="4"
+                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                        x-bind:class="{ 'peer-checked:hidden': !selected_staff.includes(true) && selected_staff.includes(false) }"
+                                    />
+                                    <x-icon-check
+                                        stroke-width="3"
+                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                        x-bind:class="{ 'peer-checked:hidden': selected_staff.includes(false) }"
+                                    />
+                                </label>
+                            </th>
+                            <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
+                            <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
+                            <th class="min-w-[250px] pl-4 text-start text-sm font-medium">Jabatan</th>
+                            <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
+                        </x-tables.table-header>
 
-                    <x-tables.table-body>
-                        @foreach ($this->list_of_psychology_ui->users as $key => $staff)
-                            <tr
-                                wire:key="{{ $staff->id }}"
-                                wire:click="selectStaff('{{ json_encode($staff) }}')"
-                                class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                        <x-tables.table-body>
+                            @foreach ($this->list_of_psychology_ui->users as $key => $staff)
+                                <tr
+                                    wire:key="{{ $staff->id }}"
+                                    wire:click="selectStaff('{{ json_encode($staff) }}')"
+                                    class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                                >
+                                    <td class="py-4 pl-5 pr-4 text-left" @click.stop>
+                                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                            <input
+                                                id="check-row-{{ $key }}"
+                                                type="checkbox"
+                                                class="cursor-pointer rounded border-gray-200 focus:ring-0 disabled:cursor-not-allowed"
+                                                x-bind:checked="selected_staff[{{ $key }}]"
+                                                {{ auth()->user()->app_id === $staff->id ? 'disabled' : '' }}
+                                                wire:change="selectSingleStaff({{ $key }})"
+                                            />
+                                        </label>
+                                    </td>
+                                    <td class="px-4 py-4">{{ $staff->name }}</td>
+                                    <td class="px-4 py-2">{{ $staff->email }}</td>
+                                    <td class="px-4 py-2">{{ $staff->occupation }}</td>
+                                    <td class="px-4 py-2">
+                                        <x-badge
+                                            name="{{$staff->role ?? 'N/A'}}"
+                                            @class([
+                                                'm-0 text-sm py-1 px-3.5',
+                                                'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
+                                                'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin',
+                                                'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff',
+                                            ])
+                                            isUseIcon
+                                            iconPosition="right"
+                                        >
+                                            <x-icon-chevron-right class="m-auto h-4 w-4" />
+                                        </x-badge>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </x-tables.table-body>
+                    </table>
+
+                    @if (in_array(true, $this->selected_staff))
+                        <div class="mt-4 flex gap-2">
+                            <x-buttons.primary-button
+                                wire:click="openConfirmationModal"
+                                wire:loading.attr="disabled"
+                                class="transition-300 flex h-fit gap-2 rounded-lg bg-medium-red px-4 py-3 text-[15px] font-semibold text-white hover:bg-slight-red"
                             >
-                                <td class="py-4 pl-5 pr-4 text-left">
-                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                        <input
-                                            id="check-row-{{ $key }}"
-                                            type="checkbox"
-                                            class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                            x-bind:checked="selected_staff[{{ $key }}]"
-                                            wire:change="selectSingleStaff({{ $key }})"
-                                        />
-                                    </label>
-                                </td>
-                                <td class="px-4 py-4">{{ $staff->name }}</td>
-                                <td class="px-4 py-2">{{ $staff->email }}</td>
-                                <td class="px-4 py-2">{{ $staff->occupation }}</td>
-                                <td class="px-4 py-2">
-                                    <x-badge
-                                        name="{{$staff->role ?? 'N/A'}}"
-                                        @class([
-                                            'm-0 text-sm py-1 px-3.5',
-                                            'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
-                                            'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin',
-                                            'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff',
-                                        ])
-                                        isUseIcon
-                                        iconPosition="right"
-                                    >
-                                        <x-icon-chevron-right class="m-auto h-4 w-4" />
-                                    </x-badge>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </x-tables.table-body>
-                </table>
+                                <x-icon-trash-white class="h-5 w-5" />
+                                {{ __('Hapus Akses') }}
+                            </x-buttons.primary-button>
+
+                            <x-buttons.primary-button
+                                class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                            >
+                                {{ __('Batal') }}
+                            </x-buttons.primary-button>
+                        </div>
+                    @endif
+                </div>
 
                 <livewire:components.pagination
                     :total-page="$this->list_of_psychology_ui->total_user"
@@ -660,5 +734,13 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
         </form>
+    @endif
+
+    @if ($this->isConfirmationModalOpen)
+        <livewire:components.confirmation-modal
+            message="Apakah anda ingin menghapus Akses staff ini?"
+            :positive_confirm_text="'Ya'"
+            :negative_confirm_text="'Batal'"
+        />
     @endif
 </div>

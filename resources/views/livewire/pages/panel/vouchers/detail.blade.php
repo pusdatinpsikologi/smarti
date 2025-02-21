@@ -1017,7 +1017,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="cursor-pointer rounded border-gray-200 focus:ring-0"
                                         x-bind:checked="list_participant[{{ $key }}]"
                                         wire:change="selectParticipantByRowId({{ $key }})"
-                                        {{ $participant->voucher_status === 'sent' || $participant->voucher_status === 'redeemed' ? 'disabled' : '' }}
+                                        {{ $participant->voucher_status !== 'active' ? 'disabled' : '' }}
                                     />
                                 </label>
                             </td>
