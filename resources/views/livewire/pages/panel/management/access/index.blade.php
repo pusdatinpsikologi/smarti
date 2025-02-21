@@ -738,7 +738,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->isConfirmationModalOpen)
         <livewire:components.confirmation-modal
-            message="Apakah anda ingin menghapus Akses staff ini?"
+            message="Menghapus akun maka user tidak dapat login ke SMARTI. Apakah anda yakin ingin menghapus akun?"
             :positive_confirm_text="'Ya'"
             :negative_confirm_text="'Batal'"
         />
