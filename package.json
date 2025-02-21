@@ -29,6 +29,7 @@
         "@tiptap/pm": "^2.8.0",
         "@tiptap/starter-kit": "^2.8.0",
         "chart.js": "^4.4.6",
+        "face-api.js": "^0.22.2",
         "js-confetti": "^0.12.0"
     }
 }
