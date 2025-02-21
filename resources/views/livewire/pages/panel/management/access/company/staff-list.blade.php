@@ -214,83 +214,85 @@ new #[Layout('layouts.app')] class extends Component {
             </x-buttons.primary-button>
         </div>
 
-        <table class="min-w-full text-[15px]" x-data="{ selected_staff: @entangle('selected_staff') }">
-            <x-tables.table-header>
-                <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
-                    <label
-                        for="check-all"
-                        class="relative grid aspect-square w-[10px] cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white pl-4"
-                    >
-                        <input
-                            id="check-all"
-                            type="checkbox"
-                            class="peer cursor-pointer appearance-none border-0"
-                            x-bind:checked="
-                                ! selected_staff.includes(false) ||
-                                    (selected_staff.includes(true) && selected_staff.includes(false))
-                            "
-                            wire:input="selectAllStaff"
-                        />
-                        <x-icon-minus
-                            stroke-width="4"
-                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                            x-bind:class="{ 'peer-checked:hidden': !selected_staff.includes(true) && selected_staff.includes(false) }"
-                        />
-                        <x-icon-check
-                            stroke-width="3"
-                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                            x-bind:class="{ 'peer-checked:hidden': selected_staff.includes(false) }"
-                        />
-                    </label>
-                </th>
-                <th class="min-w-[300px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
-                <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
-                <th class="min-w-[200px] pl-4 text-start text-sm font-medium">Jabatan</th>
-                <th class="min-w-[150px] pl-4 text-start text-sm font-medium">Jenis Kelamin</th>
-                <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
-            </x-tables.table-header>
+        <div class="overflow-auto">
+            <table class="w-full text-[15px]" x-data="{ selected_staff: @entangle('selected_staff') }">
+                <x-tables.table-header>
+                    <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
+                        <label
+                            for="check-all"
+                            class="relative grid aspect-square w-[10px] cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white pl-4"
+                        >
+                            <input
+                                id="check-all"
+                                type="checkbox"
+                                class="peer cursor-pointer appearance-none border-0"
+                                x-bind:checked="
+                                    ! selected_staff.includes(false) ||
+                                        (selected_staff.includes(true) && selected_staff.includes(false))
+                                "
+                                wire:input="selectAllStaff"
+                            />
+                            <x-icon-minus
+                                stroke-width="4"
+                                class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                x-bind:class="{ 'peer-checked:hidden': !selected_staff.includes(true) && selected_staff.includes(false) }"
+                            />
+                            <x-icon-check
+                                stroke-width="3"
+                                class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                x-bind:class="{ 'peer-checked:hidden': selected_staff.includes(false) }"
+                            />
+                        </label>
+                    </th>
+                    <th class="min-w-[300px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
+                    <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
+                    <th class="min-w-[200px] pl-4 text-start text-sm font-medium">Jabatan</th>
+                    <th class="min-w-[150px] pl-4 text-start text-sm font-medium">Jenis Kelamin</th>
+                    <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
+                </x-tables.table-header>
 
-            <x-tables.table-body>
-                @foreach ($this->list_of_staff->users as $key => $staff)
-                    <tr
-                        wire:key="{{ $staff->id }}"
-                        wire:click="goToEditStaffPage('{{ $staff->id }}')"
-                        class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
-                    >
-                        <td class="py-4 pl-5 pr-4 text-left">
-                            <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                <input
-                                    id="check-row-{{ $key }}"
-                                    type="checkbox"
-                                    class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                    x-bind:checked="selected_staff[{{ $key }}]"
-                                    wire:change="selectSingleStaff({{ $key }})"
-                                />
-                            </label>
-                        </td>
-                        <td class="px-4 py-4">{{ $staff->name }}</td>
-                        <td class="px-4 py-2">{{ $staff->email }}</td>
-                        <td class="px-4 py-2">{{ $staff->occupation }}</td>
-                        <td class="px-4 py-2">{{ $staff->gender }}</td>
-                        <td class="px-4 py-2">
-                            <x-badge
-                                name="{{$staff->role ?? 'N/A'}}"
-                                @class([
-                                    'm-0 text-sm py-1 px-3.5',
-                                    'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
-                                    'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin' || $staff->role === 'B2B Admin' || $staff->role === 'Practitioner',
-                                    'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff' || $staff->role === 'B2B User',
-                                ])
-                                isUseIcon
-                                iconPosition="right"
-                            >
-                                <x-icon-chevron-right class="m-auto h-4 w-4" />
-                            </x-badge>
-                        </td>
-                    </tr>
-                @endforeach
-            </x-tables.table-body>
-        </table>
+                <x-tables.table-body>
+                    @foreach ($this->list_of_staff->users as $key => $staff)
+                        <tr
+                            wire:key="{{ $staff->id }}"
+                            wire:click="goToEditStaffPage('{{ $staff->id }}')"
+                            class="cursor-pointer border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                        >
+                            <td class="py-4 pl-5 pr-4 text-left">
+                                <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                    <input
+                                        id="check-row-{{ $key }}"
+                                        type="checkbox"
+                                        class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                        x-bind:checked="selected_staff[{{ $key }}]"
+                                        wire:change="selectSingleStaff({{ $key }})"
+                                    />
+                                </label>
+                            </td>
+                            <td class="px-4 py-4">{{ $staff->name }}</td>
+                            <td class="px-4 py-2">{{ $staff->email }}</td>
+                            <td class="px-4 py-2">{{ $staff->occupation }}</td>
+                            <td class="px-4 py-2">{{ $staff->gender }}</td>
+                            <td class="px-4 py-2">
+                                <x-badge
+                                    name="{{$staff->role ?? 'N/A'}}"
+                                    @class([
+                                        'm-0 text-sm py-1 px-3.5',
+                                        'border-[#42494F] bg-[#4C4C4B] text-white' => $staff->role === 'Super Admin',
+                                        'border-[#E0A2C4] bg-[#ECC2CA] text-[#66333F]' => $staff->role === 'Admin' || $staff->role === 'B2B Admin' || $staff->role === 'Practitioner',
+                                        'border-[#88CEC6] bg-[#C2ECE7] text-[#336660]' => $staff->role === 'Staff' || $staff->role === 'B2B User',
+                                    ])
+                                    isUseIcon
+                                    iconPosition="right"
+                                >
+                                    <x-icon-chevron-right class="m-auto h-4 w-4" />
+                                </x-badge>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-tables.table-body>
+            </table>
+        </div>
 
         <livewire:components.pagination
             :total-page="$this->list_of_staff->total_user"

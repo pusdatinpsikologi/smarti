@@ -235,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->invoices->total > 0)
             <div>
-                <div class="overflow-x-scroll">
+                <div class="overflow-x-auto">
                     <table class="min-w-full max-w-full text-[15px] font-medium">
                         <thead class="bg-[#D9ECFB] normal-case">
                             <tr>

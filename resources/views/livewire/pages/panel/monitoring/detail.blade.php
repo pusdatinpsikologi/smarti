@@ -279,72 +279,76 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </hgroup>
 
-        <table class="min-w-full text-[15px] font-medium">
-            <x-tables.table-header>
-                <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">No Ujian</th>
-                <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium text-secondary-gray">Nama Peserta</th>
-                <th class="min-w-[250px] pl-4 text-start font-medium text-secondary-gray">Email</th>
-                <th class="min-w-[100px] text-start font-medium text-secondary-gray">Status Tes</th>
-                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Mulai</th>
-                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Selesai</th>
-                <th class="pl-4 text-start font-medium text-secondary-gray">Nilai</th>
-            </x-tables.table-header>
+        <div class="overflow-x-auto">
+            <table class="min-w-full max-w-full text-[15px] font-medium">
+                <x-tables.table-header>
+                    <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">No Ujian</th>
+                    <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium text-secondary-gray">
+                        Nama Peserta
+                    </th>
+                    <th class="min-w-[250px] pl-4 text-start font-medium text-secondary-gray">Email</th>
+                    <th class="min-w-[100px] text-start font-medium text-secondary-gray">Status Tes</th>
+                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Mulai</th>
+                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Selesai</th>
+                    <th class="pl-4 text-start font-medium text-secondary-gray">Nilai</th>
+                </x-tables.table-header>
 
-            <x-tables.table-body>
-                @foreach ($this->list_of_participants as $participant)
-                    <tr
-                        class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
-                        wire:key="{{ $participant->id }}"
-                    >
-                        <td class="px-4 py-4">{{ $participant->voucher_code }}</td>
-                        <td class="px-4 py-2">
-                            {{ $participant->name }}
-                        </td>
-                        <td class="px-4 py-2">{{ $participant->email }}</td>
-                        <td
-                            @class([
-                                'text-[#14B8A6]' => $participant->test_status == 'Aktif',
-                                'text-soft-red' => $participant->test_status == 'Kadaluarsa',
-                                'text-blue-ui' => $participant->test_status == 'Selesai',
-                            ])
+                <x-tables.table-body>
+                    @foreach ($this->list_of_participants as $participant)
+                        <tr
+                            class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
+                            wire:key="{{ $participant->id }}"
                         >
-                            {{ $participant->test_status }}
-                        </td>
-
-                        <td class="px-4 py-2">
-                            {{ $this->dateService->getFormattedSingleTimes($participant->actual_start_test) }}
-                        </td>
-
-                        <td class="px-4 py-2">
-                            {{ $this->dateService->getFormattedSingleTimes($participant->actual_end_test) }}
-                        </td>
-
-                        <td
-                            @class([
-                                'flex cursor-not-allowed px-4 py-2',
-                                'cursor-not-allowed' => $participant->test_status !== 'Selesai',
-                                'cursor-pointer' => $participant->test_status === 'Selesai',
-                            ])
-                        >
-                            <x-buttons.primary-button
-                                type="button"
-                                wire:click="redirectToResults('{{ $participant->user_test_id }}')"
-                                disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
-                                class="text-white' block w-[60px] bg-soft-blue py-2 text-[14px]"
+                            <td class="px-4 py-4">{{ $participant->voucher_code }}</td>
+                            <td class="px-4 py-2">
+                                {{ $participant->name }}
+                            </td>
+                            <td class="px-4 py-2">{{ $participant->email }}</td>
+                            <td
+                                @class([
+                                    'text-[#14B8A6]' => $participant->test_status == 'Aktif',
+                                    'text-soft-red' => $participant->test_status == 'Kadaluarsa',
+                                    'text-blue-ui' => $participant->test_status == 'Selesai',
+                                ])
                             >
-                                <x-icon-test-result class="m-auto h-5 w-5" />
-                            </x-buttons.primary-button>
-                        </td>
-                    </tr>
-                @endforeach
+                                {{ $participant->test_status }}
+                            </td>
 
-                @if (empty($this->list_of_participants))
-                    <tr>
-                        <td colspan="6" class="py-4 text-center text-black-ui">Peserta tidak ditemukan.</td>
-                    </tr>
-                @endif
-            </x-tables.table-body>
-        </table>
+                            <td class="px-4 py-2">
+                                {{ $this->dateService->getFormattedSingleTimes($participant->actual_start_test) }}
+                            </td>
+
+                            <td class="px-4 py-2">
+                                {{ $this->dateService->getFormattedSingleTimes($participant->actual_end_test) }}
+                            </td>
+
+                            <td
+                                @class([
+                                    'flex cursor-not-allowed px-4 py-2',
+                                    'cursor-not-allowed' => $participant->test_status !== 'Selesai',
+                                    'cursor-pointer' => $participant->test_status === 'Selesai',
+                                ])
+                            >
+                                <x-buttons.primary-button
+                                    type="button"
+                                    wire:click="redirectToResults('{{ $participant->user_test_id }}')"
+                                    disabled="{{$participant->test_status !== 'Selesai' ? true: false }}"
+                                    class="text-white' block w-[60px] bg-soft-blue py-2 text-[14px]"
+                                >
+                                    <x-icon-test-result class="m-auto h-5 w-5" />
+                                </x-buttons.primary-button>
+                            </td>
+                        </tr>
+                    @endforeach
+
+                    @if (empty($this->list_of_participants))
+                        <tr>
+                            <td colspan="6" class="py-4 text-center text-black-ui">Peserta tidak ditemukan.</td>
+                        </tr>
+                    @endif
+                </x-tables.table-body>
+            </table>
+        </div>
 
         <livewire:components.pagination
             :current-page="$this->currentPage"

@@ -427,7 +427,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-10 overflow-y-auto pl-8 pr-8">
+<div class="flex w-full flex-col gap-y-10 pl-8 pr-8">
     <hgroup>
         <h2 class="py-8 font-quicksand text-3xl font-bold">Akses</h2>
         <div class="flex items-center justify-center">
@@ -459,7 +459,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </x-buttons.primary-button>
                 </div>
 
-                <div x-data="{ selected_staff: @entangle('selected_staff') }">
+                <div x-data="{ selected_staff: @entangle('selected_staff') }" class="overflow-auto">
                     <table class="min-w-full text-[15px]">
                         <x-tables.table-header>
                             <th class="px-5 py-4 text-left text-base font-medium capitalize text-gray-500">
@@ -488,7 +488,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </th>
                             <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
                             <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
-                            <th class="min-w-[250px] pl-4 text-start text-sm font-medium">Jabatan</th>
+                            <th class="min-w-[150px] pl-4 text-start text-sm font-medium">Jabatan</th>
                             <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
                         </x-tables.table-header>
 
