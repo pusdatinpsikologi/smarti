@@ -8,12 +8,14 @@ use Illuminate\Support\Facades\Auth;
 class TestMonitoringService
 {
     private $userService;
+    private $userPermissionService;
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
-        $this->userService = new UserPermissionsService();
+        $this->userService = new UserService();
+        $this->userPermissionService = new UserPermissionsService();
     }
 
     public function getCompanyId($purchase_test)
@@ -295,9 +297,9 @@ class TestMonitoringService
 
     public function getPurchasedTestById($id, $offset, $page, $query_params = null)
     {
-        $isB2BUser = $this->userService->checkUserRole(['B2B Admin', 'B2B User']);
-        $isPsychologyUIUser = $this->userService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
-        $isPractitioner = $this->userService->checkUserRole('Practitioner');
+        $isB2BUser = $this->userPermissionService->checkUserRole(['B2B Admin', 'B2B User']);
+        $isPsychologyUIUser = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
+        $isPractitioner = $this->userPermissionService->checkUserRole('Practitioner');
 
         if ($isB2BUser || $isPractitioner) {
             return $this->getPurchasedTestByIdForCompanies($id, $offset, $page, $query_params);
@@ -306,5 +308,70 @@ class TestMonitoringService
         if ($isPsychologyUIUser) {
             return $this->getPurchasedTestByIdForPsychologyUI($id, $offset, $page, $query_params);
         }
+    }
+
+    public function getPurchasedTestUsertAtCompany($staff_id, $page, $offset, $query_params = null)
+    {
+        $purchased_test_query = PurchasedTest::with('users')
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
+            ->whereHas('users', function ($query) use ($staff_id) {
+                $query->where('users.app_id', $staff_id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($offset, ['*'], 'page', $page);
+
+
+        $staff_metadata = collect($purchased_test_query->items())->map(function ($purchased_test) use ($staff_id) {
+            return $purchased_test->users->filter(function ($user) use ($staff_id) {
+                return $user->app_id == $staff_id;
+            })->values()->first();
+        })->first();
+
+        function getTestStatus($purchased_test)
+        {
+            if ($purchased_test->users->pluck('pivot.status')->first() == 'done') {
+                return 'Selesai';
+            }
+
+            if ($purchased_test->users->pluck('pivot.status')->first() == 'available' || $purchased_test->users->pluck('pivot.status')->first() == 'available on condition') {
+                return 'Aktif';
+            }
+
+            if ($purchased_test->users->pluck('pivot.status')->first() == 'expired') {
+                return 'Kadaluarsa';
+            }
+        }
+
+        $purchased_test_staff =  (object) [
+            'staff' => (object) [
+                'id' => $staff_metadata->app_id,
+                'name' => $staff_metadata->name,
+                'gender' => $staff_metadata->gender,
+                'age' => $this->userService->getParticipantAge($staff_metadata->birthdate),
+            ],
+            'lists'  => array_map(function ($purchased_test) {
+                return (object) [
+                    'id' => $purchased_test->app_id,
+                    'name' => $purchased_test->name,
+                    'code' => $purchased_test->code,
+                    'start_date' => $purchased_test->start_date,
+                    'end_date' => $purchased_test->end_date,
+                    'shift' => $purchased_test->shift,
+                    'status' => getTestStatus($purchased_test),
+                    'voucher_code' => $purchased_test->users->pluck('pivot.voucher_code')->first(),
+                ];
+            }, $purchased_test_query->items()),
+            'item_per_page' => $purchased_test_query->perPage(),
+            'current_page' => $purchased_test_query->currentPage(),
+            'last_page' => $purchased_test_query->lastPage(),
+            'total' => $purchased_test_query->total(),
+            'previous_page_url' => $purchased_test_query->previousPageUrl(),
+            'next_page_url' => $purchased_test_query->nextPageUrl(),
+        ];
+
+
+        return $purchased_test_staff;
     }
 }

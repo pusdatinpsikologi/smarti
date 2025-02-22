@@ -17,15 +17,19 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_staff;
     public $staffs;
     public $staffs_keys;
+    public $participant_tests = [];
 
-    public $itemsPerPage = 5; // Jumlah item per halaman
-    public $currentPage = 1; // Halaman yang sedang aktif
+    public $itemsPerPage = 5;
+    public $currentPage = 1;
 
-    public $itemsPerPageForCard = 5; // Jumlah item per halaman
-    public $currentPageForCard = 5; // Jumlah item per halaman
+    public $participant_offset = 5;
+    public $participant_page = 1;
 
-    public $filter_number = [5, 10, 15, 20, 30, 50];
+    public $filter_number = [];
     public $selected_filter_number;
+
+    public $filter_number_participant = [];
+    public $selected_filter_number_participant;
 
     public array $breadcrumbs = [];
 
@@ -45,6 +49,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = $id;
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
+        $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany($this->company_id);
 
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
         $this->selected_staff = array_fill(0, count($this->list_of_staff->users), false);
@@ -95,10 +100,49 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->filter_number_participant = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number-participant',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number-participant',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number-participant',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number-participant',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number-participant',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number-participant',
+            ],
+        ];
+
         $this->selected_filter_number = (object) [
             'id' => 5,
             'name' => '5',
             'type' => 'filter-number',
+        ];
+
+        $this->selected_filter_number_participant = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number-participant',
         ];
     }
 
@@ -111,10 +155,33 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->selected_filter_number = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-        ];
+        if ($selectbox_id === 'filter-number') {
+            $this->selected_filter_number = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->itemsPerPage = (int) $option_id;
+            $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->company_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+            );
+        }
+
+        if ($selectbox_id === 'filter-number-participant') {
+            $this->selected_filter_number_participant = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->participant_offset = (int) $option_id;
+            $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
+                $this->company_id,
+                $this->participant_page,
+                $this->participant_offset,
+            );
+        }
     }
 
     public function selectAllStaff()
@@ -136,25 +203,45 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('search something')]
     public function searchCompany(string $query)
     {
-        $this->list_of_companies = $this->companyService->searchCompany($query);
-    }
-
-    public function getStaffsKeys()
-    {
-        if (empty($this->staffs)) {
-            return [];
+        if (! $this->showModalListStaff) {
+            $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->company_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+                $query,
+            );
         }
 
-        foreach (array_keys((array) $this->staffs[0]) as $staffKey) {
-            $this->staffs_keys[] = $staffKey;
+        if ($this->showModalListStaff) {
+            $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
+                $this->company_id,
+                $this->participant_page,
+                $this->participant_offset,
+                $query,
+            );
         }
     }
 
     #[On('paginate item')]
     public function setPage($page)
     {
-        // Mengubah halaman saat ini
-        $this->currentPage = $this->list_of_psychology_ui->current_page;
+        if (! $this->showModalListStaff) {
+            $this->currentPage = $page;
+            $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany(
+                $this->company_id,
+                $this->currentPage,
+                $this->itemsPerPage,
+            );
+        }
+
+        if ($this->showModalListStaff) {
+            $this->participant_page = $page;
+            $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
+                $this->company_id,
+                $this->participant_page,
+                $this->participant_offset,
+            );
+        }
     }
 
     #[On('back to previous page')]
@@ -167,12 +254,48 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('access/company/{id}/staff/{staff_id}/edit', [$this->company_id, $id], navigate: true);
     }
+
+    public function goToStaffTestPage($id)
+    {
+        $this->redirectRoute(
+            'access/company/{id}/staff/{staff_id}/list-test',
+            [$this->company_id, $id],
+            navigate: true,
+        );
+    }
 }; ?>
 
 <div class="flex h-screen flex-col gap-[30px] p-8" x-data="{ showModalListStaff: @entangle('showModalListStaff') }">
     <div>
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h2 class="mt-2.5 font-quicksand text-3xl font-bold">{{ $company->name }}</h2>
+    </div>
+
+    <div x-data="{ isDropdownOpen: false }" class="flex justify-between">
+        <div class="flex gap-2">
+            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.selectbox
+                :data_source="$filter_number"
+                :selected_option="$selected_filter_number->name"
+            />
+        </div>
+
+        @if (! empty($this->list_of_staff->users))
+            <div class="flex gap-2">
+                <x-buttons.primary-button
+                    x-on:click="showModalListStaff = true"
+                    class="transition-300 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    Lihat Peserta
+                </x-buttons.primary-button>
+                <x-buttons.primary-button
+                    wire:click="redirectToAddStaffPage"
+                    class="transition-300 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    Tambah Staff
+                </x-buttons.primary-button>
+            </div>
+        @endif
     </div>
 
     @if (empty($list_of_staff->users))
@@ -194,26 +317,6 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if (! empty($list_of_staff->users))
-        <div x-data="{ isDropdownOpen: false }" class="flex justify-between">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-            <livewire:components.selectbox
-                :data_source="$filter_number"
-                :selected_option="$selected_filter_number->name"
-            />
-            <x-buttons.primary-button
-                x-on:click="showModalListStaff = true"
-                class="transition-300 ml-auto bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
-            >
-                Lihat Peserta
-            </x-buttons.primary-button>
-            <x-buttons.primary-button
-                wire:click="redirectToAddStaffPage"
-                class="transition-300 ml-4 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
-            >
-                Tambah Pengguna
-            </x-buttons.primary-button>
-        </div>
-
         <div class="overflow-auto">
             <table class="w-full text-[15px]" x-data="{ selected_staff: @entangle('selected_staff') }">
                 <x-tables.table-header>
@@ -310,50 +413,95 @@ new #[Layout('layouts.app')] class extends Component {
         x-show="showModalListStaff"
     >
         <fieldset
-            class="w-full max-w-5xl space-y-4 rounded-[20px] bg-white p-10 shadow"
+            class="w-full space-y-4 rounded-[20px] bg-white p-5 shadow"
             x-on:click.away="showModalListStaff = false"
         >
-            <h4 class="font-quicksand text-2xl font-bold text-gray-800">List Peserta</h4>
-            <table class="w-full">
-                <x-tables.table-header
-                    :classNames="[
-                        'thead' => 'min-w-fit',
-                        'tr' => 'flex flex-row',
-                    ]"
-                >
-                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Nama</th>
-                    <th class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">Email</th>
-                    <th class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
-                        Jenis Kelamin
-                    </th>
-                    <th class="line-clamp-1 min-w-24 max-w-24 whitespace-nowrap text-nowrap p-4 text-right">Usia</th>
-                    <th class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-right">
-                        Pendidikan
-                    </th>
-                </x-tables.table-header>
+            <div class="flex justify-between">
+                <h4 class="font-quicksand text-2xl font-bold text-gray-800">List Peserta</h4>
 
-                <x-tables.table-body>
-                    @foreach ($list_of_staff->users as $key => $staff)
-                        <tr class="flex flex-row items-center border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
-                            <td class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">
-                                {{ $staff->name ?? 'N/A' }}
-                            </td>
-                            <td class="line-clamp-1 flex-1 whitespace-nowrap text-nowrap p-4 text-left">
-                                {{ $staff->email ?? 'N/A' }}
-                            </td>
-                            <td class="line-clamp-1 min-w-48 max-w-48 whitespace-nowrap text-nowrap p-4 text-center">
-                                {{ $staff->gender ?? 'N/A' }}
-                            </td>
-                            <td class="line-clamp-1 min-w-24 max-w-24 whitespace-nowrap text-nowrap p-4 text-right">
-                                {{ $staff->age ?? 'N/A' }}
-                            </td>
-                            <td class="line-clamp-1 min-w-32 max-w-32 whitespace-nowrap text-nowrap p-4 text-right">
-                                {{ $staff->education ?? 'N/A' }}
-                            </td>
-                        </tr>
-                    @endforeach
-                </x-tables.table-body>
-            </table>
+                <div class="flex gap-2">
+                    <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
+                    <livewire:components.selectbox
+                        :data_source="$filter_number_participant"
+                        :selected_option="$selected_filter_number_participant->name"
+                    />
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <x-tables.table-header
+                        :classNames="[
+                            'thead' => 'min-w-fit',
+                            'tr' => 'flex flex-row',
+                        ]"
+                    >
+                        <th
+                            class="max-w[250px] w-[250px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
+                        >
+                            Nama Peserta
+                        </th>
+                        <th
+                            class="max-w[240px] w-[240px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
+                        >
+                            Email
+                        </th>
+                        <th
+                            class="max-w[150px] w-[150px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
+                        >
+                            Jenis Kelamin
+                        </th>
+                        <th
+                            class="max-w[100px] w-[100px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
+                        >
+                            Usia
+                        </th>
+                        <th
+                            class="max-w[200px] w-[200px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
+                        >
+                            Pendidikan
+                        </th>
+                    </x-tables.table-header>
+
+                    <x-tables.table-body>
+                        @if (empty($this->participant_tests->lists))
+                            <tr>
+                                <td colspan="6" class="py-4 text-center text-secondary-gray">
+                                    {{ __('Peserta tidak ditemukan') }}
+                                </td>
+                            </tr>
+                        @endif
+
+                        @foreach ($this->participant_tests->lists as $key => $staff)
+                            <tr
+                                wire:click="goToStaffTestPage('{{ $staff->id }}')"
+                                class="flex cursor-pointer flex-row items-center border-b bg-[#F7FBFF] text-sm text-[#1F2937] even:bg-white hover:bg-gray-50"
+                            >
+                                <td class="max-w[250px] w-[250px] truncate whitespace-nowrap text-nowrap p-4 text-left">
+                                    {{ $staff->name ?? 'N/A' }}
+                                </td>
+                                <td class="max-w[240px] w-[240px] truncate whitespace-nowrap text-nowrap p-4 text-left">
+                                    {{ $staff->email ?? 'N/A' }}
+                                </td>
+                                <td class="max-w[150px] w-[150px] truncate whitespace-nowrap text-nowrap p-4 text-left">
+                                    {{ $staff->gender ?? 'N/A' }}
+                                </td>
+                                <td class="max-w[100px] w-[100px] truncate whitespace-nowrap text-nowrap p-4 text-left">
+                                    {{ $staff->age ?? 'N/A' }}
+                                </td>
+                                <td class="max-w[200px] w-[200px] truncate whitespace-nowrap text-nowrap p-4 text-left">
+                                    {{ $staff->education ?? 'N/A' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </x-tables.table-body>
+                </table>
+            </div>
+
+            <livewire:components.pagination
+                :total-page="$this->participant_tests->total"
+                :current-page="$this->participant_page"
+                :items-per-page="$this->participant_offset"
+            />
         </fieldset>
     </article>
     <livewire:components.chat-drawer />

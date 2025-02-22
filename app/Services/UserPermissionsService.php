@@ -16,10 +16,12 @@ use Spatie\Permission\Models\Role;
 class UserPermissionsService
 {
     private $randomizeService;
+    private $userService;
 
     public function __construct()
     {
         $this->randomizeService = new RandomizeService();
+        $this->userService = new UserService();
     }
 
     public function assignRoleToB2BAdmin(string $app_id)
@@ -180,6 +182,9 @@ class UserPermissionsService
         $user_with_their_roles_query = Company::whereCuid($app_id)
             ->firstOrFail()
             ->users()
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->where('name', 'like', '%' . $query_params . '%');
+            })
             ->with('roles')
             ->where('name', 'like', '%' . $query_params . '%')
             ->orderBy('created_at', 'desc')
@@ -209,6 +214,42 @@ class UserPermissionsService
         ];
 
         return $list_of_staff;
+    }
+
+    public function getListOfParticipantInCompany(string $company_id,  $page = null,  $offset = null, $query_params = null)
+    {
+        $list_participant = User::with(['companies', 'purchasedTests'])
+            ->when($query_params, function ($query) use ($query_params) {
+                $query->whereLike('name', '%' . $query_params . '%');
+            })
+            ->whereHas('companies', function ($query) use ($company_id) {
+                $query->where('app_id', $company_id);
+            })
+            ->whereHas('purchasedTests')
+            ->orderBy('created_at', 'desc')
+            ->paginate($offset, ['*'], 'page', $page);
+
+
+        $participants = array_map(function ($participant) {
+            return (object) [
+                'id' => $participant->app_id,
+                'name' => $participant->name,
+                'email' => $participant->email,
+                'gender' => $participant->gender,
+                'age' => $this->userService->getParticipantAge($participant->birthdate),
+                'education' => $participant->education,
+            ];
+        }, $list_participant->all());
+
+        $list_of_participant = (object) [
+            'lists' => $participants,
+            'item_per_page' => $list_participant->perPage(),
+            'current_page' => $list_participant->currentPage(),
+            'last_page' => $list_participant->lastPage(),
+            'total' => $list_participant->total(),
+        ];
+
+        return $list_of_participant;
     }
 
     public function setRoleToSingleStaff(string $company_id, CreateUserRole $formData): User

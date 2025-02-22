@@ -286,6 +286,10 @@ Route::middleware('auth')->group(function () {
         Volt::route('access/company/{id}/staff-list', 'pages.panel.management.access.company.staff-list')->name(
             'access/company/{id}/staff-list'
         );
+
+        Volt::route('access/company/{id}/staff/{staff_id}/list-test', 'pages.panel.management.access.company.staff-test')->name(
+            'access/company/{id}/staff/{staff_id}/list-test'
+        );
     });
 
     Route::middleware('permission:view-projects')->group(function () {
