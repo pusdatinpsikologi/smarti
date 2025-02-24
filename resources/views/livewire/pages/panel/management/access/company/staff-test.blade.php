@@ -187,8 +187,6 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </blockquote>
 
-        <hr class="col-span-12" />
-
         <div class="col-span-12">
             <hgroup
                 x-data="{ isDropdownOpen: false }"
@@ -236,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     @class([
                                         'w-[90px] max-w-[90px]',
                                         'text-[#14B8A6]' => $test->status == 'Aktif',
-                                        'text-soft-red' => $test->status == 'Kadaluarsa',
+                                        'text-medium-red' => $test->status == 'Kadaluarsa',
                                         'text-blue-ui' => $test->status == 'Selesai',
                                     ])
                                 >

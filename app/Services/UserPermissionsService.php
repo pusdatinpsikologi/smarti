@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTO\Users\CreateUserRole;
 use App\DTO\Users\UpdateUserRole;
 use App\Models\Company;
+use App\Models\ParticipantTest;
 use App\Models\User;
 use App\Notifications\InternalPsychologyInvitations;
 use App\Notifications\UserInvitations;
@@ -216,7 +217,7 @@ class UserPermissionsService
         return $list_of_staff;
     }
 
-    public function getListOfParticipantInCompany(string $company_id,  $page = null,  $offset = null, $query_params = null)
+    public function getListOfParticipantInCompany(string $company_id, $offset, $page, $query_params = null)
     {
         $list_participant = User::with(['companies', 'purchasedTests'])
             ->when($query_params, function ($query) use ($query_params) {
@@ -225,31 +226,58 @@ class UserPermissionsService
             ->whereHas('companies', function ($query) use ($company_id) {
                 $query->where('app_id', $company_id);
             })
+            ->whereHas('roles', function ($query) {
+                $query->where('name', 'B2B User');
+            })
             ->whereHas('purchasedTests')
             ->orderBy('created_at', 'desc')
-            ->paginate($offset, ['*'], 'page', $page);
+            ->get();
 
+        $companies = Company::whereCuid($company_id)->first();
 
-        $participants = array_map(function ($participant) {
-            return (object) [
-                'id' => $participant->app_id,
-                'name' => $participant->name,
-                'email' => $participant->email,
-                'gender' => $participant->gender,
-                'age' => $this->userService->getParticipantAge($participant->birthdate),
-                'education' => $participant->education,
-            ];
-        }, $list_participant->all());
+        $list_guest = ParticipantTest::with('purchasedTests')
+            ->whereHas('purchasedTests', function ($query) use ($companies) {
+                $query->where('company_id', $companies->id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        $list_of_participant = (object) [
-            'lists' => $participants,
-            'item_per_page' => $list_participant->perPage(),
-            'current_page' => $list_participant->currentPage(),
-            'last_page' => $list_participant->lastPage(),
-            'total' => $list_participant->total(),
+        $all_participant_collections = collect($list_participant)
+            ->merge($list_guest)
+            ->when($query_params, function ($collection) use ($query_params) {
+                return $collection->filter(function ($item) use ($query_params) {
+                    return stripos($item['name'], $query_params) !== false;
+                });
+            });
+
+        $paginated_all_participant = $all_participant_collections->customPaginate(
+            $all_participant_collections,
+            $page,
+            $offset,
+        );
+
+        $all_participants = collect($paginated_all_participant->items())
+            ->transform(
+                fn($participant) => (object) [
+                    'id' => $participant->app_id,
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'gender' => $participant->gender,
+                    'age' => $this->userService->getParticipantAge($participant->birthdate),
+                    'education' => $participant->education,
+                ]
+            )
+            ->all();
+
+        return (object) [
+            'lists' => $all_participants,
+            'item_per_page' => $paginated_all_participant->perPage(),
+            'current_page' => $paginated_all_participant->currentPage(),
+            'last_page' => $paginated_all_participant->lastPage(),
+            'total' => $paginated_all_participant->total(),
+            'previous_page_url' => $paginated_all_participant->previousPageUrl(),
+            'next_page_url' => $paginated_all_participant->nextPageUrl(),
         ];
-
-        return $list_of_participant;
     }
 
     public function setRoleToSingleStaff(string $company_id, CreateUserRole $formData): User

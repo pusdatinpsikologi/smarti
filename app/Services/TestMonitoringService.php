@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ParticipantTest;
 use App\Models\PurchasedTest;
 use Illuminate\Support\Facades\Auth;
 
@@ -312,39 +313,68 @@ class TestMonitoringService
         }
     }
 
+    function getTestStatusUser($purchased_test, $user_metadata)
+    {
+        $test_status = $purchased_test->users->where('id', $user_metadata->id)->first()->pivot->status;
+
+        if ($test_status == 'done') {
+            return 'Selesai';
+        }
+
+        if ($test_status == 'available' || $test_status == 'available on condition') {
+            return 'Aktif';
+        }
+
+        if ($test_status == 'expired') {
+            return 'Kadaluarsa';
+        }
+    }
+
+    function getTestStatusParticipant($purchased_test, $guest_metadata)
+    {
+        $test_status = $purchased_test->participantTests->where('id', $guest_metadata->id)->first()->pivot->status;
+        if ($test_status == 'done') {
+            return 'Selesai';
+        }
+
+        if ($test_status == 'available' || $test_status == 'available on condition') {
+            return 'Aktif';
+        }
+
+        if ($test_status == 'expired') {
+            return 'Kadaluarsa';
+        }
+    }
+
     public function getPurchasedTestUsertAtCompany($staff_id, $page, $offset, $query_params = null)
     {
-        $purchased_test_query = PurchasedTest::with('users')
+        $purchased_test_query = PurchasedTest::with(['users', 'participantTests'])
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
             ->whereHas('users', function ($query) use ($staff_id) {
                 $query->where('users.app_id', $staff_id);
             })
+            ->orWhereHas('participantTests', function ($query) use ($staff_id) {
+                $participant = ParticipantTest::whereCuid($staff_id)->first();
+                $query->where('participant_test_id', $participant?->id);
+            })
             ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', $page);
 
-
-        $staff_metadata = collect($purchased_test_query->items())->map(function ($purchased_test) use ($staff_id) {
+        $user_metadata = collect($purchased_test_query->items())->map(function ($purchased_test) use ($staff_id) {
             return $purchased_test->users->filter(function ($user) use ($staff_id) {
                 return $user->app_id == $staff_id;
             })->values()->first();
         })->first();
 
-        function getTestStatus($purchased_test)
-        {
-            if ($purchased_test->users->pluck('pivot.status')->first() == 'done') {
-                return 'Selesai';
-            }
+        $guest_metadata = collect($purchased_test_query->items())->map(function ($purchased_test) use ($staff_id) {
+            return $purchased_test->participantTests->filter(function ($user) use ($staff_id) {
+                return $user->app_id == $staff_id;
+            })->values()->first();
+        })->first();
 
-            if ($purchased_test->users->pluck('pivot.status')->first() == 'available' || $purchased_test->users->pluck('pivot.status')->first() == 'available on condition') {
-                return 'Aktif';
-            }
-
-            if ($purchased_test->users->pluck('pivot.status')->first() == 'expired') {
-                return 'Kadaluarsa';
-            }
-        }
+        $staff_metadata = $user_metadata ?? $guest_metadata;
 
         $purchased_test_staff =  (object) [
             'staff' => (object) [
@@ -353,7 +383,7 @@ class TestMonitoringService
                 'gender' => $staff_metadata->gender,
                 'age' => $this->userService->getParticipantAge($staff_metadata->birthdate),
             ],
-            'lists'  => array_map(function ($purchased_test) {
+            'lists' => array_map(function ($purchased_test) use ($user_metadata, $guest_metadata) {
                 return (object) [
                     'id' => $purchased_test->app_id,
                     'name' => $purchased_test->name,
@@ -361,8 +391,8 @@ class TestMonitoringService
                     'start_date' => $purchased_test->start_date,
                     'end_date' => $purchased_test->end_date,
                     'shift' => $purchased_test->shift,
-                    'status' => getTestStatus($purchased_test),
-                    'voucher_code' => $purchased_test->users->pluck('pivot.voucher_code')->first(),
+                    'status' => $user_metadata === null ? $this->getTestStatusParticipant($purchased_test, $guest_metadata) : $this->getTestStatusUser($purchased_test, $user_metadata),
+                    'voucher_code' => $user_metadata === null ? $purchased_test->participantTests->where('id', $guest_metadata->id)->first()->pivot->voucher_code : $purchased_test->users->where('id', $user_metadata->id)->first()->pivot->voucher_code,
                 ];
             }, $purchased_test_query->items()),
             'item_per_page' => $purchased_test_query->perPage(),

@@ -49,7 +49,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->company_id = $id;
         $this->list_of_staff = $this->userPermissionsService->getListOfStaffInCompany($this->company_id);
-        $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany($this->company_id);
+        $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
+            $this->company_id,
+            $this->participant_offset,
+            $this->participant_page,
+        );
 
         $this->company = $this->companyService->getRegisteredCompanyById($this->company_id);
         $this->selected_staff = array_fill(0, count($this->list_of_staff->users), false);
@@ -178,8 +182,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_offset = (int) $option_id;
             $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
                 $this->company_id,
-                $this->participant_page,
                 $this->participant_offset,
+                $this->participant_page,
             );
         }
     }
@@ -215,8 +219,8 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->showModalListStaff) {
             $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
                 $this->company_id,
-                $this->participant_page,
                 $this->participant_offset,
+                $this->participant_page,
                 $query,
             );
         }
@@ -238,8 +242,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_page = $page;
             $this->participant_tests = $this->userPermissionsService->getListOfParticipantInCompany(
                 $this->company_id,
-                $this->participant_page,
                 $this->participant_offset,
+                $this->participant_page,
             );
         }
     }
