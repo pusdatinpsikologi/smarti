@@ -307,7 +307,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 @class([
                                     'text-[#14B8A6]' => $participant->test_status == 'Aktif',
-                                    'text-soft-red' => $participant->test_status == 'Kadaluarsa',
+                                    'text-medium-red' => $participant->test_status == 'Kadaluarsa',
                                     'text-blue-ui' => $participant->test_status == 'Selesai',
                                 ])
                             >

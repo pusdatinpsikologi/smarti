@@ -5,7 +5,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use App\Services\MyTestForGuestService;
 
-new #[Layout('layouts.guest')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     private $testServicesForGuest;
 
     #[Locked]

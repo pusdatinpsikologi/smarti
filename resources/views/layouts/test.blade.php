@@ -17,7 +17,8 @@
 
     <body class="bg-soft-blue-ui font-inter antialiased">
         <div class="dark:bg-gray-900">
-            <div class="flex flex-1 gap-4">
+            <div class="relative flex flex-1 gap-4">
+                <x-icon-smarti-watermark class="absolute bottom-0 left-0 top-0 z-10 h-screen" />
                 <div class="w-full">
                     {{ $slot }}
                 </div>

@@ -64,12 +64,14 @@ class MyTestServices
     {
         $user_id = Auth::user()->id;
 
+        $test_status_array = $testStatus === 'available on condition' ? ['available', 'available_on_condition'] : ['done', 'expired'];
+
         $test = PurchasedTest::with(['users', 'testPackages', 'scheduledTests.users'])
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
-            ->whereHas('users', function ($query) use ($user_id, $testStatus) {
-                $query->where('user_id', $user_id)->where('status', $testStatus);
+            ->whereHas('users', function ($query) use ($user_id, $test_status_array) {
+                $query->where('user_id', $user_id)->whereIn('status', $test_status_array);
             })
             ->orderBy('created_at', 'desc')
             ->get();

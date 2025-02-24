@@ -58,7 +58,9 @@ class TestMonitoringService
             ->whereHas('users.roles', function ($query) {
                 $query->whereIn('name', [
                     'B2C',
-                    'B2B User'
+                    'B2B User',
+                    'B2B Admin',
+                    'Practitioner',
                 ]);
             })
             ->when($query_params, function ($query) use ($query_params) {
