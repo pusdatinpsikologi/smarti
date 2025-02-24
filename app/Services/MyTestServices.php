@@ -64,7 +64,7 @@ class MyTestServices
     {
         $user_id = Auth::user()->id;
 
-        $test_status_array = $testStatus === 'available on condition' ? ['available', 'available_on_condition'] : ['done', 'expired'];
+        $test_status_array = $testStatus === 'available on condition' ? ['available', 'available on condition'] : ['done', 'expired'];
 
         $test = PurchasedTest::with(['users', 'testPackages', 'scheduledTests.users'])
             ->when($query_params, function ($query) use ($query_params) {

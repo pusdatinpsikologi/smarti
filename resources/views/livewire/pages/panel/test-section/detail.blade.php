@@ -257,7 +257,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        if ($this->test->status === 'done') {
+        if ($this->test->status === 'done' || $this->test->status === 'expired') {
             $this->redirectRoute('my-test', ['t' => 'done'], navigate: true);
         } else {
             $this->redirectIntended('/my-test', navigate: true);
@@ -345,6 +345,16 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-icon-test-checklist class="m-auto" />
                 </x-badge>
             @endif
+
+            @if ($this->test->status === 'expired')
+                <x-badge
+                    name="{{__('Tes tidak dilakukan')}}"
+                    class="border-none bg-soft-red py-1 pl-2 pr-3 text-sm text-medium-red"
+                    isUseIcon
+                >
+                    <x-icon-cross-red class="m-auto" />
+                </x-badge>
+            @endif
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             Petunjuk Umum
@@ -353,18 +363,32 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-technical-implementation class="text-justify" />
 
-        @if ($this->test->status !== 'done')
+        @if ($this->test->status === 'available' || $this->test->status === 'available on condition')
             <div>
                 <span class="text-secondary-gray">Selamat Mengerjakan!</span>
             </div>
         @endif
 
-        <x-buttons.primary-button
-            wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
-            class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
-        >
-            {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
-        </x-buttons.primary-button>
+        <div class="flex gap-2">
+            @if ($this->test->status === 'expired' || $this->test->status === 'done')
+                <x-buttons.primary-button
+                    type="button"
+                    wire:click="backToPreviousPage"
+                    class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ __('Kembali') }}
+                </x-buttons.primary-button>
+            @endif
+
+            @if ($this->test->status !== 'expired')
+                <x-buttons.primary-button
+                    wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
+                    class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
+                </x-buttons.primary-button>
+            @endif
+        </div>
     </article>
 
     <livewire:components.chat-drawer />

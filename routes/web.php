@@ -145,7 +145,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:view-my-test')->group(function () {
-        Volt::route('my-test', 'pages.panel.test-section.my-test')->name('my-test');
+        Volt::route('my-test', 'pages.panel.test-section.my-test')
+            ->name('my-test')
+            ->middleware('expired-test-for-participant');
 
         Volt::route('my-test/{id}/detail', 'pages.panel.test-section.detail')->name('my-test/{id}/detail');
 
@@ -194,7 +196,7 @@ Route::middleware('auth')->group(function () {
 
         Volt::route('monitoring/{id}/detail', 'pages.panel.monitoring.detail')
             ->name('monitoring/{id}/detail')
-            ->middleware('permission:view-monitoring-test');
+            ->middleware(['permission:view-monitoring-test', 'expired-test-for-admin']);
 
         Volt::route('monitoring/{id}/detail/{testId}/results', 'pages.panel.monitoring.test-results')
             ->name('monitoring/{id}/detail/{testId}/results')

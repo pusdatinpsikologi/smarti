@@ -1270,6 +1270,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     wire:loading.attr="disabled"
                     type="submit"
+                    wire:target="addSelectedParticipantCandidate"
                     disabled="{{ array_filter($this->selectedParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
                     class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >

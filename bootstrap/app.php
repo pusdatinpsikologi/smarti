@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CheckB2BAdmin;
+use App\Http\Middleware\CheckExpiredTestForAdmin;
+use App\Http\Middleware\CheckExpiredTestForParticipant;
 use App\Http\Middleware\CheckIfUserLoggedIn;
 use App\Http\Middleware\CheckInvitedUser;
 use App\Http\Middleware\CheckParticipantVoucherStatus;
@@ -28,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'subtest-status' => CheckSubtestStatus::class,
             'subtest-on-progress' => CheckSubtestIdOnProgress::class,
             'voucher-status' => CheckParticipantVoucherStatus::class,
+            'expired-test-for-participant' => CheckExpiredTestForParticipant::class,
+            'expired-test-for-admin' => CheckExpiredTestForAdmin::class,
         ]);
         $middleware->validateCsrfTokens(
             except: ['/api/payment-callback', 'https://online.psikologi.ui.ac.id/api/payment-callback']

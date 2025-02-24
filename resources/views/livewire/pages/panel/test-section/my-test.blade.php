@@ -221,8 +221,19 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <div class="h-[1px] w-full bg-gray-200"></div>
 
-                                    @if ($test->status === 'done')
-                                        <div class="flex gap-[10px]">
+                                    @if ($test->status === 'available' || $test->status === 'available on condition')
+                                        <x-buttons.primary-button
+                                            type="button"
+                                            :disabled="false"
+                                            wire:click="goToTestDetail('{{ $test->id }}')"
+                                            class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                                        >
+                                            Mulai Test
+                                        </x-buttons.primary-button>
+                                    @endif
+
+                                    <div class="flex gap-[10px]">
+                                        @if ($test->status == 'expired' || $test->status == 'done')
                                             <x-buttons.primary-button
                                                 type="button"
                                                 :disabled="false"
@@ -231,6 +242,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             >
                                                 {{ __('Detil Tes') }}
                                             </x-buttons.primary-button>
+                                        @endif
+
+                                        @if ($test->status === 'done' && $test->status !== 'expired')
                                             <x-buttons.primary-button
                                                 type="button"
                                                 disabled="{{$test->feedback_status == 'reviewed'}}"
@@ -243,17 +257,8 @@ new #[Layout('layouts.app')] class extends Component {
                                             >
                                                 {{ __('Berikan  Tanggapan') }}
                                             </x-buttons.primary-button>
-                                        </div>
-                                    @else
-                                        <x-buttons.primary-button
-                                            type="button"
-                                            :disabled="false"
-                                            wire:click="goToTestDetail('{{ $test->id }}')"
-                                            class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                                        >
-                                            Mulai Test
-                                        </x-buttons.primary-button>
-                                    @endif
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
