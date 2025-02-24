@@ -388,6 +388,8 @@ class UserPermissionsService
                 ->first();
 
             $staff->roles()->detach();
+            $staff->email = '';
+            $staff->save();
             $staff->delete();
         }
 

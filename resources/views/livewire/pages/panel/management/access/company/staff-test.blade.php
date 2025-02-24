@@ -206,11 +206,20 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="overflow-x-auto">
                 <table class="min-w-full max-w-full text-[15px] font-medium">
                     <x-tables.table-header>
-                        <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">No Ujian</th>
-                        <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">Nama Tes</th>
-                        <th class="min-w-[100px] text-start font-medium text-secondary-gray">Status Tes</th>
-                        <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Jadwal</th>
-                        <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Waktu Tes</th>
+                        <th class="w-[90px] max-w-[90px] py-4 pl-5 text-start font-medium text-secondary-gray">
+                            No Ujian
+                        </th>
+                        <th class="w-[100px] max-w-[100px] py-4 pl-5 text-start font-medium text-secondary-gray">
+                            Kode Tes
+                        </th>
+                        <th class="w-[150px] max-w-[150px] py-4 pl-5 text-start font-medium text-secondary-gray">
+                            Nama Tes
+                        </th>
+                        <th class="w-[90px] max-w-[90px] text-start font-medium text-secondary-gray">Status Tes</th>
+                        <th class="w-[100px] max-w-[100px] pl-4 text-start font-medium text-secondary-gray">Jadwal</th>
+                        <th class="w-[100px] max-w-[100px] pl-4 text-start font-medium text-secondary-gray">
+                            Waktu Tes
+                        </th>
                     </x-tables.table-header>
 
                     <x-tables.table-body>
@@ -219,11 +228,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
                                 wire:key="{{ $test->id }}"
                             >
-                                <td class="px-4 py-4">{{ $test->voucher_code }}</td>
-                                <td class="px-4 py-4">{{ $test->name }}</td>
+                                <td class="w-[90px] max-w-[90px] px-4 py-4">{{ $test->voucher_code }}</td>
+                                <td class="w-[100px] max-w-[100px] px-4 py-4">{{ $test->code }}</td>
+                                <td class="w-[150px] max-w-[150px] truncate px-4 py-4">{{ $test->name }}</td>
 
                                 <td
                                     @class([
+                                        'w-[90px] max-w-[90px]',
                                         'text-[#14B8A6]' => $test->status == 'Aktif',
                                         'text-soft-red' => $test->status == 'Kadaluarsa',
                                         'text-blue-ui' => $test->status == 'Selesai',
@@ -232,11 +243,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $test->status }}
                                 </td>
 
-                                <td class="px-4 py-2">
+                                <td class="w-[100px] max-w-[100px] px-4 py-2">
                                     {{ $this->dateService->getFormattedDates($test->start_date) }}
                                 </td>
 
-                                <td class="px-4 py-2">
+                                <td class="w-[100px] max-w-[100px] px-4 py-2">
                                     {{ $this->dateService->getFormattedTimes($test->start_date, $test->end_date) }}
                                 </td>
                             </tr>
