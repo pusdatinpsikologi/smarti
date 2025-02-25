@@ -2,11 +2,10 @@
 
 namespace App\Livewire\Components;
 
-use Illuminate\Support\Facades\Session;
 use Livewire\Component;
 use Livewire\Attributes\Reactive;
 
-class SelectBoxQuestions extends Component
+class SelectboxQuestions extends Component
 {
     #[Reactive]
     public $questionAt;
