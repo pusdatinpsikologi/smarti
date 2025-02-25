@@ -8,7 +8,7 @@ use App\Services\MyTestForGuestService;
 use App\Services\DateService;
 use App\DTO\Guest\UpdateParticipant;
 
-new #[Layout('layouts.guest')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     protected $testServicesForGuest;
     private $dateService;
 
@@ -110,7 +110,7 @@ new #[Layout('layouts.guest')] class extends Component {
     }
 }; ?>
 
-<div class="m-auto w-[650px] max-w-[650px]">
+<div class="mx-auto mb-4 mt-10 w-[650px] max-w-[650px]">
     <div class="flex flex-col gap-6">
         <div class="flex flex-col items-center justify-center gap-2">
             <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-[200px] rounded-xl" />
