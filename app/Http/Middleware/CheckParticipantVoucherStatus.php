@@ -30,6 +30,9 @@ class CheckParticipantVoucherStatus
             })
             ->first();
 
+        // update voucher status for creator purchased test.
+        $purchased_test_query->users()->updateExistingPivot($user_id, ['voucher_status' => 'expired']);
+
         $existing_participant_at_company = $purchased_test_query->users()->where('user_id', '!=', $user_id);
         $participantTests = $purchased_test_query->participantTests;
 
@@ -37,7 +40,7 @@ class CheckParticipantVoucherStatus
             foreach ($existing_participant_at_company->get() as $existing_participant) {
                 $test_is_expired =  new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($existing_participant->pivot->end_date, new DateTimeZone('Asia/Jakarta'));
 
-                if ($test_is_expired && $existing_participant->pivot->voucher_status === 'active') {
+                if ($test_is_expired && ($existing_participant->pivot->voucher_status === 'active' || $existing_participant->pivot->voucher_status === 'sent')) {
                     $existing_participant->pivot->voucher_status = 'expired';
                     $existing_participant->pivot->updated_by = Auth::user()->name;
                     $existing_participant->pivot->save();
@@ -49,7 +52,7 @@ class CheckParticipantVoucherStatus
             foreach ($participantTests as $participantTest) {
                 $test_is_expired =  new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($participantTest->pivot->end_date, new DateTimeZone('Asia/Jakarta'));
 
-                if ($test_is_expired && $participantTest->pivot->voucher_status === 'active') {
+                if ($test_is_expired && ($participantTest->pivot->voucher_status === 'active' || $participantTest->pivot->voucher_status === 'sent')) {
                     $participantTest->pivot->voucher_status = 'expired';
                     $participantTest->pivot->updated_by = Auth::user()->name;
                     $participantTest->pivot->save();
