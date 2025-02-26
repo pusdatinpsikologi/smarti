@@ -24,7 +24,7 @@
                 <div class="flex items-center">
                     <x-icon-profile-white class="h-4 w-4" />
                 </div>
-                {{ __('Profile') }}
+                {{ __('Profil') }}
             </x-navigations.sidebar-link>
         </div>
 
@@ -44,7 +44,7 @@
                     <div class="flex items-center">
                         <x-icon-stethoscope-white class="h-4 w-4" />
                     </div>
-                    {{ __('Psikotest Digital') }}
+                    {{ __('Psikotes Digital') }}
                 </x-navigations.sidebar-link>
             @endcan
 

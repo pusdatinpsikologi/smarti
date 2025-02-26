@@ -81,7 +81,7 @@
                             :disabled="false"
                             class="block min-h-10 w-[246px] bg-blue-ui py-3 text-[14px] text-white"
                         >
-                            Lihat Psikotes Digital Lainnya
+                            {{ __('Lihat Psikotes Digital Lainnya') }}
                         </x-buttons.primary-button>
                     </a>
                 </div>
@@ -94,7 +94,7 @@
                     <div class="mb-5 flex w-full items-end justify-between">
                         <div class="flex">
                             <x-icon-ticket-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                            <p class="text-sm text-[#1F2937]">Transaksi</p>
+                            <p class="text-sm text-[#1F2937]">{{ __('Transaksi') }}</p>
                         </div>
                         @if (isset($this->latest_payment_transaction->payment_detail))
                             <div wire:click="goToTransactionPage" class="cursor-pointer">
@@ -177,9 +177,9 @@
                         >
                             <x-icon-wallet />
                             <p class="mt-5 text-center text-xs text-light-grey">
-                                Anda belum memiliki
+                                {{ __('Anda belum memiliki') }}
                                 <br />
-                                Transaksi Pembelian/Pembayaran
+                                {{ __('Transaksi Pembelian/Pembayaran') }}
                             </p>
                         </div>
                     @endif
@@ -253,9 +253,9 @@
                         >
                             <x-icon-broken-card />
                             <p class="mt-5 text-center text-xs text-light-grey">
-                                Anda belum memiliki
+                                {{ __('Anda belum memiliki') }}
                                 <br />
-                                Voucher untuk didistribusikan
+                                {{ __('Voucher untuk didistribusikan') }}
                             </p>
                         </div>
                     @endif

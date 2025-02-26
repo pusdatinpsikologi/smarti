@@ -28,10 +28,10 @@ new class extends Component {
     }
 }; ?>
 
-<nav x-data="{ open: false }">
-    <div class="flex gap-2" id="damn">
-        <livewire:components.language-switcher />
+<div class="flex gap-2" id="damn">
+    <livewire:components.language-switcher />
 
+    <nav x-data="{ open: false }">
         <div class="flex h-16">
             <!-- Settings Dropdown -->
             <div class="flex-end hidden sm:ms-6 sm:flex sm:items-center">
@@ -43,21 +43,24 @@ new class extends Component {
                             <div class="flex flex-col gap-2 text-left">
                                 <div
                                     x-data="{{ json_encode(['name' => $username]) }}"
-                                    x-text="name"
                                     x-on:profile-updated.window="name = $event.detail.name"
                                     class="font-semibold"
-                                ></div>
+                                >
+                                    {{ $username }}
+                                </div>
                                 <div
                                     x-data="{{ json_encode(['email' => auth()->user()->email]) }}"
-                                    x-text="email"
                                     class="text-gray-500"
-                                ></div>
+                                >
+                                    {{ auth()->user()->email }}
+                                </div>
                             </div>
                         </button>
                     </x-slot>
 
                     <x-slot name="content">
                         <!-- Authentication -->
+
                         <button wire:click="logout" class="w-full text-start">
                             <x-navigations.dropdown-link>
                                 {{ __('Log Out') }}
@@ -94,49 +97,49 @@ new class extends Component {
                 </button>
             </div>
         </div>
-    </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="space-y-1 pb-3 pt-2">
-            <x-navigations.responsive-nav-link
-                :href="route('dashboard')"
-                :active="request()->routeIs('dashboard')"
-                wire:navigate
-            >
-                {{ __('Dashboard') }}
-            </x-navigations.responsive-nav-link>
-        </div>
+        <!-- Responsive Navigation Menu -->
+        <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+            <div class="space-y-1 pb-3 pt-2">
+                <x-navigations.responsive-nav-link
+                    :href="route('dashboard')"
+                    :active="request()->routeIs('dashboard')"
+                    wire:navigate
+                >
+                    {{ __('Dashboard') }}
+                </x-navigations.responsive-nav-link>
+            </div>
 
-        <!-- Responsive Settings Options -->
-        <div class="border-t border-gray-200 pb-1 pt-4 dark:border-gray-600">
-            <div class="px-4">
-                <div
-                    class="text-base font-medium text-gray-800 dark:text-gray-200"
-                    x-data="{{ json_encode(['name' => auth()->user()->name]) }}"
-                    x-text="name"
-                    x-on:profile-updated.window="name = $event.detail.name"
-                ></div>
-                <div class="text-sm font-medium text-gray-500">
-                    {{ auth()->user()->email }}
+            <!-- Responsive Settings Options -->
+            <div class="border-t border-gray-200 pb-1 pt-4 dark:border-gray-600">
+                <div class="px-4">
+                    <div
+                        class="text-base font-medium text-gray-800 dark:text-gray-200"
+                        x-data="{{ json_encode(['name' => auth()->user()->name]) }}"
+                        x-text="name"
+                        x-on:profile-updated.window="name = $event.detail.name"
+                    ></div>
+                    <div class="text-sm font-medium text-gray-500">
+                        {{ auth()->user()->email }}
+                    </div>
+                </div>
+
+                <div class="mt-3 space-y-1">
+                    <x-navigations.responsive-nav-link :href="route('profile')" wire:navigate>
+                        {{ __('Profile') }}
+                    </x-navigations.responsive-nav-link>
+
+                    <!-- Authentication -->
+                    <button wire:click="logout" class="w-full text-start">
+                        <x-navigations.responsive-nav-link>
+                            {{ __('Log Out') }}
+                        </x-navigations.responsive-nav-link>
+                    </button>
                 </div>
             </div>
-
-            <div class="mt-3 space-y-1">
-                <x-navigations.responsive-nav-link :href="route('profile')" wire:navigate>
-                    {{ __('Profile') }}
-                </x-navigations.responsive-nav-link>
-
-                <!-- Authentication -->
-                <button wire:click="logout" class="w-full text-start">
-                    <x-navigations.responsive-nav-link>
-                        {{ __('Log Out') }}
-                    </x-navigations.responsive-nav-link>
-                </button>
-            </div>
         </div>
-    </div>
-</nav>
+    </nav>
+</div>
 
 @script
     <script>

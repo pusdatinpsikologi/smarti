@@ -8,8 +8,10 @@
 
         <label
             for="language_toggle"
-            class="transition-300 flex h-[35px] w-[35px] transform cursor-pointer items-center justify-center rounded-full bg-soft-blue duration-300"
-            :class="{ 'translate-x-[47px]': @js($locale === 'en') }"
+            @class([
+                'transition-300 flex h-[35px] w-[35px] transform cursor-pointer items-center justify-center rounded-full bg-soft-blue duration-300',
+                'translate-x-[47px]' => $locale === 'en',
+            ])
             wire:click="switchLanguage"
         >
             <input type="checkbox" class="hidden" name="language_toggle" id="language_toggle" />

@@ -40,11 +40,11 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="p-8" x-data="{ transactionsDetailModal: false }">
     <div class="inline-flex items-center gap-x-2.5 text-blue-ui">
         <x-icon-clipboard />
-        <span class="cursor-pointer text-sm font-medium">Beranda</span>
+        <span class="cursor-pointer text-sm font-medium">{{ __('Beranda') }}</span>
     </div>
 
     <h1 class="font-quicksand text-[30px] font-[600] text-[#1F2937]">Hi {{ $username }},</h1>
-    <p class="text-sm text-secondary-gray">Ini adalah aktifitas terakhir akun Anda.</p>
+    <p class="text-sm text-secondary-gray">{{ __('Ini adalah aktivitas terakhir akun anda.') }}.</p>
 
     @if ($psychologyRoles)
         <livewire:components.psychology-u-i-dashboard />
