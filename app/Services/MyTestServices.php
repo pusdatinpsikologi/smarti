@@ -286,6 +286,7 @@ class MyTestServices
             ),
             'category_name' => $purchased_test_user->purchasedTest->category_name,
             'status' => $purchased_test_user->status,
+            'is_interruption' => $purchased_test_user->is_interruption,
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()?->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()?->interpretation ?? '',
         ];

@@ -30,15 +30,13 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->test = $this->testServices->getTestDetailById($this->testId);
         $this->subtestId = $subtestId;
-
+        $this->is_use_camera = $this->test->is_use_camera;
         $this->allSubtest = $this->test->subtests;
         $this->subtest = array_values(
             array_filter($this->allSubtest, function ($item) use ($subtestId) {
                 return $item->id === $subtestId;
             }),
         )[0];
-
-        $this->checkCameraSettings();
 
         $this->breadcrumbs = [
             (object) [
@@ -54,16 +52,10 @@ new #[Layout('layouts.test-base')] class extends Component {
         ];
     }
 
-    public function checkCameraSettings()
-    {
-        if (Session::has('is_camera_active')) {
-            $this->is_use_camera = Session::get('is_camera_active');
-        }
-    }
-
     public function startTest()
     {
         $this->testServices->startActualTest($this->testId);
+        $this->dispatch('turn off the camera');
         $this->redirectRoute('my-test/{id}/subtest/{subtestId}', [$this->testId, $this->subtestId], navigate: true);
     }
 
@@ -593,15 +585,22 @@ new #[Layout('layouts.test-base')] class extends Component {
             window.location.href = '/my-test';
         };
 
-        if ($wire.is_use_camera  === false) {
+        if ($wire.$get('is_use_camera') === false) {
             return;
         }
 
+        let stream = null;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
             videoPreview.srcObject = stream;
         } catch (error) {
             window.alert('Error starting recording:', error);
         }
+
+        document.addEventListener('livewire:navigating', function () {
+            if (stream) {
+                stream.getTracks().forEach((track) => track.stop());
+            }
+        });
     </script>
 @endscript

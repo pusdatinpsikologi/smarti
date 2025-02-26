@@ -97,7 +97,7 @@
                 waitingText.textContent = `Tunggu Sebentar ${counter--}`;
                 if (counter === 0) {
                     clearInterval(redirectionInterval);
-                    $wire.submit();
+                    $wire.$call('submit');
                 }
             }, 1000);
         });

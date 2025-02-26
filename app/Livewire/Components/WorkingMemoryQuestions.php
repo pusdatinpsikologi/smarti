@@ -45,7 +45,7 @@ class WorkingMemoryQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 1;
+        $this->questionAt = 15;
 
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
@@ -178,6 +178,27 @@ class WorkingMemoryQuestions extends Component
                 [$this->testId, $next_subtest_id],
                 navigate: true
             );
+        }
+    }
+
+    #[On('Interruption on Working Memory')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->selectedAnswer ?? ''
+        );
+
+        $isAllSubtestComplete = $this->totalSubtest === 6;
+
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, true, $isAllSubtestComplete, true);
+
+        if ($final_score_response === 'Final score added!') {
+            $this->dispatch('stream already ended because of interruption');
         }
     }
 

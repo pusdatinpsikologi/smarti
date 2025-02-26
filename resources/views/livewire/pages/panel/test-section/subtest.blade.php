@@ -5,7 +5,6 @@ use Livewire\Volt\Component;
 use App\Services\MyTestServices;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
-use Illuminate\Support\Facades\Session;
 
 new #[Layout('layouts.test')] class extends Component {
     #[Locked]
@@ -17,6 +16,7 @@ new #[Layout('layouts.test')] class extends Component {
     #[Locked]
     public int $subtestOrder;
 
+    public $test;
     public $subtest;
     public $totalSubtest;
 
@@ -42,8 +42,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->testName = $this->test->name;
         $this->is_show_test_result = $this->test->is_show_test_result;
         $this->is_stream_ended = false;
-        $this->checkCameraSettings();
-
+        $this->is_use_camera = $this->test->is_use_camera;
         $this->subtest = array_values(
             array_filter($this->test->subtests, function ($item) use ($subtestId) {
                 return $item->id === $subtestId;
@@ -57,39 +56,39 @@ new #[Layout('layouts.test')] class extends Component {
         $this->subtestMeasuringInstrument = $this->subtest->measuring_instrument;
     }
 
-    public function checkCameraSettings()
+    #[On('go to test results')]
+    public function goToTestResults()
     {
-        if (Session::has('is_camera_active')) {
-            $this->is_use_camera = Session::get('is_camera_active');
-        }
-    }
-
-    public function removeCameraSettings()
-    {
-        if (Session::has('is_camera_active')) {
-            Session::forget('is_camera_active');
-        }
-    }
-
-    #[On('stream already ended')]
-    public function turnOffCamera()
-    {
-        $this->removeCameraSettings();
         $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+    }
+
+    #[On('stream already ended because of interruption')]
+    public function turnOffCameraBecauseOfInterruption()
+    {
+        $this->dispatch(
+            'show-toast-error',
+            title: 'Interupsi',
+            description: 'Tes selesai otomatis, anda terindikasi melakukan kecurangan',
+        );
+        $this->dispatch('stream ended because interruption');
+    }
+
+    #[On('back to previous page')]
+    public function backToPreviousPage()
+    {
+        $this->redirectIntended('/my-test', navigate: true);
     }
 }; ?>
 
 <div class="relative flex h-screen max-h-screen flex-col bg-soft-blue-ui" id="fullscreen-container">
-    {{-- <input type="text" autofocus /> --}}
-    <!-- <div
-        id="danger-overlayer"
-        class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"
-    ></div> -->
-    {{-- header --}}
+    <x-toast-error />
+
+    <div id="danger-overlayer" class="fixed right-0 top-0 z-50 hidden h-full w-full bg-red-500 opacity-75"></div>
+
     <div class="fixed top-0 z-0 w-full border-b border-neutral-200 bg-white px-[42px] py-[20px]">
         <p class="text-sm font-semibold">{{ __($this->testName) }}</p>
         <h2 class="max-w-lg truncate font-quicksand text-3xl font-bold">
-            {{ $subtestName }}
+            {{ $this->subtestName }}
         </h2>
     </div>
     <div class="flex h-screen max-h-screen flex-1" x-data="{ isUseCamera: $wire.entangle('is_use_camera') }">
@@ -113,7 +112,7 @@ new #[Layout('layouts.test')] class extends Component {
             </div>
         </div>
 
-        @switch($subtestMeasuringInstrument)
+        @switch($this->subtestMeasuringInstrument)
             @case('Reading Comprehension')
                 <livewire:components.reading-comprehension-questions
                     :test-id="$this->testId"
@@ -226,15 +225,17 @@ new #[Layout('layouts.test')] class extends Component {
 @script
     <script>
         Livewire.hook('component.init', ({ component, cleanup }) => {
-            document.addEventListener("contextmenu", function (event) {
+            document.addEventListener('contextmenu', function (event) {
                 event.preventDefault();
             });
 
-            document.addEventListener("keydown", function (event) {
+            document.addEventListener('keydown', function (event) {
                 if (
-                    event.key === "F12" ||
-                    (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) ||
-                    (event.ctrlKey && event.key === "U")
+                    event.key === 'F12' ||
+                    (event.ctrlKey &&
+                        event.shiftKey &&
+                        (event.key === 'I' || event.key === 'J' || event.key === 'C')) ||
+                    (event.ctrlKey && event.key === 'U')
                 ) {
                     event.preventDefault();
                 }
@@ -244,14 +245,13 @@ new #[Layout('layouts.test')] class extends Component {
         const HOUR = 3600;
         const MINUTE = 60;
         const SECOND = 1;
-        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]').value);
+        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
         const Second = (initial) => initial * 1000;
 
         let remainingTime = EXAMINATION_TIME;
 
         const clock = document.getElementById('clock');
         const timer = document.getElementById('timer');
-        //const overlayer = document.getElementById('danger-overlayer');
 
         const showTimer = (time, type) => {
             const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
@@ -260,45 +260,20 @@ new #[Layout('layouts.test')] class extends Component {
 
         const stopTimer = (timerInterval) => {
             if (remainingTime <= 0) {
-            clearInterval(timerInterval);
-            $wire.dispatch('times up');
-        }
+                clearInterval(timerInterval);
+                $wire.dispatch('times up');
+            }
         };
 
         const timeLeftDisplay = (currentTime) => {
             timer.innerText = showTimer(currentTime);
         };
 
-        // ? SILAHKAN AKTIFKAN FITUR PEWAKTU MUNDUR BILA DIPERLUKAN
         const timerDisplayInterval = setInterval(() => {
             remainingTime--;
             timeLeftDisplay(remainingTime);
             stopTimer(timerDisplayInterval);
         }, Second(1));
-
-        // * ADVANCED - PEWAKTU MUNDUR PERLU DIAKTIFKAN TERLEBIH DAHULU
-        // ? SILAHKAN AKTIFKAN FITUR PACU ADRENALIN BILA DIPERLUKAN
-        /*
-        const displayOverlayer = (currentTime, lastTime) => {
-            if (!timerDisplayInterval) return false;
-            currentTime <= lastTime && overlayer.classList.toggle('hidden');
-            currentTime <= lastTime && clock.classList.toggle('text-red-500');
-        };
-        const theLastOneMinuteInterval = setInterval(
-            () => {
-                displayOverlayer(remainingTime, MINUTE);
-                stopTimer(theLastOneMinuteInterval);
-            },
-            Second(1 * SECOND),
-        );
-        const theLastTenSecondInterval = setInterval(
-            () => {
-                displayOverlayer(remainingTime, 10 * SECOND);
-                stopTimer(theLastTenSecondInterval);
-            },
-            Second((1 / 10) * SECOND),
-        );
-        */
 
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
@@ -307,23 +282,143 @@ new #[Layout('layouts.test')] class extends Component {
             window.location.href = '/my-test';
         };
 
-        if ($wire.is_use_camera === false) {
+        let stream = null;
+        const videoPreview = document.getElementById('videoPreview');
+
+        if ($wire.$get('is_use_camera') === false) {
             return;
         }
 
-        const videoPreview = document.getElementById('videoPreview');
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: true
-            });
-            videoPreview.srcObject = stream;
+        let hasDetectedFace = false;
+        let blinkInterval = null;
+        let stopDetection = false;
+        let blinkCount = 0;
 
-            Livewire.on('stream ended', () => {
-                stream.getTracks().forEach((track) => track.stop());
-                $wire.dispatchSelf('stream already ended');
-            });
-        } catch (error) {
-            window.alert('Error starting recording:', error);
+        async function detectFaces() {
+            if (stopDetection) {
+                if (blinkInterval) {
+                    clearInterval(blinkInterval);
+                    blinkInterval = null;
+                }
+                return;
+            }
+
+            const detections = await faceapi.detectAllFaces(videoPreview, new faceapi.TinyFaceDetectorOptions());
+            const dangerOverlay = document.getElementById('danger-overlayer');
+
+            if (detections.length > 0) {
+                hasDetectedFace = true;
+                if (dangerOverlay) {
+                    dangerOverlay?.classList.add('hidden');
+                }
+
+                if (blinkInterval) {
+                    clearInterval(blinkInterval);
+                    blinkInterval = null;
+                }
+            }
+
+            if (hasDetectedFace) {
+                if (!blinkInterval) {
+                    blinkInterval = setInterval(() => {
+                        if (stopDetection) {
+                            clearInterval(blinkInterval);
+                            blinkInterval = null;
+                            dangerOverlay?.classList.add('hidden');
+                            return;
+                        }
+
+                        dangerOverlay.classList.toggle('hidden');
+
+                        if (dangerOverlay.classList.contains('hidden')) {
+                            blinkCount++;
+
+                            if (blinkCount === 4) {
+                                stopDetection = true;
+                                switch ($wire.$get('subtestMeasuringInstrument')) {
+                                    case 'Reading Comprehension':
+                                        Livewire.dispatch('Interruption on Reading Comprehension');
+                                        break;
+                                    case 'Working Memory':
+                                        Livewire.dispatch('Interruption on Working Memory');
+                                        break;
+                                    case 'Quantitative':
+                                        Livewire.dispatch('Interruption on Quantitative');
+                                        break;
+                                    case 'Induction':
+                                        Livewire.dispatch('Interruption on Induction');
+                                        break;
+                                    case 'Visualization':
+                                        Livewire.dispatch('Interruption on Visualization');
+                                        break;
+                                    case 'Perceptual Speed':
+                                        Livewire.dispatch('Interruption on Perceptual Speed');
+                                        break;
+                                }
+                            }
+                        }
+                    }, 800);
+                }
+            }
+
+            if (!stopDetection) {
+                requestAnimationFrame(detectFaces);
+            }
         }
+
+        let navigationTimeout = null;
+
+        async function loadModalTinyFaceDetector() {
+            await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoPreview.srcObject = stream;
+
+                videoPreview.onloadedmetadata = () => {
+                    detectFaces();
+                };
+
+                Livewire.on('stream ended', () => {
+                    stream.getTracks().forEach((track) => track.stop());
+                    Livewire.dispatch('go to test results');
+                });
+
+                Livewire.on('stream ended because interruption', () => {
+                    stream.getTracks().forEach((track) => track.stop());
+                    navigationTimeout = setTimeout(() => {
+                        Livewire.dispatch('back to previous page');
+                    }, 2000);
+                });
+            } catch (error) {
+                console.error(error);
+                window.alert('Error starting recording:', error);
+            }
+        }
+
+        function cleanupFaceDetection() {
+            hasDetectedFace = false;
+            stopDetection = true;
+            blinkCount = 0;
+
+            if (blinkInterval) {
+                clearInterval(blinkInterval);
+                blinkInterval = null;
+            }
+        }
+
+        function cleanupTimeout() {
+            if (navigationTimeout) {
+                clearTimeout(navigationTimeout);
+                navigationTimeout = null;
+            }
+        }
+
+        document.addEventListener('livewire:navigating', function () {
+            cleanupFaceDetection();
+            cleanupTimeout();
+        });
+
+        loadModalTinyFaceDetector();
     </script>
 @endscript

@@ -166,7 +166,7 @@ class IntelligenceTestService
         return $purchased_test;
     }
 
-    public function setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete)
+    public function setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption)
     {
         if (!$isLastSubtest) {
             $purchased_test->save();
@@ -175,6 +175,9 @@ class IntelligenceTestService
         }
 
         if ($isLastSubtest) {
+            if ($is_interruption) {
+                $purchased_test->is_interruption = true;
+            }
             $purchased_test->status = 'done';
             $purchased_test->actual_end_date = new DateTime('now');
             $purchased_test->save();
@@ -193,7 +196,7 @@ class IntelligenceTestService
         }
     }
 
-    public function calculateSubtestScore(string $purchasedTestId, string $subtestId, $isLastSubtest, $isAllSubtestComplete)
+    public function calculateSubtestScore(string $purchasedTestId, string $subtestId, $isLastSubtest, $isAllSubtestComplete, $is_interruption = false)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
@@ -245,7 +248,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Working Memory') {
@@ -256,7 +259,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Quantitative') {
@@ -267,7 +270,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Induction') {
@@ -278,7 +281,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Visualization') {
@@ -289,7 +292,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
 
         if ($subtests[$subtestKey]['measuring_instrument'] === 'Perceptual Speed') {
@@ -300,7 +303,7 @@ class IntelligenceTestService
 
             $purchased_test->subtests = array_values($subtests);
             $purchased_test->updated_at = new DateTime('now');
-            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete);
+            return $this->setFinalScore($purchased_test, $subtests, $isLastSubtest, $isAllSubtestComplete, $is_interruption);
         }
     }
 
