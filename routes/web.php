@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
@@ -79,7 +80,7 @@ Route::get('/download/shared-document/{filename}', function ($filename) {
     return Response::download($filePath);
 })->name('secure.download.shared-document');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'language'])->group(function () {
     Volt::route('dashboard', 'pages.panel.dashboard')
         ->middleware(['verified', 'onboard'])
         ->name('dashboard');

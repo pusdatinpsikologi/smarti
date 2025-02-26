@@ -11,6 +11,7 @@ use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckUserDashboard;
 use App\Http\Middleware\CheckUserOnboard;
+use App\Http\Middleware\LanguageMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(web: __DIR__ . '/../routes/web.php', commands: __DIR__ . '/../routes/console.php', health: '/status')
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
+            'language' => LanguageMiddleware::class,
             'onboard' => CheckUserOnboard::class,
             'user-dashboard' => CheckUserDashboard::class,
             'test-participants' => CheckTestParticipants::class,

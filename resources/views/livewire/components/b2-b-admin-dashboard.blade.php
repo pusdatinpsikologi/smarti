@@ -4,7 +4,7 @@
             <div class="mb-5 flex justify-between">
                 <div class="flex items-center">
                     <x-icon-list-todo-white class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                    <span class="text-sm text-[#1F2937]">Test Anda</span>
+                    <span class="text-sm text-[#1F2937]">{{ __('Tes Anda') }}</span>
                 </div>
 
                 <div class="flex cursor-pointer items-center" wire:click="goToTestPage">

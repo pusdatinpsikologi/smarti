@@ -16,12 +16,14 @@
 
             <div
                 x-show="open"
+                x-cloak
                 x-transition.opacity
                 class="fixed inset-0 z-40 bg-black bg-opacity-10"
                 @click="open = false"
             ></div>
 
             <div
+                x-cloak
                 x-show="open"
                 x-transition:enter="transition duration-300 ease-out"
                 x-transition:enter-start="translate-x-full"
