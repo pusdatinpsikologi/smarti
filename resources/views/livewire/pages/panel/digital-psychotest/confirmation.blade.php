@@ -457,6 +457,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
                 type="button"
                 wire:click="pay"
+                wire:loading.attr="disabled"
             >
                 Bayar
             </x-buttons.primary-button>
