@@ -76,7 +76,7 @@ new #[Layout('layouts.test')] class extends Component {
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectIntended('/my-test', navigate: true);
+        $this->redirectRoute('my-test', ['t' => 'done'], navigate: true);
     }
 }; ?>
 
@@ -354,10 +354,26 @@ new #[Layout('layouts.test')] class extends Component {
                                     case 'Perceptual Speed':
                                         Livewire.dispatch('Interruption on Perceptual Speed');
                                         break;
+                                    case 'Most-Like Ipsative-Activity preferences':
+                                        Livewire.dispatch('Interruption on Most-Like');
+                                        break;
+                                    case 'Most-Like Ipsative-Occupation preferences':
+                                        Livewire.dispatch('Interruption on Most-Like');
+                                        break;
+                                    case 'Likert Scale Normative-Activity Preferences & Perceived Competence':
+                                        Livewire.dispatch(
+                                            'Interruption on Likert Scale Normative-Activity Preferences & Perceived Competence',
+                                        );
+                                        break;
+                                    case 'Likert Scale Normative-Occupation Preferences':
+                                        Livewire.dispatch(
+                                            'Interruption on Likert Scale Normative-Occupation Preferences',
+                                        );
+                                        break;
                                 }
                             }
                         }
-                    }, 800);
+                    }, 600);
                 }
             }
 

@@ -174,6 +174,24 @@ class IpsativeQuestions extends Component
         );
     }
 
+    #[On('Interruption on Most-Like')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->careerInterestTestService->answerIpsativeQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->mostLikeOption,
+            $this->leastLikeOption
+        );
+
+        $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId, true);
+
+        $this->dispatch('stream already ended because of interruption');
+    }
+
     public function getAllInputsFilledProperty()
     {
         $all_answer_not_completed = 0;
