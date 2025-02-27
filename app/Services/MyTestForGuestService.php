@@ -187,6 +187,7 @@ class MyTestForGuestService
                 array_keys($purchased_test_user->subtests)
             ),
             'status' => $purchased_test_user->status,
+            'is_interruption' => $purchased_test_user->is_interruption,
             'category_name' => $purchased_test_user->purchasedTest->category_name,
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',

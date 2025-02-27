@@ -194,6 +194,24 @@ class NormativeQuestionsGuest extends Component
         );
     }
 
+    #[On('Interruption on Likert Scale Normative-Activity Preferences & Perceived Competence')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->like,
+            $this->confident
+        );
+
+        $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId, true);
+
+        $this->dispatch('stream already ended because of interruption');
+    }
+
     public function getAllInputsFilledProperty()
     {
         $all_answer_not_completed = 0;

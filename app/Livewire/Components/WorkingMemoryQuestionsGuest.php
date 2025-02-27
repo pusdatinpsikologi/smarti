@@ -186,6 +186,27 @@ class WorkingMemoryQuestionsGuest extends Component
         }
     }
 
+    #[On('Interruption on Working Memory')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $this->selectedAnswer ?? ''
+        );
+
+        $isAllSubtestComplete = $this->totalSubtest === 6;
+
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, true, $isAllSubtestComplete, true);
+
+        if ($final_score_response === 'Final score added!') {
+            $this->dispatch('stream already ended because of interruption');
+        }
+    }
+
     public function render()
     {
         return view('livewire.components.working-memory-questions-guest');

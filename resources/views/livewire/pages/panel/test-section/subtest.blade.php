@@ -41,7 +41,7 @@ new #[Layout('layouts.test')] class extends Component {
         $this->test = $this->testServices->getTestById($this->testId);
         $this->testName = $this->test->name;
         $this->is_show_test_result = $this->test->is_show_test_result;
-        $this->is_stream_ended = false;
+
         $this->is_use_camera = $this->test->is_use_camera;
         $this->subtest = array_values(
             array_filter($this->test->subtests, function ($item) use ($subtestId) {
@@ -212,12 +212,6 @@ new #[Layout('layouts.test')] class extends Component {
                 />
 
                 @break
-            @default
-                <livewire:components.reading-comprehension-questions
-                    :test-id="$this->testId"
-                    :subtest-id="$this->subtestId"
-                    :subtest="$this->subtest"
-                />
         @endswitch
     </div>
 </div>

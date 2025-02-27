@@ -45,7 +45,7 @@ class WorkingMemoryQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 15;
+        $this->questionAt = 1;
 
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 

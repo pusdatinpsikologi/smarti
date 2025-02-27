@@ -63,7 +63,7 @@ class CareerInterestTestGuestService
         return $purchased_test;
     }
 
-    public function calculateLikeAndDislikeIpsative(string $purchasedTestId, string $subtestId)
+    public function calculateLikeAndDislikeIpsative(string $purchasedTestId, string $subtestId, bool $is_interruption = false)
     {
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
@@ -295,6 +295,13 @@ class CareerInterestTestGuestService
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = $purchased_test->participant->name;
+
+        if ($is_interruption) {
+            $purchased_test->is_interruption = true;
+            $purchased_test->status = 'done';
+            $purchased_test->actual_end_date = new DateTime('now');
+        }
+
         $purchased_test->save();
 
         $purchased_test = array_map(
@@ -350,7 +357,7 @@ class CareerInterestTestGuestService
         return $purchased_test;
     }
 
-    public function calculateActivityAndPerceivedNormative(string $purchasedTestId, string $subtestId)
+    public function calculateActivityAndPerceivedNormative(string $purchasedTestId, string $subtestId, bool $is_interruption = false)
     {
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
@@ -580,6 +587,13 @@ class CareerInterestTestGuestService
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = $purchased_test->participant->name;
+
+        if ($is_interruption) {
+            $purchased_test->is_interruption = true;
+            $purchased_test->status = 'done';
+            $purchased_test->actual_end_date = new DateTime('now');
+        }
+
         $purchased_test->save();
 
         $purchased_test = array_map(
@@ -629,7 +643,7 @@ class CareerInterestTestGuestService
         return $purchased_test;
     }
 
-    public function calculateOccupationNormative(string $purchasedTestId, string $subtestId)
+    public function calculateOccupationNormative(string $purchasedTestId, string $subtestId, bool $is_interruption = false)
     {
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
@@ -753,6 +767,12 @@ class CareerInterestTestGuestService
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
         $purchased_test->updated_by = $purchased_test->participant->name;
+
+        if ($is_interruption) {
+            $purchased_test->is_interruption = true;
+            $purchased_test->status = 'done';
+            $purchased_test->actual_end_date = new DateTime('now');
+        }
         $purchased_test->save();
 
         $purchased_test = array_map(

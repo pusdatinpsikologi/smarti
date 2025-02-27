@@ -223,6 +223,34 @@ class VisualizationQuestionsGuest extends Component
         }
     }
 
+    #[On('Interruption on Visualization')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
+        $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $array_of_answer ?? []
+        );
+
+        $isAllSubtestComplete = $this->totalSubtest === 6;
+
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, true, $isAllSubtestComplete, true);
+
+        if ($final_score_response === 'Final score added!') {
+            $this->dispatch('stream already ended because of interruption');
+        }
+    }
+
     public function render()
     {
         return view('livewire.components.visualization-questions-guest');

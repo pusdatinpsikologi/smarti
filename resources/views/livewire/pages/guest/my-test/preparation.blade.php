@@ -66,14 +66,6 @@ new #[Layout('layouts.test-base')] class extends Component {
         }
     }
 
-    #[On('camera-active')]
-    public function setCameraSettings()
-    {
-        if (! Session::has('is_camera_active')) {
-            Session::put('is_camera_active', true);
-        }
-    }
-
     public function startTest()
     {
         if ($this->is_use_camera && $this->isCameraActive === false) {
@@ -226,7 +218,6 @@ new #[Layout('layouts.test-base')] class extends Component {
                     });
 
                     videoPreview.srcObject = stream;
-                    $wire.dispatch('camera-active');
                 } catch (error) {
                     window.alert('Error starting recording:', error);
                 }
@@ -235,6 +226,12 @@ new #[Layout('layouts.test-base')] class extends Component {
                     const tracks = stream.getTracks();
                     tracks.forEach((track) => track.stop());
                 }
+            }
+        });
+
+        document.addEventListener('livewire:navigating', function () {
+            if (stream) {
+                stream.getTracks().forEach((track) => track.stop());
             }
         });
     </script>

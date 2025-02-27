@@ -98,138 +98,140 @@
 
 @script
     <script>
-        (() => {
-            const HOUR = 3600;
-            const MINUTE = 60;
-            const SECOND = 1;
-            const Second = (x) => x * 1000;
+        const HOUR = 3600;
+        const MINUTE = 60;
+        const SECOND = 1;
+        const Second = (x) => x * 1000;
 
-            const questionDescriptionDisplayer = document.getElementById('description_displayer');
-            const questionDescriptionText = document.getElementById('working_memory_text');
+        const questionDescriptionDisplayer = document.getElementById('description_displayer');
+        const questionDescriptionText = document.getElementById('working_memory_text');
 
-            const questionTimerDisplayer = document.getElementById('working_memory_clock');
-            const questionTimerText = document.getElementById('working_memory_timer');
+        const questionTimerDisplayer = document.getElementById('working_memory_clock');
+        const questionTimerText = document.getElementById('working_memory_timer');
 
-            let displayQuestionDescriptionTimeout;
-            let displayQuestionDescriptionInterval;
-            let displayQuestionDowntimerTimeout;
-            let displayQuestionDowntimerInterval;
+        let displayQuestionDescriptionTimeout;
+        let displayQuestionDescriptionInterval;
+        let displayQuestionDowntimerTimeout;
+        let displayQuestionDowntimerInterval;
 
-            const changeDisplayerVisibility = () => {
-                questionDescriptionDisplayer.classList.toggle('hidden');
-                questionTimerDisplayer.classList.toggle('hidden');
-            };
+        const changeDisplayerVisibility = () => {
+            questionDescriptionDisplayer.classList.toggle('hidden');
+            questionTimerDisplayer.classList.toggle('hidden');
+        };
 
-            const showTimer = (time) => {
-                const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
-                return time < HOUR ? _timer(14, 5) : _timer(11, 8);
-            };
+        const showTimer = (time) => {
+            const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
+            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+        };
 
-            const clearAllHandlers = () => {
-                clearTimeout(displayQuestionDescriptionTimeout);
-                clearInterval(displayQuestionDescriptionInterval);
-                clearTimeout(displayQuestionDowntimerTimeout);
-                clearInterval(displayQuestionDowntimerInterval);
-            };
+        const clearAllHandlers = () => {
+            clearTimeout(displayQuestionDescriptionTimeout);
+            clearInterval(displayQuestionDescriptionInterval);
+            clearTimeout(displayQuestionDowntimerTimeout);
+            clearInterval(displayQuestionDowntimerInterval);
+        };
 
-            function displayQuestionDescription(listOfString, duration, afterHandler) {
-                let index = 0;
+        function displayQuestionDescription(listOfString, duration, afterHandler) {
+            let index = 0;
 
-                displayQuestionDescriptionInterval = setInterval(() => {
-                    displayQuestionDescriptionTimeout = setTimeout(
-                        () => {
-                            questionDescriptionText.classList.toggle('opacity-0');
-                        },
-                        duration * (1 / 5),
-                    );
+            displayQuestionDescriptionInterval = setInterval(() => {
+                displayQuestionDescriptionTimeout = setTimeout(
+                    () => {
+                        questionDescriptionText.classList.toggle('opacity-0');
+                    },
+                    duration * (1 / 5),
+                );
 
-                    displayQuestionDescriptionTimeout = setTimeout(
-                        () => {
-                            questionDescriptionText.classList.toggle('opacity-0');
-                        },
-                        duration * (4 / 5),
-                    );
+                displayQuestionDescriptionTimeout = setTimeout(
+                    () => {
+                        questionDescriptionText.classList.toggle('opacity-0');
+                    },
+                    duration * (4 / 5),
+                );
 
-                    if (index === listOfString.length) {
-                        afterHandler();
-                        clearInterval(displayQuestionDescriptionTimeout);
-                        clearInterval(displayQuestionDescriptionInterval);
-                    } else {
-                        questionDescriptionText.innerText = listOfString[index] ?? index;
+                if (index === listOfString.length) {
+                    afterHandler();
+                    clearInterval(displayQuestionDescriptionTimeout);
+                    clearInterval(displayQuestionDescriptionInterval);
+                } else {
+                    questionDescriptionText.innerText = listOfString[index] ?? index;
+                }
+
+                ++index;
+            }, duration);
+        }
+
+        function displayQuestionDowntimer(delay, afterHandler) {
+            let counter = 0;
+            if ($wire) {
+                let counter = $wire.$get('examinationTime');
+            }
+
+            displayQuestionDowntimerTimeout = setTimeout(() => {
+                changeDisplayerVisibility();
+
+                displayQuestionDowntimerInterval = setInterval(() => {
+                    questionTimerText.innerText = showTimer(counter);
+                    if (counter <= 3) {
+                        questionTimerText.classList.add('text-red-500');
                     }
+                    if (counter === 0) {
+                        afterHandler();
+                        clearInterval(displayQuestionDowntimerInterval);
+                        clearTimeout(displayQuestionDowntimerTimeout);
+                    }
+                    counter--;
+                }, Second(1));
+            }, delay);
+        }
 
-                    ++index;
-                }, duration);
-            }
+        document.addEventListener('start-question', (event) => {
+            const duration = Second(2);
 
-            function displayQuestionDowntimer(delay, afterHandler) {
-                let counter = $wire.examinationTime;
+            const listOfString = event.detail.description.split('');
+            const amplifier = listOfString.length + 1;
 
-                displayQuestionDowntimerTimeout = setTimeout(() => {
-                    changeDisplayerVisibility();
+            const finishButton = document.querySelector('#finish-button');
+            const nextButton = document.querySelector('#next-button');
+            const answer = document.getElementById('selectedAnswer');
 
-                    displayQuestionDowntimerInterval = setInterval(() => {
-                        questionTimerText.innerText = showTimer(counter);
-                        if (counter <= 3) {
-                            questionTimerText.classList.add('text-red-500');
-                        }
-                        if (counter === 0) {
-                            afterHandler();
-                            clearInterval(displayQuestionDowntimerInterval);
-                            clearTimeout(displayQuestionDowntimerTimeout);
-                        }
-                        counter--;
-                    }, Second(1));
-                }, delay);
-            }
+            answer.onpaste = function (event) {
+                event.preventDefault();
+            };
 
-            document.addEventListener('start-question', (event) => {
-                const duration = Second(2);
+            const disableInput = () => {
+                answer.setAttribute('disabled', 'disabled');
+            };
 
-                const listOfString = event.detail.description.split('');
-                const amplifier = listOfString.length + 1;
+            const disableAllButtons = () => {
+                finishButton && finishButton.setAttribute('disabled', 'disabled');
+                nextButton && nextButton.setAttribute('disabled', 'disabled');
+            };
 
-                const finishButton = document.querySelector('#finish-button');
-                const nextButton = document.querySelector('#next-button');
-                const answer = document.getElementById('selectedAnswer');
+            const enableAllInputs = () => {
+                answer.removeAttribute('disabled');
+                answer.focus();
+            };
 
-                answer.onpaste = function (event) {
-                    event.preventDefault();
-                };
+            const enableAllButtons = () => {
+                finishButton && finishButton.removeAttribute('disabled');
+                nextButton && nextButton.removeAttribute('disabled');
+            };
 
-                const disableInput = () => {
-                    answer.setAttribute('disabled', 'disabled');
-                };
-
-                const disableAllButtons = () => {
-                    finishButton && finishButton.setAttribute('disabled', 'disabled');
-                    nextButton && nextButton.setAttribute('disabled', 'disabled');
-                };
-
-                const enableAllInputs = () => {
-                    answer.removeAttribute('disabled');
-                    answer.focus();
-                };
-
-                const enableAllButtons = () => {
-                    finishButton && finishButton.removeAttribute('disabled');
-                    nextButton && nextButton.removeAttribute('disabled');
-                };
-
-                displayQuestionDescription(listOfString, duration, () => {
-                    disableAllButtons();
-                    enableAllInputs();
-                });
-                displayQuestionDowntimer(amplifier * duration, () => {
-                    enableAllButtons();
-                    disableInput();
-                });
+            displayQuestionDescription(listOfString, duration, () => {
+                disableAllButtons();
+                enableAllInputs();
             });
 
-            document.addEventListener('stop-question', (event) => {
-                clearAllHandlers();
+            displayQuestionDowntimer(amplifier * duration, () => {
+                enableAllButtons();
+                disableInput();
             });
-        })();
+        });
+
+        document.addEventListener('stop-question', (event) => {
+            clearAllHandlers();
+        });
 
         Livewire.on('redirect to next subtest', () => {
             let counter = 5;
@@ -239,7 +241,7 @@
                 waitingText.textContent = `Tunggu Sebentar ${counter--}`;
                 if (counter === 0) {
                     clearInterval(redirectionInterval);
-                    $wire.submit();
+                    $wire.$call('submit');
                 }
             }, 1000);
         });

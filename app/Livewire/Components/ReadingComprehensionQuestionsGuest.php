@@ -28,7 +28,7 @@ class ReadingComprehensionQuestionsGuest extends Component
     public $questionAt;
     public $currentQuestionId;
     private $testGuestServices;
-    private $intelligenceTestGuestService;
+    private $intelligenceTestService;
 
     public $subtest;
     public $subtestName;
@@ -45,7 +45,7 @@ class ReadingComprehensionQuestionsGuest extends Component
     public function boot()
     {
         $this->testGuestServices = new MyTestForGuestService();
-        $this->intelligenceTestGuestService = new IntelligenceTestGuestService();
+        $this->intelligenceTestService = new IntelligenceTestGuestService();
     }
 
     public function mount()
@@ -124,7 +124,7 @@ class ReadingComprehensionQuestionsGuest extends Component
             }
         }
 
-        $updated_subtest = $this->intelligenceTestGuestService->answerTheQuestion(
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -149,7 +149,7 @@ class ReadingComprehensionQuestionsGuest extends Component
             }
         }
 
-        $updated_subtest = $this->intelligenceTestGuestService->answerTheQuestion(
+        $updated_subtest = $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -191,7 +191,7 @@ class ReadingComprehensionQuestionsGuest extends Component
             $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
         }
 
-        $this->intelligenceTestGuestService->answerTheQuestion(
+        $this->intelligenceTestService->answerTheQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
@@ -201,7 +201,7 @@ class ReadingComprehensionQuestionsGuest extends Component
         $isLastSubtest = $this->subtestOrder === $this->totalSubtest;
         $isAllSubtestComplete = $this->totalSubtest === 6;
 
-        $final_score_response = $this->intelligenceTestGuestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, $isLastSubtest, $isAllSubtestComplete);
 
         if ($final_score_response === 'Final score added!') {
             if (Session::has('is_camera_active')) {
@@ -222,6 +222,34 @@ class ReadingComprehensionQuestionsGuest extends Component
                 [$this->testId, $next_subtest_id, 'test_code' => $this->test_code],
                 navigate: true
             );
+        }
+    }
+
+    #[On('Interruption on Reading Comprehension')]
+    public function submitBecauseInterruption()
+    {
+        $this->currentQuestionId = $this->question->id;
+
+        $array_of_answer = [];
+        if (is_array($this->selectedAnswer)) {
+            $array_of_answer = $this->selectedAnswer; // jawaban dalam bentuk array of string.
+        } else {
+            $array_of_answer[] = $this->selectedAnswer; // jawaban dalam bentuk string.
+        }
+
+        $this->intelligenceTestService->answerTheQuestion(
+            $this->testId,
+            $this->subtestId,
+            $this->currentQuestionId,
+            $array_of_answer ?? []
+        );
+
+        $isAllSubtestComplete = $this->totalSubtest === 6;
+
+        $final_score_response = $this->intelligenceTestService->calculateSubtestScore($this->testId, $this->subtestId, true, $isAllSubtestComplete, true);
+
+        if ($final_score_response === 'Final score added!') {
+            $this->dispatch('stream already ended because of interruption');
         }
     }
 
