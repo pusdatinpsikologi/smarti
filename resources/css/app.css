@@ -149,7 +149,3 @@ progress::-moz-progress-bar {
         transform: perspective(1500px) rotateY(0deg);
     }
 }
-
-[x-cloak] {
-    display: none !important;
-}

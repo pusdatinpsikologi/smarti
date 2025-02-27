@@ -22,7 +22,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    #[Validate('required|string|lowercase|email|max:255|unique:users,email')]
+    #[Validate]
     public string $email = '';
 
     #[Validate('nullable|string|max:255')]
@@ -185,7 +185,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $validated = $this->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|max:255|email|unique:users,email',
+            'email' => 'required|email|max:255|unique:users,email,' . $this->user->id,
             'gender' => 'required|string',
             'birthdate' => 'required|string',
             'phone_number' => 'nullable|string|max:255',
@@ -452,8 +452,6 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="name"
                                 type="text"
                                 class="mt-1 block w-full"
-                                autofocus
-                                autocomplete="name"
                             />
                             <x-forms.input-error class="mt-2" :messages="$errors->get('name')" />
                         </div>
@@ -468,7 +466,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     name="email"
                                     type="email"
                                     class="mt-1 block w-full"
-                                    autocomplete="username"
                                 />
                                 <x-forms.input-error class="mt-2" :messages="$errors->get('email')" />
 
@@ -991,7 +988,6 @@ new #[Layout('layouts.app')] class extends Component {
                                     <select
                                         id="form.sector"
                                         name="form.sector"
-                                        autofocus
                                         wire:model="company_sector"
                                         class="w-full rounded-lg border-gray-200 p-0 px-4 py-3 text-sm text-neutral-500 focus:border-blue-500 focus:ring-blue-500 has-[:not(:first-child):checked]:text-inherit dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                     >
@@ -1266,9 +1262,12 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.chat-drawer />
     </div>
 
-    @if ($this->showModalDeleteExistingDocument)
-        <livewire:components.delete-modal title="Dokumen" data="delete-own-document" message="Dokumen" />
-    @endif
+    <livewire:components.delete-modal
+        title="Dokumen"
+        data="delete-own-document"
+        message="Dokumen"
+        showByProperty="{{ $this->showModalDeleteExistingDocument }}"
+    />
 </div>
 
 @script

@@ -1,4 +1,5 @@
 <div
+    wire:cloak
     x-data="{ show: false, title: '', description: '' }"
     x-init="
         $wire.on('show-toast-success', (event) => {
@@ -14,7 +15,6 @@
 >
     <div
         x-show="show"
-        x-cloak
         x-transition:enter="transition duration-300 ease-out"
         x-transition:enter-start="translate-y-4 opacity-0"
         x-transition:enter-end="translate-y-0 opacity-100"
