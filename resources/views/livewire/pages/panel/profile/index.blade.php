@@ -55,7 +55,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'own-documents',
-                'label' => 'Dokumen Anda',
+                'label' => __('Dokumen Anda'),
                 'icon' => 'file',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -71,7 +71,7 @@ new #[Layout('layouts.app')] class extends Component {
         ) {
             $this->tab[1] = (object) [
                 'key' => 'shared-documents',
-                'label' => 'Berbagi Dokumen',
+                'label' => __('Berbagi Dokumen'),
                 'icon' => 'share-2',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -141,7 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="flex w-full flex-col overflow-y-auto p-8 *:mb-10">
-    <h2 class="font-quicksand text-3xl font-bold">Profile</h2>
+    <h2 class="font-quicksand text-3xl font-bold">{{ __('Profil') }}</h2>
 
     <section class="flex w-full flex-col gap-10">
         <div
@@ -164,11 +164,11 @@ new #[Layout('layouts.app')] class extends Component {
             </label>
         </div>
         <x-cards.project-group-card
-            :title="'Akun Anda'"
+            title="{{__('Akun Anda')}}"
             :border="true"
             :classNames="['card' => 'bg-white flex flex-col justify-between border-soft-grey']"
         >
-            <h3 class="text-sm font-semibold text-secondary-gray">Nama Lengkap</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Nama Lengkap') }}</h3>
             <p class="text-sm font-semibold">{{ $this->name }}</p>
             <div class="mt-[30px] grid grid-cols-2">
                 <div>
@@ -177,7 +177,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="flex justify-between">
                     <span class="border-l pl-[30px]">
-                        <h3 class="text-sm font-semibold text-secondary-gray">Password</h3>
+                        <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Kata Sandi') }}</h3>
                         <input
                             type="password"
                             class="border-none p-0 text-sm font-semibold"
@@ -190,7 +190,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="goToEditPage"
                         class="transition-300 my-auto whitespace-nowrap rounded-md bg-blue-ui px-2 py-2 text-xs font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
-                        Ubah Password
+                        {{ __('Ubah Kata Sandi') }}
                     </x-buttons.primary-button>
                 </div>
             </div>
@@ -198,61 +198,61 @@ new #[Layout('layouts.app')] class extends Component {
     </section>
 
     <x-cards.project-group-card
-        :title="'Data Anda'"
+        title="{{__('Data Anda')}}"
         :border="true"
         :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey gap-y-[30px]']"
     >
         <span>
-            <h3 class="text-sm font-semibold text-secondary-gray">Nomor Ponsel</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Nomor Ponsel') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->phoneNumber === '' || $this->phoneNumber === null ? '-' : $this->phoneNumber }}
             </p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-secondary-gray">Jenis Kelamin</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Jenis Kelamin') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->gender === '' || $this->gender === null ? '-' : $this->gender }}
             </p>
         </span>
 
         <span>
-            <h3 class="text-sm font-semibold text-secondary-gray">Tempat Lahir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Tempat Lahir') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->birthplace === '' || $this->birthplace === null ? '-' : $this->birthplace }}
             </p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-secondary-gray">Tanggal Lahir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Tanggal Lahir') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->birthdate === '' || $this->birthdate === null || $this->birthdate === null ? '-' : $this->birthdate->format('d/m/Y') }}
             </p>
         </span>
         <span>
-            <h3 class="text-sm font-semibold text-secondary-gray">Pendidikan Terakhir</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Pendidikan Terakhir') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->lastEducation === '' || $this->lastEducation === null ? '-' : $this->lastEducation }}
             </p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-secondary-gray">Jurusan</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Jurusan') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->major === '' || $this->major === null ? '-' : $this->major }}
             </p>
         </span>
         <span class="col-span-2">
-            <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Alamat Lengkap') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->personalAddress === '' || $this->personalAddress === null ? '-' : $this->personalAddress }}
             </p>
         </span>
         <span>
-            <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Provinsi') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->personalProvince === '' || $this->personalProvince === null ? '-' : $this->personalProvince }}
             </p>
         </span>
         <span class="border-l pl-[30px]">
-            <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
+            <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Kota') }}</h3>
             <p class="text-sm font-semibold">
                 {{ $this->personalCity === '' || $this->personalCity === null ? '-' : $this->personalCity }}
             </p>
@@ -261,38 +261,38 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->accountType == 'company')
         <x-cards.project-group-card
-            :title="'Perusahaan'"
+            title="{{__('Perusahaan')}}"
             :border="true"
             :classNames="['card' => 'bg-white grid grid-cols-2 justify-between border-soft-grey gap-y-[30px]']"
         >
             <span class="col-span-2">
-                <h3 class="text-sm font-semibold text-secondary-gray">Nama Perusahaan</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Nama Perusahaan') }}</h3>
                 <p class="text-sm font-semibold">{{ $this->companyName ?? '-' }}</p>
             </span>
 
             <span>
-                <h3 class="text-sm font-semibold text-secondary-gray">Jabatan di Perusahaan</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Jabatan di Perusahaan') }}</h3>
                 <p class="text-sm font-semibold">{{ $this->positionInCompany ?? '-' }}</p>
             </span>
             <span class="border-l pl-[30px]">
-                <h3 class="text-sm font-semibold text-secondary-gray">Industri</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Industri') }}</h3>
                 <p class="text-sm font-semibold">{{ $this->sector ?? '-' }}</p>
             </span>
 
             <span>
-                <h3 class="text-sm font-semibold text-secondary-gray">Provinsi</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Provinsi') }}</h3>
                 <p class="text-sm font-semibold">
                     {{ $this->companyProvince === '' || $this->companyProvince === null ? '-' : $this->companyProvince }}
                 </p>
             </span>
             <span class="border-l pl-[30px]">
-                <h3 class="text-sm font-semibold text-secondary-gray">Kota</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Kota') }}</h3>
                 <p class="text-sm font-semibold">
                     {{ $this->companyCity === '' || $this->companyCity === null ? '-' : $this->companyCity }}
                 </p>
             </span>
             <span class="col-span-2">
-                <h3 class="text-sm font-semibold text-secondary-gray">Alamat Lengkap</h3>
+                <h3 class="text-sm font-semibold text-secondary-gray">{{ __('Alamat Lengkap') }}</h3>
                 <p class="text-sm font-semibold">
                     {{ $this->companyAddress === '' || $this->companyAddress === null ? '-' : $this->companyAddress }}
                 </p>
@@ -301,7 +301,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     <x-cards.project-group-card
-        :title="'Dokumen'"
+        title="{{__('Dokumen')}}"
         :border="true"
         :classNames="['card' => 'bg-white flex-col justify-between border-soft-grey px-10  gap-y-3']"
     >
@@ -312,7 +312,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->tabSelected === 'own-documents')
             @if (count($this->own_documents) === 0)
                 <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
-                    <span class="text-gray-500">Belum ada Dokumen</span>
+                    <span class="text-gray-500">{{ __('Belum ada Dokumen') }}</span>
                 </div>
             @endif
 
@@ -328,13 +328,13 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 <div class="h-full">
                                     <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
-                                        Nama Dokumen
+                                        {{ __('Nama Dokumen') }}
                                     </p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
                                 </div>
 
                                 <div class="h-full">
-                                    <p class="text-xs text-secondary-gray">Nama File</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Nama File') }}</p>
                                     <p
                                         class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                     >
@@ -343,12 +343,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
 
                                 <div class="">
-                                    <p class="text-xs text-secondary-gray">Size</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Ukuran') }}</p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->size }} KB</p>
                                 </div>
 
                                 <div class="">
-                                    <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                    <p class="min-w-[125px] text-xs text-secondary-gray">{{ __('Dibuat') }}</p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">
                                         {{ $document->created_at->format('d/m/Y') }}
                                     </p>
@@ -371,7 +371,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if ($this->tabSelected === 'shared-documents')
             @if (count($this->shared_documents) === 0)
                 <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
-                    <span class="text-gray-500">Belum ada Dokumen</span>
+                    <span class="text-gray-500">{{ __('Belum ada Dokumen') }}</span>
                 </div>
             @endif
 
@@ -387,13 +387,13 @@ new #[Layout('layouts.app')] class extends Component {
                             >
                                 <div class="h-full">
                                     <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
-                                        Nama Dokumen
+                                        {{ __('Nama Dokumen') }}
                                     </p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->name }}</p>
                                 </div>
 
                                 <div class="h-full">
-                                    <p class="text-xs text-secondary-gray">Nama File</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Nama File') }}</p>
                                     <p
                                         class="mt-px overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                     >
@@ -402,12 +402,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
 
                                 <div class="">
-                                    <p class="text-xs text-secondary-gray">Size</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Ukuran') }}</p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">{{ $document->size }} KB</p>
                                 </div>
 
                                 <div class="">
-                                    <p class="min-w-[125px] text-xs text-secondary-gray">Dibuat</p>
+                                    <p class="min-w-[125px] text-xs text-secondary-gray">{{ __('Dibuat') }}</p>
                                     <p class="mt-px text-sm font-semibold text-[#1F2937]">
                                         {{ $document->created_at->format('d/m/Y') }}
                                     </p>
@@ -434,7 +434,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="goToEditPage"
         >
-            {{ __('Edit Data Profile') }}
+            {{ __('Edit Profil') }}
         </x-buttons.primary-button>
     </div>
 

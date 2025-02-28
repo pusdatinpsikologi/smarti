@@ -57,7 +57,7 @@
                     <div class="flex items-center">
                         <x-icon-list-todo-white class="h-4 w-4" />
                     </div>
-                    {{ __('Test Anda') }}
+                    {{ __('Tes Anda') }}
                 </x-navigations.sidebar-link>
             @endcan
 
@@ -130,7 +130,7 @@
                     <div class="flex items-center">
                         <x-icon-invoice-white class="h-4 w-4" />
                     </div>
-                    {{ __('Invoice') }}
+                    {{ __('Invois') }}
                 </x-navigations.sidebar-link>
             @endcan
         </div>
@@ -204,7 +204,7 @@
                         <div class="flex items-center">
                             <x-icon-livechat-white class="h-4 w-4" />
                         </div>
-                        {{ __('Livechat') }}
+                        {{ __('Live Chat') }}
                     </x-navigations.sidebar-link>
                 @endcan
             </div>

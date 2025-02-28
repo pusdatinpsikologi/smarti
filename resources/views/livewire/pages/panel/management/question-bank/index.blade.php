@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'questions_bank',
-                'label' => 'Bank Soal',
+                'label' => __('Bank Soal'),
                 'icon' => 'list-todo-white',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -110,7 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'measuring_instruments',
-                'label' => 'Alat Ukur',
+                'label' => __('Alat Ukur'),
                 'icon' => 'puzzle',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -358,7 +358,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-buttons.primary-button
                 type="button"
                 :disabled="false"
-                class="block w-[246px] bg-blue-ui py-[10px] text-[14px] text-white hover:bg-slightly-dark-blue-ui"
+                class="block w-[246px] bg-blue-ui py-[10px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="modalHandler('questionTypeModalState')"
             >
                 Buat Soal Baru
@@ -374,7 +374,7 @@ new #[Layout('layouts.app')] class extends Component {
     @else
         <div class="mb-[30px] flex w-full justify-between">
             <div class="flex w-fit gap-x-[10px]">
-                <livewire:components.search placeholder="{{ __('Cari') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                 <div x-data="{ isDropdownOpen: false }">
                     <livewire:components.selectbox
                         :data_source="$filter_number"
@@ -396,14 +396,14 @@ new #[Layout('layouts.app')] class extends Component {
                     class="bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
                     wire:click="modalHandler('questionTypeModalState')"
                 >
-                    {{ __('Buat Soal baru') }}
+                    {{ __('Buat Soal Baru') }}
                 </x-buttons.primary-button>
             @else
                 <x-buttons.primary-button
-                    class="bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
+                    class="bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                     wire:click="goToMeasuringInstrumentCreatePage"
                 >
-                    {{ __('Buat Alat Ukur baru') }}
+                    {{ __('Buat Alat Ukur Baru') }}
                 </x-buttons.primary-button>
             @endif
         </div>
@@ -429,21 +429,23 @@ new #[Layout('layouts.app')] class extends Component {
                                 ])
                             >
                                 <div class="col-span-2">
-                                    <p class="text-xs text-[#4e586d]" class="text-xs text-secondary-gray">Kode Soal</p>
+                                    <p class="text-xs text-[#4e586d]" class="text-xs text-secondary-gray">
+                                        {{ __('Kode Soal') }}
+                                    </p>
                                     <p class="mt-px font-semibold text-[#1F2937]">
                                         {{ $question->code }}
                                     </p>
                                 </div>
 
                                 <div class="col-span-5 w-[400px] whitespace-nowrap text-[20px] text-[#1F2937]">
-                                    <p class="text-xs text-secondary-gray">Soal</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Soal') }}</p>
                                     <div class="question-description font-semibold">
                                         {!! $question->description !!}
                                     </div>
                                 </div>
 
                                 <div class="col-span-3">
-                                    <p class="text-xs text-secondary-gray">Tipe Soal</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Tipe Soal') }}</p>
                                     <p class="mt-px font-semibold text-[#1F2937]">
                                         {{ $question->type === null ? 'Belum Tersedia' : $question->type }}
                                     </p>
@@ -451,7 +453,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <div class="flex gap-5">
                                     <div>
-                                        <p class="min-w-[110px] text-xs text-secondary-gray">Level</p>
+                                        <p class="min-w-[110px] text-xs text-secondary-gray">{{ __('Level') }}</p>
                                         <p
                                             @class([
                                                 'mt-px font-semibold',
@@ -549,7 +551,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="modalHandler('questionTypeModalState')"
         >
             <div class="rouded-xl rounded-xl bg-soft-blue-sky px-[50px] py-10" onclick="event.stopPropagation()">
-                <p class="font-quicksand text-[30px] font-bold">Pilih Tipe Soal</p>
+                <p class="font-quicksand text-2xl font-bold">{{ __('Pilih Tipe Soal') }}</p>
                 <div class="mt-[10px] flex w-full gap-x-[10px]">
                     @foreach ($this->questionTypeModalData as $item)
                         <div

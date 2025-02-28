@@ -186,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
 ?>
 
 <div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Invoice</h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Invois') }}</h2>
 
     <div class="flex flex-col gap-[30px] p-8">
         <div class="flex justify-between">
@@ -214,14 +214,14 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="goToInvoiceCreatePage"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    {{ __('Buat Invoice') }}
+                    {{ __('Buat Invois') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
                     disabled="{{$this->invoices->total === 0}}"
                     class="transition-300 bg-yellow-ui px-4 py-3 text-sm font-semibold hover:bg-yellow-400"
                     wire:click="export"
                 >
-                    {{ __('Export Data') }}
+                    {{ __('Ekspor Data') }}
                 </x-buttons.primary-button>
             </div>
         </div>
@@ -240,18 +240,24 @@ new #[Layout('layouts.app')] class extends Component {
                         <thead class="bg-[#D9ECFB] normal-case">
                             <tr>
                                 <th class="min-w-[110px] py-4 pl-4 text-start font-medium text-secondary-gray">
-                                    Nomor Invoice
+                                    {{ __('Nomor Invois') }}
                                 </th>
-                                <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">Item</th>
-                                <th class="min-w-[150px] pl-2 text-start font-medium text-secondary-gray">Nominal</th>
+                                <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Item') }}
+                                </th>
+                                <th class="min-w-[150px] pl-2 text-start font-medium text-secondary-gray">
+                                    {{ __('Nominal') }}
+                                </th>
                                 <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">
-                                    Perusahaan
+                                    {{ __('Perusahaan') }}
                                 </th>
                                 <th class="min-w-[200px] pl-4 text-start font-medium text-secondary-gray">
-                                    Tanggal Bayar
+                                    {{ __('Tanggal Bayar') }}
                                 </th>
-                                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Metode</th>
-                                <th class="pl-4 text-start font-medium text-secondary-gray">Status</th>
+                                <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Metode') }}
+                                </th>
+                                <th class="pl-4 text-start font-medium text-secondary-gray">{{ __('Status') }}</th>
                             </tr>
                         </thead>
 
@@ -313,7 +319,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </table>
                 </div>
                 <livewire:components.pagination
-                    :total-page="3"
+                    :total-page="$this->invoices->total"
                     :current-page="$this->currentPage"
                     :items-per-page="$this->itemsPerPage"
                 />

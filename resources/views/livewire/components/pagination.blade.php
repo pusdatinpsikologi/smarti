@@ -9,7 +9,7 @@
             >
                 <x-icon-chevrons-left class="mr-2 h-4 w-4" />
 
-                Previous
+                {{ __('Sebelumnya') }}
             </button>
         </li>
 
@@ -80,7 +80,7 @@
                 wire:click="setPage({{ $currentPage + 1 }})"
                 @if ($currentPage >= $totalPages) disabled @endif
             >
-                Next
+                {{ __('Berikutnya') }}
                 <x-icon-chevrons-right class="ml-2 h-4 w-4" />
             </button>
         </li>

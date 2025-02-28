@@ -55,7 +55,7 @@
                                 wire:click="goToProjectDetail('{{ $latest_project->id }}')"
                                 class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
                             >
-                                Detil Proyek
+                                {{ __('Detil Proyek') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
             <div class="flex w-full items-end justify-between">
                 <div class="flex">
                     <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-                    <p class="text-sm text-[#1F2937]">Statistik</p>
+                    <p class="text-sm text-[#1F2937]">{{ __('Statistik') }}</p>
                 </div>
             </div>
             <div class="mt-5 flex h-[250px] w-full gap-x-[30px]">
@@ -94,20 +94,20 @@
                         </div>
                         <div class="flex flex-col">
                             <div class="">
-                                <p class="text-xs text-secondary-gray">Tagihan Lunas</p>
+                                <p class="text-xs text-secondary-gray">{{ __('Tagihan Lunas') }}</p>
                                 <p class="text-lg font-semibold text-[#14B8A6]">
                                     @currency($this->paid_bills)
                                 </p>
                             </div>
                             <div class="mt-5">
-                                <p class="text-xs text-secondary-gray">Tagihan Belum Lunas</p>
+                                <p class="text-xs text-secondary-gray">{{ __('Tagihan Belum Lunas') }}</p>
                                 <p class="text-lg font-semibold">@currency($this->unpaid_bills)</p>
                             </div>
                         </div>
                     </div>
                     <hr class="mx-[30px] my-5" />
                     <div class="flex w-full flex-col items-center">
-                        <p class="text-xs text-secondary-gray">Total Transaksi</p>
+                        <p class="text-xs text-secondary-gray">{{ __('Total Transaksi') }}</p>
                         <p class="text-2xl font-semibold text-blue-ui">
                             @currency($total_bills)
                         </p>
@@ -189,7 +189,7 @@
     <div class="mt-[10px] flex w-full items-end justify-between">
         <div class="flex items-center">
             <x-icon-bar-chart-3 class="mr-2 inline-block h-[16px] w-[16px] text-[#1F2937]" />
-            <p class="text-sm text-[#1F2937]">Tes Favorit</p>
+            <p class="text-sm text-[#1F2937]">{{ __('Tes Favorit') }}</p>
         </div>
         <span class="cursor-pointer text-sm text-blue-ui underline hover:font-medium" wire:click="goToTestMonitoring">
             {{ __('Lihat Semua Tes') }}
@@ -254,7 +254,7 @@
                     :disabled="false"
                     class="block min-h-10 w-[246px] bg-blue-ui py-3 text-[14px] text-white"
                 >
-                    Lihat Monitoring Tes
+                    {{ __('Lihat Monitoring Tes') }}
                 </x-buttons.primary-button>
             </a>
         </div>

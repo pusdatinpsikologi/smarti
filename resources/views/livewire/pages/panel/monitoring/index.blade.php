@@ -103,7 +103,7 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="p-8 font-quicksand text-3xl font-bold">Monitoring</h2>
     <div class="flex flex-col gap-[30px] px-8">
         <div class="flex flex-1 gap-2">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
             @if ($isUIRoles)
                 <div x-data="{ isDropdownOpen: false }" class="relative bottom-1 w-72">
                     <livewire:components.selectbox
