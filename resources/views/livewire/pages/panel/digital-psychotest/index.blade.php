@@ -125,7 +125,9 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex w-full flex-1 flex-col flex-wrap">
         @if (empty($this->availableTests))
             <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
-                <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Tes Psikologi</p>
+                <p class="font-normal text-secondary-gray">
+                    {{ __('Anda belum memiliki Tes Psikologi') }}
+                </p>
                 <x-icon-clipboard-colorfull />
             </div>
         @endif
@@ -240,7 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_parent_test_id}}')"
                                     class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 >
-                                    Detil Tes
+                                    {{ __('Detil Tes') }}
                                 </x-buttons.primary-button>
                             </div>
                         </div>

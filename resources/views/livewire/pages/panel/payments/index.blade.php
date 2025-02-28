@@ -52,13 +52,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'all',
-                'label' => 'Semua Tes',
+                'label' => __('Semua Tes'),
                 'icon' => 'list-todo-white',
                 'counter' => false,
             ],
             (object) [
                 'key' => 'provisioned',
-                'label' => 'Proses Bayar',
+                'label' => __('Proses Bayar'),
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -67,7 +67,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'paid',
-                'label' => 'Lunas',
+                'label' => __('Lunas'),
                 'icon' => 'check-square',
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
@@ -227,9 +227,9 @@ new #[Layout('layouts.app')] class extends Component {
 ?>
 
 <div class="flex h-screen w-full flex-col overflow-y-auto pl-9 pr-[56px]">
-    <h2 class="mb-6 pt-9 font-quicksand text-3xl font-bold">Transaksi</h2>
+    <h2 class="mb-6 pt-9 font-quicksand text-3xl font-bold">{{ __('Transaksi') }}</h2>
     <div class="flex h-auto w-full">
-        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+        <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
 
@@ -370,7 +370,7 @@ new #[Layout('layouts.app')] class extends Component {
                         ])
                         wire:click="modalHandler('transaction_detail' , '{{ $item->transaction_code }}')"
                     >
-                        Detail Transaksi
+                        {{ __('Detail Transaksi') }}
                     </p>
                 </div>
             </div>

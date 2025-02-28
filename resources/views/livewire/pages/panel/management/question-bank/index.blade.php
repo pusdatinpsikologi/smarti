@@ -500,27 +500,27 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="grid h-full w-full grid-cols-12 items-center px-5">
                                 <div class="col-span-2">
                                     <p class="text-xs text-[#4e586d]" class="min-w-[150px] text-xs text-secondary-gray">
-                                        Kode Alat Ukur
+                                        {{ __('Kode Alat Ukur') }}
                                     </p>
                                     <p class="mt-px font-semibold text-[#1F2937]">
                                         {{ $measuring_instrument->code }}
                                     </p>
                                 </div>
                                 <div class="col-span-5 w-[400px] whitespace-nowrap">
-                                    <p class="text-xs text-secondary-gray">Alat Ukur</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Alat Ukur') }}</p>
                                     <p class="truncate font-semibold">
                                         {{ $measuring_instrument->name }}
                                     </p>
                                 </div>
                                 <div class="col-span-2">
-                                    <p class="text-xs text-secondary-gray">Total Soal</p>
+                                    <p class="text-xs text-secondary-gray">{{ __('Total Soal') }}</p>
                                     <p class="mt-px font-semibold text-[#1F2937]">
                                         {{ $measuring_instrument->total_question }}
                                     </p>
                                 </div>
                                 <div class="col-span-2">
                                     <div class="w-[150px] whitespace-nowrap">
-                                        <p class="text-xs text-secondary-gray">Update Terakhir</p>
+                                        <p class="text-xs text-secondary-gray">{{ __('Update Terakhir') }}</p>
                                         <p class="mt-px truncate font-semibold text-[#1F2937]">
                                             {{ $this->getLastUpdatedAt($measuring_instrument->updated_at) }}
                                         </p>

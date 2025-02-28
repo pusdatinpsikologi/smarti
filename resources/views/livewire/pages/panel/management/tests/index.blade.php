@@ -59,7 +59,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'test',
-                'label' => 'Tes Psikologi',
+                'label' => __('Tes Psikologi'),
                 'icon' => 'list-todo-white',
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'test-category',
-                'label' => 'Kategori Tes',
+                'label' => __('Kategori Tes'),
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -252,7 +252,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Psikologi</h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Tes Psikologi') }}</h2>
 
     <div class="flex w-full items-end justify-center">
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
@@ -261,7 +261,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="p-8">
         <div class="flex h-fit w-full justify-between">
             <div class="flex">
-                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
                 <div class="ml-[10px] min-w-[76px]" x-data="{ isDropdownOpen: false }">
                     <livewire:components.selectbox
                         :data_source="$filter_number"
@@ -273,7 +273,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="redirectToAddHandler"
             >
-                {{ $this->tabSelected == 'test-category' ? 'Tambah Kategori' : 'Tambah Tes Psikologi' }}
+                {{ $this->tabSelected == 'test-category' ? __('Tambah Kategori') : __('Tambah Tes Psikologi') }}
             </x-buttons.primary-button>
         </div>
     </div>
@@ -335,7 +335,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:click='goToDetailPage("{{ $test->id }}")'
                                 class="transition-300 rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                             >
-                                Detil Tes
+                                {{ __('Detil Tes') }}
                             </button>
                             <button
                                 wire:click='showConfirmationModal("{{ $test->name }}", "{{ $test->id }}" , "{{ $test->status }}")'
@@ -345,7 +345,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     'bg-smooth-green text-tertiary-green hover:bg-green-200' => $test->status == 'deactivated',
                                 ])
                             >
-                                {{ $test->status == 'activated' ? 'Deaktivasi' : 'Aktivasi' }}
+                                {{ $test->status == 'activated' ? __('Deaktivasi') : __('Aktivasi') }}
                             </button>
                         </div>
                     </div>
@@ -376,7 +376,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="flex items-center">
                                 <x-icon-list-line class="mr-2" />
-                                <p class="mr-10 text-sm">{{ $category->total_component }} Komponen</p>
+                                <p class="mr-10 text-sm">{{ $category->total_component }} {{ __('Komponen') }}</p>
                                 <div
                                     x-on:click="isCollapsed = ! isCollapsed"
                                     class="transition-transform duration-500 ease-in-out"

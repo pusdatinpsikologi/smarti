@@ -32,13 +32,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'all',
-                'label' => 'Semua Tes',
+                'label' => __('Semua Tes'),
                 'icon' => 'list-todo-white',
                 'counter' => false,
             ],
             (object) [
                 'key' => 'active',
-                'label' => 'Aktif',
+                'label' => __('Aktif'),
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -139,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span
                                     class="transition-300 flex flex-1 items-center justify-center rounded-lg border border-blue-ui px-3 py-2 text-[15px] text-sm font-semibold hover:bg-blue-200"
                                 >
-                                    Detil Proyek
+                                    {{ __('Detil Proyek') }}
                                 </span>
                             </div>
                         </div>
@@ -153,10 +153,10 @@ new #[Layout('layouts.app')] class extends Component {
                         <x-icon-open-box />
                         <div class="flex flex-1 items-end">
                             <x-buttons.primary-button
-                                class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                                class="transition-300 bg-blue-ui px-4 py-3 text-sm text-white hover:bg-slightly-dark-blue-ui"
                                 wire:click="goToProjectCreationPage"
                             >
-                                Buat Proyek Baru
+                                {{ __('Buat Proyek Baru') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -168,10 +168,10 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="fixed bottom-20 right-5">
                     <x-buttons.primary-button
-                        class="transition-300 bg-blue-ui px-4 py-3 text-white hover:bg-slightly-dark-blue-ui"
+                        class="transition-300 bg-blue-ui px-4 py-3 text-sm text-white hover:bg-slightly-dark-blue-ui"
                         wire:click="goToProjectCreationPage"
                     >
-                        Buat Proyek Baru
+                        {{ __('Buat Proyek Baru') }}
                     </x-buttons.primary-button>
                 </div>
             @endif

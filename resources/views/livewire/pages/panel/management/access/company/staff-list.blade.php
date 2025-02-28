@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div x-data="{ isDropdownOpen: false }" class="flex justify-between">
         <div class="flex gap-2">
-            <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+            <livewire:components.search placeholder="{{ __('Cari Nama Staff') }}" />
             <livewire:components.selectbox
                 :data_source="$filter_number"
                 :selected_option="$selected_filter_number->name"
@@ -290,13 +290,13 @@ new #[Layout('layouts.app')] class extends Component {
                     x-on:click="showModalListStaff = true"
                     class="transition-300 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    Lihat Peserta
+                    {{ __('Lihat Peserta') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
                     wire:click="redirectToAddStaffPage"
                     class="transition-300 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    Tambah Staff
+                    {{ __('Tambah Staff') }}
                 </x-buttons.primary-button>
             </div>
         @endif
@@ -351,11 +351,11 @@ new #[Layout('layouts.app')] class extends Component {
                             />
                         </label>
                     </th>
-                    <th class="min-w-[300px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
-                    <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
-                    <th class="min-w-[200px] pl-4 text-start text-sm font-medium">Jabatan</th>
-                    <th class="min-w-[150px] pl-4 text-start text-sm font-medium">Jenis Kelamin</th>
-                    <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
+                    <th class="min-w-[300px] pl-4 text-start text-sm font-medium">{{ __('Nama') }}</th>
+                    <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">{{ __('Email') }}</th>
+                    <th class="min-w-[200px] pl-4 text-start text-sm font-medium">{{ __('Jabatan') }}</th>
+                    <th class="min-w-[150px] pl-4 text-start text-sm font-medium">{{ __('Jenis Kelamin') }}</th>
+                    <th class="min-w-[100px] pl-4 text-start text-sm font-medium">{{ __('Peran') }}</th>
                 </x-tables.table-header>
 
                 <x-tables.table-body>
@@ -414,7 +414,8 @@ new #[Layout('layouts.app')] class extends Component {
             'hidden': ! showModalListStaff,
             'grid': showModalListStaff,
         }"
-        x-show="showModalListStaff"
+        wire:cloak
+        wire:show="showModalListStaff"
     >
         <fieldset
             class="w-full space-y-4 rounded-[20px] bg-white p-5 shadow"

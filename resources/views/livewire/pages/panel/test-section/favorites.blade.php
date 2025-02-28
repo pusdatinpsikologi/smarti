@@ -90,7 +90,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex h-screen w-full flex-col gap-[30px] overflow-y-auto pl-8">
     <div>
-        <h2 class="py-8 font-quicksand text-3xl font-bold">{{ __('Tes Favorite Anda') }}</h2>
+        <h2 class="py-8 font-quicksand text-3xl font-bold">{{ __('Tes Favorit Anda') }}</h2>
         <div class="flex h-auto w-full">
             <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
         </div>
@@ -101,9 +101,9 @@ new #[Layout('layouts.app')] class extends Component {
     <main class="flex h-full w-full flex-1 flex-col">
         @if (empty($this->favoriteTests))
             <x-flex-empty-data-ui
-                :message="'Anda belum memiliki Psikotes Digital Favorit.'"
+                message="{{ __('Anda belum memiliki Tes Favorit') }}"
                 :icon="'not-found'"
-                :btnMsg="'Lihat Psikotes Digital Lainnya'"
+                btnMsg="{{ __('Lihat Psikotes Digital Lainnya') }}"
                 :btnLink="'/digital-psychotest'"
             />
         @endif

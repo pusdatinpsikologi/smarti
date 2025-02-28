@@ -308,7 +308,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </form>
                 @else
                     <div class="flex h-full w-full items-center justify-center bg-white shadow-lg">
-                        <span class="text-secondary-gray">Silahkan pilih pesan dari peserta Tes</span>
+                        <span class="text-secondary-gray">{{ __('Silahkan pilih pesan dari peserta Tes') }}</span>
                     </div>
                 @endif
             </article>

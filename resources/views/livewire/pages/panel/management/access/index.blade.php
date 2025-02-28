@@ -177,13 +177,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'psikologi-ui',
-                'label' => 'Psikologi UI',
+                'label' => __('Psikologi UI'),
                 'icon' => 'building',
                 'counter' => false,
             ],
             (object) [
                 'key' => 'perusahaan',
-                'label' => 'Perusahaan',
+                'label' => __('Perusahaan'),
                 'icon' => 'building-2',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -721,7 +721,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:target="updateStaff"
                         class="transition-300 w-[150px] rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
-                        {{ __('Update Data') }}
+                        {{ __('Ubah Data') }}
                     </x-buttons.primary-button>
 
                     <x-buttons.primary-button

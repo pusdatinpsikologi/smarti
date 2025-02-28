@@ -40,7 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'available on condition',
-                'label' => 'Tersedia',
+                'label' => __('Tersedia'),
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -49,7 +49,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'done',
-                'label' => 'Selesai',
+                'label' => __('Selesai'),
                 'icon' => 'check-square',
                 'counter' => true,
                 'counterColor' => '#CCFBF1',
@@ -131,7 +131,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <div class="w-full">
-    <h2 class="p-8 font-quicksand text-3xl font-bold">Tes Anda</h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Tes Anda') }}</h2>
     <div class="px-8">
         <div class="flex flex-col gap-[30px]">
             <div class="flex gap-40 font-inter">
@@ -142,15 +142,15 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex h-auto w-full flex-wrap gap-y-6 font-inter">
                 @if (empty($this->myTests))
                     <div class="flex h-full w-full flex-col items-center gap-y-[50px] py-[10px]">
-                        <p class="text-xl font-normal text-secondary-gray">Anda belum memiliki Test.</p>
+                        <p class="font-normal text-secondary-gray">{{ __('Anda belum memiliki Tes') }}</p>
                         <x-icon-not-found />
                         <a href="/digital-psychotest" wire:navigate>
                             <x-buttons.primary-button
                                 type="button"
                                 :disabled="false"
-                                class="block w-[246px] bg-blue-ui py-[10px] text-[14px] text-white"
+                                class="transition-300 w-[246px] bg-blue-ui py-[10px] text-[14px] text-white hover:bg-slightly-dark-blue-ui"
                             >
-                                Lihat Test Lainnya
+                                {{ __('Lihat Tes Lainnya') }}
                             </x-buttons.primary-button>
                         </a>
                     </div>
@@ -255,7 +255,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     'bg-white text-medium-grey' => $test->feedback_status == 'reviewed',
                                                 ])
                                             >
-                                                {{ __('Berikan  Tanggapan') }}
+                                                {{ __('Berikan Tanggapan') }}
                                             </x-buttons.primary-button>
                                         @endif
                                     </div>

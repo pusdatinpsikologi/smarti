@@ -50,7 +50,7 @@ new class extends Component {
                                 </div>
                                 <div
                                     x-data="{{ json_encode(['email' => auth()->user()->email]) }}"
-                                    class="text-gray-500"
+                                    class="w-48 max-w-48 truncate text-gray-500"
                                 >
                                     {{ auth()->user()->email }}
                                 </div>
@@ -63,7 +63,7 @@ new class extends Component {
 
                         <button wire:click="logout" class="w-full text-start">
                             <x-navigations.dropdown-link>
-                                {{ __('Log Out') }}
+                                {{ __('Keluar') }}
                             </x-navigations.dropdown-link>
                         </button>
                     </x-slot>
@@ -126,13 +126,13 @@ new class extends Component {
 
                 <div class="mt-3 space-y-1">
                     <x-navigations.responsive-nav-link :href="route('profile')" wire:navigate>
-                        {{ __('Profile') }}
+                        {{ __('Profil') }}
                     </x-navigations.responsive-nav-link>
 
                     <!-- Authentication -->
                     <button wire:click="logout" class="w-full text-start">
                         <x-navigations.responsive-nav-link>
-                            {{ __('Log Out') }}
+                            {{ __('Keluar') }}
                         </x-navigations.responsive-nav-link>
                     </button>
                 </div>

@@ -47,7 +47,7 @@ new #[Layout('layouts.app')] class extends Component {
     <h2 class="p-8 font-quicksand text-3xl font-bold">Voucher</h2>
 
     <div class="flex flex-col gap-[30px] px-8">
-        <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
+        <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
 
         @if (empty($this->purchased_tests))
             <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
@@ -126,7 +126,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         'transition-300 border-blue-500 text-blue-500 hover:bg-blue-100' => $purchased_test->total_reedemed_voucher === 0,
                                     ])
                                 >
-                                    Jumlah Voucher Tersedia :
+                                    {{ __('Jumlah Voucher Tersedia') }} :
                                     {{ $purchased_test->total_available_voucher }}
                                 </button>
                             </menu>
