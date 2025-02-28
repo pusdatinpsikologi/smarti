@@ -1,4 +1,5 @@
 <article
+    wire:cloak
     x-init="isDropdownOpen = false"
     x-data="{ isDropdownOpen: false }"
     class="relative min-w-40 cursor-pointer rounded-lg border border-gray-200 bg-none font-medium shadow-text-input"

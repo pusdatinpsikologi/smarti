@@ -1,4 +1,4 @@
-<div x-data="{ isSelectBoxOpen: false }">
+<div x-data="{ isSelectBoxOpen: false }" wire:cloak>
     <div
         x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
         class="{{ $disabled ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative flex h-[47px] items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray"
