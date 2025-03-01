@@ -44,12 +44,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Transaksi',
+                'name' => __('Transaction'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Invoice',
+                'name' => __('Invois'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -60,17 +60,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_company = $this->companyService->getListOfCompany();
         $this->selected_company = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_test_package = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_test = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
             'type' => 'scheduled-test-selectbox',
         ];
 
@@ -114,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->selected_test_package = (object) [
                 'id' => '',
-                'name' => 'Pilih',
+                'name' => __('Pilih'),
             ];
         }
 
@@ -147,7 +147,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 $this->selected_test = (object) [
                     'id' => '',
-                    'name' => 'Pilih',
+                    'name' => __('Pilih'),
                     'type' => 'scheduled-test-selectbox',
                 ];
 
@@ -240,16 +240,15 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-[11px]">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-            <h2 class="font-quicksand text-3xl font-bold">Buat Invoice</h2>
+            <h2 class="font-quicksand text-3xl font-bold">{{ __('Buat Invois') }}</h2>
         </div>
 
         <x-toast-error />
         <x-toast-success />
 
-        <hr />
         <div class="flex flex-col gap-5">
             <div>
-                <span class="text-lg font-semibold">Nomor Invoice : {{ $this->invoice_number }}</span>
+                <span class="text-lg font-semibold">{{ __('Nomor Invois') }} : {{ $this->invoice_number }}</span>
 
                 <div class="pt-2">
                     <hr />
@@ -451,7 +450,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'bg-medium-gray text-medium-grey' => $this->allInputIsNotValid() === false,
                         ])
                     >
-                        Simpan
+                        {{ __('Simpan') }}
                     </x-buttons.primary-button>
 
                     <x-buttons.primary-button

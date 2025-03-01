@@ -97,13 +97,13 @@ class MultipleChoiceQuestion extends Component
 
         $this->selected_question_level = (object) [
             'id' => '',
-            'name' => 'Pilih Level',
+            'name' => __('Pilih Level'),
             'type' => 'question-level',
         ];
 
         $this->selected_choice_type = (object) [
             'id' => '',
-            'name' => 'Pilih Tipe',
+            'name' => __('Pilih Tipe'),
             'type' => 'choice-type',
         ];
     }

@@ -1,9 +1,9 @@
 <div class="flex flex-col gap-5">
     <x-cards.project-group-card
-        :title="'Bacaan'"
-        :description="'Anda dapat memasukan text maupun gambar pada konten bacaan'"
+        title="{{ __('Bacaan') }}"
+        description="{{ __('Anda dapat memasukan text atau gambar pada konten soal maupun jawaban') }}"
     >
-        <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
+        <p class="mb-[10px] text-sm font-semibold">{{ __('Judul Bacaan') }}</p>
         <div class="flex flex-col gap-2">
             <input
                 type="text"
@@ -21,7 +21,7 @@
         </div>
 
         <div class="mt-5 flex w-full flex-col gap-2" id="literature_content">
-            <p class="mb-[10px] text-sm font-semibold">Konten Bacaan</p>
+            <p class="text-sm font-semibold">{{ __('Konten Bacaan') }}</p>
             <x-tiptap-editor wire:model="literature_content" id="literature_content"></x-tiptap-editor>
             @if ($showContentValidationMessage)
                 <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
@@ -31,8 +31,8 @@
 
     <x-cards.project-group-card
         :classNames="['card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
-        :title="'Daftar Soal'"
-        :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
+        title="{{ __('Daftar Soal') }}"
+        description="{{ __('Anda dapat memasukan text atau gambar pada konten soal maupun jawaban') }}"
     >
         @if ($this->dontWannaAddQuestion && ! $this->isQuestionListReady)
             <x-icon-e-commerce-03 />
@@ -41,7 +41,7 @@
                 class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
             >
                 <x-icon-plus />
-                Tambah Soal
+                {{ __('Tambah Soal') }}
             </button>
         @endif
 
@@ -190,7 +190,7 @@
     <div class="flex gap-4">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}

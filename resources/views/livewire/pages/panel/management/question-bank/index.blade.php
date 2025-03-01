@@ -346,7 +346,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex w-full flex-col overflow-y-auto p-8 pb-5">
     <h2 class="py-8 font-quicksand text-3xl font-bold">
-        {{ $this->tabSelected == 'questions_bank' ? ' Bank Soal' : 'Alat Ukur' }}
+        {{ $this->tabSelected == 'questions_bank' ? __('Bank Soal') : __('Alat Ukur') }}
     </h2>
     <div class="mb-[50px] flex w-full justify-center">
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />

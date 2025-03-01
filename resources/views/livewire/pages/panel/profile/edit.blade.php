@@ -472,7 +472,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail &&! auth()->user()->hasVerifiedEmail())
                                     <div wire:init="redirectToLogout">
                                         <p class="mt-2 text-sm text-gray-800 dark:text-gray-200">
-                                            {{ __('Email anda sudah berubah, silahkan untuk login kembali.') }}
+                                            {{ __('Email anda sudah berubah, silahkan untuk login kembali') }}
                                         </p>
                                     </div>
                                 @endif
@@ -495,9 +495,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             <x-buttons.primary-button
                                                 type="button"
                                                 wire:click="showPasswordModal"
-                                                class="absolute right-2 top-[55%] h-8 w-[91px] -translate-y-1/2 bg-blue-ui text-[10px] text-white"
+                                                class="absolute right-2 top-[55%] h-8 w-[120px] -translate-y-1/2 bg-blue-ui text-[11px] text-white"
                                             >
-                                                Ubah Password
+                                                {{ __('Ubah Kata Sandi') }}
                                             </x-buttons.primary-button>
                                             <x-forms.modal modalOpen="modalOpen">
                                                 <form
@@ -509,9 +509,11 @@ new #[Layout('layouts.app')] class extends Component {
                                                             <x-icon-pass-key />
                                                         </div>
                                                         <div class="flex flex-col gap-2 text-center">
-                                                            <span class="text-2xl font-bold">Ubah Password</span>
+                                                            <span class="text-2xl font-bold">
+                                                                {{ __('Ubah Kata Sandi') }}
+                                                            </span>
                                                             <p class="font-medium text-secondary-gray">
-                                                                Masukan password lama Anda sebelum ubah password
+                                                                {{ __('Masukan kata sandi lama Anda sebelum ubah kata sandi baru') }}
                                                             </p>
                                                         </div>
 
@@ -616,21 +618,24 @@ new #[Layout('layouts.app')] class extends Component {
                                                         </div>
 
                                                         <div class="flex flex-col gap-2 text-center">
-                                                            <span class="text-2xl font-bold">Buat Password Baru</span>
+                                                            <span class="text-2xl font-bold">
+                                                                {{ __('Buat Kata Sandi Baru') }}
+                                                            </span>
                                                             <p class="font-medium text-secondary-gray">
-                                                                Masukan password baru Anda dan konfirmasi password
+                                                                {{ __('Masukan kata sandi baru Anda dan konfirmasi kata sandi') }}
                                                             </p>
                                                         </div>
 
                                                         <div class="flex flex-col gap-2">
                                                             <x-forms.input-label
                                                                 for="password"
-                                                                :value="__('Password Baru')"
+                                                                :value="__('Kata Sandi Baru')"
                                                                 class="font-semibold"
                                                             />
 
                                                             <div class="relative">
                                                                 <input
+                                                                    id="password"
                                                                     wire:model="password"
                                                                     :type="showPassword ? 'text' : 'password'"
                                                                     name="current_password"
@@ -693,11 +698,12 @@ new #[Layout('layouts.app')] class extends Component {
 
                                                             <x-forms.input-label
                                                                 for="password_confirmation"
-                                                                :value="__('Konfirmasi Password')"
+                                                                :value="__('Konfirmasi Kata Sandi')"
                                                                 class="font-semibold"
                                                             />
                                                             <div class="relative">
                                                                 <input
+                                                                    id="password_confirmation"
                                                                     wire:model="password_confirmation"
                                                                     :type="showConfirmationPassword ? 'text' : 'password'"
                                                                     name="current_password"
@@ -763,14 +769,14 @@ new #[Layout('layouts.app')] class extends Component {
                                                                 type="submit"
                                                                 class="h-[38px] text-sm font-semibold"
                                                             >
-                                                                {{ __('Ubah Password') }}
+                                                                {{ __('Ubah Kata Sandi') }}
                                                             </x-buttons.secondary-button>
                                                             <x-buttons.primary-button
                                                                 type="button"
                                                                 class="h-[38px] w-[75px] bg-blue-ui text-white"
                                                                 wire:click="cancelChangePassword"
                                                             >
-                                                                {{ __('Cancel') }}
+                                                                {{ __('Batal') }}
                                                             </x-buttons.primary-button>
                                                         </div>
                                                     </div>
@@ -813,7 +819,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
-                                <x-forms.select-box wire:model.fill="gender">
+                                <x-forms.select-box wire:model.fill="gender" id="gender">
                                     <option value="Pria">Pria</option>
                                     <option value="Wanita">Wanita</option>
                                 </x-forms.select-box>
@@ -862,11 +868,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 />
 
                                 <select
+                                    id="education"
                                     wire:model.live="education"
                                     wire:change="changeEducation"
                                     class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                                 >
-                                    <option value="" default class="text-gray-500">Pilih</option>
+                                    <option value="" default class="text-gray-500">{{ __('Pilih') }}</option>
                                     <option value="SD">SD</option>
                                     <option value="SMP">SMP</option>
                                     <option value="SMA">SMA</option>
@@ -900,7 +907,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     class="font-semibold"
                                 />
 
-                                <x-forms.text-area wire:model="address" class="h-[107px]" placeholder="" />
+                                <x-forms.text-area id="address" wire:model="address" class="h-[107px]" placeholder="" />
                             </div>
                         </div>
 
@@ -908,8 +915,8 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="province" :value="__('Provinsi')" class="font-semibold" />
 
-                                <x-forms.select-box wire:model="province" wire:change="changeCity">
-                                    <option value="" disabled>Pilih</option>
+                                <x-forms.select-box id="province" wire:model="province" wire:change="changeCity">
+                                    <option value="" disabled>{{ __('Pilih') }}</option>
                                     @if (! empty($this->list_of_province))
                                         @foreach ($this->list_of_province as $item)
                                             <option value="{{ $item }}">
@@ -922,8 +929,8 @@ new #[Layout('layouts.app')] class extends Component {
 
                             <div class="flex flex-1 flex-col gap-1">
                                 <x-forms.input-label for="city" :value="__('Kota')" class="font-semibold" />
-                                <x-forms.select-box wire:model="city">
-                                    <option value="" disabled>Pilih</option>
+                                <x-forms.select-box wire:model="city" id="city">
+                                    <option value="" disabled>{{ __('Pilih') }}</option>
                                     @if (! empty($this->list_of_city))
                                         @foreach ($this->list_of_city as $item)
                                             <option value="{{ $item }}">{{ $item }}</option>
@@ -1019,8 +1026,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="font-semibold"
                                     />
 
-                                    <x-forms.select-box wire:model="company_province" wire:change="changeCompanyCity">
-                                        <option value="" disabled>Pilih</option>
+                                    <x-forms.select-box
+                                        wire:model="company_province"
+                                        wire:change="changeCompanyCity"
+                                        id="company_province"
+                                    >
+                                        <option value="" disabled>{{ __('Pilih') }}</option>
                                         @if (! empty($this->list_of_province))
                                             @foreach ($this->list_of_province as $item)
                                                 <option value="{{ $item }}">
@@ -1037,8 +1048,8 @@ new #[Layout('layouts.app')] class extends Component {
                                         :value="__('Kota')"
                                         class="font-semibold"
                                     />
-                                    <x-forms.select-box wire:model="company_city">
-                                        <option value="" disabled>Pilih</option>
+                                    <x-forms.select-box wire:model="company_city" id="company_city">
+                                        <option value="" disabled>{{ __('Pilih') }}</option>
                                         @if (! empty($this->list_of_city_company))
                                             @foreach ($this->list_of_city_company as $item)
                                                 <option value="{{ $item }}">{{ $item }}</option>
@@ -1055,7 +1066,12 @@ new #[Layout('layouts.app')] class extends Component {
                                         :value="__('Alamat Lengkap')"
                                         class="font-semibold"
                                     />
-                                    <x-forms.text-area wire:model="company_address" class="h-[107px]" placeholder="" />
+                                    <x-forms.text-area
+                                        wire:model="company_address"
+                                        class="h-[107px]"
+                                        placeholder=""
+                                        id="company_address"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -1109,18 +1125,13 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                         </div>
                         <div class="mt-5" x-show="uploading">
-                            <progress
-                                max="100"
-                                x-bind:value="progress"
-                                class="w-full"
-                                for="file-uploader"
-                            ></progress>
+                            <progress max="100" x-bind:value="progress" class="w-full"></progress>
                         </div>
                     </label>
 
                     @if (! empty($files))
                         <div class="mt-5">
-                            <x-forms.input-label for="province" :value="__('Nama Dokumen')" class="font-semibold" />
+                            <x-forms.input-label :value="__('Nama Dokumen')" class="font-semibold" />
                             <div class="flex flex-col gap-4">
                                 @foreach ($files as $index => $file)
                                     <div class="flex gap-5">
@@ -1240,9 +1251,6 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         {{ __('Perbaharui Data') }}
                     </x-buttons.primary-button>
-                    <x-action-message class="me-3" on="profile-updated">
-                        {{ __('Berhasil perbaharui data anda.') }}
-                    </x-action-message>
                 </div>
 
                 <x-buttons.primary-button
@@ -1262,12 +1270,14 @@ new #[Layout('layouts.app')] class extends Component {
         <livewire:components.chat-drawer />
     </div>
 
-    <livewire:components.delete-modal
-        title="Dokumen"
-        data="delete-own-document"
-        message="Dokumen"
-        showByProperty="{{ $this->showModalDeleteExistingDocument }}"
-    />
+    @if ($this->showModalDeleteExistingDocument)
+        <livewire:components.delete-modal
+            title="Dokumen"
+            data="delete-own-document"
+            message="Dokumen"
+            showByProperty="{{ $this->showModalDeleteExistingDocument }}"
+        />
+    @endif
 </div>
 
 @script

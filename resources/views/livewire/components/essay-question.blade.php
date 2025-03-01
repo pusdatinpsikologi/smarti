@@ -1,26 +1,26 @@
 <div class="flex flex-col gap-5">
     <div class="flex w-[175px] flex-col gap-2" x-data="{ isDropdownOpen: false }">
-        <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
+        <p class="text-[14px] font-semibold">{{ __('Level Soal') }}</p>
 
         <livewire:components.selectbox
             :data_source="$questionLevel"
             :selected_option="$selected_question_level->name"
         />
         @if ($showLevelValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">{{ __('Silahkan isi') }}</p>
         @endif
     </div>
 
     <div class="flex w-full flex-col gap-2">
-        <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
+        <p class="text-[14px] font-semibold">{{ __('Konten Soal') }}</p>
         <x-tiptap-editor wire:model="content"></x-tiptap-editor>
         @if ($showContentValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">{{ __('Silahkan isi') }}</p>
         @endif
     </div>
 
     <div class="w-full flex-col">
-        <p class="mb-[10px] text-[14px] font-semibold">Kunci Jawaban</p>
+        <p class="mb-[10px] text-[14px] font-semibold">{{ __('Kunci Jawaban') }}</p>
 
         @foreach ($inputs as $index => $input)
             <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
@@ -46,14 +46,16 @@
         @endforeach
 
         @if ($showTextValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi jawaban yang masih kosong</p>
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                {{ __('Silahkan isi jawaban yang masih kosong') }}
+            </p>
         @endif
     </div>
     <hr />
     <div class="flex gap-2">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}

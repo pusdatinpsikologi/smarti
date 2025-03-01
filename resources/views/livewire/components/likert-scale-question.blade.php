@@ -4,10 +4,12 @@
     </div>
 
     <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
-        <p class="text-[14px] font-semibold">Tingkat</p>
+        <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
         <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
         @if ($showLevelValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                {{ __('Silahkan isi') }}
+            </p>
         @endif
     </div>
     <div class="flex w-full gap-x-5">
@@ -15,6 +17,7 @@
             <x-forms.input-label for="first_level" :value="__('Pertanyaan Tingkat 1')" class="font-semibold" />
             <x-forms.text-input
                 type="text"
+                id="first_level"
                 name="first_level"
                 disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
                 wire:model.live="level_one_questions"
@@ -29,7 +32,12 @@
         @if ($selected_level->id === '2')
             <div class="flex flex-1 flex-col gap-2">
                 <x-forms.input-label for="second_level" :value="__('Pertanyaan Tingkat 2')" class="font-semibold" />
-                <x-forms.text-input type="text" name="second_level" wire:model.live="level_two_questions" />
+                <x-forms.text-input
+                    id="second_level"
+                    type="text"
+                    name="second_level"
+                    wire:model.live="level_two_questions"
+                />
                 <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
                     @error('level_two_questions')
                         {{ __('Silahkan isi') }}
@@ -39,7 +47,7 @@
         @endif
     </div>
     <div class="flex flex-col gap-1">
-        <p class="text-sm font-semibold">Skala</p>
+        <p class="text-sm font-semibold">{{ __('Skala') }}</p>
         <div class="flex gap-x-5">
             <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
                 <livewire:components.selectbox
@@ -61,13 +69,17 @@
         </div>
         <div>
             @if ($showMinimumScaleValidationMessage)
-                <span class="text-sm text-red-600 dark:text-red-400">Silahkan isi Skala Minimum</span>
+                <span class="text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi Skala Minimum') }}
+                </span>
             @endif
         </div>
 
         <div>
             @if ($showMaximumScaleValidationMessage)
-                <span class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Skala Maksimum</span>
+                <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi Skala Maksimum') }}
+                </span>
             @endif
         </div>
     </div>

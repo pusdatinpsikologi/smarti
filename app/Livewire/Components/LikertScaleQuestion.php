@@ -144,30 +144,30 @@ class LikertScaleQuestion extends Component
 
         $this->selected_level = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
             'type' => 'level',
         ];
 
         $this->selected_minimum_scale = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
             'type' => 'minimum-scale',
         ];
 
         $this->selected_maximum_scale = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
             'type' => 'maximum-scale',
         ];
 
         $this->selected_dimension[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->categories = [
@@ -185,7 +185,7 @@ class LikertScaleQuestion extends Component
 
         $this->selected_category = (object) [
             'id' => '',
-            'name' => 'Pilih Kategori',
+            'name' => __('Pilih Kategori'),
             'type' => 'category',
         ];
     }
@@ -214,12 +214,12 @@ class LikertScaleQuestion extends Component
 
         $this->selected_dimension[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
     }
 
@@ -243,7 +243,7 @@ class LikertScaleQuestion extends Component
 
             $this->selected_maximum_scale = (object) [
                 'id' => '',
-                'name' => 'Pilih',
+                'name' => __('Pilih'),
                 'type' => 'maximum-scale',
             ];
 
@@ -414,12 +414,12 @@ class LikertScaleQuestion extends Component
 
         $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[$increment_index] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->inputs[$increment_index] = (object) [

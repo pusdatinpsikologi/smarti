@@ -47,7 +47,7 @@ class MostLeastQuestion extends Component
 
         $this->selected_category = (object) [
             'id' => '',
-            'name' => 'Pilih Kategori',
+            'name' => __('Pilih Kategori'),
             'type' => 'category',
         ];
 

@@ -51,12 +51,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Monitoring Tes',
+                'name' => __('Monitoring Tes'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detail',
+                'name' => __('Detil'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -188,7 +188,7 @@ new #[Layout('layouts.app')] class extends Component {
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    Jadwal Tes
+                    {{ __('Jadwal Tes') }}
                     <hr class="ml-4 w-full" />
                 </h6>
 
@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
             @if ($purchased_test->company_id !== null)
                 <li class="flex-1 space-y-4">
                     <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                        Klien
+                        {{ __('Klien') }}
                         <hr class="ml-4 w-full" />
                     </h6>
 
@@ -234,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    Detail Tes
+                    {{ __('Detil Tes') }}
                     <hr class="ml-4 w-full" />
                 </h6>
 
@@ -246,7 +246,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-users />
-                            {{ $purchased_test->total_participants }} Peserta
+                            {{ $purchased_test->total_participants }} {{ __('Peserta') }}
                         </li>
                     </ul>
                 </div>
@@ -261,7 +261,7 @@ new #[Layout('layouts.app')] class extends Component {
             class="mb-[27px] flex w-full flex-row items-center justify-between"
         >
             <div class="flex items-center gap-2">
-                <livewire:components.search placeholder="{{ __('Cari') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
                 <livewire:components.selectbox
                     :data_source="$filter_number"
                     :selected_option="$selected_filter_number->name"
@@ -274,7 +274,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="transition-300 bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     wire:click="export"
                 >
-                    {{ __('Export Data') }}
+                    {{ __('Ekspor Data') }}
                 </x-buttons.primary-button>
             </div>
         </hgroup>
@@ -282,15 +282,22 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="overflow-x-auto">
             <table class="min-w-full max-w-full text-[15px] font-medium">
                 <x-tables.table-header>
-                    <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">No Ujian</th>
+                    <th class="min-w-[110px] py-4 pl-5 text-start font-medium text-secondary-gray">
+                        {{ __('No Ujian') }}
+                    </th>
+
                     <th class="min-w-[283px] max-w-fit pl-4 text-start font-medium text-secondary-gray">
-                        Nama Peserta
+                        {{ __('Nama Peserta') }}
                     </th>
                     <th class="min-w-[250px] pl-4 text-start font-medium text-secondary-gray">Email</th>
-                    <th class="min-w-[100px] text-start font-medium text-secondary-gray">Status Tes</th>
-                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Mulai</th>
-                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">Tes Selesai</th>
-                    <th class="pl-4 text-start font-medium text-secondary-gray">Nilai</th>
+                    <th class="min-w-[100px] text-start font-medium text-secondary-gray">{{ __('Status Tes') }}</th>
+                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">
+                        {{ __('Tes Mulai') }}
+                    </th>
+                    <th class="min-w-[100px] pl-4 text-start font-medium text-secondary-gray">
+                        {{ __('Tes Selesai') }}
+                    </th>
+                    <th class="pl-4 text-start font-medium text-secondary-gray">{{ __('Nilai') }}</th>
                 </x-tables.table-header>
 
                 <x-tables.table-body>
@@ -343,7 +350,9 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (empty($this->list_of_participants))
                         <tr>
-                            <td colspan="6" class="py-4 text-center text-black-ui">Peserta tidak ditemukan.</td>
+                            <td colspan="6" class="py-4 text-center text-black-ui">
+                                {{ __('Peserta tidak ditemukan') }}
+                            </td>
                         </tr>
                     @endif
                 </x-tables.table-body>

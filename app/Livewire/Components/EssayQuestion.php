@@ -53,7 +53,7 @@ class EssayQuestion extends Component
 
         $this->selected_question_level = (object) [
             'id' => '',
-            'name' => 'Pilih Level',
+            'name' => __('Pilih Level'),
             'type' => 'question-level',
         ];
 

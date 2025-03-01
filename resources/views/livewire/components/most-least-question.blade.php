@@ -109,19 +109,23 @@
             @endforeach
 
             @if ($showTextValidationMessage)
-                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi bidang yang masih kosong</p>
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi bidang yang masih kosong') }}
+                </p>
             @endif
         </div>
 
         @if ($isScaleNameIsSame)
-            <p class="text-sm text-solid-red">*Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda.</p>
+            <p class="text-sm text-solid-red">
+                *{{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
+            </p>
         @endif
     </div>
     <hr class="my-5" />
     <div class="flex gap-2">
         <x-buttons.primary-button
             wire:click="save"
-            class="transition-300 hover:bg-slightly-dark-blue-ui h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white"
+            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
             wire:loading.attr="disabled"
         >
             {{ __('Simpan Soal Baru') }}

@@ -2,7 +2,7 @@
     <x-toast-error />
 
     <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-        <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
+        <p class="mb-[10px] text-[14px] font-semibold">{{ __('Level Soal') }}</p>
         <livewire:components.selectbox
             :data_source="$questionLevel"
             :selected_option="$selected_question_level->name"
@@ -13,7 +13,7 @@
     </div>
 
     <div>
-        <p class="text-sm font-semibold">Konten Soal</p>
+        <p class="text-sm font-semibold">{{ __('Konten Soal') }}</p>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -31,11 +31,13 @@
 
     <div class="flex w-full justify-between">
         <div>
-            <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
-            <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
+            <p class="text-[14px] font-semibold">{{ __('Pilihan Jawaban') }}</p>
+            <p class="text-xs text-secondary-gray">
+                {{ __('Jawaban benar dapat ditandai dengan memilih salah satu') }}
+            </p>
         </div>
         <div class="flex items-center gap-x-5" x-data="{ isDropdownOpen: false }">
-            <p class="text-[14px] font-semibold">Tipe</p>
+            <p class="text-[14px] font-semibold">{{ __('Tipe') }}</p>
 
             <div class="w-[140px]">
                 <livewire:components.selectbox
@@ -52,10 +54,12 @@
         <div
             class="flex items-center justify-center rounded-lg border-2 border-dotted border-light-blue p-5 text-sm text-black-ui"
         >
-            <span>Silahkan pilih Tipe Jawaban</span>
+            <span>{{ __('Silahkan pilih Tipe Jawaban') }}</span>
         </div>
         @if ($showAnswerValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan pilih tipe jawaban</p>
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                {{ __('Silahkan pilih Tipe Jawaban') }}
+            </p>
         @endif
     @endif
 
