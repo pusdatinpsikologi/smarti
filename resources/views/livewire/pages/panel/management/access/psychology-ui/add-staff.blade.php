@@ -66,13 +66,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->tab = [
             (object) [
                 'key' => 'input',
-                'label' => 'Isi Data',
+                'label' => __('Isi Data'),
                 'icon' => 'form-input',
                 'counter' => false,
             ],
             (object) [
                 'key' => 'import',
-                'label' => 'Import Data',
+                'label' => __('Impor Data'),
                 'icon' => 'import',
                 'counter' => false,
             ],
@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
-        $this->dispatch('show-toast-success', title: 'Tambah Staff', description: 'Staff berhasil ditambahkan!');
+        $this->dispatch('show-toast-success', title: 'Tambah Staf', description: 'Staff berhasil ditambahkan!');
         $this->dispatch('new staff added');
     }
 
@@ -186,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->showRoleWarning = true;
         $this->warning_message =
-            'Silahkan isi Nama Peran sesuai dengan daftar yang tersedia: Super Admin, Admin, Staff';
+            __('Silahkan isi Nama Peran sesuai dengan daftar yang tersedia') . ': Super Admin, Admin, Staff';
     }
 
     #[On('changeTab')]
@@ -266,7 +266,7 @@ new #[Layout('layouts.app')] class extends Component {
     <hgroup class="flex w-full flex-col items-start px-12 py-8">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staf</h2>
 
         <nav class="mx-auto mt-8">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
@@ -330,7 +330,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="form.role"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih</option>
+                            <option value="" default class="text-gray-500">{{ __('Pilih') }}</option>
                             @foreach ($list_of_available_roles as $key => $role)
                                 <option value="{{ $role->id }}">{{ $role->name }}</option>
                             @endforeach
@@ -346,7 +346,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="form.gender"
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
-                            <option value="" default class="text-gray-500">Pilih</option>
+                            <option value="" default class="text-gray-500">{{ __('Pilih') }}</option>
                             <option value="pria">Pria</option>
                             <option value="wanita">Wanita</option>
                         </select>
@@ -384,7 +384,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="submit"
                         class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                     >
-                        Simpan Staff Baru
+                        {{ __('Simpan Staf Baru') }}
                     </button>
 
                     <x-buttons.primary-button
@@ -532,7 +532,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'bg-medium-gray' => ! in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
                         ])
                     >
-                        {{ __('Simpan Staff Baru') }}
+                        {{ __('Simpan Staf Baru') }}
                     </button>
 
                     <x-buttons.primary-button
@@ -550,7 +550,7 @@ new #[Layout('layouts.app')] class extends Component {
                         download="Staff Template"
                     >
                         <x-icon-download class="size-3.5" />
-                        <span>Download Template</span>
+                        <span>{{ __('Unduh Templat') }}</span>
                     </a>
                 </div>
             </div>
@@ -575,7 +575,7 @@ new #[Layout('layouts.app')] class extends Component {
             x-on:click.away.debounce.1="showModalImportStaffs = false"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
-                <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Peserta Baru</h3>
+                <h3 class="text-nowrap font-quicksand text-2xl font-bold">{{ __('Impor Data Peserta Baru') }}</h3>
             </hgroup>
 
             <table class="flex w-full select-none flex-col">
@@ -613,7 +613,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
                         >
-                            Nama Staff
+                            {{ __('Nama Staf') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
@@ -623,22 +623,22 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Jabatan
+                            {{ __('Jabatan') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Jenis Kelamin
+                            {{ __('Jenis Kelamin') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Tanggal Lahir
+                            {{ __('Tanggal Lahir') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Peran
+                            {{ __('Peran') }}
                         </th>
                     </tr>
                 </thead>

@@ -56,7 +56,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => __('Detil'),
+                'name' => __('Detail'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -234,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    {{ __('Detil Tes') }}
+                    {{ __('Detail Tes') }}
                     <hr class="ml-4 w-full" />
                 </h6>
 

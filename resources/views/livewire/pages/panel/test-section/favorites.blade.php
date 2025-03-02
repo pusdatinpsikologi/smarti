@@ -170,7 +170,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ substr($test->description, 0, 100) }}
                                 </p>
                                 <div class="flex items-center">
-                                    <p class="text-xs font-medium">Jadwal Tes</p>
+                                    <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                                     <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                                 </div>
                                 <div class="flex h-[48px] w-full items-center justify-between">
@@ -231,7 +231,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_test_parent_id}}')"
                                         class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
-                                        {{ __('Detil Tes') }}
+                                        {{ __('Detail Tes') }}
                                     </x-buttons.primary-button>
                                 </div>
                             @endif

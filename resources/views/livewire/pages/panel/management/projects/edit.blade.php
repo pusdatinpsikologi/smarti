@@ -1245,7 +1245,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <x-icon-plus class="h-6 w-6" />
 
-                        Tambah Staff
+                        Tambah Staf
                     </x-buttons.primary-button>
                 </div>
             </div>
@@ -1428,7 +1428,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
-                                <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Selesai</p>
+                                <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">
+                                    {{ __('Jam Selesai') }}
+                                </p>
                                 <input
                                     type="time"
                                     wire:model="selected_end_time"

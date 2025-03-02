@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div x-data="{ isDropdownOpen: false }" class="flex justify-between">
         <div class="flex gap-2">
-            <livewire:components.search placeholder="{{ __('Cari Nama Staff') }}" />
+            <livewire:components.search placeholder="{{ __('Cari Nama Staf') }}" />
             <livewire:components.selectbox
                 :data_source="$filter_number"
                 :selected_option="$selected_filter_number->name"
@@ -296,7 +296,7 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="redirectToAddStaffPage"
                     class="transition-300 bg-blue-ui px-4 py-2.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    {{ __('Tambah Staff') }}
+                    {{ __('Tambah Staf') }}
                 </x-buttons.primary-button>
             </div>
         @endif
@@ -315,7 +315,7 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="redirectToAddStaffPage"
                 class="mt-12 rounded-xl bg-blue-ui px-4 py-3.5 font-semibold text-white hover:brightness-110"
             >
-                Tambah Staff
+                Tambah Staf
             </button>
         </div>
     @endif
@@ -422,7 +422,7 @@ new #[Layout('layouts.app')] class extends Component {
             x-on:click.away="showModalListStaff = false"
         >
             <div class="flex justify-between">
-                <h4 class="font-quicksand text-2xl font-bold text-gray-800">List Peserta</h4>
+                <h4 class="font-quicksand text-2xl font-bold text-gray-800">{{ __('Daftar Peserta') }}</h4>
 
                 <div class="flex gap-2">
                     <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
@@ -443,7 +443,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="max-w[250px] w-[250px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
                         >
-                            Nama Peserta
+                            {{ __('Nama Peserta') }}
                         </th>
                         <th
                             class="max-w[240px] w-[240px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
@@ -453,17 +453,17 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="max-w[150px] w-[150px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
                         >
-                            Jenis Kelamin
+                            {{ __('Jenis Kelamin') }}
                         </th>
                         <th
                             class="max-w[100px] w-[100px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
                         >
-                            Usia
+                            {{ __('Usia') }}
                         </th>
                         <th
                             class="max-w[200px] w-[200px] truncate whitespace-nowrap text-nowrap p-4 text-left text-sm font-medium text-secondary-gray"
                         >
-                            Pendidikan
+                            {{ __('Pendidikan') }}
                         </th>
                     </x-tables.table-header>
 

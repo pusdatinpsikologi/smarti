@@ -315,7 +315,7 @@ class TestPaymentService
         $amount,
         $test_name,
         $batch_id
-    ): array|string {
+    ) {
         try {
             $response = Http::withBasicAuth(
                 env('BILLER_USERNAME'),
@@ -366,7 +366,7 @@ class TestPaymentService
         $amount,
         $test_name,
         $batch_id
-    ): array|string {
+    ) {
         try {
             $response = Http::withBasicAuth(
                 env('BILLER_USERNAME'),
@@ -405,7 +405,7 @@ class TestPaymentService
         }
     }
 
-    public function checkBill($user_code): array|string
+    public function checkBill($user_code)
     {
         try {
             $response = Http::withBasicAuth(
@@ -434,7 +434,7 @@ class TestPaymentService
         }
     }
 
-    public function checkPaymentMethod(string $bill_key, string $payment_method): array|string
+    public function checkPaymentMethod(string $bill_key, string $payment_method)
     {
         try {
             $response = Http::withBasicAuth(
@@ -475,7 +475,7 @@ class TestPaymentService
         }
     }
 
-    public function checkCurrentPaymentStatus($user, $batch_id, $account_code): array|string
+    public function checkCurrentPaymentStatus($user, $batch_id, $account_code)
     {
         try {
             $response = Http::withBasicAuth(

@@ -139,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span
                                     class="transition-300 flex flex-1 items-center justify-center rounded-lg border border-blue-ui px-3 py-2 text-[15px] text-sm font-semibold hover:bg-blue-200"
                                 >
-                                    {{ __('Detil Proyek') }}
+                                    {{ __('Detail Proyek') }}
                                 </span>
                             </div>
                         </div>

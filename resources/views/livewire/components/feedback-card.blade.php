@@ -23,7 +23,7 @@
                     {{ $test->description }}
                 </p>
                 <div class="flex items-center">
-                    <p class="text-xs font-medium">Jadwal Tes</p>
+                    <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                     <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                 </div>
 

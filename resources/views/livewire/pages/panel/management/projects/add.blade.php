@@ -125,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil',
+                'name' => 'Detail',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -1113,7 +1113,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <x-icon-plus class="h-6 w-6" />
 
-                        {{ __('Tambah Staff') }}
+                        {{ __('Tambah Staf') }}
                     </x-buttons.primary-button>
                 </div>
             </div>

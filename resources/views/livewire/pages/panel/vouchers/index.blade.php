@@ -85,12 +85,12 @@ new #[Layout('layouts.app')] class extends Component {
                             <menu class="space-y-3 px-4 pb-4 text-gray-800">
                                 <h6 class="font-semibold">{{ $purchased_test->name }}</h6>
                                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-500">
-                                    Detil Transaksi
+                                    {{ __('Detail Transaksi') }}
                                     <hr class="ml-4 w-full" />
                                 </h6>
                                 <dl class="grid grid-cols-2 gap-x-5 gap-y-2">
                                     <div class="py-2.5">
-                                        <dt class="text-xs text-gray-500">Jadwal Tes</dt>
+                                        <dt class="text-xs text-gray-500">{{ __('Jadwal Tes') }}</dt>
                                         <dd class="text-sm font-medium">
                                             {{ $this->dateService->getFormattedDates($purchased_test->start_date) }}
                                         </dd>

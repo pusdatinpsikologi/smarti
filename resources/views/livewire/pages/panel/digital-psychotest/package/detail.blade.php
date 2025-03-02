@@ -48,7 +48,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil',
+                'name' => 'Detail',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -153,7 +153,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article class="col-span-8 space-y-7">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Detil Paket
+            Detail Paket
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">{!! substr($test->description, 0, 100) !!}</p>
@@ -176,7 +176,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="button"
                     wire:click="buy"
                 >
-                    Beli
+                    {{ __('Beli') }}
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button
@@ -247,7 +247,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex flex-col gap-y-5">
                         <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Detil Tes
+                            {{ __('Detail Tes') }}
                             <hr class="w-full" />
                         </h4>
                         <div class="h-[100px] overflow-auto">
@@ -256,7 +256,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </p>
                         </div>
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Jadwal Tes
+                            {{ __('Jadwal Tes') }}
                             <hr class="w-full" />
                         </h4>
                         <blockquote class="inline-flex gap-x-5 text-sm">
@@ -275,7 +275,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </blockquote>
 
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Teknis Pelaksanaan
+                            {{ __('Teknis Pelaksanaan') }}
                             <hr class="w-full" />
                         </h4>
                         <x-technical-implementation class="text-sm" />

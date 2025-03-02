@@ -335,7 +335,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:click='goToDetailPage("{{ $test->id }}")'
                                 class="transition-300 rounded-lg bg-[#DBEAFE] px-3 py-2 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                             >
-                                {{ __('Detil Tes') }}
+                                {{ __('Detail Tes') }}
                             </button>
                             <button
                                 wire:click='showConfirmationModal("{{ $test->name }}", "{{ $test->id }}" , "{{ $test->status }}")'

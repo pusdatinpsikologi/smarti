@@ -83,14 +83,14 @@ new #[Layout('layouts.guest')] class extends Component {
 
     <article class="col-span-8 space-y-7">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Detil Tes
+            {{ __('Detail Tes') }}
             <hr class="w-full" />
         </h4>
         <p>
             {{ $this->test->description }}
         </p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Jadwal Tes
+            {{ __('Jadwal Tes') }}
             <hr class="w-full" />
         </h4>
         <blockquote class="inline-flex gap-x-5">
@@ -107,7 +107,7 @@ new #[Layout('layouts.guest')] class extends Component {
             <span class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue">Shift 1</span>
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Teknis Pelaksanaan
+            {{ __('Teknis Pelaksanaan') }}
             <hr class="w-full" />
         </h4>
         <x-technical-implementation />

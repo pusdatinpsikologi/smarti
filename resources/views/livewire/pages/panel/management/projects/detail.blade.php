@@ -61,7 +61,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil',
+                'name' => 'Detail',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -261,7 +261,7 @@ new #[Layout('layouts.app')] class extends Component {
             <th class="min-w-[283px] max-w-fit pl-4 text-start text-secondary-gray">Nama Tes</th>
             <th class="min-w-[140px] pl-4 text-start text-secondary-gray">Harga</th>
             <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Shift</th>
-            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Jadwal Tes</th>
+            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">{{ __('Jadwal Tes') }}</th>
             <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Status</th>
         </x-tables.table-header>
 

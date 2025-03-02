@@ -55,7 +55,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil Soal',
+                'name' => 'Detail Soal',
                 'icon' => null,
                 'is_current_page' => true,
             ],

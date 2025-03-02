@@ -35,7 +35,7 @@
                             {{ substr($latest_test->description, 0, 100) }}
                         </p>
                         <div class="flex items-center">
-                            <p class="text-xs font-medium">Jadwal Tes</p>
+                            <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                             <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                         </div>
 
@@ -62,9 +62,9 @@
                             <x-buttons.primary-button
                                 type="button"
                                 wire:click="goToTestDetail('{{ $latest_test->id }}')"
-                                class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                                class="transition-300 w-auto rounded-md bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                             >
-                                Detail Tes
+                                {{ __('Detail Tes') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -113,19 +113,21 @@
                             </h1>
                             <div class="flex w-full gap-x-[60px]">
                                 <div class="shrink-0">
-                                    <h3 class="text-xs font-normal text-secondary-gray">Kode Tes</h3>
+                                    <h3 class="text-xs font-normal text-secondary-gray">{{ __('Kode Tes') }}</h3>
                                     <p class="font-mediumt- text-sm text-[#1F2937]">
                                         {{ $this->latest_payment_transaction->code }}
                                     </p>
                                 </div>
                                 <div class="shrink-0">
-                                    <h3 class="text-xs font-normal text-secondary-gray">Perusahaan</h3>
+                                    <h3 class="text-xs font-normal text-secondary-gray">{{ __('Perusahaan') }}</h3>
                                     <p class="text-sm font-medium text-[#1F2937]">
                                         {{ $this->latest_payment_transaction->company_name }}
                                     </p>
                                 </div>
                                 <div class="shrink-0">
-                                    <h3 class="text-xs font-normal text-secondary-gray">Nomor Transaksi</h3>
+                                    <h3 class="text-xs font-normal text-secondary-gray">
+                                        {{ __('Nomor Transaksi') }}
+                                    </h3>
                                     <p class="text-sm font-medium text-[#1F2937]">
                                         {{ $this->latest_payment_transaction->transaction_code }}
                                     </p>
@@ -139,7 +141,7 @@
                                 --}}
                             </div>
                             <div class="text-xs font-normal text-secondary-gray">
-                                <h3>Total Bayar</h3>
+                                <h3>{{ __('Total Bayar') }}</h3>
                                 <div class="flex gap-x-5">
                                     <p class="text-lg font-bold text-blue-ui">
                                         @currency($this->latest_payment_transaction->amount)
@@ -168,7 +170,7 @@
                                 x-on:click="transactionsDetailModal = true"
                                 class="transition-300 w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-100"
                             >
-                                Detail Transaksi
+                                {{ __('Detail Transaksi') }}
                             </button>
                         </div>
                     @else
@@ -215,7 +217,9 @@
                                                 /{{ $this->latest_voucher->total_voucher }}
                                             </span>
                                         </div>
-                                        <p class="mt-2 text-sm font-light text-secondary-gray">Voucher Tersedia</p>
+                                        <p class="mt-2 text-sm font-light text-secondary-gray">
+                                            {{ __('Voucher Tersedia') }}
+                                        </p>
                                     </div>
                                     <div class="m-auto mr-[80px]">
                                         <h3 class="text-lg font-semibold text-[#1F2937]">
@@ -242,7 +246,7 @@
                                         wire:click="goToVoucherPageDetail('{{ $this->latest_voucher->purchased_test_id }}')"
                                         class="transition-300 w-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                                     >
-                                        Distribusikan
+                                        {{ __('Distribusikan') }}
                                     </button>
                                 </div>
                             </div>

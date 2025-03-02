@@ -55,7 +55,7 @@
                                 wire:click="goToProjectDetail('{{ $latest_project->id }}')"
                                 class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
                             >
-                                {{ __('Detil Proyek') }}
+                                {{ __('Detail Proyek') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -232,7 +232,7 @@
                                     wire:click="goToTestMonitoring"
                                     class="whitespace-nowrap rounded-md border-none bg-sky-100 px-4 py-3 text-[15px] font-semibold text-blue-ui"
                                 >
-                                    {{ __('Detil Tes') }}
+                                    {{ __('Detail Tes') }}
                                 </x-buttons.primary-button>
                             </div>
                         </div>

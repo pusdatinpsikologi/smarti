@@ -763,7 +763,7 @@ new #[Layout('layouts.app')] class extends Component {
         <menu class="mt-6 flex items-start gap-x-16">
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    Jadwal Tes
+                    {{ __('Jadwal Tes') }}
                     <hr class="ml-4 w-full" />
                 </h6>
 

@@ -46,12 +46,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Tes Tersedia',
+                'name' => __('Tes Tersedia'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Pembayaran',
+                'name' => __('Pembayaran'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Selesai</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">{{ __('Selesai') }}</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Konfirmasi') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -122,7 +122,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-teal-500 group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Pembayaran') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -132,7 +132,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Selesai') }}</p>
             </li>
         </menu>
 

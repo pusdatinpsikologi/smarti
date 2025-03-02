@@ -193,7 +193,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
 
                                     <div class="flex items-center">
-                                        <p class="text-xs font-medium">Jadwal Tes</p>
+                                        <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                                         <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                                     </div>
 
@@ -240,7 +240,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 wire:click="goToTestDetail('{{ $test->id }}')"
                                                 class="h-[46px] w-[40%] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                                             >
-                                                {{ __('Detil Tes') }}
+                                                {{ __('Detail Tes') }}
                                             </x-buttons.primary-button>
                                         @endif
 

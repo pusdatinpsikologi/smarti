@@ -586,7 +586,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
                     <div class="mt-5">
-                        <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
+                        <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
                         <div class="question-desc">
                             {!! $selectedInstructions->description !!}
                         </div>
@@ -596,7 +596,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                         <div>
-                            <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                            <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                             <div class="flex flex-col gap-2 text-sm">
                                 <p class="text-[#1F2937]">
@@ -746,7 +746,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
 
                     <div class="relative mt-5 w-full">
-                        <p class="mb-[10px] text-sm font-semibold">Detil Instruksi</p>
+                        <p class="mb-[10px] text-sm font-semibold">Detail Instruksi</p>
                         <x-tiptap-editor wire:model="instructionContent"></x-tiptap-editor>
                         @if ($this->showContentValidationMessage)
                             <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
@@ -780,7 +780,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-col gap-2 rounded-2xl bg-white p-[30px]">
                                 @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                                     <div>
-                                        <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                                         <div class="flex flex-col gap-2 text-sm">
                                             <p class="text-[#1F2937]">
@@ -796,7 +796,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endif
 
                                 <div class="flex flex-col gap-2">
-                                    <p class="text-sm font-bold">Detil Soal</p>
+                                    <p class="text-sm font-bold">Detail Soal</p>
                                     <div class="question-desc">
                                         {!! $this->selectedSampleQuestions[0]->description !!}
                                     </div>
@@ -1113,7 +1113,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 x-show="isCollapsed"
                             >
                                 <div>
-                                    <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
+                                    <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
                                     <div class="question-desc">
                                         {!! $instruction->description !!}
                                     </div>
@@ -1122,7 +1122,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 @if ($instruction->sample_question_literature_title !== null && $instruction->sample_question_literature_content !== null)
                                     <div>
-                                        <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                                         <div class="flex flex-col gap-2 text-sm">
                                             <p class="text-[#1F2937]">
@@ -1382,7 +1382,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                             <div>
-                                <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                                <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                                 <div class="flex flex-col gap-2 text-sm">
                                     <p class="text-[#1F2937]">
@@ -1398,7 +1398,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
 
                         <div>
-                            <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
+                            <p class="mb-[10px] text-[15px] font-bold">Detail Soal</p>
 
                             <div class="flex flex-col gap-2">
                                 <div class="question-desc text-sm text-[#1F2937]">
@@ -1647,7 +1647,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                             <div>
-                                <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                                <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                                 <div class="flex flex-col gap-2 text-sm">
                                     <p class="text-[#1F2937]">
@@ -1663,7 +1663,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
 
                         <div>
-                            <p class="mb-[10px] text-[15px] font-bold">Detil Soal</p>
+                            <p class="mb-[10px] text-[15px] font-bold">Detail Soal</p>
 
                             <div class="flex flex-col gap-2">
                                 <div class="question-desc text-[#1F2937]">

@@ -362,7 +362,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (($this->selected_test_package->id !== '' && $this->selected_test_package->id !== 'non-package') || $this->selected_test->id !== '')
                         <div class="flex flex-col gap-[15px]">
-                            <span class="font-semibold">Rincian</span>
+                            <span class="font-semibold">{{ __('Rincian') }}</span>
                             <div class="rounded-xl border border-soft-grey bg-white text-sm">
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">

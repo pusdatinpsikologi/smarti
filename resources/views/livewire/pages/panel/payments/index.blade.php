@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (! $item->is_package)
                         <div class="item flex w-full items-center gap-x-4">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detil Transaksi</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detail Transaksi</p>
                             <div class="h-[1px] w-full bg-slate-200"></div>
                         </div>
 
@@ -360,7 +360,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:click="modalHandler('test_detail' , '{{ $item->transaction_code }}')"
                             class="transition-300 rounded-lg border border-blue-ui bg-transparent px-3 py-2 text-[14px] font-medium text-blue-ui hover:bg-blue-200"
                         >
-                            {{ __('Detil Tes') }}
+                            {{ __('Detail Tes') }}
                         </x-buttons.primary-button>
                     </div>
                     <div class="h-[1px] w-full bg-soft-grey"></div>
@@ -527,7 +527,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 flex-col">
                     <div class="flex w-full items-center justify-between">
                         <p class="font-quicksand text-[30px] font-semibold">
-                            {{ $this->modalType == 'transaction_detail' ? 'Detil Transaksi' : $this->modalData->name }}
+                            {{ $this->modalType == 'transaction_detail' ? 'Detail Transaksi' : $this->modalData->name }}
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge
@@ -658,7 +658,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @if (! $this->modalData->is_package)
                             <div class="*:mb-5">
                                 <div class="mt-6 flex w-full items-center gap-x-2">
-                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Tes</p>
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detail Tes</p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
                                 <p
@@ -688,7 +688,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="gap-x-102 flex w-full items-center">
                                     <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
-                                        Teknis Pelaksanaan
+                                        {{ __('Teknis Pelaksanaan') }}
                                     </p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
@@ -699,7 +699,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @if ($this->modalData->is_package)
                             <div class="*:mb-5">
                                 <div class="mt-6 flex w-full items-center gap-x-2">
-                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detil Paket</p>
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detail Paket</p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
                                 <p
@@ -710,7 +710,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <div class="gap-x-102 flex w-full items-center">
                                     <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
-                                        Teknis Pelaksanaan
+                                        {{ __('Teknis Pelaksanaan') }}
                                     </p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
@@ -778,14 +778,14 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <div class="flex flex-col gap-y-5">
                             <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                                Detil Tes
+                                {{ __('Detail Tes') }}
                                 <hr class="w-full" />
                             </h4>
                             <p class="text-sm text-gray-500">
                                 {{ $scheduled_test->description }}
                             </p>
                             <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                                Jadwal Tes
+                                {{ __('Jadwal Tes') }}
                                 <hr class="w-full" />
                             </h4>
                             <blockquote class="inline-flex gap-x-5 text-sm">
@@ -804,7 +804,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </blockquote>
 
                             <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                                Teknis Pelaksanaan
+                                {{ __('Teknis Pelaksanaan') }}
                                 <hr class="w-full" />
                             </h4>
                             <x-technical-implementation class="text-sm" />
@@ -845,7 +845,7 @@ new #[Layout('layouts.app')] class extends Component {
                 }
             }
 
-            if ($wire.modalData.payment_method !== 'TRANSFER/TUNAI') {
+            if ($wire.modalData.payment_method !== '-' && $wire.modalData.payment_method !== 'TRANSFER/TUNAI') {
                 const timer = setInterval(updateCountdown, 1000);
                 updateCountdown();
             }

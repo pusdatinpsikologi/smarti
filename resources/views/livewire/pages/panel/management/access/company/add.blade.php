@@ -223,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="showModalConfirmation"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                 >
-                    Simpan Perusahaan Baru
+                    {{ __('Simpan Perusahaan Baru') }}
                 </button>
 
                 <x-buttons.primary-button

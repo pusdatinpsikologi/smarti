@@ -50,12 +50,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Tes Anda',
+                'name' => __('Tes Anda'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Selesai',
+                'name' => __('Selesai'),
                 'icon' => null,
                 'is_current_page' => true,
             ],

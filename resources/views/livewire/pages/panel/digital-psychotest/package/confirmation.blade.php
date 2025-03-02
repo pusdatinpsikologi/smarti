@@ -50,12 +50,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Tes Tersedia',
+                'name' => __('Tes Tersedia'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Pembayaran',
+                'name' => __('Pembayaran'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -202,7 +202,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Konfirmasi</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">{{ __('Konfirmasi') }}</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Konfirmasi</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Konfirmasi') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -223,7 +223,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Pembayaran</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Pembayaran') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -233,7 +233,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-gray-200 group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Selesai</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Selesai') }}</p>
             </li>
         </menu>
     </blockquote>
@@ -299,7 +299,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="flex-1">
-            <p class="text-base font-medium">Rincian</p>
+            <p class="text-base font-medium">{{ __('Rincian') }}</p>
             <ul class="my-4 divide-y overflow-hidden rounded-xl border">
                 <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
                     Jumlah
@@ -373,18 +373,18 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="ml-auto mt-7 flex w-fit items-center gap-x-2">
                 <button
                     x-on:click="history.back()"
-                    class="transition-300 block rounded-lg px-6 py-3.5 font-semibold text-gray-500 hover:bg-gray-200"
+                    class="transition-300 block rounded-lg px-6 py-2 font-semibold text-gray-500 hover:bg-gray-200"
                 >
-                    Batal
+                    {{ __('Batal') }}
                 </button>
                 <x-buttons.primary-button
                     disabled="{{$selected_merchant == null && $test->price === 0}}"
-                    class="block bg-blue-ui px-6 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+                    class="block bg-blue-ui px-6 py-2 text-white hover:bg-slightly-dark-blue-ui"
                     type="button"
                     wire:click="pay"
                     wire:loading.attr="disabled"
                 >
-                    Bayar
+                    {{ __('Bayar') }}
                 </x-buttons.primary-button>
             </div>
         </div>
@@ -442,14 +442,14 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex flex-col gap-y-5">
                         <h4 class="mt-6 inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Detil Tes
+                            {{ __('Detail Tes') }}
                             <hr class="w-full" />
                         </h4>
                         <p class="text-sm text-gray-500">
                             {{ $scheduled_test->description }}
                         </p>
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Jadwal Tes
+                            {{ __('Jadwal Tes') }}
                             <hr class="w-full" />
                         </h4>
                         <blockquote class="inline-flex gap-x-5 text-sm">
@@ -468,7 +468,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </blockquote>
 
                         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-                            Teknis Pelaksanaan
+                            {{ __('Teknis Pelaksanaan') }}
                             <hr class="w-full" />
                         </h4>
                         <x-technical-implementation class="text-sm" />

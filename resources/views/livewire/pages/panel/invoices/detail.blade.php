@@ -349,7 +349,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div class="flex flex-col gap-[15px]">
-                        <span class="text-lg font-semibold">Rincian</span>
+                        <span class="text-lg font-semibold">{{ __('Rincian') }}</span>
                         <div class="flex flex-wrap gap-40">
                             <div class="flex flex-col">
                                 <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>

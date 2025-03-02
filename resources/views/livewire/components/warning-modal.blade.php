@@ -7,7 +7,7 @@
         </div>
         <x-icon-rounded-warning-icon />
         <div class="text-center">
-            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">Peringatan</h1>
+            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">{{ __('Peringatan') }}</h1>
             <p class="text-base font-medium text-secondary-gray">
                 {{ $this->message }}
             </p>

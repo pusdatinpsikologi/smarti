@@ -40,12 +40,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Tes Tersedia',
+                'name' => __('Tes Tersedia'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil',
+                'name' => 'Detail',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -123,14 +123,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     <article class="col-span-8 space-y-5">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Detil Tes
+            {{ __('Detail Tes') }}
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">
             {{ $test->description }}
         </p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Jadwal Tes
+            {{ __('Jadwal Tes') }}
             <hr class="w-full" />
         </h4>
         <blockquote class="inline-flex gap-x-5">
@@ -149,7 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
             />
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Teknis Pelaksanaan
+            {{ __('Teknis Pelaksanaan') }}
             <hr class="w-full" />
         </h4>
         <x-technical-implementation />
@@ -167,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
                     type="button"
                     wire:click="buy"
                 >
-                    Beli
+                    {{ __('Beli') }}
                 </x-buttons.primary-button>
 
                 <x-buttons.primary-button

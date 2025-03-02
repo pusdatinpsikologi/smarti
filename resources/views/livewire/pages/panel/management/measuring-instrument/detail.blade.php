@@ -33,7 +33,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detil',
+                'name' => 'Detail',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -91,7 +91,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-lg font-semibold">{{ $this->measuringInstrument->instruction_title }}</p>
 
                 <div class="mt-5">
-                    <p class="mb-5 text-[15px] font-bold">Detil Instruksi</p>
+                    <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
                     <ul class="list-decimal text-sm text-[#1F2937]">
                         {!! $this->measuringInstrument->instruction_description !!}
                     </ul>
@@ -101,7 +101,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="my-5" />
 
                     <div>
-                        <p class="mb-[10px] text-[15px] font-bold">Detil Paragraf</p>
+                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
 
                         <div class="flex flex-col gap-2 text-sm">
                             <p class="text-[#1F2937]">

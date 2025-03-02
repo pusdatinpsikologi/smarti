@@ -10,7 +10,7 @@
 
         <x-icon-rounded-warning-icon />
         <div class="text-center">
-            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">Konfirmasi</h1>
+            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">{{ __('Konfirmasi') }}</h1>
             <p class="text-base font-medium text-secondary-gray">
                 {{ $this->message }}
             </p>
