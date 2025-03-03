@@ -69,14 +69,14 @@ new #[Layout('layouts.app')] class extends Component {
             if ($isFavorite) {
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Paket Tes',
-                    description: 'Paket Tes berhasil ditambahkan ke Favorit!',
+                    title: __('Paket Tes'),
+                    description: __('Paket Tes berhasil ditambahkan ke Favorit!'),
                 );
             } else {
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Paket Tes',
-                    description: 'Paket Tes berhasil dihapus dari Favorit!',
+                    title: __('Paket Tes'),
+                    description: __('Paket Tes berhasil dihapus dari Favorit!'),
                 );
             }
         }
@@ -86,11 +86,15 @@ new #[Layout('layouts.app')] class extends Component {
             if ($isFavorite) {
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Tes',
-                    description: 'Tes berhasil ditambahkan ke Favorit!',
+                    title: __('Tes'),
+                    description: __('Tes berhasil ditambahkan ke Favorit!'),
                 );
             } else {
-                $this->dispatch('show-toast-success', title: 'Tes', description: 'Tes berhasil dihapus dari Favorit!');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: __('Tes'),
+                    description: __('Tes berhasil dihapus dari Favorit!'),
+                );
             }
         }
 

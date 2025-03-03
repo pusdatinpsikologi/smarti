@@ -98,8 +98,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->dispatch(
             'show-toast-success',
-            title: 'Perusahaan Baru',
-            description: 'Perusahaan berhasil ditambahkan!',
+            title: __('Perusahaan Baru'),
+            description: __('Perusahaan berhasil ditambahkan'),
         );
         $this->dispatch('new company added');
         $this->reset();

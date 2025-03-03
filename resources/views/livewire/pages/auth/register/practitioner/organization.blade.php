@@ -84,8 +84,8 @@ new #[Layout('layouts.authentication')] class extends Component {
         if ($company === 'Company Email already exists') {
             return $this->dispatch(
                 'show-toast-error',
-                title: 'Email Perusahaan',
-                description: 'Email sudah pernah digunakan, silahkan gunakan email yang berbeda',
+                title: __('Email Perusahaan'),
+                description: __('Email sudah digunakan, silahkan pilih email yang berbeda'),
             );
         }
 

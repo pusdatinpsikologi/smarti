@@ -361,7 +361,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->userPermissionsService->updateSingleStaff($this->staff_id, $updated_staff);
-        $this->dispatch('show-toast-success', title: 'Staff UI', description: 'Data Staff berhasil diubah!');
+        $this->dispatch('show-toast-success', title: __('Staff UI'), description: __('Data Staff berhasil diubah'));
 
         $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
             $this->psychology_ui_id,
@@ -395,20 +395,24 @@ new #[Layout('layouts.app')] class extends Component {
         if ($delete_response === 'Cannot delete Staff') {
             $this->dispatch(
                 'show-toast-error',
-                title: 'Akses Staff',
-                description: 'Tidak dapat menghapus akses, masih ada staff yang ditugaskan dalam sebuah Proyek',
+                title: __('Akses Staff'),
+                description: __('Tidak dapat menghapus akses, masih ada staff yang ditugaskan dalam sebuah Proyek'),
             );
             return;
         }
 
         if ($delete_response === 'Delete Staff Successfully!') {
             $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
-                $this->psychology_ui_id,
+                $this->psychology_ui_id,s
                 $this->currentPage,
                 $this->itemsPerPage,
             );
             $this->selected_staff = array_fill(0, count($this->list_of_psychology_ui->users), false);
-            $this->dispatch('show-toast-success', title: 'Akses Staff', description: 'Berhasil menghapus akses Staff');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Akses Staff'),
+                description: __('Berhasil menghapus akses Staff'),
+            );
         }
     }
 

@@ -268,8 +268,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showModalImportStaffs = false;
         $this->dispatch(
             'show-toast-success',
-            title: 'Staff Baru',
-            description: 'Staff berhasil ditambahkan!, Email undangan berhasil dikirimkan',
+            title: __('Staff Baru'),
+            description: __('Staff berhasil ditambahkan!, Email undangan berhasil dikirimkan'),
         );
         $this->dispatch('new staff added');
     }

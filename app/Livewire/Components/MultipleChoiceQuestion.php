@@ -130,7 +130,7 @@ class MultipleChoiceQuestion extends Component
 
     public function showImageValidation()
     {
-        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+        $this->dispatch('show-toast-error', title: __('File'), description: __('Ukuran File terlalu besar, maksimum 2MB'));
     }
 
     public function addInput()

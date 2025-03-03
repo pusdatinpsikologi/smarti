@@ -252,7 +252,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 <x-buttons.primary-button
                     class="transtion-300 w-full bg-blue-ui px-4 py-[14px] text-sm text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    {{ __('Kerjakan Tes') }}
+                    {{ __('Mulai Tes') }}
                 </x-buttons.primary-button>
             </form>
         </div>

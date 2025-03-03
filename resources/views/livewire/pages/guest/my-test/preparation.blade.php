@@ -71,8 +71,8 @@ new #[Layout('layouts.test-base')] class extends Component {
         if ($this->is_use_camera && $this->isCameraActive === false) {
             $this->dispatch(
                 'show-toast-error',
-                title: 'Pengaturan Kamera',
-                description: 'Tes ini wajib menggunakan kamera, silahkan aktifkan kamera anda',
+                title: __('Pengaturan Kamera'),
+                description: __('Tes ini wajib menggunakan kamera, silahkan aktifkan kamera anda'),
             );
             return;
         }

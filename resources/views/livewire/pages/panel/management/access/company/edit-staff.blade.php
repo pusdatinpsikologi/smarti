@@ -160,8 +160,8 @@ new #[Layout('layouts.app')] class extends Component {
                 if ($file->original_name === $this->file->getClientOriginalName()) {
                     return $this->dispatch(
                         'show-toast-error',
-                        title: 'Duplikasi Dokumen',
-                        description: 'Mohon untuk mengunggah dokumen yang berbeda',
+                        title: __('Duplikasi Dokumen'),
+                        description: __('Mohon untuk mengunggah dokumen yang berbeda'),
                     );
                 }
             }
@@ -211,7 +211,11 @@ new #[Layout('layouts.app')] class extends Component {
         if (! $close) {
             if ($data === 'delete-own-document') {
                 $this->userService->deleteOwnDocumentAndShareWithOthers($this->existing_document_id, $this->staff->id);
-                $this->dispatch('show-toast-success', title: 'Dokumen', description: 'Dokumen berhasil dihapus!');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: __('Dokumen'),
+                    description: __('Dokumen berhasil dihapus'),
+                );
                 $this->own_documents = $this->userService->getOwnDocumentsAdmin($this->staff->id);
                 $this->tab[0]->total_data = count($this->own_documents);
                 $this->showModalDeleteExistingDocument = false;
@@ -222,7 +226,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showImageValidation()
     {
-        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+        $this->dispatch(
+            'show-toast-error',
+            title: __('File'),
+            description: __('Ukuran File terlalu besar, maksimum 2MB'),
+        );
     }
 
     public function updateSingleStaff()
@@ -255,8 +263,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($document_response === 'file already exists') {
                 return $this->dispatch(
                     'show-toast-error',
-                    title: 'Duplikasi Dokumen',
-                    description: 'Dokumen sudah pernah disimpan, silahkan untuk mengunggah dokumen yang berbeda',
+                    title: __('Duplikasi Dokumen'),
+                    description: __('Dokumen sudah pernah disimpan, silahkan untuk mengunggah dokumen yang berbeda'),
                 );
             }
         }

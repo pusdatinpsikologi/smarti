@@ -93,7 +93,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showImageValidation()
     {
-        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+        $this->dispatch(
+            'show-toast-error',
+            title: __('File'),
+            description: __('Ukuran File terlalu besar, maksimum 2MB'),
+        );
     }
 
     public function showWarningModal()
@@ -154,7 +158,11 @@ new #[Layout('layouts.app')] class extends Component {
         if (! $close) {
             unset($this->proof_of_payments[$this->proof_of_payment_index]);
             $this->proof_of_payments = array_values($this->proof_of_payments);
-            $this->dispatch('show-toast-success', title: 'Hapus Dokumen', description: 'Dokumen berhasil dihapus!');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Hapus Dokumen'),
+                description: __('Dokumen berhasil dihapus'),
+            );
         }
         $this->isDeleteModalOpen = false;
     }
@@ -188,7 +196,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->testPaymentService->updatePaymentStatus($this->invoice_id, $mapped_proof_of_payments, $invoice_status);
-        $this->dispatch('show-toast-success', title: 'Detail Invoice', description: 'Detail Invoice berhasil diupdate');
+        $this->dispatch(
+            'show-toast-success',
+            title: __('Detail Invois'),
+            description: __('Data Invois berhasil diubah'),
+        );
         $this->dispatch('update invoice success');
     }
 
@@ -269,7 +281,7 @@ new #[Layout('layouts.app')] class extends Component {
                 >
                     <x-icon-download class="size-5" />
 
-                    {{ __('Download Invoice') }}
+                    {{ __('Unduh Invois') }}
                 </x-buttons.primary-button>
             </div>
 

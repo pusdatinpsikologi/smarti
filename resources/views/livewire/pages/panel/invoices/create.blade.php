@@ -95,8 +95,8 @@ new #[Layout('layouts.app')] class extends Component {
             if (empty($all_scheduled_test)) {
                 $this->dispatch(
                     'show-toast-error',
-                    title: 'Ketersediaan Tes',
-                    description: 'Belum ada Tes untuk perusahaan ini',
+                    title: __('Tes Tersedia'),
+                    description: __('Belum ada Tes untuk perusahaan ini'),
                 );
                 $this->list_test_package = [];
                 $this->list_scheduled_test_based_test_package = null;
@@ -231,7 +231,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->testPaymentService->createInvoiceOfflineForSingleTest($new_invoice);
         }
 
-        $this->dispatch('show-toast-success', title: 'Invoice Baru', description: 'Invoice berhasil dibuat');
+        $this->dispatch('show-toast-success', title: __('Invois Baru'), description: __('Invois berhasil dibuat'));
         $this->dispatch('new invoice created');
     }
 }; ?>
