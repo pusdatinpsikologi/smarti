@@ -150,8 +150,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->dispatch(
             'show-toast-error',
-            title: 'Foto Profil',
-            description: 'Ukuran file terlalu besar, maksimum 2MB',
+            title: __('Foto Profil'),
+            description: __('Ukuran File terlalu besar, maksimum 2MB'),
         );
     }
 
@@ -219,8 +219,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($document_response === 'file already exists') {
                 return $this->dispatch(
                     'show-toast-error',
-                    title: 'Duplikasi Dokumen',
-                    description: 'Dokumen sudah pernah disimpan, silahkan untuk mengunggah dokumen yang berbeda',
+                    title: __('Duplikasi Dokumen'),
+                    description: __('Dokumen sudah pernah disimpan, silahkan untuk mengunggah dokumen yang berbeda'),
                 );
             }
         }
@@ -239,8 +239,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->dispatch(
             'show-toast-success',
-            title: 'Perubahan Profil',
-            description: 'Profil anda berhasil diperbaharui',
+            title: __('Perubahan Profil'),
+            description: __('Profil anda berhasil diperbaharui'),
         );
     }
 
@@ -296,8 +296,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->reset('password', 'password_confirmation');
         $this->dispatch(
             'show-toast-success',
-            title: 'Update Password Berhasil',
-            description: 'Password Anda telah diperbaharui, silahkan login kembali',
+            title: __('Ubah Kata Sandi'),
+            description: __('Kata Sandi Anda telah diperbaharui, silahkan login kembali'),
         );
         $this->dispatch('logout');
     }
@@ -317,7 +317,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showImageValidation()
     {
-        $this->dispatch('show-toast-error', title: 'File', description: 'Ukuran File terlalu besar, maksimum 2MB');
+        $this->dispatch(
+            'show-toast-error',
+            title: __('File'),
+            description: __('Ukuran File terlalu besar, maksimum 2MB'),
+        );
     }
 
     public function backToProfile()
@@ -332,8 +336,8 @@ new #[Layout('layouts.app')] class extends Component {
                 if ($file->original_name === $this->file->getClientOriginalName()) {
                     return $this->dispatch(
                         'show-toast-error',
-                        title: 'Duplikasi Dokumen',
-                        description: 'Mohon untuk mengunggah dokumen yang berbeda',
+                        title: __('Duplikasi Dokumen'),
+                        description: __('Mohon untuk mengunggah dokumen yang berbeda'),
                     );
                 }
             }
@@ -383,7 +387,11 @@ new #[Layout('layouts.app')] class extends Component {
         if (! $close) {
             if ($data === 'delete-own-document') {
                 $this->userService->deleteOwnDocument($this->existing_document_id);
-                $this->dispatch('show-toast-success', title: 'Dokumen', description: 'Dokumen berhasil dihapus!');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: __('Dokumen'),
+                    description: __('Dokumen berhasil dihapus'),
+                );
                 $this->own_documents = $this->userService->getOwnDocuments();
                 $this->showModalDeleteExistingDocument = false;
             }

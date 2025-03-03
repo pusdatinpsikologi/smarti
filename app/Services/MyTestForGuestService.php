@@ -6,6 +6,7 @@ use App\DTO\Guest\UpdateParticipant;
 use App\Models\IntelligenceTest\IntelligenceInterpretation;
 use App\Models\ParticipantPurchasedTest;
 use DateTime;
+use DateTimeZone;
 
 class MyTestForGuestService
 {
@@ -163,6 +164,15 @@ class MyTestForGuestService
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $purchased_test->actual_start_date = new DateTime('now');
         $purchased_test->save();
+    }
+
+    public function checkStartTest(string $start_time)
+    {
+        $test_has_not_started = new DateTime('now', new DateTimeZone('Asia/Jakarta')) < new DateTime($start_time, new DateTimeZone('Asia/Jakarta'));
+        if ($test_has_not_started) {
+            return true;
+        }
+        return false;
     }
 
     // get test metadata for doing tests

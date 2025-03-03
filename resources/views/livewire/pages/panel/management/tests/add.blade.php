@@ -480,7 +480,11 @@ new #[Layout('layouts.app')] class extends Component {
                     $this->substractTotalScore(
                         $this->list_of_component[$this->subtest_component_index]->subtest->score_maximum,
                     );
-                    $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
+                    $this->dispatch(
+                        'show-toast-success',
+                        title: __('Subtes'),
+                        description: __('Subtes berhasil dihapus'),
+                    );
                     $this->isDeleteSubtestComponentModalOpen = false;
                     return $this->list_of_component[$this->subtest_component_index]->subtest = null;
                 }
@@ -488,7 +492,11 @@ new #[Layout('layouts.app')] class extends Component {
 
             if ($data === 'measuring-instrument') {
                 $this->removeTargetMeasuringInstrument($this->measuring_instrument_index);
-                $this->dispatch('show-toast-success', title: 'Alat Ukur', description: 'Alat Ukur berhasil dihapus');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: __('Alat Ukur'),
+                    description: __('Alat Ukur berhasil dihapus'),
+                );
                 $this->isDeleteMeasuringModalOpen = false;
             }
 
@@ -498,13 +506,13 @@ new #[Layout('layouts.app')] class extends Component {
                 if ($delete_subtest_response === 'Subtest is used in test') {
                     $this->dispatch(
                         'show-toast-error',
-                        title: 'Subtest',
-                        description: 'Subtes tidak dapat dihapus karna masih digunakan oleh Tes yang aktif.',
+                        title: __('Subtes'),
+                        description: __('Subtes tidak dapat dihapus karna masih digunakan oleh Tes yang aktif'),
                     );
                     return;
                 }
 
-                $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil dihapus');
+                $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil dihapus'));
                 $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
                 if (! empty($this->list_of_component)) {
@@ -676,7 +684,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->subtestService->createSubtest($new_subtest);
-        $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil ditambah!');
+        $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil ditambah!'));
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
@@ -732,7 +740,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->subtestService->editSubtest($this->subtest_id, $new_subtest);
-        $this->dispatch('show-toast-success', title: 'Subtest', description: 'Subtest berhasil diubah!');
+        $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil diubah!'));
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
@@ -822,7 +830,7 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->testService->createTest($new_test);
-        $this->dispatch('show-toast-success', title: 'Tes', description: 'Tes berhasil dibuat!');
+        $this->dispatch('show-toast-success', title: __('Tes'), description: __('Tes berhasil ditambah!'));
         $this->dispatch('new test created');
     }
 

@@ -51,7 +51,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if (empty($this->purchased_tests))
             <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
-                <p class="text-center text-xl font-normal text-secondary-gray">
+                <p class="text-center font-normal text-secondary-gray">
                     {{ __('Anda belum memiliki voucher untuk Psikotest Digital') }}
                 </p>
                 <x-icon-voucher-empty />
@@ -96,19 +96,19 @@ new #[Layout('layouts.app')] class extends Component {
                                         </dd>
                                     </div>
                                     <div class="py-2.5">
-                                        <dt class="text-xs text-gray-500">Waktu Pengerjaan</dt>
+                                        <dt class="text-xs text-gray-500">{{ __('Waktu Pengerjaan') }}</dt>
                                         <dd class="text-sm font-medium">
                                             {{ $this->dateService->getFormattedTimes($purchased_test->start_date, $purchased_test->end_date) }}
                                         </dd>
                                     </div>
                                     <div class="py-2.5">
-                                        <dt class="text-xs text-gray-500">Kode Tes</dt>
+                                        <dt class="text-xs text-gray-500">{{ __('Kode Tes') }}</dt>
                                         <dd class="text-sm font-medium">
                                             {{ $purchased_test->code }}
                                         </dd>
                                     </div>
                                     <div class="py-2.5">
-                                        <dt class="text-xs text-gray-500">Nomor Transaksi</dt>
+                                        <dt class="text-xs text-gray-500">{{ __('Nomor Transaksi') }}</dt>
                                         <dd class="text-sm font-medium">
                                             @if ($purchased_test->invoice_transaction_code_single_test !== null)
                                                 {{ $purchased_test->invoice_transaction_code_single_test }}

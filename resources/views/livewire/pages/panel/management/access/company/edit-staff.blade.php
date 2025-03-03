@@ -262,11 +262,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->companyService->updateStaffByCompanyId($this->company_id, $this->staff_id, $payload);
-        $this->dispatch(
-            'show-toast-success',
-            title: 'Perubahan Pengguna',
-            description: 'Data Pengguna  berhasil diperbaharui',
-        );
+        $this->dispatch('show-toast-success', title: __('Staff'), description: __('Data Staff berhasil diubah'));
         $this->dispatch('existing staff updated');
     }
 
@@ -707,7 +703,7 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="updateSingleStaff"
                 class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
             >
-                Simpan Staf Baru
+                Simpan Staff Baru
             </button>
 
             <x-buttons.primary-button

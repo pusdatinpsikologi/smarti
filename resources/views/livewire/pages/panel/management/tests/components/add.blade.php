@@ -126,7 +126,11 @@ new #[Layout('layouts.app')] class extends Component {
         $newTestCategory = new CreateTestCategory($this->categoryName, $this->test_components);
 
         $this->testCategoryService->createTestCategory($newTestCategory);
-        $this->dispatch('show-toast-success', title: 'Kategori Tes', description: 'Kategori tes berhasil ditambahkan!');
+        $this->dispatch(
+            'show-toast-success',
+            title: __('Kategori Tes'),
+            description: __('Kategori Tes berhasil ditambahkan!'),
+        );
         $this->dispatch('new test component created');
     }
 

@@ -110,7 +110,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Distribusi',
+                'name' => __('Distribusi'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -251,8 +251,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
                 $this->dispatch(
                     'show-toast-error',
-                    title: 'Peserta Tes',
-                    description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+                    title: __('Peserta Tes'),
+                    description: __('Partisipan sudah terdaftar, silahkan tambah peserta baru'),
                 );
                 return;
             }
@@ -266,8 +266,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($this->participant_data !== null) {
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Peserta Tes',
-                    description: 'Peserta tes berhasil ditambahkan',
+                    title: __('Peserta Tes'),
+                    description: __('Peserta tes berhasil ditambahkan'),
                 );
 
                 $this->list_participant = array_fill(0, count($this->participant_data), false);
@@ -303,8 +303,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
                 $this->dispatch(
                     'show-toast-error',
-                    title: 'Peserta Tes',
-                    description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+                    title: __('Peserta Tes'),
+                    description: __('Partisipan sudah terdaftar, silahkan tambah peserta baru'),
                 );
                 return;
             }
@@ -318,8 +318,8 @@ new #[Layout('layouts.app')] class extends Component {
             if ($this->participant_data !== null) {
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Peserta Tes',
-                    description: 'Peserta tes berhasil ditambahkan',
+                    title: __('Peserta Tes'),
+                    description: __('Peserta tes berhasil ditambahkan'),
                 );
 
                 $this->list_participant = array_fill(0, count($this->participant_data), false);
@@ -461,7 +461,11 @@ new #[Layout('layouts.app')] class extends Component {
         $delete_response = $this->voucherService->deleteParticipant($selectedIds);
 
         if ($delete_response === 'Delete Success!') {
-            $this->dispatch('show-toast-success', title: 'Peserta Tes', description: 'Peserta tes berhasil dihapus');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Peserta Tes'),
+                description: __('Peserta tes berhasil dihapus'),
+            );
 
             $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
                 $this->purchased_test_id,
@@ -530,8 +534,8 @@ new #[Layout('layouts.app')] class extends Component {
         if ($new_participant === 'Partisipan sudah terdaftar, silahkan tambah peserta baru.') {
             $this->dispatch(
                 'show-toast-error',
-                title: 'Peserta Tes',
-                description: 'Partisipan sudah terdaftar, silahkan tambah peserta baru.',
+                title: __('Peserta Tes'),
+                description: __('Partisipan sudah terdaftar, silahkan tambah peserta baru'),
             );
             return;
         }
@@ -545,8 +549,8 @@ new #[Layout('layouts.app')] class extends Component {
         if ($this->participant_data !== null) {
             $this->dispatch(
                 'show-toast-success',
-                title: 'Peserta Tes',
-                description: 'Peserta tes berhasil ditambahkan',
+                title: __('Peserta Tes'),
+                description: __('Peserta tes berhasil ditambahkan'),
             );
 
             $this->list_participant = array_fill(0, count($this->participant_data), false);
@@ -597,8 +601,8 @@ new #[Layout('layouts.app')] class extends Component {
         if (str_contains($update_response, 'duplicate key value')) {
             $this->dispatch(
                 'show-toast-error',
-                title: 'Peserta Tes',
-                description: 'Email sudah digunakan, silahkan pilih email yang berbeda',
+                title: __('Peserta Tes'),
+                description: __('Email sudah digunakan, silahkan pilih email yang berbeda'),
             );
             return;
         }
@@ -702,8 +706,8 @@ new #[Layout('layouts.app')] class extends Component {
         if ($status === 'Please check participant email') {
             $this->dispatch(
                 'show-toast-error',
-                title: 'Undangan Tes',
-                description: 'Email Partisipan sudah pernah digunakan, mohon periksa kembali',
+                title: __('Undangan Tes'),
+                description: __('Email Partisipan sudah pernah digunakan, mohon periksa kembali'),
             );
             return;
         }
@@ -717,7 +721,11 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->participant_data = $this->purchased_test->all_participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
-            $this->dispatch('show-toast-success', title: 'Undangan Tes', description: 'Undangan Tes berhasil dikirim');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Undangan Tes'),
+                description: __('Undangan Tes berhasil dikirim'),
+            );
         }
     }
 
@@ -779,7 +787,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
-                            Kode Tes : {{ $this->purchased_test->code }}
+                            {{ __('Kode Tes') }} : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
                     <x-badge
@@ -791,7 +799,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <li class="flex-1 space-y-4">
                 <h6 class="flex w-full items-center text-nowrap text-xs font-medium text-gray-800">
-                    Klien
+                    {{ __('Klien') }}
                     <hr class="ml-4 w-full" />
                 </h6>
 
@@ -818,7 +826,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-calendar-clock />
-                            Berlaku sampai :
+                            {{ __('Berlaku sampai') }} :
                             {{ $this->dateService->getFormattedDates($purchased_test->end_date) }}
                         </li>
                         <li
@@ -916,7 +924,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <input
                             id="search-items"
                             type="search"
-                            placeholder="{{ __('Cari') }}"
+                            placeholder="{{ __('Cari Nama Peserta') }}"
                             class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
                             wire:model.live="searchQuery"
                         />
@@ -971,7 +979,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
                         >
-                            Nama Peserta
+                            {{ __('Nama Peserta') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
@@ -981,27 +989,27 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Gender
+                            {{ __('Jenis Kelamin') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Usia
+                            {{ __('Usia') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Kode Voucher
+                            {{ __('Kode Voucher') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Status
+                            {{ __('Status') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
-                            Action
+                            {{ __('Aksi') }}
                         </th>
                     </tr>
                 </thead>
@@ -1584,7 +1592,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <button
                     class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    Tambah Peserta
+                    {{ __('Tambah Peserta') }}
                 </button>
 
                 <x-buttons.primary-button

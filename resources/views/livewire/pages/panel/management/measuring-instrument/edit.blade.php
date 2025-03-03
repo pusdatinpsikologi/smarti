@@ -410,7 +410,11 @@ new #[Layout('layouts.app')] class extends Component {
             );
 
             $this->measuringInstrumentService->updateMeasuringInstrument($existingMeasuringInstrument);
-            $this->dispatch('show-toast-success', title: 'Alat Ukur', description: 'Alat Ukur berhasil diubah!');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Alat Ukur'),
+                description: __('Alat Ukur berhasil diubah!'),
+            );
             $this->dispatch('updated measuring instrument');
         }
     }

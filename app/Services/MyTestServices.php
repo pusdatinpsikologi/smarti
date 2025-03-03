@@ -7,6 +7,7 @@ use App\Models\IntelligenceTestResult;
 use App\Models\PurchasedTest;
 use App\Models\PurchasedTestUser;
 use DateTime;
+use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
 
 class MyTestServices
@@ -698,6 +699,15 @@ class MyTestServices
             return false;
         }
         return true;
+    }
+
+    public function checkStartTest(string $start_time)
+    {
+        $test_has_not_started = new DateTime('now', new DateTimeZone('Asia/Jakarta')) < new DateTime($start_time, new DateTimeZone('Asia/Jakarta'));
+        if ($test_has_not_started) {
+            return true;
+        }
+        return false;
     }
 
     public function redeemTest(string $id)

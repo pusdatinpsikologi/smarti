@@ -67,8 +67,8 @@ new #[Layout('layouts.test')] class extends Component {
     {
         $this->dispatch(
             'show-toast-error',
-            title: 'Interupsi',
-            description: 'Tes selesai otomatis, anda terindikasi melakukan kecurangan',
+            title: __('Interupsi'),
+            description: __('Tes selesai otomatis, anda terindikasi melakukan kecurangan'),
         );
         $this->dispatch('stream ended because interruption');
     }

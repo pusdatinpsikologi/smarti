@@ -237,13 +237,21 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($close === true && $this->test_status == 'activated') {
             $this->testService->deactivateTestById($data);
-            $this->dispatch('show-toast-success', title: 'Aktivasi Tes', description: 'Test berhasil dinonaktifkan!');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Aktivasi Tes'),
+                description: __('Tes berhasil dinonaktifkan!'),
+            );
             $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 
         if ($close === true && $this->test_status == 'deactivated') {
             $this->testService->activateTestById($data);
-            $this->dispatch('show-toast-success', title: 'Aktivasi Tes', description: 'Test berhasil diaktifkan!');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Aktivasi Tes'),
+                description: __('Tes berhasil diaktifkan!'),
+            );
             $this->list_of_test = $this->testService->getAllTests(null, $this->itemsPerPage);
         }
 

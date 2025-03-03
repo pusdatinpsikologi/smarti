@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Services\DateService;
 use App\Services\MyTestForGuestService;
 
-new #[Layout('layouts.guest')] class extends Component {
+new #[Layout('layouts.test-base')] class extends Component {
     private $testServicesForGuest;
     private $dateService;
 

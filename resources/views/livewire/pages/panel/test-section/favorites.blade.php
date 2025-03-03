@@ -62,14 +62,18 @@ new #[Layout('layouts.app')] class extends Component {
             $isFavorite = $this->digital_psychotest_service->setFavoriteTestPackage($testId);
             $this->dispatch(
                 'show-toast-success',
-                title: 'Paket Tes',
-                description: 'Paket Tes berhasil dihapus dari Favorit!',
+                title: __('Paket Tes'),
+                description: __('Paket Tes berhasil dihapus dari Favorit!'),
             );
         }
 
         if (! $is_package) {
             $isFavorite = $this->digital_psychotest_service->setFavoriteTest($testId);
-            $this->dispatch('show-toast-success', title: 'Tes', description: 'Tes berhasil dihapus dari Favorit!');
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Tes'),
+                description: __('Tes berhasil dihapus dari Favorit!'),
+            );
         }
 
         $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();

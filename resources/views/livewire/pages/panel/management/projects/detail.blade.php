@@ -135,7 +135,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if (! $close) {
             $this->projectService->deleteProjectById($this->projectID);
-            $this->dispatch('show-toast-error', title: 'Hapus Proyek', description: 'Proyek berhasil dihapus!');
+            $this->dispatch('show-toast-error', title: __('Hapus Proyek'), description: __('Proyek berhasil dihapus'));
             $this->dispatch('delete project success');
         }
         $this->isDeleteModalOpen = false;
@@ -228,7 +228,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="col-span-3 flex items-center gap-2">
                 <x-icon-user class="h-5 w-5" />
                 <div>
-                    <span class="text-sm text-secondary-gray">{{ __('Manajer Proyek') }}</span>
+                    <span class="text-sm text-secondary-gray">{{ __('Manager Proyek') }}</span>
                     <p class="text-[13px] font-medium text-black-ui">{{ $this->mapped_project_manager }}</p>
                 </div>
             </div>

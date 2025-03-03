@@ -444,7 +444,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-7">
                 <div class="flex justify-between">
                     <div x-data="{ isDropdownOpen: false }" class="flex gap-2">
-                        <livewire:components.search placeholder="{{ __('Cari Nama Staf') }}" />
+                        <livewire:components.search placeholder="{{ __('Cari Nama Staff') }}" />
                         <livewire:components.selectbox
                             :data_source="$filter_number"
                             :selected_option="$selected_filter_number->name"
@@ -455,7 +455,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="redirectToAddPage"
                         class="transition-300 rounded-lg bg-blue-ui px-3 py-[10px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
-                        {{ __('Tambah Staf') }}
+                        {{ __('Tambah Staff') }}
                     </x-buttons.primary-button>
                 </div>
 

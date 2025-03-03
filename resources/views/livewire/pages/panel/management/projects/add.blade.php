@@ -547,24 +547,32 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->deleteProjectManager($data);
                 $this->dispatch(
                     'show-toast-success',
-                    title: 'Manager Proyek',
-                    description: 'Manager Proyek berhasil dihapus',
+                    title: __('Manager Proyek'),
+                    description: __('Manager Proyek berhasil dihapus'),
                 );
             }
 
             if ($this->modalMetadata->role == 'Psikolog') {
                 $this->deletePsychologyUser($data);
-                $this->dispatch('show-toast-success', title: 'Psikolog', description: 'Psikolog berhasil dihapus');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: __('Psikolog'),
+                    description: __('Psikolog berhasil dihapus'),
+                );
             }
 
             if ($this->modalMetadata->role == 'Supervisor') {
                 $this->deleteSupervisor($data);
-                $this->dispatch('show-toast-success', title: 'Supervisor', description: 'Supervisor berhasil dihapus');
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Supervisor',
+                    description: __('Supervisor berhasil dihapus'),
+                );
             }
 
             if ($this->modalMetadata->role == 'Support') {
                 $this->deleteSupport($data);
-                $this->dispatch('show-toast-success', title: 'Support', description: 'Support berhasil dihapus');
+                $this->dispatch('show-toast-success', title: 'Support', description: __('Support berhasil dihapus'));
             }
         }
 
@@ -604,8 +612,8 @@ new #[Layout('layouts.app')] class extends Component {
             if (! empty($is_staff_is_exist)) {
                 $this->dispatch(
                     'show-toast-error',
-                    title: 'Staff',
-                    description: 'Staff hanya boleh ditugaskan satu peran saja.',
+                    title: __('Staff'),
+                    description: __('Staff hanya boleh ditugaskan satu peran saja'),
                 );
                 return true;
             }
@@ -1113,7 +1121,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <x-icon-plus class="h-6 w-6" />
 
-                        {{ __('Tambah Staf') }}
+                        {{ __('Tambah Staff') }}
                     </x-buttons.primary-button>
                 </div>
             </div>

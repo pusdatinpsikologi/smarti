@@ -92,6 +92,12 @@ new #[Layout('layouts.test-base')] class extends Component {
             ]);
         }
 
+        $test_has_not_started = $this->testServicesForGuest->checkStartTest($this->test->start_date);
+        if ($test_has_not_started) {
+            $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
+            return;
+        }
+
         $updated_participant = new UpdateParticipant(
             $this->birthdate,
             $this->gender,
@@ -111,6 +117,8 @@ new #[Layout('layouts.test-base')] class extends Component {
 }; ?>
 
 <div class="mx-auto mb-4 mt-10 w-[650px] max-w-[650px]">
+    <x-toast-error />
+
     <div class="flex flex-col gap-6">
         <div class="flex flex-col items-center justify-center gap-2">
             <img src="{{ $test->thumbnail }}" alt="thumbnail test" class="h-[200px] rounded-xl" />

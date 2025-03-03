@@ -277,13 +277,17 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (! $item->is_package)
                         <div class="item flex w-full items-center gap-x-4">
-                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">Detail Transaksi</p>
+                            <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                {{ __('Detail Transaksi') }}
+                            </p>
                             <div class="h-[1px] w-full bg-slate-200"></div>
                         </div>
 
                         <div class="grid w-full grid-cols-2 gap-y-10 py-[10px]">
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Jadwal Test</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Jadwal Tes') }}
+                                </p>
                                 <p class="text-[13px] font-medium">
                                     @if (isset($item->start_time))
                                         {{ $this->dateService->getFormattedDates($item->start_time) }}
@@ -293,7 +297,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Waktu Pengerjaan</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Waktu Pengerjaan') }}
+                                </p>
                                 <p class="text-[13px] font-medium">
                                     @if (isset($item->start_time))
                                         {{ $this->dateService->getFormattedTimes($item->start_time, $item->end_time) }}
@@ -303,11 +309,15 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Nomor Transaksi') }}
+                                </p>
                                 <p class="text-sm font-medium">{{ $item->transaction_code }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Tanggal Transaksi') }}
+                                </p>
                                 <p class="text-sm font-medium">
                                     {{ date_format(new DateTime($item->transaction_date), 'd/m/y') }}
                                 </p>
@@ -399,11 +409,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div>
                                     <h1 class="text-base font-semibold">{{ $this->modalData->name }}</h1>
                                     <p class="text-sm font-normal text-secondary-gray">
-                                        Kode Tes : {{ $this->modalData->code }}
+                                        {{ __('Kode Tes') }} : {{ $this->modalData->code }}
                                     </p>
                                 </div>
                                 <div class="flex w-full items-center gap-x-4">
-                                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                                    <p class="whitespace-nowrap text-xs font-normal">{{ __('Subtes') }}</p>
                                     <hr class="h-[1px] w-full bg-soft-grey" />
                                 </div>
                                 <div>
@@ -417,7 +427,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     @endforeach
                                 </div>
                                 <div class="flex w-full items-center gap-x-4">
-                                    <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                                    <p class="whitespace-nowrap text-xs font-normal">{{ __('Jadwal') }}</p>
                                     <hr class="h-[1px] w-full bg-soft-grey" />
                                 </div>
 
@@ -438,7 +448,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @endif
 
                             @if ($this->modalData->is_package)
-                                <p class="font-semibold">Jenis Tes</p>
+                                <p class="font-semibold">{{ __('Jenis Tes') }}</p>
 
                                 <ul class="flex flex-col">
                                     @foreach ($this->modalData->list_purchased_test as $key => $purchased_test)
@@ -527,7 +537,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-1 flex-col">
                     <div class="flex w-full items-center justify-between">
                         <p class="font-quicksand text-[30px] font-semibold">
-                            {{ $this->modalType == 'transaction_detail' ? 'Detail Transaksi' : $this->modalData->name }}
+                            {{ $this->modalType == 'transaction_detail' ? __('Detail Transaksi') : $this->modalData->name }}
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge
@@ -553,45 +563,59 @@ new #[Layout('layouts.app')] class extends Component {
                     @if ($this->modalType == 'transaction_detail')
                         <div class="grid h-[184px] w-full grid-cols-3 gap-y-3 py-[10px]">
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nama</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Nama') }}
+                                </p>
                                 <p class="text-sm font-medium">{{ $this->modalData->user_name }}</p>
                             </div>
                             @if ($this->modalData->company_name !== null)
                                 <div class="col-span-2">
-                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">Perusahaan</p>
+                                    <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                        {{ __('Perusahaan') }}
+                                    </p>
                                     <p class="text-sm font-medium">{{ $this->modalData->company_name }}</p>
                                 </div>
                             @endif
 
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Nomor Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Nomor Transaksi') }}
+                                </p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_code }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Tanggal Transaksi</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Tanggal Transaksi') }}
+                                </p>
                                 <p class="text-sm font-medium">
                                     {{ date_format(new DateTime($this->modalData->transaction_date), 'd/m/y') }}
                                 </p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">No Tagihan</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Nomor Invois') }}
+                                </p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Metode Pembayaran</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Metode Pembayaran') }}
+                                </p>
                                 <p class="text-sm font-medium">
                                     {{ $this->modalData->payment_method }}
                                 </p>
                             </div>
                             <div class="">
-                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">Akun Virtual</p>
+                                <p class="whitespace-nowrap text-xs font-medium text-light-grey">
+                                    {{ __('Akun Virtual') }}
+                                </p>
                                 <p class="text-sm font-medium">{{ $this->modalData->virtual_account }}</p>
                             </div>
 
                             @if ($this->modalData->status === 'paid')
                                 <div class="">
                                     <p class="whitespace-nowrap text-xs font-medium text-light-grey">
-                                        Tanggal Pembayaran
+                                        {{ __('Tanggal Pembayaran') }}
                                     </p>
                                     <p class="text-sm font-medium">
                                         @if (isset($this->modalData->payment_date))
@@ -620,11 +644,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="mt-[30px] grid h-[240px] w-full grid-rows-5 overflow-hidden rounded-xl border *:border-b *:px-[16px] *:py-3"
                             >
                                 <li class="flex justify-between">
-                                    <p>Jumlah</p>
+                                    <p>{{ __('Jumlah') }}</p>
                                     <p>{{ $this->modalData->quantity }}</p>
                                 </li>
                                 <li class="flex justify-between">
-                                    <p>Harga</p>
+                                    <p>{{ __('Harga') }}</p>
                                     <p>@currency($this->modalData->basic_price)</p>
                                 </li>
                                 <li class="flex justify-between">
@@ -632,11 +656,11 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p>@currency($this->modalData->basic_price / 10)</p>
                                 </li>
                                 <li class="flex justify-between">
-                                    <p>Discount</p>
+                                    <p>{{ __('Diskon') }}</p>
                                     <p>@currency(0)</p>
                                 </li>
                                 <li class="flex justify-between border-b-0 bg-[#F8FAFC] px-[16px] py-3 font-bold">
-                                    <p>Total Bayar</p>
+                                    <p>{{ __('Total Bayar') }}</p>
                                     <p class="text-[20px] text-blue-ui">
                                         @if (isset($this->modalData->amount))
                                             @currency($this->modalData->amount)
@@ -650,7 +674,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <button
                                     class="transition-300 rounded-lg bg-blue-ui px-3 py-2 text-sm text-white hover:bg-slightly-dark-blue-ui"
                                 >
-                                    Cek Status Pembayaran
+                                    {{ __('Cek Status Pembayaran') }}
                                 </button>
                             </div>
                         </div>
@@ -658,7 +682,9 @@ new #[Layout('layouts.app')] class extends Component {
                         @if (! $this->modalData->is_package)
                             <div class="*:mb-5">
                                 <div class="mt-6 flex w-full items-center gap-x-2">
-                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">Detail Tes</p>
+                                    <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
+                                        {{ __('Detail Tes') }}
+                                    </p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
                                 <p
@@ -668,7 +694,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </p>
                                 <div class="gap-x-102 flex w-full items-center">
                                     <p class="text[#1F2937] whitespace-nowrap text-base font-medium">
-                                        Perkiraan Jadwal Tes
+                                        {{ __('Perkiraan Jadwal Tes') }}
                                     </p>
                                     <div class="h-[1px] w-full bg-soft-grey"></div>
                                 </div>
@@ -749,7 +775,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </figure>
 
                         <dl class="flex flex-col gap-y-4 p-5">
-                            <dt class="font-semibold">Subtest</dt>
+                            <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
                             <ul class="flex flex-col">
                                 @foreach ($this->scheduled_test->subtests as $key => $subtest)
@@ -764,9 +790,9 @@ new #[Layout('layouts.app')] class extends Component {
                             </ul>
 
                             <div class="flex flex-col gap-2">
-                                <dt class="font-semibold">Total Waktu</dt>
+                                <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
 
-                                <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                                <dd class="text-sm">{{ $scheduled_test->duration }} {{ __('Menit') }}</dd>
                             </div>
                         </dl>
                     </div>

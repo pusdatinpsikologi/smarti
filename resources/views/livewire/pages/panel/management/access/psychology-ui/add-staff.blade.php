@@ -104,7 +104,11 @@ new #[Layout('layouts.app')] class extends Component {
         );
 
         $this->userPermissionsService->setRoleToSingleStaff($this->company_id, $payload);
-        $this->dispatch('show-toast-success', title: 'Tambah Staf', description: 'Staff berhasil ditambahkan!');
+        $this->dispatch(
+            'show-toast-success',
+            title: __('Tambah Staff'),
+            description: __('Staff berhasil ditambahkan!'),
+        );
         $this->dispatch('new staff added');
     }
 
@@ -266,7 +270,7 @@ new #[Layout('layouts.app')] class extends Component {
     <hgroup class="flex w-full flex-col items-start px-12 py-8">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staf</h2>
+        <h2 class="mt-2.5 font-quicksand text-3xl font-bold">Tambah Staff</h2>
 
         <nav class="mx-auto mt-8">
             <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
@@ -384,7 +388,7 @@ new #[Layout('layouts.app')] class extends Component {
                         type="submit"
                         class="transition-300 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-100 disabled:text-gray-300"
                     >
-                        {{ __('Simpan Staf Baru') }}
+                        {{ __('Simpan Staff Baru') }}
                     </button>
 
                     <x-buttons.primary-button
@@ -532,7 +536,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'bg-medium-gray' => ! in_array(true, $this->selected_staff) && count($this->list_of_staff) > 0,
                         ])
                     >
-                        {{ __('Simpan Staf Baru') }}
+                        {{ __('Simpan Staff Baru') }}
                     </button>
 
                     <x-buttons.primary-button
@@ -613,7 +617,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
                         >
-                            {{ __('Nama Staf') }}
+                            {{ __('Nama Staff') }}
                         </th>
                         <th
                             class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"

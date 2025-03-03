@@ -36,7 +36,7 @@ class VoucherService
             'testPackages',
         ])
             ->whereHas('invoices', function ($query) {
-                $query->where('status', 'paid');
+                $query->whereIn('status', ['conditional payment', 'paid']);
             })
             ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
                 $query->where('company_id', $company_id)->where('user_id', $user_id);

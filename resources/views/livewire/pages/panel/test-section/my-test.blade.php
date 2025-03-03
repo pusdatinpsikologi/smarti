@@ -98,6 +98,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->isUserProfileComplete = $this->testService->getGenderAndBirthDateStatus();
         $invoice_status = $this->invoiceService->checkPurchasedTestUserPaymentStatus($id);
+        $test_has_not_started = $this->testService->checkStartTest($this->myTests[0]->start_time);
 
         if ($this->isUserProfileComplete === false) {
             $this->toggleModal = true;
@@ -106,6 +107,11 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($invoice_status === 'provisioned') {
             $this->openInvoiceModal = true;
+            return;
+        }
+
+        if ($test_has_not_started) {
+            $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
             return;
         }
 
@@ -132,6 +138,9 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="w-full">
     <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Tes Anda') }}</h2>
+
+    <x-toast-error />
+
     <div class="px-8">
         <div class="flex flex-col gap-[30px]">
             <div class="flex gap-40 font-inter">
@@ -228,7 +237,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:click="goToTestDetail('{{ $test->id }}')"
                                             class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                         >
-                                            Mulai Test
+                                            {{ __('Mulai Tes') }}
                                         </x-buttons.primary-button>
                                     @endif
 
