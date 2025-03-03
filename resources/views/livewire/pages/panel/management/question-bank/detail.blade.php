@@ -24,12 +24,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Bank Soal',
+                'name' => __('Bank Soal'),
                 'icon' => 'user',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Tambah Soal',
+                'name' => __('Detail Soal'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -171,20 +171,22 @@ new #[Layout('layouts.app')] class extends Component {
 
 <div class="flex w-full flex-col overflow-y-auto pb-5 pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-    <h2 class="mt-[10px] pb-8 font-quicksand text-2xl font-bold">Kode Soal : {{ $this->question->code }}</h2>
+    <h2 class="mt-[10px] pb-8 font-quicksand text-2xl font-bold">
+        {{ __('Kode Soal') }} : {{ $this->question->code }}
+    </h2>
     <div class="flex w-full gap-10">
         <div class="flex flex-col gap-y-1">
-            <p class="text-xs text-secondary-gray">Level</p>
+            <p class="text-xs text-secondary-gray">{{ __('Level') }}</p>
             <p class="text-sm font-semibold">{{ $this->question->level }}</p>
         </div>
         <div class="flex flex-col gap-y-1">
-            <p class="text-xs text-secondary-gray">Tipe Soal</p>
+            <p class="text-xs text-secondary-gray">{{ __('Tipe Soal') }}</p>
             <p class="text-sm font-semibold">
                 {{ $this->question->type == '' ? 'Belum Tersedia' : $this->question->type }}
             </p>
         </div>
         <div class="flex flex-col gap-y-1">
-            <p class="text-xs text-secondary-gray">Update Terakhir</p>
+            <p class="text-xs text-secondary-gray">{{ __('Update Terakhir') }}</p>
             <p class="text-sm font-semibold">
                 <span>{{ $this->question->updated_by }}</span>
                 -
@@ -194,9 +196,9 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
         </div>
         <div class="flex flex-1 flex-col gap-y-1">
-            <p class="text-xs text-secondary-gray">Alat Ukur</p>
+            <p class="text-xs text-secondary-gray">{{ __('Alat Ukur') }}</p>
             @if (empty($this->question->measuring_instruments))
-                <span class="text-sm">Tidak Tersedia</span>
+                <span class="text-sm">{{ __('Tidak Tersedia') }}</span>
             @endif
 
             @if (! empty($this->question->measuring_instruments))
@@ -215,16 +217,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if (! str_contains($this->question->code, 'ML') && ! str_contains($this->question->code, 'LS'))
         @if (str_contains($this->question->code, 'MC'))
-            <x-cards.project-group-card :title="'Bacaan'">
+            <x-cards.project-group-card title="{{ __('Bacaan') }}" class="mb-2">
                 <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
                     <div class="flex flex-col gap-1">
-                        <span class="font-bold">Judul:</span>
+                        <span class="font-bold">{{ __('Judul') }}:</span>
                         @if ($this->question->description !== 'Tidak Tersedia')
                             {!! $this->question->literature_title !!}
                         @endif
                     </div>
                     <div class="flex flex-col gap-1">
-                        <span class="font-bold">Konten:</span>
+                        <span class="font-bold">{{ __('Konten') }}:</span>
                         @if ($this->question->description !== 'Tidak Tersedia')
                             {!! $this->question->literature_content !!}
                         @endif
@@ -233,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component {
             </x-cards.project-group-card>
         @endif
 
-        <x-cards.project-group-card :title="'Konten Soal'">
+        <x-cards.project-group-card title="{{ __('Konten Soal') }}">
             <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
                 @if ($this->question->description !== 'Tidak Tersedia')
                     {!! $this->question->description !!}
@@ -249,9 +251,9 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </x-cards.project-group-card>
 
-        <x-cards.project-group-card :title="'Jawaban'" :classNames="['container' => 'relative mt-[30px]']">
+        <x-cards.project-group-card title="{{__('Jawaban')}}" :classNames="['container' => 'relative mt-[30px]']">
             <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
-                <p class="text-xs text-secondary-gray">Tipe</p>
+                <p class="text-xs text-secondary-gray">{{ __('Tipe') }}</p>
                 <p class="text-sm font-semibold text-[#1F2937]">
                     @if (empty($this->question->choices->items))
                         {{ __('Teks') }}
@@ -348,7 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if (str_contains($this->question->code, 'ML'))
         <div class="flex flex-col gap-5">
-            <x-cards.project-group-card :title="'Konten Soal'">
+            <x-cards.project-group-card title="{{__('Konten Soal')}}">
                 <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
                     {!! $this->question->description !!}
                 </div>
@@ -397,7 +399,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if (str_contains($this->question->code, 'LS'))
         <div class="flex flex-col gap-5">
             <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
-                <p class="text-[14px] font-semibold">Tingkat</p>
+                <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
                 <input
                     type="text"
                     disabled
@@ -433,7 +435,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             </div>
             <div class="flex flex-col gap-1">
-                <p class="text-sm font-semibold">Skala</p>
+                <p class="text-sm font-semibold">{{ __('Skala') }}</p>
                 <div class="flex gap-x-5">
                     <div class="z-20 flex w-20 flex-col" x-data="{ isDropdownOpen: false }">
                         <input
@@ -503,14 +505,14 @@ new #[Layout('layouts.app')] class extends Component {
             class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="goToEditPage"
         >
-            Edit Soal
+            {{ __('Edit Soal') }}
         </button>
         <div class="my-auto">
             <button
                 class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 wire:click="backToPreviousPage"
             >
-                Kembali Ke Bank Soal
+                {{ __('Kembali ke Bank Soal') }}
             </button>
         </div>
     </div>

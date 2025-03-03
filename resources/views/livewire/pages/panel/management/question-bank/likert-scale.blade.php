@@ -788,22 +788,22 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
-                Kode Soal : {{ $this->questionCode }}
+                {{ __('Kode Soal') }} : {{ $this->questionCode }}
                 <x-badge
-                    :name="'Most-Least'"
+                    name="{{__('Likert Scale')}}"
                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
             <p class="text-sm text-secondary-gray">
-                <span>Update Terakhir :</span>
+                <span>{{ __('Update Terakhir') }} :</span>
                 <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
             </p>
         </div>
 
         <div class="flex flex-col gap-5">
             <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
-                <p class="text-[14px] font-semibold">Tingkat</p>
+                <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
                 <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
             </div>
             <div class="flex w-full gap-x-5">
@@ -839,7 +839,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             </div>
             <div class="flex flex-col gap-1">
-                <p class="text-sm font-semibold">Skala</p>
+                <p class="text-sm font-semibold">{{ __('Skala') }}</p>
                 <div class="flex gap-x-5">
                     <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
                         <livewire:components.selectbox
@@ -1014,6 +1014,10 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if ($this->isDeleteModalOpen)
-        <livewire:components.delete-modal :title="'Soal'" :message="$this->delete_message" :data="$this->questionId" />
+        <livewire:components.delete-modal
+            title="{{ __('Soal') }}"
+            :message="$this->delete_message"
+            :data="$this->questionId"
+        />
     @endif
 </div>

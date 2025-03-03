@@ -235,22 +235,22 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
-                Kode Soal : {{ $this->questionCode }}
+                {{ __('Kode Soal') }} : {{ $this->questionCode }}
                 <x-badge
-                    :name="'Essay'"
+                    name="{{__('Esai')}}"
                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
             <p class="text-sm text-secondary-gray">
-                <span>Update Terakhir :</span>
+                <span>{{ __('Update Terakhir') }} :</span>
                 <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
             </p>
         </div>
 
         <div class="flex flex-col gap-5">
             <div class="flex w-[175px] flex-col gap-1" x-data="{ isDropdownOpen: false }">
-                <p class="text-[14px] font-semibold">Level Soal</p>
+                <p class="text-[14px] font-semibold">{{ __('Level Soal') }}</p>
 
                 <livewire:components.selectbox
                     :data_source="$questionLevel"
@@ -259,7 +259,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-semibold">Konten Soal</p>
+                <p class="text-sm font-semibold">{{ __('Konten Soal') }}</p>
                 <x-tiptap-editor wire:model="content"></x-tiptap-editor>
                 @if ($showContentValidationMessage)
                     <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
@@ -267,7 +267,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="w-full flex-col">
-                <p class="mb-[10px] text-[14px] font-semibold">Kunci Jawaban</p>
+                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Kunci Jawaban') }}</p>
 
                 @foreach ($this->inputs as $index => $input)
                     <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
@@ -333,7 +333,11 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if ($this->isDeleteModalOpen)
-        <livewire:components.delete-modal :title="'Soal'" :message="$this->delete_message" :data="$this->questionId" />
+        <livewire:components.delete-modal
+            title="{{ __('Soal') }}"
+            :message="$this->delete_message"
+            :data="$this->questionId"
+        />
     @endif
 </div>
 

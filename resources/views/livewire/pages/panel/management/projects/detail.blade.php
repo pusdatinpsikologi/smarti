@@ -173,7 +173,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex-1">
             <div class="flex items-center gap-x-4">
-                <p class="text-sm font-medium text-[#1F2937]">Klien</p>
+                <p class="text-sm font-medium text-[#1F2937]">{{ __('Klien') }}</p>
                 <span class="h-[1px] w-full bg-soft-grey"></span>
             </div>
             <div class="mt-[16px] flex items-center gap-x-2">
@@ -221,7 +221,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <div class="mt-[30px] w-full">
         <div class="mb-4 flex w-full items-center gap-x-4">
-            <p class="whitespace-nowrap text-sm font-medium text-[#1F2937]">Staff Bertugas</p>
+            <p class="whitespace-nowrap text-sm font-medium text-[#1F2937]">{{ __('Staff Bertugas') }}</p>
             <span class="h-[1px] w-full bg-soft-grey"></span>
         </div>
         <div class="grid grid-cols-12 gap-x-4">
@@ -257,12 +257,12 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <table class="mt-[30px] min-w-full text-[15px] font-medium">
         <x-tables.table-header>
-            <th class="min-w-[110px] py-4 pl-5 text-start text-secondary-gray">Kode Tes</th>
-            <th class="min-w-[283px] max-w-fit pl-4 text-start text-secondary-gray">Nama Tes</th>
-            <th class="min-w-[140px] pl-4 text-start text-secondary-gray">Harga</th>
+            <th class="min-w-[110px] py-4 pl-5 text-start text-secondary-gray">{{ __('Kode Tes') }}</th>
+            <th class="min-w-[283px] max-w-fit pl-4 text-start text-secondary-gray">{{ __('Nama Tes') }}</th>
+            <th class="min-w-[140px] pl-4 text-start text-secondary-gray">{{ __('Harga') }}</th>
             <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Shift</th>
             <th class="min-w-[100px] pl-4 text-start text-secondary-gray">{{ __('Jadwal Tes') }}</th>
-            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">Status</th>
+            <th class="min-w-[100px] pl-4 text-start text-secondary-gray">{{ __('Status') }}</th>
         </x-tables.table-header>
 
         <x-tables.table-body>

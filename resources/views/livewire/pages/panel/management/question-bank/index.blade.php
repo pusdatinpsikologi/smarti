@@ -64,27 +64,27 @@ new #[Layout('layouts.app')] class extends Component {
         $this->questionTypeModalData = [
             (object) [
                 'key' => 'Pilihan Ganda',
-                'title' => 'Pilihan Ganda',
+                'title' => __('Pilihan Ganda'),
                 'icon' => 'list-line',
             ],
             (object) [
                 'key' => 'Pilihan Ganda Bacaan',
-                'title' => 'Pilihan Ganda Bacaan',
+                'title' => __('Pilihan Ganda Bacaan'),
                 'icon' => 'list-todo-white',
             ],
             (object) [
                 'key' => 'Essay',
-                'title' => 'Essay',
+                'title' => __('Esai'),
                 'icon' => 'pencil-line',
             ],
             (object) [
                 'key' => 'Most-Least',
-                'title' => 'Most-Least',
+                'title' => __('Most-Least'),
                 'icon' => 'sparkles',
             ],
             (object) [
                 'key' => 'Skala Likert',
-                'title' => 'Skala Likert',
+                'title' => __('Skala Likert'),
                 'icon' => 'thumbs-up',
             ],
         ];

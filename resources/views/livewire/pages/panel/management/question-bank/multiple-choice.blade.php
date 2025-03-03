@@ -297,28 +297,28 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="h-screen w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
+<div class="w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
-                Kode Soal : {{ $this->questionCode }}
+                {{ __('Kode Soal') }} : {{ $this->questionCode }}
                 <x-badge
-                    :name="'Pilihan Ganda'"
+                    name="{{ __('Pilihan Ganda') }}"
                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
             <p class="text-sm text-secondary-gray">
-                <span>Update Terakhir :</span>
+                <span>{{ __('Update Terakhir') }} :</span>
                 <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
             </p>
         </div>
 
         <div class="flex flex-col gap-5">
             <div class="flex w-[175px] flex-col gap-1" x-data="{ isDropdownOpen: false }">
-                <p class="text-sm font-semibold">Level Soal</p>
+                <p class="text-sm font-semibold">{{ __('Level Soal') }}</p>
 
                 <livewire:components.selectbox
                     :data_source="$questionLevel"
@@ -327,7 +327,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex flex-col gap-1">
-                <p class="text-sm font-semibold">Konten Soal</p>
+                <p class="text-sm font-semibold">{{ __('Konten Soal') }}</p>
 
                 @if ($this->question->description !== '')
                     <div class="flex flex-col gap-2">
@@ -347,8 +347,10 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <p class="text-[14px] font-semibold">Pilihan Jawaban</p>
-                <p class="text-xs text-secondary-gray">Jawaban benar dapat ditandai dengan memilih salah satu.</p>
+                <p class="text-[14px] font-semibold">{{ __('Pilihan Jawaban') }}</p>
+                <p class="text-xs text-secondary-gray">
+                    {{ __('Jawaban benar dapat ditandai dengan memilih salah satu') }}
+                </p>
             </div>
 
             <hr />
@@ -512,7 +514,11 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if ($this->isDeleteModalOpen)
-        <livewire:components.delete-modal :title="'Soal'" :message="$this->delete_message" :data="$this->questionId" />
+        <livewire:components.delete-modal
+            title="{{ __('Soal') }}"
+            :message="$this->delete_message"
+            :data="$this->questionId"
+        />
     @endif
 </div>
 

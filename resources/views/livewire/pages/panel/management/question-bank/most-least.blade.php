@@ -507,15 +507,15 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
-                Kode Soal : {{ $this->questionCode }}
+                {{ __('Kode Soal') }} : {{ $this->questionCode }}
                 <x-badge
-                    :name="'Most-Least'"
+                    name="{{__('Most-Least')}}"
                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
             <p class="text-sm text-secondary-gray">
-                <span>Update Terakhir :</span>
+                <span>{{ __('Update Terakhir') }} :</span>
                 <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
             </p>
         </div>
@@ -649,14 +649,14 @@ new #[Layout('layouts.app')] class extends Component {
                 class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="save"
             >
-                Simpan Soal Baru
+                {{ __('Simpan Soal Baru') }}
             </x-buttons.primary-button>
 
             <button
                 class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 wire:click="backToPreviousPage"
             >
-                Batal
+                {{ __('Batal') }}
             </button>
         </div>
 

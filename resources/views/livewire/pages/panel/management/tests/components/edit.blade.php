@@ -39,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Tambah Kategori',
+                'name' => 'Ubah Kategori',
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -64,7 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_test_component = (object) [
             'id' => '',
-            'name' => 'Pilih Komponen',
+            'name' => __('Pilih Komponen'),
             'type' => 'test-component',
         ];
     }
@@ -90,7 +90,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_test_component = (object) [
             'id' => '',
-            'name' => 'Pilih Komponen',
+            'name' => __('Pilih Komponen'),
             'type' => 'test-component',
         ];
 
@@ -158,15 +158,15 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="flex h-screen w-full flex-col gap-y-10 overflow-y-auto pl-9 pr-[56px]">
     <div class="pt-9">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-        <h1 class="mt-3 text-3xl font-bold">Kategori Tes Baru</h1>
+        <h1 class="mt-3 text-3xl font-bold">{{ __('Ubah Kategori Tes') }}</h1>
     </div>
 
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            <span class="font-semibold">Nama Kategori</span>
+            <span class="font-semibold">{{ __('Nama Kategori') }}</span>
             <br />
             <span class="text-xs text-secondary-gray">
-                Kategori tes mendeskripsikan komponen apa saja yang wajib disertakan dalam sebuah tes.
+                {{ __('Kategori tes mendeskripsikan komponen apa saja yang wajib disertakan dalam sebuah tes') }}
             </span>
         </p>
         <input
@@ -181,12 +181,12 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <div class="w-full">
         <p class="mb-[10px] indent-0 leading-tight">
-            <span class="font-semibold">List Komponen</span>
+            <span class="font-semibold">{{ __('Daftar Komponen') }}</span>
             <br />
             <span class="text-xs leading-tight text-secondary-gray">
-                Komponen Tes adalah variabel yang wajib ada untuk menentukan hasil akhir suatu Tes.
+                {{ __('Komponen Tes adalah variabel yang wajib ada untuk menentukan hasil akhir suatu Tes') }}
                 <br />
-                Anda dapat memilih satu atau lebih komponen yang menjadi syarat terpenuhinya sebuah tes.
+                {{ __('Anda dapat memilih satu atau lebih komponen yang menjadi syarat terpenuhinya sebuah tes') }}
             </span>
         </p>
 
@@ -237,7 +237,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="backToPreviousPage"
             class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
         >
-            Batal
+            {{ __('Batal') }}
         </x-buttons.primary-button>
     </div>
 </div>

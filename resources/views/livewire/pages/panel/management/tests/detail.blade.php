@@ -204,12 +204,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_test_component = (object) [
             'id' => '',
-            'name' => 'Pilih Komponen',
+            'name' => __('Pilih Komponen'),
         ];
 
         $this->selected_measuring_instrument = (object) [
             'id' => '',
-            'name' => 'Pilih Alat Ukur',
+            'name' => __('Pilih Alat Ukur'),
             'total_question' => '',
             'question_type' => '',
         ];
@@ -375,7 +375,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->selected_measuring_instrument = (object) [
                 'id' => '',
-                'name' => 'Pilih Alat Ukur',
+                'name' => __('Pilih Alat Ukur'),
                 'total_question' => '',
                 'total_easy_questions' => '',
                 'total_medium_questions' => '',
@@ -649,7 +649,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_measuring_instrument = (object) [
             'id' => '',
-            'name' => 'Pilih Alat Ukur',
+            'name' => __('Pilih Alat Ukur'),
             'total_question' => '',
             'total_easy_questions' => '',
             'total_medium_questions' => '',
@@ -885,7 +885,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->targeted_measuring_instrument = [];
         $this->selected_measuring_instrument = (object) [
             'id' => '',
-            'name' => 'Pilih Alat Ukur',
+            'name' => __('Pilih Alat Ukur'),
             'total_question' => '',
             'total_easy_questions' => '',
             'total_medium_questions' => '',
@@ -902,7 +902,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_test_component = (object) [
             'id' => '',
-            'name' => 'Pilih Komponen',
+            'name' => __('Pilih Komponen'),
         ];
 
         $this->resetSelectedMeasuringInstrument();
@@ -943,7 +943,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="w-full">
-            <p class="mb-[10px] text-[14px] font-semibold">Upload Cover Photo</p>
+            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Unggah Kover Foto') }}</p>
             <div>
                 <livewire:components.image-uploader
                     :image="$image"
@@ -956,7 +956,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div>
-            <p class="mb-[10px] text-[14px] font-semibold">Deskripsi Tes</p>
+            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Deskripsi Tes') }}</p>
             <textarea
                 name="test_description"
                 @class([
@@ -1008,8 +1008,10 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex w-full flex-col gap-5">
                 <div class="mt-10 flex flex-1 justify-between">
                     <div class="flex flex-col gap-2">
-                        <p class="text-sm font-semibold">Wajib aktifkan kamera</p>
-                        <p class="text-xs text-[#1F2937]">Kamera dibutuhkan pada saat peserta melakukan tes</p>
+                        <p class="text-sm font-semibold">{{ __('Wajib aktifkan kamera') }}</p>
+                        <p class="text-xs text-[#1F2937]">
+                            {{ __('Kamera dibutuhkan pada saat peserta melakukan tes') }}
+                        </p>
                     </div>
                     <label
                         for="group_camera"
@@ -1041,8 +1043,10 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="flex flex-1 justify-between">
                     <div class="flex flex-col gap-2">
-                        <p class="text-sm font-semibold">Tampilkan Hasil Tes</p>
-                        <p class="text-xs text-[#1F2937]">Hasil tes ditampilkan kepada peserta setelah tes selesai</p>
+                        <p class="text-sm font-semibold">{{ __('Tampilkan Hasil Tes') }}</p>
+                        <p class="text-xs text-[#1F2937]">
+                            {{ __('Hasil tes ditampilkan kepada peserta setelah tes selesai') }}
+                        </p>
                     </div>
                     <label
                         for="group_testResult"
@@ -1075,16 +1079,16 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="w-full">
-            <p class="text-lg font-semibold">Kategori Tes</p>
+            <p class="text-lg font-semibold">{{ __('Kategori Tes') }}</p>
             <p class="mt-[10px] text-xs text-[#1F2937]">
-                Pilih kategori tes yang tersedia dan masukan subtes pada setiap komponen yang ada di kategori tes ini
+                {{ __('Pilih kategori tes yang tersedia dan masukan subtes pada setiap komponen yang ada di kategori tes ini') }}
             </p>
 
             <div
                 class="mt-[20px] h-fit w-full border border-light-blue bg-[#D9ECFB] p-[30px]"
                 x-data="{ isDropdownOpen: false }"
             >
-                <p class="mb-[10px] text-[14px] font-semibold">Pilih Kategori</p>
+                <p class="mb-[10px] text-[14px] font-semibold">{{ __('Pilih Kategori') }}</p>
 
                 <livewire:components.selectbox
                     :data_source="$list_of_test_category"
@@ -1094,13 +1098,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-blue-ui">
                     <span class="h-[1px] w-full bg-blue-ui"></span>
-                    <p class="text-base font-medium">Subtes</p>
+                    <p class="text-base font-medium">{{ __('Subtes') }}</p>
                     <span class="h-[1px] w-full bg-blue-ui"></span>
                 </div>
 
                 @if (empty($this->list_of_component))
                     <div class="flex items-center justify-center rounded-md border-2 border-dotted border-blue-ui p-4">
-                        <span class="text-gray-500">Silahkan pilih Tes Kategori</span>
+                        <span class="text-gray-500">{{ __('Silahkan pilih Tes Kategori') }}</span>
                     </div>
                 @endif
 
@@ -1152,7 +1156,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     >
                                         <div class="flex w-full justify-between">
                                             <div>
-                                                <p class="text-xs">Alat Ukur</p>
+                                                <p class="text-xs">{{ __('Alat Ukur') }}</p>
                                                 <p class="text-lg font-semibold">{{ $component->subtest->title }}</p>
                                             </div>
                                             <div class="flex gap-x-5">
@@ -1181,38 +1185,38 @@ new #[Layout('layouts.app')] class extends Component {
 
                                         <div class="mt-[30px] grid w-full grid-cols-4 gap-y-[30px]">
                                             <div class="">
-                                                <p class="text-xs">Tipe Soal</p>
+                                                <p class="text-xs">{{ __('Tipe Soal') }}</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->measuring_instrument[0]->type }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Jumlah Soal</p>
+                                                <p class="text-xs">{{ __('Jumlah Soal') }}</p>
                                                 <p class="text-sm font-medium">
-                                                    {{ $component->subtest->number_of_questions }} soal
+                                                    {{ $component->subtest->number_of_questions }} {{ __('Soal') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Point per Soal</p>
+                                                <p class="text-xs">{{ __('Poin per Soal') }}</p>
                                                 <p class="text-sm font-medium">
-                                                    {{ $component->subtest->number_of_points }} Poin
+                                                    {{ $component->subtest->number_of_points }} {{ __('Poin') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Total Poin</p>
+                                                <p class="text-xs">{{ __('Total Poin') }}</p>
                                                 <p class="text-sm font-medium">
-                                                    {{ $component->subtest->score_maximum }} Poin
+                                                    {{ $component->subtest->score_maximum }} {{ __('Poin') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Waktu Pengerjaan Subtes</p>
+                                                <p class="text-xs">{{ __('Waktu Pengerjaan Subtes') }}</p>
                                                 <p class="text-sm font-medium">
-                                                    {{ $component->subtest->duration }} menit
+                                                    {{ $component->subtest->duration }} {{ __('Menit') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Waktu Pengerjaan Soal</p>
-                                                <p class="text-sm font-medium">0 menit</p>
+                                                <p class="text-xs">{{ __('Waktu Pengerjaan Soal') }}</p>
+                                                <p class="text-sm font-medium">0 {{ __('Menit') }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1224,7 +1228,9 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             @if ($showTestComponentValidationMessage)
-                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi subtes yang masih kosong</p>
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                    {{ __('Silahkan isi subtes yang masih kosong') }}
+                </p>
             @endif
         </div>
 
@@ -1235,7 +1241,7 @@ new #[Layout('layouts.app')] class extends Component {
                 disabled="{{ $this->test->status === 'activated' ? true : false }}"
                 class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             >
-                Simpan Tes Baru
+                {{ __('Ubah Tes') }}
             </x-buttons.primary-button>
             <x-buttons.primary-button
                 type="button"
@@ -1243,7 +1249,7 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="cancel"
                 class="transition-300 w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
             >
-                Batal
+                {{ __('Batal') }}
             </x-buttons.primary-button>
         </div>
 
@@ -1257,7 +1263,7 @@ new #[Layout('layouts.app')] class extends Component {
                     onclick="event.stopPropagation()"
                 >
                     <div class="mb-4 flex w-full items-center justify-between">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Pilih Subtest</p>
+                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Subtes') }}</p>
                         <div class="flex h-fit gap-x-5">
                             <livewire:components.search placeholder="{{ __('Cari Nama Subtes') }}" />
                             <x-buttons.primary-button
@@ -1266,7 +1272,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                 wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
                             >
-                                Tambah Subtes
+                                {{ __('Tambah Subtes') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -1311,13 +1317,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="flex h-full w-full flex-col">
                                         <div class="flex w-full justify-between">
                                             <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
-                                                Opsi Tes
+                                                {{ __('Opsi Tes') }}
                                             </p>
                                             <button
                                                 class="transition-300 rounded-lg border border-blue-ui px-3 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                                                 wire:click="selectSubtest('{{ json_encode($subtest) }}')"
                                             >
-                                                Pilih
+                                                {{ __('Pilih') }}
                                             </button>
                                         </div>
 
@@ -1383,7 +1389,7 @@ new #[Layout('layouts.app')] class extends Component {
                     onclick="event.stopPropagation()"
                 >
                     <div class="pb-5">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Buat Subtest</p>
+                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Buat Subtes') }}</p>
                     </div>
                     <div>
                         <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
@@ -1403,7 +1409,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">Pilih Komponen</p>
+                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Pilih Komponen') }}</p>
                         <div class="z-20 mt-1">
                             <livewire:components.selectbox
                                 :data_source="$list_of_test_component"
@@ -1415,8 +1421,8 @@ new #[Layout('layouts.app')] class extends Component {
                     @if ($this->selected_test_component->id !== '')
                         <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
                             <div class="flex w-full">
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
+                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
+                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
                             </div>
                             <div class="mt-2 flex w-full gap-x-5">
                                 <div class="flex-1">
@@ -1473,7 +1479,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
                         <span class="h-[1px] w-full bg-secondary-gray"></span>
-                        <p class="text-base font-medium">Pengaturan</p>
+                        <p class="text-base font-medium">{{ __('Pengaturan') }}</p>
                         <span class="h-[1px] w-full bg-secondary-gray"></span>
                     </div>
 
@@ -1683,7 +1689,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="w-full">
                             <x-forms.input-label
                                 for="total_question"
-                                :value="__('Jumlah Waktu Pengerjaan Subtes (menit)')"
+                                :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
                             />
                             <input
                                 type="text"
@@ -1731,7 +1737,7 @@ new #[Layout('layouts.app')] class extends Component {
                     onclick="event.stopPropagation()"
                 >
                     <div class="pb-5">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Edit Subtest</p>
+                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Edit Subtes') }}</p>
                     </div>
                     <div>
                         <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
@@ -1751,7 +1757,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">Pilih Komponen</p>
+                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Pilih Komponen') }}</p>
                         <div class="z-20 mt-1">
                             <livewire:components.selectbox
                                 :data_source="$list_of_test_component"
@@ -1763,8 +1769,8 @@ new #[Layout('layouts.app')] class extends Component {
                     @if ($this->selected_test_component->id !== '')
                         <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
                             <div class="flex w-full">
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">Alat Ukur</span>
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">Tipe Soal</span>
+                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
+                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
                             </div>
                             <div class="mt-2 flex w-full gap-x-5">
                                 <div class="flex-1">
@@ -2072,15 +2078,23 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     @if ($this->isDeleteSubtestComponentModalOpen)
-        <livewire:components.delete-modal title="Subtest" message="Subtest" data="subtest-component" />
+        <livewire:components.delete-modal
+            title="{{ __('Subtes') }}"
+            message="{{ __('Subtes') }}"
+            data="subtest-component"
+        />
     @endif
 
     @if ($this->isDeleteMeasuringModalOpen)
-        <livewire:components.delete-modal title="Alat Ukur" message="Alat Ukur" data="measuring-instrument" />
+        <livewire:components.delete-modal
+            title="{{ __('Alat Ukur') }}"
+            message="{{ __('Alat Ukur') }}"
+            data="measuring-instrument"
+        />
     @endif
 
     @if ($this->isDeleteSubtestModalOpen)
-        <livewire:components.delete-modal title="Subtest" message="Subtest" data="subtest" />
+        <livewire:components.delete-modal title="{{ __('Subtes') }}" message="{{ __('Subtes') }}" data="subtest" />
     @endif
 </div>
 

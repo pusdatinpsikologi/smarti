@@ -94,27 +94,27 @@ new #[Layout('layouts.app')] class extends Component {
         $this->questionTypeOptions = [
             (object) [
                 'key' => 'multiple_choice',
-                'title' => 'Pilihan Ganda',
+                'title' => __('Pilihan Ganda'),
                 'icon' => 'list-line',
             ],
             (object) [
                 'key' => 'multiple_choice_reading',
-                'title' => 'Pilihan Ganda Bacaan',
+                'title' => __('Pilihan Ganda Bacaan'),
                 'icon' => 'list-todo-white',
             ],
             (object) [
                 'key' => 'essay',
-                'title' => 'Essay',
+                'title' => __('Esai'),
                 'icon' => 'pencil-line',
             ],
             (object) [
                 'key' => 'most_least',
-                'title' => 'Most-Least',
+                'title' => __('Most-Least'),
                 'icon' => 'sparkles',
             ],
             (object) [
                 'key' => 'likert_scale',
-                'title' => 'Skala Likert',
+                'title' => __('Skala Likert'),
                 'icon' => 'thumbs-up',
             ],
         ];
@@ -410,7 +410,7 @@ new #[Layout('layouts.app')] class extends Component {
     ])
 >
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-    <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">Buat Alat Ukur Baru</h2>
+    <h2 class="mb-5 py-2 font-quicksand text-3xl font-bold">{{ __('Buat Alat Ukur Baru') }}</h2>
     <div class="*:mb-[30px]">
         <div class="w-full">
             <x-forms.input-label for="name" :value="__('Nama Alat Ukur')" class="font-semibold" />
@@ -426,7 +426,7 @@ new #[Layout('layouts.app')] class extends Component {
             <x-forms.input-error :messages="$errors->get('measuringInstrumentName')" class="mt-2" />
         </div>
         <div class="w-full">
-            <p class="mb-[10px] text-[14px] font-semibold">Tipe Soal</p>
+            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Tipe Soal') }}</p>
             <div class="mt-[10px] flex w-full gap-x-[10px]">
                 @foreach ($this->questionTypeOptions as $item)
                     <label
@@ -462,8 +462,8 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         <x-cards.project-group-card
             :classNames="['card' => 'flex-col']"
-            :title="'Instruksi Pengerjaan'"
-            :description="'Pilih instruksi untuk alat ukur ini atau buat instruksi baru'"
+            title="{{ __('Instruksi Pengerjaan') }}"
+            description="{{ __('Pilih instruksi untuk alat ukur ini atau buat instruksi baru') }}"
         >
             <div class="flex w-full space-x-[10px]">
                 <x-buttons.primary-button
@@ -471,7 +471,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="modalHandler('selectInstructionsModalState')"
                 >
-                    Pilih Instruksi
+                    {{ __('Pilih Instruksi') }}
                     <x-icon-chevron-right class="h-4 w-4" />
                 </x-buttons.primary-button>
 
@@ -480,7 +480,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="{{ $this->isCreateNewInstructions ? 'hidden' : '' }} h-fit w-fit  transition-300 rounded-lg border border-blue-ui bg-transparent px-3 py-3  bg-blue-ui  text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                     wire:click="createNewInstruction"
                 >
-                    Buat Instruksi Baru
+                    {{ __('Buat Instruksi Baru') }}
                 </x-buttons.primary-button>
             </div>
 
@@ -502,7 +502,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
                     <div class="mt-5">
-                        <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
+                        <p class="mb-5 text-[15px] font-bold">{{ __('Detail Instruksi') }}</p>
                         <div class="question-desc">
                             {!! $selectedInstructions->description !!}
                         </div>
@@ -512,15 +512,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                         <div>
-                            <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                             <div class="flex flex-col gap-2 text-sm">
                                 <p class="text-[#1F2937]">
-                                    <span class="font-medium">Judul Paragraf</span>
+                                    <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                     : {{ $selectedInstructions->sample_question_literature_title }}
                                 </p>
                                 <p class="text-[#1F2937]">
-                                    <span class="font-medium">Konten Paragraf</span>
+                                    <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                     : {!! $selectedInstructions->sample_question_literature_content !!}
                                 </p>
                             </div>
@@ -529,7 +529,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @endif
 
                     <div class="flex flex-col gap-2">
-                        <p class="text-[15px] font-bold">Contoh Soal</p>
+                        <p class="text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
                         <div class="question-desc">
                             {!! $selectedInstructions->sample_question_description !!}
 
@@ -547,7 +547,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="my-5" />
 
                         @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                            <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
                         @if (isset($selectedInstructions->sample_question_choices))
@@ -646,8 +646,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if ($this->isCreateNewInstructions)
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
-                    <p class="mb-[10px] text-lg font-semibold">Buat Instruksi baru</p>
-                    <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
+                    <p class="mb-[10px] text-lg font-semibold">{{ __('Buat Instruksi Baru') }}</p>
+                    <p class="mb-[10px] text-sm font-semibold">{{ __('Judul Bacaan') }}</p>
                     <input
                         type="text"
                         name="multiple_choice_text"
@@ -662,7 +662,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
 
                     <div class="relative mt-5 w-full">
-                        <p class="mb-[10px] text-sm font-semibold">Detail Instruksi</p>
+                        <p class="mb-[10px] text-sm font-semibold">{{ __('Detail Instruksi') }}</p>
                         <x-tiptap-editor wire:model="instructionContent"></x-tiptap-editor>
                         @if ($this->showContentValidationMessage)
                             <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
@@ -675,7 +675,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex flex-col gap-3">
                         <div class="flex items-center justify-between">
-                            <p class="text-sm font-medium">Contoh Soal</p>
+                            <p class="text-sm font-medium">{{ __('Contoh Soal') }}</p>
                             <div class="flex flex-col gap-2">
                                 <x-buttons.primary-button
                                     type="button"
@@ -696,15 +696,15 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-col gap-2 rounded-2xl bg-white p-[30px]">
                                 @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                                     <div>
-                                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                                         <div class="flex flex-col gap-2 text-sm">
                                             <p class="text-[#1F2937]">
-                                                <span class="font-medium">Judul Paragraf</span>
+                                                <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                                 : {{ $this->selectedSampleQuestions[0]->literature_title }}
                                             </p>
                                             <p class="text-[#1F2937]">
-                                                <span class="font-medium">Konten Paragraf</span>
+                                                <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                                 : {!! $this->selectedSampleQuestions[0]->literature_content !!}
                                             </p>
                                         </div>
@@ -731,7 +731,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <div class="flex flex-col gap-2">
                                     @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                                        <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                                     @endif
 
                                     @if (empty($this->selectedSampleQuestions[0]->choices->items))
@@ -841,13 +841,13 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click="saveInstruction"
                         class="transition-300 mt-5 h-fit rounded-lg border border-blue-ui px-4 py-3.5 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                     >
-                        Simpan Instruksi
+                        {{ __('Simpan Instruksi') }}
                     </x-buttons.primary-button>
                     <button
                         class="transition-300 h-fit border-none px-4 py-3.5 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                         wire:click="modalHandler('isCreateNewInstructions')"
                     >
-                        Batal
+                        {{ __('Batal') }}
                     </button>
                 </div>
             @endif
@@ -855,8 +855,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-cards.project-group-card
             :classNames="['card' => ' max-h-fit flex flex-col items-center justify-center']"
-            :title="'Soal'"
-            :description="'Pilih soal-soal yang akan masukan ke dalam alat ukur ini.'"
+            title="{{__('Soal')}}"
+            description="{{__('Pilih soal-soal yang akan masukan ke dalam alat ukur ini')}}"
         >
             @if (empty($selectedQuestions))
                 <x-icon-e-commerce-03 />
@@ -866,7 +866,7 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="modalHandler('selectQuestionModalState')"
                 >
                     <x-icon-plus />
-                    Tambah Soal
+                    {{ __('Tambah Soal') }}
                 </x-buttons.primary-button>
 
                 @if ($this->showQuestionsValidationMessage)
@@ -898,7 +898,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     class="text-xs text-[#4e586d]"
                                                     class="min-w-[130px] text-xs text-[#6B7280]"
                                                 >
-                                                    Kode Soal
+                                                    {{ __('Kode Soal') }}
                                                 </p>
                                                 <p class="mt-px text-sm font-semibold text-[#1F2937]">
                                                     {{ $question->code }}
@@ -984,10 +984,10 @@ new #[Layout('layouts.app')] class extends Component {
                 ])
                 onclick="event.stopPropagation()"
             >
-                <h2 class="font-quicksand text-3xl font-bold">Pilih Instruksi</h2>
+                <h2 class="font-quicksand text-3xl font-bold">{{ __('Pilih Instruksi') }}</h2>
                 <div class="flex w-full items-center justify-between">
                     <x-badge
-                        name="Tipe Soal: {{$this->questionType}}"
+                        name="{{ __('Tipe Soal') }}: {{$this->questionType}}"
                         class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
                     />
                     <livewire:components.search placeholder="{{ __('Cari Judul Instruksi') }}" />
@@ -1010,7 +1010,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 class="text-xs text-[#4e586d]"
                                                 class="min-w-[130px] text-xs text-[#6B7280]"
                                             >
-                                                Judul Instruksi
+                                                {{ __('Judul Instruksi') }}
                                             </p>
                                             <p class="mt-px font-semibold text-[#1F2937]">
                                                 {{ $instruction->title }}
@@ -1030,7 +1030,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 x-show="isCollapsed"
                             >
                                 <div>
-                                    <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
+                                    <p class="mb-5 text-[15px] font-bold">{{ __('Detail Instruksi') }}</p>
                                     <div class="question-desc">
                                         {!! $instruction->description !!}
                                     </div>
@@ -1039,15 +1039,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 @if ($instruction->sample_question_literature_title !== null && $instruction->sample_question_literature_content !== null)
                                     <div>
-                                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                                         <div class="flex flex-col gap-2 text-sm">
                                             <p class="text-[#1F2937]">
-                                                <span class="font-medium">Judul Paragraf</span>
+                                                <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                                 : {{ $instruction->sample_question_literature_title }}
                                             </p>
                                             <p class="text-[#1F2937]">
-                                                <span class="font-medium">Konten Paragraf</span>
+                                                <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                                 : {!! $instruction->sample_question_literature_content !!}
                                             </p>
                                         </div>
@@ -1055,7 +1055,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endif
 
                                 <div>
-                                    <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
+                                    <p class="mb-5 text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
                                     <div class="question-desc">
                                         {!! $instruction->sample_question_description !!}
                                     </div>
@@ -1073,7 +1073,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <div>
                                     @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                                        <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                                     @endif
 
                                     @if ($instruction->sample_question_choices !== null)
@@ -1178,7 +1178,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="transition-300 hover:bg- h-fit w-fit rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                                         wire:click="selectInstruction('{{ $index }}')"
                                     >
-                                        Pilih Instruksi Ini
+                                        {{ __('Pilih Instruksi Ini') }}
                                     </button>
                                 </div>
                             </div>
@@ -1187,7 +1187,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (empty($this->list_of_instruction))
                         <div>
-                            <span>Instruksi Tidak Tersedia.</span>
+                            <span>{{ __('Instruksi Tidak Tersedia') }}.</span>
                         </div>
                     @endif
                 </div>
@@ -1196,17 +1196,17 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectQuestionModalState)
-        <div class="absolute left-0 top-0 h-screen w-full bg-black/30 p-5">
+        <div class="absolute left-0 top-0 z-20 h-screen w-full bg-black/30 p-5">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"
             >
                 <div class="flex w-full flex-1 overflow-hidden">
                     <div class="thin-scrollbar w-1/2 overflow-y-auto bg-[#F5F5F5] px-[30px] pt-[30px]">
-                        <h2 class="font-quicksand text-3xl font-bold">Pilih Bank Soal</h2>
+                        <h2 class="font-quicksand text-3xl font-bold">{{ __('Pilih Bank Soal') }}</h2>
                         <div class="flex w-full items-center justify-between">
                             <x-badge
-                                name="Tipe Soal: {{$this->questionType}}"
+                                name="{{ __('Tipe Soal') }}: {{$this->questionType}}"
                                 class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
                             />
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
@@ -1239,11 +1239,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 >
                                     <div class="flex gap-x-10">
                                         <p class="text-xs text-[#6B7280]">
-                                            Kode Soal
+                                            {{ __('Kode Soal') }}
                                             <span class="font-bold text-blue-ui">{{ $question->code }}</span>
                                         </p>
                                         <p class="text-xs text-[#6B7280]">
-                                            Level
+                                            {{ __('Level') }}
                                             <span
                                                 @class([
                                                     'font-bold',
@@ -1278,11 +1278,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar w-1/2 space-y-5 overflow-hidden overflow-y-auto bg-white p-[30px]">
                         <div class="flex gap-x-10">
                             <p class="text-xs text-[#6B7280]">
-                                Kode Soal
+                                {{ __('Kode Soal') }}
                                 <span class="font-bold text-blue-ui">{{ $this->question->code }}</span>
                             </p>
                             <p class="text-xs text-[#6B7280]">
-                                Level
+                                {{ __('Level') }}
                                 <span
                                     @class([
                                         'font-bold',
@@ -1299,15 +1299,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                             <div>
-                                <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                                <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                                 <div class="flex flex-col gap-2 text-sm">
                                     <p class="text-[#1F2937]">
-                                        <span class="font-medium">Judul Paragraf</span>
+                                        <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                         : {{ $this->question->literature_title }}
                                     </p>
                                     <p class="text-[#1F2937]">
-                                        <span class="font-medium">Konten Paragraf</span>
+                                        <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                         : {!! $this->question->literature_content !!}
                                     </p>
                                 </div>
@@ -1315,7 +1315,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
 
                         <div>
-                            <p class="mb-[10px] text-[15px] font-bold">Detail Soal</p>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Soal') }}</p>
 
                             <div class="flex flex-col gap-2">
                                 <div class="question-desc text-sm text-[#1F2937]">
@@ -1337,7 +1337,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr />
 
                         @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                            <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
                         @if (empty($this->question->choices->items))
@@ -1436,14 +1436,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="transition-300 h-fit rounded-lg border border-blue-ui px-3 py-3 text-sm font-semibold text-blue-ui hover:bg-blue-200"
                                 wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
-                                Pilih Soal Ini
+                                {{ __('Pilih Soal Ini') }}
                             </button>
                         @else
                             <button
                                 class="transition-300 h-fit rounded-lg border border-medium-red px-3 py-3 text-sm font-semibold text-medium-red hover:bg-red-200"
                                 wire:click="selectQuestionHandler('{{ $this->question->code }}')"
                             >
-                                Batalkan
+                                {{ __('Batal') }}
                             </button>
                         @endif
                     </div>
@@ -1453,7 +1453,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="transition-300 h-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                         wire:click="modalHandler('selectQuestionModalState')"
                     >
-                        Kembali ke Alat Ukur
+                        {{ __('Kembali ke Alat Ukur') }}
                     </button>
                 </div>
             </div>
@@ -1471,7 +1471,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <h2 class="font-quicksand text-3xl font-bold">Pilih Bank Soal</h2>
                         <div class="flex w-full items-center justify-between">
                             <x-badge
-                                name="Tipe Soal: {{$this->questionType}}"
+                                name="{{ __('Tipe Soal') }}: {{$this->questionType}}"
                                 class="h-fit border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 text-xs text-badge-blue"
                             />
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
@@ -1504,11 +1504,11 @@ new #[Layout('layouts.app')] class extends Component {
                                 >
                                     <div class="flex gap-x-10">
                                         <p class="text-xs text-[#6B7280]">
-                                            Kode Soal
+                                            {{ __('Kode Soal') }}
                                             <span class="font-bold text-blue-ui">{{ $question->code }}</span>
                                         </p>
                                         <p class="text-xs text-[#6B7280]">
-                                            Level
+                                            {{ __('Level') }}
                                             <span
                                                 @class([
                                                     'font-bold',
@@ -1543,11 +1543,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar w-1/2 space-y-5 overflow-hidden overflow-y-auto bg-white p-[30px]">
                         <div class="flex gap-x-10">
                             <p class="text-xs text-[#6B7280]">
-                                Kode Soal
+                                {{ __('Kode Soal') }}
                                 <span class="font-bold text-blue-ui">{{ $this->question->code }}</span>
                             </p>
                             <p class="text-xs text-[#6B7280]">
-                                Level
+                                {{ __('Level') }}
                                 <span
                                     @class([
                                         'font-bold',
@@ -1564,15 +1564,15 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
                             <div>
-                                <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                                <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                                 <div class="flex flex-col gap-2 text-sm">
                                     <p class="text-[#1F2937]">
-                                        <span class="font-medium">Judul Paragraf</span>
+                                        <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                         : {{ $this->question->literature_title }}
                                     </p>
                                     <p class="text-[#1F2937]">
-                                        <span class="font-medium">Konten Paragraf</span>
+                                        <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                         : {!! $this->question->literature_content !!}
                                     </p>
                                 </div>
@@ -1602,7 +1602,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr />
 
                         @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                            <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
                         @if (empty($this->question->choices->items))

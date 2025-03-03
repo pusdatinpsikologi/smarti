@@ -7,11 +7,11 @@
         </div>
         <x-icon-rounded-warning-icon />
         <div class="text-center">
-            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">Hapus {{ $this->title }}</h1>
+            <h1 class="mb-[10px] text-2xl font-bold text-[#1F2937]">{{ __('Hapus') }} {{ $this->title }}</h1>
             <p class="text-base font-medium text-secondary-gray">
-                Anda yakin ingin menghapus
+                {{ __('Apakah anda ingin menghapus') }}
                 <br />
-                {{ $this->message }} Ini?
+                {{ $this->message }} {{ __('Ini') }}?
             </p>
         </div>
         <div class="">
@@ -19,13 +19,13 @@
                 class="transition-300 mr-4 h-[38px] w-[71px] rounded-lg border bg-white px-2 py-2 text-[15px] font-semibold shadow-sm hover:bg-gray-100"
                 wire:click="delete(false)"
             >
-                Hapus
+                {{ __('Hapus') }}
             </button>
             <button
                 class="transition-300 h-[38px] w-[61px] rounded-lg bg-secondary-gray px-2 py-2 text-[15px] font-semibold text-white hover:bg-gray-600"
                 wire:click="delete(true)"
             >
-                Batal
+                {{ __('Batal') }}
             </button>
         </div>
     </div>

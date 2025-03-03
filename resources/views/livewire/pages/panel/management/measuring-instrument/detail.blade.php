@@ -28,12 +28,12 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Alat Ukur',
+                'name' => __('Alat Ukur'),
                 'icon' => 'user',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Detail',
+                'name' => __('Detail'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -68,15 +68,15 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex w-full">
         <div class="mr-[107px]">
-            <p class="text-xs text-secondary-gray">Kode Alat Ukur</p>
+            <p class="text-xs text-secondary-gray">{{ __('Kode Alat Ukur') }}</p>
             <p class="text-sm font-semibold">{{ $this->measuringInstrument->code }}</p>
         </div>
         <div class="mr-[30px]">
-            <p class="text-xs text-secondary-gray">Tipe Soal</p>
+            <p class="text-xs text-secondary-gray">{{ __('Tipe Soal') }}</p>
             <p class="text-sm font-semibold">{{ $this->measuringInstrument->type }}</p>
         </div>
         <div>
-            <p class="text-xs text-secondary-gray">Update Terakhir</p>
+            <p class="text-xs text-secondary-gray">{{ __('Update Terakhir') }}</p>
             <p class="text-sm font-semibold">
                 <span class="font-normal">{{ $this->getLastUpdatedAt($this->measuringInstrument->updated_at) }}</span>
             </p>
@@ -86,12 +86,12 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="my-[30px]" />
 
     <div class="flex flex-col gap-y-4">
-        <x-cards.project-group-card :title="'Instruksi Pengerjaan'">
+        <x-cards.project-group-card title="{{ __('Instruksi Pengerjaan') }}">
             <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                 <p class="text-lg font-semibold">{{ $this->measuringInstrument->instruction_title }}</p>
 
                 <div class="mt-5">
-                    <p class="mb-5 text-[15px] font-bold">Detail Instruksi</p>
+                    <p class="mb-5 text-[15px] font-bold">{{ __('Detail Instruksi') }}</p>
                     <ul class="list-decimal text-sm text-[#1F2937]">
                         {!! $this->measuringInstrument->instruction_description !!}
                     </ul>
@@ -101,15 +101,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <hr class="my-5" />
 
                     <div>
-                        <p class="mb-[10px] text-[15px] font-bold">Detail Paragraf</p>
+                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
                         <div class="flex flex-col gap-2 text-sm">
                             <p class="text-[#1F2937]">
-                                <span class="font-medium">Judul Paragraf</span>
+                                <span class="font-medium">{{ __('Judul Paragraf') }}</span>
                                 : {{ $this->measuringInstrument->sample_question_literature_title }}
                             </p>
                             <p class="text-[#1F2937]">
-                                <span class="font-medium">Konten Paragraf</span>
+                                <span class="font-medium">{{ __('Konten Paragraf') }}</span>
                                 : {!! $this->measuringInstrument->sample_question_literature_content !!}
                             </p>
                         </div>
@@ -119,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <hr class="my-5" />
 
                 <div class="question-desc">
-                    <p class="mb-5 text-[15px] font-bold">Contoh Soal</p>
+                    <p class="mb-5 text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
                     {!! $this->measuringInstrument->sample_question_description !!}
 
                     @if (isset($this->measuringInstrument->sample_question_attachment))
@@ -137,7 +137,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div>
                     @if (! str_contains($this->measuringInstrument->type->value, 'Most-Least') && ! str_contains($this->measuringInstrument->type->value, 'Skala Likert'))
-                        <p class="mb-[10px] text-[15px] font-bold">Pilihan Jawaban</p>
+                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                     @endif
 
                     @if ($this->measuringInstrument->sample_question_choices !== null)
@@ -236,8 +236,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-cards.project-group-card
             :classNames="['card' => 'flex flex-col items-center justify-center', 'container' => 'mt-[30px]']"
-            :title="'Soal'"
-            :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
+            title="{{ __('Soal') }}"
+            description="{{ __('Anda dapat memasukan text atau gambar pada konten soal maupun jawaban') }}"
         >
             <div class="max-h-[280px] w-full space-y-[15px] overflow-y-auto">
                 @foreach ($this->measuringInstrument->questions as $question)
@@ -304,7 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 wire:click="backToPreviousPage"
             >
-                {{ __('Kembali Ke Alat Ukur') }}
+                {{ __('Kembali ke Alat Ukur') }}
             </x-buttons.primary-button>
         </div>
     </div>

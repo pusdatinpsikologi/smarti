@@ -287,26 +287,26 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-[30px]">
         <div class="flex flex-col gap-[10px]">
             <h2 class="mt-[10px] flex items-center gap-x-4 font-quicksand text-3xl font-bold">
-                Kode Soal : {{ $this->questionCode }}
+                {{ __('Kode Soal') }} : {{ $this->questionCode }}
                 <x-badge
-                    :name="'Pilihan Ganda Bacaan'"
+                    name="{{__('Pilihan Ganda Bacaan')}}"
                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-2 font-inter text-xs font-medium text-blue-ui"
                 />
             </h2>
 
             <p class="text-sm text-secondary-gray">
-                <span>Update Terakhir :</span>
+                <span>{{ __('Update Terakhir') }} :</span>
                 <span class="font-bold">{{ $this->updated_by }} - {{ $this->updated_at }}</span>
             </p>
         </div>
 
         <div class="flex flex-col gap-5">
             <x-cards.project-group-card
-                :title="'Bacaan'"
-                :description="'Anda dapat memasukan text maupun gambar pada kontent bacaan'"
+                title="{{ __('Bacaan') }}"
+                description="{{ __('Anda dapat memasukan text maupun gambar pada konten bacaan') }}"
             >
                 <div class="flex flex-col gap-2">
-                    <p class="mb-[10px] text-sm font-semibold">Judul Bacaan</p>
+                    <p class="mb-[10px] text-sm font-semibold">{{ __('Judul Bacaan') }}</p>
                     <input
                         type="text"
                         name="literature_title"
@@ -322,7 +322,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div class="mt-5 flex w-full flex-col gap-2">
-                    <p class="mb-[10px] text-sm font-semibold">Konten Bacaan</p>
+                    <p class="mb-[10px] text-sm font-semibold">{{ __('Konten Bacaan') }}</p>
                     <x-tiptap-editor wire:model="literature_content"></x-tiptap-editor>
                     @if ($showContentValidationMessage)
                         <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
@@ -332,30 +332,32 @@ new #[Layout('layouts.app')] class extends Component {
 
             <x-cards.project-group-card
                 :classNames="['card' => 'min-h-[300px] max-h-fit flex-col flex items-center justify-center gap-4']"
-                :title="'Soal'"
-                :description="'Anda dapat memasukan text atau gambar pada konten soal maupun jawaban.'"
+                title="{{ __('Soal') }}"
+                description="{{ __('Anda dapat memasukan text atau gambar pada konten soal maupun jawaban') }}"
             >
                 <div class="flex w-full flex-col gap-4">
                     <div class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
                         <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-                            <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
+                            <p class="mb-2 text-[14px] font-semibold">{{ __('Level Soal') }}</p>
                             <livewire:components.selectbox
                                 :data_source="$questionLevel"
                                 :selected_option="$selected_question_level->name"
                             />
                         </div>
                         <div class="flex w-full flex-col gap-2">
-                            <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
+                            <p class="text-[14px] font-semibold">{{ __('Konten Soal') }}</p>
                             <x-tiptap-editor wire:model="question_content"></x-tiptap-editor>
                             @if ($showQuestionContentValidationMessage)
-                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                    {{ __('Silahkan isi') }}
+                                </p>
                             @endif
                         </div>
                         <div class="flex w-full items-center justify-between">
                             <div class="">
-                                <p class="text-lg font-semibold">Pilihan Jawaban</p>
+                                <p class="text-lg font-semibold">{{ __('Pilihan Jawaban') }}</p>
                                 <p class="text-xs font-normal text-secondary-gray">
-                                    Jawaban benar dapat ditandai dengan memilih salah satu.
+                                    {{ __('Jawaban benar dapat ditandai dengan memilih salah satu') }}
                                 </p>
                             </div>
                         </div>
