@@ -166,14 +166,14 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_company = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId(); // null at the first time bro.
 
         $this->selected_pic_name = (object) [
             'id' => '',
-            'name' => ' Pilih ',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_country_code[] = (object) [
@@ -190,7 +190,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_role = $this->userPermissionService->getProjectRoles();
         $this->selected_role = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_access = [
@@ -208,13 +208,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_access = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_staff_UI = $this->userPermissionService->getAllStaffUI();
         $this->selected_staff_UI = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_start_time = [
@@ -368,17 +368,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_start_time = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_end_time = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_shift = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->list_of_project_manager = $this->project->list_of_project_manager;
@@ -442,7 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
             ];
             $this->selected_pic_name = (object) [
                 'id' => '',
-                'name' => 'Pilih',
+                'name' => __('Pilih'),
             ];
             $this->pic_phone_number = '';
             $this->list_of_pic_name = $this->companyService->getPicNameByCompanyId($option_id);
@@ -492,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->selected_end_time = (object) [
                 'id' => '',
-                'name' => 'Pilih',
+                'name' => __('Pilih'),
                 'type' => 'end-time',
             ];
 
@@ -591,11 +591,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->selected_company = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
         $this->selected_pic_name = (object) [
             'id' => '',
-            'name' => ' Pilih ',
+            'name' => __('Pilih'),
         ];
         $this->reset('pic_phone_number');
     }
@@ -807,15 +807,15 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->selected_role = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
         $this->selected_access = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
         $this->selected_staff_UI = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
     }
 
@@ -1120,13 +1120,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex flex-col gap-2">
         <x-cards.project-group-card
-            :title="'Target'"
-            :description="'Masukkan detil perusahaan atau klien untuk proyek ini.'"
+            title="{{__('Target')}}"
+            description="{{__('Masukkan detil perusahaan atau klien untuk proyek ini')}}"
         >
             <div class="flex flex-col gap-[15px]" id="target-company">
                 <div class="grid grid-cols-12 gap-5">
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                        <p class="text-sm font-semibold">Perusahaan</p>
+                        <p class="text-sm font-semibold">{{ __('Perusahaan') }}</p>
                         <livewire:components.selectbox
                             :data_source="$list_of_company"
                             :selected_option="$selected_company->name"
@@ -1141,7 +1141,7 @@ new #[Layout('layouts.app')] class extends Component {
                         />
                     </div>
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
-                        <p class="text-sm font-semibold">Nomor Kontak</p>
+                        <p class="text-sm font-semibold">{{ __('Nomor Kontak') }}</p>
                         <div class="flex w-full">
                             <div x-data="{ isSelectBoxOpen: false }">
                                 <div
@@ -1219,16 +1219,16 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <x-cards.project-group-card
-        :title="'Staff Bertugas'"
-        :description="'Pilih staff yang akan bertugas pada proyek ini.'"
+        title="{{__('Staff Bertugas')}}"
+        description="{{__('Pilih staff yang akan bertugas pada proyek ini')}}"
     >
         <div class="grid grid-cols-12 gap-5 font-semibold">
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
-                <p class="text-sm">Peran</p>
+                <p class="text-sm">{{ __('Peran') }}</p>
                 <livewire:components.selectbox :data_source="$list_of_role" :selected_option="$selected_role->name" />
             </div>
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
-                <p class="text-sm">Akses</p>
+                <p class="text-sm">{{ __('Akses') }}</p>
                 <livewire:components.selectbox
                     :data_source="$list_of_access"
                     :selected_option="$selected_access->name"
@@ -1236,7 +1236,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="col-span-6" x-data="{ isDropdownOpen: false }">
-                <p class="text-sm">Nama</p>
+                <p class="text-sm">{{ __('Nama') }}</p>
                 <div class="flex flex-1 gap-4">
                     <div class="w-full">
                         <livewire:components.selectbox
@@ -1253,7 +1253,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <x-icon-plus class="h-6 w-6" />
 
-                        Tambah Staff
+                        {{ __('Tambah Staff') }}
                     </x-buttons.primary-button>
                 </div>
             </div>
@@ -1263,7 +1263,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="w-1/2 space-y-5 p-5">
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="w-32 max-w-32 text-xs font-medium text-light-grey">Manager Proyek</p>
+                        <p class="w-32 max-w-32 text-xs font-medium text-light-grey">{{ __('Manager Proyek') }}</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_project_manager))
@@ -1289,7 +1289,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2">
-                        <p class="w-16 max-w-16 text-xs font-medium text-light-grey">Psikolog</p>
+                        <p class="w-16 max-w-16 text-xs font-medium text-light-grey">{{ __('Psikolog') }}</p>
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_psychology_user))
@@ -1367,12 +1367,12 @@ new #[Layout('layouts.app')] class extends Component {
     </x-cards.project-group-card>
 
     <div class="flex flex-col gap-2">
-        <x-cards.project-group-card :title="'Buat Paket'">
-            <p>Pilih Tes</p>
+        <x-cards.project-group-card title="{{__('Buat Paket')}}">
+            <p>{{ __('Pilih Tes') }}</p>
             <div class="mt-[15px] w-full overflow-y-visible rounded-lg border bg-white p-6" id="scheduled-test-section">
                 <div class="flex w-full justify-between">
                     @if (is_null($this->selectedTest))
-                        <p class="text-sm font-semibold">Anda harus memilih tes terlebih dahulu</p>
+                        <p class="text-sm font-semibold">{{ __('Anda harus memilih tes terlebih dahulu') }}</p>
                     @else
                         <p>{{ $this->selectedTest->title }}</p>
                     @endif
@@ -1382,7 +1382,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="transition-300 shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
                         wire:click="testModalHandler"
                     >
-                        Pilih Tes
+                        {{ __('Pilih Tes') }}
                     </x-buttons.primary-button>
                 </div>
                 @if (! is_null($this->selectedTest))
@@ -1391,11 +1391,11 @@ new #[Layout('layouts.app')] class extends Component {
                             <p>{{ $this->selectedTest->description }}</p>
                         </div>
                         <div class="mr-[100px] text-sm text-secondary-gray">
-                            <p>Jumlah Soal</p>
+                            <p>{{ __('Jumlah Soal') }}</p>
                             <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->totalQuestion }}</p>
                         </div>
                         <div class="text-sm text-secondary-gray">
-                            <p>Durasi</p>
+                            <p>{{ __('Durasi') }}</p>
                             <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
                         </div>
                     </div>
@@ -1405,7 +1405,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex w-full flex-wrap gap-x-5">
                     <div class="flex w-full gap-x-5">
                         <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
-                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Tanggal</p>
+                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Tanggal') }}</p>
                             <input
                                 type="date"
                                 name="date"
@@ -1418,7 +1418,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
-                                <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Jam Mulai</p>
+                                <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Jam Mulai') }}</p>
                                 <input
                                     type="time"
                                     wire:model.live="selected_start_time"
@@ -1479,17 +1479,17 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:model.live="pricing_category"
                                 wire:change="resetTestPrice"
                             />
-                            <p>Gratis</p>
+                            <p>{{ __('Gratis') }}</p>
                         </label>
                         <label for="paid" class="mt-[10px] flex items-center gap-x-4">
                             <input type="radio" name="type" id="paid" value="paid" wire:model.live="pricing_category" />
-                            <p>Berbayar</p>
+                            <p>{{ __('Berbayar') }}</p>
                         </label>
                         <x-forms.input-error :messages="$errors->get('pricing_category')" class="mt-2" />
                     </div>
                     <label for="price" class="flex flex-1 flex-col gap-1">
                         <div>
-                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Harga</p>
+                            <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Harga') }}</p>
                             <input
                                 type="text"
                                 name="price"
@@ -1514,7 +1514,7 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ $selectedTest === null ? 'disabled' : '' }}
                     class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00]' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
                 >
-                    Tambah Tes
+                    {{ __('Tambah Tes') }}
                 </button>
             </div>
 
@@ -1522,7 +1522,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (! empty($this->list_of_scheduled_test))
                     <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
                         <div class="h-[1px] w-full bg-[#1982D2]"></div>
-                        <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
+                        <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">{{ __('Daftar Tes') }}</p>
                         <div class="h-[1px] w-full bg-[#1982D2]"></div>
                     </div>
 
@@ -1540,13 +1540,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex w-full gap-x-[30px]">
                                     <div class="flex-1">
                                         <div class="mb-5">
-                                            <p class="text-xs text-secondary-gray">Tanggal</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Tanggal') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Waktu Pengerjaan') }}</p>
                                             <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
                                                 {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
                                             </p>
@@ -1554,15 +1554,17 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     <div class="flex-1">
                                         <div class="mb-5">
-                                            <p class="text-xs text-secondary-gray">Jumlah Soal</p>
+                                            <p class="w-28 truncate text-xs text-secondary-gray">
+                                                {{ __('Jumlah Soal') }}
+                                            </p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $scheduled_test->totalQuestion }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Durasi</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $scheduled_test->duration }} menit
+                                                {{ $scheduled_test->duration }} {{ __('Menit') }}
                                             </p>
                                         </div>
                                     </div>
@@ -1594,12 +1596,17 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
     </div>
 
-    <x-cards.project-group-card :title="'Pengaturan Paket'" :description="'Anda dapat mengelompokan semua tes.'">
+    <x-cards.project-group-card
+        title="{{__('Pengaturan Paket')}}"
+        description="{{__('Anda dapat mengelompokan semua tes')}}"
+    >
         <div class="flex flex-col gap-[15px]">
             <div class="flex w-full gap-x-[40px]">
                 <div class="">
-                    <h1 class="text-sm font-semibold text-[#1F2937]">Kelompokan Tes menjadi Paket Tes</h1>
-                    <p class="mb-4 text-xs text-[#1F2937]">Harga paket akan menggantikan harga dari tiap-tiap tes.</p>
+                    <h1 class="text-sm font-semibold text-[#1F2937]">{{ __('Kelompokan Tes menjadi Paket Tes') }}</h1>
+                    <p class="mb-4 text-xs text-[#1F2937]">
+                        {{ __('Harga paket akan menggantikan harga dari tiap-tiap tes') }}
+                    </p>
                     <label
                         for="group_test"
                         disabled
@@ -1624,7 +1631,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 @if ($this->isTestPackage)
                     <div class="space-y-2">
-                        <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
+                        <h1 class="text-sm font-semibold text-[#1F2937]">{{ __('Total Harga Awal') }}</h1>
                         <div>
                             <p class="text-[20px] font-semibold text-blue-ui">
                                 @currency($this->total_initial_price)
@@ -1637,7 +1644,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 <div class="flex flex-1 flex-col gap-2">
-                    <p class="text-sm font-semibold">Harga Paket</p>
+                    <p class="text-sm font-semibold">{{ __('Harga Paket') }}</p>
                     <input
                         type="text"
                         name="price"
@@ -1655,14 +1662,14 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex flex-col gap-2">
-                <p class="text-sm font-semibold">Deskripsi Paket</p>
+                <p class="text-sm font-semibold">{{ __('Deskripsi Paket') }}</p>
                 <x-tiptap-editor wire:model="content" :isEditable="false"></x-tiptap-editor>
             </div>
         </div>
     </x-cards.project-group-card>
 
     <div>
-        <p class="mb-[30px] text-lg font-semibold">Upload Cover Photo</p>
+        <p class="mb-2 text-lg font-semibold">{{ __('Unggah Kover Foto') }}</p>
         <livewire:components.image-uploader
             :image="$image"
             :withPreview="true"
@@ -1686,7 +1693,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:click="cancel"
             class="transition-300 w-fit rounded-md border-none bg-transparent px-3 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
         >
-            Batal
+            {{ __('Batal') }}
         </x-buttons.primary-button>
     </div>
 
@@ -1697,7 +1704,7 @@ new #[Layout('layouts.app')] class extends Component {
         >
             <div class="flex h-[620px] w-[1024px] flex-col rounded-3xl bg-white" onclick="event.stopPropagation()">
                 <div class="flex w-full justify-between p-[30px]">
-                    <p class="text-2xl font-semibold text-[#1F2937]">Pilih Tes</p>
+                    <p class="text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Tes') }}</p>
                     <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
                 </div>
                 @if ($this->list_of_test)
@@ -1737,14 +1744,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="transition-300 rounded-lg border border-blue-ui px-[16px] py-[14px] text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
                                         wire:click="selectTest('{{ $test->id }}', '{{ $test->id }}',  '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
                                     >
-                                        Pilih
+                                        {{ __(__('Pilih')) }}
                                     </button>
                                 </div>
                             </div>
                         @endforeach
                     </div>
                 @else
-                    <p class="pl-[30px]">Tidak ada tes</p>
+                    <p class="pl-[30px]">{{ __('Tidak ada tes') }}</p>
                 @endif
             </div>
         </div>
@@ -1765,8 +1772,8 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->isConfirmationModalOpen)
         <livewire:components.confirmation-modal
             :message="$confirmation_message"
-            :positive_confirm_text="'Publikasikan'"
-            :negative_confirm_text="'Cek ulang data'"
+            positive_confirm_text="{{ __('Publikasikan') }}"
+            negative_confirm_text="{{ __('Cek ulang data') }}"
         />
     @endif
 

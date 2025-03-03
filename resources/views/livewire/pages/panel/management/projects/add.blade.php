@@ -1509,7 +1509,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 @if ($this->isTestPackage)
                     <div class="space-y-2">
-                        <h1 class="text-sm font-semibold text-[#1F2937]">Total Harga Awal</h1>
+                        <h1 class="text-sm font-semibold text-[#1F2937]">{{ __('Total Harga Awal') }}</h1>
                         <div>
                             <p class="text-[20px] font-semibold text-blue-ui">
                                 @currency($this->total_initial_price)

@@ -490,10 +490,12 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </label>
                             </th>
-                            <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">Nama</th>
-                            <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">Email</th>
-                            <th class="min-w-[150px] pl-4 text-start text-sm font-medium">Jabatan</th>
-                            <th class="min-w-[100px] pl-4 text-start text-sm font-medium">Peran</th>
+                            <th class="min-w-[110px] py-4 pl-5 text-start text-sm font-medium">{{ __('Nama') }}</th>
+                            <th class="min-w-[283px] max-w-fit pl-4 text-start text-sm font-medium">
+                                {{ __('Email') }}
+                            </th>
+                            <th class="min-w-[150px] pl-4 text-start text-sm font-medium">{{ __('Jabatan') }}</th>
+                            <th class="min-w-[100px] pl-4 text-start text-sm font-medium">{{ __('Peran') }}</th>
                         </x-tables.table-header>
 
                         <x-tables.table-body>
@@ -625,7 +627,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <fieldset class="flex w-full gap-4">
                     <div class="flex-1">
                         <label for="staff_name" class="col-span-2 space-y-2.5">
-                            <h6 class="text-sm font-semibold">Nama Peserta</h6>
+                            <h6 class="text-sm font-semibold">{{ __('Nama Peserta') }}</h6>
                             <input
                                 id="staff_name"
                                 wire:model.live="staff_name"
@@ -638,7 +640,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex-1">
                         <label for="staff_email" class="col-span-2 space-y-2.5">
-                            <h6 class="text-sm font-semibold">Alamat Email</h6>
+                            <h6 class="text-sm font-semibold">Email</h6>
                             <input
                                 id="staff_email"
                                 wire:model.live="staff_email"
