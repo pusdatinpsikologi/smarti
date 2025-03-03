@@ -403,7 +403,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($delete_response === 'Delete Staff Successfully!') {
             $this->list_of_psychology_ui = $this->userPermissionsService->getListOfStaffInCompany(
-                $this->psychology_ui_id,s
+                $this->psychology_ui_id,
                 $this->currentPage,
                 $this->itemsPerPage,
             );
