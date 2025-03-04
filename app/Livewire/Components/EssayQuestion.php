@@ -36,17 +36,17 @@ class EssayQuestion extends Component
         $this->questionLevel = [
             (object) [
                 'id' => 'Mudah',
-                'name' => 'Mudah',
+                'name' => __('Mudah'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sedang',
-                'name' => 'Sedang',
+                'name' => __('Sedang'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sulit',
-                'name' => 'Sulit',
+                'name' => __('Sulit'),
                 'type' => 'question-level',
             ],
         ];
@@ -123,7 +123,7 @@ class EssayQuestion extends Component
         }
 
         $newQuestion = new CreateEssay(
-            $this->selected_question_level->name,
+            $this->selected_question_level->id,
             $this->content,
             $this->questionType,
             $this->inputs

@@ -24,7 +24,7 @@
             <p class="text-sm font-semibold">{{ __('Konten Bacaan') }}</p>
             <x-tiptap-editor wire:model="literature_content" id="literature_content"></x-tiptap-editor>
             @if ($showContentValidationMessage)
-                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">{{ __('Silahkan isi') }}</p>
             @endif
         </div>
     </x-cards.project-group-card>
@@ -52,21 +52,21 @@
                     class="flex h-full w-full flex-col gap-2 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]"
                 >
                     <div class="flex flex-col gap-1">
-                        <p class="text-xs text-secondary-gray">Level</p>
+                        <p class="text-xs text-secondary-gray">{{ __('Tingkat') }}</p>
                         <p class="text-sm font-semibold">{{ $question->level }}</p>
                     </div>
 
                     <hr class="my-2" />
 
                     <div class="flex flex-col gap-2">
-                        <p class="text-[15px] font-bold">Konten Soal</p>
+                        <p class="text-[15px] font-bold">{{ __('Konten Soal') }}</p>
                         {!! $question->content !!}
                     </div>
 
                     <hr class="my-4" />
 
                     <div class="flex w-full flex-col gap-y-2">
-                        <p class="text-[15px] font-bold">Pilihan Jawaban</p>
+                        <p class="text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         <div class="flex w-full flex-col gap-y-4 pl-4">
                             <ol class="list-decimal">
                                 @foreach ($question->inputs as $index => $choice)
@@ -112,14 +112,14 @@
             <div class="flex w-full flex-col gap-4">
                 <div class="flex h-full w-full flex-col gap-4 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px]">
                     <div class="flex w-[175px] flex-col" x-data="{ isDropdownOpen: false }">
-                        <p class="mb-[10px] text-[14px] font-semibold">Level Soal</p>
+                        <p class="mb-[10px] text-[14px] font-semibold">{{ __('Tingkat Soal') }}</p>
                         <livewire:components.selectbox
                             :data_source="$questionLevel"
                             :selected_option="$selected_question_level->name"
                         />
                     </div>
                     <div class="flex w-full flex-col gap-2">
-                        <p class="mb-[10px] text-[14px] font-semibold">Konten Soal</p>
+                        <p class="mb-[10px] text-[14px] font-semibold">{{ __('Konten Soal') }}</p>
                         <x-tiptap-editor wire:model="question_content"></x-tiptap-editor>
                         @if ($showQuestionContentValidationMessage)
                             <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
@@ -127,9 +127,9 @@
                     </div>
                     <div class="flex w-full items-center justify-between">
                         <div class="">
-                            <p class="text-lg font-semibold">Pilihan Jawaban</p>
+                            <p class="text-lg font-semibold">{{ __('Pilihan Jawaban') }}</p>
                             <p class="text-xs font-normal text-secondary-gray">
-                                Jawaban benar dapat ditandai dengan memilih salah satu.
+                                {{ __('Jawaban benar dapat ditandai dengan memilih salah satu') }}
                             </p>
                         </div>
                     </div>

@@ -273,8 +273,9 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div class="flex w-full flex-col gap-1">
-                        <x-forms.input-label for="company" :value="__('Perusahaan')" class="font-semibold" />
+                        <x-forms.input-label :value="__('Perusahaan')" class="font-semibold" />
                         <livewire:components.selectbox
+                            id="company"
                             :data_source="$list_of_company"
                             :selected_option="$selected_company->name"
                         />
@@ -300,7 +301,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex gap-5">
                         <div class="flex w-full flex-col gap-1">
-                            <x-forms.input-label for="test_package" :value="__('Paket Tes')" class="font-semibold" />
+                            <x-forms.input-label :value="__('Paket Tes')" class="font-semibold" />
                             <livewire:components.selectbox
                                 :data_source="$list_test_package"
                                 :selected_option="$selected_test_package->name"
@@ -310,9 +311,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <x-forms.input-error class="mt-2" :messages="$errors->get('profile.email')" />
                         </div>
 
-                        @if ($this->selected_test_package->name === 'Non Paket' && $this->list_scheduled_test !== null)
+                        @if ($this->selected_test_package->name === __('Non Paket') && $this->list_scheduled_test !== null)
                             <div class="flex w-full flex-col gap-1">
-                                <x-forms.input-label for="test_name" :value="__('Tes')" class="font-semibold" />
+                                <x-forms.input-label :value="__('Tes')" class="font-semibold" />
                                 <div x-data="{ isSelectBoxOpen: false }">
                                     <div
                                         x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
@@ -366,7 +367,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="rounded-xl border border-soft-grey bg-white text-sm">
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
-                                        <span>Jumlah</span>
+                                        <span>{{ __('Jumlah') }}</span>
                                     </div>
                                     <div
                                         class="flex w-[110px] justify-between rounded-lg border border-soft-grey py-2 pl-[10px] pr-[6px]"
@@ -396,7 +397,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex justify-between border-b-[1px] p-4">
                                     <div>
-                                        <span>Harga Tes</span>
+                                        <span>{{ __('Harga Tes') }}</span>
                                     </div>
                                     <div class="text-right">
                                         <span>
@@ -416,7 +417,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex justify-between border-b-[1px] px-4 py-2">
                                     <div class="flex items-center justify-center">
-                                        <span>Discount</span>
+                                        <span>{{ __('Diskon') }}</span>
                                     </div>
                                     <div
                                         class="w-[140px] justify-between rounded-lg border border-soft-grey py-2 pl-[10px] pr-[6px] text-right"
@@ -426,7 +427,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <div class="flex justify-between p-4 font-bold">
                                     <div>
-                                        <span>Total Bayar</span>
+                                        <span>{{ __('Total Bayar') }}</span>
                                     </div>
                                     <div>
                                         <span class="font-bold text-blue-ui">
@@ -470,7 +471,7 @@ new #[Layout('layouts.app')] class extends Component {
     <script>
         Livewire.on('new invoice created', () => {
             setTimeout(() => {
-                $wire.backToPreviousPage();
+                $wire.$call('backToPreviousPage');
             }, 2000);
         });
     </script>

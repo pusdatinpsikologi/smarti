@@ -43,12 +43,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->invoice_id = $id;
         $this->breadcrumbs = [
             (object) [
-                'name' => 'Transaksi',
+                'name' => __('Transaksi'),
                 'icon' => 'clipboard',
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => 'Invoice',
+                'name' => __('Invois'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -170,13 +170,13 @@ new #[Layout('layouts.app')] class extends Component {
     public function getInvoiceStatus(string $status)
     {
         if ($status === 'provisioned') {
-            return 'Belum Lunas';
+            return __('Belum Lunas');
         }
         if ($status === 'paid') {
-            return 'Lunas';
+            return __('Lunas');
         }
         if ($status === 'conditional payment') {
-            return 'Lunas Bersyarat';
+            return __('Lunas Bersyarat');
         }
     }
 
@@ -262,7 +262,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-5">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-            <h2 class="font-quicksand text-3xl font-bold">Detail Invoice</h2>
+            <h2 class="font-quicksand text-3xl font-bold">{{ __('Detail Invois') }}</h2>
         </div>
 
         <x-toast-success />
@@ -273,7 +273,9 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-10">
             <div class="flex justify-between">
                 <div class="my-auto">
-                    <span class="text-lg font-semibold">Nomor Invoice : {{ $this->invoice->transaction_number }}</span>
+                    <span class="text-lg font-semibold">
+                        {{ __('Nomor Invois') }} : {{ $this->invoice->transaction_number }}
+                    </span>
                 </div>
                 <x-buttons.primary-button
                     wire:click="generateInvoice"
@@ -288,7 +290,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-[30px]">
                 <div class="flex w-full flex-wrap gap-40">
                     <div class="flex flex-col justify-start">
-                        <span class="text-sm font-medium text-secondary-gray">Nama Pembeli</span>
+                        <span class="text-sm font-medium text-secondary-gray">{{ __('Nama Pembeli') }}</span>
                         <span>
                             @if (isset($this->invoice->buyer_name))
                                 {{ $this->invoice->buyer_name }}
@@ -298,7 +300,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-sm font-medium text-secondary-gray">Perusahaan</span>
+                        <span class="text-sm font-medium text-secondary-gray">{{ __('Perusahaan') }}</span>
 
                         @if (isset($this->invoice->company_code) && isset($this->invoice->company_name))
                             <span>{{ $this->invoice->company_code }} - {{ $this->invoice->company_name }}</span>
@@ -307,11 +309,11 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-sm font-medium text-secondary-gray">Nomor Transaksi</span>
+                        <span class="text-sm font-medium text-secondary-gray">{{ __('Nomor Transaksi') }}</span>
                         <span>{{ $this->invoice->transaction_code }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-sm font-medium text-secondary-gray">Tanggal Transaksi</span>
+                        <span class="text-sm font-medium text-secondary-gray">{{ __('Tanggal Transaksi') }}</span>
                         <span>{{ date_format(new DateTime($this->invoice->transaction_date), 'd/m/Y') }}</span>
                     </div>
                 </div>
@@ -319,7 +321,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-col gap-[15px] rounded-2xl border border-light-blue bg-[#D9ECFB] p-[30px]">
                     <div>
                         @if ($this->invoice->package_test_id !== null)
-                            <span class="text-sm text-secondary-gray">Nama Paket:</span>
+                            <span class="text-sm text-secondary-gray">{{ __('Nama Paket') }}:</span>
                             <span class="text-sm font-semibold">{{ $this->invoice->package_name }}</span>
                         @endif
 
@@ -334,7 +336,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="flex gap-8">
                         <div>
-                            <span class="text-sm font-medium text-secondary-gray">Jenis Paket:</span>
+                            <span class="text-sm font-medium text-secondary-gray">{{ __('Jenis Paket') }}:</span>
                             <span class="text-sm font-semibold">
                                 {{ $this->invoice->package_test_id === null ? __('Non Paket') : __('Paket') }}
                             </span>
@@ -364,7 +366,9 @@ new #[Layout('layouts.app')] class extends Component {
                         <span class="text-lg font-semibold">{{ __('Rincian') }}</span>
                         <div class="flex flex-wrap gap-40">
                             <div class="flex flex-col">
-                                <span class="text-sm font-medium text-secondary-gray">Metode Pembayaran</span>
+                                <span class="text-sm font-medium text-secondary-gray">
+                                    {{ __('Metode Pembayaran') }}
+                                </span>
 
                                 @if (isset($this->invoice->payment_method))
                                     <span class="text-sm">
@@ -375,7 +379,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endif
                             </div>
                             <div class="flex flex-col">
-                                <span class="text-sm font-medium text-secondary-gray">Akun Virtual</span>
+                                <span class="text-sm font-medium text-secondary-gray">{{ __('Akun Virtual') }}</span>
 
                                 @if (isset($this->invoice->virtual_account_number))
                                     <span class="text-sm">{{ $this->invoice->virtual_account_number }}</span>
@@ -384,13 +388,17 @@ new #[Layout('layouts.app')] class extends Component {
                                 @endif
                             </div>
                             <div class="flex flex-col">
-                                <span class="text-sm font-medium text-secondary-gray">Update Terakhir</span>
+                                <span class="text-sm font-medium text-secondary-gray">
+                                    {{ __('Update Terakhir') }}
+                                </span>
                                 <span class="text-sm">
                                     {{ $this->dateService->getFormattedDates($this->invoice->updated_date, 'd MMM Y') }}
                                 </span>
                             </div>
                             <div class="flex flex-col">
-                                <span class="text-sm font-medium text-secondary-gray">Status Pembayaran</span>
+                                <span class="text-sm font-medium text-secondary-gray">
+                                    {{ __('Status Pembayaran') }}
+                                </span>
                                 <span
                                     @class([
                                         'text-sm',
@@ -408,7 +416,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="rounded-xl border border-soft-grey bg-white">
                             <div class="flex justify-between border-b-[1px] px-4 py-2">
                                 <div class="flex items-center justify-center">
-                                    <span class="text-[15px]">Jumlah</span>
+                                    <span class="text-[15px]">{{ __('Jumlah') }}</span>
                                 </div>
                                 <div>
                                     @if (isset($this->invoice->quantity))
@@ -420,7 +428,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="flex justify-between border-b-[1px] p-4">
                                 <div>
-                                    <span class="text-[15px]">Harga Tes</span>
+                                    <span class="text-[15px]">{{ __('Harga Tes') }}</span>
                                 </div>
                                 <div class="text-right">
                                     @if (isset($this->invoice->basic_price))
@@ -446,7 +454,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="flex justify-between border-b-[1px] px-4 py-2">
                                 <div class="flex items-center justify-center">
-                                    <span class="text-[15px]">Diskon</span>
+                                    <span class="text-[15px]">{{ __('Diskon') }}</span>
                                 </div>
                                 <div>
                                     <span>@currency(0)</span>
@@ -454,7 +462,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="flex justify-between p-4 font-bold">
                                 <div>
-                                    <span class="text-[15px]">Total Bayar</span>
+                                    <span class="text-[15px]">{{ __('Total Bayar') }}</span>
                                 </div>
                                 <div>
                                     <span class="font-bold text-blue-ui">
@@ -569,7 +577,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($showImageValidationMessage)
                             <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                                Silahkan isi Bukti Pembayaran yang masih kosong
+                                {{ __('Silahkan isi Bukti Pembayaran yang masih kosong') }}
                             </p>
                         @endif
                     @endif

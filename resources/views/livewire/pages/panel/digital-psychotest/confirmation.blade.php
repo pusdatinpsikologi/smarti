@@ -240,7 +240,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div class="flex w-full items-center gap-x-4">
-                    <p class="whitespace-nowrap text-xs font-normal">Subtes</p>
+                    <p class="whitespace-nowrap text-xs font-normal">{{ __('Subtes') }}</p>
                     <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
 
@@ -256,7 +256,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <div class="flex w-full items-center gap-x-4">
-                    <p class="whitespace-nowrap text-xs font-normal">Jadwal</p>
+                    <p class="whitespace-nowrap text-xs font-normal">{{ __('Jadwal') }}</p>
                     <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
 
@@ -311,7 +311,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </figure>
 
                 <dl class="flex flex-col gap-y-4 p-5">
-                    <dt class="font-semibold">Subtest</dt>
+                    <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
                     <ul class="flex flex-col">
                         @foreach ($this->test->subtests as $key => $subtest)
@@ -326,7 +326,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </ul>
 
                     <div>
-                        <dt class="font-semibold">Total Waktu</dt>
+                        <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
                         <dd class="text-sm">{{ $test->duration }} menit</dd>
                     </div>
                 </dl>
@@ -377,7 +377,7 @@ new #[Layout('layouts.app')] class extends Component {
         <p class="text-base font-medium">{{ __('Rincian') }}</p>
         <ul class="my-4 divide-y overflow-hidden rounded-xl border">
             <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Jumlah
+                {{ __('Jumlah') }}
                 <div class="flex gap-4">
                     @if (! empty($B2BRoles) || ! empty($PractitionerRoles))
                         <div
@@ -405,15 +405,15 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </li>
             <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Harga
+                {{ __('Harga') }}
                 <span>@currency($test->price)</span>
             </li>
             <li class="flex justify-between bg-white px-4 py-3 text-base font-medium">
-                Ppn 10%
+                {{ __('Ppn') }} 10%
                 <span>@currency($test->price / 10)</span>
             </li>
             <li class="flex justify-between bg-slate-50 px-4 py-3 text-base font-bold">
-                Total Bayar
+                {{ __('Total Bayar') }}
                 <span class="text-xl text-blue-ui">
                     @currency($totalAmount)
                 </span>

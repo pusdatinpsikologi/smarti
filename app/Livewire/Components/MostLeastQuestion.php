@@ -53,12 +53,12 @@ class MostLeastQuestion extends Component
 
         $this->selected_dimension[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->inputs[] = (object) [
@@ -90,12 +90,12 @@ class MostLeastQuestion extends Component
 
         $this->selected_dimension[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
     }
 
@@ -212,12 +212,12 @@ class MostLeastQuestion extends Component
 
         $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->selected_scales[$increment_index] = (object) [
             'id' => '',
-            'name' => 'Pilih',
+            'name' => __('Pilih'),
         ];
 
         $this->inputs[$increment_index] = (object) [
@@ -237,13 +237,13 @@ class MostLeastQuestion extends Component
         foreach ($this->inputs as $index => $item) {
             $item->id = $index;
             $this->selected_dimension[$index] = (object) [
-                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
-                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
+                'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
             ];
 
             $this->selected_scales[$index] = (object) [
-                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
-                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
+                'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
             ];
 
             $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);

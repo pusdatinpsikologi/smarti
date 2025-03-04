@@ -313,9 +313,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <td class="px-4 py-2">{{ $participant->email }}</td>
                             <td
                                 @class([
-                                    'text-[#14B8A6]' => $participant->test_status == 'Aktif',
-                                    'text-medium-red' => $participant->test_status == 'Kadaluarsa',
-                                    'text-blue-ui' => $participant->test_status == 'Selesai',
+                                    'text-[#14B8A6]' => $participant->test_status == __('Aktif'),
+                                    'text-medium-red' => $participant->test_status == __('Kadaluarsa'),
+                                    'text-blue-ui' => $participant->test_status == __('Selesai'),
                                 ])
                             >
                                 {{ $participant->test_status }}

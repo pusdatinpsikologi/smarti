@@ -48,17 +48,17 @@ class MultipleChoiceQuestion extends Component
         $this->questionLevel = [
             (object) [
                 'id' => 'Mudah',
-                'name' => 'Mudah',
+                'name' => __('Mudah'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sedang',
-                'name' => 'Sedang',
+                'name' => __('Sedang'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sulit',
-                'name' => 'Sulit',
+                'name' => __('Sulit'),
                 'type' => 'question-level',
             ],
         ];
@@ -66,12 +66,12 @@ class MultipleChoiceQuestion extends Component
         $this->questionTypes = [
             (object) [
                 'id' => 'Teks',
-                'name' => 'Teks',
+                'name' => __('Teks'),
                 'type' => 'question-type',
             ],
             (object) [
                 'id' => 'Gambar',
-                'name' => 'Gambar',
+                'name' => __('Gambar'),
                 'type' => 'question-type',
             ],
         ];
@@ -79,12 +79,12 @@ class MultipleChoiceQuestion extends Component
         $this->choiceType = [
             (object) [
                 'id' => 'Teks',
-                'name' => 'Teks',
+                'name' => __('Teks'),
                 'type' => 'choice-type',
             ],
             (object) [
                 'id' => 'Gambar',
-                'name' => 'Gambar',
+                'name' => __('Gambar'),
                 'type' => 'choice-type',
             ],
         ];
@@ -173,7 +173,7 @@ class MultipleChoiceQuestion extends Component
             return false;
         }
 
-        if ($this->selected_choice_type->name === 'Teks') {
+        if ($this->selected_choice_type->id === 'Teks') {
             foreach ($this->inputs as $input) {
                 if ($input->text === '') {
                     $this->showTextValidationMessage = true;
@@ -182,7 +182,7 @@ class MultipleChoiceQuestion extends Component
             }
         }
 
-        if ($this->selected_choice_type->name === 'Gambar') {
+        if ($this->selected_choice_type->id === 'Gambar') {
             foreach ($this->inputs as $input) {
                 if ($input->image === '') {
                     $this->showImageValidationMessage = true;
@@ -229,10 +229,10 @@ class MultipleChoiceQuestion extends Component
         }
 
         $newQuestion = new CreateMultipleChoice(
-            $this->selected_question_level->name,
+            $this->selected_question_level->id,
             $this->content ?? '',
             $this->questionType,
-            $this->selected_choice_type->name,
+            $this->selected_choice_type->id,
             $this->inputs,
             $this->attachment !== null ? '/private/questions/' . $this->attachment->getClientOriginalName() : null
         );

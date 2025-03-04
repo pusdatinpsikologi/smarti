@@ -434,8 +434,8 @@ new #[Layout('layouts.app')] class extends Component {
                             class="mt-1 block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-ui focus:ring-blue-ui disabled:pointer-events-none disabled:opacity-50"
                         >
                             <option value="" default class="text-gray-500">{{ __('Pilih') }}</option>
-                            <option value="pria">Pria</option>
-                            <option value="wanita">Wanita</option>
+                            <option value="pria">{{ __('Pria') }}</option>
+                            <option value="wanita">{{ __('Wanita') }}</option>
                         </select>
                         <x-forms.input-error :messages="$errors->get('form.gender')" class="mt-2" />
                     </label>

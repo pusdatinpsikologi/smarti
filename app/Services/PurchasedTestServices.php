@@ -607,7 +607,7 @@ class PurchasedTestServices
         if (!empty($list_scheduled_single)) {
             array_unshift($list_scheduled_test_package, (object) [
                 'id' => 'non-package',
-                'name' => 'Non Paket',
+                'name' => __('Non Paket'),
                 'type' => 'scheduled-test-package-selectbox',
             ]);
         }

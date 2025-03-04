@@ -379,7 +379,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <td class="px-4 py-4">{{ $staff->name }}</td>
                             <td class="px-4 py-2">{{ $staff->email }}</td>
                             <td class="px-4 py-2">{{ $staff->occupation }}</td>
-                            <td class="px-4 py-2">{{ $staff->gender }}</td>
+                            <td class="px-4 py-2">{{ $staff->gender === 'Pria' ? __('Pria') : __('Wanita') }}</td>
                             <td class="px-4 py-2">
                                 <x-badge
                                     name="{{$staff->role ?? 'N/A'}}"
@@ -488,7 +488,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $staff->email ?? 'N/A' }}
                                 </td>
                                 <td class="max-w[150px] w-[150px] truncate whitespace-nowrap text-nowrap p-4 text-left">
-                                    {{ $staff->gender ?? 'N/A' }}
+                                    {{ $staff->gender === 'Pria' ? __('Pria') : __('Wanita') }}
                                 </td>
                                 <td class="max-w[100px] w-[100px] truncate whitespace-nowrap text-nowrap p-4 text-left">
                                     {{ $staff->age ?? 'N/A' }}

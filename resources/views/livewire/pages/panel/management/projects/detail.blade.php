@@ -283,7 +283,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'text-tertiary-red' => $scheduled_test->status === 'deactivated',
                         ])
                     >
-                        {{ $scheduled_test->status === 'activated' ? 'Aktif' : 'Tidak aktif' }}
+                        {{ $scheduled_test->status === 'activated' ? __('Aktif') : __('Tidak Aktif') }}
                     </td>
                 </tr>
             @endforeach

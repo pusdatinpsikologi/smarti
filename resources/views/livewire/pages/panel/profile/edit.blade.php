@@ -828,8 +828,8 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex flex-1 flex-col gap-2">
                                 <x-forms.input-label for="gender" :value="__('Jenis Kelamin')" class="font-semibold" />
                                 <x-forms.select-box wire:model.fill="gender" id="gender">
-                                    <option value="Pria">Pria</option>
-                                    <option value="Wanita">Wanita</option>
+                                    <option value="Pria">{{ __('Pria') }}</option>
+                                    <option value="Wanita">{{ __('Wanita') }}</option>
                                 </x-forms.select-box>
                             </div>
                         </div>

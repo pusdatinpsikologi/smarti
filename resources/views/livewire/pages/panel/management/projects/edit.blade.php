@@ -1576,7 +1576,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             @currency($scheduled_test->price)
                                         </p>
                                         <p class="text-[9px] font-normal italic text-secondary-gray">
-                                            Belum termasuk Ppn 10%
+                                            {{ __('Belum termasuk Ppn 10%') }}
                                         </p>
                                     </div>
                                     <div
@@ -1637,7 +1637,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 @currency($this->total_initial_price)
                             </p>
                             <p class="text-[9px] font-normal italic text-secondary-gray">
-                                Harga belum termasuk Ppn 10%
+                                {{ __('Harga belum termasuk Ppn 10%') }}
                             </p>
                         </div>
                     </div>

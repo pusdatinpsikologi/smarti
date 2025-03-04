@@ -227,13 +227,17 @@
                                         </h3>
                                         <div class="mt-2 flex gap-x-10">
                                             <span class="shrink-0">
-                                                <h3 class="text-sm font-normal text-secondary-gray">Kode Tes</h3>
+                                                <h3 class="text-sm font-normal text-secondary-gray">
+                                                    {{ __('Kode Tes') }}
+                                                </h3>
                                                 <p class="text-sm font-medium text-[#1F2937]">
                                                     {{ $this->latest_voucher->test_code }}
                                                 </p>
                                             </span>
                                             <span class="shrink-0">
-                                                <h3 class="text-sm font-normal text-secondary-gray">Perusahaan</h3>
+                                                <h3 class="text-sm font-normal text-secondary-gray">
+                                                    {{ __('Perusahaan') }}
+                                                </h3>
                                                 <p class="text-sm font-medium text-[#1F2937]">
                                                     {{ $this->latest_voucher->company_name }}
                                                 </p>

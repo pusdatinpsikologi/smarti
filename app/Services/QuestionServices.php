@@ -153,7 +153,7 @@ class QuestionServices
         return $prefix . $incremental_number;
     }
 
-    public function getQuestionLevel($level): QuestionLevel
+    public function getQuestionLevel($level)
     {
         if ($level === 'Mudah') {
             return QuestionLevel::EASY;

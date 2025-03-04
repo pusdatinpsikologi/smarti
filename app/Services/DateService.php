@@ -4,6 +4,7 @@ namespace App\Services;
 
 use DateTime;
 use DateTimeZone;
+use Illuminate\Support\Facades\Session;
 use IntlDateFormatter;
 
 class DateService
@@ -11,7 +12,7 @@ class DateService
     public function formattedDate(string $format): IntlDateFormatter
     {
         $formatter = new IntlDateFormatter(
-            'id_ID',
+            Session::get('locale') === 'en' ? 'en_US' : 'id_ID',
             IntlDateFormatter::FULL,
             IntlDateFormatter::FULL,
             'Asia/Jakarta',

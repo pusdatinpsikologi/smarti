@@ -100,7 +100,9 @@ new #[Layout('layouts.app')] class extends Component {
         </figure>
 
         <dl class="mw flex flex-col gap-y-4 p-5">
-            <dt class="font-semibold">Subtest</dt>
+            <dt class="font-semibold">
+                {{ __('Subtes') }}
+            </dt>
 
             <ul class="flex flex-col">
                 @foreach ($test->subtests as $key => $subtest)
@@ -115,8 +117,8 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
 
             <div>
-                <dt class="font-semibold">Total Waktu</dt>
-                <dd>{{ $test->duration }} menit</dd>
+                <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
+                <dd>{{ $test->duration }} {{ __('Menit') }}</dd>
             </div>
         </dl>
     </article>
@@ -159,7 +161,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-xl font-semibold text-blue-ui">
                     @currency($test->price)
                 </p>
-                <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
+                <p class="text-[9px] italic text-gray-500">{{ __('Belum termasuk Ppn 10%') }}</p>
             </blockquote>
             <div>
                 <x-buttons.primary-button

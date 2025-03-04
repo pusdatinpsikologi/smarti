@@ -51,14 +51,14 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_company = $this->companyService->getListOfCompany();
         $this->selected_company = (object) [
             'id' => 'all',
-            'name' => 'Semua Klien',
+            'name' => __('Semua Klien'),
         ];
 
         array_push(
             $this->list_of_company,
             (object) [
                 'id' => 'all',
-                'name' => 'Semua Klien',
+                'name' => __('Semua Klien'),
                 'type' => 'company-selectbox',
             ],
         );
@@ -116,7 +116,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if (empty($this->list_of_purchased_test))
             <div class="flex flex-col items-center gap-y-10 py-[10px]">
-                <p class="text-xl font-normal text-secondary-gray">{{ __('Tes Psikologi belum tersedia.') }}</p>
+                <p class="text-xl font-normal text-secondary-gray">{{ __('Tes Psikologi belum tersedia') }}</p>
                 <x-icon-test-monitoring-empty />
             </div>
         @endif
@@ -139,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $purchased_test->name }}
                                 </h1>
                                 <p class="text-xs font-normal text-secondary-gray">
-                                    Kode Tes: {{ $purchased_test->code }}
+                                    {{ __('Kode Tes') }}: {{ $purchased_test->code }}
                                 </p>
                                 <p class="text-xs font-normal text-secondary-gray">
                                     {{ $purchased_test->company_name }}
@@ -149,7 +149,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{ substr($purchased_test->description, 0, 100) }}
                             </p>
                             <div class="flex items-center">
-                                <p class="text-xs font-medium">Jadwal Tes</p>
+                                <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                                 <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
                             </div>
 

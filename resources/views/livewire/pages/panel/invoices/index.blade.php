@@ -33,17 +33,17 @@ new #[Layout('layouts.app')] class extends Component {
         $this->invoice_status = [
             (object) [
                 'id' => 'provisioned',
-                'name' => 'Belum Lunas',
+                'name' => __('Belum Lunas'),
                 'type' => 'invoice-status',
             ],
             (object) [
                 'id' => 'paid',
-                'name' => 'Lunas',
+                'name' => __('Lunas'),
                 'type' => 'invoice-status',
             ],
             (object) [
                 'id' => '',
-                'name' => 'Semua',
+                'name' => __('Semua'),
                 'type' => 'invoice-status',
             ],
         ];
@@ -83,7 +83,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_invoice_status = (object) [
             'id' => '',
-            'name' => 'Semua',
+            'name' => __('Semua'),
             'type' => 'invoice-status',
         ];
 
@@ -165,22 +165,29 @@ new #[Layout('layouts.app')] class extends Component {
             ($invoice->type === 'online' && $invoice->status === 'provisioned') ||
             ($invoice->type === 'offline' && $invoice->status === 'provisioned')
         ) {
-            return 'Belum Lunas';
+            return __('Belum Lunas');
         }
 
         if (
             ($invoice->type === 'online' && $invoice->status === 'paid') ||
             ($invoice->type === 'offline' && $invoice->status === 'paid')
         ) {
-            return 'Lunas';
+            return __('Lunas');
         }
 
         if (
             ($invoice->type === 'online' && $invoice->status === 'conditional payment') ||
             ($invoice->type === 'offline' && $invoice->status === 'conditional payment')
         ) {
-            return 'Lunas Bersyarat';
+            return __('Lunas Bersyarat');
         }
+    }
+
+    #[On('paginate item')]
+    public function setPage($page)
+    {
+        $this->currentPage = $page;
+        $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
     }
 };
 ?>
@@ -228,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->invoices->total === 0)
             <div class="flex flex-1 flex-col items-center gap-y-[50px] py-[10px]">
-                <p class="text-xl font-normal text-secondary-gray">{{ __('Belum ada data Transaksi') }}</p>
+                <p class="font-normal text-secondary-gray">{{ __('Belum ada data Transaksi') }}</p>
                 <x-icon-empty-invoices />
             </div>
         @endif
@@ -294,7 +301,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <td class="px-4 py-4">
                                         {{ $invoice->payment_method === null ? '-' : $invoice->payment_method }}
                                     </td>
-                                    <td class="py-4 pl-4 pr-20">
+                                    <td class="py-4 pl-4 pr-16">
                                         <div
                                             @class([
                                                 'w-[150px] rounded-[40px] border px-4 py-1 text-center',

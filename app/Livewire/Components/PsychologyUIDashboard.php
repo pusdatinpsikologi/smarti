@@ -10,7 +10,6 @@ class PsychologyUIDashboard extends Component
     private $dashboardService;
     public $transactionChartData = [];
 
-    public $usersLabel = ['B2B User', 'B2C User', 'Praktisi'];
     public array $usersData;
     public int $total_projects;
     public int $total_tests;
@@ -54,35 +53,35 @@ class PsychologyUIDashboard extends Component
 
         $this->feedbackList = [
             (object) [
-                'title' => 'Aplikasi crash atau keluar tiba-tiba',
+                'title' => __('Aplikasi crash atau keluar tiba-tiba'),
                 'percentage' => $this->feedbackPercentage[0],
             ],
             (object) [
-                'title' => 'Layar tidak responsif (tidak bisa di-klik atau scroll)',
+                'title' => __('Layar tidak responsif (tidak bisa di-klik atau scroll)'),
                 'percentage' => $this->feedbackPercentage[1],
             ],
             (object) [
-                'title' => 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik',
+                'title' => __('Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik'),
                 'percentage' => $this->feedbackPercentage[2],
             ],
             (object) [
-                'title' => 'Soal atau gambar tidak muncul dengan sempurna',
+                'title' => __('Soal atau gambar tidak muncul dengan sempurna'),
                 'percentage' => $this->feedbackPercentage[3],
             ],
             (object) [
-                'title' => 'Kesulitan mengirim jawaban atau menyelesaikan tes',
+                'title' => __('Kesulitan mengirim jawaban atau menyelesaikan tes'),
                 'percentage' => $this->feedbackPercentage[4],
             ],
             (object) [
-                'title' => 'Koneksi terputus atau tidak stabil',
+                'title' => __('Koneksi terputus atau tidak stabil'),
                 'percentage' => $this->feedbackPercentage[5],
             ],
             (object) [
-                'title' => 'Aplikasi lambat saat membuka soal',
+                'title' => __('Aplikasi lambat saat membuka soal'),
                 'percentage' => $this->feedbackPercentage[6],
             ],
             (object) [
-                'title' => 'Tombol atau navigasi tidak berfungsi',
+                'title' => __('Tombol atau navigasi tidak berfungsi'),
                 'percentage' => $this->feedbackPercentage[7],
             ],
         ];

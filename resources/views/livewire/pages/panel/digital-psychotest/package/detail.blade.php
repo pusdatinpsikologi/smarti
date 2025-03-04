@@ -119,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component {
         </figure>
 
         <dl class="flex flex-col gap-y-4 p-5">
-            <dt class="font-semibold">Jenis Tes</dt>
+            <dt class="font-semibold">{{ __('Jenis Tes') }}</dt>
 
             <ul class="flex flex-col">
                 @foreach ($this->test->list_scheduled_test as $key => $scheduled_test)
@@ -145,20 +145,20 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
 
             <div>
-                <dt class="font-semibold">Total Waktu</dt>
-                <dd>± {{ $test->total_duration }} menit</dd>
+                <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
+                <dd>± {{ $test->total_duration }} {{ __('Menit') }}</dd>
             </div>
         </dl>
     </article>
 
     <article class="col-span-8 space-y-7">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Detail Paket
+            {{ __('Detail Paket') }}
             <hr class="w-full" />
         </h4>
         <p class="text-gray-500">{!! substr($test->description, 0, 100) !!}</p>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Petunjuk Umum
+            {{ __('Petunjuk Umum') }}
             <hr class="w-full" />
         </h4>
         <x-technical-implementation />
@@ -168,7 +168,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="text-xl font-semibold text-blue-ui">
                     @currency($test->price)
                 </p>
-                <p class="text-[9px] italic text-gray-500">Belum termasuk Ppn 10%</p>
+                <p class="text-[9px] italic text-gray-500">{{ __('Belum termasuk Ppn 10%') }}</p>
             </blockquote>
             <div>
                 <x-buttons.primary-button

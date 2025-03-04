@@ -838,7 +838,7 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             <x-icon-users />
                             {{ $this->purchased_test->total_reedemed_voucher }}/{{ $this->purchased_test->total_voucher }}
-                            Peserta
+                            {{ __('Peserta') }}
                         </li>
                     </ul>
                 </div>
@@ -1042,7 +1042,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
                             >
-                                {{ $participant->gender ?: 'N/A' }}
+                                {{ $participant->gender === 'Pria' ? __('Pria') : __('Wanita') }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"

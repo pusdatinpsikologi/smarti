@@ -118,6 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->phoneNumber = $user->phone_number;
         $this->gender = $user->gender;
+        $this->gender = $this->gender === 'Pria' ? __('Pria') : __('Wanita');
         $this->birthdate = $user->birthdate;
         $this->birthplace = $user->birthplace;
 
@@ -156,7 +157,6 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             <label
-                for="profile"
                 wire:click="goToEditPage"
                 class="absolute bottom-0 right-0 inline-flex cursor-pointer rounded-md bg-slate-100 p-[11px] shadow-md"
             >

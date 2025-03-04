@@ -53,17 +53,17 @@ class MultipleChoiceReadingQuestion extends Component
         $this->questionLevel = [
             (object) [
                 'id' => 'Mudah',
-                'name' => 'Mudah',
+                'name' => __('Mudah'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sedang',
-                'name' => 'Sedang',
+                'name' => __('Sedang'),
                 'type' => 'question-level',
             ],
             (object) [
                 'id' => 'Sulit',
-                'name' => 'Sulit',
+                'name' => __('Sulit'),
                 'type' => 'question-level',
             ],
         ];
@@ -89,13 +89,13 @@ class MultipleChoiceReadingQuestion extends Component
 
         $this->selected_question_level = (object) [
             'id' => '',
-            'name' => 'Pilih Level',
+            'name' => __('Pilih Level'),
             'type' => 'question-level',
         ];
 
         $this->selected_choice_type = (object) [
             'id' => '',
-            'name' => 'Pilih Tipe',
+            'name' => __('Pilih Tipe'),
             'type' => 'question-type',
         ];
     }
@@ -185,13 +185,13 @@ class MultipleChoiceReadingQuestion extends Component
 
         $this->selected_question_level = (object) [
             'id' => '',
-            'name' => 'Pilih Level',
+            'name' => __('Pilih Level'),
             'type' => 'question-level',
         ];
 
         $this->selected_choice_type = (object) [
             'id' => '',
-            'name' => 'Pilih Tipe',
+            'name' => __('Pilih Tipe'),
             'type' => 'question-type',
         ];
     }

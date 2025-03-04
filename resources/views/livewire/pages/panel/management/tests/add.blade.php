@@ -1111,37 +1111,37 @@ new #[Layout('layouts.app')] class extends Component {
 
                                         <div class="mt-[30px] grid w-full grid-cols-4 gap-y-[30px]">
                                             <div class="">
-                                                <p class="text-xs">Tipe Soal</p>
+                                                <p class="text-xs">{{ __('Tipe Soal') }}</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->measuring_instrument[0]->type }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Jumlah Soal</p>
+                                                <p class="text-xs">{{ __('Jumlah Soal') }}</p>
                                                 <p class="text-sm font-medium">
-                                                    {{ $component->subtest->number_of_questions }} soal
+                                                    {{ $component->subtest->number_of_questions }} {{ __('Soal') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Point per Soal</p>
+                                                <p class="text-xs">{{ __('Poin per Soal') }}</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->number_of_points }} {{ __('Poin') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Total Poin</p>
+                                                <p class="text-xs">{{ __('Total Poin') }}</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->score_maximum }} {{ __('Poin') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Waktu Pengerjaan Subtes</p>
+                                                <p class="text-xs">{{ __('Waktu Pengerjaan Subtes') }}</p>
                                                 <p class="text-sm font-medium">
                                                     {{ $component->subtest->duration }} {{ __('Menit') }}
                                                 </p>
                                             </div>
                                             <div class="">
-                                                <p class="text-xs">Waktu Pengerjaan Soal</p>
+                                                <p class="text-xs">{{ __('Waktu Pengerjaan Soal') }}</p>
                                                 <p class="text-sm font-medium">0 {{ __('Menit') }}</p>
                                             </div>
                                         </div>
@@ -1212,31 +1212,31 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <div class="grid w-full grid-cols-4 gap-[20px]">
                                         <div class="">
-                                            <p class="text-xs">Tipe Soal</p>
+                                            <p class="text-xs">{{ __('Tipe Soal') }}</p>
                                             <p class="text-sm font-medium">
                                                 {{ $subtest->measuring_instrument[0]->type }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs">Jumlah Soal</p>
+                                            <p class="text-xs">{{ __('Jumlah Soal') }}</p>
                                             <p class="text-sm font-medium">
                                                 {{ $subtest->number_of_questions }} {{ __('Soal') }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs">Point per Soal</p>
+                                            <p class="text-xs">{{ __('Poin per Soal') }}</p>
                                             <p class="text-sm font-medium">
                                                 {{ $subtest->number_of_points }} {{ __('Poin') }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs">Total Poin</p>
+                                            <p class="text-xs">{{ __('Total Poin') }}</p>
                                             <p class="text-sm font-medium">
                                                 {{ $subtest->score_maximum }} {{ __('Poin') }}
                                             </p>
                                         </div>
                                         <div>
-                                            <p class="text-xs">Waktu Pengerjaan</p>
+                                            <p class="text-xs">{{ __('Waktu Pengerjaan') }}</p>
                                             <p class="text-sm font-medium">
                                                 {{ $subtest->duration }} {{ __('Menit') }}
                                             </p>
@@ -1262,7 +1262,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             @if ($subtest->is_random_questions)
                                                 <div class="mt-2 flex gap-x-3">
                                                     <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">Acak Soal Otomatis</p>
+                                                    <p class="text-xs text-[#1F2937]">
+                                                        {{ __('Acak Soal Otomatis') }}
+                                                    </p>
                                                 </div>
                                             @endif
 
@@ -1270,7 +1272,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 <div class="flex gap-x-3 py-[5px]">
                                                     <x-icon-check class="text-[#2563EB]" />
                                                     <p class="text-xs text-[#1F2937]">
-                                                        Kembali ke Partanyaan Sebelumnya
+                                                        {{ __('Kembali ke Pertanyaan Sebelumnya') }}
                                                     </p>
                                                 </div>
                                             @endif
@@ -1278,14 +1280,18 @@ new #[Layout('layouts.app')] class extends Component {
                                             @if ($subtest->is_random_answers)
                                                 <div class="flex gap-x-3 py-[5px]">
                                                     <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">Acak Jawaban Otomatis</p>
+                                                    <p class="text-xs text-[#1F2937]">
+                                                        {{ __('Acak Jawaban Otomatis') }}
+                                                    </p>
                                                 </div>
                                             @endif
 
                                             @if ($subtest->is_have_time_limit)
                                                 <div class="flex gap-x-3 py-[5px]">
                                                     <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">Batasi Waktu Pengerjaan</p>
+                                                    <p class="text-xs text-[#1F2937]">
+                                                        {{ __('Batasi Waktu Pengerjaan') }}
+                                                    </p>
                                                 </div>
                                             @endif
                                         </div>
@@ -1436,7 +1442,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </label>
                         </div>
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Kembali ke pertanyaan sebelumnya') }}</p>
+                            <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
                             <label
                                 for="back_to_previous_question_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
@@ -1787,7 +1793,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </label>
                         </div>
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Kembali ke pertanyaan sebelumnya') }}</p>
+                            <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
                             <label
                                 for="back_to_previous_question_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"

@@ -122,37 +122,37 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->question_type = [
-            (object) ['id' => 0, 'name' => 'Semua', 'type' => 'question_type'],
+            (object) ['id' => 'Semua', 'name' => __('Semua'), 'type' => 'question-type'],
             (object) [
-                'id' => 1,
-                'name' => 'Pilihan Ganda',
+                'id' => 'Pilihan Ganda',
+                'name' => __('Pilihan Ganda'),
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 2,
-                'name' => 'Pilihan Ganda Bacaan',
+                'id' => 'Pilihan Ganda Bacaan',
+                'name' => __('Pilihan Ganda Bacaan'),
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 3,
-                'name' => 'Essay',
+                'id' => 'Essay',
+                'name' => __('Esai'),
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 4,
-                'name' => 'Most-Least',
+                'id' => 'Most-Least',
+                'name' => __('Most-Least'),
                 'type' => 'question-type',
             ],
             (object) [
-                'id' => 5,
-                'name' => 'Skala Likert',
+                'id' => 'Skala Likert',
+                'name' => __('Skala Likert'),
                 'type' => 'question-type',
             ],
         ];
 
         $this->selected_question_type = (object) [
-            'id' => 0,
-            'name' => 'Semua',
+            'id' => 'Semua',
+            'name' => __('Semua'),
             'type' => 'question-type',
         ];
 
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->page,
                 $this->questionItemsPerPage,
                 null,
-                (int) $option_id === 0 ? null : $option_name,
+                $option_id === 'Semua' ? null : $option_id,
             );
         }
 
@@ -309,11 +309,11 @@ new #[Layout('layouts.app')] class extends Component {
     public function getQuestionLevel($level)
     {
         if ($level === 'Easy') {
-            return 'Mudah';
+            return __('Mudah');
         } elseif ($level === 'Medium') {
-            return 'Sedang';
+            return __('Sedang');
         } else {
-            return 'Sulit';
+            return __('Sulit');
         }
     }
 
@@ -326,7 +326,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->page,
                 $this->questionItemsPerPage,
                 $this->queryParamQuestion,
-                $this->selected_question_type->name === 'Semua' ? null : $this->selected_question_type->name,
+                $this->selected_question_type->id === 'Semua' ? null : $this->selected_question_type->name,
             );
             $this->tab[0]->total_data = $this->list_of_question->total_question;
         }

@@ -192,9 +192,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 @endforeach
                             @else
-                                <p class="text-sm font-normal">
-                                    {{ substr($test->description, 0, 100) }}
-                                </p>
+                                <p class="text-sm font-normal">{{ substr($test->description, 0, 100) }}...</p>
                                 <div class="flex items-center">
                                     <p class="text-xs font-medium">{{ __('Jadwal Tes') }}</p>
                                     <div class="ml-[16px] h-[1px] flex-1 bg-slate-400"></div>
@@ -230,13 +228,15 @@ new #[Layout('layouts.app')] class extends Component {
                                             <s class="text-gray-400">
                                                 @currency($test->price)
                                             </s>
-                                            <span>Gratis</span>
+                                            <span>{{ __('Gratis') }}</span>
                                         </div>
                                     @else
                                         <span class="text-[20px] text-blue-ui">
                                             @currency($test->price)
                                         </span>
-                                        <i class="block text-[9px] text-secondary-gray">Belum termasuk Ppn 10%</i>
+                                        <i class="block text-[9px] text-secondary-gray">
+                                            {{ __('Belum termasuk Ppn 10%') }}
+                                        </i>
                                     @endif
                                 </div>
 

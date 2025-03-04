@@ -362,7 +362,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     @currency(0)
                                 @endif
                             </p>
-                            <p class="text-[9px] italic text-secondary-gray">Termasuk Ppn 10%</p>
+                            <p class="text-[9px] italic text-secondary-gray">
+                                {{ __('Termasuk Ppn 10%') }}
+                            </p>
                         </div>
 
                         <x-buttons.primary-button
@@ -389,7 +391,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->detailModalState)
         <div
-            class="absolute left-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute left-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
             wire:click="modalHandler()"
         >
             <div
@@ -476,13 +478,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 </ul>
 
                                 <div>
-                                    <p class="font-semibold">Total Waktu</p>
-                                    <p>± {{ $this->modalData->total_duration }} menit</p>
+                                    <p class="font-semibold">{{ __('Total Waktu') }}</p>
+                                    <p>± {{ $this->modalData->total_duration }} {{ __('Menit') }}</p>
                                 </div>
                             @endif
                         @else
                             @if (! $this->modalData->is_package)
-                                <p class="text-base font-semibold">Subtest</p>
+                                <p class="text-base font-semibold">{{ __('Subtes') }}</p>
                                 <div>
                                     @foreach ($this->modalData->subtests as $subtest)
                                         <ul
@@ -493,8 +495,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         </ul>
                                     @endforeach
                                 </div>
-                                <p class="text-base">Total Waktu</p>
-                                <p class="font-bold text-[#1F2937]">± {{ $this->modalData->duration }} menit</p>
+                                <p class="text-base">{{ __('Total Waktu') }}</p>
+                                <p class="font-bold text-[#1F2937]">
+                                    ± {{ $this->modalData->duration }} {{ __('Menit') }}
+                                </p>
                             @endif
 
                             @if ($this->modalData->is_package)
@@ -754,7 +758,7 @@ new #[Layout('layouts.app')] class extends Component {
             x-data="{ isDetailModalOpen: $wire.entangle('isDetailModalOpen') }"
             :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
             id="detail-modal"
-            class="absolute left-0 top-0 z-10 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30"
+            class="absolute left-0 top-0 z-20 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30"
             x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
             x-show="isDetailModalOpen"
         >

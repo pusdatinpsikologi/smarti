@@ -121,7 +121,7 @@
                             chart = new Chart(document.getElementById('barChart').getContext('2d'), {
                                 type: 'bar',
                                 data: {
-                                    labels: $wire.usersLabel,
+                                    labels: ['B2B User', 'B2C User', '{{ __('Praktisi') }}'],
                                     datasets: [
                                         {
                                             data: $wire.usersData,
@@ -283,7 +283,7 @@
             <h1 class="text-[90px] font-semibold leading-none tracking-tight text-blue-ui">
                 {{ $total_participants }}
             </h1>
-            <p class="text-sm font-medium tracking-wider">Total Peserta</p>
+            <p class="text-sm font-medium tracking-wider">{{ __('Total Peserta') }}</p>
         </div>
     </div>
     @foreach ($this->feedbackList as $item)

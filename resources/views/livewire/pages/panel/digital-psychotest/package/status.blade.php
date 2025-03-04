@@ -143,7 +143,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if ((int) $test->price === 0)
                 <blockquote class="mt-8 text-center">
-                    <h5 class="text-xl">Pembayaran Berhasil</h5>
+                    <h5 class="text-xl">{{ __('Pembayaran Berhasil') }}</h5>
                     <h6 class="text-3xl font-semibold">
                         <span>
                             @if (isset($invoice->amount))
@@ -158,7 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if ((int) $test->price > 0)
                 <blockquote class="mt-8 text-center" wire:poll="refreshPaymentStatus">
-                    <h5 class="text-xl">Pembayaran Berhasil</h5>
+                    <h5 class="text-xl">{{ __('Pembayaran Berhasil') }}</h5>
                     <h6 class="text-3xl font-semibold">
                         <span>
                             @if (isset($invoice->amount))
@@ -172,14 +172,14 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             <span class="mt-6 rounded-full bg-[#C9DBE5] px-5 py-1.5 text-center">
-                No Transaksi: {{ $invoice->transaction_code }}
+                {{ __('Nomor Transaksi') }}: {{ $invoice->transaction_code }}
             </span>
 
             <div class="mt-9 w-full max-w-2xl flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input">
                 <ul>
                     <menu class="-mt-px max-h-none border-y">
                         <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                            <p>Detail Transaksi</p>
+                            <p>{{ __('Detail Transaksi') }}</p>
                             <span class="relative ml-auto grid h-4 w-4 place-items-center font-normal text-blue-ui">
                                 <i class="absolute h-0 w-2.5 rotate-0 rounded-full border border-blue-ui"></i>
                             </span>
@@ -188,7 +188,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <ul class="space-y-5 border-y bg-slate-50 px-5 py-8 text-left">
                             <li class="flex items-center gap-x-2.5 text-base font-normal">
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">Tanggal Pembayaran</p>
+                                    <p class="text-xs font-normal">{{ __('Tanggal Pembayaran') }}</p>
                                     <strong class="text-lg font-bold">
                                         @if (isset($invoice->payment_date))
                                             {{ $this->dateService->getFormattedDates($invoice->payment_date) }}
@@ -198,7 +198,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">Waktu Transaksi</p>
+                                    <p class="text-xs font-normal">{{ __('Waktu Transaksi') }}</p>
                                     <strong class="text-lg font-bold">
                                         @if (isset($invoice->payment_date))
                                             {{ $this->getFormattedPaymentDate($this->invoice->payment_date) }}
@@ -208,7 +208,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </strong>
                                 </dd>
                                 <dd class="min-w-40 text-gray-500">
-                                    <p class="text-xs font-normal">Metode Pembayaran</p>
+                                    <p class="text-xs font-normal">{{ __('Metode Pembayaran') }}</p>
                                     <strong class="text-lg font-bold">
                                         @if (isset($invoice->payment_method))
                                             {{ $invoice->payment_method }}
@@ -227,7 +227,7 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="viewTest"
                 class="transtion-300 mt-7 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
             >
-                Lihat Tes Anda
+                {{ __('Lihat Tes Anda') }}
             </x-buttons.primary-button>
         </article>
     </blockquote>
