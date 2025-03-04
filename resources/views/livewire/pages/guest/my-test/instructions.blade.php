@@ -572,47 +572,12 @@ new #[Layout('layouts.test-base')] class extends Component {
 
 @script
     <script>
-        Livewire.hook('component.init', ({ component, cleanup }) => {
-            document.addEventListener("contextmenu", function (event) {
-                event.preventDefault();
-            });
-
-            document.addEventListener("keydown", function (event) {
-                if (
-                    event.key === "F12" ||
-                    (event.ctrlKey && event.shiftKey && (event.key === "I" || event.key === "J" || event.key === "C")) ||
-                    (event.ctrlKey && event.key === "U")
-                ) {
-                    event.preventDefault();
-                }
-            });
-        });
-
-        const videoPreview = document.getElementById('videoPreview');
-
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () {
-            history.pushState(null, null, location.href);
-            alert('Back button is disabled on this page.');
-            window.location.href = '/my-test';
-        };
+        setIntellectualPropertyProtection();
 
         if ($wire.$get('is_use_camera') === false) {
             return;
         }
-
-        let stream = null;
-        try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            videoPreview.srcObject = stream;
-        } catch (error) {
-            window.alert('Error starting recording:', error);
-        }
-
-        document.addEventListener('livewire:navigating', function () {
-            if (stream) {
-                stream.getTracks().forEach((track) => track.stop());
-            }
-        });
+        streamNoClick();
+        preventBackButton();
     </script>
 @endscript

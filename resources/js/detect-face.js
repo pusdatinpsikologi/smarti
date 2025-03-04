@@ -100,7 +100,7 @@ export default function detectFaces(measuringInstrument, isGuest) {
         await nets.tinyFaceDetector.loadFromUri('/models');
 
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
             videoPreview.srcObject = stream;
 
             videoPreview.onloadedmetadata = () => {

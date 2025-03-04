@@ -99,7 +99,6 @@ new #[Layout('layouts.test')] class extends Component {
             </figure>
             <div class="relative mt-2">
                 <div
-                    id="clock"
                     class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
                 >
                     <x-icon-timer class="h-5 w-5" />
@@ -225,7 +224,6 @@ new #[Layout('layouts.test')] class extends Component {
         const SECOND = 1;
         const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
         const Second = (initial) => initial * 1000;
-        const clock = document.getElementById('clock');
         const timer = document.getElementById('timer');
         let remainingTime = EXAMINATION_TIME;
 
