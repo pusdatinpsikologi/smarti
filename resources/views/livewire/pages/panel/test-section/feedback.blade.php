@@ -63,36 +63,36 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->technical_problem_lists = [
             (object) [
-                'id' => 1,
-                'name' => 'Aplikasi Crash atau keluar tiba-tiba',
+                'id' => 'Aplikasi crash atau keluar tiba-tiba',
+                'name' => __('Aplikasi crash atau keluar tiba-tiba'),
             ],
             (object) [
-                'id' => 2,
-                'name' => 'Layar tidak responsif (tidak bisa di-klik atau scroll)',
+                'id' => 'Layar tidak responsif (tidak bisa di-klik atau scroll',
+                'name' => __('Layar tidak responsif (tidak bisa di-klik atau scroll)'),
             ],
             (object) [
-                'id' => 3,
-                'name' => 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik',
+                'id' => 'Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik',
+                'name' => __('Waktu tes tiba-tiba berhenti atau tidak berjalan dengan baik'),
             ],
             (object) [
-                'id' => 4,
-                'name' => 'Soal atau gambar tidak muncul dengan sempurna',
+                'id' => 'Soal atau gambar tidak muncul dengan sempurna',
+                'name' => __('Soal atau gambar tidak muncul dengan sempurna'),
             ],
             (object) [
-                'id' => 5,
-                'name' => 'Kesulitan mengirim jawaban atau menyelesaikan tes',
+                'id' => 'Kesulitan mengirim jawaban atau menyelesaikan tes',
+                'name' => __('Kesulitan mengirim jawaban atau menyelesaikan tes'),
             ],
             (object) [
-                'id' => 6,
-                'name' => 'Koneksi terputus atau tidak stabil',
+                'id' => 'Koneksi terputus atau tidak stabil',
+                'name' => __('Koneksi terputus atau tidak stabil'),
             ],
             (object) [
-                'id' => 7,
-                'name' => 'Aplikasi lambat atau lemot saat membuka soal',
+                'id' => 'Aplikasi lambat saat membuka soa',
+                'name' => __('Aplikasi lambat saat membuka soal'),
             ],
             (object) [
-                'id' => 8,
-                'name' => 'Tombol atau navigasi tidak berfungsi',
+                'id' => 'Tombol atau navigasi tidak berfungsi',
+                'name' => __('Tombol atau navigasi tidak berfungsi'),
             ],
         ];
     }
@@ -112,6 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
+        dd($this->technical_problems);
         $feedback = new CreateFeedback(
             $this->rating,
             $this->isHaveTechnicalProblems,
@@ -156,10 +157,8 @@ new #[Layout('layouts.app')] class extends Component {
             ></div>
             <div class="w-full space-y-4 p-5">
                 <h3 class="text-base font-semibold text-[#1F2937]">{{ $this->test->name }}</h3>
-                <p class="text-justify text-sm tracking-tighter text-secondary-gray">
-                    {{ substr($this->test->description, 0, 100) }}
-                </p>
-                <x-text-line text="Jadwal Test" />
+                <p class="text-sm text-secondary-gray">{{ substr($this->test->description, 0, 100) }}...</p>
+                <x-text-line text="{{__('Jadwal Tes')}}" />
                 <div class="flex h-[48px] w-full items-center justify-between">
                     <div class="">
                         <div class="mb-[8px] flex">
@@ -180,16 +179,16 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
         <div class="flex-1 space-y-5">
-            <h2 class="text-lg font-semibold text-[#1F2937]">Anda Telah Mengikuti Tes Ini</h2>
+            <h2 class="text-lg font-semibold text-[#1F2937]">{{ __('Anda Telah Mengikuti Tes Ini') }}</h2>
             <p class="text-sm text-secondary-gray">
-                Beritahu kami bagaimana pengalaman Anda melakukan tes psikologi di platform SMARTI.
+                {{ __('Beritahu kami bagaimana pengalaman Anda melakukan tes psikologi di platform SMARTI') }}.
             </p>
-            <x-text-line text="Instruksi Tes" :classNames="['text' => 'text-base']" />
+            <x-text-line text="{{__('Instruksi Tes')}}" :classNames="['text' => 'text-base']" />
             <div class="flex w-full justify-between">
                 <p class="text-sm text-secondary-gray">
-                    Instruksi tes mudah dipahami dengan jelas dan
+                    {{ __('Instruksi tes mudah dipahami dengan jelas dan') }}
                     <br />
-                    membantu dalam pengerjaan tes
+                    {{ __('membantu dalam pengerjaan tes') }}
                 </p>
                 <div class="flex gap-x-1">
                     @for ($i = 1; $i <= 5; $i++)
@@ -210,12 +209,12 @@ new #[Layout('layouts.app')] class extends Component {
                     @endfor
                 </div>
             </div>
-            <x-text-line text="Gangguan Teknis" :classNames="['text' => 'text-base']" />
+            <x-text-line text="{{__('Gangguan Teknis')}}" :classNames="['text' => 'text-base']" />
             <div class="flex w-full justify-between gap-x-[15px]">
                 <p class="text-sm text-secondary-gray">
-                    Apakah Anda terkendala gangguan teknis
+                    {{ __('Apakah Anda terkendala gangguan teknis') }}
                     <br />
-                    saat mengerjakan tes ?
+                    {{ __('saat mengerjakan tes') }} ?
                 </p>
                 <div class="flex gap-2">
                     <label
@@ -232,7 +231,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="isHaveTechnicalProblems"
                         />
                         <x-icon-smile class="peer-checked:text-blue-ui" />
-                        Tidak
+                        {{ __('Tidak') }}
                     </label>
                     <label
                         for="status2"
@@ -248,7 +247,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:model.live="isHaveTechnicalProblems"
                         />
                         <x-icon-annoyed class="peer-checked:text-blue-ui" />
-                        Ya
+                        {{ __('Ya') }}
                     </label>
                 </div>
             </div>
@@ -266,7 +265,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 name="technical_problems{{ $key }}"
                                 id="technical_problems{{ $key }}"
                                 class="peer hidden"
-                                value="{{ $list->name }}"
+                                value="{{ $list->id }}"
                                 wire:model.live="technical_problems"
                             />
                             <div
@@ -281,7 +280,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <textarea
                         id="another-technical-problem"
                         class="h-[120px] rounded-lg border border-soft-grey"
-                        placeholder="Kendala Lainnya?"
+                        placeholder="{{ __('Kendala Lainnya') }}?"
                         wire:model="addition_technical_problems"
                     ></textarea>
                 </div>
@@ -295,7 +294,7 @@ new #[Layout('layouts.app')] class extends Component {
                 disabled="{{ $this->rating === 0 || $this->isHaveTechnicalProblems === null ? true : false }}"
                 wire:click="save"
             >
-                Kirim Feedback
+                {{ __('Kirim Feedback') }}
             </x-buttons.primary-button>
         </div>
     </div>
@@ -311,7 +310,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-icon-thumbs-up-green-bg />
                 <h1 class="mt-5 text-xl font-bold text-[#1F2937]">Terima Kasih</h1>
                 <p class="mt-[10px] text-center text-base font-medium text-secondary-gray">
-                    {{ __('Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang lebih baik lagi.') }}
+                    {{ __('Feedback Anda sangat membantu Kami dalam menjaga kualitas serta memberikan layananTes Psikologi yang lebih baik lagi') }}.
                 </p>
                 <button
                     class="transition-300 mt-5 h-fit rounded-md border px-3 py-2 text-[15px] font-medium text-[#1F2937] hover:bg-gray-200"
