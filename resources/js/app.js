@@ -11,9 +11,13 @@ import {
 } from 'chart.js';
 import './editor';
 import './echo';
-import * as faceapi from 'face-api.js';
+import setIntellectualPropertyProtection from './intellectual-property';
+import detectFaces from './detect-face';
+import preventBackButton from './prevent-back-button';
 
 window.JSConfetti = JSConfetti;
 window.Chart = Chart;
-window.faceapi = faceapi;
+window.setIntellectualPropertyProtection = setIntellectualPropertyProtection;
+window.detectFaces = detectFaces;
+window.preventBackButton = preventBackButton;
 Chart.register(DoughnutController, BarController, LinearScale, CategoryScale, ArcElement, BarElement, Tooltip);

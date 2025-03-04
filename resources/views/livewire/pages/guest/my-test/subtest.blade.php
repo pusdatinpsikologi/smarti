@@ -219,34 +219,16 @@ new #[Layout('layouts.guest')] class extends Component {
 
 @script
     <script>
-        Livewire.hook('component.init', ({ component, cleanup }) => {
-            document.addEventListener('contextmenu', function (event) {
-                event.preventDefault();
-            });
-
-            document.addEventListener('keydown', function (event) {
-                if (
-                    event.key === 'F12' ||
-                    (event.ctrlKey &&
-                        event.shiftKey &&
-                        (event.key === 'I' || event.key === 'J' || event.key === 'C')) ||
-                    (event.ctrlKey && event.key === 'U')
-                ) {
-                    event.preventDefault();
-                }
-            });
-        });
+        setIntellectualPropertyProtection(); // no copy paste
 
         const HOUR = 3600;
         const MINUTE = 60;
         const SECOND = 1;
         const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
         const Second = (initial) => initial * 1000;
-
-        let remainingTime = EXAMINATION_TIME;
-
         const clock = document.getElementById('clock');
         const timer = document.getElementById('timer');
+        let remainingTime = EXAMINATION_TIME;
 
         const showTimer = (time, type) => {
             const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
@@ -256,7 +238,7 @@ new #[Layout('layouts.guest')] class extends Component {
         const stopTimer = (timerInterval) => {
             if (remainingTime <= 0) {
                 clearInterval(timerInterval);
-                $wire.dispatch('times up');
+                Livewire.dispatch('times up');
             }
         };
 
@@ -270,166 +252,11 @@ new #[Layout('layouts.guest')] class extends Component {
             stopTimer(timerDisplayInterval);
         }, Second(1));
 
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () {
-            history.pushState(null, null, location.href);
-            alert('Back button is disabled on this page.');
-            window.location.href = '/my-test';
-        };
-
-        let stream = null;
-        const videoPreview = document.getElementById('videoPreview');
-
         if ($wire.$get('is_use_camera') === false) {
             return;
         }
+        detectFaces($wire.$get('subtestMeasuringInstrument'), true); // provide a warning if a participant is cheating
 
-        let hasDetectedFace = false;
-        let blinkInterval = null;
-        let stopDetection = false;
-        let blinkCount = 0;
-
-        async function detectFaces() {
-            if (stopDetection) {
-                if (blinkInterval) {
-                    clearInterval(blinkInterval);
-                    blinkInterval = null;
-                }
-                return;
-            }
-
-            const detections = await faceapi.detectAllFaces(videoPreview, new faceapi.TinyFaceDetectorOptions());
-            const dangerOverlay = document.getElementById('danger-overlayer');
-
-            if (detections.length > 0) {
-                hasDetectedFace = true;
-                if (dangerOverlay) {
-                    dangerOverlay?.classList.add('hidden');
-                }
-
-                if (blinkInterval) {
-                    clearInterval(blinkInterval);
-                    blinkInterval = null;
-                }
-            }
-
-            if (hasDetectedFace) {
-                if (!blinkInterval) {
-                    blinkInterval = setInterval(() => {
-                        if (stopDetection) {
-                            clearInterval(blinkInterval);
-                            blinkInterval = null;
-                            dangerOverlay?.classList.add('hidden');
-                            return;
-                        }
-
-                        dangerOverlay.classList.toggle('hidden');
-
-                        if (dangerOverlay.classList.contains('hidden')) {
-                            blinkCount++;
-
-                            if (blinkCount === 4) {
-                                stopDetection = true;
-                                switch ($wire.$get('subtestMeasuringInstrument')) {
-                                    case 'Reading Comprehension':
-                                        Livewire.dispatch('Interruption on Reading Comprehension');
-                                        break;
-                                    case 'Working Memory':
-                                        Livewire.dispatch('Interruption on Working Memory');
-                                        break;
-                                    case 'Quantitative':
-                                        Livewire.dispatch('Interruption on Quantitative');
-                                        break;
-                                    case 'Induction':
-                                        Livewire.dispatch('Interruption on Induction');
-                                        break;
-                                    case 'Visualization':
-                                        Livewire.dispatch('Interruption on Visualization');
-                                        break;
-                                    case 'Perceptual Speed':
-                                        Livewire.dispatch('Interruption on Perceptual Speed');
-                                        break;
-                                    case 'Most-Like Ipsative-Activity preferences':
-                                        Livewire.dispatch('Interruption on Most-Like');
-                                        break;
-                                    case 'Most-Like Ipsative-Occupation preferences':
-                                        Livewire.dispatch('Interruption on Most-Like');
-                                        break;
-                                    case 'Likert Scale Normative-Activity Preferences & Perceived Competence':
-                                        Livewire.dispatch(
-                                            'Interruption on Likert Scale Normative-Activity Preferences & Perceived Competence',
-                                        );
-                                        break;
-                                    case 'Likert Scale Normative-Occupation Preferences':
-                                        Livewire.dispatch(
-                                            'Interruption on Likert Scale Normative-Occupation Preferences',
-                                        );
-                                        break;
-                                }
-                            }
-                        }
-                    }, 600);
-                }
-            }
-
-            if (!stopDetection) {
-                requestAnimationFrame(detectFaces);
-            }
-        }
-
-        let navigationTimeout = null;
-
-        async function loadModalTinyFaceDetector() {
-            await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
-
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                videoPreview.srcObject = stream;
-
-                videoPreview.onloadedmetadata = () => {
-                    detectFaces();
-                };
-
-                Livewire.on('stream ended', () => {
-                    stream.getTracks().forEach((track) => track.stop());
-                    Livewire.dispatch('go to test results');
-                });
-
-                Livewire.on('stream ended because interruption', () => {
-                    stream.getTracks().forEach((track) => track.stop());
-                    navigationTimeout = setTimeout(() => {
-                        window.close();
-                    }, 2000);
-                });
-            } catch (error) {
-                console.error(error);
-                window.alert('Error starting recording:', error);
-            }
-        }
-
-        function cleanupFaceDetection() {
-            hasDetectedFace = false;
-            stopDetection = true;
-            blinkCount = 0;
-
-            if (blinkInterval) {
-                clearInterval(blinkInterval);
-                blinkInterval = null;
-            }
-        }
-
-        function cleanupTimeout() {
-            if (navigationTimeout) {
-                clearTimeout(navigationTimeout);
-                navigationTimeout = null;
-            }
-        }
-
-        document.addEventListener('livewire:navigating', function () {
-            cleanupFaceDetection();
-            cleanupTimeout();
-        });
-
-        loadModalTinyFaceDetector();
+        preventBackButton();
     </script>
 @endscript
