@@ -9,7 +9,6 @@ use App\Models\PurchasedTestUser;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 
 class MyTestServices
 {
@@ -704,9 +703,6 @@ class MyTestServices
 
     public function checkStartTest(string $start_time)
     {
-        Log::info('date', [
-            new DateTime('now', new DateTimeZone('Asia/Jakarta'))
-        ]);
         $test_has_not_started = new DateTime('now', new DateTimeZone('Asia/Jakarta')) < new DateTime($start_time, new DateTimeZone('Asia/Jakarta'));
         if ($test_has_not_started) {
             return true;

@@ -33,7 +33,16 @@ class CheckExpiredTestForParticipant
             $purchased_test_query->update(['status' => 'expired', 'updated_by' => $user->email]);
 
             $purchased_test_query->get()->each(function ($purchased_test) use ($user) {
-                $purchased_test->users()->updateExistingPivot($user->id, ['status' => 'expired', 'updated_by' => $user->email]);
+                $status = '';
+                if ($purchased_test->users()->wherePivot('actual_start_date', '=', null)->get()->isNotEmpty()) {
+                    $status = 'expired';
+                }
+
+                if ($purchased_test->users()->wherePivot('actual_start_date', '!=', null)->get()->isNotEmpty()) {
+                    $status = 'done';
+                }
+
+                $purchased_test->users()->updateExistingPivot($user->id, ['status' => $status, 'updated_by' => $user->email]);
             });
         }
 

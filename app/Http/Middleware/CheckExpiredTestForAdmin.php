@@ -41,7 +41,14 @@ class CheckExpiredTestForAdmin
 
                 if ($purchased_test->users()->get()->isNotEmpty()) {
                     $purchased_test->users()->each(function ($user) {
-                        $user->pivot->status = 'expired';
+                        if ($user->pivot->actual_start_date === null) {
+                            $user->pivot->status = 'expired';
+                        }
+
+                        if ($user->pivot->actual_start_date !== null) {
+                            $user->pivot->status = 'done';
+                        }
+
                         $user->pivot->updated_by = Auth::user()->email;
                         $user->pivot->save();
                     });
@@ -49,7 +56,14 @@ class CheckExpiredTestForAdmin
 
                 if ($purchased_test->participantTests()->get()->isNotEmpty()) {
                     $purchased_test->participantTests()->each(function ($guest) {
-                        $guest->pivot->status = 'expired';
+                        if ($guest->pivot->actual_start_date === null) {
+                            $guest->pivot->status = 'expired';
+                        }
+
+                        if ($guest->pivot->actual_start_date !== null) {
+                            $guest->pivot->status = 'done';
+                        }
+
                         $guest->pivot->updated_by = Auth::user()->email;
                         $guest->pivot->save();
                     });
