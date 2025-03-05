@@ -434,6 +434,38 @@ class TestPaymentService
         }
     }
 
+    public function deleteBill(string $user_name, array $bill_id)
+    {
+        try {
+            $response = Http::withBasicAuth(
+                env('BILLER_USERNAME'),
+                $this->randomizeService->getBillerPasswordHash()
+            )->post(env('BILLER_URL') . '/bill_component/delete', [
+                'update_by' => $user_name,
+                'bill_component_id' => $bill_id,
+            ]);
+
+            if ($response->successful()) {
+                return (object)[
+                    'status' => 'success',
+                    'message' => 'Invoice berhasil dihapus.',
+                    'data' => $response->json(),
+                ];
+            }
+
+            if ($response->failed()) {
+                return (object)[
+                    'status' => 'failed',
+                    'message' => 'Terjadi kesalahan saat menghapus invoice.',
+                    'data' => $response->json(),
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error('ada yang salah dari penghapusan invoice');
+            return $e->getMessage();
+        }
+    }
+
     public function checkPaymentMethod(string $bill_key, string $payment_method)
     {
         try {

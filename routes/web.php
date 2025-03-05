@@ -176,7 +176,9 @@ Route::middleware(['auth', 'language'])->group(function () {
         'monitoring/{id}/test/{testId}/feedback-readonly'
     ); // untuk admin UI.
 
-    Volt::route('payments', 'pages.panel.payments.index')->middleware('permission:view-payments')->name('payments');
+    Volt::route('payments', 'pages.panel.payments.index')
+        ->middleware(['permission:view-payments', 'test-payment'])
+        ->name('payments');
 
     Route::middleware('permission:view-vouchers')->group(function () {
         Volt::route('vouchers', 'pages.panel.vouchers.index')->name('vouchers')->middleware('permission:view-vouchers');

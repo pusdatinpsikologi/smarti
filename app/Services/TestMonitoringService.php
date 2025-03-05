@@ -76,6 +76,7 @@ class TestMonitoringService
                         $query->where('name', $participant);
                     });
             })
+            ->where('status', '!=', 'expired')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -112,6 +113,7 @@ class TestMonitoringService
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
+            ->where('status', '!=', 'expired')
             ->orderBy('created_at', 'desc')
             ->get();
 

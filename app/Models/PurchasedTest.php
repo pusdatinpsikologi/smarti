@@ -42,6 +42,7 @@ class PurchasedTest extends Model
         'subtests',
         'status',
         'created_by',
+        'updated_by'
     ];
 
     public function vouchers(): BelongsToMany

@@ -223,6 +223,19 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return $this->dateService->getFormattedTimes($start_time, $end_time);
     }
+
+    public function getPaymentStatus($item)
+    {
+        if ($item->status === 'provisioned') {
+            return __('Menunggu Pembayaran');
+        }
+        if ($item->status === 'paid' || $item->status === 'conditional payment') {
+            return __('Lunas');
+        }
+        if ($item->status === 'deleted') {
+            return __('Batal');
+        }
+    }
 };
 ?>
 
@@ -246,11 +259,12 @@ new #[Layout('layouts.app')] class extends Component {
                     "
                 >
                     <x-badge
-                        name="{{$item->status === 'paid' || $item->status === 'conditional payment' ? __('Lunas') : __('Menunggu Pembayaran')}}"
+                        name="{{$this->getPaymentStatus($item)}}"
                         @class([
                             'absolute right-2 top-2',
                             'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $item->status === 'paid' || $item->status === 'conditional payment',
                             'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $item->status === 'provisioned',
+                            'border-none bg-soft-red py-1 pl-2 pr-3 text-sm text-solid-red' => $item->status === 'deleted',
                         ])
                         isUseIcon
                     >
@@ -260,6 +274,10 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if ($item->status === 'provisioned')
                             <x-icon-hourglass class="m-auto h-4 w-4" />
+                        @endif
+
+                        @if ($item->status === 'deleted')
+                            <x-icon-cross-red class="m-auto h-4 w-4" />
                         @endif
                     </x-badge>
                 </div>
@@ -545,11 +563,12 @@ new #[Layout('layouts.app')] class extends Component {
                         </p>
                         @if ($this->modalType == 'transaction_detail')
                             <x-badge
-                                name="{{$this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment' ? __('Lunas') : __('Menunggu Pembayaran')}}"
+                                name="{{$this->getPaymentStatus($this->modalData)}}"
                                 @class([
                                     'm-auto',
                                     'border-none bg-smooth-green text-tertiary-green py-1 pl-2 pr-3 text-sm' => $this->modalData->status === 'paid' || $this->modalData->status === 'conditional payment',
                                     'border-none bg-soft-yellow py-1 pl-2 pr-3 text-sm text-medium-chocolate' => $this->modalData->status === 'provisioned',
+                                    'border-none bg-soft-red py-1 pl-2 pr-3 text-sm text-solid-red' => $item->status === 'deleted',
                                 ])
                                 isUseIcon
                             >
@@ -559,6 +578,10 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 @if ($this->modalData->status === 'provisioned')
                                     <x-icon-hourglass class="m-auto h-4 w-4" />
+                                @endif
+
+                                @if ($this->modalData->status === 'deleted')
+                                    <x-icon-cross-red class="m-auto h-4 w-4" />
                                 @endif
                             </x-badge>
                         @endif
@@ -674,13 +697,15 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </li>
                             </ul>
-                            <div class="flex w-full items-end justify-end font-bold">
-                                <button
-                                    class="transition-300 rounded-lg bg-blue-ui px-3 py-2 text-sm text-white hover:bg-slightly-dark-blue-ui"
-                                >
-                                    {{ __('Cek Status Pembayaran') }}
-                                </button>
-                            </div>
+                            @if ($this->modalData->status !== 'deleted')
+                                <div class="flex w-full items-end justify-end font-bold">
+                                    <button
+                                        class="transition-300 rounded-lg bg-blue-ui px-3 py-2 text-sm text-white hover:bg-slightly-dark-blue-ui"
+                                    >
+                                        {{ __('Cek Status Pembayaran') }}
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     @else
                         @if (! $this->modalData->is_package)

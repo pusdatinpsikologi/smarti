@@ -178,6 +178,9 @@ new #[Layout('layouts.app')] class extends Component {
         if ($status === 'conditional payment') {
             return __('Lunas Bersyarat');
         }
+        if ($status === 'deleted') {
+            return __('Batal');
+        }
     }
 
     public function updateInvoices(string $invoice_status)
@@ -277,14 +280,16 @@ new #[Layout('layouts.app')] class extends Component {
                         {{ __('Nomor Invois') }} : {{ $this->invoice->transaction_number }}
                     </span>
                 </div>
-                <x-buttons.primary-button
-                    wire:click="generateInvoice"
-                    class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-sm text-blue-ui hover:bg-blue-200"
-                >
-                    <x-icon-download class="size-5" />
+                @if ($this->invoice->status !== 'deleted')
+                    <x-buttons.primary-button
+                        wire:click="generateInvoice"
+                        class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-sm text-blue-ui hover:bg-blue-200"
+                    >
+                        <x-icon-download class="size-5" />
 
-                    {{ __('Unduh Invois') }}
-                </x-buttons.primary-button>
+                        {{ __('Unduh Invois') }}
+                    </x-buttons.primary-button>
+                @endif
             </div>
 
             <div class="flex flex-col gap-[30px]">
@@ -401,9 +406,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 </span>
                                 <span
                                     @class([
-                                        'text-sm',
-                                        'font-bold text-tertiary-red' => $this->invoice->status === 'provisioned',
-                                        'font-bold text-dark-green' => $this->invoice->status === 'paid' || $this->invoice->status === 'conditional payment',
+                                        'text-sm font-bold',
+                                        'text-tertiary-red' => $this->invoice->status === 'provisioned' || $this->invoice->status === 'deleted',
+                                        'text-dark-green' => $this->invoice->status === 'paid' || $this->invoice->status === 'conditional payment',
                                     ])
                                 >
                                     {{ $this->getInvoiceStatus($this->invoice->status) }}
@@ -473,7 +478,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                     </div>
 
-                    @if ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI')
+                    @if (($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI') && $this->invoice->status !== 'deleted')
                         @foreach ($proof_of_payments as $index => $proof)
                             <div class="flex gap-4">
                                 <label
@@ -585,7 +590,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
 
-        @if ($this->invoice->status !== 'paid' && ($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI'))
+        @if (($this->invoice->type === 'offline' || $this->invoice->payment_method === 'TRANSFER/TUNAI') && ($this->invoice->status !== 'paid' && $this->invoice->status !== 'deleted'))
             <div>
                 <x-buttons.primary-button
                     type="button"
@@ -604,7 +609,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         @endif
 
-        @if ($this->invoice->status === 'paid')
+        @if ($this->invoice->status === 'paid' || $this->invoice->status === 'deleted')
             <div>
                 <x-buttons.primary-button
                     class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"

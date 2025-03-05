@@ -49,7 +49,7 @@ class DigitalPsychotestService
             ->whereHas('users', function ($query) use ($userId) {
                 $query->where('user_id', $userId);
             })
-            ->where('start_date', '>=', new DateTime('now', new DateTimeZone('Asia/Jakarta')))
+            // ->where('start_date', '>=', new DateTime('now', new DateTimeZone('Asia/Jakarta')))
             ->orderBy('updated_at', 'desc')
             ->get();
 

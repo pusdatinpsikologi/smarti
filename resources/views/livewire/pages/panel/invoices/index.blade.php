@@ -161,25 +161,20 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function getInvoiceStatus($invoice)
     {
-        if (
-            ($invoice->type === 'online' && $invoice->status === 'provisioned') ||
-            ($invoice->type === 'offline' && $invoice->status === 'provisioned')
-        ) {
+        if ($invoice->status === 'provisioned') {
             return __('Belum Lunas');
         }
 
-        if (
-            ($invoice->type === 'online' && $invoice->status === 'paid') ||
-            ($invoice->type === 'offline' && $invoice->status === 'paid')
-        ) {
+        if ($invoice->status === 'paid') {
             return __('Lunas');
         }
 
-        if (
-            ($invoice->type === 'online' && $invoice->status === 'conditional payment') ||
-            ($invoice->type === 'offline' && $invoice->status === 'conditional payment')
-        ) {
+        if ($invoice->status === 'conditional payment') {
             return __('Lunas Bersyarat');
+        }
+
+        if ($invoice->status === 'deleted') {
+            return __('Batal');
         }
     }
 
@@ -188,6 +183,21 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->currentPage = $page;
         $this->invoices = $this->invoiceService->getAllInvoices($this->currentPage, $this->itemsPerPage);
+    }
+
+    public function setBackgroundColorRow($invoice)
+    {
+        if ($invoice->status === 'deleted') {
+            return 'hover:bg-soft-red';
+        }
+
+        if ($invoice->status === 'paid') {
+            return 'hover:bg-smooth-green';
+        }
+
+        if ($invoice->status === 'provisioned') {
+            return 'hover:bg-soft-yellow';
+        }
     }
 };
 ?>
@@ -273,7 +283,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <tr
                                     wire:key="{{ $invoice->id }}"
                                     wire:click="gotoInvoiceDetailPage('{{ $invoice->id }}')"
-                                    class="{{ $invoice->status === 'provisioned' ? 'hover:bg-light-yellow' : 'hover:bg-smooth-green' }} transition-300 cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
+                                    class="{{ $this->setBackgroundColorRow($invoice) }} transition-300 cursor-pointer border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white"
                                 >
                                     <td class="px-4 py-4">
                                         {{ $invoice->transaction_number }}
@@ -307,6 +317,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 'w-[150px] rounded-[40px] border px-4 py-1 text-center',
                                                 'border-yellow-ui bg-[#FFF9D1]' => $invoice->status === 'provisioned',
                                                 'border-tertiary-green bg-smooth-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
+                                                'border-solid-red bg-soft-red' => $invoice->status === 'deleted',
                                             ])
                                         >
                                             <span
@@ -314,6 +325,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                     'text-sm',
                                                     'text-[#9E8C14]' => $invoice->status === 'provisioned',
                                                     'text-tertiary-green' => $invoice->status === 'paid' || $invoice->status === 'conditional payment',
+                                                    'text-solid-red' => $invoice->status === 'deleted',
                                                 ])
                                             >
                                                 {{ $this->getInvoiceStatus($invoice) }}
