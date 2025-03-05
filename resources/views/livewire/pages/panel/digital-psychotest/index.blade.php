@@ -114,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div class="flex h-full w-full flex-col gap-[30px] pl-8">
+<div class="flex h-full w-full flex-col gap-5 pl-8">
     <div>
         <h2 class="py-8 font-quicksand text-3xl font-bold">
             {{ __('Psikotes Digital') }}

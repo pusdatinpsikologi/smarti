@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\PackageTestUser;
 use App\Models\ScheduledTest;
 use App\Models\ScheduledTestUser;
+use DateTime;
+use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
 
 class DigitalPsychotestService
@@ -47,6 +49,7 @@ class DigitalPsychotestService
             ->whereHas('users', function ($query) use ($userId) {
                 $query->where('user_id', $userId);
             })
+            ->where('start_date', '>=', new DateTime('now', new DateTimeZone('Asia/Jakarta')))
             ->orderBy('updated_at', 'desc')
             ->get();
 
