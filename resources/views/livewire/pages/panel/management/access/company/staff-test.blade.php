@@ -205,18 +205,22 @@ new #[Layout('layouts.app')] class extends Component {
                 <table class="min-w-full max-w-full text-[15px] font-medium">
                     <x-tables.table-header>
                         <th class="w-[90px] max-w-[90px] py-4 pl-5 text-start font-medium text-secondary-gray">
-                            No Ujian
+                            {{ __('No Ujian') }}
                         </th>
                         <th class="w-[100px] max-w-[100px] py-4 pl-5 text-start font-medium text-secondary-gray">
-                            Kode Tes
+                            {{ __('Kode Tes') }}
                         </th>
                         <th class="w-[150px] max-w-[150px] py-4 pl-5 text-start font-medium text-secondary-gray">
-                            Nama Tes
+                            {{ __('Nama Tes') }}
                         </th>
-                        <th class="w-[90px] max-w-[90px] text-start font-medium text-secondary-gray">Status Tes</th>
-                        <th class="w-[100px] max-w-[100px] pl-4 text-start font-medium text-secondary-gray">Jadwal</th>
+                        <th class="w-[90px] max-w-[90px] text-start font-medium text-secondary-gray">
+                            {{ __('Status Tes') }}
+                        </th>
                         <th class="w-[100px] max-w-[100px] pl-4 text-start font-medium text-secondary-gray">
-                            Waktu Tes
+                            {{ __('Jadwal') }}
+                        </th>
+                        <th class="w-[100px] max-w-[100px] pl-4 text-start font-medium text-secondary-gray">
+                            {{ __('Waktu Tes') }}
                         </th>
                     </x-tables.table-header>
 
@@ -233,9 +237,9 @@ new #[Layout('layouts.app')] class extends Component {
                                 <td
                                     @class([
                                         'w-[90px] max-w-[90px]',
-                                        'text-[#14B8A6]' => $test->status == 'Aktif',
-                                        'text-medium-red' => $test->status == 'Kadaluarsa',
-                                        'text-blue-ui' => $test->status == 'Selesai',
+                                        'text-[#14B8A6]' => $test->status == __('Aktif'),
+                                        'text-medium-red' => $test->status == __('Kadaluarsa'),
+                                        'text-blue-ui' => $test->status == __('Selesai'),
                                     ])
                                 >
                                     {{ $test->status }}
@@ -253,7 +257,9 @@ new #[Layout('layouts.app')] class extends Component {
 
                         @if (empty($this->purchased_test->lists))
                             <tr>
-                                <td colspan="6" class="py-4 text-center text-black-ui">Tes tidak ditemukan.</td>
+                                <td colspan="6" class="py-4 text-center text-black-ui">
+                                    {{ __('Tes tidak ditemukan') }}
+                                </td>
                             </tr>
                         @endif
                     </x-tables.table-body>

@@ -347,15 +347,15 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if ($test->price > 0)
                 <div class="flex flex-col gap-2">
-                    <p class="text-base font-medium">Pilih Pembayaran</p>
+                    <p class="text-base font-medium">{{ __('Pilih Pembayaran') }}</p>
                     <div class="flex gap-4">
                         <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
                             @if ($selected_merchant == null)
-                                <span class="text-secondary-gray">Belum dipilih</span>
+                                <span class="text-secondary-gray">{{ __('Belum dipilih') }}</span>
                             @endif
 
                             @if ($selected_merchant != null)
-                                <span>Akun Virtual - {{ $selected_merchant }}</span>
+                                <span>{{ __('Akun Virtual') }} - {{ $selected_merchant }}</span>
                             @endif
                         </div>
                         <div class="m-auto flex items-center justify-center">
@@ -363,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:click="choosePaymentMethod"
                                 class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                             >
-                                Pilih Metode
+                                {{ __('Pilih Metode') }}
                             </x-buttons.primary-button>
                         </div>
                     </div>
@@ -413,7 +413,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </figure>
 
                     <dl class="flex flex-col gap-y-4 p-5">
-                        <dt class="font-semibold">Subtest</dt>
+                        <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
                         <ul class="flex flex-col">
                             @foreach ($this->scheduled_test->subtests as $key => $subtest)
@@ -428,9 +428,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </ul>
 
                         <div class="flex flex-col gap-2">
-                            <dt class="font-semibold">Total Waktu</dt>
+                            <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
 
-                            <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                            <dd class="text-sm">{{ $scheduled_test->duration }} {{ __('Menit') }}</dd>
                         </div>
                     </dl>
                 </div>

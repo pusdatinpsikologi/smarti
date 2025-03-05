@@ -318,15 +318,15 @@ class TestMonitoringService
         $test_status = $purchased_test->users->where('id', $user_metadata->id)->first()->pivot->status;
 
         if ($test_status == 'done') {
-            return 'Selesai';
+            return __('Selesai');
         }
 
         if ($test_status == 'available' || $test_status == 'available on condition') {
-            return 'Aktif';
+            return __('Aktif');
         }
 
         if ($test_status == 'expired') {
-            return 'Kadaluarsa';
+            return __('Kadaluarsa');
         }
     }
 
@@ -334,15 +334,15 @@ class TestMonitoringService
     {
         $test_status = $purchased_test->participantTests->where('id', $guest_metadata->id)->first()->pivot->status;
         if ($test_status == 'done') {
-            return 'Selesai';
+            return __('Selesai');
         }
 
         if ($test_status == 'available' || $test_status == 'available on condition') {
-            return 'Aktif';
+            return __('Aktif');
         }
 
         if ($test_status == 'expired') {
-            return 'Kadaluarsa';
+            return __('Kadaluarsa');
         }
     }
 

@@ -82,15 +82,15 @@ class VoucherService
     public function getTestStatus($user)
     {
         if ($user->pivot->status == 'done') {
-            return 'Selesai';
+            return __('Selesai');
         }
 
         if ($user->pivot->status == 'available' || $user->pivot->status == 'available on condition') {
-            return 'Aktif';
+            return __('Aktif');
         }
 
         if ($user->pivot->status == 'expired') {
-            return 'Kadaluarsa';
+            return __('Kadaluarsa');
         }
     }
 

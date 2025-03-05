@@ -242,7 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="space-y-2">
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
-                            Kode Tes : {{ $purchased_test->code }}
+                            {{ __('Kode Tes') }} : {{ $purchased_test->code }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-users />

@@ -142,7 +142,9 @@ new #[Layout('layouts.app')] class extends Component {
                         <h1 class="text-base font-semibold">
                             {{ $test->name }}
                         </h1>
-                        <p class="text-sm font-normal text-secondary-gray">Kode Tes : {{ $test->code }}</p>
+                        <p class="text-sm font-normal text-secondary-gray">
+                            {{ __('Kode Tes') }} : {{ $test->code }}
+                        </p>
                     </div>
                     <div>
                         <x-bookmark-svg
@@ -154,7 +156,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
                 <div class="flex w-full items-center gap-x-4">
-                    <p class="text-xs font-normal">Subtes</p>
+                    <p class="text-xs font-normal">{{ __('Subtes') }}</p>
                     <hr class="h-[1px] w-full bg-soft-grey" />
                 </div>
 

@@ -115,7 +115,7 @@
                                 {{ $invoice_data['purchased_test_item'][0]->name }}
                             </p>
                             <p style="margin: 0; font-size: 12px">
-                                Kode Tes: {{ $invoice_data['purchased_test_item'][0]->code }}
+                                {{ __('Kode Tes') }}: {{ $invoice_data['purchased_test_item'][0]->code }}
                             </p>
                         </td>
                         <td style="font-size: 14px">{{ $invoice_data['purchased_test_item'][0]->quantity }}</td>

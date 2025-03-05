@@ -131,7 +131,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <ul class="space-y-2">
                                 <li class="flex items-center gap-x-2 text-sm">
                                     <x-icon-file-check-2 />
-                                    Kode Tes : {{ $test->code }}
+                                    {{ __('Kode Tes') }} : {{ $test->code }}
                                 </li>
                             </ul>
                         </div>
@@ -151,11 +151,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 </li>
                                 <li class="flex items-center gap-x-2">
                                     <x-icon-clock-5 />
-                                    Mulai: {{ $this->dateService->getFormattedSingleTimes($test->actual_start_time) }}
+                                    {{ __('Mulai Tes') }}:
+                                    {{ $this->dateService->getFormattedSingleTimes($test->actual_start_time) }}
                                 </li>
                                 <li class="flex items-center gap-x-2">
                                     <x-icon-clock-5 />
-                                    Selesai: {{ $this->dateService->getFormattedSingleTimes($test->actual_end_time) }}
+                                    {{ __('Selesai Tes') }}:
+                                    {{ $this->dateService->getFormattedSingleTimes($test->actual_end_time) }}
                                 </li>
                             </ul>
                         </div>
@@ -184,7 +186,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 wire:click="goToFeedbackPage"
                             >
                                 <x-icon-subtitles class="h-5 w-5" />
-                                {{ $test->feedback_id === null ? __('Belum Ada Tanggapan ') : __('Lihat Tanggapan') }}
+                                {{ $test->feedback_id === null ? __('Belum Ada Tanggapan') : __('Lihat Tanggapan') }}
                             </x-buttons.primary-button>
                         </div>
                     </li>
@@ -210,7 +212,7 @@ new #[Layout('layouts.app')] class extends Component {
     </section>
     <div class="flex w-full flex-1 gap-4">
         <div class="flex flex-col gap-y-4">
-            <p class="text-base font-semibold">Subtest</p>
+            <p class="text-base font-semibold">{{ __('Subtes') }}</p>
             <div class="px-2">
                 <ul class="space-y-2">
                     @foreach ($this->test->list_of_subtest as $item)
@@ -221,13 +223,13 @@ new #[Layout('layouts.app')] class extends Component {
                     @endforeach
                 </ul>
             </div>
-            <p class="text-base">
-                Jumlah Soal:
-                <span class="font-semibold">{{ $this->test->total_question }} Soal</span>
+            <p class="text-sm">
+                {{ __('Jumlah Soal') }}:
+                <span class="font-semibold">{{ $this->test->total_question }} {{ __('Soal') }}</span>
             </p>
-            <p class="text-base">
-                Total Waktu:
-                <span class="font-semibold">{{ $this->test->duration }} menit</span>
+            <p class="text-sm">
+                {{ __('Total Waktu') }}:
+                <span class="font-semibold">{{ $this->test->duration }} {{ __('Menit') }}</span>
             </p>
         </div>
 
@@ -236,10 +238,9 @@ new #[Layout('layouts.app')] class extends Component {
                 <div
                     class="flex w-full flex-col items-center justify-center gap-y-4 rounded-[20px] border border-soft-grey bg-white text-black-ui"
                 >
-                    <p class="text-2xl">Nilai Tes tidak tersedia</p>
+                    <p class="text-2xl">{{ __('Nilai Tes tidak tersedia') }}</p>
                     <p class="w-[371px] max-w-[371px] text-center text-secondary-gray">
-                        Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan
-                        penilaiannya.
+                        {{ __('Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan penilaiannya') }}
                     </p>
                 </div>
             @endif
@@ -325,13 +326,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->UIAdmin)
             <div class="my-3 flex items-center gap-x-4">
-                <h4 class="text-nowrap text-lg font-medium">Definisikan Laporan Tes</h4>
+                <h4 class="text-nowrap text-lg font-medium">{{ __('Definisikan Laporan Tes') }}</h4>
                 <hr class="w-full" />
             </div>
 
             <div class="flex flex-col gap-y-2">
                 <p class="text-sm text-black-ui">
-                    Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini
+                    {{ __('Laporan tes dari hasil analisa dapat dituliskan pada kolom dibawah ini') }}
                 </p>
                 <x-tiptap-editor wire:model="content"></x-tiptap-editor>
             </div>
@@ -342,7 +343,7 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="updateInterpretation"
                     class="transition-300 mr-[10px] w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    {{ __('Update Hasil Tes') }}
+                    {{ __('Ubah Hasil Tes') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
                     type="button"

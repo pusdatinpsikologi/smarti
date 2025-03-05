@@ -227,7 +227,9 @@ new #[Layout('layouts.app')] class extends Component {
                         <h1 class="text-base font-semibold">
                             {{ $test->name }}
                         </h1>
-                        <p class="text-sm font-normal text-secondary-gray">Kode Tes : {{ $test->code }}</p>
+                        <p class="text-sm font-normal text-secondary-gray">
+                            {{ __('Kode Tes') }} : {{ $test->code }}
+                        </p>
                     </div>
                     <div>
                         <x-bookmark-svg
@@ -327,7 +329,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div>
                         <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
-                        <dd class="text-sm">{{ $test->duration }} menit</dd>
+                        <dd class="text-sm">{{ $test->duration }} {{ __('Menit') }}</dd>
                     </div>
                 </dl>
             </div>
@@ -422,15 +424,15 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($test->price_category === 'paid')
             <div class="flex flex-col gap-2">
-                <p class="text-base font-medium">Pilih Pembayaran</p>
+                <p class="text-base font-medium">{{ __('Pilih Pembayaran') }}</p>
                 <div class="flex gap-4">
                     <div class="flex-1 rounded-md border bg-white px-4 py-3.5 shadow-text-input">
                         @if ($selected_merchant == null)
-                            <span class="text-secondary-gray">Belum dipilih</span>
+                            <span class="text-secondary-gray">{{ __('Belum dipilih') }}</span>
                         @endif
 
                         @if ($selected_merchant != null)
-                            <span>Akun Virtual - {{ $selected_merchant }}</span>
+                            <span>{{ __('Akun Virtual') }} - {{ $selected_merchant }}</span>
                         @endif
                     </div>
                     <div class="m-auto flex items-center justify-center">
@@ -438,7 +440,7 @@ new #[Layout('layouts.app')] class extends Component {
                             wire:click="choosePaymentMethod"
                             class="h-fit w-fit rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
                         >
-                            Pilih Metode
+                            {{ __('Pilih Metode') }}
                         </x-buttons.primary-button>
                     </div>
                 </div>

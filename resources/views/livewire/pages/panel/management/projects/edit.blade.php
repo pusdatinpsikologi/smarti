@@ -1726,15 +1726,15 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     <div class="flex w-[287px] justify-between">
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Total Soal</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Total Soal') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $test->total_questions }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Durasi</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $test->duration }} Menit
+                                                {{ $test->duration }} {{ __('Menit') }}
                                             </p>
                                         </div>
                                     </div>

@@ -1259,11 +1259,11 @@ new #[Layout('layouts.app')] class extends Component {
                             <p>{{ substr($this->selectedTest->desc, 0, 100) }}</p>
                         </div>
                         <div class="mr-[100px] text-sm text-secondary-gray">
-                            <p>Jumlah Soal</p>
+                            <p>{{ __('Jumlah Soal') }}</p>
                             <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->totalQuestion }}</p>
                         </div>
                         <div class="text-sm text-secondary-gray">
-                            <p>Durasi</p>
+                            <p>{{ __('Durasi') }}</p>
                             <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
                         </div>
                     </div>
@@ -1392,7 +1392,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if (! empty($this->list_of_scheduled_test))
                     <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
                         <div class="h-[1px] w-full bg-[#1982D2]"></div>
-                        <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">Daftar Tes</p>
+                        <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">{{ __('Daftar Tes') }}</p>
                         <div class="h-[1px] w-full bg-[#1982D2]"></div>
                     </div>
 
@@ -1414,13 +1414,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="flex w-full gap-x-[30px]">
                                     <div class="flex-1">
                                         <div class="mb-5">
-                                            <p class="text-xs text-secondary-gray">Tanggal</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Tanggal') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Waktu Pengerjaan</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Waktu Pengerjaan') }}</p>
                                             <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
                                                 {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
                                             </p>
@@ -1428,15 +1428,17 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     <div class="flex-1">
                                         <div class="mb-5">
-                                            <p class="text-xs text-secondary-gray">Jumlah Soal</p>
+                                            <p class="w-28 truncate text-xs text-secondary-gray">
+                                                {{ __('Jumlah Soal') }}
+                                            </p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $scheduled_test->totalQuestion }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Durasi</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Soal') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $scheduled_test->duration }} Menit
+                                                {{ $scheduled_test->duration }} {{ __('Menit') }}
                                             </p>
                                         </div>
                                     </div>
@@ -1600,15 +1602,15 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                     <div class="flex w-[287px] justify-between">
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Total Soal</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Total Soal') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $test->total_questions }}
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">Durasi</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $test->duration }} Menit
+                                                {{ $test->duration }} {{ __('Menit') }}
                                             </p>
                                         </div>
                                     </div>
@@ -1625,7 +1627,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @endforeach
                     </div>
                 @else
-                    <p class="pl-[30px]">Tidak ada tes</p>
+                    <p class="pl-[30px]">{{ __('Tidak ada tes') }}</p>
                 @endif
             </div>
         </div>

@@ -1257,7 +1257,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <x-buttons.primary-button
                         class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                     >
-                        {{ __('Perbaharui Data') }}
+                        {{ __('Ubah Data') }}
                     </x-buttons.primary-button>
                 </div>
 

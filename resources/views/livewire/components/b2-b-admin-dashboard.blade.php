@@ -300,7 +300,7 @@
                                 {{ $this->latest_payment_transaction->name }}
                             </h1>
                             <p class="text-xs font-normal text-secondary-gray">
-                                Kode Tes: {{ $this->latest_payment_transaction->code }}
+                                {{ __('Kode Tes') }}: {{ $this->latest_payment_transaction->code }}
                             </p>
                         </div>
                         <div class="flex w-full items-center gap-x-4">
