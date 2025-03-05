@@ -24,7 +24,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             ])
         ) {
             throw ValidationException::withMessages([
-                'password' => __('auth.password'),
+                'password' => 'Password tidak sesuai',
             ]);
         }
 
@@ -36,7 +36,7 @@ new #[Layout('layouts.authentication')] class extends Component {
 
 <div>
     <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+        {{-- {{ __('This is a secure area of the application. Please confirm your password before continuing.') }} --}}
     </div>
 
     <form wire:submit="confirmPassword">

@@ -39,12 +39,12 @@ class LoginForm extends Form
 
             if (!$userExists) {
                 throw ValidationException::withMessages([
-                    'form.email' => trans('auth.failed'),
+                    'form.email' => 'Email tidak tersedia silahkan lakukan daftar akun',
                 ]);
             }
 
             throw ValidationException::withMessages([
-                'form.password' => trans('auth.password'),
+                'form.password' => 'Password tidak sesuai',
             ]);
         }
 
