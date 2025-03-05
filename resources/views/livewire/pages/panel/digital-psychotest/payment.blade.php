@@ -94,7 +94,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Proses Bayar</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">{{ __('Proses Bayar') }}</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -115,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Proses Bayar</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Proses Bayar') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -242,8 +242,8 @@ new #[Layout('layouts.app')] class extends Component {
                     </ul>
 
                     <div>
-                        <dt class="font-semibold">Total Waktu</dt>
-                        <dd>± {{ $test->duration }} menit</dd>
+                        <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
+                        <dd>± {{ $test->duration }} {{ __('Menit') }}</dd>
                     </div>
                 </dl>
             </div>
@@ -291,7 +291,7 @@ new #[Layout('layouts.app')] class extends Component {
     <article class="h-fit flex-1 overflow-hidden rounded-xl border bg-white shadow-text-input">
         <p class="w-full text-center font-quicksand text-2xl font-medium">
             <br />
-            <span>Mohon Lakukan Pembayaran Sebelum:</span>
+            <span>{{ __('Mohon Lakukan Pembayaran Sebelum') }}:</span>
             <br />
             <time class="text-3xl font-bold text-blue-ui" id="duedate-counter"></time>
         </p>
@@ -302,7 +302,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="-mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                    <p>Detail Transaksi</p>
+                    <p>{{ __('Detail Transaksi') }}</p>
 
                     <span
                         class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
@@ -332,7 +332,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
                         <li class="flex items-center gap-x-2.5 text-base font-normal">
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Total Harga</p>
+                                <p class="text-xs font-normal">{{ __('Total Harga') }}</p>
                                 <strong class="text-lg font-bold">
                                     <span>
                                         @currency($invoice->amount)
@@ -340,17 +340,17 @@ new #[Layout('layouts.app')] class extends Component {
                                 </strong>
                             </dd>
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Nomor Transaksi</p>
+                                <p class="text-xs font-normal">{{ __('Nomor Transaksi') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->transaction_code }}</strong>
                             </dd>
                         </li>
                         <li class="flex items-center gap-x-2.5 text-base font-normal">
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Metode Pembayaran</p>
+                                <p class="text-xs font-normal">{{ __('Metode Pembayaran') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->payment_method }}</strong>
                             </dd>
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Akun Virtual</p>
+                                <p class="text-xs font-normal">{{ __('Akun Virtual') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->virtual_account_number }}</strong>
                             </dd>
                         </li>
@@ -363,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                    <p>Cara Bayar</p>
+                    <p>{{ __('Cara Bayar') }}</p>
 
                     <span
                         class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
@@ -394,7 +394,7 @@ new #[Layout('layouts.app')] class extends Component {
                         wire:click.prevent="checkPaymentProcedures"
                         class="transition-300 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
                     >
-                        Cek Cara Bayar
+                        {{ __('Cek Cara Bayar') }}
                     </x-buttons.primary-button>
                 </div>
             </menu>
@@ -405,7 +405,7 @@ new #[Layout('layouts.app')] class extends Component {
                 wire:click="checkPayment"
                 class="transition-300 bg-blue-ui px-4 py-3.5 text-sm text-white hover:bg-slightly-dark-blue-ui"
             >
-                Cek Status Pembayaran
+                {{ __('Cek Status Pembayaran') }}
             </x-buttons.primary-button>
         </div>
     </article>

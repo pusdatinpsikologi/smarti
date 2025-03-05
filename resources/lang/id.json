@@ -519,5 +519,7 @@
     "Enter the amount of payment according to the nominal that has been specified": "Masukan jumlah pembayaran sesuai nominal yang telah ditentukan",
     "Make a confirmation by sending a transfer receipt to [Admin SMARTI UI] with the WA number": "Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor WA",
     "[Admin SMARTI UI] will first check and verify": "[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu",
-    "You will receive a notification from [Admin SMARTI UI] about the payment status": "Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran"
+    "You will receive a notification from [Admin SMARTI UI] about the payment status": "Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran",
+    "Please make payment before": "Mohon Lakukan Pembayaran Sebelum",
+    "Check How to Pay": "Cek Cara Bayar"
 }

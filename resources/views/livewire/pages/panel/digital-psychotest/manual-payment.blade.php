@@ -399,15 +399,18 @@ new #[Layout('layouts.app')] class extends Component {
                     </p>
                     <ol class="ml-5 list-decimal space-y-2 text-sm text-secondary-gray">
                         <li>
-                            {{ __('Lakukan Transfer ke Bank BNI dengan Nomor Rekening [xxxxxxxx] a/n. [xxxxxxxx]') }}
+                            {{ __('Lakukan Transfer ke Bank BNI dengan Nomor Rekening [xxxxxxxx] a/n. [xxxxxxxx]') }}.
                         </li>
-                        <li>{{ __('Masukan jumlah pembayaran sesuai nominal yang telah ditentukan') }}</li>
+                        <li>{{ __('Masukan jumlah pembayaran sesuai nominal yang telah ditentukan') }}.</li>
                         <li>
-                            {{ __('Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor WA') }}.
+                            {{ __('Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor WA') }}
+                            [xxxxxxxx].
                         </li>
-                        <li>{{ __('[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu') }}</li>
                         <li>
-                            {{ __('Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran') }}
+                            {{ __('[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu') }}.
+                        </li>
+                        <li>
+                            {{ __('Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran') }}.
                         </li>
                     </ol>
                 </div>

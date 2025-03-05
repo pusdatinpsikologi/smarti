@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
     <blockquote class="w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
-        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">Proses Bayar</h2>
+        <h2 class="leading mt-3 font-quicksand text-3xl font-bold text-black-ui">{{ __('Proses Bayar') }}</h2>
 
         <menu class="flex flex-row items-center justify-center gap-0">
             <li class="group w-40 text-center">
@@ -139,7 +139,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </span>
                     <hr class="w-full border-blue-ui group-first:first:invisible group-last:last:invisible" />
                 </div>
-                <p class="mt-2 text-sm font-normal text-gray-800">Proses Bayar</p>
+                <p class="mt-2 text-sm font-normal text-gray-800">{{ __('Proses Bayar') }}</p>
             </li>
             <li class="group w-40 text-center">
                 <div class="flex w-full flex-row items-center">
@@ -179,7 +179,7 @@ new #[Layout('layouts.app')] class extends Component {
                 {!! $test->description !!}
             </dt>
             <div class="flex w-full items-center gap-x-4">
-                <dt class="whitespace-nowrap text-sm font-normal">Jenis Tes</dt>
+                <dt class="whitespace-nowrap text-sm font-normal">{{ __('Jenis Tes') }}</dt>
                 <hr class="h-[1px] w-full bg-soft-grey" />
             </div>
 
@@ -207,8 +207,8 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
 
             <div>
-                <dt class="font-semibold">Total Waktu</dt>
-                <dd>± {{ $test->total_duration }} menit</dd>
+                <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
+                <dd>± {{ $test->total_duration }} {{ __('Menit') }}</dd>
             </div>
         </dl>
     </article>
@@ -236,7 +236,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </figure>
 
                     <dl class="flex flex-col gap-y-4 p-5">
-                        <dt class="font-semibold">Subtest</dt>
+                        <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
                         <ul class="flex flex-col">
                             @foreach ($this->scheduled_test->subtests as $key => $subtest)
@@ -251,9 +251,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </ul>
 
                         <div class="flex flex-col gap-2">
-                            <dt class="font-semibold">Total Waktu</dt>
+                            <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
 
-                            <dd class="text-sm">{{ $scheduled_test->duration }} menit</dd>
+                            <dd class="text-sm">{{ $scheduled_test->duration }} {{ __('Menit') }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -307,7 +307,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="-mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                    <p>Detail Transaksi</p>
+                    <p>{{ __('Detail Transaksi') }}</p>
 
                     <span
                         class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
@@ -337,7 +337,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <ul class="-mt-[2px] space-y-5 border-t bg-slate-50 px-5 py-8">
                         <li class="flex items-center gap-x-4 text-base font-normal">
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Total Harga</p>
+                                <p class="text-xs font-normal">{{ __('Total Harga') }}</p>
                                 <strong class="text-lg font-bold">
                                     <span>
                                         @currency($invoice->amount)
@@ -345,17 +345,17 @@ new #[Layout('layouts.app')] class extends Component {
                                 </strong>
                             </dd>
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Nomor Transaksi</p>
+                                <p class="text-xs font-normal">{{ __('Nomor Transaksi') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->transaction_code }}</strong>
                             </dd>
                         </li>
                         <li class="flex items-center gap-x-4 text-base font-normal">
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Metode Pembayaran</p>
+                                <p class="text-xs font-normal">{{ __('Metode Pembayaran') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->payment_method }}</strong>
                             </dd>
                             <dd class="min-w-40 text-gray-500">
-                                <p class="text-xs font-normal">Akun Virtual</p>
+                                <p class="text-xs font-normal">{{ __('Akun Virtual') }}</p>
                                 <strong class="text-lg font-bold">{{ $invoice->virtual_account_number }}</strong>
                             </dd>
                         </li>
@@ -368,7 +368,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="relative -mt-px max-h-14 overflow-y-hidden border-y transition-[max-height] duration-700 ease-in-out"
             >
                 <dt class="flex w-full items-center text-nowrap px-5 py-4 text-base font-semibold">
-                    <p>Cara Bayar</p>
+                    <p>{{ __('Cara Bayar') }}</p>
 
                     <span
                         class="relative ml-auto grid h-4 w-4 cursor-pointer place-items-center font-normal text-blue-ui"
@@ -396,17 +396,23 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="-mt-[2px] border-t bg-slate-50 px-5 py-8">
                     <p class="mb-4 text-[15px] text-secondary-gray">
-                        Langkah-langkah pembayaran Tunai melalui Transfer:
+                        {{ __('Langkah-langkah pembayaran Tunai melalui Transfer') }}:
                     </p>
                     <ol class="ml-5 list-decimal space-y-2 text-[15px] text-secondary-gray">
-                        <li>Lakukan Transfer ke Bank BNI dengan Nomor Rekening [xxxxxxxx] a/n. [xxxxxxxx].</li>
-                        <li>Masukan jumlah pembayaran sesuai nominal yang telah ditentukan.</li>
                         <li>
-                            Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor
-                            WA [xxxxxxxxx].
+                            {{ __('Lakukan Transfer ke Bank BNI dengan Nomor Rekening [xxxxxxxx] a/n. [xxxxxxxx]') }}.
                         </li>
-                        <li>[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu.</li>
-                        <li>Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran.</li>
+                        <li>{{ __('Masukan jumlah pembayaran sesuai nominal yang telah ditentukan') }}.</li>
+                        <li>
+                            {{ __('Lakukan konfirmasi dengan mengirimkan bukti transfer kepada [Admin SMARTI UI] dengan nomor WA') }}
+                            [xxxxxxxx].
+                        </li>
+                        <li>
+                            {{ __('[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu') }}.
+                        </li>
+                        <li>
+                            {{ __('Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran') }}.
+                        </li>
                     </ol>
                 </div>
             </menu>

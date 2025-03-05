@@ -218,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </figure>
 
                     <dl class="flex flex-col gap-y-4 p-5">
-                        <dt class="font-semibold">Subtest</dt>
+                        <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
                         <ul class="flex flex-col">
                             @foreach ($this->scheduled_test->subtests as $key => $subtest)
@@ -233,9 +233,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </ul>
 
                         <div class="flex flex-col gap-2">
-                            <dt class="font-semibold">Total Waktu</dt>
+                            <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
 
-                            <dd class="text-sm">{{ $this->scheduled_test->duration }} menit</dd>
+                            <dd class="text-sm">{{ $this->scheduled_test->duration }} {{ __('Menit') }}</dd>
                         </div>
                     </dl>
                 </div>
