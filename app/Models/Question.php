@@ -20,7 +20,7 @@ class Question extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section', 'settings'];
+    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section', 'settings', 'type'];
 
     protected function level(): Attribute
     {
@@ -52,10 +52,10 @@ class Question extends Model
 
         $items =
             isset($choices['items']) && is_array($choices['items'])
-                ? array_map(function ($item) {
-                    return (object) $item;
-                }, $choices['items'])
-                : [];
+            ? array_map(function ($item) {
+                return (object) $item;
+            }, $choices['items'])
+            : [];
 
         return (object) [
             'items' => $items,

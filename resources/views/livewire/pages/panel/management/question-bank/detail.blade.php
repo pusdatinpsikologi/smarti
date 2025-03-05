@@ -182,7 +182,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">{{ __('Tipe Soal') }}</p>
             <p class="text-sm font-semibold">
-                {{ $this->question->type == '' ? 'Belum Tersedia' : $this->question->type }}
+                {{ $this->question->type }}
             </p>
         </div>
         <div class="flex flex-col gap-y-1">

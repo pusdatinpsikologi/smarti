@@ -61,7 +61,7 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'description' => $this->getQuestionDescription($question),
-                    'type' => $question->questionCategories->type ?? null,
+                    'type' => $question->questionCategories->type ?? $question->type,
                     'level' => $question->level,
                 ]
             )
@@ -337,6 +337,7 @@ class QuestionServices
             'attachment' => $formData->attachment,
             'choices' => $choices,
             'section' => '',
+            'type' => 'Pilihan Ganda'
         ]);
 
         return $new_multiple_choice_question;
@@ -429,7 +430,7 @@ class QuestionServices
         ]);
 
         foreach ($formData->questions as $question) {
-            $mapped_choices = array_map(function ($item) use ($question) {
+            $mapped_choices = array_map(function ($item) {
                 return (object) [
                     'id' => $this->randomizeService->setCuid2(15),
                     'text' => $item->text,
@@ -462,6 +463,7 @@ class QuestionServices
                 'attachment' => null,
                 'choices' => $choices,
                 'section' => '',
+                'type' => 'Pilihan Ganda Bacaan'
             ]);
 
             $new_multiple_choice_question->literatures()->associate($new_literature);
@@ -482,7 +484,7 @@ class QuestionServices
         $new_literature->content = $formData->literature_content;
         $new_literature->save();
 
-        $mapped_choices = array_map(function ($item) use ($formData) {
+        $mapped_choices = array_map(function ($item) {
             return (object) [
                 'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
                 'text' => $item->text,
@@ -538,6 +540,7 @@ class QuestionServices
             'description' => $formData->description,
             'choices' => $choices,
             'section' => '',
+            'type' => 'Essay'
         ]);
 
         return $new_essay_question;
@@ -585,6 +588,7 @@ class QuestionServices
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
             'description' => '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>',
+            'type' => 'Most-Least'
         ]);
 
         return $new_mostleast_question;
@@ -631,6 +635,7 @@ class QuestionServices
             'choices' => $choices,
             'description' => '',
             'settings' => $formData->settings,
+            'type' => 'Skala Likert'
         ]);
 
         return $new_mostleast_question;
@@ -671,7 +676,7 @@ class QuestionServices
             'id' => $question_query->app_id,
             'code' => $question_query->code,
             'level' => $question_query->level,
-            'type' => $question_query->questionCategories->type->value ?? '',
+            'type' => $question_query->questionCategories->type->value ?? $question_query->type,
             'description' => $question_query->description,
             'choices' => $question_query->choices,
             'attachment' => $question_query->attachment,
