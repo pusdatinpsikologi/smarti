@@ -124,7 +124,7 @@ new #[Layout('layouts.app')] class extends Component {
         @if (! empty($this->list_of_purchased_test))
             <div class="flex w-full flex-wrap gap-[30px]">
                 @foreach ($this->list_of_purchased_test as $purchased_test)
-                    <div class="flex h-fit w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
+                    <div class="flex w-[316px] flex-col overflow-hidden rounded-xl border bg-white">
                         <div class="h-[200px] w-full">
                             <img
                                 src="{{ $purchased_test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
@@ -145,7 +145,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ $purchased_test->company_name }}
                                 </p>
                             </div>
-                            <p class="text-sm font-normal">
+                            <p class="h-16 max-h-16 text-sm font-normal">
                                 {{ substr($purchased_test->description, 0, 100) }}
                             </p>
                             <div class="flex items-center">
@@ -154,7 +154,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex h-[48px] w-full items-center justify-between">
-                                <div class="">
+                                <div>
                                     <div class="mb-[8px] flex">
                                         <x-icon-calendar-check-2 />
                                         <p class="ms-[8px] text-sm font-medium">
