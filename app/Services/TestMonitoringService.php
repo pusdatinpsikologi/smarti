@@ -108,15 +108,16 @@ class TestMonitoringService
 
         $purchased_test_query = PurchasedTest::with(['users.companies', 'participantTests'])
             ->whereHas('users.companies', function ($query) use ($company_id, $user_id) {
-                $query->where('company_id', $company_id)->where('user_id', $user_id);
+                $query
+                    ->where('company_id', $company_id)
+                    ->where('user_id', $user_id);
             })
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
-            // ->where('status', '!=', 'expired')
+            ->where('status', '!=', 'expired')
             ->orderBy('created_at', 'desc')
             ->get();
-
 
         if ($purchased_test_query === null) {
             return null;
