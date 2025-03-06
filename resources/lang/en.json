@@ -526,5 +526,7 @@
     "[Admin SMARTI UI] akan melakukan pengecekan dan verifikasi terlebih dahulu": "[Admin SMARTI UI] will first check and verify",
     "Anda akan menerima pemberitahuan dari [Admin SMARTI UI] atas status pembayaran": "You will receive a notification from [Admin SMARTI UI] about the payment status",
     "Mohon Lakukan Pembayaran Sebelum": "Please make payment before",
-    "Cek Cara Bayar": "Check How to Pay"
+    "Cek Cara Bayar": "Check How to Pay",
+    "Tes tidak dikerjakan": "Test not done",
+    "Tes sudah dilakukan": "Test already done"
 }

@@ -348,7 +348,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             @if ($this->test->status === 'expired')
                 <x-badge
-                    name="{{__('Tes tidak dilakukan')}}"
+                    name="{{__('Tes tidak dikerjakan')}}"
                     class="border-none bg-soft-red py-1 pl-2 pr-3 text-sm text-medium-red"
                     isUseIcon
                 >
@@ -357,7 +357,7 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </blockquote>
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
-            Petunjuk Umum
+            {{ __('Petunjuk Umum') }}
             <hr class="w-full" />
         </h4>
 

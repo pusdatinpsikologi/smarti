@@ -74,7 +74,6 @@ class MyTestServices
             ->whereHas('users', function ($query) use ($user_id, $test_status_array) {
                 $query->where('user_id', $user_id)->whereIn('status', $test_status_array);
             })
-            ->where('status', '!=', 'expired')
             ->orderBy('created_at', 'desc')
             ->get();
 
