@@ -112,7 +112,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        dd($this->technical_problems);
         $feedback = new CreateFeedback(
             $this->rating,
             $this->isHaveTechnicalProblems,

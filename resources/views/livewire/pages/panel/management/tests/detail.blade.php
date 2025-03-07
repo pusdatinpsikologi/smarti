@@ -567,11 +567,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function selectSubtest($subtest)
     {
-        $selected_test_component = array_values(
-            array_filter($this->list_of_component, function ($item) {
-                return $item->id === $this->component_id;
-            }),
-        )[0];
+        $selected_test_component = array_find($this->list_of_component, function ($item) {
+            return $item->id === $this->component_id;
+        });
 
         $selected_test_component->subtest = json_decode($subtest);
 

@@ -26,7 +26,7 @@ class MyTestServices
         $this->userPermissionServices = new UserPermissionsService();
     }
 
-    public function getSubtestObject($subtest, $index)
+    public function getSubtestObject($subtest)
     {
         return (object) [
             'id' => $subtest['id'],
@@ -40,6 +40,7 @@ class MyTestServices
                 'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
                 'is_random_questions' => $subtest['settings']['is_random_questions'],
                 'is_random_answers' => $subtest['settings']['is_random_answers'],
+                'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
                 'duration' => $subtest['settings']['duration'],
             ],
             'questions' => array_map(
@@ -279,8 +280,8 @@ class MyTestServices
                 }, $purchased_test_user->subtests)
             ),
             'subtests' => array_map(
-                function ($subtest, $index) {
-                    return $this->getSubtestObject($subtest, $index);
+                function ($subtest) {
+                    return $this->getSubtestObject($subtest);
                 },
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
@@ -648,11 +649,9 @@ class MyTestServices
     public function getSubtestStatusById(string $purchasedTestId, string $subtestId)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
-        $subtest = array_values(
-            array_filter($purchased_test->subtests, function ($item) use ($subtestId) {
-                return $item['id'] === $subtestId;
-            })
-        )[0];
+        $subtest = array_find($purchased_test->subtests, function ($item) use ($subtestId) {
+            return $item['id'] === $subtestId;
+        });
 
         return $subtest['isComplete'];
     }
@@ -678,11 +677,9 @@ class MyTestServices
     public function getSubtestByOrder(string $purchasedTestId, int $order)
     {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
-        $subtest = array_values(
-            array_filter($purchased_test->subtests, function ($item) use ($order) {
-                return $item['order'] === $order;
-            })
-        )[0];
+        $subtest = array_find($purchased_test->subtests, function ($item) use ($order) {
+            return $item['order'] === $order;
+        });
 
         return $subtest['id'];
     }

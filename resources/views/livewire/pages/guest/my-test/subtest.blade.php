@@ -50,11 +50,9 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->is_show_test_result = $this->test->is_show_test_result;
 
         $this->is_use_camera = $this->test->is_use_camera;
-        $this->subtest = array_values(
-            array_filter($this->test->subtests, function ($item) use ($subtestId) {
-                return $item->id === $subtestId;
-            }),
-        )[0];
+        $this->subtest = array_find($this->test->subtests, function ($item) use ($subtestId) {
+            return $item->id === $subtestId;
+        });
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;

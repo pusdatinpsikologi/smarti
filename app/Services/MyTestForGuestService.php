@@ -211,11 +211,9 @@ class MyTestForGuestService
         $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
 
         if ($purchased_test !== null) {
-            $subtest = array_values(
-                array_filter($purchased_test->subtests, function ($item) use ($order) {
-                    return $item['order'] === $order;
-                })
-            )[0];
+            $subtest = array_find($purchased_test->subtests, function ($item) use ($order) {
+                return $item['order'] === $order;
+            });
 
             return $subtest['id'];
         }

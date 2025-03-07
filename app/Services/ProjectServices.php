@@ -119,9 +119,9 @@ class ProjectServices
             })
             ->all();
 
-        $role_permission_access = array_values(array_filter($user_role_permission, function ($user) use ($administrator) {
+        $role_permission_access = array_find($user_role_permission, function ($user) use ($administrator) {
             return $user->id === $administrator->app_id;
-        }))[0];
+        });
 
         $project = (object) [
             'id' => $project_query->app_id,

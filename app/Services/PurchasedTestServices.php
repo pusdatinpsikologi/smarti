@@ -73,6 +73,7 @@ class PurchasedTestServices
                         'is_have_time_limit' => $subtest->is_have_time_limit,
                         'is_random_questions' => $subtest->is_random_questions,
                         'is_random_answers' => $subtest->is_random_answers,
+                        'is_back_to_previous_question' => $subtest->is_back_to_previous_question,
                     ],
                     'totalScore' => 0,
                     'isComplete' => false,

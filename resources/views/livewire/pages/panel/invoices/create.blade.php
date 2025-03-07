@@ -133,17 +133,15 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             if ($option_id !== 'non-package') {
-                $this->list_scheduled_test_based_test_package = array_values(
-                    array_filter($this->list_test_package, function ($item) use ($option_id) {
-                        return $item->id === $option_id;
-                    }),
-                )[0]->list_scheduled_test;
+                $this->list_scheduled_test_based_test_package = array_find($this->list_test_package, function (
+                    $item,
+                ) use ($option_id) {
+                    return $item->id === $option_id;
+                })->list_scheduled_test;
 
-                $this->payment_details = array_values(
-                    array_filter($this->list_test_package, function ($item) use ($option_id) {
-                        return $item->id === $option_id;
-                    }),
-                )[0];
+                $this->payment_details = array_find($this->list_test_package, function ($item) use ($option_id) {
+                    return $item->id === $option_id;
+                });
 
                 $this->selected_test = (object) [
                     'id' => '',
@@ -163,11 +161,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $option_name,
             ];
 
-            $this->payment_details = array_values(
-                array_filter($this->list_scheduled_test, function ($item) use ($option_id) {
-                    return $item->id === $option_id;
-                }),
-            )[0];
+            $this->payment_details = array_find($this->list_scheduled_test, function ($item) use ($option_id) {
+                return $item->id === $option_id;
+            });
 
             $this->single_test_name = $this->payment_details->name;
 

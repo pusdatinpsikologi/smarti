@@ -61,41 +61,29 @@ new #[Layout('layouts.guest')] class extends Component {
             return $carry === null || $item->total_score < $carry->total_score ? $item : $carry;
         });
 
-        $reading_comprehension = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Reading Comprehension';
-            }),
-        );
+        $reading_comprehension = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Reading Comprehension';
+        });
 
-        $working_memory = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Working Memory';
-            }),
-        );
+        $working_memory = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Working Memory';
+        });
 
-        $quantitative = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Quantitative';
-            }),
-        );
+        $quantitative = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Quantitative';
+        });
 
-        $induction = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Induction';
-            }),
-        );
+        $induction = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Induction';
+        });
 
-        $visualization = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Visualization';
-            }),
-        );
+        $visualization = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Visualization';
+        });
 
-        $perceptual_speed = array_values(
-            array_filter($this->test->subtests, function ($item) {
-                return $item->name === 'Perceptual Speed';
-            }),
-        );
+        $perceptual_speed = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Perceptual Speed';
+        });
 
         $iq_reports_data = [
             (object) [

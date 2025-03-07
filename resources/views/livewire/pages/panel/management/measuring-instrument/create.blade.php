@@ -202,12 +202,10 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function displayQuestion($question_id)
     {
-        $he = array_values(
-            array_filter($this->list_of_question, function ($item) use ($question_id) {
-                return $item->id === $question_id;
-            }),
-        )[0];
-        $this->question = $he;
+        $selected_question = array_find($this->list_of_question, function ($item) use ($question_id) {
+            return $item->id === $question_id;
+        });
+        $this->question = $selected_question;
     }
 
     public function deleteQuestion($question_index)

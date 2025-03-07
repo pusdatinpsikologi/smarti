@@ -32,11 +32,9 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->subtestId = $subtestId;
         $this->is_use_camera = $this->test->is_use_camera;
         $this->allSubtest = $this->test->subtests;
-        $this->subtest = array_values(
-            array_filter($this->allSubtest, function ($item) use ($subtestId) {
-                return $item->id === $subtestId;
-            }),
-        )[0];
+        $this->subtest = array_find($this->allSubtest, function ($item) use ($subtestId) {
+            return $item->id === $subtestId;
+        });
 
         $this->breadcrumbs = [
             (object) [

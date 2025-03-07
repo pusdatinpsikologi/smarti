@@ -58,11 +58,9 @@ new #[Layout('layouts.app')] class extends Component {
     public function showScheduleDetailModal(string $scheduled_test_id)
     {
         $this->isDetailModalOpen = true;
-        $this->scheduled_test = array_values(
-            array_filter($this->test->list_scheduled_test, function ($item) use ($scheduled_test_id) {
-                return $item->id === $scheduled_test_id;
-            }),
-        )[0];
+        $this->scheduled_test = array_find($this->test->list_scheduled_test, function ($item) use ($scheduled_test_id) {
+            return $item->id === $scheduled_test_id;
+        });
 
         return $this->scheduled_test;
     }
