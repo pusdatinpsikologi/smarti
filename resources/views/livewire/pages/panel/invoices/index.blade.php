@@ -210,7 +210,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex gap-[10px]" x-data="{
                 isDropdownOpen: false,
             }">
-                <livewire:components.search placeholder="{{ __('Cari') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Nomor Invois') }}" />
 
                 <livewire:components.selectbox
                     :data_source="$filter_number"

@@ -139,13 +139,11 @@ class InvoiceService
 
     public function getAllInvoices($page, $offset, $query_params = null, $status = null)
     {
-        $list_of_invoice_query = Invoice::with(
-            [
-                'testPayments',
-                'purchasedTests.testPackages',
-                'purchasedTests.users.companies',
-            ]
-        )
+        $list_of_invoice_query = Invoice::with(['testPayments', 'purchasedTests.testPackages', 'purchasedTests.users.companies'])
+            ->when($query_params, function ($query) use ($query_params) {
+                $query
+                    ->whereLike('transaction_number', '%' . $query_params . '%');
+            })
             ->when($status, function ($query) use ($status) {
                 $query->whereLike('status', '%' . $status . '%');
             })
