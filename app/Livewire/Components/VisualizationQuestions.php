@@ -34,6 +34,7 @@ class VisualizationQuestions extends Component
     public string $testId;
     public int $subtestOrder;
     public $is_show_test_result;
+    public $is_back_to_previous_question = false;
 
     public $isModalOpen = false;
 
@@ -54,6 +55,7 @@ class VisualizationQuestions extends Component
 
         $this->subtestName = $this->subtest->name;
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
+        $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
 
         $this->currentQuestionId = $this->question->id;
 

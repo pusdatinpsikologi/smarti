@@ -34,6 +34,7 @@ class ReadingComprehensionQuestions extends Component
     public string $testId;
     public int $subtestOrder;
     public $is_show_test_result;
+    public $is_back_to_previous_question = false;
 
     public $isModalOpen = false;
 
@@ -58,6 +59,8 @@ class ReadingComprehensionQuestions extends Component
         $this->currentQuestionId = $this->question->id;
 
         $this->selectedAnswer = $this->question->choices->userAnswer ?? null;
+
+        $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
     }
 
     public function moveToPreviousQuestion()
