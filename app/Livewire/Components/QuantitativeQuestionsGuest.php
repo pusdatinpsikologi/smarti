@@ -38,6 +38,7 @@ class QuantitativeQuestionsGuest extends Component
     public string $currentQuestionId;
 
     public $isModalOpen = false;
+    public $is_back_to_previous_question = false;
 
     public function boot()
     {
@@ -55,6 +56,7 @@ class QuantitativeQuestionsGuest extends Component
 
         $this->subtestName = $this->subtest->name;
         $this->totalQuestions = $this->subtest->settings->number_of_questions;
+        $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
 
         $this->currentQuestionId = $this->question->id;
 

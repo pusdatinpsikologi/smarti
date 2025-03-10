@@ -33,6 +33,7 @@ class NormativeQuestionsGuest extends Component
     public array $like = [];
     public array $confident = [];
     public $isModalOpen = false;
+    public $is_back_to_previous_question = false;
 
     public function boot()
     {
@@ -53,6 +54,7 @@ class NormativeQuestionsGuest extends Component
 
         $this->subtestOrder = $this->subtest->order;
         $this->subtestName = $this->subtest->name;
+        $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
 
         $this->currentQuestionId = $this->question->id;
 

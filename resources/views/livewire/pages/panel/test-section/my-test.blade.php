@@ -110,10 +110,10 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        // if ($test_has_not_started) {
-        //     $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
-        //     return;
-        // }
+        if ($test_has_not_started) {
+            $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
+            return;
+        }
 
         $this->testService->redeemTest($id);
 
