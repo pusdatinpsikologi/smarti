@@ -118,9 +118,17 @@ class VoucherService
                 });
             });
 
+        $paginated_all_participants = $all_participant_collections->customPaginate(
+            $all_participant_collections,
+            $offset,
+            $page
+        );
 
-        $all_participants = $all_participant_collections->map(function ($participant) use ($purchased_test_query) {
-            return (object) [
+        $all_participants = collect(
+            $paginated_all_participants->items()
+        )->transform(
+            fn($participant) =>
+            (object) [
                 'id' => $participant->app_id,
                 'name' => $participant->name,
                 'email' => $participant->email,
@@ -132,8 +140,18 @@ class VoucherService
                 'voucher_code' => $participant->pivot->voucher_code,
                 'voucher_status' => $participant->pivot->voucher_status,
                 'user_test_id' => $participant->pivot->app_id,
-            ];
-        })->all();
+            ]
+        )->all();
+
+        $participants = (object) [
+            'participants' => $all_participants,
+            'item_per_page' => $paginated_all_participants->perPage(),
+            'current_page' => $paginated_all_participants->currentPage(),
+            'last_page' => $paginated_all_participants->lastPage(),
+            'total' => $paginated_all_participants->total(),
+            'previous_page_url' => $paginated_all_participants->previousPageUrl(),
+            'next_page_url' => $paginated_all_participants->nextPageUrl(),
+        ];
 
         return (object) [
             'id' => $purchased_test_query->app_id,
@@ -151,7 +169,7 @@ class VoucherService
             'total_voucher' => $purchased_test_query->vouchers()->pluck('quantity')->first(),
             'total_reedemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
                 $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
-            'all_participants' => $all_participants,
+            'all_participants' => $participants,
         ];
     }
 

@@ -24,6 +24,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $randomizeService;
 
     public $file;
+    public $first_load = false; // empty on first load
 
     #[Locked]
     public string $purchased_test_id;
@@ -57,8 +58,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $breadcrumbs = [];
 
     public $participant_data = [];
-    public $sliced_participant_data = [];
-
     public $imported_data = null;
 
     public $list_participant_candidate = [];
@@ -77,6 +76,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $isDeleteConfirmationModalOpen = false;
     public $confirmation_message = '';
     public $isShowModalNewParticipant = false;
+
+    public $filter_number = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    public $selected_filter_number;
 
     #[Validate('required')]
     public string $full_name = '';
@@ -128,18 +130,59 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->participant_counter = $this->purchased_test->total_reedemed_voucher;
 
-        if (count($this->purchased_test->all_participants) === 0) {
+        if (count($this->purchased_test->all_participants->participants) === 0) {
+            $this->first_load = true;
             $this->participant_data = [];
         }
 
-        if (count($this->purchased_test->all_participants) > 0) {
-            $this->participant_data = array_slice($this->purchased_test->all_participants, 0, $this->itemsPerPage);
+        if (count($this->purchased_test->all_participants->participants) > 0) {
+            $this->first_load = false;
+            $this->participant_data = $this->purchased_test->all_participants->participants;
 
             $this->maximum_participants =
                 $this->purchased_test->total_voucher - $this->purchased_test->total_reedemed_voucher;
         }
 
         $this->list_participant = array_fill(0, count($this->participant_data), false);
+
+        $this->filter_number = [
+            (object) [
+                'id' => 5,
+                'name' => '5',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 10,
+                'name' => '10',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 15,
+                'name' => '15',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 20,
+                'name' => '20',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 30,
+                'name' => '30',
+                'type' => 'filter-number',
+            ],
+            (object) [
+                'id' => 50,
+                'name' => '50',
+                'type' => 'filter-number',
+            ],
+        ];
+
+        $this->selected_filter_number = (object) [
+            'id' => 5,
+            'name' => '5',
+            'type' => 'filter-number',
+        ];
     }
 
     public function rules()
@@ -270,6 +313,7 @@ new #[Layout('layouts.app')] class extends Component {
                     description: __('Peserta tes berhasil ditambahkan'),
                 );
 
+                $this->first_load = false;
                 $this->list_participant = array_fill(0, count($this->participant_data), false);
                 $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
 
@@ -322,6 +366,7 @@ new #[Layout('layouts.app')] class extends Component {
                     description: __('Peserta tes berhasil ditambahkan'),
                 );
 
+                $this->first_load = false;
                 $this->list_participant = array_fill(0, count($this->participant_data), false);
                 $this->selectedExistingParticipantCandidate = array_fill(
                     0,
@@ -473,8 +518,12 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->itemsPerPage,
             );
 
-            $this->participant_data = $this->purchased_test->all_participants;
+            $this->participant_data = $this->purchased_test->all_participants->participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
+
+            if (empty($this->participant_data)) {
+                $this->first_load = true;
+            }
 
             return $this->participant_data;
         }
@@ -553,6 +602,7 @@ new #[Layout('layouts.app')] class extends Component {
                 description: __('Peserta tes berhasil ditambahkan'),
             );
 
+            $this->first_load = false;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
 
             $this->showModalImportParticipants = false;
@@ -614,10 +664,39 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->page,
                 $this->itemsPerPage,
             );
-            $this->participant_data = $this->purchased_test->all_participants;
+            $this->participant_data = $this->purchased_test->all_participants->participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
             $this->showModalUpdateParticipants = false;
         }
+    }
+
+    #[On('search something')]
+    public function searchParticipant(string $query)
+    {
+        $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+            $this->purchased_test_id,
+            $this->page,
+            $this->itemsPerPage,
+            $query,
+        );
+        $this->participant_data = $this->purchased_test->all_participants->participants;
+    }
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    {
+        $this->selected_filter_number = (object) [
+            'id' => $option_id,
+            'name' => $option_name,
+        ];
+
+        $this->itemsPerPage = (int) $option_id;
+        $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+            $this->purchased_test_id,
+            $this->page,
+            $this->itemsPerPage,
+        );
+        $this->participant_data = $this->purchased_test->all_participants->participants;
     }
 
     #[On('paginate item')]
@@ -627,7 +706,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->currentPage = $page;
         $offset = ($this->currentPage - 1) * $this->itemsPerPage;
 
-        $this->participant_data = array_slice($this->participant_data, $offset, $this->itemsPerPage);
+        $this->purchased_test = $this->voucherService->getPurchasedTestByIdForCompanies(
+            $this->purchased_test_id,
+            $this->page,
+            $this->itemsPerPage,
+        );
+        $this->participant_data = $this->purchased_test->all_participants->participants;
     }
 
     public function cancelAddNewParticipant()
@@ -719,7 +803,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->itemsPerPage,
             );
 
-            $this->participant_data = $this->purchased_test->all_participants;
+            $this->participant_data = $this->purchased_test->all_participants->participants;
             $this->list_participant = array_fill(0, count($this->participant_data), false);
             $this->dispatch(
                 'show-toast-success',
@@ -741,6 +825,18 @@ new #[Layout('layouts.app')] class extends Component {
     public function backToPreviousPage()
     {
         $this->redirectRoute('vouchers', navigate: true);
+    }
+
+    public function setDisableButtonAddParticipant()
+    {
+        if (
+            $this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher &&
+            $this->purchased_test->total_voucher !== count($this->participant_data)
+        ) {
+            return '';
+        } else {
+            return 'disabled';
+        }
     }
 }; ?>
 
@@ -848,7 +944,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     <hr class="col-span-12" />
 
-    @if (empty($this->participant_data))
+    @if ($this->first_load)
         <article class="col-span-12 mt-5 grid grid-cols-12 gap-x-4 px-8">
             <label
                 for="new-participants-data-import"
@@ -907,7 +1003,7 @@ new #[Layout('layouts.app')] class extends Component {
         </article>
     @endif
 
-    @if (! empty($this->participant_data))
+    @if (! $this->first_load)
         <article
             x-data="{
                 list_participant: @entangle('list_participant'),
@@ -915,25 +1011,17 @@ new #[Layout('layouts.app')] class extends Component {
             class="col-span-12 flex flex-col gap-y-8"
         >
             <hgroup class="flex w-full flex-row items-center justify-between">
-                <div class="flex flex-row items-center gap-x-2.5">
-                    <label
-                        for="search-items"
-                        class="flex w-fit max-w-60 items-center gap-x-1 border-b border-gray-200 px-4 py-2.5 text-gray-500"
-                    >
-                        <x-icon-search class="h-3.5 w-3.5" />
-                        <input
-                            id="search-items"
-                            type="search"
-                            placeholder="{{ __('Cari Nama Peserta') }}"
-                            class="w-full border-none bg-transparent p-0 font-medium focus:border-none focus:outline-none focus:ring-0"
-                            wire:model.live="searchQuery"
-                        />
-                    </label>
+                <div class="flex items-center gap-2">
+                    <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
+                    <livewire:components.selectbox
+                        :data_source="$filter_number"
+                        :selected_option="$selected_filter_number->name"
+                    />
                 </div>
 
                 <div class="flex select-none flex-row items-center gap-x-2">
                     <x-buttons.primary-button
-                        disabled="{{$this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher && $this->purchased_test->total_voucher !== count($this->participant_data) ? '' : 'disabled' }}"
+                        disabled="{{$this->setDisableButtonAddParticipant()}}"
                         @class([
                             'transition-300 rounded-xl px-4 py-[14px] text-sm font-semibold',
                             'cursor-not-allowed bg-medium-gray font-semibold text-medium-grey' =>
@@ -948,7 +1036,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </hgroup>
 
-            <table class="flex w-full select-none flex-col">
+            <table class="min-w-full max-w-full text-[15px] font-medium">
                 <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
                     <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                         <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
@@ -1014,7 +1102,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </tr>
                 </thead>
 
-                <tbody class="flex w-full flex-col">
+                <tbody class="min-w-fit">
                     @foreach ($this->participant_data as $key => $participant)
                         <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
                             <td class="text-left">
@@ -1074,6 +1162,14 @@ new #[Layout('layouts.app')] class extends Component {
                             </td>
                         </tr>
                     @endforeach
+
+                    @if (empty($this->participant_data))
+                        <tr>
+                            <td colspan="6" class="py-4 text-center text-secondary-gray">
+                                {{ __('Peserta tidak ditemukan') }}
+                            </td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
 
@@ -1098,7 +1194,7 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.pagination
                 :current-page="$this->currentPage"
                 :items-per-page="$this->itemsPerPage"
-                :total-page="$this->participant_data ? count($this->participant_data) : count($this->purchased_test->all_participants)"
+                :total-page="$this->purchased_test->all_participants->total"
             />
         </article>
     @endif

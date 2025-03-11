@@ -350,7 +350,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if (empty($this->list_of_participants))
                         <tr>
-                            <td colspan="6" class="py-4 text-center text-black-ui">
+                            <td colspan="6" class="py-4 text-center text-secondary-gray">
                                 {{ __('Peserta tidak ditemukan') }}
                             </td>
                         </tr>
