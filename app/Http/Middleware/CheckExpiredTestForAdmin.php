@@ -36,16 +36,8 @@ class CheckExpiredTestForAdmin
                     ->whereIn('status', ['available on condition', 'available']);
             });
 
-        $no_participant = false;
         if ($purchased_test_query->get()->isNotEmpty()) {
             $purchased_test_query->get()->each(function ($purchased_test) use ($user_id, &$no_participant) {
-
-                $existing_participant_at_company = $purchased_test->users->where('id', '!=', $user_id)->count();
-                $invitation_participant_at_company = $purchased_test->participantTests->count();
-
-                if ($existing_participant_at_company + $invitation_participant_at_company === 0) {
-                    $no_participant = true;
-                }
 
                 if ($purchased_test->users()->get()->isNotEmpty()) {
                     $purchased_test->users()->each(function ($user) {
@@ -77,11 +69,6 @@ class CheckExpiredTestForAdmin
                     });
                 }
             });
-        }
-
-        $purchased_test = PurchasedTest::whereCuid($purchased_test_id);
-        if ($no_participant) {
-            $purchased_test->update(['status' => 'expired', 'updated_by' => Auth::user()->email]);
         }
 
         return $next($request);

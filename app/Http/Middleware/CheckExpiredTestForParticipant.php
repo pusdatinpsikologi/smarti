@@ -30,8 +30,6 @@ class CheckExpiredTestForParticipant
             });
 
         if ($purchased_test_query->get()->isNotEmpty()) {
-            $purchased_test_query->update(['status' => 'expired', 'updated_by' => $user->email]);
-
             $purchased_test_query->get()->each(function ($purchased_test) use ($user) {
                 $status = '';
                 if ($purchased_test->users()->wherePivot('actual_start_date', '=', null)->get()->isNotEmpty()) {
