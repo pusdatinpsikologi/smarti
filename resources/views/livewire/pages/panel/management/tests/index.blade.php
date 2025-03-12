@@ -20,7 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     #[Url(as: 'c')]
     public $testCategoryParams;
 
-    public $itemsPerPage = 5;
+    public $itemsPerPage = 50;
     public $filter_number = [];
 
     public $list_of_test;
@@ -116,14 +116,14 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_filter_number_test = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
 
         $this->selected_filter_number_test_category = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
     }

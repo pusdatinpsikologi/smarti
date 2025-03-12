@@ -20,8 +20,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Url(as: 't')]
     public $tabSelected = 'psikologi-ui';
 
-    public $itemsPerPage = 5;
-    public $companyItemsPerPage = 5;
+    public $itemsPerPage = 50;
+    public $companyItemsPerPage = 50;
 
     #[Url(as: 'page')]
     public $currentPage = 1;
@@ -125,8 +125,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_filter_number = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
 
@@ -164,8 +164,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->company_selected_filter_number = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
 

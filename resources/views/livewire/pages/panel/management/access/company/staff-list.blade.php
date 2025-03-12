@@ -19,10 +19,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $staffs_keys;
     public $participant_tests = [];
 
-    public $itemsPerPage = 5;
+    public $itemsPerPage = 50;
     public $currentPage = 1;
 
-    public $participant_offset = 5;
+    public $participant_offset = 50;
     public $participant_page = 1;
 
     public $filter_number = [];
@@ -138,14 +138,14 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_filter_number = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
 
         $this->selected_filter_number_participant = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number-participant',
         ];
     }
@@ -432,7 +432,13 @@ new #[Layout('layouts.app')] class extends Component {
                     />
                 </div>
             </div>
-            <div class="overflow-x-auto">
+            <div
+                @class([
+                    'overflow-x-auto',
+                    'h-80' => count($this->participant_tests->lists) > 6,
+                    'h-auto' => count($this->participant_tests->lists) <= 5,
+                ])
+            >
                 <table class="w-full">
                     <x-tables.table-header
                         :classNames="[

@@ -166,7 +166,17 @@ new #[Layout('layouts.app')] class extends Component {
             @if (count($this->list_of_project) >= 3)
                 <livewire:components.chat-drawer />
 
-                <div class="fixed bottom-20 right-5">
+                <div
+                    @class([
+                        'fixed right-5',
+                        'bottom-5' => auth()
+                            ->user()
+                            ->hasRole(['Super Admin', 'Admin', 'Staff']),
+                        'bottom-10' => auth()
+                            ->user()
+                            ->hasRole(['Practitioner']),
+                    ])
+                >
                     <x-buttons.primary-button
                         class="transition-300 bg-blue-ui px-4 py-3 text-sm text-white hover:bg-slightly-dark-blue-ui"
                         wire:click="goToProjectCreationPage"
