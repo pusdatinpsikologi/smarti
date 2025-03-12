@@ -251,7 +251,6 @@ new #[Layout('layouts.guest')] class extends Component {
         if ($wire.$get('is_use_camera') === false) {
             return;
         }
-        detectFaces($wire.$get('subtestMeasuringInstrument'), true); // provide a warning if a participant is cheating
 
         preventBackButton();
     </script>
