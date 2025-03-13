@@ -620,7 +620,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             <div class="">
                                 <p class="whitespace-nowrap text-xs font-medium text-light-grey">
-                                    {{ __('Nomor Invois') }}
+                                    {{ __('Nomor Tagihan') }}
                                 </p>
                                 <p class="text-sm font-medium">{{ $this->modalData->transaction_number }}</p>
                             </div>

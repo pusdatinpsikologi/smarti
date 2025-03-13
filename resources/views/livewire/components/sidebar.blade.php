@@ -130,7 +130,7 @@
                     <div class="flex items-center">
                         <x-icon-invoice-white class="h-4 w-4" />
                     </div>
-                    {{ __('Invois') }}
+                    {{ __('Tagihan') }}
                 </x-navigations.sidebar-link>
             @endcan
         </div>

@@ -49,7 +49,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => __('Invois'),
+                'name' => __('Tagihan'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -227,7 +227,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->testPaymentService->createInvoiceOfflineForSingleTest($new_invoice);
         }
 
-        $this->dispatch('show-toast-success', title: __('Invois Baru'), description: __('Invois berhasil dibuat'));
+        $this->dispatch('show-toast-success', title: __('Tagihan Baru'), description: __('Tagihan berhasil dibuat'));
         $this->dispatch('new invoice created');
     }
 }; ?>
@@ -236,7 +236,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-[11px]">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-            <h2 class="font-quicksand text-3xl font-bold">{{ __('Buat Invois') }}</h2>
+            <h2 class="font-quicksand text-3xl font-bold">{{ __('Buat Tagihan') }}</h2>
         </div>
 
         <x-toast-error />
@@ -244,7 +244,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <div class="flex flex-col gap-5">
             <div>
-                <span class="text-lg font-semibold">{{ __('Nomor Invois') }} : {{ $this->invoice_number }}</span>
+                <span class="text-lg font-semibold">{{ __('Nomor Tagihan') }} : {{ $this->invoice_number }}</span>
 
                 <div class="pt-2">
                     <hr />

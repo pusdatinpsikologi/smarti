@@ -48,7 +48,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_current_page' => false,
             ],
             (object) [
-                'name' => __('Invois'),
+                'name' => __('Tagihan'),
                 'icon' => null,
                 'is_current_page' => true,
             ],
@@ -201,8 +201,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testPaymentService->updatePaymentStatus($this->invoice_id, $mapped_proof_of_payments, $invoice_status);
         $this->dispatch(
             'show-toast-success',
-            title: __('Detail Invois'),
-            description: __('Data Invois berhasil diubah'),
+            title: __('Detail Tagihan'),
+            description: __('Data Tagihan berhasil diubah'),
         );
         $this->dispatch('update invoice success');
     }
@@ -265,7 +265,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-5">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-            <h2 class="font-quicksand text-3xl font-bold">{{ __('Detail Invois') }}</h2>
+            <h2 class="font-quicksand text-3xl font-bold">{{ __('Detail Tagihan') }}</h2>
         </div>
 
         <x-toast-success />
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex justify-between">
                 <div class="my-auto">
                     <span class="text-lg font-semibold">
-                        {{ __('Nomor Invois') }} : {{ $this->invoice->transaction_number }}
+                        {{ __('Nomor Tagihan') }} : {{ $this->invoice->transaction_number }}
                     </span>
                 </div>
                 @if ($this->invoice->status !== 'deleted')
@@ -287,7 +287,7 @@ new #[Layout('layouts.app')] class extends Component {
                     >
                         <x-icon-download class="size-5" />
 
-                        {{ __('Unduh Invois') }}
+                        {{ __('Unduh Tagihan') }}
                     </x-buttons.primary-button>
                 @endif
             </div>

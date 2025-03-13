@@ -203,14 +203,14 @@ new #[Layout('layouts.app')] class extends Component {
 ?>
 
 <div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Invois') }}</h2>
+    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Tagihan') }}</h2>
 
     <div class="flex flex-col gap-[30px] p-8">
         <div class="flex justify-between">
             <div class="flex gap-[10px]" x-data="{
                 isDropdownOpen: false,
             }">
-                <livewire:components.search placeholder="{{ __('Cari Nomor Invois') }}" />
+                <livewire:components.search placeholder="{{ __('Cari Nomor Tagihan') }}" />
 
                 <livewire:components.selectbox
                     :data_source="$filter_number"
@@ -231,7 +231,7 @@ new #[Layout('layouts.app')] class extends Component {
                     wire:click="goToInvoiceCreatePage"
                     class="transition-300 rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
-                    {{ __('Buat Invois') }}
+                    {{ __('Buat Tagihan') }}
                 </x-buttons.primary-button>
                 <x-buttons.primary-button
                     disabled="{{$this->invoices->total === 0}}"
@@ -257,7 +257,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <thead class="bg-[#D9ECFB] normal-case">
                             <tr>
                                 <th class="min-w-[110px] py-4 pl-4 text-start font-medium text-secondary-gray">
-                                    {{ __('Nomor Invois') }}
+                                    {{ __('Nomor Tagihan') }}
                                 </th>
                                 <th class="min-w-[283px] pl-4 text-start font-medium text-secondary-gray">
                                     {{ __('Item') }}
