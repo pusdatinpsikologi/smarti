@@ -246,7 +246,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-users />
-                            {{ $purchased_test->total_participants }} {{ __('Peserta') }}
+                            {{ $purchased_test->all_participants->total }} {{ __('Peserta') }}
                         </li>
                     </ul>
                 </div>

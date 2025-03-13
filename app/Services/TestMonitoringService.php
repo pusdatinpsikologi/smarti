@@ -81,8 +81,14 @@ class TestMonitoringService
 
 
         $purchased_test_metadata = $purchased_test_query->map(function ($purchase_test) {
-            $existing_participant = $purchase_test->users->count();
+
+            $filtered_user = $purchase_test->users->filter(function ($user) {
+                return $user->roles->pluck('name')->first() !== 'B2B Admin' && $user->roles->pluck('name')->first() !== 'Practitioner';
+            });
+
+            $existing_participant = $filtered_user->count();
             $invitation_participant_at_company = $purchase_test->participantTests->count();
+
 
             return (object) [
                 'id' => $purchase_test->app_id,
@@ -180,6 +186,7 @@ class TestMonitoringService
                 });
             });
 
+
         $paginated_all_participants = $all_participant_collections->customPaginate(
             $all_participant_collections,
             $offset,
@@ -223,7 +230,6 @@ class TestMonitoringService
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
             'category_name' => $purchased_test_query->category_name,
-            'total_participants' => $existing_participant_at_company->count() + $purchased_test_query->participantTests->count(),
             'all_participants' => $participants,
         ];
     }
@@ -234,10 +240,12 @@ class TestMonitoringService
             ->where('app_id', $id)
             ->first();
 
-        $users = $purchased_test_query->users;
+        $filtered_user = $purchased_test_query->users->filter(function ($user) {
+            return $user->roles->pluck('name')->first() !== 'B2B Admin' && $user->roles->pluck('name')->first() !== 'Practitioner';
+        });
         $participantTests = $purchased_test_query->participantTests;
 
-        $all_participant_collections = collect($users)
+        $all_participant_collections = collect($filtered_user)
             ->merge($participantTests)
             ->when($query_params, function ($collection) use ($query_params) {
                 return $collection->filter(function ($item) use ($query_params) {
@@ -250,6 +258,7 @@ class TestMonitoringService
             $offset,
             $page
         );
+
 
         $all_participants = collect($paginated_all_participants->items())
             ->filter(function ($participant) {
@@ -294,7 +303,6 @@ class TestMonitoringService
             'end_date' => $purchased_test_query->end_date,
             'shift' => $purchased_test_query->shift,
             'category_name' => $purchased_test_query->category_name,
-            'total_participants' => count($all_participants),
             'all_participants' => $participants,
         ];
     }
