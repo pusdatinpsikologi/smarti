@@ -233,9 +233,28 @@ new #[Layout('layouts.app')] class extends Component {
         );
     }
 
+    protected function messages()
+    {
+        return [
+            'form.name.required' => 'Silahkan isi',
+            'form.email.required' => 'Silahkan isi',
+            'form.email.email' => 'Silahkan isi alamat email yang valid',
+            'form.email.unique' => 'Email sudah digunakan, silahkan gunakan email yang berbeda',
+            'form.occupation.required' => 'Silahkan isi',
+            'form.role.required' => 'Silahkan isi',
+            'form.gender.required' => 'Silahkan isi',
+        ];
+    }
+
     public function updateSingleStaff()
     {
-        $this->validate();
+        $this->validate([
+            'form.name' => 'required|string|max:255',
+            'form.email' => 'required|string|email|unique:users,email,' . $this->staff->int_id,
+            'form.occupation' => 'required|string|max:255',
+            'form.role' => 'required|string',
+            'form.gender' => 'required|string',
+        ]);
 
         $payload = new CreateUserRole(
             $this->form->name,

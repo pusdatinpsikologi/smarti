@@ -250,6 +250,7 @@ class CompanyService
             ->first();
 
         return (object)[
+            'int_id' => $staff->id,
             'id' => $staff->app_id,
             'name' => $staff->name,
             'email' => $staff->email,

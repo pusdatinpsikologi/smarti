@@ -41,11 +41,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $isConfirmationModalOpen = false;
 
     public string $staff_id;
+    public int $staff_int_id;
 
     #[Validate]
     public string $staff_name;
 
-    #[Validate('required|string|email|unique:users,email')]
+    #[Validate]
     public string $staff_email;
 
     #[Validate]
@@ -313,6 +314,7 @@ new #[Layout('layouts.app')] class extends Component {
         $birthdate_object = new DateTime($staff_object->birthdate ?? '');
 
         $this->staff_id = $staff_object->id;
+        $this->staff_int_id = $staff_object->int_id;
         $this->staff_name = $staff_object->name;
         $this->staff_email = $staff_object->email;
         $this->staff_occupation = $staff_object->occupation;
@@ -348,7 +350,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function updateStaff()
     {
-        $this->validate();
+        $this->validate([
+            'staff_name' => 'required',
+            'staff_email' => 'required|string|email|unique:users,email,' . $this->staff_int_id,
+            'staff_occupation' => 'required',
+            'staff_role' => 'required',
+            'staff_gender' => 'required',
+        ]);
 
         $updated_staff = new UpdateUserRole(
             $this->staff_name,

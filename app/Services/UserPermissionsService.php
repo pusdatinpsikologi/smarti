@@ -195,6 +195,7 @@ class UserPermissionsService
             ->transform(
                 fn($user) => (object) [
                     'id' => $user->app_id,
+                    'int_id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'occupation' => $user->occupation,
