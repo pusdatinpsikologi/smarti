@@ -255,6 +255,7 @@ new #[Layout('layouts.guest')] class extends Component {
             return;
         }
 
+        streamNoClick();
         preventBackButton();
     </script>
 @endscript
