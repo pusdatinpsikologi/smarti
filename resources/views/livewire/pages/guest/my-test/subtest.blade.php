@@ -221,10 +221,13 @@ new #[Layout('layouts.guest')] class extends Component {
         const HOUR = 3600;
         const MINUTE = 60;
         const SECOND = 1;
-        const EXAMINATION_TIME = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
+        let remainingTime = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
         const Second = (initial) => initial * 1000;
         const timer = document.getElementById('timer');
-        let remainingTime = EXAMINATION_TIME;
+
+        document.addEventListener('livewire:navigating', function () {
+            remainingTime = 0;
+        });
 
         const showTimer = (time, type) => {
             const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
