@@ -14,6 +14,7 @@ class B2BAdminDashboard extends Component
     private $testPaymentService;
 
     public $isB2B;
+    public $isB2BUser;
     public $isB2C;
     public $isPractitioner;
     public $isAvailable;
@@ -40,7 +41,7 @@ class B2BAdminDashboard extends Component
 
     public function getLatestPaymentTransaction()
     {
-        if ($this->isB2B || $this->isPractitioner) {
+        if ($this->isB2B || $this->isB2BUser ||  $this->isPractitioner) {
             $this->latest_payment_transaction = $this->testPaymentService->getLatestCompanyPurchasedTest();
             if (isset($this->latest_payment_transaction->payment_detail)) {
                 $this->amount = $this->latest_payment_transaction->basic_price;
@@ -62,7 +63,7 @@ class B2BAdminDashboard extends Component
             $this->latest_test = $this->dashboardService->getLatestDigitalPsychotest();
         }
 
-        if ($this->isB2C) {
+        if ($this->isB2C || $this->isB2BUser) {
             $this->latest_test = $this->dashboardService->getLatestTest();
         }
     }
@@ -73,7 +74,7 @@ class B2BAdminDashboard extends Component
             $this->redirectRoute('monitoring', navigate: true);
         }
 
-        if ($this->isB2C) {
+        if ($this->isB2C || $this->isB2BUser) {
             $this->redirectRoute('my-test', navigate: true);
         }
     }
@@ -94,7 +95,7 @@ class B2BAdminDashboard extends Component
             $this->redirectRoute('monitoring/{id}/detail', $id, navigate: true);
         }
 
-        if ($this->isB2C) {
+        if ($this->isB2C || $this->isB2BUser) {
             $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
         }
     }
