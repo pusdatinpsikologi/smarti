@@ -450,7 +450,7 @@ class VoucherService
                     'name' => $staff->name,
                     'email' => $staff->email,
                     'gender' => $staff->gender,
-                    'birthdate' => $staff->birthdate->format('d/m/Y'),
+                    'birthdate' => $staff->birthdate?->format('d/m/Y'),
                 ];
             })
             ->all();
