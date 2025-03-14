@@ -164,7 +164,7 @@
         function displayQuestionDowntimer(delay, afterHandler) {
             let counter = 0;
             if ($wire) {
-                let counter = $wire.$get('examinationTime');
+                counter = $wire.$get('examinationTime');
             }
 
             displayQuestionDowntimerTimeout = setTimeout(() => {
