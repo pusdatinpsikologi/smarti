@@ -95,11 +95,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function goToTestDetail(string $id)
+    public function goToTestDetail(string $id, $start_time)
     {
         $this->isUserProfileComplete = $this->testService->getGenderAndBirthDateStatus();
         $invoice_status = $this->invoiceService->checkPurchasedTestUserPaymentStatus($id);
-        $test_has_not_started = $this->testService->checkStartTest($this->myTests[0]->start_time);
+        $test_has_not_started = $this->testService->checkStartTest($start_time);
 
         if ($this->isUserProfileComplete === 'gender is null') {
             $this->toggleModal = true;
@@ -249,7 +249,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <x-buttons.primary-button
                                             type="button"
                                             :disabled="false"
-                                            wire:click="goToTestDetail('{{ $test->id }}')"
+                                            wire:click="goToTestDetail('{{ $test->id }}', '{{ $test->start_time }}')"
                                             class="transition-300 h-[46px] w-[102px] rounded-md bg-blue-ui text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                         >
                                             {{ __('Mulai Tes') }}
