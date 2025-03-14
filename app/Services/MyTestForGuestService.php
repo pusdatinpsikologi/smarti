@@ -36,6 +36,7 @@ class MyTestForGuestService
                 'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
                 'is_random_questions' => $subtest['settings']['is_random_questions'],
                 'is_random_answers' => $subtest['settings']['is_random_answers'],
+                'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
                 'duration' => $subtest['settings']['duration'],
             ],
             'questions' => array_map(
