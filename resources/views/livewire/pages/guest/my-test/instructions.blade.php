@@ -76,338 +76,375 @@ new #[Layout('layouts.test-base')] class extends Component {
     }
 }; ?>
 
-<section
-    x-data="{ isEnsure: false }"
-    class="flex min-h-screen w-full select-none flex-wrap justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui p-10"
-    :class="isEnsure && 'overflow-hidden max-h-screen'"
->
-    <div class="absolute right-0 top-0 z-10 h-full w-full bg-black/30" x-show="isEnsure"></div>
-    <article
-        class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
-        x-show="isEnsure"
-    >
-        <button class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]" x-on:click="isEnsure = false">
-            <x-icon-x class="h-4 w-4" />
-        </button>
-
-        <div
-            class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
-        >
-            <x-icon-alert-triangle />
-        </div>
-
-        <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
-
-        <p class="mt-2.5 text-center font-medium text-secondary-gray">
-            Apakah Anda yakin menjalankan “
-            <strong class="font-semibold text-gray-800">
-                {{ $test->name }} -
-                {{ $this->subtest->name }}
-            </strong>
-            ” ?
-        </p>
-
-        <dl class="mt-2.5 py-2.5">
-            <dd class="inline-flex items-center">
-                <x-icon-check class="mr-2 h-6 w-6" />
-                Test ini dibatasi oleh waktu
-            </dd>
-            <dd class="inline-flex items-center">
-                <x-icon-check class="mr-2 h-6 w-6" />
-                Waktu test ± {{ $this->test->duration }} menit
-            </dd>
-            <dd class="inline-flex items-center">
-                <x-icon-check class="mr-2 h-6 w-6" />
-                Test hanya bisa dilakukan 1x
-            </dd>
-        </dl>
-
-        <div class="mt-5">
-            <button
-                class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
-                x-on:click="isEnsure = false"
-            >
-                Batal
-            </button>
-
-            <x-buttons.primary-button
-                class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
-                wire:click="startTest"
-            >
-                Ya, Mulai
-            </x-buttons.primary-button>
-        </div>
-    </article>
-
-    <blockquote class="w-full">
+<div class="p-10">
+    <blockquote class="mb-4 w-full">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
         <h2 class="leading mt-3 text-3xl font-bold text-black-ui">Persiapan Tes</h2>
     </blockquote>
 
-    <article
-        x-data="{ isUseCamera: $wire.entangle('is_use_camera') }"
-        class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
+    <section
+        x-data="{ isEnsure: false }"
+        class="flex min-h-screen w-full select-none justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui"
+        :class="isEnsure && 'overflow-hidden max-h-screen'"
     >
-        <figure class="mx-auto grid aspect-video place-items-center overflow-clip rounded-[10px] bg-gray-800">
-            <video x-show="isUseCamera" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
-            <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
-        </figure>
+        <div class="absolute right-0 top-0 z-10 h-full w-full bg-black/30" x-show="isEnsure"></div>
+        <article
+            class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
+            x-show="isEnsure"
+        >
+            <button class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]" x-on:click="isEnsure = false">
+                <x-icon-x class="h-4 w-4" />
+            </button>
 
-        <dl>
-            <dt class="mt-5 text-nowrap text-base font-semibold">Total Waktu</dt>
-            <dd class="mt-4 text-base font-normal">{{ $this->test->duration }} Menit</dd>
-        </dl>
-
-        <ul class="mt-8">
-            @foreach ($this->allSubtest as $subtest)
-                <li class="flex">
-                    <hgroup class="flex flex-col items-center">
-                        <div class="grid place-items-center p-2.5">
-                            <span
-                                @class([
-                                    'h-2 w-2 rounded-full',
-                                    'bg-badge-blue' => $this->subtestId == $subtest->id,
-                                    'border border-pastel-dot-sky bg-white' => $this->subtestId != $subtest->id,
-                                ])
-                            ></span>
-                        </div>
-                        <hr class="h-full w-0 border border-pastel-dot-sky" />
-                    </hgroup>
-                    <blockquote class="mb-3 pl-3">
-                        <h6
-                            @class([
-                                'mt-1 font-semibold',
-                                'text-badge-blue' => $this->subtestId == $subtest->id,
-                            ])
-                        >
-                            {{ $subtest->name }}
-                        </h6>
-
-                        @if ($this->subtestId == $subtest->id)
-                            <p class="mt-1 text-secondary-gray">
-                                {{ $subtest->settings->number_of_questions }} Soal -
-                                {{ $subtest->settings->duration }} menit
-                            </p>
-                        @endif
-                    </blockquote>
-                </li>
-            @endforeach
-        </ul>
-    </article>
-
-    <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
-        <h4 class="text-nowrap font-semibold">
-            {{ $this->subtest->instruction_title }}
-        </h4>
-        <div class="mt-8 text-sm">
-            {!! $this->subtest->instruction_description !!}
-        </div>
-
-        <h5 class="text-nowrap font-semibold">Contoh</h5>
-
-        @if (! str_contains($this->test->name, 'Minat'))
-            <div class="rounded-xl border border-soft-grey bg-white p-5 shadow-md">
-                @if (isset($this->subtest->sample_question_literature_title))
-                    <div class="flex flex-col gap-2">
-                        <div class="flex flex-col gap-1">
-                            <span class="font-bold">Judul Bacaan:</span>
-                            <div class="text-sm">
-                                {{ $this->subtest->sample_question_literature_title }}
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <span class="font-bold">Konten Bacaan:</span>
-                            <div class="question-desc">
-                                {!! substr($this->subtest->sample_question_literature_content, 0, 810) . '...' !!}
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <span class="font-bold">Soal:</span>
-                            <div class="question-desc">
-                                {!! $this->subtest->sample_question_description !!}
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-2">
-                            @foreach ($this->subtest->sample_question_choices['items'] as $choice)
-                                <div class="flex w-full gap-x-2">
-                                    <div
-                                        wire:key="choice-{{ $choice['id'] }}"
-                                        @class([
-                                            'text-sm',
-                                            'font-bold text-dark-green' => $choice['checked'],
-                                        ])
-                                    >
-                                        {{ ucfirst($choice['text']) }}
-                                    </div>
-                                    <div>
-                                        @if ($choice['checked'])
-                                            <p class="rounded-full bg-smooth-green p-1">
-                                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                            </p>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                @if (! isset($this->subtest->sample_question_literature_title))
-                    <div class="flex flex-col gap-5">
-                        <div class="flex flex-col gap-2">
-                            <span class="font-bold">Soal:</span>
-                            <div class="question-desc">
-                                {!! $this->subtest->sample_question_description !!}
-                            </div>
-
-                            <div>
-                                @if (isset($this->subtest->sample_question_attachment))
-                                    <img
-                                        src="{{ $this->subtest->sample_question_attachment }}"
-                                        alt="image"
-                                        class="h-24 max-h-24 w-fit rounded-lg object-cover"
-                                    />
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col gap-1">
-                            <span class="font-bold">Jawaban:</span>
-
-                            @if (empty($this->subtest->sample_question_choices['items']))
-                                <div class="flex gap-2">
-                                    <div class="text-sm font-bold text-dark-green">
-                                        {{ $this->subtest->sample_question_choices['answer'] }}
-                                    </div>
-                                    <div class="my-auto rounded-full bg-smooth-green p-1">
-                                        <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                    </div>
-                                </div>
-                            @endif
-
-                            @if (! empty($this->subtest->sample_question_choices['items']))
-                                @if (! empty($this->subtest->sample_question_choices['answer']))
-                                    @if ($this->subtest->sample_question_choices['items'][0]['image_url'] !== null)
-                                        <div class="flex gap-x-4">
-                                            @foreach ($this->subtest->sample_question_choices['items'] as $item)
-                                                <div class="flex flex-col gap-y-2">
-                                                    <div
-                                                        class="{{ $item['checked'] ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
-                                                    >
-                                                        <img
-                                                            src="{{ $item['image_url'] }}"
-                                                            alt="image"
-                                                            class="h-20 w-24 rounded-lg object-cover"
-                                                        />
-                                                    </div>
-
-                                                    <div class="m-auto">
-                                                        @if ($item['checked'])
-                                                            <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
-                                                                <x-icon-check class="h-5 w-5 text-tertiary-green" />
-                                                            </p>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endif
-
-                                    @if ($this->subtest->sample_question_choices['items'][0]['image_url'] === null)
-                                        <div class="flex flex-col gap-y-2">
-                                            @foreach ($this->subtest->sample_question_choices['items'] as $item)
-                                                <div class="flex w-full gap-x-2">
-                                                    <div
-                                                        wire:key="choice-{{ $item['id'] }}"
-                                                        @class([
-                                                            'text-sm',
-                                                            'font-bold text-dark-green' => $item['checked'],
-                                                        ])
-                                                    >
-                                                        {{ ucfirst($item['text']) }}
-                                                    </div>
-                                                    <div>
-                                                        @if ($item['checked'])
-                                                            <p class="rounded-full bg-smooth-green p-1">
-                                                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                                            </p>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endif
-                                @endif
-                            @endif
-                        </div>
-                    </div>
-                @endif
+            <div
+                class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
+            >
+                <x-icon-alert-triangle />
             </div>
-        @endif
 
-        @if (str_contains($this->test->name, 'Minat'))
-            @if (str_contains($this->subtest->name, 'Ipsative'))
-                <menu class="space-y-5">
-                    <h6 class="w-full text-right text-sm">
-                        <span class="inline-block w-1/5 text-center">Disukai</span>
-                        <span class="inline-block w-1/5 text-center">Tidak Disukai</span>
-                    </h6>
+            <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
 
-                    @foreach ($this->subtest->sample_question_choices['items'] as $key => $choice)
-                        <li
-                            class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
-                        >
-                            <p class="col-span-3 px-5 py-2.5">
-                                {{ $choice['text'] }}
-                            </p>
+            <p class="mt-2.5 text-center font-medium text-secondary-gray">
+                Apakah Anda yakin menjalankan “
+                <strong class="font-semibold text-gray-800">
+                    {{ $test->name }} -
+                    {{ $this->subtest->name }}
+                </strong>
+                ” ?
+            </p>
 
-                            <label
-                                for="__{{ $choice['id'] }}"
-                                class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-blue-100 has-[:disabled]:opacity-50"
+            <dl class="mt-2.5 py-2.5">
+                <dd class="inline-flex items-center">
+                    <x-icon-check class="mr-2 h-6 w-6" />
+                    Test ini dibatasi oleh waktu
+                </dd>
+                <dd class="inline-flex items-center">
+                    <x-icon-check class="mr-2 h-6 w-6" />
+                    Waktu test ± {{ $this->test->duration }} menit
+                </dd>
+                <dd class="inline-flex items-center">
+                    <x-icon-check class="mr-2 h-6 w-6" />
+                    Test hanya bisa dilakukan 1x
+                </dd>
+            </dl>
+
+            <div class="mt-5">
+                <button
+                    class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
+                    x-on:click="isEnsure = false"
+                >
+                    Batal
+                </button>
+
+                <x-buttons.primary-button
+                    class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
+                    wire:click="startTest"
+                >
+                    Ya, Mulai
+                </x-buttons.primary-button>
+            </div>
+        </article>
+
+        <article
+            x-data="{ isUseCamera: $wire.entangle('is_use_camera') }"
+            class="min-h-[calc(100%-114.5px)] max-w-80 basis-4/12 rounded-[20px] border border-pastel-outline-sky bg-pastel-background-sky p-[30px] pb-20"
+        >
+            <figure class="mx-auto grid aspect-video place-items-center overflow-clip rounded-[10px] bg-gray-800">
+                <video x-show="isUseCamera" id="videoPreview" class="h-full w-full bg-white" autoplay></video>
+                <x-icon-camera-off x-show="!isUseCamera" class="h-6 w-6 text-yellow-ui" />
+            </figure>
+
+            <dl>
+                <dt class="mt-5 text-nowrap text-base font-semibold">Total Waktu</dt>
+                <dd class="mt-4 text-base font-normal">{{ $this->test->duration }} Menit</dd>
+            </dl>
+
+            <ul class="mt-8">
+                @foreach ($this->allSubtest as $subtest)
+                    <li class="flex">
+                        <hgroup class="flex flex-col items-center">
+                            <div class="grid place-items-center p-2.5">
+                                <span
+                                    @class([
+                                        'h-2 w-2 rounded-full',
+                                        'bg-badge-blue' => $this->subtestId == $subtest->id,
+                                        'border border-pastel-dot-sky bg-white' => $this->subtestId != $subtest->id,
+                                    ])
+                                ></span>
+                            </div>
+                            <hr class="h-full w-0 border border-pastel-dot-sky" />
+                        </hgroup>
+                        <blockquote class="mb-3 pl-3">
+                            <h6
+                                @class([
+                                    'mt-1 font-semibold',
+                                    'text-badge-blue' => $this->subtestId == $subtest->id,
+                                ])
                             >
-                                <input
-                                    id="__{{ $choice['id'] }}"
-                                    name="like"
-                                    type="radio"
-                                    value="{{ $choice['item_code'] }}"
-                                    class="cursor-pointer"
-                                    {{ $key == 2 ? 'checked' : '' }}
-                                />
-                            </label>
-                            <label
-                                for="{{ $choice['id'] }}__"
-                                class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-red-100 has-[:disabled]:opacity-50"
-                            >
-                                <input
-                                    id="{{ $choice['id'] }}__"
-                                    name="dislike"
-                                    type="radio"
-                                    value="{{ $choice['item_code'] }}"
-                                    class="cursor-pointer"
-                                    {{ $key == 0 ? 'checked' : '' }}
-                                />
-                            </label>
-                        </li>
-                    @endforeach
-                </menu>
+                                {{ $subtest->name }}
+                            </h6>
+
+                            @if ($this->subtestId == $subtest->id)
+                                <p class="mt-1 text-secondary-gray">
+                                    {{ $subtest->settings->number_of_questions }} Soal -
+                                    {{ $subtest->settings->duration }} menit
+                                </p>
+                            @endif
+                        </blockquote>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
+        <article class="grow basis-8/12 space-y-8 py-5 text-gray-800" x-data="{ isAgree: false }">
+            <h4 class="text-nowrap font-semibold">
+                {{ $this->subtest->instruction_title }}
+            </h4>
+            <div class="mt-8 text-sm">
+                {!! $this->subtest->instruction_description !!}
+            </div>
+
+            <h5 class="text-nowrap font-semibold">Contoh</h5>
+
+            @if (! str_contains($this->test->name, 'Minat'))
+                <div class="rounded-xl border border-soft-grey bg-white p-5 shadow-md">
+                    @if (isset($this->subtest->sample_question_literature_title))
+                        <div class="flex flex-col gap-2">
+                            <div class="flex flex-col gap-1">
+                                <span class="font-bold">Judul Bacaan:</span>
+                                <div class="text-sm">
+                                    {{ $this->subtest->sample_question_literature_title }}
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="font-bold">Konten Bacaan:</span>
+                                <div class="question-desc">
+                                    {!! substr($this->subtest->sample_question_literature_content, 0, 810) . '...' !!}
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="font-bold">Soal:</span>
+                                <div class="question-desc">
+                                    {!! $this->subtest->sample_question_description !!}
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                @foreach ($this->subtest->sample_question_choices['items'] as $choice)
+                                    <div class="flex w-full gap-x-2">
+                                        <div
+                                            wire:key="choice-{{ $choice['id'] }}"
+                                            @class([
+                                                'text-sm',
+                                                'font-bold text-dark-green' => $choice['checked'],
+                                            ])
+                                        >
+                                            {{ ucfirst($choice['text']) }}
+                                        </div>
+                                        <div>
+                                            @if ($choice['checked'])
+                                                <p class="rounded-full bg-smooth-green p-1">
+                                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                </p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if (! isset($this->subtest->sample_question_literature_title))
+                        <div class="flex flex-col gap-5">
+                            <div class="flex flex-col gap-2">
+                                <span class="font-bold">Soal:</span>
+                                <div class="question-desc">
+                                    {!! $this->subtest->sample_question_description !!}
+                                </div>
+
+                                <div>
+                                    @if (isset($this->subtest->sample_question_attachment))
+                                        <img
+                                            src="{{ $this->subtest->sample_question_attachment }}"
+                                            alt="image"
+                                            class="h-24 max-h-24 w-fit rounded-lg object-cover"
+                                        />
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <span class="font-bold">Jawaban:</span>
+
+                                @if (empty($this->subtest->sample_question_choices['items']))
+                                    <div class="flex gap-2">
+                                        <div class="text-sm font-bold text-dark-green">
+                                            {{ $this->subtest->sample_question_choices['answer'] }}
+                                        </div>
+                                        <div class="my-auto rounded-full bg-smooth-green p-1">
+                                            <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if (! empty($this->subtest->sample_question_choices['items']))
+                                    @if (! empty($this->subtest->sample_question_choices['answer']))
+                                        @if ($this->subtest->sample_question_choices['items'][0]['image_url'] !== null)
+                                            <div class="flex gap-x-4">
+                                                @foreach ($this->subtest->sample_question_choices['items'] as $item)
+                                                    <div class="flex flex-col gap-y-2">
+                                                        <div
+                                                            class="{{ $item['checked'] ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                                        >
+                                                            <img
+                                                                src="{{ $item['image_url'] }}"
+                                                                alt="image"
+                                                                class="h-20 w-24 rounded-lg object-cover"
+                                                            />
+                                                        </div>
+
+                                                        <div class="m-auto">
+                                                            @if ($item['checked'])
+                                                                <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
+                                                                    <x-icon-check class="h-5 w-5 text-tertiary-green" />
+                                                                </p>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        @if ($this->subtest->sample_question_choices['items'][0]['image_url'] === null)
+                                            <div class="flex flex-col gap-y-2">
+                                                @foreach ($this->subtest->sample_question_choices['items'] as $item)
+                                                    <div class="flex w-full gap-x-2">
+                                                        <div
+                                                            wire:key="choice-{{ $item['id'] }}"
+                                                            @class([
+                                                                'text-sm',
+                                                                'font-bold text-dark-green' => $item['checked'],
+                                                            ])
+                                                        >
+                                                            {{ ucfirst($item['text']) }}
+                                                        </div>
+                                                        <div>
+                                                            @if ($item['checked'])
+                                                                <p class="rounded-full bg-smooth-green p-1">
+                                                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                                </p>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
             @endif
 
-            @if (str_contains($this->subtest->name, 'Normative-Activity'))
-                <div class="flex w-full flex-1 items-center justify-center gap-20">
-                    <div>
-                        <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
-                            @if (array_search('item_validasi1', array_column($this->subtest->sample_question_choices['items'], 'item_code')) !== false)
-                                <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
-                                    <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
-                                        <p class="text-black-ui">
-                                            Khusus pernyataan ini, ikutilah instruksi di bawah ini
+            @if (str_contains($this->test->name, 'Minat'))
+                @if (str_contains($this->subtest->name, 'Ipsative'))
+                    <menu class="space-y-5">
+                        <h6 class="w-full text-right text-sm">
+                            <span class="inline-block w-1/5 text-center">Disukai</span>
+                            <span class="inline-block w-1/5 text-center">Tidak Disukai</span>
+                        </h6>
+
+                        @foreach ($this->subtest->sample_question_choices['items'] as $key => $choice)
+                            <li
+                                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
+                            >
+                                <p class="col-span-3 px-5 py-2.5">
+                                    {{ $choice['text'] }}
+                                </p>
+
+                                <label
+                                    for="__{{ $choice['id'] }}"
+                                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-blue-100 has-[:disabled]:opacity-50"
+                                >
+                                    <input
+                                        id="__{{ $choice['id'] }}"
+                                        name="like"
+                                        type="radio"
+                                        value="{{ $choice['item_code'] }}"
+                                        class="cursor-pointer"
+                                        {{ $key == 2 ? 'checked' : '' }}
+                                    />
+                                </label>
+                                <label
+                                    for="{{ $choice['id'] }}__"
+                                    class="col-span-1 grid cursor-pointer place-items-center bg-white has-[:disabled]:cursor-not-allowed has-[:checked]:bg-red-100 has-[:disabled]:opacity-50"
+                                >
+                                    <input
+                                        id="{{ $choice['id'] }}__"
+                                        name="dislike"
+                                        type="radio"
+                                        value="{{ $choice['item_code'] }}"
+                                        class="cursor-pointer"
+                                        {{ $key == 0 ? 'checked' : '' }}
+                                    />
+                                </label>
+                            </li>
+                        @endforeach
+                    </menu>
+                @endif
+
+                @if (str_contains($this->subtest->name, 'Normative-Activity'))
+                    <div class="flex w-full flex-1 items-center justify-center gap-20">
+                        <div>
+                            <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
+                                @if (array_search('item_validasi1', array_column($this->subtest->sample_question_choices['items'], 'item_code')) !== false)
+                                    <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
+                                        <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
+                                            <p class="text-black-ui">
+                                                Khusus pernyataan ini, ikutilah instruksi di bawah ini
+                                            </p>
+                                        </div>
+                                        <div class="flex w-[420px] max-w-[420px]">
+                                            <div
+                                                class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white"
+                                            >
+                                                <p>1</p>
+                                                <p>2</p>
+                                                <p>3</p>
+                                                <p>4</p>
+                                                <p>5</p>
+                                                <p>6</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if (array_search('item_validasi1', array_column($this->subtest->sample_question_choices['items'], 'item_code')) === false)
+                                    <div class="mx-6 flex gap-x-[50px] pb-[13px] font-normal text-black-ui">
+                                        <p class="text-center">
+                                            Seberapa
+                                            <b class="text-[#0369A1]">Suka</b>
+                                            <br />
+                                            Anda dengan aktivitas ini
+                                        </p>
+                                        <p class="text-center">
+                                            Seberapa
+                                            <b class="text-secondary-green">Yakin</b>
+                                            <br />
+                                            Anda dengan aktivitas ini
                                         </p>
                                     </div>
-                                    <div class="flex w-[420px] max-w-[420px]">
-                                        <div
-                                            class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white"
-                                        >
+                                    <div class="flex font-[400] text-white">
+                                        <div class="flex gap-x-[25px] rounded-l-xl bg-[#0369A1] px-[25px] py-1">
+                                            <p>1</p>
+                                            <p>2</p>
+                                            <p>3</p>
+                                            <p>4</p>
+                                            <p>5</p>
+                                            <p>6</p>
+                                        </div>
+                                        <div class="flex gap-x-[25px] rounded-r-xl bg-secondary-green px-[25px] py-1">
                                             <p>1</p>
                                             <p>2</p>
                                             <p>3</p>
@@ -416,43 +453,79 @@ new #[Layout('layouts.test-base')] class extends Component {
                                             <p>6</p>
                                         </div>
                                     </div>
-                                </div>
-                            @endif
+                                @endif
+                            </div>
 
-                            @if (array_search('item_validasi1', array_column($this->subtest->sample_question_choices['items'], 'item_code')) === false)
-                                <div class="mx-6 flex gap-x-[50px] pb-[13px] font-normal text-black-ui">
-                                    <p class="text-center">
-                                        Seberapa
-                                        <b class="text-[#0369A1]">Suka</b>
-                                        <br />
-                                        Anda dengan aktivitas ini
-                                    </p>
-                                    <p class="text-center">
-                                        Seberapa
-                                        <b class="text-secondary-green">Yakin</b>
-                                        <br />
-                                        Anda dengan aktivitas ini
-                                    </p>
-                                </div>
-                                <div class="flex font-[400] text-white">
-                                    <div class="flex gap-x-[25px] rounded-l-xl bg-[#0369A1] px-[25px] py-1">
-                                        <p>1</p>
-                                        <p>2</p>
-                                        <p>3</p>
-                                        <p>4</p>
-                                        <p>5</p>
-                                        <p>6</p>
+                            @foreach ($this->subtest->sample_question_choices['items'] as $key => $choice)
+                                <div class="mb-2 flex overflow-hidden rounded-xl border">
+                                    <div
+                                        wire:key="choice-{{ $choice['id'] }}"
+                                        class="thin-scrollbar flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
+                                    >
+                                        {{ $choice['text'] }}
                                     </div>
-                                    <div class="flex gap-x-[25px] rounded-r-xl bg-secondary-green px-[25px] py-1">
-                                        <p>1</p>
-                                        <p>2</p>
-                                        <p>3</p>
-                                        <p>4</p>
-                                        <p>5</p>
-                                        <p>6</p>
+
+                                    <div class="flex w-[455px]">
+                                        <label
+                                            for="like.{{ $choice['id'] }}"
+                                            class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
+                                        >
+                                            @for ($index = 0; $index < 6; $index++)
+                                                <input
+                                                    type="radio"
+                                                    name="like.{{ $choice['id'] }}"
+                                                    id="like.{{ $choice['id'] }}.{{ $index }}"
+                                                    value="{{ $index + 1 }}"
+                                                    class="cursor-pointer"
+                                                    {{ $key == 2 && $index == 3 ? 'checked' : '' }}
+                                                />
+                                            @endfor
+                                        </label>
+
+                                        <label
+                                            for="confident.{{ $choice['id'] }}"
+                                            class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
+                                        >
+                                            @for ($index = 0; $index < 6; $index++)
+                                                <input
+                                                    type="radio"
+                                                    name="confident.{{ $choice['id'] }}"
+                                                    id="confident.{{ $choice['id'] }}.{{ $index }}"
+                                                    value="{{ $index + 1 }}"
+                                                    {{ $key == 0 && $index === 1 ? 'checked' : '' }}
+                                                    class="cursor-pointer accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
+                                                />
+                                            @endfor
+                                        </label>
                                     </div>
                                 </div>
-                            @endif
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                @if (str_contains($this->subtest->name, 'Normative-Occupation'))
+                    <div>
+                        <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
+                            <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
+                                <p>
+                                    Seberapa
+                                    <b class="text-[#0369A1]">Suka</b>
+                                    Anda dengan aktivitas ini
+                                </p>
+                            </div>
+                            <div class="flex w-[420px] max-w-[420px]">
+                                <div
+                                    class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white"
+                                >
+                                    <p>1</p>
+                                    <p>2</p>
+                                    <p>3</p>
+                                    <p>4</p>
+                                    <p>5</p>
+                                    <p>6</p>
+                                </div>
+                            </div>
                         </div>
 
                         @foreach ($this->subtest->sample_question_choices['items'] as $key => $choice)
@@ -463,11 +536,10 @@ new #[Layout('layouts.test-base')] class extends Component {
                                 >
                                     {{ $choice['text'] }}
                                 </div>
-
-                                <div class="flex w-[455px]">
+                                <div class="flex w-[420px]">
                                     <label
                                         for="like.{{ $choice['id'] }}"
-                                        class="flex h-full flex-1 items-center gap-x-[19px] border-x bg-[#EDF6FF] px-[16px]"
+                                        class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
                                     >
                                         @for ($index = 0; $index < 6; $index++)
                                             <input
@@ -475,24 +547,8 @@ new #[Layout('layouts.test-base')] class extends Component {
                                                 name="like.{{ $choice['id'] }}"
                                                 id="like.{{ $choice['id'] }}.{{ $index }}"
                                                 value="{{ $index + 1 }}"
-                                                class="cursor-pointer"
                                                 {{ $key == 2 && $index == 3 ? 'checked' : '' }}
-                                            />
-                                        @endfor
-                                    </label>
-
-                                    <label
-                                        for="confident.{{ $choice['id'] }}"
-                                        class="flex h-full flex-1 items-center gap-x-[19px] bg-[#E9FFF1] px-[16px]"
-                                    >
-                                        @for ($index = 0; $index < 6; $index++)
-                                            <input
-                                                type="radio"
-                                                name="confident.{{ $choice['id'] }}"
-                                                id="confident.{{ $choice['id'] }}.{{ $index }}"
-                                                value="{{ $index + 1 }}"
-                                                {{ $key == 0 && $index === 1 ? 'checked' : '' }}
-                                                class="cursor-pointer accent-secondary-green checked:bg-secondary-green active:bg-secondary-green"
+                                                class="cursor-pointer"
                                             />
                                         @endfor
                                     </label>
@@ -500,73 +556,19 @@ new #[Layout('layouts.test-base')] class extends Component {
                             </div>
                         @endforeach
                     </div>
-                </div>
+                @endif
             @endif
 
-            @if (str_contains($this->subtest->name, 'Normative-Occupation'))
-                <div>
-                    <div class="mb-2 flex w-full select-none flex-col items-end text-[15px]">
-                        <div class="flex gap-x-[50px] pb-[13px] font-normal text-[#1F2937]">
-                            <p>
-                                Seberapa
-                                <b class="text-[#0369A1]">Suka</b>
-                                Anda dengan aktivitas ini
-                            </p>
-                        </div>
-                        <div class="flex w-[420px] max-w-[420px]">
-                            <div
-                                class="flex w-[420px] max-w-[420px] gap-x-16 rounded-xl bg-[#0369A1] px-5 py-1 text-white"
-                            >
-                                <p>1</p>
-                                <p>2</p>
-                                <p>3</p>
-                                <p>4</p>
-                                <p>5</p>
-                                <p>6</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    @foreach ($this->subtest->sample_question_choices['items'] as $key => $choice)
-                        <div class="mb-2 flex overflow-hidden rounded-xl border">
-                            <div
-                                wire:key="choice-{{ $choice['id'] }}"
-                                class="thin-scrollbar flex-1 select-none overflow-x-scroll whitespace-nowrap px-[20px] py-[10px] text-[14px]"
-                            >
-                                {{ $choice['text'] }}
-                            </div>
-                            <div class="flex w-[420px]">
-                                <label
-                                    for="like.{{ $choice['id'] }}"
-                                    class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
-                                >
-                                    @for ($index = 0; $index < 6; $index++)
-                                        <input
-                                            type="radio"
-                                            name="like.{{ $choice['id'] }}"
-                                            id="like.{{ $choice['id'] }}.{{ $index }}"
-                                            value="{{ $index + 1 }}"
-                                            {{ $key == 2 && $index == 3 ? 'checked' : '' }}
-                                            class="cursor-pointer"
-                                        />
-                                    @endfor
-                                </label>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        @endif
-
-        <x-buttons.primary-button
-            type="button"
-            class="transition-300 select-none bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
-            x-on:click="isEnsure = true"
-        >
-            Mulai Test
-        </x-buttons.primary-button>
-    </article>
-</section>
+            <x-buttons.primary-button
+                type="button"
+                class="transition-300 select-none bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
+                x-on:click="isEnsure = true"
+            >
+                Mulai Test
+            </x-buttons.primary-button>
+        </article>
+    </section>
+</div>
 
 @script
     <script>
