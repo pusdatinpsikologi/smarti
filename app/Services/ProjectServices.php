@@ -279,6 +279,8 @@ class ProjectServices
                 ->where('company_id', $company->pluck('id')->first())
                 ->whereLike('name', '%' . $company_pic_name . '%')->first();
 
+            dd($company, $company_pic_name, $company_administrator);
+
             if ($company_administrator !== null) {
                 $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
                 $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
