@@ -439,6 +439,10 @@ class VoucherService
             ->where('id', '!=', Auth::user()->id)
             ->get();
 
+        if ($list_staffs->isEmpty()) {
+            return null;
+        }
+
         $list_staff_mapped = $list_staffs
             ->map(function ($staff) {
                 return (object) [

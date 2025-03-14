@@ -260,18 +260,25 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->list_existing_participant_candidate = [];
         $list_existing_participant = $this->voucherService->getAllStaffInCompany();
-        $list_existing_participant_mapped = array_map(function ($existing_participant) {
-            $existing_participant->voucher_code = $this->randomizeService->setVoucherCode();
-            $existing_participant->voucher_status = 'active';
-            return $existing_participant;
-        }, $list_existing_participant);
 
-        $this->list_existing_participant_candidate = $list_existing_participant_mapped;
-        $this->selectedExistingParticipantCandidate = array_fill(
-            0,
-            count($this->list_existing_participant_candidate),
-            false,
-        );
+        if ($list_existing_participant === null) {
+            $this->list_existing_participant_candidate = [];
+        }
+
+        if ($list_existing_participant !== null) {
+            $list_existing_participant_mapped = array_map(function ($existing_participant) {
+                $existing_participant->voucher_code = $this->randomizeService->setVoucherCode();
+                $existing_participant->voucher_status = 'active';
+                return $existing_participant;
+            }, $list_existing_participant);
+
+            $this->list_existing_participant_candidate = $list_existing_participant_mapped;
+            $this->selectedExistingParticipantCandidate = array_fill(
+                0,
+                count($this->list_existing_participant_candidate),
+                false,
+            );
+        }
     }
 
     // untuk partisipan tamu
