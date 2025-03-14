@@ -699,9 +699,13 @@ class MyTestServices
         if ($birth_date === null) {
             return 'birth date is null';
         }
-        if ($age > 20) {
-            return 'age is greater than 20';
+
+        if ($age < 15) {
+            return 'age is less than 15';
+        } else if ($age > 20) {
+            return 'age is more than 20';
         }
+
         return true;
     }
 

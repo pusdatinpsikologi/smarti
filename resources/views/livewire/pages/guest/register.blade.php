@@ -99,12 +99,15 @@ new #[Layout('layouts.test-base')] class extends Component {
         }
 
         $age_not_match_with_norms = $this->testServicesForGuest->getBirthDateStatus($this->birthdate);
-        if ($age_not_match_with_norms === 'age is greater than 20') {
+        if (
+            $age_not_match_with_norms === 'age is greater than 20' ||
+            $age_not_match_with_norms === 'age is less than 15'
+        ) {
             $this->dispatch(
                 'show-toast-error',
                 title: __('Tes'),
                 description: __(
-                    'Umur anda lebih dari 20 tahun, Usia peserta Tes ada di rentang 15 sampai 20 tahun. Silahkan sesuaikan Umur anda',
+                    'Usia anda tidak sesuai, Usia peserta Tes ada di rentang 15 sampai 20 tahun. Silahkan sesuaikan Umur anda',
                 ),
             );
             return;

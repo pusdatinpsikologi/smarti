@@ -373,9 +373,12 @@ class MyTestForGuestService
         $birth_date = $date_object->format('d/m/Y');
         $age = $this->userServices->getParticipantAge($birth_date);
 
-        if ($age > 20) {
+        if ($age < 15) {
+            return 'age is less than 15';
+        } else if ($age > 20) {
             return 'age is greater than 20';
         }
+
         return true;
     }
 }

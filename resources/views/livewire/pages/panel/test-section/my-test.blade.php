@@ -113,10 +113,13 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        if ($this->isUserProfileComplete === 'age is greater than 20') {
+        if (
+            $this->isUserProfileComplete === 'age is greater than 20' ||
+            $this->isUserProfileComplete === 'age is less than 15'
+        ) {
             $this->toggleModal = true;
             $this->profile_messages =
-                'Umur anda lebih dari 20 tahun, Usia peserta Tes ada di rentang 15 sampai 20 tahun. Silahkan ubah melalui Menu Profil';
+                'Usia anda tidak sesuai, Usia peserta Tes ada di rentang 15 sampai 20 tahun. Silahkan ubah melalui Menu Profil';
             return;
         }
 
