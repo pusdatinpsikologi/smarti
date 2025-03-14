@@ -232,6 +232,7 @@ new #[Layout('layouts.test')] class extends Component {
         };
 
         const stopTimer = (timerInterval) => {
+            console.log(remainingTime);
             if (remainingTime <= 0) {
                 clearInterval(timerInterval);
                 Livewire.dispatch('times up');
