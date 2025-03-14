@@ -365,4 +365,17 @@ class MyTestForGuestService
 
         return $purchased_test;
     }
+
+
+    public function getBirthDateStatus($birth_date)
+    {
+        $date_object = new DateTime($birth_date);
+        $birth_date = $date_object->format('d/m/Y');
+        $age = $this->userServices->getParticipantAge($birth_date);
+
+        if ($age > 20) {
+            return 'age is greater than 20';
+        }
+        return true;
+    }
 }
