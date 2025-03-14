@@ -208,10 +208,10 @@
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">RC</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->std_error }}
+                                {{ $iq_reports_data[0]->reading_comprehension->std_error }}
                             </td>
                             <td
                                 style="
@@ -220,7 +220,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -229,7 +229,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 70 && $iq_reports_data[0]->reading_comprehension[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 70 && $iq_reports_data[0]->reading_comprehension->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -238,7 +238,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 80 && $iq_reports_data[0]->reading_comprehension[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 80 && $iq_reports_data[0]->reading_comprehension->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -247,7 +247,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 90 && $iq_reports_data[0]->reading_comprehension[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 90 && $iq_reports_data[0]->reading_comprehension->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -256,7 +256,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 111 && $iq_reports_data[0]->reading_comprehension[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 111 && $iq_reports_data[0]->reading_comprehension->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -265,7 +265,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 121 && $iq_reports_data[0]->reading_comprehension[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 121 && $iq_reports_data[0]->reading_comprehension->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -274,16 +274,16 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->reading_comprehension[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->reading_comprehension->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">IC</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->induction[0]->total_score }}
+                                {{ $iq_reports_data[0]->induction->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->induction[0]->std_error }}
+                                {{ $iq_reports_data[0]->induction->std_error }}
                             </td>
                             <td
                                 style="
@@ -292,7 +292,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -301,7 +301,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 70 && $iq_reports_data[0]->induction[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 70 && $iq_reports_data[0]->induction->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -310,7 +310,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 80 && $iq_reports_data[0]->induction[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 80 && $iq_reports_data[0]->induction->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -319,7 +319,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 90 && $iq_reports_data[0]->induction[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 90 && $iq_reports_data[0]->induction->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -328,7 +328,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 111 && $iq_reports_data[0]->induction[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 111 && $iq_reports_data[0]->induction->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -337,7 +337,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 121 && $iq_reports_data[0]->induction[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 121 && $iq_reports_data[0]->induction->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -346,17 +346,17 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->induction[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->induction->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
 
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">WM</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score }}
+                                {{ $iq_reports_data[0]->working_memory->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->working_memory[0]->std_error }}
+                                {{ $iq_reports_data[0]->working_memory->std_error }}
                             </td>
                             <td
                                 style="
@@ -365,7 +365,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -374,7 +374,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 70 && $iq_reports_data[0]->working_memory[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 70 && $iq_reports_data[0]->working_memory->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -383,7 +383,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 80 && $iq_reports_data[0]->working_memory[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 80 && $iq_reports_data[0]->working_memory->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -392,7 +392,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 90 && $iq_reports_data[0]->working_memory[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 90 && $iq_reports_data[0]->working_memory->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -401,7 +401,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 111 && $iq_reports_data[0]->working_memory[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 111 && $iq_reports_data[0]->working_memory->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -410,7 +410,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 121 && $iq_reports_data[0]->working_memory[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 121 && $iq_reports_data[0]->working_memory->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -419,17 +419,17 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->working_memory[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->working_memory->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
 
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">QT</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score }}
+                                {{ $iq_reports_data[0]->quantitative->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->quantitative[0]->std_error }}
+                                {{ $iq_reports_data[0]->quantitative->std_error }}
                             </td>
                             <td
                                 style="
@@ -438,7 +438,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -447,7 +447,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 70 && $iq_reports_data[0]->quantitative[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 70 && $iq_reports_data[0]->quantitative->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -456,7 +456,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 80 && $iq_reports_data[0]->quantitative[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 80 && $iq_reports_data[0]->quantitative->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -465,7 +465,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 90 && $iq_reports_data[0]->quantitative[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 90 && $iq_reports_data[0]->quantitative->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -474,7 +474,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 111 && $iq_reports_data[0]->quantitative[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 111 && $iq_reports_data[0]->quantitative->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -483,7 +483,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 121 && $iq_reports_data[0]->quantitative[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 121 && $iq_reports_data[0]->quantitative->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -492,17 +492,17 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->quantitative[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->quantitative->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
 
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">VZ</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->visualization[0]->total_score }}
+                                {{ $iq_reports_data[0]->visualization->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->visualization[0]->std_error }}
+                                {{ $iq_reports_data[0]->visualization->std_error }}
                             </td>
                             <td
                                 style="
@@ -511,7 +511,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -520,7 +520,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 70 && $iq_reports_data[0]->visualization[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 70 && $iq_reports_data[0]->visualization->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -529,7 +529,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 80 && $iq_reports_data[0]->visualization[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 80 && $iq_reports_data[0]->visualization->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -538,7 +538,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 90 && $iq_reports_data[0]->visualization[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 90 && $iq_reports_data[0]->visualization->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -547,7 +547,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 111 && $iq_reports_data[0]->visualization[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 111 && $iq_reports_data[0]->visualization->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -556,7 +556,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 121 && $iq_reports_data[0]->visualization[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 121 && $iq_reports_data[0]->visualization->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -565,17 +565,17 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->visualization[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->visualization->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
 
                         <tr>
                             <td style="border: 1px solid black; padding-left: 5px">PS</td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score }}
                             </td>
                             <td style="border: 1px solid black; text-align: center">
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->std_error }}
+                                {{ $iq_reports_data[0]->perceptual_speed->std_error }}
                             </td>
                             <td
                                 style="
@@ -584,7 +584,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score <= 69 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score <= 69 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -593,7 +593,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 70 && $iq_reports_data[0]->perceptual_speed[0]->total_score <= 79 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 70 && $iq_reports_data[0]->perceptual_speed->total_score <= 79 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -602,7 +602,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 80 && $iq_reports_data[0]->perceptual_speed[0]->total_score <= 89 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 80 && $iq_reports_data[0]->perceptual_speed->total_score <= 89 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -611,7 +611,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 90 && $iq_reports_data[0]->perceptual_speed[0]->total_score <= 110 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 90 && $iq_reports_data[0]->perceptual_speed->total_score <= 110 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -620,7 +620,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 111 && $iq_reports_data[0]->perceptual_speed[0]->total_score <= 120 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 111 && $iq_reports_data[0]->perceptual_speed->total_score <= 120 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -629,7 +629,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 121 && $iq_reports_data[0]->perceptual_speed[0]->total_score <= 130 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 121 && $iq_reports_data[0]->perceptual_speed->total_score <= 130 ? '✔' : '' }}
                             </td>
                             <td
                                 style="
@@ -638,7 +638,7 @@
                                     text-align: center;
                                 "
                             >
-                                {{ $iq_reports_data[0]->perceptual_speed[0]->total_score >= 131 ? '✔' : '' }}
+                                {{ $iq_reports_data[0]->perceptual_speed->total_score >= 131 ? '✔' : '' }}
                             </td>
                         </tr>
                     </table>
