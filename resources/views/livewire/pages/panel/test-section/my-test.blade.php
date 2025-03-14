@@ -20,6 +20,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $isUserProfileComplete;
     public $toggleModal;
     public $openInvoiceModal;
+    public $profile_messages = '';
 
     #[Url(as: 't')]
     public $tabSelected = 'available on condition';
@@ -100,8 +101,22 @@ new #[Layout('layouts.app')] class extends Component {
         $invoice_status = $this->invoiceService->checkPurchasedTestUserPaymentStatus($id);
         $test_has_not_started = $this->testService->checkStartTest($this->myTests[0]->start_time);
 
-        if ($this->isUserProfileComplete === false) {
+        if ($this->isUserProfileComplete === 'gender is null') {
             $this->toggleModal = true;
+            $this->profile_messages = 'Silahkan isi Jenis Kelamin, sebelum mulai Tes';
+            return;
+        }
+
+        if ($this->isUserProfileComplete === 'birth date is null') {
+            $this->toggleModal = true;
+            $this->profile_messages = 'Silahkan isi Tanggal Lahir, sebelum mulai Tes';
+            return;
+        }
+
+        if ($this->isUserProfileComplete === 'age is greater than 20') {
+            $this->toggleModal = true;
+            $this->profile_messages =
+                'Umur anda lebih dari 20 tahun, Usia peserta Tes ada di rentang 15 sampai 20 tahun. Silahkan ubah melalui Menu Profil';
             return;
         }
 
@@ -286,7 +301,7 @@ new #[Layout('layouts.app')] class extends Component {
                 onclick="event.stopPropagation()"
             >
                 <p class="font-quicksand text-lg font-bold">
-                    {{ __('Silahkan lengkapi Profil anda terlebih dahulu, sebelum mulai Tes') }}
+                    {{ $this->profile_messages }}
                 </p>
                 <x-buttons.primary-button
                     type="button"

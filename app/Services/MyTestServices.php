@@ -692,8 +692,14 @@ class MyTestServices
 
         $age = $this->userServices->getParticipantAge($birth_date);
 
-        if ($gender === null || $birth_date === null || $age > 20) {
-            return false;
+        if ($gender === null) {
+            return 'gender is null';
+        }
+        if ($birth_date === null) {
+            return 'birth date is null';
+        }
+        if ($age > 20) {
+            return 'age is greater than 20';
         }
         return true;
     }
