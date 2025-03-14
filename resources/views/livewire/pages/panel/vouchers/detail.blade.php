@@ -1130,7 +1130,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
                             >
-                                {{ $participant->gender === 'Pria' ? __('Pria') : __('Wanita') }}
+                                {{ $participant->gender === 'pria' ? __('Pria') : __('Wanita') }}
                             </td>
                             <td
                                 class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
