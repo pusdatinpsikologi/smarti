@@ -18,24 +18,24 @@ class CheckTestParticipants
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // $test_id = request()->query('test_id') ?? request()->route()->parameter('id');
-        // $test_code = request()->query('test_code');
+        $test_id = request()->query('test_id') ?? request()->route()->parameter('id');
+        $test_code = request()->query('test_code');
 
-        // $participant_test = ParticipantPurchasedTest::whereCuid($test_id)->first();
+        $participant_test = ParticipantPurchasedTest::whereCuid($test_id)->first();
 
-        // if ($participant_test === null) {
-        //     return abort(404);
-        // }
+        if ($participant_test === null) {
+            return abort(404);
+        }
 
-        // if ($participant_test !== null) {
-        //     if (new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($participant_test->end_date, new DateTimeZone('Asia/Jakarta'))) {
-        //         return abort(404);
-        //     }
+        if ($participant_test !== null) {
+            if (new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($participant_test->end_date, new DateTimeZone('Asia/Jakarta'))) {
+                return abort(404);
+            }
 
-        //     if ($test_code !== $participant_test->voucher_code) {
-        //         return abort(403);
-        //     }
-        // }
+            if ($test_code !== $participant_test->voucher_code) {
+                return abort(403);
+            }
+        }
 
         return $next($request);
     }
