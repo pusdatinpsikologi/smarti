@@ -264,7 +264,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             <x-buttons.primary-button
                                                 type="button"
                                                 :disabled="false"
-                                                wire:click="goToTestDetail('{{ $test->id }}')"
+                                                wire:click="goToTestDetail('{{ $test->id }}', '{{ $test->start_time }}')"
                                                 class="h-[46px] w-[40%] rounded-md bg-blue-ui text-[15px] font-semibold text-white"
                                             >
                                                 {{ __('Detail Tes') }}
