@@ -28,9 +28,9 @@ class CheckTestParticipants
         }
 
         if ($participant_test !== null) {
-            if (new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($participant_test->end_date, new DateTimeZone('Asia/Jakarta'))) {
-                return abort(404);
-            }
+            // if (new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($participant_test->end_date, new DateTimeZone('Asia/Jakarta'))) {
+            //     return abort(404);
+            // }
 
             if ($test_code !== $participant_test->voucher_code) {
                 return abort(403);
