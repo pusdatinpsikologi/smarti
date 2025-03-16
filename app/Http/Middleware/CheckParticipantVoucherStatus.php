@@ -30,9 +30,6 @@ class CheckParticipantVoucherStatus
             })
             ->first();
 
-        // update voucher status for creator purchased test.
-        $purchased_test_query->users()->updateExistingPivot($user_id, ['voucher_status' => 'expired']);
-
         $existing_participant_at_company = $purchased_test_query->users()->where('user_id', '!=', $user_id);
         $participantTests = $purchased_test_query->participantTests;
 
