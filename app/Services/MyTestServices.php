@@ -438,6 +438,7 @@ class MyTestServices
         $list_of_subtest = [];
         $purchased_test_user = null;
         $mapped_dimension_profile = [];
+        $mapped_normative_profile = [];
 
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
@@ -483,6 +484,10 @@ class MyTestServices
                     'description' => $item['description'],
                 ];
             }, $purchased_test_query->participantTests->first()->pivot->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+
+            $mapped_normative_profile = array_map(function ($item) {
+                return (object)$item;
+            }, $purchased_test_query->participantTests->first()->pivot->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
         }
 
         if ($filtered_user->isNotEmpty()) {
@@ -494,6 +499,10 @@ class MyTestServices
                     'description' => $item['description'],
                 ];
             }, $purchased_test_query->users->first()->pivot->careerInterestTestResult()->latest()->first()->dimension_profile ?? []);
+
+            $mapped_normative_profile = array_map(function ($item) {
+                return (object)$item;
+            }, $purchased_test_query->users->first()->pivot->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
@@ -504,14 +513,15 @@ class MyTestServices
             $purchased_test_user = $purchased_test_query->users->first();
         }
 
-
         $purchased_test = (object) [
             'id' => $purchased_test_user->pivot->app_id,
             'code' => $purchased_test_query->code,
             'name' => $purchased_test_query->name,
             'user_name' => $purchased_test_user->name,
+            'user_birthdate' => $purchased_test_user->birthdate->format('d/m/Y'),
             'user_age' => $this->userServices->getUserAgeByBirthdate($purchased_test_user->birthdate),
             'user_gender' => $purchased_test_user->gender,
+            'user_education' => $purchased_test_user->education,
             'duration' => $purchased_test_query->duration,
             'start_date' => $purchased_test_user->pivot->start_date,
             'end_date' => $purchased_test_user->pivot->end_date,
@@ -526,12 +536,18 @@ class MyTestServices
             'list_of_subtest' => $list_of_subtest,
             'subtests' => array_map(
                 function ($subtest) {
-                    return (object) [
+                    $subtest_metadata = (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
                         'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
+                        'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
+                        'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
                     ];
+                    if (isset($subtest['std_error'])) {
+                        $subtest_metadata->std_error = $subtest['std_error'];
+                    }
+                    return $subtest_metadata;
                 },
                 $filtered_subtest,
                 array_keys($filtered_subtest)
@@ -560,6 +576,10 @@ class MyTestServices
             || str_contains($purchased_test_query->category_name, 'Bakat')
         ) {
             $purchased_test->dimension_profile = $mapped_dimension_profile ?? '';
+            $purchased_test->ipsative_profile = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->ipsative_profile ?? '';
+            $purchased_test->normative_profile = $mapped_normative_profile ?? '';
+            $purchased_test->validity_of_answer = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
+            $purchased_test->answer_consistency = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
         }
 
         return $purchased_test;

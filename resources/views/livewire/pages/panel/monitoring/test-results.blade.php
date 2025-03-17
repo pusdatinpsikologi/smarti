@@ -7,6 +7,7 @@ use Livewire\Attributes\Locked;
 use App\Services\MyTestServices;
 use App\Services\DateService;
 use App\Services\UserPermissionsService;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testServices;
@@ -27,6 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $attachment;
     public $isShowAttachment = false;
+    public $showDownloadReport = false;
 
     public $UIAdmin;
 
@@ -67,6 +69,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->UIAdmin = $this->userPermissionService->checkUserRole(['Super Admin', 'Admin', 'Staff']);
+        $this->showDownloadReport = $this->test->status === 'done' ? true : false;
     }
 
     public function redirectToResults($testId)
@@ -101,6 +104,200 @@ new #[Layout('layouts.app')] class extends Component {
     public function backToPreviousPage()
     {
         $this->redirectIntended('/monitoring', navigate: true);
+    }
+
+    public function generateIQReports()
+    {
+        $highest_subtest = array_reduce($this->test->subtests, function ($carry, $item) {
+            return $carry === null || $item->total_score > $carry->total_score ? $item : $carry;
+        });
+
+        $lowest_subtest = array_reduce($this->test->subtests, function ($carry, $item) {
+            return $carry === null || $item->total_score < $carry->total_score ? $item : $carry;
+        });
+
+        $reading_comprehension = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Reading Comprehension';
+        });
+
+        $working_memory = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Working Memory';
+        });
+
+        $quantitative = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Quantitative';
+        });
+
+        $induction = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Induction';
+        });
+
+        $visualization = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Visualization';
+        });
+
+        $perceptual_speed = array_find($this->test->subtests, function ($item) {
+            return $item->name === 'Perceptual Speed';
+        });
+
+        $actual_date_object = new DateTime($this->test->actual_start_time);
+        $iq_reports_data = [
+            (object) [
+                'participant_name' => $this->test->user_name,
+                'participant_birthdate' => $this->test->user_birthdate,
+                'actual_date' => $actual_date_object->format('d/m/Y'),
+                'participant_age' => $this->test->user_age,
+                'participant_gender' => $this->test->user_gender,
+                'participant_education' => $this->test->user_education,
+                'total_score' => $this->test->total_score,
+                'interpretation' => $this->test->interpretation,
+                'reading_comprehension' => $reading_comprehension,
+                'working_memory' => $working_memory,
+                'quantitative' => $quantitative,
+                'induction' => $induction,
+                'visualization' => $visualization,
+                'perceptual_speed' => $perceptual_speed,
+                'highest_subtest' => $highest_subtest,
+                'lowest_subtest' => $lowest_subtest,
+            ],
+        ];
+
+        $pdf = Pdf::loadView('iq-reports', ['iq_reports_data' => $iq_reports_data]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'IQ-Reports.pdf');
+    }
+
+    public function getArrayOfValidityAnswer($string)
+    {
+        $parts = explode('. Hasil: ', $string);
+        preg_match_all('/Item (\w+) yang dipilih: (\d+)/', $parts[0], $matches, PREG_SET_ORDER);
+
+        $result = [];
+        foreach ($matches as $match) {
+            $result[$match[1]] = (int) $match[2];
+        }
+
+        if (isset($parts[1])) {
+            $result['Hasil'] = $parts[1];
+        }
+        return $result;
+    }
+
+    public function getArrayOfConsistencyAnswer($string)
+    {
+        $parts = explode(', Hasil: ', $string);
+        preg_match_all('/(.+): (\d+)/', $parts[0], $matches, PREG_SET_ORDER);
+
+        $result = [];
+        foreach ($matches as $match) {
+            $key = trim($match[1]);
+            $value = (int) $match[2];
+            $result[$key] = $value;
+        }
+
+        if (isset($parts[1])) {
+            $result['Hasil'] = $parts[1];
+        }
+
+        return $result;
+    }
+
+    public function getArrayOfIpsativeProfile($array)
+    {
+        $mapped_ipsative_profile = array_map(function ($item) {
+            $percentage = 0;
+            if ($item === 0) {
+                $percentage = 0;
+            } elseif ($item === 1 || $item === -1) {
+                $percentage = 10;
+            } elseif ($item === 2 || $item === -2) {
+                $percentage = 20;
+            } elseif ($item === 3 || $item === -3) {
+                $percentage = 30;
+            } elseif ($item === 4 || $item === -4) {
+                $percentage = 40;
+            } elseif ($item === 5 || $item === -5) {
+                $percentage = 50;
+            } elseif ($item === 6 || $item === -6) {
+                $percentage = 60;
+            } elseif ($item === 7 || $item === -7) {
+                $percentage = 70;
+            } elseif ($item === 8 || $item === -8) {
+                $percentage = 80;
+            } elseif ($item === 9 || $item === -9) {
+                $percentage = 90;
+            } else {
+                $percentage = 100;
+            }
+
+            return (object) [
+                'score' => $item,
+                'percentage' => $percentage,
+            ];
+        }, $array);
+
+        return $mapped_ipsative_profile;
+    }
+
+    public function getArrayNormativeProfile($array)
+    {
+        $mapped_normative_profile = [];
+        foreach ($array as $object) {
+            $mapped_normative_profile[$object->code] = (object) [
+                'activity_score' => $object->activity_score,
+                'deviation_score' => $object->deviation_score,
+                'perceived_score' => $object->perceived_score,
+                'occupation_score' => $object->occupation_score,
+                'gender_norms_score' => $object->gender_norms_score,
+                'general_norms_score' => $object->general_norms_score,
+            ];
+        }
+
+        return $mapped_normative_profile;
+    }
+
+    public function generateCareerInterestReports()
+    {
+        $career_interest_reports_data = [
+            (object) [
+                'participant_name' => $this->test->user_name,
+                'participant_age' => $this->test->user_age,
+                'participant_gender' => $this->test->user_gender,
+                'participant_education' => $this->test->user_education,
+                'normative_profile' => $this->getArrayNormativeProfile($this->test->normative_profile),
+                'ipsative_profile' => $this->getArrayOfIpsativeProfile($this->test->ipsative_profile),
+                'dimension_profile' => $this->test->dimension_profile,
+                'validity_of_answer' => $this->getArrayOfValidityAnswer($this->test->validity_of_answer),
+                'answer_consistency' => $this->getArrayOfConsistencyAnswer($this->test->answer_consistency),
+            ],
+        ];
+
+        $pdf = Pdf::loadView('career-interest-reports', [
+            'career_interest_reports_data' => $career_interest_reports_data,
+        ]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'Career-Interest-Reports.pdf');
+    }
+
+    public function downloadReport()
+    {
+        if (
+            str_contains($this->test->category_name, 'IQ') ||
+            str_contains($this->test->category_name, 'Intelligence') ||
+            str_contains($this->test->category_name, 'Intelegensi')
+        ) {
+            return $this->generateIQReports();
+        }
+
+        if (
+            str_contains($this->test->category_name, 'Karir') ||
+            str_contains($this->test->category_name, 'Minat') ||
+            str_contains($this->test->category_name, 'Bakat')
+        ) {
+            return $this->generateCareerInterestReports();
+        }
     }
 };
 ?>
@@ -179,15 +376,35 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ __('Tidak Mengerjakan') }}
                                 @endif
                             </div>
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="$test->feedback_id === null"
-                                class="flex items-center justify-center rounded-lg border-none bg-soft-yellow px-4 py-2 text-sm font-semibold text-medium-chocolate"
-                                wire:click="goToFeedbackPage"
+                            <div
+                                @class([
+                                    'flex gap-2',
+                                    'flex-wrap' => $this->UIAdmin,
+                                ])
                             >
-                                <x-icon-subtitles class="h-5 w-5" />
-                                {{ $test->feedback_id === null ? __('Belum Ada Tanggapan') : __('Lihat Tanggapan') }}
-                            </x-buttons.primary-button>
+                                <div class="w-full">
+                                    <x-buttons.primary-button
+                                        type="button"
+                                        :disabled="$test->feedback_id === null"
+                                        class="flex w-full items-center justify-center rounded-lg border-none bg-soft-yellow px-2 py-2 text-sm font-semibold text-medium-chocolate"
+                                        wire:click="goToFeedbackPage"
+                                    >
+                                        <x-icon-subtitles class="h-5 w-5" />
+                                        {{ $test->feedback_id === null ? __('Belum Ada Tanggapan') : __('Lihat Tanggapan') }}
+                                    </x-buttons.primary-button>
+                                </div>
+
+                                <div class="w-full">
+                                    <x-buttons.primary-button
+                                        type="button"
+                                        wire:show="showDownloadReport"
+                                        class="flex w-full items-center justify-center rounded-lg border-none bg-pastel-outline-sky px-2 py-2 text-sm font-semibold text-dark-blue-ui"
+                                        wire:click="downloadReport"
+                                    >
+                                        {{ __('Lihat Laporan') }}
+                                    </x-buttons.primary-button>
+                                </div>
+                            </div>
                         </div>
                     </li>
 

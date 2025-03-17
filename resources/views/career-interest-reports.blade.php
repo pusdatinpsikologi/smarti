@@ -3345,8 +3345,21 @@
                     </tr>
                 </table>
                 <p style="font-size: 14px; padding-left: 20px">
-                    Respon peserta terhadap pernyataan-pernyataan pada kuesioner menunjukkan pola konsistensi yang
-                    rendah sehingga interpretasi hasil tes perlu dilakukan dengan hati-hati.
+                    @if ($career_interest_reports_data[0]->answer_consistency['Hasil'] === 'Sangat Rendah')
+                        Peserta tidak konsisten dalam menjawab pernyataan-pernyataan pada kuesioner, sehingga kesimpulan yang dapat diinterpretasikan dari laporan ini menjadi sangat terbatas.
+                    @endif
+
+                    @if ($career_interest_reports_data[0]->answer_consistency['Hasil'] === 'Rendah')
+                        Respon peserta terhadap pernyataan-pernyataan pada kuesioner menunjukkan pola konsistensi yang rendah, sehingga interpretasi hasil tes perlu dilakukan dengan hati-hati.
+                    @endif
+
+                    @if ($career_interest_reports_data[0]->answer_consistency['Hasil'] === 'Sedang')
+                        Peserta cukup konsisten dalam memberikan respon terhadap pernyataan-pernyataan pada kuesioner, sehingga hasil tes pun cukup dapat dipercaya.
+                    @endif
+
+                    @if ($career_interest_reports_data[0]->answer_consistency['Hasil'] === 'Tinggi')
+                        Peserta sangat konsisten dalam menjawab pernyataan-pernyataan pada kuesioner, sehingga hasil tes ini dapat dipercaya.
+                    @endif
                 </p>
             </div>
         </div>
