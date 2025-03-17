@@ -4,7 +4,7 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
-use App\Services\questionServices;
+use App\Services\QuestionServices;
 use App\DTO\Questions\UpdateMostLeast;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -39,7 +39,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $isDeleteModalOpen = false;
     public $delete_message;
 
-    public function boot(questionServices $questionServices)
+    public function boot(QuestionServices $questionServices)
     {
         $this->questionServices = $questionServices;
     }
