@@ -1573,7 +1573,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- test modal --}}
     @if ($this->isTestDropdownOpen)
         <div
-            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/30"
+            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
             wire:click="testModalHandler(true)"
         >
             <div class="flex h-[620px] w-[1024px] flex-col rounded-3xl bg-white" onclick="event.stopPropagation()">

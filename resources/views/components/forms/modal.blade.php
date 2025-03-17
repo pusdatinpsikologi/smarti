@@ -14,7 +14,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click="{{ $modalOpen }} = false"
-                class="absolute inset-0 h-full w-full bg-black/30"
+                class="absolute inset-0 h-full w-full bg-black/40"
             ></div>
             <div
                 x-show="{{ $modalOpen }}"

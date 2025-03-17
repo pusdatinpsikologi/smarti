@@ -566,7 +566,7 @@ new #[Layout('layouts.app')] class extends Component {
         x-data="{
             selected_staff: @entangle('selected_staff'),
         }"
-        class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
+        class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/40"
         wire:submit="addSelectedStaff"
         x-bind:class="{
             'hidden': ! showModalImportStaffs,

@@ -1058,7 +1058,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- modal instructions --}}
     @if ($this->selectInstructionsModalState)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
@@ -1281,7 +1281,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectQuestionModalState)
-        <div class="absolute left-0 top-0 z-20 h-screen w-full bg-black/30 p-5">
+        <div class="absolute left-0 top-0 z-20 h-screen w-full bg-black/40 p-5">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"
@@ -1546,7 +1546,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectSampleQuestionModalState)
-        <div class="absolute left-0 top-0 h-screen w-full bg-black/30 p-5 backdrop-blur-md">
+        <div class="absolute left-0 top-0 h-screen w-full bg-black/40 p-5 backdrop-blur-md">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"

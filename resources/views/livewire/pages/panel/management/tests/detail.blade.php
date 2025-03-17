@@ -1253,7 +1253,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         @if ($this->selectSubtestModal)
             <div
-                class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/30"
+                class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/40"
                 wire:click="modalHandler('selectSubtestModal')"
             >
                 <div
@@ -1387,7 +1387,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         {{-- ================= ADD SUBTEST MODAL ================= --}}
         @if ($this->addSubtestModal)
-            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/30">
+            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40">
                 <div
                     class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                     onclick="event.stopPropagation()"

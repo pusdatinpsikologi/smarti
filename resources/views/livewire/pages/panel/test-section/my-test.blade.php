@@ -129,8 +129,8 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ($test_has_not_started) {
-            $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
-            return;
+            // $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
+            // return;
         }
 
         $this->testService->redeemTest($id);
@@ -297,7 +297,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->toggleModal)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
         >
             <div
                 class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"
@@ -320,7 +320,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->openInvoiceModal)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
         >
             <div
                 class="rouded-xl flex flex-col items-center justify-center gap-5 rounded-xl bg-white px-[50px] py-10"

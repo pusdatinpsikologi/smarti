@@ -78,7 +78,7 @@
     <div x-data="{ isModalOpen: $wire.entangle('isModalOpen') }">
         <div
             x-show="isModalOpen"
-            class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/30 backdrop-blur-md"
+            class="absolute bottom-0 left-0 right-0 top-0 z-40 flex h-screen w-full items-center justify-center bg-black/40 backdrop-blur-md"
         >
             <div
                 class="rouded-xl spx-[50px] flex w-1/2 flex-col gap-2 rounded-xl bg-white py-10 text-center"

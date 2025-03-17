@@ -409,7 +409,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->detailModalState)
         <div
-            class="absolute left-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute left-0 z-20 flex h-screen w-full items-center justify-center bg-black/40"
             wire:click="modalHandler()"
         >
             <div
@@ -783,7 +783,7 @@ new #[Layout('layouts.app')] class extends Component {
             x-data="{ isDetailModalOpen: $wire.entangle('isDetailModalOpen') }"
             :class="isDetailModalOpen && 'overflow-hidden max-h-screen'"
             id="detail-modal"
-            class="absolute left-0 top-0 z-20 hidden max-h-fit min-h-screen w-full place-items-center bg-black/30"
+            class="absolute left-0 top-0 z-20 hidden max-h-fit min-h-screen w-full place-items-center bg-black/40"
             x-bind:class="{ 'hidden': ! isDetailModalOpen, 'grid': isDetailModalOpen }"
             x-show="isDetailModalOpen"
         >

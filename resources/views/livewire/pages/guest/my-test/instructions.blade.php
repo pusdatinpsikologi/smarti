@@ -88,7 +88,10 @@ new #[Layout('layouts.test-base')] class extends Component {
         class="flex min-h-screen w-full select-none justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui"
         :class="isEnsure && 'overflow-hidden max-h-screen'"
     >
-        <div class="absolute right-0 top-0 z-10 h-full w-full bg-black/30" x-show="isEnsure"></div>
+        <div
+            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
+            x-show="isEnsure"
+        ></div>
         <article
             class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
             x-show="isEnsure"

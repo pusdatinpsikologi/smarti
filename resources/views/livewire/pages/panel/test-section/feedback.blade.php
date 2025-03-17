@@ -299,7 +299,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     @if ($this->feedbackModalState)
         <div
-            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="fixed left-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
             wire:click="modalHandler('feedbackModalState')"
         >
             <div

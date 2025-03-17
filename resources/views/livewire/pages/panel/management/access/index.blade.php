@@ -628,7 +628,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->isShowFormStaff)
         <form
             wire:submit.prevent="updateStaff"
-            class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 z-20 flex h-screen w-full items-center justify-center bg-black/40"
         >
             <div class="flex w-full max-w-[750px] flex-col gap-y-4 space-y-4 rounded-[20px] bg-white px-10 py-8 shadow">
                 <h4 class="font-quicksand text-2xl font-bold">{{ __('Ubah Data Pengguna') }}</h4>

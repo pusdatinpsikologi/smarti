@@ -1211,7 +1211,7 @@ new #[Layout('layouts.app')] class extends Component {
         x-data="{
             selectedParticipantCandidate: @entangle('selectedParticipantCandidate'),
         }"
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
         wire:submit="addSelectedParticipantCandidate"
         x-bind:class="{
             'hidden': ! showModalImportParticipants,
@@ -1404,7 +1404,7 @@ new #[Layout('layouts.app')] class extends Component {
         x-data="{
             selectedExistingParticipantCandidate: @entangle('selectedExistingParticipantCandidate'),
         }"
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
         wire:submit="addSelectedExistingParticipantCandidate"
         x-bind:class="{
             'hidden': ! showModalExistingParticipants,
@@ -1594,7 +1594,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     {{-- ================= ADD PARTICIPANTS VIA FORM MODAL ================= --}}
     <form
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
         wire:submit="addNewParticipantTest"
         x-bind:class="{
             'hidden': ! showModalInputParticipants,
@@ -1711,7 +1711,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     {{-- ================= EDIT PARTICIPANTS VIA FORM MODAL ================= --}}
     <form
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/30"
+        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
         wire:submit="updateParticipantTest"
         x-bind:class="{
             'hidden': ! showModalUpdateParticipants,
@@ -1842,7 +1842,7 @@ new #[Layout('layouts.app')] class extends Component {
                 isShowModalNewParticipant: $wire.entangle('isShowModalNewParticipant'),
             }"
             x-show="isShowModalNewParticipant"
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/30"
+            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
         >
             <div
                 class="rouded-xl relative flex flex-col items-center justify-center gap-5 rounded-xl bg-white p-5"
