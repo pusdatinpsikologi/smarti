@@ -70,6 +70,9 @@
                 max-width: 100%;
                 height: auto;
             }
+            .bg-soft-blue-ui {
+                background-color: #f7fbff;
+            }
             .bg-white {
                 --bg-opacity: 1;
                 background-color: #fff;
