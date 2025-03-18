@@ -207,33 +207,32 @@ class QuestionServices
         $all_category = [];
         $all_scales = [];
 
-        foreach ($questions as $question) {
-            foreach ($question->choices->items as $item) {
-                if (isset($item->item_code) && str_contains($item->item_code, $category_prefix)) {
-                    $all_category[] = $item->item_code;
-                }
+        [$all_category, $all_scales] = collect($questions)->reduce(function ($carry, $question) use ($category_prefix, $scale_prefix) {
+            [$all_category, $all_scales] = $carry;
 
-                if (strlen($category_prefix) === 1) {
+            collect($question->choices->items)->each(function ($item) use (&$all_category, &$all_scales, $category_prefix, $scale_prefix) {
+                if (isset($item->item_code)) {
+                    if (str_contains($item->item_code, $category_prefix)) {
+                        $all_category[] = $item->item_code;
+                    }
                     if (
-                        isset($item->item_code) &&
-                        substr($item->item_code, -1) === 'L' &&
-                        str_contains($item->item_code, $scale_prefix)
+                        strlen($category_prefix) === 1 &&
+                        substr($item->item_code, -1) === 'L' && str_contains($item->item_code, $scale_prefix)
                     ) {
                         $all_scales[] = $item->item_code;
                     }
-                }
-
-                if (strlen($category_prefix) === 2) {
                     if (
-                        isset($item->item_code) &&
+                        strlen($category_prefix) === 2 &&
                         str_contains($item->item_code, $category_prefix) &&
                         str_contains($item->item_code, $scale_prefix)
                     ) {
                         $all_scales[] = $item->item_code;
                     }
                 }
-            }
-        }
+            });
+
+            return [$all_category, $all_scales];
+        }, [[], []]);
 
         natsort($all_category);
         natsort($all_scales);

@@ -17,10 +17,18 @@ class MostLeastQuestion extends Component
     public $selected_scales = [];
     public $selected_category;
     public $questionType;
+    public $show_fix_models = false;
+    public $show_custom_models = false;
+    public $show_items_table = false;
+    public $show_dimensions = false;
+    public $show_scales = false;
+
+    public $selected_item_group;
 
     public $categories = [];
     public $dimensions = [];
     public $scales = [];
+    public $item_group = [];
     public $isScaleNameIsSame;
 
     public $showTextValidationMessage;
@@ -41,6 +49,11 @@ class MostLeastQuestion extends Component
             (object) [
                 'id' => 2,
                 'name' => 'Ipsative-Occupation Preferences (PM)',
+                'type' => 'category',
+            ],
+            (object) [
+                'id' => 3,
+                'name' => 'Tanpa Kategori',
                 'type' => 'category',
             ],
         ];
@@ -67,6 +80,29 @@ class MostLeastQuestion extends Component
             'scale' => '',
             'item_code' => '',
             'item_name' => '',
+        ];
+
+        $this->item_group = [
+            (object) [
+                'id' => 1,
+                'name' => __('Berdasarkan Dimensi dan Skala'),
+                'type' => 'item-group',
+            ],
+            (object) [
+                'id' => 2,
+                'name' => __('Berdasarkan Dimensi'),
+                'type' => 'item-group',
+            ],
+            (object) [
+                'id' => 3,
+                'name' => __('Tanpa Dimensi dan Skala'),
+                'type' => 'item-group',
+            ],
+        ];
+
+        $this->selected_item_group = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
         ];
 
         $this->dimensions = $this->questionServices->getListOfDimension();
@@ -100,19 +136,55 @@ class MostLeastQuestion extends Component
     }
 
     #[On('option name changed')]
-    public function setOption(string $option_name, string $option_id)
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
-        $this->selected_category = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-            'type' => 'category',
-        ];
+        if ($selectbox_id === 'category') {
+            $this->selected_category = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'category',
+            ];
 
-        $this->isScaleNameIsSame = false;
-        $this->showTextValidationMessage = false;
+            $this->show_fix_models = false;
+            $this->show_custom_models = false;
 
-        if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
-            $this->resetFilledInput();
+            if ($this->selected_category->name === 'Tanpa Kategori') {
+                $this->show_custom_models = true;
+            } else {
+                $this->show_fix_models = true;
+            }
+
+            $this->isScaleNameIsSame = false;
+            $this->showTextValidationMessage = false;
+
+            if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
+                $this->resetFilledInput();
+            }
+        }
+
+        if ($selectbox_id === 'item-group') {
+            $this->selected_item_group = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'item-group',
+            ];
+
+            $this->show_items_table = true;
+
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
+                $this->show_dimensions = true;
+                $this->show_scales = true;
+            }
+
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
+                $this->show_dimensions = true;
+                $this->show_scales = false;
+            }
+
+            if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
+                $this->show_dimensions = false;
+                $this->show_scales = false;
+            }
         }
     }
 
