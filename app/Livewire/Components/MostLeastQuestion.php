@@ -12,7 +12,9 @@ class MostLeastQuestion extends Component
     private $questionServices;
 
     public $inputs = [];
+    public $customInputs = [];
     public $uniqueId = 0;
+    public $customUniqueId = 0;
     public $selected_dimension = [];
     public $selected_scales = [];
     public $selected_category;
@@ -76,6 +78,14 @@ class MostLeastQuestion extends Component
 
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
+            'dimension' => '',
+            'scale' => '',
+            'item_code' => '',
+            'item_name' => '',
+        ];
+
+        $this->customInputs[] = (object) [
+            'id' => $this->customUniqueId++,
             'dimension' => '',
             'scale' => '',
             'item_code' => '',

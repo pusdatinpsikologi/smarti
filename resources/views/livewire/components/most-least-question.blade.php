@@ -171,64 +171,26 @@
                 <span>Item</span>
             </div>
 
-            @foreach ($inputs as $index => $input)
+            @foreach ($customInputs as $index => $input)
                 <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
-                    <div x-data="{ isSelectBoxOpen: false }" class="col-span-2" wire:show="show_dimensions">
-                        <div
-                            x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                    <div class="col-span-2" wire:show="show_dimensions">
+                        <input
+                            type="text"
+                            wire:model.defer="inputs.{{ $index }}.dimension"
                             @class([
-                                'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
-                                'pointer-events-none bg-[#F8FAFC]' => $selected_category->id === '',
-                                'cursor-pointer bg-white' => $selected_category->id !== '',
+                                'col-span-4 w-full rounded-lg border border-gray-300 bg-white text-base font-medium text-gray-600',
                             ])
-                        >
-                            <p>{{ $selected_dimension[$index]->name }}</p>
-
-                            <ul
-                                wire:key="dimensions-{{ $index }}"
-                                class="medium-scrollbar absolute left-0 top-[45px] z-40 flex max-h-[250px] min-h-fit w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                x-show="isSelectBoxOpen"
-                            >
-                                @foreach ($dimensions as $item)
-                                    <li
-                                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                        wire:click="selectDimension('{{ $index }}', '{{ $item->name }}')"
-                                    >
-                                        {{ $item->name }}
-                                    </li>
-                                @endforeach
-                            </ul>
-                            <x-icon-chevrons-up-down class="h-4 w-4" />
-                        </div>
+                        />
                     </div>
 
-                    <div x-data="{ isSelectBoxOpen: false }" class="col-span-3" wire:show="show_scales">
-                        <div
-                            x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                    <div class="col-span-3" wire:show="show_scales">
+                        <input
+                            type="text"
+                            wire:model.defer="inputs.{{ $index }}.scale"
                             @class([
-                                'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
-                                'pointer-events-none bg-[#F8FAFC]' => $selected_dimension[$index]->id === '',
-                                'cursor-pointer bg-white' => $selected_dimension[$index]->id !== '',
+                                'col-span-4 w-full rounded-lg border border-gray-300 bg-white text-base font-medium text-gray-600',
                             ])
-                        >
-                            <p>{{ $selected_scales[$index]->name }}</p>
-
-                            <ul
-                                wire:key="scales-{{ $index }}"
-                                class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                x-show="isSelectBoxOpen"
-                            >
-                                @foreach ($scales as $item)
-                                    <li
-                                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                        wire:click="selectScales('{{ $index }}', '{{ $item->name }}')"
-                                    >
-                                        {{ $item->name }}
-                                    </li>
-                                @endforeach
-                            </ul>
-                            <x-icon-chevrons-up-down class="h-4 w-4" />
-                        </div>
+                        />
                     </div>
 
                     <input
