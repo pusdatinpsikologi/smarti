@@ -1,6 +1,6 @@
 <div class="flex w-full flex-col gap-4">
     <div class="w-80">
-        <x-forms.input-label :value="__('Pilih Kategori untuk Kode Item')" class="mb-1" />
+        <x-forms.input-label :value="__('Pilih Kategori untuk Kode Item')" class="mb-2" />
         <livewire:components.selectbox
             :data_source="$categories"
             :selected_option="$selected_category->name"

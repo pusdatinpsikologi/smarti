@@ -46,7 +46,7 @@ new #[Layout('layouts.authentication')] class extends Component {
             </div>
 
             <div class="mt-4">
-                <x-forms.input-label for="password" :value="__('Password')" class="font-semibold" />
+                <x-forms.input-label for="input-with-password" :value="__('Password')" class="font-semibold" />
 
                 <div class="relative">
                     <input
