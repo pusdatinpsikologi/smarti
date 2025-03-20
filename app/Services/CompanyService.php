@@ -221,6 +221,23 @@ class CompanyService
         return $list_of_company;
     }
 
+    public function getAllCompany()
+    {
+        $company = Company::all();
+
+        $list_of_company = $company
+            ->map(function ($company) {
+                return (object) [
+                    'id' => $company->app_id,
+                    'name' => $company->name,
+                    'type' => 'company-selectbox',
+                ];
+            })
+            ->all();
+
+        return $list_of_company;
+    }
+
     public function getPicNameByCompanyId(?string $id = null)
     {
         $company = Company::whereCuid($id)->get()->all();
