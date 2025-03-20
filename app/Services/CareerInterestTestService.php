@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\CareerInterestTestResult;
-use App\Models\InterestAndCareerTest\InterestCareerScale;
 use App\Models\PurchasedTestUser;
+use App\Models\Scale;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
 
@@ -69,7 +69,7 @@ class CareerInterestTestService
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
 
-        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+        $interest_career_code = Scale::all()->pluck('code')->all();
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
@@ -362,7 +362,7 @@ class CareerInterestTestService
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
 
-        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+        $interest_career_code = Scale::all()->pluck('code')->all();
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
@@ -648,7 +648,7 @@ class CareerInterestTestService
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
 
-        $interest_career_code = InterestCareerScale::all()->pluck('code')->all();
+        $interest_career_code = Scale::all()->pluck('code')->all();
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
@@ -807,7 +807,7 @@ class CareerInterestTestService
         $validity_of_answers = $this->getValidityOfAnswers($purchasedTestId);
         $consistency_of_answers = $this->getConsistenceyOfAnswer($purchasedTestId);
 
-        $interest_career_scale = InterestCareerScale::all();
+        $interest_career_scale = Scale::all();
 
         $normative_profile = $interest_career_scale
             ->map(function ($item) use (

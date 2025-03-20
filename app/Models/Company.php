@@ -50,4 +50,14 @@ class Company extends Model
             ->using(CompanyProjectAssignment::class)
             ->withTimestamps();
     }
+
+    public function dimensions(): HasMany
+    {
+        return $this->hasMany(Dimension::class);
+    }
+
+    public function scales(): HasMany
+    {
+        return $this->hasMany(Scale::class);
+    }
 }

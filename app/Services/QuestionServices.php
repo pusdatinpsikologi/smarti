@@ -13,11 +13,11 @@ use App\DTO\Questions\UpdateMostLeast;
 use App\DTO\Questions\UpdateMultipleChoice;
 use App\DTO\Questions\UpdateMultipleChoiceReading;
 use App\Enums\QuestionLevel;
-use App\Models\InterestAndCareerTest\InterestCareerDimension;
-use App\Models\InterestAndCareerTest\InterestCareerScale;
+use App\Models\Dimension;
 use App\Services\RandomizeService;
 use App\Models\Question;
 use App\Models\Literature;
+use App\Models\Scale;
 use Illuminate\Support\Facades\Auth;
 
 class QuestionServices
@@ -168,7 +168,7 @@ class QuestionServices
 
     public function getListOfDimension(): array
     {
-        $all_dimensions_query = InterestCareerDimension::all();
+        $all_dimensions_query = Dimension::all();
         $all_dimensions = $all_dimensions_query
             ->map(function ($item) {
                 return (object) [
@@ -183,8 +183,8 @@ class QuestionServices
 
     public function getListOfScales($dimension = null): array
     {
-        $all_scales_query = InterestCareerScale::with('interestCareerDimension')
-            ->whereHas('interestCareerDimension', function ($query) use ($dimension) {
+        $all_scales_query = Scale::with('dimension')
+            ->whereHas('dimension', function ($query) use ($dimension) {
                 $query->where('name', $dimension);
             })
             ->get();
@@ -247,6 +247,20 @@ class QuestionServices
             'category' => $category_prefix_latest,
             'scale' => $scale_prefix_latest,
         ];
+    }
+
+    public function getLatestItemCodeMostLeast()
+    {
+        $latest_most_least_question = Question::query()
+            ->where('code', 'LIKE', '%ML%')
+            ->where('is_use_category', false)
+            ->latest('id')
+            ->first();
+
+        if ($latest_most_least_question === null) {
+            return null;
+        }
+        return $latest_most_least_question->choices->items;
     }
 
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
