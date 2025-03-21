@@ -81,7 +81,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->breadcrumbs = [
             (object) [
                 'name' => 'Alat Ukur',
-                'icon' => 'user',
+                'icon' => 'measuring-instrument',
                 'is_current_page' => false,
             ],
             (object) [
