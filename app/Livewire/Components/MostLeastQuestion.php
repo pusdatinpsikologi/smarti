@@ -12,14 +12,11 @@ class MostLeastQuestion extends Component
     private $questionServices;
 
     public $inputs = [];
-    public $customInputs = [];
     public $uniqueId = 0;
-    public $customUniqueId = 0;
     public $selected_dimension = [];
     public $selected_scales = [];
     public $selected_category;
     public $questionType;
-    public $show_fix_models = false;
     public $show_custom_models = false;
     public $show_items_table = false;
     public $show_dimensions = false;
@@ -34,6 +31,14 @@ class MostLeastQuestion extends Component
     public $isScaleNameIsSame;
 
     public $showTextValidationMessage;
+    public $showQuestionValidationMessage;
+
+    public $most = '';
+    public $least = '';
+    public $latestItemCodeMostLeast;
+
+    public $attachment;
+    public $isShowAttachment = false;
 
     public function boot()
     {
@@ -84,14 +89,6 @@ class MostLeastQuestion extends Component
             'item_name' => '',
         ];
 
-        $this->customInputs[] = (object) [
-            'id' => $this->customUniqueId++,
-            'dimension' => '',
-            'scale' => '',
-            'item_code' => '',
-            'item_name' => '',
-        ];
-
         $this->item_group = [
             (object) [
                 'id' => 1,
@@ -118,6 +115,7 @@ class MostLeastQuestion extends Component
         $this->dimensions = $this->questionServices->getListOfDimension();
 
         $this->isScaleNameIsSame = false;
+        $this->latestItemCodeMostLeast = $this->questionServices->getLatestItemCodeMostLeast();
     }
 
     public function resetFilledInput()
@@ -145,6 +143,13 @@ class MostLeastQuestion extends Component
         ];
     }
 
+    public function generateItemCodeWithoutDimensionAndScale($uniqueId)
+    {
+        if ($this->latestItemCodeMostLeast === null) {
+            return 'ML' . $uniqueId;
+        }
+    }
+
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
@@ -155,13 +160,15 @@ class MostLeastQuestion extends Component
                 'type' => 'category',
             ];
 
-            $this->show_fix_models = false;
             $this->show_custom_models = false;
+            $this->show_items_table = true;
 
             if ($this->selected_category->name === 'Tanpa Kategori') {
                 $this->show_custom_models = true;
+                $this->show_items_table = false;
             } else {
-                $this->show_fix_models = true;
+                $this->show_dimensions = true;
+                $this->show_scales = true;
             }
 
             $this->isScaleNameIsSame = false;
@@ -180,6 +187,7 @@ class MostLeastQuestion extends Component
             ];
 
             $this->show_items_table = true;
+            $this->resetFilledInput();
 
             if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
                 $this->show_dimensions = true;
@@ -194,6 +202,7 @@ class MostLeastQuestion extends Component
             if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
                 $this->show_dimensions = false;
                 $this->show_scales = false;
+                $this->inputs[0]->item_code = $this->generateItemCodeWithoutDimensionAndScale($this->uniqueId);
             }
         }
     }
@@ -222,10 +231,14 @@ class MostLeastQuestion extends Component
 
         $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
 
-        $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
-            $category_prefix,
-            $this->getScaleAbbrevations($this->selected_scales[$index]->name)
-        );
+        if ($this->selected_category->name === 'Tanpa Kategori') {
+        } else {
+
+            $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                $category_prefix,
+                $this->getScaleAbbrevations($this->selected_scales[$index]->name)
+            );
+        }
     }
 
     public function getScaleAbbrevations($scale)
@@ -309,15 +322,24 @@ class MostLeastQuestion extends Component
             'item_code' => '',
             'item_name' => '',
         ];
+
+        if ($this->selected_category->name === 'Tanpa Kategori') {
+            $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutDimensionAndScale($this->uniqueId);
+        }
     }
+
 
     public function removeInput($index)
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+        $this->uniqueId--;
 
         foreach ($this->inputs as $index => $item) {
             $item->id = $index;
+            if ($this->selected_category->name === 'Tanpa Kategori') {
+                $item->item_code = $this->generateItemCodeWithoutDimensionAndScale($index + 1);
+            }
             $this->selected_dimension[$index] = (object) [
                 'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
                 'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
@@ -344,19 +366,42 @@ class MostLeastQuestion extends Component
         return false;
     }
 
+
     public function checkIfAllInputValid()
     {
         foreach ($this->inputs as $input) {
-            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
-                $this->showTextValidationMessage = true;
-                return false;
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala' || $this->selected_category->name !== 'Tanpa Kategori') {
+                if ($input->dimension === '' || $input->scale === '' || ($input->item_name === '' || $input->item_name === '<p></p>')) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
             }
+
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
+                if ($input->dimension === '' || ($input->item_name === '' || $input->item_name === '<p></p>')) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+
+            if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
+                if (($input->item_name === '' || $input->item_name === '<p></p>')) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+
+        if (($this->most === '' || $this->most === '<p></p>') && ($this->least === '' || $this->least === '<p></p>')) {
+            $this->showQuestionValidationMessage = true;
+            return false;
         }
     }
 
     public function clearAllValidationMessages()
     {
         $this->showTextValidationMessage = false;
+        $this->showQuestionValidationMessage = false;
         $this->isScaleNameIsSame = false;
     }
 
@@ -368,6 +413,7 @@ class MostLeastQuestion extends Component
         }
         $this->clearAllValidationMessages();
 
+        dd($this->inputs, $this->most, $this->least);
         $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
         $this->questionServices->createMostLeastQuestion($newQuestion);
         $this->redirectRoute('question-bank', navigate: true);

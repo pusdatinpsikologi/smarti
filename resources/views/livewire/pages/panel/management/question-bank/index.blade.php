@@ -92,11 +92,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'title' => __('Multi Pick'),
                 'icon' => 'multi-pick',
             ],
-            (object) [
-                'key' => 'Pertanyaan Campuran',
-                'title' => __('Campuran'),
-                'icon' => 'mix-question',
-            ],
         ];
 
         $this->list_of_question = $this->questionService->getAllQuestions($this->page, $this->questionItemsPerPage);
