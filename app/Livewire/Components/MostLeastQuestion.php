@@ -40,6 +40,8 @@ class MostLeastQuestion extends Component
     public $attachment;
     public $isShowAttachment = false;
 
+    public $show_question_preview = false;
+
     public function boot()
     {
         $this->questionServices = new QuestionServices();
@@ -355,6 +357,11 @@ class MostLeastQuestion extends Component
         }
     }
 
+    public function showPreview()
+    {
+        $this->show_question_preview = true;
+    }
+
     public function checkScaleNameIsSame($inputs)
     {
         $values = array_map(fn($item) => $item->scale, $inputs);
@@ -408,12 +415,22 @@ class MostLeastQuestion extends Component
     public function save()
     {
         $all_input_valid = $this->checkIfAllInputValid();
-        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+        if ($all_input_valid === false) {
             return;
         }
-        $this->clearAllValidationMessages();
 
+        if (($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') ||
+            $this->selected_category->name !== 'Tanpa Kategori'
+        ) {
+            if ($this->checkScaleNameIsSame($this->inputs)) {
+                return;
+            }
+        }
+
+
+        $this->clearAllValidationMessages();
         dd($this->inputs, $this->most, $this->least);
+
         $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
         $this->questionServices->createMostLeastQuestion($newQuestion);
         $this->redirectRoute('question-bank', navigate: true);

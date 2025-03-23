@@ -190,10 +190,51 @@
 
     <div wire:show="show_items_table" class="mt-10 text-center">
         <span
+            wire:click="showPreview"
             class="transition-300 cursor-pointer font-semibold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
         >
-            {{ __('Pratinjau Soal') }}
+            {{ $this->show_question_preview ? __('Pratinjau Ulang Soal') : __('Pratinjau Soal') }}
         </span>
+    </div>
+
+    <div class="space-y-5 rounded-lg border border-light-blue p-5" wire:show="show_question_preview">
+        <h6 class="w-full text-right text-sm">
+            <span class="inline-block w-1/5 text-center">{!! $this->most !!}</span>
+            <span class="inline-block w-1/5 text-center">{!! $this->least !!}</span>
+        </h6>
+
+        @foreach ($this->inputs as $key => $input)
+            <li class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-sm text-gray-800">
+                <div class="col-span-3 bg-white px-5 py-2.5">
+                    {!! $input->item_name !!}
+                </div>
+
+                <label
+                    for="__{{ $input->id }}"
+                    class="col-span-1 grid cursor-pointer place-items-center bg-blue-100 has-[:disabled]:cursor-not-allowed"
+                >
+                    <input
+                        id="__{{ $input->id }}"
+                        name="most"
+                        type="radio"
+                        value="{{ $input->item_code }}"
+                        disabled
+                    />
+                </label>
+                <label
+                    for="{{ $input->id }}__"
+                    class="col-span-1 grid cursor-pointer place-items-center bg-red-100 has-[:disabled]:cursor-not-allowed"
+                >
+                    <input
+                        id="{{ $input->id }}__"
+                        name="least"
+                        type="radio"
+                        disabled
+                        value="{{ $input->item_code }}"
+                    />
+                </label>
+            </li>
+        @endforeach
     </div>
 
     <div class="flex gap-2" wire:show="show_items_table">
