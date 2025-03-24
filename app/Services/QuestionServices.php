@@ -262,7 +262,11 @@ class QuestionServices
         }
 
         $last_items = end($latest_most_least_question->choices->items);
-        return $last_items->item_code;
+
+        return (object) [
+            'item_code' => $last_items->item_code,
+            'item_group' => $latest_most_least_question->choices->item_group,
+        ];
     }
 
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
@@ -597,6 +601,7 @@ class QuestionServices
 
         $choices = (object) [
             'items' => $mapped_choices,
+            'item_group' => $formData->itemGroup,
         ];
 
         function getDescription($formData)

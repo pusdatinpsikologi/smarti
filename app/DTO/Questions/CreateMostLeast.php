@@ -13,6 +13,7 @@ class CreateMostLeast
         public array $choices,
         public array $settings,
         public bool $isUseCategory,
+        public string $itemGroup,
         public ?string $description = null
     ) {}
 }

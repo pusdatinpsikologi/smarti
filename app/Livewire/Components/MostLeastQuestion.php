@@ -153,10 +153,12 @@ class MostLeastQuestion extends Component
             return $prefix . $uniqueId;
         }
 
-        preg_match('/\d+/', $this->latestItemCodeMostLeast, $last_number);
-        $last_number = (int) $last_number[0];
+        if ($this->latestItemCodeMostLeast->item_group === 'without-dimension-scale') {
+            preg_match('/\d+/', $this->latestItemCodeMostLeast->item_code, $last_number);
+            $last_number = (int) $last_number[0];
 
-        return $prefix . $last_number + 1;
+            return $prefix . $last_number + 1;
+        }
     }
 
     #[On('option name changed')]
@@ -424,6 +426,23 @@ class MostLeastQuestion extends Component
         $this->isScaleNameIsSame = false;
     }
 
+    public function getItemGroupDescription()
+    {
+        if ($this->selected_category->name === 'Tanpa Kategori') {
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
+                return 'dimension-scale';
+            }
+            if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
+                return 'dimension';
+            }
+            if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
+                return 'without-dimension-scale';
+            }
+        }
+
+        return 'dimension-scale';
+    }
+
     public function save()
     {
         $all_input_valid = $this->checkIfAllInputValid();
@@ -447,8 +466,9 @@ class MostLeastQuestion extends Component
         ];
 
         $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;
+        $item_group_description = $this->getItemGroupDescription();
 
-        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings, $isUseCategory, $this->description);
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings,  $isUseCategory, $item_group_description, $this->description);
         $this->questionServices->createMostLeastQuestion($newQuestion);
         $this->redirectRoute('question-bank', navigate: true);
     }

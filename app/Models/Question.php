@@ -60,6 +60,7 @@ class Question extends Model
         return (object) [
             'items' => $items,
             'answer' => $choices['answer'] ?? null,
+            'item_group' => $choices['item_group'] ?? null,
         ];
     }
 
