@@ -712,6 +712,8 @@ class QuestionServices
             }, $question_query->measuringInstruments->all()),
             'updated_at' => $question_query->updated_at,
             'updated_by' => $question_query->updated_by,
+            'is_use_category' => $question_query->is_use_category,
+            'settings' => $question_query->settings,
         ];
 
         if ($question_reading !== null) {

@@ -117,7 +117,7 @@
                                 type="text"
                                 disabled
                                 wire:model.defer="inputs.{{ $index }}.item_code"
-                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-base font-medium text-gray-600"
+                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
                             />
                         </div>
                     </div>

@@ -7,6 +7,7 @@
     $isShowButtonLink = $isShowButtonLink ?? true;
     $isShowButtonOrderedList = $isShowButtonOrderedList ?? true;
     $isShowButtonAlignment = $isShowButtonAlignment ?? true;
+    $isShowButtonTrash = $isShowButtonTrash ?? true;
 @endphp
 
 <div
@@ -148,14 +149,16 @@
                     wire:model="attachment"
                 />
             </div>
-            <div x-data="{ isClearContent: false }">
-                <button
-                    class="rounded-full hover:bg-gray-200"
-                    @click="clearContent(); isClearContent = !isClearContent"
-                >
-                    <x-icon-trash-toolbar />
-                </button>
-            </div>
+            @if ($isShowButtonTrash)
+                <div x-data="{ isClearContent: false }">
+                    <button
+                        class="rounded-full hover:bg-gray-200"
+                        @click="clearContent(); isClearContent = !isClearContent"
+                    >
+                        <x-icon-trash-toolbar />
+                    </button>
+                </div>
+            @endif
         </div>
     </div>
 </div>

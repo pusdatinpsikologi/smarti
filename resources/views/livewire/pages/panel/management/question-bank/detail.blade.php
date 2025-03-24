@@ -14,6 +14,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $id;
     public $question;
 
+    public array $inputs = [];
+    public $isShowAttachment = false;
+    public $attachment;
+    public $most;
+    public $least;
+
     public function boot(QuestionServices $questionService, DateService $dateService)
     {
         $this->questionService = $questionService;
@@ -37,6 +43,27 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->id = $id;
         $this->question = $this->questionService->getQuestionById($id);
+        $this->setInputsField($this->question);
+        $this->setMostLeastField($this->question);
+    }
+
+    public function setInputsField($question)
+    {
+        foreach ($question->choices->items as $key => $item) {
+            $this->inputs[$key] = (object) [
+                'id' => $item->id,
+                'text' => $item->text,
+                'item_code' => $item->item_code,
+            ];
+        }
+    }
+
+    public function setMostLeastField($question)
+    {
+        if ($question->settings !== null && ! $question->is_use_category) {
+            $this->most = $question->settings[0]['most'];
+            $this->least = $question->settings[0]['least'];
+        }
     }
 
     public function getDimensionName($item_code): string
@@ -356,43 +383,99 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </x-cards.project-group-card>
 
-            <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
-                <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
-                    <span class="col-span-2">{{ __('Dimensi') }}</span>
-                    <span class="col-span-3">{{ __('Skala') }}</span>
-                    <span class="col-span-2">{{ __('Kode Item') }}</span>
-                    <span>Item</span>
-                </div>
-
-                @foreach ($this->question->choices->items as $index => $item)
-                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->getDimensionName($item->item_code) }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->getScaleName($item->item_code) }}"
-                            class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $item->item_code }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $item->text }}"
-                            class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
+            @if ($this->question->is_use_category)
+                <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
+                    <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
+                        <span class="col-span-2">{{ __('Dimensi') }}</span>
+                        <span class="col-span-3">{{ __('Skala') }}</span>
+                        <span class="col-span-2">{{ __('Kode Item') }}</span>
+                        <span>Item</span>
                     </div>
-                @endforeach
-            </div>
+
+                    @foreach ($this->question->choices->items as $index => $item)
+                        <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
+                            <input
+                                type="text"
+                                disabled
+                                value="{{ $this->getDimensionName($item->item_code) }}"
+                                class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                            <input
+                                type="text"
+                                disabled
+                                value="{{ $this->getScaleName($item->item_code) }}"
+                                class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                            <input
+                                type="text"
+                                disabled
+                                value="{{ $item->item_code }}"
+                                class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                            <input
+                                type="text"
+                                disabled
+                                value="{{ $item->text }}"
+                                class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if (! $this->question->is_use_category)
+                <div class="flex flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
+                    @foreach ($this->inputs as $index => $input)
+                        <div class="flex-1">
+                            <span class="text-sm">{{ __('Kode Item') }}</span>
+                            <input
+                                type="text"
+                                disabled
+                                wire:model="inputs.{{ $index }}.item_code"
+                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                        </div>
+                        <div>
+                            <span class="text-sm">Item</span>
+                            <x-tiptap-editor
+                                class="w-full"
+                                wire:model="inputs.{{ $index }}.text"
+                                isShowAttachment="$isShowAttachment"
+                                :isShowButtonStrike="false"
+                                :isShowButtonLink="false"
+                                :isShowButtonOrderedList="false"
+                                :isShowButtonAlignment="false"
+                                :isEditable="false"
+                                :isShowButtonTrash="false"
+                            />
+                        </div>
+
+                        <div class="mb-3 flex flex-1 gap-4">
+                            <div class="flex-1">
+                                <x-forms.input-label :value="__('Most')" class="font-semibold" />
+                                <x-forms.text-input
+                                    class="mt-1 w-full"
+                                    type="text"
+                                    name="most"
+                                    disabled
+                                    wire:model="most"
+                                />
+                            </div>
+                            <div class="flex-1">
+                                <x-forms.input-label :value="__('Least')" class="font-semibold" />
+                                <x-forms.text-input
+                                    class="mt-1 w-full"
+                                    type="text"
+                                    name="least"
+                                    disabled
+                                    wire:model="least"
+                                />
+                            </div>
+                        </div>
+                        <hr class="my-5 h-[2px] w-full bg-white" />
+                    @endforeach
+                </div>
+            @endif
         </div>
     @endif
 
