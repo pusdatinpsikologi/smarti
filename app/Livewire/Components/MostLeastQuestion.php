@@ -148,9 +148,15 @@ class MostLeastQuestion extends Component
 
     public function generateItemCodeWithoutDimensionAndScale($uniqueId)
     {
+        $prefix = 'ML';
         if ($this->latestItemCodeMostLeast === null) {
-            return 'ML' . $uniqueId;
+            return $prefix . $uniqueId;
         }
+
+        preg_match('/\d+/', $this->latestItemCodeMostLeast, $last_number);
+        $last_number = (int) $last_number[0];
+
+        return $prefix . $last_number + 1;
     }
 
     #[On('option name changed')]

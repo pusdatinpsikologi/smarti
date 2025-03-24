@@ -260,7 +260,9 @@ class QuestionServices
         if ($latest_most_least_question === null) {
             return null;
         }
-        return $latest_most_least_question->choices->items;
+
+        $last_items = end($latest_most_least_question->choices->items);
+        return $last_items->item_code;
     }
 
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
