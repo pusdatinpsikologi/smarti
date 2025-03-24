@@ -17,6 +17,19 @@
         />
     </div>
 
+    <div wire:show="show_items_table">
+        <x-forms.input-label :value="__('Pertanyaan')" class="mb-2 font-semibold" />
+        <x-tiptap-editor
+            class="w-full"
+            wire:model="description"
+            isShowAttachment="$isShowAttachment"
+            :isShowButtonStrike="false"
+            :isShowButtonLink="false"
+            :isShowButtonOrderedList="false"
+            :isShowButtonAlignment="false"
+        />
+    </div>
+
     <div class="flex w-full flex-col gap-2" wire:show="show_items_table">
         <div class="pr-12 text-right">
             <a
@@ -157,27 +170,25 @@
         <hr class="my-5" />
         <div class="mb-3 flex flex-1 gap-4">
             <div class="flex-1">
-                <x-forms.input-label :value="__('Most')" class="font-semibold" />
-                <x-tiptap-editor
-                    class="w-full"
+                <x-forms.input-label for="most" :value="__('Most')" class="font-semibold" />
+                <x-forms.text-input
+                    id="most"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="most"
+                    autocomplete="off"
                     wire:model="most"
-                    isShowAttachment="$isShowAttachment"
-                    :isShowButtonStrike="false"
-                    :isShowButtonLink="false"
-                    :isShowButtonOrderedList="false"
-                    :isShowButtonAlignment="false"
                 />
             </div>
             <div class="flex-1">
-                <x-forms.input-label :value="__('Least')" class="font-semibold" />
-                <x-tiptap-editor
-                    class="w-full"
+                <x-forms.input-label for="least" :value="__('Least')" class="font-semibold" />
+                <x-forms.text-input
+                    id="least"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="least"
+                    autocomplete="off"
                     wire:model="least"
-                    isShowAttachment="$isShowAttachment"
-                    :isShowButtonStrike="false"
-                    :isShowButtonLink="false"
-                    :isShowButtonOrderedList="false"
-                    :isShowButtonAlignment="false"
                 />
             </div>
         </div>

@@ -8,7 +8,11 @@ class CreateMostLeast
      * Create a new class instance.
      * @param array<int,mixed> $choices
      */
-    public function __construct(public string $questionType, public array $choices)
-    {
-    }
+    public function __construct(
+        public string $questionType,
+        public array $choices,
+        public array $settings,
+        public bool $isUseCategory,
+        public ?string $description = null
+    ) {}
 }

@@ -36,6 +36,7 @@ class MostLeastQuestion extends Component
     public $most = '';
     public $least = '';
     public $latestItemCodeMostLeast;
+    public $description;
 
     public $attachment;
     public $isShowAttachment = false;
@@ -166,6 +167,11 @@ class MostLeastQuestion extends Component
             $this->show_items_table = true;
 
             if ($this->selected_category->name === 'Tanpa Kategori') {
+                $this->selected_item_group = (object) [
+                    'id' => '',
+                    'name' => __('Pilih'),
+                ];
+
                 $this->show_custom_models = true;
                 $this->show_items_table = false;
             } else {
@@ -427,11 +433,16 @@ class MostLeastQuestion extends Component
             }
         }
 
-
         $this->clearAllValidationMessages();
-        dd($this->inputs, $this->most, $this->least);
 
-        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs);
+        $settings[] = (object) [
+            'most' => $this->most,
+            'least' => $this->least,
+        ];
+
+        $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;
+
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings, $isUseCategory, $this->description);
         $this->questionServices->createMostLeastQuestion($newQuestion);
         $this->redirectRoute('question-bank', navigate: true);
     }

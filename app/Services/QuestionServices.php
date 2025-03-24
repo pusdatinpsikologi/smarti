@@ -597,11 +597,22 @@ class QuestionServices
             'items' => $mapped_choices,
         ];
 
+        function getDescription($formData)
+        {
+            if ($formData->description !== null) {
+                return $formData->description;
+            }
+
+            return '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>';
+        }
+
         $new_mostleast_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
-            'description' => '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>',
-            'type' => 'Most-Least'
+            'description' => getDescription($formData),
+            'type' => 'Most-Least',
+            'settings' => $formData->settings,
+            'is_use_category' => $formData->isUseCategory,
         ]);
 
         return $new_mostleast_question;
@@ -622,7 +633,6 @@ class QuestionServices
         ];
 
         $selected_question = Question::whereCuid($formData->questionId)->first();
-        $selected_question->description = '';
         $selected_question->choices = $choices;
         $selected_question->save();
 

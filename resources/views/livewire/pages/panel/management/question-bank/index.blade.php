@@ -313,12 +313,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function getQuestionLevel($level)
     {
-        if ($level === 'Easy') {
-            return __('Mudah');
-        } elseif ($level === 'Medium') {
-            return __('Sedang');
+        if ($level !== '-') {
+            if ($level === 'Easy') {
+                return __('Mudah');
+            } elseif ($level === 'Medium') {
+                return __('Sedang');
+            } else {
+                return __('Sulit');
+            }
         } else {
-            return __('Sulit');
+            return $level;
         }
     }
 
