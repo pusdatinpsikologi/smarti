@@ -78,39 +78,70 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => 'Ipsative-Occupation Preferences (PM)',
                 'type' => 'category',
             ],
+            (object) [
+                'id' => 3,
+                'name' => 'Tanpa Kategori',
+                'type' => 'category',
+            ],
         ];
 
         $this->category_prefix = $this->question->choices->items[0]->item_code;
         $item_code = substr($this->category_prefix, 0, 2);
 
-        $this->selected_category = (object) [
-            'id' => $item_code,
-            'name' =>
-                $item_code === 'AM' ? 'Ipsative-Activity Preferences (AM)' : 'Ipsative-Occupation Preferences (PM)',
-            'type' => 'category',
-        ];
+        if ($this->question->is_use_category) {
+            $this->selected_category = (object) [
+                'id' => $item_code,
+                'name' =>
+                    $item_code === 'AM' ? 'Ipsative-Activity Preferences (AM)' : 'Ipsative-Occupation Preferences (PM)',
+                'type' => 'category',
+            ];
+        }
+
+        if (! $this->question->is_use_category) {
+            $this->selected_category = (object) [
+                'id' => 3,
+                'name' => 'Tanpa Kategori',
+                'type' => 'category',
+            ];
+        }
 
         foreach ($this->question->choices->items as $index => $item) {
-            $this->dimensions[$index] = $this->questionServices->getListOfDimension();
-            $this->scales[$index] = $this->questionServices->getListOfScales($this->getDimensionName($item->item_code));
+            if ($this->question->is_use_category) {
+                $this->dimensions[$index] = $this->questionServices->getListOfDimension();
+                $this->scales[$index] = $this->questionServices->getListOfScales(
+                    $this->getDimensionName($item->item_code),
+                );
 
-            $this->selected_dimension[$index] = (object) [
-                'id' => $this->getDimensionName($item->item_code),
-                'name' => $this->getDimensionName($item->item_code),
-            ];
+                $this->selected_dimension[$index] = (object) [
+                    'id' => $this->getDimensionName($item->item_code),
+                    'name' => $this->getDimensionName($item->item_code),
+                ];
 
-            $this->selected_scales[$index] = (object) [
-                'id' => $this->getScaleName($item->item_code),
-                'name' => $this->getScaleName($item->item_code),
-            ];
+                $this->selected_scales[$index] = (object) [
+                    'id' => $this->getScaleName($item->item_code),
+                    'name' => $this->getScaleName($item->item_code),
+                ];
 
-            $this->inputs[$index] = (object) [
-                'id' => $item->id,
-                'dimension' => $this->getDimensionName($item->item_code),
-                'scale' => $this->getScaleName($item->item_code),
-                'item_code' => $item->item_code,
-                'item_name' => $item->text,
-            ];
+                $this->inputs[$index] = (object) [
+                    'id' => $item->id,
+                    'dimension' => $this->getDimensionName($item->item_code),
+                    'scale' => $this->getScaleName($item->item_code),
+                    'item_code' => $item->item_code,
+                    'item_name' => $item->text,
+                ];
+            }
+
+            if (! $this->question->is_use_category) {
+                if ($this->question->choices->item_group === 'without-dimension-scale') {
+                    $this->inputs[$index] = (object) [
+                        'id' => $item->id,
+                        'dimension' => '',
+                        'scale' => '',
+                        'item_code' => $item->item_code,
+                        'item_name' => $item->text,
+                    ];
+                }
+            }
         }
 
         $this->existing_inputs = $this->inputs;
@@ -528,7 +559,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
                 <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
                     <span class="col-span-2">{{ __('Dimensi') }}</span>
-                    <span class="col-span-3">{{ __('Skala') }}</span>
+                    <span class="col-span-3">{{ __('Tipe') }}</span>
                     <span class="col-span-2">{{ __('Kode Item') }}</span>
                     <span>Item</span>
                 </div>

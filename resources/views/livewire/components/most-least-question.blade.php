@@ -86,8 +86,8 @@
                                     x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
                                     @class([
                                         'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
-                                        'pointer-events-none bg-[#F8FAFC]' => $selected_dimension[$index]->id === '',
-                                        'cursor-pointer bg-white' => $selected_dimension[$index]->id !== '',
+                                        'pointer-events-none bg-[#F8FAFC]' => $selected_item_group->name !== 'Berdasarkan Skala' && $selected_dimension[$index]->id === '',
+                                        'cursor-pointer bg-white' => $selected_item_group->name === 'Berdasarkan Skala' || $selected_dimension[$index]->id !== '',
                                     ])
                                 >
                                     <p>{{ $selected_scales[$index]->name }}</p>
@@ -100,7 +100,7 @@
                                         @foreach ($scales as $item)
                                             <li
                                                 class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                                wire:click="selectScales('{{ $index }}', '{{ $item->name }}')"
+                                                wire:click="selectScales('{{ $index }}', '{{ $item->name }}', '{{ $item->code }}')"
                                             >
                                                 {{ $item->name }}
                                             </li>
@@ -164,6 +164,12 @@
             </p>
         @endif
     </div>
+
+    @if ($isScaleNameIsSame)
+        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+            {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
+        </p>
+    @endif
 
     <div wire:show="show_items_table" class="mt-2">
         <p class="text-base font-medium text-gray-700">{{ __('Deskripsikan Pilihan Most Least') }}</p>

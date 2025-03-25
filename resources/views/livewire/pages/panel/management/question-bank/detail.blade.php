@@ -54,6 +54,8 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $item->id,
                 'text' => $item->text,
                 'item_code' => $item->item_code,
+                'dimension' => $item->dimension,
+                'scale' => $item->scale,
             ];
         }
     }
@@ -426,15 +428,38 @@ new #[Layout('layouts.app')] class extends Component {
             @if (! $this->question->is_use_category)
                 <div class="flex flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
                     @foreach ($this->inputs as $index => $input)
-                        <div class="flex-1">
-                            <span class="text-sm">{{ __('Kode Item') }}</span>
-                            <input
-                                type="text"
-                                disabled
-                                wire:model="inputs.{{ $index }}.item_code"
-                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                            />
+                        <div class="flex gap-4">
+                            <div class="{{ $input->dimension === '' ? 'hidden' : 'block' }} flex-1">
+                                <span class="text-sm">{{ __('Dimensi') }}</span>
+                                <input
+                                    type="text"
+                                    disabled
+                                    wire:model="inputs.{{ $index }}.dimension"
+                                    class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                                />
+                            </div>
+
+                            <div class="{{ $input->scale === '' ? 'hidden' : 'block' }} flex-1">
+                                <span class="text-sm">{{ __('Skala') }}</span>
+                                <input
+                                    type="text"
+                                    disabled
+                                    wire:model="inputs.{{ $index }}.scale"
+                                    class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                                />
+                            </div>
+
+                            <div class="flex-1">
+                                <span class="text-sm">{{ __('Kode Item') }}</span>
+                                <input
+                                    type="text"
+                                    disabled
+                                    wire:model="inputs.{{ $index }}.item_code"
+                                    class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                                />
+                            </div>
                         </div>
+
                         <div>
                             <span class="text-sm">Item</span>
                             <x-tiptap-editor

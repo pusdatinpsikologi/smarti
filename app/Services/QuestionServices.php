@@ -166,10 +166,22 @@ class QuestionServices
         }
     }
 
-    public function getListOfDimension(): array
+    public function getListOfDimension($is_use_category = true, $with_scale = true): array
     {
-        $all_dimensions_query = Dimension::all();
-        $all_dimensions = $all_dimensions_query
+        $all_dimensions_query = Dimension::with('scales')
+            ->where('is_use_category', $is_use_category)
+            ->get();
+
+        $filtered_dimensions = $all_dimensions_query->filter(
+            function ($item) use ($with_scale) {
+                if ($with_scale) {
+                    return $item->scales->isNotEmpty();
+                }
+                return $item->scales->isEmpty();
+            }
+        )->values();
+
+        $all_dimensions = $filtered_dimensions
             ->map(function ($item) {
                 return (object) [
                     'id' => $item->id,
@@ -194,6 +206,25 @@ class QuestionServices
                 return (object) [
                     'id' => $item->id,
                     'name' => $item->name,
+                    'code' => $item->code,
+                ];
+            })
+            ->all();
+
+        return $all_scales;
+    }
+
+    public function getListOfScalesWithoutDimension(): array
+    {
+        $all_scales_query = Scale::whereNull('dimension_id')
+            ->get();
+
+        $all_scales = $all_scales_query
+            ->map(function ($item) {
+                return (object) [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'code' => $item->code,
                 ];
             })
             ->all();
@@ -249,11 +280,12 @@ class QuestionServices
         ];
     }
 
-    public function getLatestItemCodeMostLeast()
+    public function getLatestItemCodeMostLeast($item_group, $prefix = null)
     {
         $latest_most_least_question = Question::query()
             ->where('code', 'LIKE', '%ML%')
             ->where('is_use_category', false)
+            ->whereJsonContains('choices->item_group', $item_group)
             ->latest('id')
             ->first();
 
@@ -261,12 +293,20 @@ class QuestionServices
             return null;
         }
 
-        $last_items = end($latest_most_least_question->choices->items);
+        $last_item_based_on_prefix = array_filter($latest_most_least_question->choices->items, function ($item) use ($prefix) {
+            return str_contains($item->item_code, $prefix);
+        });
+        $last_items = end($last_item_based_on_prefix);
+        $last_item_explode = explode('_', $last_items->item_code);
 
-        return (object) [
-            'item_code' => $last_items->item_code,
-            'item_group' => $latest_most_least_question->choices->item_group,
-        ];
+        if ($item_group === 'without-dimension-scale') {
+            return $last_item_explode[0];
+        } else {
+            return (object) [
+                'most_least_prefix' => $last_item_explode[0],
+                'scale_prefix' => $last_item_explode[1],
+            ];
+        }
     }
 
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
@@ -596,6 +636,8 @@ class QuestionServices
                 'id' => $this->randomizeService->setCuid2(15),
                 'text' => $item->item_name,
                 'item_code' => $item->item_code,
+                'dimension' => $item->dimension,
+                'scale' => $item->scale,
             ];
         }, $formData->choices);
 
