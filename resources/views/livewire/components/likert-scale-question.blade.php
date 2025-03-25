@@ -359,4 +359,43 @@
             {{ __('Batal') }}
         </x-buttons.primary-button>
     </div>
+
+    <div
+        wire:show="showModalScaleDescription"
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div
+            class="{{ count($this->existing_scale_descriptions) <= 2 ? 'h-auto' : 'h-[70%]' }} flex w-[70%] flex-col rounded-xl bg-white px-[30px] py-[30px]"
+            onclick="event.stopPropagation()"
+        >
+            <div class="mb-4 flex w-full items-center">
+                <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Skala Tersedia') }}</p>
+            </div>
+
+            <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
+                @foreach ($this->existing_scale_descriptions as $index => $scale)
+                    <div
+                        class="flex max-h-fit min-h-[200px] w-full justify-between rounded-[20px] border p-5 hover:bg-soft-blue-ui"
+                    >
+                        <div>
+                            <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
+                                {{ $scale->name }}
+                            </p>
+                            @foreach ($scale->items as $item)
+                                <p class="text-sm">{{ $item->id }}. {{ $item->name }}</p>
+                            @endforeach
+                        </div>
+                        <div class="my-auto">
+                            <button
+                                wire:click="selectExistingScale('{{ json_encode($scale->items) }}')"
+                                class="transition-300 rounded-lg border border-blue-ui px-4 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                            >
+                                {{ __('Pilih') }}
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
 </div>

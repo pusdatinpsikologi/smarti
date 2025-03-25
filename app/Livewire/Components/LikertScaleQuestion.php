@@ -37,6 +37,7 @@ class LikertScaleQuestion extends Component
 
     public array $levels = [];
     public array $scale_descriptions = [];
+    public array $existing_scale_descriptions = [];
 
     public $showLevelValidationMessage;
     public $showMinimumScaleValidationMessage;
@@ -44,6 +45,7 @@ class LikertScaleQuestion extends Component
     public $showScaleDescriptionValidationMessage;
 
     public $showTextValidationMessage;
+    public $showModalScaleDescription = false;
 
     public $show_level = false;
     public $show_level_inputs = false;
@@ -263,6 +265,8 @@ class LikertScaleQuestion extends Component
             'name' => __('Pilih Kategori'),
             'type' => 'category',
         ];
+
+        $this->existing_scale_descriptions = include base_path('app/Static-Data/scale-description.php');
     }
 
     public function resetFilledInput()
@@ -768,6 +772,23 @@ class LikertScaleQuestion extends Component
         }
     }
 
+    public function showExistingScaleInputs()
+    {
+        $this->showModalScaleDescription = true;
+    }
+
+    public function selectExistingScale($items)
+    {
+        $existing_scale = json_decode($items);
+
+        foreach ($existing_scale as $item) {
+            $this->scale_descriptions[$item->id] = ['name' => $item->name];
+        }
+
+        $this->showModalScaleDescription = false;
+        $this->show_scale_inputs = true;
+    }
+
     public function checkScaleNameIsSame($inputs)
     {
         $values = array_map(fn($item) => $item->scale, $inputs);
@@ -885,10 +906,11 @@ class LikertScaleQuestion extends Component
 
         $settings[] = (object) [
             'level' => $this->selected_level->name,
-            'level_one_questions' => $this->level_one_questions,
-            'level_two_questions' => $this->level_two_questions,
             'minimum_scale' => $this->selected_minimum_scale->name,
             'maximum_scale' => $this->selected_maximum_scale->name,
+            'scale_on_row' => $this->scale_on_row,
+            'scale_on_table' => $this->scale_on_table,
+            'level_description' => $this->levels
         ];
 
         $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;

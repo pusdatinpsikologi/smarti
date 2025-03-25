@@ -32,9 +32,11 @@ class QuestionServices
     public function getQuestionDescription($question)
     {
         if (str_contains($question->code, 'LS')) {
-            if ($question->settings !== null) {
+            if ($question->settings !== null && $question->is_use_category) {
                 return $question->settings[0]['level_one_questions'];
             }
+
+            return $question->settings[0]['level_description'][1]['name'];
         }
         return $question->description;
     }
