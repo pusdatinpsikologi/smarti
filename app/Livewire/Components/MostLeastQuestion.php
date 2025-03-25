@@ -487,6 +487,14 @@ class MostLeastQuestion extends Component
                     ];
                     $item->item_code = $this->generateItemCodeWithoutCategory($this->latestItemCodeDimensionOnly, $index);
                 }
+
+                if ($this->selected_item_group->name === 'Berdasarkan Skala') {
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                    ];
+                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestItemCodeScaleOnly, $index);
+                }
             }
         }
     }
@@ -506,7 +514,6 @@ class MostLeastQuestion extends Component
         }
         return false;
     }
-
 
     public function checkIfAllInputValid()
     {

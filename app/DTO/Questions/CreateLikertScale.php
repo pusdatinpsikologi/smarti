@@ -9,7 +9,11 @@ class CreateLikertScale
      * @param array<int,mixed> $settings
      * @param array<int,mixed> $choices
      */
-    public function __construct(public string $questionType, public array $settings, public array $choices)
-    {
-    }
+    public function __construct(
+        public string $questionType,
+        public array $settings,
+        public array $choices,
+        public bool $isUseCategory,
+        public string $itemGroup,
+    ) {}
 }

@@ -695,11 +695,14 @@ class QuestionServices
                 'id' => $this->randomizeService->setCuid2(15),
                 'text' => $item->item_name,
                 'item_code' => $item->item_code,
+                'dimension' => $item->dimension,
+                'scale' => $item->scale,
             ];
         }, $formData->choices);
 
         $choices = (object) [
             'items' => $mapped_choices,
+            'item_group' => $formData->itemGroup,
         ];
 
         $new_mostleast_question = Question::query()->create([
@@ -707,7 +710,8 @@ class QuestionServices
             'choices' => $choices,
             'description' => '',
             'settings' => $formData->settings,
-            'type' => 'Skala Likert'
+            'type' => 'Skala Likert',
+            'is_use_category' => $formData->isUseCategory,
         ]);
 
         return $new_mostleast_question;
