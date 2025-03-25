@@ -75,6 +75,15 @@ new #[Layout('layouts.app')] class extends Component {
                 'textCounterColor' => '#1E40AF',
                 'total_data' => $this->testCategories->total,
             ],
+            (object) [
+                'key' => 'norms',
+                'label' => __('Norma'),
+                'icon' => 'clipboard-signature',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'total_data' => 0,
+            ],
         ];
 
         $this->selected_test_component = (object) [
@@ -259,14 +268,14 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div>
-    <h2 class="p-8 font-quicksand text-3xl font-bold">{{ __('Tes Psikologi') }}</h2>
+<div class="flex w-full flex-col overflow-y-auto p-8 pb-5">
+    <h2 class="py-8 font-quicksand text-3xl font-bold">{{ __('Tes Psikologi') }}</h2>
 
-    <div class="flex w-full items-end justify-center">
+    <div class="mb-[30px] flex w-full justify-center">
         <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
     </div>
 
-    <div class="p-8">
+    <div class="py-8">
         <div class="flex h-fit w-full justify-between">
             <div class="flex">
                 <livewire:components.search placeholder="{{ __('Cari Nama Tes') }}" />
@@ -307,7 +316,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     @if ($this->tabSelected === 'test')
         <x-toast-success />
-        <div class="flex flex-wrap gap-6 px-8">
+        <div class="flex flex-wrap gap-6">
             @foreach ($this->list_of_test->tests as $test)
                 <div
                     wire:key="{{ $test->id }}"
@@ -363,7 +372,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->tabSelected == 'test-category')
-        <div class="flex h-full flex-col gap-[15px] px-8">
+        <div class="flex h-full flex-col gap-[15px]">
             @foreach ($this->testCategories->categories as $index => $category)
                 <div
                     class="h-fit w-full rounded-xl border"
