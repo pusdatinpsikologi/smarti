@@ -218,24 +218,18 @@ new #[Layout('layouts.test')] class extends Component {
     <script>
         setIntellectualPropertyProtection(); // no copy paste
 
-        const HOUR = 3600;
-        const MINUTE = 60;
-        const SECOND = 1;
-        let remainingTime = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
-        const Second = (initial) => initial * 1000;
         const timer = document.getElementById('timer');
+        let remainingTime = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
 
-        document.addEventListener('livewire:navigating', function () {
-            remainingTime = 0;
-        });
+        const Second = (initial) => initial * 1000;
 
         const showTimer = (time, type) => {
             const _timer = (x, y) => new Date(Second(time)).toISOString().substr(x, y);
-            return time < HOUR ? _timer(14, 5) : _timer(11, 8);
+            return time < 3600 ? _timer(14, 5) : _timer(11, 8);
         };
 
         const stopTimer = (timerInterval) => {
-            if (remainingTime <= 0) {
+            if (remainingTime === 0) {
                 clearInterval(timerInterval);
                 Livewire.dispatch('times up');
             }
@@ -250,6 +244,10 @@ new #[Layout('layouts.test')] class extends Component {
             timeLeftDisplay(remainingTime);
             stopTimer(timerDisplayInterval);
         }, Second(1));
+
+        Livewire.on('subtests is done', () => {
+            clearInterval(timerDisplayInterval);
+        });
 
         if ($wire.$get('is_use_camera') === false) {
             return;

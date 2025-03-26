@@ -40,6 +40,8 @@ new #[Layout('layouts.guest')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->dispatch('subtests is done');
     }
 
     public function goToFeedbackPage()

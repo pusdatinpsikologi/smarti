@@ -36,7 +36,7 @@ new #[Layout('layouts.test-base')] class extends Component {
             ],
         ];
 
-        $this->dispatch('prevent back to subtest');
+        $this->dispatch('subtests is done');
     }
 
     #[On('back to previous page')]

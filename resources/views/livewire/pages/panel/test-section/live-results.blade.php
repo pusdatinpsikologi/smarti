@@ -36,6 +36,8 @@ new #[Layout('layouts.test-base')] class extends Component {
                 'is_current_page' => true,
             ],
         ];
+
+        $this->dispatch('subtests is done');
     }
 
     #[On('back to previous page')]
