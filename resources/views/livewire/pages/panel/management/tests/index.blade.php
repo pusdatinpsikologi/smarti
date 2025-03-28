@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component {
             ],
             (object) [
                 'key' => 'norms',
-                'label' => __('Norma'),
+                'label' => __('Norma Tes'),
                 'icon' => 'clipboard-signature',
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
@@ -205,8 +205,10 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($this->tabSelected == 'test-category') {
             $this->redirectRoute('tests/components/add', navigate: true);
-        } else {
+        } elseif ($this->tabSelected === 'test') {
             $this->redirectRoute('tests/add', navigate: true);
+        } else {
+            $this->redirectRoute('tests/norms/add', navigate: true);
         }
     }
 
@@ -266,6 +268,17 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->isConfirmationModalOpen = false;
     }
+
+    public function getButtonText()
+    {
+        if ($this->tabSelected == 'test-category') {
+            return __('Tambah Kategori');
+        } elseif ($this->tabSelected == 'test') {
+            return __('Tambah Tes Psikologi');
+        } else {
+            return __('Tambah Norma');
+        }
+    }
 }; ?>
 
 <div class="flex w-full flex-col overflow-y-auto p-8 pb-5">
@@ -290,7 +303,7 @@ new #[Layout('layouts.app')] class extends Component {
                 class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-slightly-dark-blue-ui"
                 wire:click="redirectToAddHandler"
             >
-                {{ $this->tabSelected == 'test-category' ? __('Tambah Kategori') : __('Tambah Tes Psikologi') }}
+                {{ $this->getButtonText() }}
             </x-buttons.primary-button>
         </div>
     </div>

@@ -320,6 +320,8 @@ Route::middleware(['auth', 'language'])->group(function () {
             'tests/components/{id}/edit'
         );
 
+        Volt::route('tests/norms/add', 'pages.panel.management.norms.add')->name('tests/norms/add');
+
         Volt::route('tests/{id}/detail', 'pages.panel.management.tests.detail')->name('tests/{id}/detail');
     });
 
