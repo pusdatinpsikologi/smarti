@@ -121,7 +121,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-5 overflow-y-scroll p-8">
+<div class="flex w-full flex-col gap-y-5 p-8">
     <div class="pt-9">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
         <h1 class="mt-3 text-3xl font-bold">{{ __('Norma Baru') }}</h1>
@@ -164,8 +164,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         <hr class="my-3" />
 
-        <div class="flex gap-4">
-            <div class="w-1/12">
+        <div class="flex gap-x-4">
+            <div class="w-28">
                 <x-forms.input-label for="minimum_age" :value="__('Usia Minimal')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="minimum_age"
@@ -176,7 +176,7 @@ new #[Layout('layouts.app')] class extends Component {
                     onkeypress="return /[0-9]/i.test(event.key)"
                 />
             </div>
-            <div class="w-1/12">
+            <div class="w-28">
                 <x-forms.input-label for="maximum_age" :value="__('Usia Maksimal')" class="font-semibold" />
                 <x-forms.text-input
                     wire:model="maximum_age"

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
@@ -321,6 +320,7 @@ Route::middleware(['auth', 'language'])->group(function () {
         );
 
         Volt::route('tests/norms/add', 'pages.panel.management.norms.add')->name('tests/norms/add');
+        Volt::route('tests/norms/{id}/edit', 'pages.panel.management.norms.edit')->name('tests/norms/{id}/edit');
 
         Volt::route('tests/{id}/detail', 'pages.panel.management.tests.detail')->name('tests/{id}/detail');
     });
