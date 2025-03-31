@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\CareerInterestTestGuestService;
 use App\Services\MyTestForGuestService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -166,7 +167,9 @@ class IpsativeQuestionsGuest extends Component
             $this->leastLikeOption
         );
 
-        $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId);
+        DB::transaction(function () {
+            $this->careerInterestTestService->calculateLikeAndDislikeIpsative($this->testId, $this->subtestId);
+        });
 
         $next_subtest_id = $this->getNextSubtestId();
 

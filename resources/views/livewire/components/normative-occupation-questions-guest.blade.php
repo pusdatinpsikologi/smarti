@@ -53,10 +53,7 @@
                             {{ $choice->text }}
                         </div>
                         <div class="flex w-[420px]">
-                            <label
-                                for="like.{{ $choice->id }}"
-                                class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
-                            >
+                            <label class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4">
                                 @for ($index = 0; $index < 6; $index++)
                                     <input
                                         type="radio"

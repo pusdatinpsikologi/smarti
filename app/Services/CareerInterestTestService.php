@@ -807,7 +807,7 @@ class CareerInterestTestService
         $validity_of_answers = $this->getValidityOfAnswers($purchasedTestId);
         $consistency_of_answers = $this->getConsistenceyOfAnswer($purchasedTestId);
 
-        $interest_career_scale = Scale::all();
+        $interest_career_scale = Scale::where('is_use_category', true)->get();
 
         $normative_profile = $interest_career_scale
             ->map(function ($item) use (
