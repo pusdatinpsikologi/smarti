@@ -26,17 +26,20 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_component;
     public $list_of_measuring_instrument;
     public $component_id;
-    public array $list_of_test_component = [];
 
     public $test_type;
     public $selected_test_type;
     public $selected_test_category;
-    public $selected_test_component;
+    public string $selected_test_component;
     public $selected_measuring_instrument;
     public $question_type;
     public $subtest_component_index;
     public $subtest_id;
     public $editSubtestModal = false;
+    public $test_location = '';
+    public $show_test_location = false;
+    public $test_calculation_type;
+    public $selected_test_calculation_type;
 
     #[Url(as: 's')]
     public $queryParamSubtest;
@@ -158,6 +161,19 @@ new #[Layout('layouts.app')] class extends Component {
             ],
         ];
 
+        $this->test_calculation_type = [
+            (object) [
+                'id' => 1,
+                'name' => 'Kalkulasi dari Norma',
+                'type' => 'test-calculation-type',
+            ],
+            (object) [
+                'id' => 2,
+                'name' => 'Kalkulasi hanya dari Total Poin',
+                'type' => 'test-calculation-type',
+            ],
+        ];
+
         $this->selected_test_type = (object) [
             'id' => '',
             'name' => __('Pilih Jenis Tes'),
@@ -170,16 +186,17 @@ new #[Layout('layouts.app')] class extends Component {
             'type' => 'test-category',
         ];
 
-        $this->selected_test_component = (object) [
-            'id' => '',
-            'name' => __('Pilih Komponen'),
-        ];
-
         $this->selected_measuring_instrument = (object) [
             'id' => '',
             'name' => __('Pilih Alat Ukur'),
             'total_question' => '',
             'question_type' => '',
+        ];
+
+        $this->selected_test_calculation_type = (object) [
+            'id' => 0,
+            'name' => __('Pilih'),
+            'type' => 'test-calculation-type',
         ];
     }
 
@@ -304,6 +321,10 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $option_name,
             ];
             $this->showTestTypeValidationMessage = false;
+
+            if ($option_id === 'offline') {
+                $this->show_test_location = true;
+            }
         }
 
         if ($selectbox_id === 'test-category-component') {
@@ -330,23 +351,23 @@ new #[Layout('layouts.app')] class extends Component {
                 ->all();
         }
 
-        if ($selectbox_id === 'test-component') {
-            $this->selected_test_component = (object) [
-                'id' => $option_id,
-                'name' => $option_name,
-            ];
+        // if ($selectbox_id === 'test-component') {
+        //     $this->selected_test_component = (object) [
+        //         'id' => $option_id,
+        //         'name' => $option_name,
+        //     ];
 
-            $this->selected_measuring_instrument = (object) [
-                'id' => '',
-                'name' => __('Pilih Alat Ukur'),
-                'total_question' => '',
-                'total_easy_questions' => '',
-                'total_medium_questions' => '',
-                'total_hard_questions' => '',
-                'question_type' => '',
-            ];
-            $this->reset('question_type');
-        }
+        //     $this->selected_measuring_instrument = (object) [
+        //         'id' => '',
+        //         'name' => __('Pilih Alat Ukur'),
+        //         'total_question' => '',
+        //         'total_easy_questions' => '',
+        //         'total_medium_questions' => '',
+        //         'total_hard_questions' => '',
+        //         'question_type' => '',
+        //     ];
+        //     $this->reset('question_type');
+        // }
 
         if ($selectbox_id === 'measuring-instrument') {
             $measuring_instrument_index = array_search(
@@ -373,6 +394,13 @@ new #[Layout('layouts.app')] class extends Component {
                 'question_type' => $this->question_type,
             ];
         }
+
+        if ($selectbox_id === 'test-calculation-type') {
+            $this->selected_test_calculation_type = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
     }
 
     public function modalHandler($source, $secondSource = false, $index = null)
@@ -380,7 +408,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->component_id = (int) $index;
 
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
-        $this->list_of_test_component = $this->testComponentService->getAllTestComponent($this->component_id);
+        $this->selected_test_component = $this->testComponentService->getAllTestComponent($this->component_id)[0]->name;
+
         if (! empty($this->list_of_subtest)) {
             $this->measuring_instrument_code = $this->list_of_subtest[0]?->measuring_instrument[0]?->code;
         }
@@ -434,12 +463,6 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->subtest_id = $subtest_object->id;
         $this->subtest_name = $subtest_object->title;
-
-        $this->selected_test_component = (object) [
-            'id' => $this->list_of_test_component[0]->id,
-            'name' => $this->list_of_test_component[0]->name,
-            'type' => 'test-component',
-        ];
 
         if (! empty($subtest_object->measuring_instrument)) {
             foreach ($subtest_object->measuring_instrument as $measuring_instrument) {
@@ -857,11 +880,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selectSubtestModal = true;
         $this->editSubtestModal = false;
 
-        $this->selected_test_component = (object) [
-            'id' => '',
-            'name' => 'Pilih Komponen',
-        ];
-
         $this->resetSelectedMeasuringInstrument();
     }
 
@@ -872,7 +890,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="flex w-full flex-col gap-y-5 overflow-y-scroll p-8">
+<div class="flex w-full flex-col gap-y-5 p-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <x-toast-success />
@@ -920,87 +938,118 @@ new #[Layout('layouts.app')] class extends Component {
             </span>
         </div>
 
-        <div class="flex w-full gap-4">
-            <div class="flex w-full flex-col gap-5">
-                <div class="flex flex-1 flex-col gap-2" x-data="{ isDropdownOpen: false }">
-                    <p class="mb-[10px] text-[14px] font-semibold">{{ __('Jenis Tes') }}</p>
-
-                    <livewire:components.selectbox
-                        :data_source="$test_type"
-                        :selected_option="$selected_test_type->name"
-                    />
-                    @if ($showTestTypeValidationMessage)
-                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
-                    @endif
-                </div>
-                <div class="flex flex-1 flex-col gap-2">
-                    <p class="mb-[10px] text-[14px] font-semibold">{{ __('Durasi Tes') }}</p>
-
-                    <input
-                        type="text"
-                        name="total_duration_input"
-                        id="total_duration_input"
-                        disabled
-                        value="{{ $this->test_duration }} {{ __('Menit') }}"
-                        class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
-                    />
-                    <p class="text-xs text-[#1F2937]">
-                        {{ __('Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes') }}
-                    </p>
-                </div>
+        <div>
+            <div class="my-4 flex w-full items-center gap-x-4 text-secondary-gray">
+                <span class="h-[1px] w-full bg-secondary-gray"></span>
+                <p class="text-base font-medium">{{ __('Pengaturan') }}</p>
+                <span class="h-[1px] w-full bg-secondary-gray"></span>
             </div>
 
-            <div class="flex w-full flex-col gap-5">
-                <div class="mt-10 flex flex-1 justify-between">
-                    <div class="flex flex-col gap-2">
-                        <p class="text-sm font-semibold">{{ __('Wajib aktifkan kamera') }}</p>
-                        <p class="text-xs text-[#1F2937]">
-                            {{ __('Kamera dibutuhkan pada saat peserta melakukan tes') }}
-                        </p>
-                    </div>
-                    <label
-                        for="group_camera"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                    >
-                        <label
-                            for="group_camera"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                        >
-                            <input
-                                type="checkbox"
-                                class="hidden"
-                                name="group_camera"
-                                id="group_camera"
-                                wire:model="is_use_camera"
+            <div class="flex flex-col gap-5">
+                <div class="flex w-full gap-4">
+                    <div class="flex w-full flex-col gap-5">
+                        <div class="flex flex-1 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Jenis Tes') }}</p>
+
+                            <livewire:components.selectbox
+                                :data_source="$test_type"
+                                :selected_option="$selected_test_type->name"
                             />
-                        </label>
-                    </label>
+                            @if ($showTestTypeValidationMessage)
+                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                            @endif
+                        </div>
+                        <div class="flex flex-1 flex-col gap-2">
+                            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Durasi Tes') }}</p>
+
+                            <input
+                                type="text"
+                                name="total_duration_input"
+                                id="total_duration_input"
+                                disabled
+                                value="{{ $this->test_duration }} {{ __('Menit') }}"
+                                class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                            />
+                            <p class="text-xs text-[#1F2937]">
+                                {{ __('Durasi tes terakumulasi berdasarkan kalkulasi durasi subtes') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex w-full flex-col gap-5">
+                        <div class="mt-10 flex flex-1 justify-between">
+                            <div class="flex flex-col gap-2">
+                                <p class="text-sm font-semibold">{{ __('Wajib aktifkan kamera') }}</p>
+                                <p class="text-xs text-[#1F2937]">
+                                    {{ __('Kamera dibutuhkan pada saat peserta melakukan tes') }}
+                                </p>
+                            </div>
+                            <label
+                                for="group_camera"
+                                class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            >
+                                <label
+                                    for="group_camera"
+                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        class="hidden"
+                                        name="group_camera"
+                                        id="group_camera"
+                                        wire:model="is_use_camera"
+                                    />
+                                </label>
+                            </label>
+                        </div>
+
+                        <div class="flex flex-1 justify-between">
+                            <div class="flex flex-col gap-2">
+                                <p class="text-sm font-semibold">{{ __('Tampilkan Hasil Tes') }}</p>
+                                <p class="text-xs text-[#1F2937]">
+                                    {{ __('Hasil tes ditampilkan kepada peserta setelah tes selesai') }}
+                                </p>
+                            </div>
+                            <label
+                                for="group_testResult"
+                                class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                            >
+                                <label
+                                    for="group_testResult"
+                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        class="hidden"
+                                        name="group_testResult"
+                                        id="group_testResult"
+                                        wire:model="is_show_test_result"
+                                    />
+                                </label>
+                            </label>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="flex flex-1 justify-between">
-                    <div class="flex flex-col gap-2">
-                        <p class="text-sm font-semibold">{{ __('Tampilkan Hasil Tes') }}</p>
-                        <p class="text-xs text-[#1F2937]">
-                            {{ __('Hasil tes ditampilkan kepada peserta setelah tes selesai') }}
-                        </p>
-                    </div>
-                    <label
-                        for="group_testResult"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                    >
-                        <label
-                            for="group_testResult"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                        >
-                            <input
-                                type="checkbox"
-                                class="hidden"
-                                name="group_testResult"
-                                id="group_testResult"
-                                wire:model="is_show_test_result"
-                            />
-                        </label>
-                    </label>
+                <div class="flex w-1/2 flex-1 flex-col gap-2" wire:show="show_test_location" wire:cloak>
+                    <p class="mb-[10px] text-[14px] font-semibold">{{ __('Lokasi Tes') }}</p>
+
+                    <x-forms.text-input
+                        type="text"
+                        id="test_location"
+                        name="test_location"
+                        class="mt-1"
+                        wire:model="test_location"
+                    />
+                </div>
+
+                <div class="flex w-1/2 flex-col gap-2" x-data="{ isDropdownOpen: false }">
+                    <p class="mb-[10px] text-[14px] font-semibold">{{ __('Perhitungan Tes') }}</p>
+
+                    <livewire:components.selectbox
+                        :data_source="$test_calculation_type"
+                        :selected_option="$selected_test_calculation_type->name"
+                    />
                 </div>
             </div>
         </div>
@@ -1344,16 +1393,18 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Pilih Komponen') }}</p>
-                        <div class="z-20 mt-1">
-                            <livewire:components.selectbox
-                                :data_source="$list_of_test_component"
-                                :selected_option="$selected_test_component->name"
-                            />
-                        </div>
+                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
+                        <x-forms.text-input
+                            type="text"
+                            id="test_component"
+                            name="test_component"
+                            class="mt-1 cursor-not-allowed"
+                            readonly
+                            value="{{ $this->selected_test_component }}"
+                        />
                     </div>
 
-                    @if ($this->selected_test_component->id !== '')
+                    @if ($this->selected_test_component !== '')
                         <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
                             <div class="flex w-full">
                                 <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
@@ -1695,16 +1746,17 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">Pilih Komponen</p>
-                        <div class="z-20 mt-1">
-                            <livewire:components.selectbox
-                                :data_source="$list_of_test_component"
-                                :selected_option="$selected_test_component->name"
-                            />
-                        </div>
+                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
+                        <x-forms.text-input
+                            type="text"
+                            id="test_component"
+                            name="test_component"
+                            class="mt-1"
+                            value="{{ $this->selected_test_component }}"
+                        />
                     </div>
 
-                    @if ($this->selected_test_component->id !== '')
+                    @if ($this->selected_test_component !== '')
                         <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
                             <div class="flex w-full">
                                 <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
