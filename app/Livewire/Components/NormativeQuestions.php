@@ -4,6 +4,7 @@ namespace App\Livewire\Components;
 
 use App\Services\MyTestServices;
 use App\Services\CareerInterestTestService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
@@ -176,7 +177,9 @@ class NormativeQuestions extends Component
             $this->confident
         );
 
-        $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId);
+        DB::transaction(function () {
+            $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId);
+        });
 
         $next_subtest_id = $this->getNextSubtestId();
 

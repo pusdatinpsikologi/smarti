@@ -92,10 +92,7 @@
 
                         @if (array_search('item_validasi1', array_column($this->question->choices->items, 'item_code')) !== false)
                             <div class="flex w-[420px] max-w-[420px]">
-                                <label
-                                    for="like.{{ $choice->id }}"
-                                    class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4"
-                                >
+                                <label class="flex h-full flex-1 items-center gap-x-14 border-x bg-[#EDF6FF] px-4">
                                     @for ($index = 0; $index < 6; $index++)
                                         <input
                                             type="radio"

@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Services\CareerInterestTestGuestService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -163,8 +164,10 @@ class NormativeOccupationQuestionsGuest extends Component
             $this->like
         );
 
-        $this->careerInterestTestService->calculateOccupationNormative($this->testId, $this->subtestId);
-        $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
+        DB::transaction(function () {
+            $this->careerInterestTestService->calculateOccupationNormative($this->testId, $this->subtestId);
+            $this->careerInterestTestService->calculateAllCareerInterestScore($this->testId);
+        });
 
         if ($this->is_show_test_result) {
             $this->redirectRoute(
