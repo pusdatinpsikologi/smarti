@@ -30,7 +30,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $test_type;
     public $selected_test_type;
     public $selected_test_category;
-    public string $selected_test_component;
+    public string $selected_test_component = '';
     public $selected_measuring_instrument;
     public $question_type;
     public $subtest_component_index;
@@ -40,6 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $show_test_location = false;
     public $test_calculation_type;
     public $selected_test_calculation_type;
+    public $show_informed_subtest_modal = false;
 
     #[Url(as: 's')]
     public $queryParamSubtest;
@@ -98,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $total_subtest_hard_questions;
 
     public int $measuring_instrument_index;
-    public string $measuring_instrument_code;
+    public string $measuring_instrument_code = '';
     public array $targeted_measuring_instrument = [];
 
     public $isDeleteSubtestComponentModalOpen = false;
@@ -350,24 +351,6 @@ new #[Layout('layouts.app')] class extends Component {
                 })
                 ->all();
         }
-
-        // if ($selectbox_id === 'test-component') {
-        //     $this->selected_test_component = (object) [
-        //         'id' => $option_id,
-        //         'name' => $option_name,
-        //     ];
-
-        //     $this->selected_measuring_instrument = (object) [
-        //         'id' => '',
-        //         'name' => __('Pilih Alat Ukur'),
-        //         'total_question' => '',
-        //         'total_easy_questions' => '',
-        //         'total_medium_questions' => '',
-        //         'total_hard_questions' => '',
-        //         'question_type' => '',
-        //     ];
-        //     $this->reset('question_type');
-        // }
 
         if ($selectbox_id === 'measuring-instrument') {
             $measuring_instrument_index = array_search(
@@ -883,6 +866,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->resetSelectedMeasuringInstrument();
     }
 
+    public function showInformedSubtestModal()
+    {
+        $this->show_informed_subtest_modal = true;
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -1205,6 +1193,40 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
 
+        <div class="flex gap-8">
+            <div class="flex items-center">
+                <x-buttons.primary-button
+                    type="button"
+                    wire:click="showInformedSubtestModal"
+                    class="transition-300 w-full rounded-lg bg-gray-100 px-3 py-3 text-[15px] text-secondary-gray hover:bg-gray-200"
+                >
+                    {{ __('Pengaturan Persetujuan Terinformasi') }}
+                </x-buttons.primary-button>
+            </div>
+
+            <div class="flex-1 text-sm">
+                <p>
+                    Pengaturan ini memungkinkan pembuat tes untuk menampilkan persetujuan bagi peserta dengan kondisi
+                    tertentu. Pembuat tes dapat menentukan setelah subtes mana persetujuan akan muncul.
+                </p>
+                <p>Contoh:</p>
+                <ul class="list-inside list-disc marker:text-secondary-gray">
+                    <li class="pl-4">
+                        Jika peserta memilih opsi pertama, mereka akan diarahkan ke
+                        <strong>Subtes A.</strong>
+                    </li>
+                    <li class="pl-4">
+                        Jika peserta memilih opsi kedua, mereka akan diarahkan ke
+                        <strong>Subtes B.</strong>
+                    </li>
+                </ul>
+                <p>
+                    Pastikan pengaturan ini diatur sesuai dengan kebutuhan agar peserta mendapatkan pengalaman yang
+                    sesuai.
+                </p>
+            </div>
+        </div>
+
         <div class="mb-5 flex gap-2">
             <x-buttons.primary-button
                 type="button"
@@ -1223,852 +1245,875 @@ new #[Layout('layouts.app')] class extends Component {
             </x-buttons.primary-button>
         </div>
 
-        @if ($this->selectSubtestModal)
+        <div
+            wire:show="selectSubtestModal"
+            wire:cloak
+            class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/40"
+            wire:click="modalHandler('selectSubtestModal')"
+        >
             <div
-                class="fixed left-0 top-0 z-10 flex h-screen w-screen items-center justify-center bg-black/40"
-                wire:click="modalHandler('selectSubtestModal')"
+                class="{{ count($this->list_of_subtest) <= 2 ? 'h-auto' : 'h-[70%]' }} flex w-[70%] flex-col rounded-xl bg-white px-[30px] py-[30px]"
+                onclick="event.stopPropagation()"
             >
-                <div
-                    class="{{ count($this->list_of_subtest) <= 2 ? 'h-auto' : 'h-[70%]' }} flex w-[70%] flex-col rounded-xl bg-white px-[30px] py-[30px]"
-                    onclick="event.stopPropagation()"
-                >
-                    <div class="mb-4 flex w-full items-center justify-between">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Subtes') }}</p>
-                        <div class="flex h-fit gap-x-5">
-                            <livewire:components.search placeholder="{{ __('Cari Nama Subtes') }}" />
-                            <x-buttons.primary-button
-                                type="button"
-                                :disabled="false"
-                                class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                                wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
-                            >
-                                {{ __('Tambah Subtes') }}
-                            </x-buttons.primary-button>
-                        </div>
-                    </div>
-                    <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
-                        @foreach ($this->list_of_subtest as $index => $subtest)
-                            <div
-                                class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
-                            >
-                                <div class="flex min-w-[300px] max-w-[700px] flex-col gap-y-4">
-                                    <p class="max-w-[700px] truncate font-quicksand text-lg font-semibold">
-                                        <span class="text-blue-ui">{{ $subtest->title }}</span>
-                                        : {{ $subtest->measuring_instrument[0]->name }}
-                                    </p>
-
-                                    <div class="grid w-full grid-cols-4 gap-[20px]">
-                                        <div class="">
-                                            <p class="text-xs">{{ __('Tipe Soal') }}</p>
-                                            <p class="text-sm font-medium">
-                                                {{ $subtest->measuring_instrument[0]->type }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs">{{ __('Jumlah Soal') }}</p>
-                                            <p class="text-sm font-medium">
-                                                {{ $subtest->number_of_questions }} {{ __('Soal') }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs">{{ __('Poin per Soal') }}</p>
-                                            <p class="text-sm font-medium">
-                                                {{ $subtest->number_of_points }} {{ __('Poin') }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs">{{ __('Total Poin') }}</p>
-                                            <p class="text-sm font-medium">
-                                                {{ $subtest->score_maximum }} {{ __('Poin') }}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p class="text-xs">{{ __('Waktu Pengerjaan') }}</p>
-                                            <p class="text-sm font-medium">
-                                                {{ $subtest->duration }} {{ __('Menit') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="flex w-full flex-1 flex-col">
-                                    <div class="flex h-full w-full flex-col">
-                                        <div class="flex w-full justify-between">
-                                            <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
-                                                {{ __('Opsi Tes') }}
-                                            </p>
-                                            <button
-                                                class="transition-300 rounded-lg border border-blue-ui px-4 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                                                wire:click="selectSubtest('{{ json_encode($subtest) }}')"
-                                            >
-                                                {{ __('Pilih') }}
-                                            </button>
-                                        </div>
-
-                                        <div class="flex flex-col justify-center">
-                                            @if ($subtest->is_random_questions)
-                                                <div class="mt-2 flex gap-x-3">
-                                                    <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">
-                                                        {{ __('Acak Soal Otomatis') }}
-                                                    </p>
-                                                </div>
-                                            @endif
-
-                                            @if ($subtest->is_back_to_previous_question)
-                                                <div class="flex gap-x-3 py-[5px]">
-                                                    <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">
-                                                        {{ __('Kembali ke Pertanyaan Sebelumnya') }}
-                                                    </p>
-                                                </div>
-                                            @endif
-
-                                            @if ($subtest->is_random_answers)
-                                                <div class="flex gap-x-3 py-[5px]">
-                                                    <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">
-                                                        {{ __('Acak Jawaban Otomatis') }}
-                                                    </p>
-                                                </div>
-                                            @endif
-
-                                            @if ($subtest->is_have_time_limit)
-                                                <div class="flex gap-x-3 py-[5px]">
-                                                    <x-icon-check class="text-[#2563EB]" />
-                                                    <p class="text-xs text-[#1F2937]">
-                                                        {{ __('Batasi Waktu Pengerjaan') }}
-                                                    </p>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <div class="flex flex-1 items-end justify-end gap-4">
-                                            @if (! $subtest->is_designed_by_admin)
-                                                <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
-                                                    <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
-                                                </div>
-                                            @endif
-
-                                            <div wire:click="showModalEditSubtest('{{ json_encode($subtest) }}')">
-                                                <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        {{-- ================= ADD SUBTEST MODAL ================= --}}
-        @if ($this->addSubtestModal)
-            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40">
-                <div
-                    class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
-                    onclick="event.stopPropagation()"
-                >
-                    <div class="pb-5">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Buat Subtes') }}</p>
-                    </div>
-                    <div>
-                        <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
-                        <input
-                            type="text"
-                            name="subtest_name"
-                            id="subtest_name"
-                            autocomplete="off"
-                            wire:model.live="subtest_name"
-                            class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
-                        />
-                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                            @error('subtest_name')
-                                {{ $message }}
-                            @enderror
-                        </span>
-                    </div>
-
-                    <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
-                        <x-forms.text-input
-                            type="text"
-                            id="test_component"
-                            name="test_component"
-                            class="mt-1 cursor-not-allowed"
-                            readonly
-                            value="{{ $this->selected_test_component }}"
-                        />
-                    </div>
-
-                    @if ($this->selected_test_component !== '')
-                        <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
-                            <div class="flex w-full">
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
-                            </div>
-                            <div class="mt-2 flex w-full gap-x-5">
-                                <div class="flex-1">
-                                    <livewire:components.selectbox
-                                        :data_source="$list_of_measuring_instrument"
-                                        :selected_option="$selected_measuring_instrument->name"
-                                    />
-                                </div>
-                                <div class="flex flex-1 items-center gap-2">
-                                    <input
-                                        type="text"
-                                        name="test_name"
-                                        id="test_name"
-                                        disabled
-                                        wire:model="question_type"
-                                        class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
-                                    />
-
-                                    <x-icon-plus
-                                        class="h-8 w-8 {{$this->selected_measuring_instrument->id === '' ? 'cursor-not-allowed' : 'cursor-pointer'}} text-[#14B8A6]"
-                                        wire:click="addTargetMeasuringInstrument"
-                                    />
-                                </div>
-                            </div>
-
-                            @if ($this->targeted_measuring_instrument)
-                                @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
-                                    <div class="mt-4 flex w-full gap-x-5 text-sm">
-                                        <div class="w-full flex-1">
-                                            <p class="pl-4">{{ $measuring_instrument->name }}</p>
-                                            <hr class="my-3 border-light-blue" />
-                                        </div>
-                                        <div class="flex w-full flex-1">
-                                            <div class="w-full">
-                                                <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
-                                                <hr class="my-3 border-light-blue" />
-                                            </div>
-                                            <x-icon-trash-2
-                                                class="h-6 w-6 cursor-pointer text-solid-red"
-                                                wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
-                                            />
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-                        @if (empty($this->targeted_measuring_instrument))
-                            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                                {{ __('Silahkan pilih Alat Ukur') }}
-                            </span>
-                        @endif
-                    @endif
-
-                    <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
-                        <span class="h-[1px] w-full bg-secondary-gray"></span>
-                        <p class="text-base font-medium">{{ __('Pengaturan') }}</p>
-                        <span class="h-[1px] w-full bg-secondary-gray"></span>
-                    </div>
-
-                    <div class="mb-5 flex w-full gap-5">
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
-                            <label
-                                for="random_question_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="random_question_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_random_answers"
-                                        name="random_question_checkbox"
-                                        id="random_question_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
-                            <label
-                                for="back_to_previous_question_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="back_to_previous_question_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_back_to_previous_question"
-                                        name="back_to_previous_question_checkbox"
-                                        id="back_to_previous_question_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="mb-5 flex w-full gap-5">
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
-                            <label
-                                for="random_answer_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="random_answer_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_random_questions"
-                                        name="random_answer_checkbox"
-                                        id="random_answer_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
-                            <label
-                                for="limit_duration_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="limit_duration_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_have_time_limit"
-                                        name="limit_duration_checkbox"
-                                        id="limit_duration_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-5">
-                        <div class="flex w-full flex-col gap-5">
-                            <div class="flex gap-[10px]">
-                                <div>
-                                    <x-forms.input-label
-                                        for="total_question"
-                                        :value="__('Jumlah Soal')"
-                                        class="w-32 truncate"
-                                    />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_question"
-                                        id="total_question"
-                                        autocomplete="off"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="subtest_total_question"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('subtest_total_question')"
-                                        class="mt-2"
-                                    />
-                                </div>
-                                <div>
-                                    <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_point"
-                                        id="total_point"
-                                        autocomplete="off"
-                                        wire:model.live="subtest_total_point"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('subtest_total_point')"
-                                        class="mt-2"
-                                    />
-                                </div>
-                                <div>
-                                    <x-forms.input-label for="total_score" :value="__('Total Poin')" />
-                                    <input
-                                        type="text"
-                                        disabled
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_score"
-                                        id="total_score"
-                                        autocomplete="off"
-                                        wire:model.live="subtest_total_score"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                </div>
-                            </div>
-
-                            @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
-                                <div class="flex gap-[10px]">
-                                    <div>
-                                        <x-forms.input-label for="total_easy_questions" :value="__('Level Mudah')" />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_easy_questions"
-                                            id="total_easy_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_easy_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                    <div>
-                                        <x-forms.input-label
-                                            for="total_medium_questions"
-                                            :value="__('Level Sedang')"
-                                        />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_medium_questions"
-                                            id="total_medium_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_medium_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                    <div>
-                                        <x-forms.input-label for="total_hard_questions" :value="__('Level Sulit')" />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_hard_questions"
-                                            id="total_hard_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_hard_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_hard_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                        <div class="w-full">
-                            <x-forms.input-label
-                                for="total_question"
-                                :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
-                            />
-                            <input
-                                type="text"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                                name="total_duration"
-                                id="total_duration"
-                                autocomplete="off"
-                                {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                wire:model.live="total_subtest_duration"
-                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                            />
-                            <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <div class="py-5">
-                        <hr />
-                    </div>
-
-                    <div class="flex gap-2">
-                        <x-buttons.primary-button
-                            wire:loading.attr="disabled"
-                            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                            wire:click="saveSubtest"
-                        >
-                            {{ __('Simpan Subtes') }}
-                        </x-buttons.primary-button>
-
-                        <x-buttons.primary-button
-                            class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                            wire:click="cancelSubtest"
-                        >
-                            {{ __('Batal') }}
-                        </x-buttons.primary-button>
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        {{-- ================= EDIT SUBTEST  MODAL ================= --}}
-        @if ($this->editSubtestModal)
-            <div class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40">
-                <div
-                    class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
-                    onclick="event.stopPropagation()"
-                >
-                    <div class="pb-5">
-                        <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Edit Subtest</p>
-                    </div>
-                    <div>
-                        <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
-                        <input
-                            type="text"
-                            name="subtest_name"
-                            id="subtest_name"
-                            autocomplete="off"
-                            wire:model.live="subtest_name"
-                            class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
-                        />
-                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                            @error('subtest_name')
-                                {{ $message }}
-                            @enderror
-                        </span>
-                    </div>
-
-                    <div>
-                        <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
-                        <x-forms.text-input
-                            type="text"
-                            id="test_component"
-                            name="test_component"
-                            class="mt-1"
-                            value="{{ $this->selected_test_component }}"
-                        />
-                    </div>
-
-                    @if ($this->selected_test_component !== '')
-                        <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
-                            <div class="flex w-full">
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
-                                <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
-                            </div>
-                            <div class="mt-2 flex w-full gap-x-5">
-                                <div class="flex-1">
-                                    <livewire:components.selectbox
-                                        :data_source="$list_of_measuring_instrument"
-                                        :selected_option="$selected_measuring_instrument->name"
-                                    />
-                                </div>
-                                <div class="flex flex-1 items-center gap-2">
-                                    <input
-                                        type="text"
-                                        name="test_name"
-                                        id="test_name"
-                                        disabled
-                                        wire:model="question_type"
-                                        class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
-                                    />
-
-                                    <x-icon-plus
-                                        class="h-8 w-8  text-[#14B8A6] {{ $this->selected_measuring_instrument->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} "
-                                        wire:click="addTargetMeasuringInstrument"
-                                    />
-                                </div>
-                            </div>
-
-                            @if ($this->targeted_measuring_instrument)
-                                @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
-                                    <div class="mt-4 flex w-full gap-x-5 text-sm">
-                                        <div class="w-full flex-1">
-                                            <p class="pl-4">{{ $measuring_instrument->name }}</p>
-                                            <hr class="my-3 border-light-blue" />
-                                        </div>
-                                        <div class="flex w-full flex-1">
-                                            <div class="w-full">
-                                                <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
-                                                <hr class="my-3 border-light-blue" />
-                                            </div>
-                                            <x-icon-trash-2
-                                                class="h-6 w-6 cursor-pointer text-solid-red"
-                                                wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
-                                            />
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-                        @if (empty($this->targeted_measuring_instrument))
-                            <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                                {{ __('Silahkan pilih Alat Ukur') }}
-                            </span>
-                        @endif
-                    @endif
-
-                    <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
-                        <span class="h-[1px] w-full bg-secondary-gray"></span>
-                        <p class="text-base font-medium">Pengaturan</p>
-                        <span class="h-[1px] w-full bg-secondary-gray"></span>
-                    </div>
-
-                    <div class="mb-5 flex w-full gap-5">
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
-                            <label
-                                for="random_question_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="random_question_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_random_answers"
-                                        name="random_question_checkbox"
-                                        id="random_question_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
-                            <label
-                                for="back_to_previous_question_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="back_to_previous_question_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_back_to_previous_question"
-                                        name="back_to_previous_question_checkbox"
-                                        id="back_to_previous_question_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="mb-5 flex w-full gap-5">
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
-                            <label
-                                for="random_answer_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="random_answer_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_random_questions"
-                                        name="random_answer_checkbox"
-                                        id="random_answer_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                        <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
-                            <label
-                                for="limit_duration_checkbox"
-                                class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                            >
-                                <label
-                                    for="limit_duration_checkbox"
-                                    class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        class="hidden"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_have_time_limit"
-                                        name="limit_duration_checkbox"
-                                        id="limit_duration_checkbox"
-                                    />
-                                </label>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-5">
-                        <div class="flex w-full flex-col gap-5">
-                            <div class="flex gap-[10px]">
-                                <div>
-                                    <x-forms.input-label
-                                        for="total_question"
-                                        :value="__('Jumlah Soal')"
-                                        class="w-20 truncate"
-                                    />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_question"
-                                        id="total_question"
-                                        autocomplete="off"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="subtest_total_question"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('subtest_total_question')"
-                                        class="mt-2"
-                                    />
-                                </div>
-                                <div>
-                                    <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_point"
-                                        id="total_point"
-                                        autocomplete="off"
-                                        wire:model.live="subtest_total_point"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                </div>
-                                <div>
-                                    <x-forms.input-label for="total_score" :value="__('Total Poin')" />
-                                    <input
-                                        type="text"
-                                        disabled
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_score"
-                                        id="total_score"
-                                        autocomplete="off"
-                                        wire:model.live="subtest_total_score"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('subtest_total_score')"
-                                        class="mt-2"
-                                    />
-                                </div>
-                            </div>
-                            @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
-                                <div class="flex gap-[10px]">
-                                    <div>
-                                        <x-forms.input-label for="total_easy_questions" :value="__('Level Mudah')" />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_easy_questions"
-                                            id="total_easy_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_easy_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                    <div>
-                                        <x-forms.input-label
-                                            for="total_medium_questions"
-                                            :value="__('Level Sedang')"
-                                        />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_medium_questions"
-                                            id="total_medium_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_medium_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                    <div>
-                                        <x-forms.input-label for="total_hard_questions" :value="__('Level Sulit')" />
-                                        <input
-                                            type="text"
-                                            onkeypress="return /[0-9]/i.test(event.key)"
-                                            name="total_hard_questions"
-                                            id="total_hard_questions"
-                                            autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                            wire:model.live="total_subtest_hard_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                        />
-                                        <x-forms.input-error
-                                            :messages="$errors->get('total_subtest_hard_questions')"
-                                            class="mt-2"
-                                        />
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                        <div class="w-full">
-                            <x-forms.input-label
-                                for="total_question"
-                                :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
-                            />
-                            <input
-                                type="text"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                                name="total_duration"
-                                id="total_duration"
-                                autocomplete="off"
-                                {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                wire:model.live="total_subtest_duration"
-                                class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                            />
-                            <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
-                        </div>
-                    </div>
-
-                    <div class="py-5">
-                        <hr />
-                    </div>
-
-                    <div class="flex gap-2">
+                <div class="mb-4 flex w-full items-center justify-between">
+                    <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Subtes') }}</p>
+                    <div class="flex h-fit gap-x-5">
+                        <livewire:components.search placeholder="{{ __('Cari Nama Subtes') }}" />
                         <x-buttons.primary-button
                             type="button"
-                            wire:loading.attr="disabled"
-                            class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                            wire:click="editSubtest"
+                            :disabled="false"
+                            class="transition-300 mr-[10px] h-full w-fit whitespace-nowrap rounded-lg bg-blue-ui px-3 py-[9.5px] text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                            wire:click="modalHandler('addSubtestModal' , 'selectSubtestModal', '{{ $this->component_id }}')"
                         >
-                            {{ __('Simpan Subtes') }}
-                        </x-buttons.primary-button>
-
-                        <x-buttons.primary-button
-                            class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                            wire:click="cancelSubtest"
-                        >
-                            {{ __('Batal') }}
+                            {{ __('Tambah Subtes') }}
                         </x-buttons.primary-button>
                     </div>
                 </div>
+                <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
+                    @foreach ($this->list_of_subtest as $index => $subtest)
+                        <div
+                            class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
+                        >
+                            <div class="flex min-w-[300px] max-w-[700px] flex-col gap-y-4">
+                                <p class="max-w-[700px] truncate font-quicksand text-lg font-semibold">
+                                    <span class="text-blue-ui">{{ $subtest->title }}</span>
+                                    : {{ $subtest->measuring_instrument[0]->name }}
+                                </p>
+
+                                <div class="grid w-full grid-cols-4 gap-[20px]">
+                                    <div class="">
+                                        <p class="text-xs">{{ __('Tipe Soal') }}</p>
+                                        <p class="text-sm font-medium">
+                                            {{ $subtest->measuring_instrument[0]->type }}
+                                        </p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">{{ __('Jumlah Soal') }}</p>
+                                        <p class="text-sm font-medium">
+                                            {{ $subtest->number_of_questions }} {{ __('Soal') }}
+                                        </p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">{{ __('Poin per Soal') }}</p>
+                                        <p class="text-sm font-medium">
+                                            {{ $subtest->number_of_points }} {{ __('Poin') }}
+                                        </p>
+                                    </div>
+                                    <div class="">
+                                        <p class="text-xs">{{ __('Total Poin') }}</p>
+                                        <p class="text-sm font-medium">
+                                            {{ $subtest->score_maximum }} {{ __('Poin') }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs">{{ __('Waktu Pengerjaan') }}</p>
+                                        <p class="text-sm font-medium">{{ $subtest->duration }} {{ __('Menit') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex w-full flex-1 flex-col">
+                                <div class="flex h-full w-full flex-col">
+                                    <div class="flex w-full justify-between">
+                                        <p class="font-quicksand text-[15px] font-semibold text-[#1F2937]">
+                                            {{ __('Opsi Tes') }}
+                                        </p>
+                                        <button
+                                            class="transition-300 rounded-lg border border-blue-ui px-4 py-1 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                                            wire:click="selectSubtest('{{ json_encode($subtest) }}')"
+                                        >
+                                            {{ __('Pilih') }}
+                                        </button>
+                                    </div>
+
+                                    <div class="flex flex-col justify-center">
+                                        @if ($subtest->is_random_questions)
+                                            <div class="mt-2 flex gap-x-3">
+                                                <x-icon-check class="text-[#2563EB]" />
+                                                <p class="text-xs text-[#1F2937]">
+                                                    {{ __('Acak Soal Otomatis') }}
+                                                </p>
+                                            </div>
+                                        @endif
+
+                                        @if ($subtest->is_back_to_previous_question)
+                                            <div class="flex gap-x-3 py-[5px]">
+                                                <x-icon-check class="text-[#2563EB]" />
+                                                <p class="text-xs text-[#1F2937]">
+                                                    {{ __('Kembali ke Pertanyaan Sebelumnya') }}
+                                                </p>
+                                            </div>
+                                        @endif
+
+                                        @if ($subtest->is_random_answers)
+                                            <div class="flex gap-x-3 py-[5px]">
+                                                <x-icon-check class="text-[#2563EB]" />
+                                                <p class="text-xs text-[#1F2937]">
+                                                    {{ __('Acak Jawaban Otomatis') }}
+                                                </p>
+                                            </div>
+                                        @endif
+
+                                        @if ($subtest->is_have_time_limit)
+                                            <div class="flex gap-x-3 py-[5px]">
+                                                <x-icon-check class="text-[#2563EB]" />
+                                                <p class="text-xs text-[#1F2937]">
+                                                    {{ __('Batasi Waktu Pengerjaan') }}
+                                                </p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex flex-1 items-end justify-end gap-4">
+                                        @if (! $subtest->is_designed_by_admin)
+                                            <div wire:click="showModalDeleteSubtest('{{ $subtest->id }}')">
+                                                <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
+                                            </div>
+                                        @endif
+
+                                        <div wire:click="showModalEditSubtest('{{ json_encode($subtest) }}')">
+                                            <x-icon-pencil-line class="h-6 w-6 cursor-pointer text-[#1F2937]" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-        @endif
+        </div>
+
+        {{-- ================= ADD SUBTEST MODAL ================= --}}
+        <div
+            class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+            wire:show="addSubtestModal"
+            wire:cloak
+        >
+            <div
+                class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                onclick="event.stopPropagation()"
+            >
+                <div class="pb-5">
+                    <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">{{ __('Buat Subtes') }}</p>
+                </div>
+                <div>
+                    <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
+                    <input
+                        type="text"
+                        name="subtest_name"
+                        id="subtest_name"
+                        autocomplete="off"
+                        wire:model.live="subtest_name"
+                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                    />
+                    <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        @error('subtest_name')
+                            {{ $message }}
+                        @enderror
+                    </span>
+                </div>
+
+                <div>
+                    <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
+                    <x-forms.text-input
+                        type="text"
+                        id="test_component"
+                        name="test_component"
+                        class="mt-1 cursor-not-allowed"
+                        readonly
+                        value="{{ $this->selected_test_component }}"
+                    />
+                </div>
+
+                @if ($this->selected_test_component !== '')
+                    <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
+                        <div class="flex w-full">
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
+                        </div>
+                        <div class="mt-2 flex w-full gap-x-5">
+                            <div class="flex-1">
+                                <livewire:components.selectbox
+                                    :data_source="$list_of_measuring_instrument"
+                                    :selected_option="$selected_measuring_instrument->name"
+                                />
+                            </div>
+                            <div class="flex flex-1 items-center gap-2">
+                                <input
+                                    type="text"
+                                    name="test_name"
+                                    id="test_name"
+                                    disabled
+                                    wire:model="question_type"
+                                    class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                                />
+
+                                <x-icon-plus
+                                    class="h-8 w-8 {{$this->selected_measuring_instrument->id === '' ? 'cursor-not-allowed' : 'cursor-pointer'}} text-[#14B8A6]"
+                                    wire:click="addTargetMeasuringInstrument"
+                                />
+                            </div>
+                        </div>
+
+                        @if ($this->targeted_measuring_instrument)
+                            @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
+                                <div class="mt-4 flex w-full gap-x-5 text-sm">
+                                    <div class="w-full flex-1">
+                                        <p class="pl-4">{{ $measuring_instrument->name }}</p>
+                                        <hr class="my-3 border-light-blue" />
+                                    </div>
+                                    <div class="flex w-full flex-1">
+                                        <div class="w-full">
+                                            <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                            <hr class="my-3 border-light-blue" />
+                                        </div>
+                                        <x-icon-trash-2
+                                            class="h-6 w-6 cursor-pointer text-solid-red"
+                                            wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
+                                        />
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    @if (empty($this->targeted_measuring_instrument))
+                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                            {{ __('Silahkan pilih Alat Ukur') }}
+                        </span>
+                    @endif
+                @endif
+
+                <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
+                    <p class="text-base font-medium">{{ __('Pengaturan') }}</p>
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
+                </div>
+
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                        <label
+                            for="random_question_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_answers"
+                                    name="random_question_checkbox"
+                                    id="random_question_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
+                        <label
+                            for="back_to_previous_question_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="back_to_previous_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_back_to_previous_question"
+                                    name="back_to_previous_question_checkbox"
+                                    id="back_to_previous_question_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                        <label
+                            for="random_answer_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_answer_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_questions"
+                                    name="random_answer_checkbox"
+                                    id="random_answer_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
+                        <label
+                            for="limit_duration_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="limit_duration_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_have_time_limit"
+                                    name="limit_duration_checkbox"
+                                    id="limit_duration_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-5">
+                    <div class="flex w-full flex-col gap-5">
+                        <div class="flex gap-[10px]">
+                            <div>
+                                <x-forms.input-label
+                                    for="total_question"
+                                    :value="__('Jumlah Soal')"
+                                    class="w-32 truncate"
+                                />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_question"
+                                    id="total_question"
+                                    autocomplete="off"
+                                    wire:input.debounce.300ms="calculateSubtestTotalPoint"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="subtest_total_question"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                                <x-forms.input-error :messages="$errors->get('subtest_total_question')" class="mt-2" />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_point"
+                                    id="total_point"
+                                    autocomplete="off"
+                                    wire:model.live="subtest_total_point"
+                                    wire:input.debounce.300ms="calculateSubtestTotalPoint"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                                <x-forms.input-error :messages="$errors->get('subtest_total_point')" class="mt-2" />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_score" :value="__('Total Poin')" />
+                                <input
+                                    type="text"
+                                    disabled
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_score"
+                                    id="total_score"
+                                    autocomplete="off"
+                                    wire:model.live="subtest_total_score"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                            </div>
+                        </div>
+
+                        @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
+                            <div class="flex gap-[10px]">
+                                <div>
+                                    <x-forms.input-label for="total_easy_questions" :value="__('Level Mudah')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_easy_questions"
+                                        id="total_easy_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_easy_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_easy_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                                <div>
+                                    <x-forms.input-label for="total_medium_questions" :value="__('Level Sedang')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_medium_questions"
+                                        id="total_medium_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_medium_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_medium_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                                <div>
+                                    <x-forms.input-label for="total_hard_questions" :value="__('Level Sulit')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_hard_questions"
+                                        id="total_hard_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_hard_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_hard_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="w-full">
+                        <x-forms.input-label
+                            for="total_question"
+                            :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
+                        />
+                        <input
+                            type="text"
+                            onkeypress="return /[0-9]/i.test(event.key)"
+                            name="total_duration"
+                            id="total_duration"
+                            autocomplete="off"
+                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                            wire:model.live="total_subtest_duration"
+                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                        />
+                        <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
+                    </div>
+                </div>
+
+                <div class="py-5">
+                    <hr />
+                </div>
+
+                <div class="flex gap-2">
+                    <x-buttons.primary-button
+                        wire:loading.attr="disabled"
+                        class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="saveSubtest"
+                    >
+                        {{ __('Simpan Subtes') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button
+                        class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                        wire:click="cancelSubtest"
+                    >
+                        {{ __('Batal') }}
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= EDIT SUBTEST  MODAL ================= --}}
+        <div
+            class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center"
+            wire:show="editSubtestModal"
+            wire:cloak
+        >
+            <div
+                class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                onclick="event.stopPropagation()"
+            >
+                <div class="pb-5">
+                    <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">Edit Subtest</p>
+                </div>
+                <div>
+                    <x-forms.input-label for="subtest_name" :value="__('Nama Subtes')" />
+                    <input
+                        type="text"
+                        name="subtest_name"
+                        id="subtest_name"
+                        autocomplete="off"
+                        wire:model.live="subtest_name"
+                        class="mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                    />
+                    <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        @error('subtest_name')
+                            {{ $message }}
+                        @enderror
+                    </span>
+                </div>
+
+                <div>
+                    <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Komponen') }}</p>
+                    <x-forms.text-input
+                        type="text"
+                        id="test_component"
+                        name="test_component"
+                        class="mt-1"
+                        value="{{ $this->selected_test_component }}"
+                    />
+                </div>
+
+                @if ($this->selected_test_component !== '')
+                    <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
+                        <div class="flex w-full">
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Alat Ukur') }}</span>
+                            <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Tipe Soal') }}</span>
+                        </div>
+                        <div class="mt-2 flex w-full gap-x-5">
+                            <div class="flex-1">
+                                <livewire:components.selectbox
+                                    :data_source="$list_of_measuring_instrument"
+                                    :selected_option="$selected_measuring_instrument->name"
+                                />
+                            </div>
+                            <div class="flex flex-1 items-center gap-2">
+                                <input
+                                    type="text"
+                                    name="test_name"
+                                    id="test_name"
+                                    disabled
+                                    wire:model="question_type"
+                                    class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                                />
+
+                                <x-icon-plus
+                                    class="h-8 w-8  text-[#14B8A6] {{ $this->selected_measuring_instrument->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} "
+                                    wire:click="addTargetMeasuringInstrument"
+                                />
+                            </div>
+                        </div>
+
+                        @if ($this->targeted_measuring_instrument)
+                            @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
+                                <div class="mt-4 flex w-full gap-x-5 text-sm">
+                                    <div class="w-full flex-1">
+                                        <p class="pl-4">{{ $measuring_instrument->name }}</p>
+                                        <hr class="my-3 border-light-blue" />
+                                    </div>
+                                    <div class="flex w-full flex-1">
+                                        <div class="w-full">
+                                            <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                            <hr class="my-3 border-light-blue" />
+                                        </div>
+                                        <x-icon-trash-2
+                                            class="h-6 w-6 cursor-pointer text-solid-red"
+                                            wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
+                                        />
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    @if (empty($this->targeted_measuring_instrument))
+                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                            {{ __('Silahkan pilih Alat Ukur') }}
+                        </span>
+                    @endif
+                @endif
+
+                <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
+                    <p class="text-base font-medium">Pengaturan</p>
+                    <span class="h-[1px] w-full bg-secondary-gray"></span>
+                </div>
+
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                        <label
+                            for="random_question_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_answers"
+                                    name="random_question_checkbox"
+                                    id="random_question_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Kembali ke Pertanyaan Sebelumnya') }}</p>
+                        <label
+                            for="back_to_previous_question_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="back_to_previous_question_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_back_to_previous_question"
+                                    name="back_to_previous_question_checkbox"
+                                    id="back_to_previous_question_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-5 flex w-full gap-5">
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                        <label
+                            for="random_answer_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="random_answer_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_random_questions"
+                                    name="random_answer_checkbox"
+                                    id="random_answer_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                    <div class="flex flex-1 justify-between border-b pb-5">
+                        <p class="text-[14px] font-semibold">{{ __('Batasi Waktu Pengerjaan Subtes') }}</p>
+                        <label
+                            for="limit_duration_checkbox"
+                            class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
+                        >
+                            <label
+                                for="limit_duration_checkbox"
+                                class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="hidden"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="is_have_time_limit"
+                                    name="limit_duration_checkbox"
+                                    id="limit_duration_checkbox"
+                                />
+                            </label>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-5">
+                    <div class="flex w-full flex-col gap-5">
+                        <div class="flex gap-[10px]">
+                            <div>
+                                <x-forms.input-label
+                                    for="total_question"
+                                    :value="__('Jumlah Soal')"
+                                    class="w-20 truncate"
+                                />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_question"
+                                    id="total_question"
+                                    autocomplete="off"
+                                    wire:input.debounce.300ms="calculateSubtestTotalPoint"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    wire:model="subtest_total_question"
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                                <x-forms.input-error :messages="$errors->get('subtest_total_question')" class="mt-2" />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_point" :value="__('Jumlah Poin')" />
+                                <input
+                                    type="text"
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_point"
+                                    id="total_point"
+                                    autocomplete="off"
+                                    wire:model.live="subtest_total_point"
+                                    wire:input.debounce.300ms="calculateSubtestTotalPoint"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                            </div>
+                            <div>
+                                <x-forms.input-label for="total_score" :value="__('Total Poin')" />
+                                <input
+                                    type="text"
+                                    disabled
+                                    onkeypress="return /[0-9]/i.test(event.key)"
+                                    name="total_score"
+                                    id="total_score"
+                                    autocomplete="off"
+                                    wire:model.live="subtest_total_score"
+                                    {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                    class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                />
+                                <x-forms.input-error :messages="$errors->get('subtest_total_score')" class="mt-2" />
+                            </div>
+                        </div>
+                        @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
+                            <div class="flex gap-[10px]">
+                                <div>
+                                    <x-forms.input-label for="total_easy_questions" :value="__('Level Mudah')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_easy_questions"
+                                        id="total_easy_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_easy_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_easy_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                                <div>
+                                    <x-forms.input-label for="total_medium_questions" :value="__('Level Sedang')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_medium_questions"
+                                        id="total_medium_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_medium_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_medium_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                                <div>
+                                    <x-forms.input-label for="total_hard_questions" :value="__('Level Sulit')" />
+                                    <input
+                                        type="text"
+                                        onkeypress="return /[0-9]/i.test(event.key)"
+                                        name="total_hard_questions"
+                                        id="total_hard_questions"
+                                        autocomplete="off"
+                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        wire:model.live="total_subtest_hard_questions"
+                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                    />
+                                    <x-forms.input-error
+                                        :messages="$errors->get('total_subtest_hard_questions')"
+                                        class="mt-2"
+                                    />
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="w-full">
+                        <x-forms.input-label
+                            for="total_question"
+                            :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
+                        />
+                        <input
+                            type="text"
+                            onkeypress="return /[0-9]/i.test(event.key)"
+                            name="total_duration"
+                            id="total_duration"
+                            autocomplete="off"
+                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                            wire:model.live="total_subtest_duration"
+                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                        />
+                        <x-forms.input-error :messages="$errors->get('total_subtest_duration')" class="mt-2" />
+                    </div>
+                </div>
+
+                <div class="py-5">
+                    <hr />
+                </div>
+
+                <div class="flex gap-2">
+                    <x-buttons.primary-button
+                        type="button"
+                        wire:loading.attr="disabled"
+                        class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="editSubtest"
+                    >
+                        {{ __('Simpan Subtes') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button
+                        class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                        wire:click="cancelSubtest"
+                    >
+                        {{ __('Batal') }}
+                    </x-buttons.primary-button>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= INFORMED SUBTEST  MODAL ================= --}}
+        <div
+            wire:show="show_informed_subtest_modal"
+            wire:cloak
+            class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+        >
+            <div
+                class="thin-scrollbar flex h-[70%] w-[70%] flex-col gap-2 overflow-y-auto rounded-[20px] bg-soft-blue-ui px-[30px] py-[30px]"
+            >
+                <div>
+                    <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">
+                        {{ __('Pengaturan Persetujuan Terinformasi') }}
+                    </p>
+                </div>
+
+                <div class="text-sm">
+                    <p>
+                        Pengaturan ini memungkinkan pembuat tes untuk menampilkan persetujuan bagi peserta dengan
+                        kondisi tertentu. Pembuat tes dapat menentukan setelah subtes mana persetujuan akan muncul.
+                    </p>
+                    <p>Contoh:</p>
+                    <ul class="list-inside list-disc marker:text-secondary-gray">
+                        <li class="pl-4">
+                            Jika peserta memilih opsi pertama, mereka akan diarahkan ke
+                            <strong>Subtes A.</strong>
+                        </li>
+                        <li class="pl-4">
+                            Jika peserta memilih opsi kedua, mereka akan diarahkan ke
+                            <strong>Subtes B.</strong>
+                        </li>
+                    </ul>
+                    <p>
+                        Pastikan pengaturan ini diatur sesuai dengan kebutuhan agar peserta mendapatkan pengalaman yang
+                        sesuai.
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if ($this->isDeleteSubtestComponentModalOpen)
