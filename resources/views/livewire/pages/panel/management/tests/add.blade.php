@@ -32,6 +32,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_test_category;
     public string $selected_test_component = '';
     public $selected_measuring_instrument;
+    public $selected_subtest;
+    public array $selected_dynamic_subtest = [];
     public $question_type;
     public $subtest_component_index;
     public $subtest_id;
@@ -41,6 +43,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $test_calculation_type;
     public $selected_test_calculation_type;
     public $show_informed_subtest_modal = false;
+    public $informed_question = '';
+    public $attachment;
+    public $isShowAttachment = false;
+
+    public $inputs = [];
+    public $uniqueId = 0;
 
     #[Url(as: 's')]
     public $queryParamSubtest;
@@ -199,6 +207,24 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => __('Pilih'),
             'type' => 'test-calculation-type',
         ];
+
+        $this->selected_subtest = (object) [
+            'id' => '',
+            'name' => __('Pilih Subtes'),
+            'type' => 'subtest-option',
+        ];
+
+        $this->selected_dynamic_subtest[] = (object) [
+            'id' => '',
+            'name' => __('Pilih Subtes'),
+            'type' => 'subtest-dynamic',
+        ];
+
+        $this->inputs[] = (object) [
+            'id' => $this->uniqueId++,
+            'text' => '',
+            'subtest' => '',
+        ];
     }
 
     public function reduceTotalQuestion()
@@ -346,6 +372,7 @@ new #[Layout('layouts.app')] class extends Component {
                             'id' => $component->id,
                             'name' => $component->name,
                             'subtest' => null,
+                            'type' => 'subtest-option',
                         ];
                     });
                 })
@@ -380,6 +407,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($selectbox_id === 'test-calculation-type') {
             $this->selected_test_calculation_type = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+        }
+
+        if ($selectbox_id === 'subtest-option') {
+            $this->selected_subtest = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
@@ -871,6 +905,49 @@ new #[Layout('layouts.app')] class extends Component {
         $this->show_informed_subtest_modal = true;
     }
 
+    public function addInput($index)
+    {
+        $increment_index = $index + 1;
+
+        $this->selected_dynamic_subtest[$increment_index] = (object) [
+            'id' => '',
+            'name' => __('Pilih Subtes'),
+            'type' => 'subtest-dynamic',
+        ];
+
+        $this->inputs[] = (object) [
+            'id' => $this->uniqueId++,
+            'text' => '',
+            'subtest' => '',
+        ];
+    }
+
+    public function removeInput($index)
+    {
+        unset($this->inputs[$index]);
+        $this->inputs = array_values($this->inputs);
+    }
+
+    public function selectDynamicSubtest($index, $name, $type)
+    {
+        $this->selected_dynamic_subtest[$index] = (object) [
+            'id' => $name,
+            'name' => $name,
+            'type' => $type,
+        ];
+
+        $this->inputs[$index]->subtest = $name;
+    }
+
+    public function saveInformedSubtest()
+    {
+    }
+
+    public function cancelInformedSubtest()
+    {
+        $this->show_informed_subtest_modal = false;
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -1197,6 +1274,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex items-center">
                 <x-buttons.primary-button
                     type="button"
+                    disabled="{{ $this->selected_test_category->id === '' }}"
                     wire:click="showInformedSubtestModal"
                     class="transition-300 w-full rounded-lg bg-gray-100 px-3 py-3 text-[15px] text-secondary-gray hover:bg-gray-200"
                 >
@@ -2083,34 +2161,140 @@ new #[Layout('layouts.app')] class extends Component {
             class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
         >
             <div
-                class="thin-scrollbar flex h-[70%] w-[70%] flex-col gap-2 overflow-y-auto rounded-[20px] bg-soft-blue-ui px-[30px] py-[30px]"
+                class="thin-scrollbar flex h-[70%] w-[70%] flex-col gap-8 overflow-y-auto rounded-[20px] bg-soft-blue-ui px-[30px] py-[30px]"
             >
                 <div>
                     <p class="font-quicksand text-2xl font-semibold text-[#1F2937]">
                         {{ __('Pengaturan Persetujuan Terinformasi') }}
                     </p>
+
+                    <div class="text-sm">
+                        <p>
+                            Pengaturan ini memungkinkan pembuat tes untuk menampilkan persetujuan bagi peserta dengan
+                            kondisi tertentu. Pembuat tes dapat menentukan setelah subtes mana persetujuan akan muncul.
+                        </p>
+                        <p>Contoh:</p>
+                        <ul class="list-inside list-disc marker:text-secondary-gray">
+                            <li class="pl-4">
+                                Jika peserta memilih opsi pertama, mereka akan diarahkan ke
+                                <strong>Subtes A.</strong>
+                            </li>
+                            <li class="pl-4">
+                                Jika peserta memilih opsi kedua, mereka akan diarahkan ke
+                                <strong>Subtes B.</strong>
+                            </li>
+                        </ul>
+                        <p>
+                            Pastikan pengaturan ini diatur sesuai dengan kebutuhan agar peserta mendapatkan pengalaman
+                            yang sesuai.
+                        </p>
+                    </div>
                 </div>
 
-                <div class="text-sm">
-                    <p>
-                        Pengaturan ini memungkinkan pembuat tes untuk menampilkan persetujuan bagi peserta dengan
-                        kondisi tertentu. Pembuat tes dapat menentukan setelah subtes mana persetujuan akan muncul.
+                <div>
+                    <p class="mb-[10px] text-[14px] font-semibold">
+                        {{ __('Persetujuan Terinformasi ini tampil setelah peserta tes mengerjakan subtes') }}
                     </p>
-                    <p>Contoh:</p>
-                    <ul class="list-inside list-disc marker:text-secondary-gray">
-                        <li class="pl-4">
-                            Jika peserta memilih opsi pertama, mereka akan diarahkan ke
-                            <strong>Subtes A.</strong>
-                        </li>
-                        <li class="pl-4">
-                            Jika peserta memilih opsi kedua, mereka akan diarahkan ke
-                            <strong>Subtes B.</strong>
-                        </li>
-                    </ul>
-                    <p>
-                        Pastikan pengaturan ini diatur sesuai dengan kebutuhan agar peserta mendapatkan pengalaman yang
-                        sesuai.
-                    </p>
+                    @if (! empty($this->list_of_component))
+                        <livewire:components.selectbox
+                            :data_source="$list_of_component"
+                            :selected_option="$selected_subtest->name"
+                        />
+                    @endif
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <p class="text-sm font-semibold">{{ __('Pertanyaan') }}</p>
+
+                    <x-tiptap-editor
+                        wire:model="informed_question"
+                        isShowAttachment="$isShowAttachment"
+                    ></x-tiptap-editor>
+                </div>
+
+                <div class="w-full flex-col">
+                    <p class="mb-[10px] text-sm font-semibold">{{ __('Pilihan Jawaban') }}</p>
+
+                    @foreach ($inputs as $index => $input)
+                        <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
+                            <input
+                                type="text"
+                                wire:model.defer="inputs.{{ $index }}.text"
+                                class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                            />
+
+                            @if ($this->list_of_component)
+                                <div class="flex-1">
+                                    <div x-data="{ isSelectBoxOpen: false }">
+                                        <div
+                                            x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                            class="relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border bg-white px-4 text-sm font-medium text-secondary-gray"
+                                        >
+                                            <p>{{ $selected_dynamic_subtest[$index]->name }}</p>
+
+                                            <ul
+                                                wire:key="subtest-{{ $index }}"
+                                                class="medium-scrollbar absolute left-0 top-[45px] z-40 flex max-h-[250px] min-h-fit w-full cursor-pointer flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                                x-show="isSelectBoxOpen"
+                                            >
+                                                @foreach ($this->list_of_component as $item)
+                                                    <li
+                                                        class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                                        wire:click="selectDynamicSubtest('{{ $index }}', '{{ $item->name }}', '{{ $item->type }}')"
+                                                    >
+                                                        {{ $item->name }}
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                            <x-icon-chevrons-up-down class="h-4 w-4" />
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if ($index === count($inputs) - 1)
+                                <x-buttons.primary-button
+                                    wire:click="addInput({{ $index }})"
+                                    class="border-none bg-blue-ui bg-transparent"
+                                >
+                                    <x-icon-plus class="h-[34px] w-[34px] text-gray-700" />
+                                </x-buttons.primary-button>
+                            @else
+                                <x-buttons.primary-button
+                                    wire:click.prevent="removeInput({{ $index }})"
+                                    class="border-none bg-transparent"
+                                >
+                                    <x-icon-minus-circle class="cursor-pointer text-medium-red" />
+                                </x-buttons.primary-button>
+                            @endif
+                        </div>
+                    @endforeach
+
+                    {{--
+                        @if ($showTextValidationMessage)
+                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                        {{ __('Silahkan isi jawaban yang masih kosong') }}
+                        </p>
+                        @endif
+                    --}}
+                </div>
+
+                <div class="flex gap-2">
+                    <x-buttons.primary-button
+                        type="button"
+                        wire:loading.attr="disabled"
+                        class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="saveInformedSubtest"
+                    >
+                        {{ __('Simpan') }}
+                    </x-buttons.primary-button>
+
+                    <x-buttons.primary-button
+                        class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                        wire:click="cancelInformedSubtest"
+                    >
+                        {{ __('Batal') }}
+                    </x-buttons.primary-button>
                 </div>
             </div>
         </div>
