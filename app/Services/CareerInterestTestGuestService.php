@@ -72,8 +72,6 @@ class CareerInterestTestGuestService
 
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
-        dd($subtests, $interest_career_code, $subtestKey);
-
         $artistic_score_like = 0;
         $business_detail_score_like = 0;
         $basic_service_score_like = 0;
