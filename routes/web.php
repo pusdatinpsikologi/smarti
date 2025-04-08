@@ -267,8 +267,6 @@ Route::middleware(['auth', 'language'])->group(function () {
 
         Volt::route('measuring-instrument/{id}/edit', 'pages.panel.management.measuring-instrument.edit')
             ->name('measuring-instrument/{id}/edit');
-
-        Volt::route('dimension-scales', 'pages.panel.management.dimension-scales')->name('dimension-scales');
     });
 
     Route::middleware('permission:view-access')->group(function () {

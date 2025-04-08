@@ -298,6 +298,11 @@ class QuestionServices
         $last_item_based_on_prefix = array_filter($latest_most_least_question->choices->items, function ($item) use ($prefix) {
             return str_contains($item->item_code, $prefix);
         });
+
+        if (count($last_item_based_on_prefix) === 0) {
+            return null;
+        }
+
         $last_items = end($last_item_based_on_prefix);
         $last_item_explode = explode('_', $last_items->item_code);
 

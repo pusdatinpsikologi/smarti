@@ -3,13 +3,17 @@
 namespace App\Livewire\Components;
 
 use App\DTO\Questions\CreateMostLeast;
+use App\Services\DimensionScaleServices;
 use Livewire\Component;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Attributes\Validate;
 
 class MostLeastQuestion extends Component
 {
     private $questionServices;
+    private $dimensionScaleService;
 
     public $inputs = [];
     public $uniqueId = 0;
@@ -45,10 +49,40 @@ class MostLeastQuestion extends Component
     public $isShowAttachment = false;
 
     public $show_question_preview = false;
+    public $showScaleDimensionModal = false;
+    public $showDimensionModal = false;
+    public $showScaleModal = false;
+
+    public $all_dimension;
+    public $all_scale;
+
+    #[Url(as: 't')]
+    public $tabSelected = 'dimensions';
+    public $tab;
+
+    public $dimension_id = null;
+    public $scale_id = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $dimension_name = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $scale_code = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $scale_name = null;
+
+    public $scale_definition = null;
+
+    public $editing_mode = false;
+    public $scale_options = [];
+    public array $list_of_scale = [];
+    public $selected_scale_option;
 
     public function boot()
     {
         $this->questionServices = new QuestionServices();
+        $this->dimensionScaleService = new DimensionScaleServices();
     }
 
     public function mount()
@@ -93,6 +127,8 @@ class MostLeastQuestion extends Component
             'scale' => '',
             'item_code' => '',
             'item_name' => '',
+            'last_number_prefix' => 0,
+            'scale_code' => '',
         ];
 
         $this->item_group = [
@@ -124,6 +160,47 @@ class MostLeastQuestion extends Component
         ];
 
         $this->isScaleNameIsSame = false;
+
+        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+
+        $this->tab = [
+            (object) [
+                'key' => 'dimensions',
+                'label' => __('Dimensi'),
+                'icon' => 'list-todo-white',
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'counter' => true,
+                'total_data' => count($this->all_dimension),
+            ],
+            (object) [
+                'key' => 'scales',
+                'label' => __('Skala'),
+                'icon' => 'clipboard-signature',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'total_data' => count($this->all_scale),
+            ],
+        ];
+
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+        $this->selected_scale_option = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
+            'type' => 'scale-option',
+        ];
+    }
+
+    public function openScaleDimensionModal()
+    {
+        $this->showScaleDimensionModal = true;
+    }
+
+    public function closeScaleDimensionModal()
+    {
+        $this->showScaleDimensionModal = false;
     }
 
     public function resetFilledInput()
@@ -138,6 +215,8 @@ class MostLeastQuestion extends Component
             'scale' => '',
             'item_code' => '',
             'item_name' => '',
+            'last_number_prefix' => 0,
+            'scale_code' => '',
         ];
 
         $this->selected_dimension[] = (object) [
@@ -206,11 +285,17 @@ class MostLeastQuestion extends Component
         if ($this->selected_item_group->name === 'Berdasarkan Skala') {
             if ($this->latestItemCodeScaleOnly === null) {
                 $counter = $this->setCounter($index, 0);
+
+                $this->inputs[$index]->last_number_prefix = $counter;
+                $this->inputs[$index]->scale_code = $this->selected_scales[$index]->code;
                 return $prefix . 1 . '_' . $this->selected_scales[$index]->code . $counter;
             } else {
                 $last_number = $this->getLastNumberAndMostLeastPrefix($this->latestItemCodeScaleOnly)->last_number;
                 $most_least_persistent_prefix = $this->getLastNumberAndMostLeastPrefix($this->latestItemCodeScaleOnly)->most_least_persistent_prefix;
                 $counter = $this->setCounter($index, $last_number);
+
+                $this->inputs[$index]->scale_code = $this->selected_scales[$index]->code;
+                $this->inputs[$index]->last_number_prefix = $counter;
 
                 return $prefix . $most_least_persistent_prefix . '_' . $this->selected_scales[$index]->code . $counter;
             }
@@ -219,16 +304,186 @@ class MostLeastQuestion extends Component
         if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
             if ($latestItemCodeDimensionAndScale === null) {
                 $counter = $this->setCounter($index, 0);
-
+                $this->inputs[$index]->last_number_prefix = 1;
                 return $prefix . 1 . '_' . $this->selected_scales[$index]->code . $counter;
             } else {
                 $last_number = $this->getLastNumberAndMostLeastPrefix($latestItemCodeDimensionAndScale)->last_number;
                 $most_least_persistent_prefix = $this->getLastNumberAndMostLeastPrefix($latestItemCodeDimensionAndScale)->most_least_persistent_prefix;
                 $counter = $this->setCounter($index, $last_number);
+                $this->inputs[$index]->last_number_prefix = $counter;
 
                 return $prefix . $most_least_persistent_prefix . '_' . $this->selected_scales[$index]->code . $counter;
             }
         }
+    }
+
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
+    }
+
+    public function redirectToOperationModal()
+    {
+        if ($this->tabSelected === 'dimensions') {
+            $this->showScaleDimensionModal = false;
+            $this->showDimensionModal = true;
+        }
+
+        if ($this->tabSelected === 'scales') {
+            $this->showScaleDimensionModal = false;
+            $this->showScaleModal = true;
+        }
+    }
+
+    public function openEditDimensionModal(string $dimension_id)
+    {
+        $this->dimension_id = $dimension_id;
+        $this->editing_mode = true;
+        $this->dimension_name = $this->dimensionScaleService->getDimensionById($dimension_id)->name;
+        $this->scale_options = $this->dimensionScaleService->getDimensionById($dimension_id)->scales;
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+
+        $scale_ids =  array_map(fn($scale) => $scale->id, $this->scale_options);
+        $filtered_list_of_scale = array_values(
+            array_filter($this->list_of_scale, function ($item) use ($scale_ids) {
+                return ! in_array($item->id, $scale_ids);
+            }),
+        );
+        $this->list_of_scale = $filtered_list_of_scale;
+
+        $this->showScaleDimensionModal = false;
+        $this->showDimensionModal = true;
+    }
+
+    public function openEditScaleModal(string $scale_id)
+    {
+        $this->scale_id = $scale_id;
+        $this->editing_mode = true;
+        $this->scale_name = $this->dimensionScaleService->getScaleById($scale_id)->name;
+        $this->scale_code = $this->dimensionScaleService->getScaleById($scale_id)->code;
+        $this->scale_definition = $this->dimensionScaleService->getScaleById($scale_id)->definition;
+        $this->showScaleDimensionModal = false;
+        $this->showScaleModal = true;
+    }
+
+    public function saveDimension()
+    {
+        $this->validateOnly('dimension_name');
+        $dimension_name = trim($this->dimension_name);
+        $is_use_category = $this->selected_category->name === 'Tanpa Kategori' ? false : true;
+
+        if (!$this->editing_mode) {
+            $this->dimensionScaleService->addNewDimension($dimension_name, $this->scale_options, $is_use_category);
+            $this->dispatch('show-toast-success', title: __('Dimensi'), description: __('Dimensi baru berhasil ditambahkan'));
+        }
+
+        if ($this->editing_mode) {
+            $this->dimensionScaleService->editDimension($this->dimension_id, $dimension_name, $this->scale_options);
+            $this->dispatch('show-toast-success', title: __('Dimensi'), description: __('Dimensi berhasil diubah'));
+        }
+
+        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        $this->showDimensionModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->dimension_id = null;
+        $this->scale_options = [];
+    }
+
+    public function cancelAddDimension()
+    {
+        $this->reset('dimension_name');
+        $this->showDimensionModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->dimension_id = null;
+        $this->scale_options = [];
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+    }
+
+    public function filterScaleOption()
+    {
+        $selectedID = array_map(function ($obj) {
+            return $obj->id;
+        }, $this->scale_options);
+
+        return array_filter($this->list_of_scale, function ($dimension) use ($selectedID) {
+            return ! in_array($dimension->id, $selectedID);
+        });
+    }
+
+    public function addScaleOption()
+    {
+        if ($this->selected_scale_option->name === 'Pilih') {
+            return;
+        }
+
+        $this->scale_options[] = $this->selected_scale_option;
+        $this->selected_scale_option = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
+            'type' => 'scale-option',
+        ];
+        $filtered_list_of_scale = $this->filterScaleOption();
+
+        $this->list_of_scale = $filtered_list_of_scale;
+    }
+
+    public function removeScaleOption(int $index)
+    {
+        foreach ($this->scale_options as $selectedItem) {
+            $exists = false;
+            foreach ($this->list_of_scale as $key => $item) {
+                if ($item->id === $selectedItem->id) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (! $exists) {
+                $this->list_of_scale[] = $selectedItem;
+            }
+        }
+
+        $this->list_of_scale = array_values($this->list_of_scale);
+
+        array_splice($this->scale_options, $index, 1);
+    }
+
+    public function saveScale()
+    {
+        $this->validateOnly('scale_code');
+        $this->validateOnly('scale_name');
+
+        $scale_name = trim($this->scale_name);
+        $is_use_category = $this->selected_category->name === 'Tanpa Kategori' ? false : true;
+
+        if (!$this->editing_mode) {
+            $this->dimensionScaleService->addNewScale($scale_name, $is_use_category, $this->scale_code, $this->scale_definition);
+            $this->dispatch('show-toast-success', title: __('Skala'), description: __('Skala berhasil ditambahkan'));
+        }
+
+        if ($this->editing_mode) {
+            $this->dimensionScaleService->editScale($this->scale_id, $scale_name, $this->scale_code, $this->scale_definition);
+            $this->dispatch('show-toast-success', title: __('Skala'), description: __('Skala berhasil diubah'));
+        }
+
+        $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+        $this->list_of_scale = $this->all_scale;
+        $this->showScaleModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+    }
+
+    public function cancelAddScale()
+    {
+        $this->showScaleModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->scale_code = null;
+        $this->scale_name = null;
+        $this->scale_definition = null;
     }
 
     #[On('option name changed')]
@@ -301,6 +556,14 @@ class MostLeastQuestion extends Component
                 $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestItemCodeWithoutDimensionAndScale);
             }
         }
+
+        if ($selectbox_id === 'scale-option') {
+            $this->selected_scale_option = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'scale-option',
+            ];
+        }
     }
 
     public function selectDimension($index, string $name)
@@ -348,7 +611,7 @@ class MostLeastQuestion extends Component
             }
 
             if ($this->selected_item_group->name === 'Berdasarkan Skala') {
-                $this->latestItemCodeScaleOnly = $this->questionServices->getLatestItemCodeMostLeast('scale');
+                $this->latestItemCodeScaleOnly = $this->questionServices->getLatestItemCodeMostLeast('scale', $code);
                 $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestItemCodeScaleOnly, $index);
             }
         } else {
@@ -439,6 +702,8 @@ class MostLeastQuestion extends Component
             'scale' => '',
             'item_code' => '',
             'item_name' => '',
+            'last_number_prefix' => 0,
+            'scale_code' => '',
         ];
 
         if ($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
@@ -449,10 +714,17 @@ class MostLeastQuestion extends Component
 
     public function removeInput($index)
     {
+        $this->uniqueId--;
+        $target_scale = $this->inputs[$index]->item_code;
+
+        $exploded_target_scale = explode('_', $target_scale);
+        $constistent_prefix = $exploded_target_scale[0];
+        preg_match('/[A-Za-z]+/', $exploded_target_scale[1], $deleted_scale_code);
+        $deleted_scale_number = intval(substr($exploded_target_scale[1], 1));
+
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
-        $this->uniqueId--;
-        $counter = [];
+
 
         foreach ($this->inputs as $index => $item) {
             $item->id = $index;
@@ -493,17 +765,10 @@ class MostLeastQuestion extends Component
                     $this->scales[$item->id] = $this->questionServices->getListOfScales($item->dimension);
                     $this->scales = $this->scales[$item->id];
 
-                    if (preg_match('/^([A-Z0-9]+)_([A-Z]+)(\d+)$/', $item->item_code, $match)) {
-                        $prefix = "{$match[1]}_{$match[2]}";
-
-                        if (!isset($counter[$prefix])) {
-                            preg_match('/\d+/', $match[1], $number_of_persistent_prefix);
-                            $number_of_persistent_prefix = (int) $number_of_persistent_prefix[0];
-                            $counter[$prefix] = $number_of_persistent_prefix  - 1;
-                        }
-
-                        $counter[$prefix]++;
-                        $item->item_code = "{$prefix}{$counter[$prefix]}";
+                    if ($item->last_number_prefix > $this->inputs[$index]->last_number_prefix) {
+                        $item->last_number_prefix -= 1;
+                    } else {
+                        $item->last_number_prefix = $this->inputs[$index]->last_number_prefix;
                     }
                 }
 
@@ -525,17 +790,9 @@ class MostLeastQuestion extends Component
                     $this->scales[$item->id] = $this->questionServices->getListOfScalesWithoutDimension($item->dimension);
                     $this->scales = $this->scales[$item->id];
 
-                    if (preg_match('/^([A-Z0-9]+)_([A-Z]+)(\d+)$/', $item->item_code, $match)) {
-                        $prefix = "{$match[1]}_{$match[2]}";
-
-                        if (!isset($counter[$prefix])) {
-                            preg_match('/\d+/', $match[1], $number_of_persistent_prefix);
-                            $number_of_persistent_prefix = (int) $number_of_persistent_prefix[0];
-                            $counter[$prefix] = $number_of_persistent_prefix  - 1;
-                        }
-
-                        $counter[$prefix]++;
-                        $item->item_code = "{$prefix}{$counter[$prefix]}";
+                    if ($item->scale_code === $deleted_scale_code[0] && $item->last_number_prefix > $deleted_scale_number) {
+                        $item->last_number_prefix -= 1;
+                        $item->item_code = $constistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
                     }
                 }
             }

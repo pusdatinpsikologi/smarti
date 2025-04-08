@@ -18,7 +18,7 @@ class Dimension extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'created_by', 'updated_by', 'is_use_category'];
 
     public function company(): BelongsTo
     {
