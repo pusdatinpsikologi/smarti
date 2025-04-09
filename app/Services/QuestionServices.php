@@ -282,7 +282,7 @@ class QuestionServices
         ];
     }
 
-    public function getLatestItemCodeMostLeast($item_group, $prefix = null)
+    public function getLatestNumberFromMLPrefix($item_group, $prefix = null)
     {
         $latest_most_least_question = Question::query()
             ->where('code', 'LIKE', '%ML%')
@@ -305,15 +305,9 @@ class QuestionServices
 
         $last_items = end($last_item_based_on_prefix);
         $last_item_explode = explode('_', $last_items->item_code);
+        preg_match('/\d+$/', $last_item_explode[0], $last_number);
 
-        if ($item_group === 'without-dimension-scale') {
-            return $last_item_explode[0];
-        } else {
-            return (object) [
-                'most_least_prefix' => $last_item_explode[0],
-                'scale_prefix' => $last_item_explode[1],
-            ];
-        }
+        return (int) $last_number[0];
     }
 
     public function getLatestIpsativeActivityPrefix($category_prefix, $scale_prefix)
