@@ -16,7 +16,6 @@ class MostLeastQuestion extends Component
     private $dimensionScaleService;
 
     public $inputs = [];
-    public $uniqueId = 0;
     public $selected_dimension = [];
     public $selected_scales = [];
     public $selected_category;
@@ -118,7 +117,7 @@ class MostLeastQuestion extends Component
         ];
 
         $this->inputs[] = (object) [
-            'id' => $this->uniqueId++,
+            'id' => 1,
             'dimension' => '',
             'scale' => '',
             'item_code' => '',
@@ -639,7 +638,7 @@ class MostLeastQuestion extends Component
         ];
 
         $this->inputs[$increment_index] = (object) [
-            'id' => $this->uniqueId++,
+            'id' => $increment_index,
             'dimension' => '',
             'scale' => '',
             'item_code' => '',
@@ -656,17 +655,18 @@ class MostLeastQuestion extends Component
 
     public function removeInput($index)
     {
-        $this->uniqueId--;
         $target_scale = $this->inputs[$index]->item_code;
+        $deleted_scale_code = null;
 
-        $exploded_target_scale = explode('_', $target_scale);
-        $constistent_prefix = $exploded_target_scale[0];
-        preg_match('/[A-Za-z]+/', $exploded_target_scale[1], $deleted_scale_code);
-        $deleted_scale_number = intval(substr($exploded_target_scale[1], 1));
+        if ($target_scale !== '') {
+            $exploded_target_scale = explode('_', $target_scale);
+            $consistent_prefix = $exploded_target_scale[0];
+            preg_match('/[A-Za-z]+/', $exploded_target_scale[1], $deleted_scale_code);
+            $deleted_scale_number = intval(substr($exploded_target_scale[1], 1));
+        }
 
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
-
 
         foreach ($this->inputs as $index => $item) {
             $item->id = $index;
@@ -707,9 +707,11 @@ class MostLeastQuestion extends Component
                     $this->scales[$item->id] = $this->questionServices->getListOfScales($item->dimension);
                     $this->scales = $this->scales[$item->id];
 
-                    if ($item->scale_code === $deleted_scale_code[0] && $item->last_number_prefix > $deleted_scale_number) {
-                        $item->last_number_prefix -= 1;
-                        $item->item_code = $constistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                    if ($target_scale !== '') {
+                        if ($item->scale_code === $deleted_scale_code[0] && $item->last_number_prefix > $deleted_scale_number) {
+                            $item->last_number_prefix -= 1;
+                            $item->item_code = $consistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                        }
                     }
                 }
 
@@ -718,7 +720,9 @@ class MostLeastQuestion extends Component
                         'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
                         'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
                     ];
-                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                    if ($item->item_code !== '') {
+                        $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                    }
                 }
 
                 if ($this->selected_item_group->name === 'Berdasarkan Skala') {
@@ -728,12 +732,14 @@ class MostLeastQuestion extends Component
                         'code' => $item->item_code
                     ];
 
-                    $this->scales[$item->id] = $this->questionServices->getListOfScalesWithoutDimension($item->dimension);
+                    $this->scales[$item->id] = $this->questionServices->getListOfScalesWithoutDimension();
                     $this->scales = $this->scales[$item->id];
 
-                    if ($item->scale_code === $deleted_scale_code[0] && $item->last_number_prefix > $deleted_scale_number) {
-                        $item->last_number_prefix -= 1;
-                        $item->item_code = $constistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                    if ($target_scale !== '') {
+                        if ($item->scale_code === $deleted_scale_code[0] && $item->last_number_prefix > $deleted_scale_number) {
+                            $item->last_number_prefix -= 1;
+                            $item->item_code = $consistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                        }
                     }
                 }
             }
@@ -788,7 +794,7 @@ class MostLeastQuestion extends Component
             }
         }
 
-        if (($this->most === '' || $this->most === '<p></p>') && ($this->least === '' || $this->least === '<p></p>')) {
+        if ($this->most === '' || $this->least === '') {
             $this->showQuestionValidationMessage = true;
             return false;
         }
@@ -844,12 +850,12 @@ class MostLeastQuestion extends Component
         $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;
         $item_group_description = $this->getItemGroupDescription();
 
-        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings,  $isUseCategory, $item_group_description, $this->description);
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings, $isUseCategory, $item_group_description, $this->description);
         $this->questionServices->createMostLeastQuestion($newQuestion);
-        $this->redirectRoute('question-bank', navigate: true);
+        $this->backToPreviousPage();
     }
 
-    public function cancel()
+    public function backToPreviousPage()
     {
         $this->redirectRoute('question-bank', navigate: true);
     }

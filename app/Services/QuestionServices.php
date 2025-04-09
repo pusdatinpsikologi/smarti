@@ -630,6 +630,16 @@ class QuestionServices
         return $selected_question;
     }
 
+
+    function getDescription($formData)
+    {
+        if ($formData->description !== null) {
+            return $formData->description;
+        }
+
+        return '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>';
+    }
+
     public function createMostLeastQuestion(CreateMostLeast $formData): Question
     {
         $mapped_choices = array_map(function ($item) {
@@ -647,19 +657,10 @@ class QuestionServices
             'item_group' => $formData->itemGroup,
         ];
 
-        function getDescription($formData)
-        {
-            if ($formData->description !== null) {
-                return $formData->description;
-            }
-
-            return '<p>Pilih <strong>satu</strong> aktivitas yang paling disukai dan <strong>satu</strong> aktivitas yang paling tidak disukai</p>';
-        }
-
         $new_mostleast_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
-            'description' => getDescription($formData),
+            'description' => $this->getDescription($formData),
             'type' => 'Most-Least',
             'settings' => $formData->settings,
             'is_use_category' => $formData->isUseCategory,
@@ -675,15 +676,20 @@ class QuestionServices
                 'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
                 'text' => $item->item_name,
                 'item_code' => $item->item_code,
+                'dimension' => $item->dimension,
+                'scale' => $item->scale,
             ];
         }, $formData->choices);
 
         $choices = (object) [
             'items' => $mapped_choices,
+            'item_group' => $formData->itemGroup,
         ];
 
         $selected_question = Question::whereCuid($formData->questionId)->first();
         $selected_question->choices = $choices;
+        $selected_question->description = $this->getDescription($formData);
+        $selected_question->settings = $formData->settings;
         $selected_question->save();
 
         return $selected_question;

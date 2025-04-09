@@ -4,6 +4,8 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Attributes\Validate;
 use App\Services\QuestionServices;
 use App\DTO\Questions\UpdateMostLeast;
 
@@ -27,17 +29,35 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_category;
     public $questionType;
 
-    public $categories = [];
+    public $show_dimensions = false;
+    public $show_scales = false;
+    public $show_dimension_scales_list = false;
+
     public $dimensions = [];
     public $scales = [];
     public $isScaleNameIsSame;
 
-    public $existing_inputs = [];
-
     public $showTextValidationMessage;
+    public $showQuestionValidationMessage;
+
+    public $most = '';
+    public $least = '';
+    public $latestNumberFromMLPrefix;
+    public $description;
+
+    public $attachment;
+    public $isShowAttachment = false;
+
+    public $show_question_preview = false;
+    public $showScaleDimensionModal = false;
+    public $showDimensionModal = false;
+    public $showScaleModal = false;
+
+    public $existing_inputs = [];
 
     public $isDeleteModalOpen = false;
     public $delete_message;
+    public $item_group_description = null;
 
     public function boot(QuestionServices $questionServices)
     {
@@ -67,42 +87,48 @@ new #[Layout('layouts.app')] class extends Component {
         $this->updated_at = date_format(new DateTime($this->question->updated_at), 'd/m/y');
         $this->updated_by = $this->question->updated_by;
 
-        $this->categories = [
-            (object) [
-                'id' => 1,
-                'name' => 'Ipsative-Activity Preferences (AM)',
-                'type' => 'category',
-            ],
-            (object) [
-                'id' => 2,
-                'name' => 'Ipsative-Occupation Preferences (PM)',
-                'type' => 'category',
-            ],
-            (object) [
-                'id' => 3,
-                'name' => 'Tanpa Kategori',
-                'type' => 'category',
-            ],
+        $this->getInitializeDataAfterMount();
+
+        $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
+    }
+
+    public function getInitializeDataAfterMount()
+    {
+        $this->description = $this->question->description;
+        $this->most = $this->question->settings[0]['most'];
+        $this->least = $this->question->settings[0]['least'];
+        $this->item_group_description = $this->question->choices->item_group;
+
+        $this->selected_dimension[] = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
         ];
 
-        $this->category_prefix = $this->question->choices->items[0]->item_code;
-        $item_code = substr($this->category_prefix, 0, 2);
+        $this->selected_scales[] = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
+        ];
 
-        if ($this->question->is_use_category) {
-            $this->selected_category = (object) [
-                'id' => $item_code,
-                'name' =>
-                    $item_code === 'AM' ? 'Ipsative-Activity Preferences (AM)' : 'Ipsative-Occupation Preferences (PM)',
-                'type' => 'category',
-            ];
+        $most_least_prefix = explode('_', $this->question->choices->items[0]->item_code)[0];
+        $this->latestNumberFromMLPrefix = $most_least_prefix;
+
+        $this->show_dimension_scales_list = true;
+
+        if ($this->item_group_description === 'without-dimension-scale') {
+            $this->show_dimension_scales_list = false;
         }
 
-        if (! $this->question->is_use_category) {
-            $this->selected_category = (object) [
-                'id' => 3,
-                'name' => 'Tanpa Kategori',
-                'type' => 'category',
-            ];
+        if ($this->item_group_description === 'dimension-scale') {
+            $this->show_dimensions = true;
+            $this->show_scales = true;
+        }
+
+        if ($this->item_group_description === 'scale') {
+            $this->show_scales = true;
+        }
+
+        if ($this->item_group_description === 'dimension') {
+            $this->show_dimensions = true;
         }
 
         foreach ($this->question->choices->items as $index => $item) {
@@ -131,8 +157,15 @@ new #[Layout('layouts.app')] class extends Component {
                 ];
             }
 
+            $scale_prefix = explode('_', $item->item_code)[1];
+            preg_match('/\d+$/', $scale_prefix, $last_number);
+            preg_match('/[A-Za-z]+/', $scale_prefix, $scale_code);
+
+            $scale_code = $scale_code[0];
+            $prefix_number = (int) $last_number[0];
+
             if (! $this->question->is_use_category) {
-                if ($this->question->choices->item_group === 'without-dimension-scale') {
+                if ($this->item_group_description == 'without-dimension-scale') {
                     $this->inputs[$index] = (object) [
                         'id' => $item->id,
                         'dimension' => '',
@@ -141,12 +174,75 @@ new #[Layout('layouts.app')] class extends Component {
                         'item_name' => $item->text,
                     ];
                 }
+
+                if ($this->item_group_description == 'dimension-scale') {
+                    $this->selected_dimension[$index] = (object) [
+                        'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                        'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                    ];
+
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'code' => $item->item_code,
+                    ];
+
+                    $this->inputs[$index] = (object) [
+                        'id' => $item->id,
+                        'dimension' => $item->dimension,
+                        'scale' => $item->scale,
+                        'item_code' => $item->item_code,
+                        'item_name' => $item->text,
+                        'last_number_prefix' => $prefix_number,
+                        'scale_code' => $scale_code,
+                    ];
+
+                    $this->dimensions[$index] = $this->questionServices->getListOfDimension(false);
+                    $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+                }
+
+                if ($this->item_group_description == 'scale') {
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'code' => $item->item_code,
+                    ];
+
+                    $this->inputs[$index] = (object) [
+                        'id' => $item->id,
+                        'dimension' => $item->dimension,
+                        'scale' => $item->scale,
+                        'item_code' => $item->item_code,
+                        'item_name' => $item->text,
+                        'last_number_prefix' => $prefix_number,
+                        'scale_code' => $scale_code,
+                    ];
+
+                    $this->scales[$index] = $this->questionServices->getListOfScalesWithoutDimension();
+                }
+
+                if ($this->item_group_description == 'dimension') {
+                    $this->selected_dimension[$index] = (object) [
+                        'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                        'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                    ];
+
+                    $this->inputs[$index] = (object) [
+                        'id' => $item->id,
+                        'dimension' => $item->dimension,
+                        'scale' => $item->scale,
+                        'item_code' => $item->item_code,
+                        'item_name' => $item->text,
+                        'last_number_prefix' => $prefix_number,
+                        'scale_code' => $scale_code,
+                    ];
+
+                    $this->dimensions[$index] = $this->questionServices->getListOfDimension(false, false);
+                }
             }
         }
 
         $this->existing_inputs = $this->inputs;
-
-        $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
     }
 
     public function getDimensionName($item_code): string
@@ -248,67 +344,39 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
-    public function resetFilledInput()
+    public function setCounter($code_target)
     {
-        $this->inputs = [];
-        $this->selected_dimension = [];
-        $this->selected_scales = [];
-
-        $this->inputs[] = (object) [
-            'id' => 0,
-            'dimension' => '',
-            'scale' => '',
-            'item_code' => '',
-            'item_name' => '',
-        ];
-
-        $this->selected_dimension[] = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
-
-        $this->selected_scales[] = (object) [
-            'id' => '',
-            'name' => 'Pilih',
-        ];
+        $count = 0;
+        foreach ($this->inputs as $item) {
+            if (str_contains($item->item_code, $code_target)) {
+                $count++;
+            }
+        }
+        return $count;
     }
 
-    #[On('option name changed')]
-    public function setOption(string $option_name, string $option_id)
+    public function generateItemCodeWithoutCategory($latestNumberFromMLPrefix, $index = null)
     {
-        $this->selected_category = (object) [
-            'id' => $option_id,
-            'name' => $option_name,
-            'type' => 'category',
-        ];
+        $index = (int) $index;
+        $latest_prefix = null;
 
-        $this->isScaleNameIsSame = false;
-        $this->showTextValidationMessage = false;
-
-        $first_item_code = substr($this->existing_inputs[0]->item_code, 0, 2);
-        $prefix_equals_with_existing_item_code = str_contains($option_name, $first_item_code);
-
-        if (! $prefix_equals_with_existing_item_code) {
-            if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
-                $this->resetFilledInput();
-            }
+        if ($this->item_group_description === 'without-dimension-scale') {
+            $latest_prefix = $latestNumberFromMLPrefix . '_' . 'NON' . $index + 1;
         }
 
-        if ($prefix_equals_with_existing_item_code) {
-            $this->inputs = $this->existing_inputs;
-
-            foreach ($this->inputs as $index => $item) {
-                $this->selected_dimension[$index] = (object) [
-                    'id' => $this->getDimensionName($item->item_code),
-                    'name' => $this->getDimensionName($item->item_code),
-                ];
-
-                $this->selected_scales[$index] = (object) [
-                    'id' => $this->getScaleName($item->item_code),
-                    'name' => $this->getScaleName($item->item_code),
-                ];
-            }
+        if ($this->item_group_description === 'dimension') {
+            $latest_prefix = $latestNumberFromMLPrefix . '_' . 'DM' . $index + 1;
         }
+
+        if ($this->item_group_description === 'scale' || $this->item_group_description === 'dimension-scale') {
+            $counter = $this->setCounter($this->selected_scales[$index]->code);
+            $this->inputs[$index]->scale_code = $this->selected_scales[$index]->code;
+            $this->inputs[$index]->last_number_prefix = $counter;
+
+            $latest_prefix = $latestNumberFromMLPrefix . '_' . $this->selected_scales[$index]->code . $counter;
+        }
+
+        return $latest_prefix;
     }
 
     public function selectDimension($index, string $name)
@@ -318,48 +386,71 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => $name,
         ];
 
+        $this->selected_scales[$index] = (object) [
+            'id' => '',
+            'name' => 'Pilih',
+        ];
+
+        $this->inputs[$index]->item_code = '';
+
         $this->isScaleNameIsSame = false;
 
         $this->inputs[$index]->dimension = $name;
         $this->scales[$index] = $this->questionServices->getListOfScales($name);
+
+        if (! $this->question->is_use_category && $this->question->choices->item_group === 'dimension') {
+            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory(
+                $this->latestNumberFromMLPrefix,
+                $index,
+            );
+        }
     }
 
-    public function selectScales($index, string $name)
+    public function selectScales($index, string $name, string $code)
     {
         $this->selected_scales[$index] = (object) [
             'id' => $name,
             'name' => $name,
+            'code' => $code,
         ];
         $this->inputs[$index]->scale = $name;
+        $this->inputs[$index]->item_code = $code;
 
-        $scale_name_equal_with_existing_scale = array_values(
-            array_filter($this->existing_inputs, function ($item) use ($name) {
-                return $item->scale === $name;
-            }),
-        );
+        if (! $this->question->is_use_category) {
+            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory(
+                $this->latestNumberFromMLPrefix,
+                $index,
+            );
+        } else {
+            $scale_name_equal_with_existing_scale = array_values(
+                array_filter($this->existing_inputs, function ($item) use ($name) {
+                    return $item->scale === $name;
+                }),
+            );
 
-        if (! empty($scale_name_equal_with_existing_scale)) {
-            $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 2);
+            if (! empty($scale_name_equal_with_existing_scale)) {
+                $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 2);
 
-            if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
-                $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+                if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
+                }
+
+                if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                    $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+                    $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
+                        $category_prefix,
+                        $this->getScaleAbbrevations($this->selected_scales[$index]->name),
+                    );
+                }
             }
 
-            if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
+            if (empty($scale_name_equal_with_existing_scale)) {
                 $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
                 $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
                     $category_prefix,
                     $this->getScaleAbbrevations($this->selected_scales[$index]->name),
                 );
             }
-        }
-
-        if (empty($scale_name_equal_with_existing_scale)) {
-            $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
-            $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
-                $category_prefix,
-                $this->getScaleAbbrevations($this->selected_scales[$index]->name),
-            );
         }
     }
 
@@ -426,8 +517,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function addInput($index)
     {
         $increment_index = $index + 1;
-        $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension();
-        $this->scales[$increment_index] = $this->questionServices->getListOfScales();
 
         $this->selected_dimension[$increment_index] = (object) [
             'id' => '',
@@ -445,28 +534,132 @@ new #[Layout('layouts.app')] class extends Component {
             'scale' => '',
             'item_code' => '',
             'item_name' => '',
+            'last_number_prefix' => 0,
+            'scale_code' => '',
         ];
+
+        if (! $this->question->is_use_category) {
+            if ($this->question->choices->item_group === 'without-dimension-scale') {
+                $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory(
+                    $this->latestNumberFromMLPrefix,
+                    $increment_index,
+                );
+            }
+
+            if ($this->question->choices->item_group === 'dimension-scale') {
+                $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension(false);
+                $this->scales[$increment_index] = [];
+            }
+
+            if ($this->question->choices->item_group === 'scale') {
+                $this->scales[$increment_index] = $this->questionServices->getListOfScalesWithoutDimension();
+            }
+
+            if ($this->question->choices->item_group === 'dimension') {
+                $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension(false, false);
+            }
+        }
     }
 
     public function removeInput($index)
     {
+        $target_scale = $this->inputs[$index]->item_code;
+        $deleted_scale_code = null;
+
+        if ($target_scale !== '') {
+            $exploded_target_scale = explode('_', $target_scale);
+            $constistent_prefix = $exploded_target_scale[0];
+            preg_match('/[A-Za-z]+/', $exploded_target_scale[1], $deleted_scale_code);
+            $deleted_scale_number = intval(substr($exploded_target_scale[1], 1));
+        }
+
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
 
         foreach ($this->inputs as $index => $item) {
             $item->id = $index;
-            $this->selected_dimension[$index] = (object) [
-                'id' => $item->dimension !== '' ? $item->dimension : 'Pilih',
-                'name' => $item->dimension !== '' ? $item->dimension : 'Pilih',
-            ];
 
-            $this->selected_scales[$index] = (object) [
-                'id' => $item->scale !== '' ? $item->scale : 'Pilih',
-                'name' => $item->scale !== '' ? $item->scale : 'Pilih',
-            ];
+            if ($this->question->is_use_category) {
+                $this->selected_dimension[$index] = (object) [
+                    'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                    'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                ];
 
-            $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+                $this->selected_scales[$index] = (object) [
+                    'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                    'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                    'code' => $item->item_code,
+                ];
+
+                $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+            }
+
+            if (! $this->question->is_use_category) {
+                if ($this->item_group_description === 'without-dimension-scale') {
+                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                }
+
+                if ($this->item_group_description === 'dimension-scale') {
+                    $this->selected_dimension[$index] = (object) [
+                        'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                        'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                    ];
+
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'code' => $item->item_code,
+                    ];
+
+                    $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+
+                    if ($target_scale !== '') {
+                        if (
+                            $item->scale_code === $deleted_scale_code[0] &&
+                            $item->last_number_prefix > $deleted_scale_number
+                        ) {
+                            $item->last_number_prefix -= 1;
+                            $item->item_code =
+                                $constistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                        }
+                    }
+                }
+
+                if ($this->item_group_description === 'dimension') {
+                    $this->selected_dimension[$index] = (object) [
+                        'id' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                        'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
+                    ];
+                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                }
+
+                if ($this->item_group_description === 'scale') {
+                    $this->selected_scales[$index] = (object) [
+                        'id' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'name' => $item->scale !== '' ? $item->scale : __('Pilih'),
+                        'code' => $item->item_code,
+                    ];
+
+                    $this->scales[$index] = $this->questionServices->getListOfScalesWithoutDimension($item->dimension);
+
+                    if ($target_scale !== '') {
+                        if (
+                            $item->scale_code === $deleted_scale_code[0] &&
+                            $item->last_number_prefix > $deleted_scale_number
+                        ) {
+                            $item->last_number_prefix -= 1;
+                            $item->item_code =
+                                $constistent_prefix . '_' . $item->scale_code . $item->last_number_prefix;
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    public function showPreview()
+    {
+        $this->show_question_preview = true;
     }
 
     public function checkScaleNameIsSame($inputs)
@@ -484,28 +677,79 @@ new #[Layout('layouts.app')] class extends Component {
     public function checkIfAllInputValid()
     {
         foreach ($this->inputs as $input) {
-            if ($input->dimension === '' || $input->scale === '' || $input->item_name === '') {
-                $this->showTextValidationMessage = true;
-                return false;
+            if ($this->item_group_description === 'dimension-scale' || $this->question->is_use_category) {
+                if (
+                    $input->dimension === '' ||
+                    $input->scale === '' ||
+                    ($input->item_name === '' || $input->item_name === '<p></p>')
+                ) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
             }
+
+            if ($this->item_group_description === 'scale') {
+                if ($input->scale === '' || ($input->item_name === '' || $input->item_name === '<p></p>')) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+
+            if ($this->item_group_description === 'dimension') {
+                if ($input->dimension === '' || ($input->item_name === '' || $input->item_name === '<p></p>')) {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+
+            if ($this->item_group_description === 'without-dimension-scale') {
+                if ($input->item_name === '' || $input->item_name === '<p></p>') {
+                    $this->showTextValidationMessage = true;
+                    return false;
+                }
+            }
+        }
+
+        if ($this->most === '' || $this->least === '') {
+            $this->showQuestionValidationMessage = true;
+            return false;
         }
     }
 
     public function clearAllValidationMessages()
     {
         $this->showTextValidationMessage = false;
+        $this->showQuestionValidationMessage = false;
         $this->isScaleNameIsSame = false;
     }
 
     public function save()
     {
         $all_input_valid = $this->checkIfAllInputValid();
-        if ($all_input_valid === false || $this->checkScaleNameIsSame($this->inputs)) {
+        if ($all_input_valid === false) {
             return;
         }
+
+        if ($this->question->is_use_category) {
+            if ($this->checkScaleNameIsSame($this->inputs)) {
+                return;
+            }
+        }
+
         $this->clearAllValidationMessages();
 
-        $newQuestion = new UpdateMostLeast($this->questionId, $this->inputs);
+        $settings[] = (object) [
+            'most' => trim($this->most, ' '),
+            'least' => trim($this->least, ' '),
+        ];
+
+        $newQuestion = new UpdateMostLeast(
+            $this->questionId,
+            $this->inputs,
+            $settings,
+            $this->question->choices->item_group,
+            $this->description,
+        );
         $this->questionServices->updateMostLeastQuestion($newQuestion);
         $this->backToPreviousPage();
     }
@@ -532,7 +776,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div class="h-screen w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
+<div class="w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
     <div class="flex flex-col gap-[30px]">
@@ -551,100 +795,129 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
         </div>
 
-        <div class="flex flex-col gap-5">
-            <div class="w-96">
-                <livewire:components.selectbox :data_source="$categories" :selected_option="$selected_category->name" />
+        <div class="flex w-full flex-col gap-4">
+            <x-toast-success />
+
+            <div>
+                <x-forms.input-label :value="__('Pertanyaan')" class="mb-2 font-semibold" />
+                <x-tiptap-editor
+                    class="w-full"
+                    wire:model="description"
+                    isShowAttachment="$isShowAttachment"
+                    :isShowButtonStrike="false"
+                    :isShowButtonLink="false"
+                    :isShowButtonOrderedList="false"
+                    :isShowButtonAlignment="false"
+                />
             </div>
 
-            <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
-                <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
-                    <span class="col-span-2">{{ __('Dimensi') }}</span>
-                    <span class="col-span-3">{{ __('Tipe') }}</span>
-                    <span class="col-span-2">{{ __('Kode Item') }}</span>
-                    <span>Item</span>
+            <div class="flex w-full flex-col gap-2">
+                <div class="pr-12 text-right" wire:show="show_dimension_scales_list" wire:cloak>
+                    <span
+                        class="transition-300 cursor-pointer text-sm text-blue-ui hover:font-semibold"
+                        wire:click="openScaleDimensionModal"
+                    >
+                        {{ __('Daftar Dimensi dan Skala') }}
+                    </span>
                 </div>
+                @foreach ($inputs as $index => $input)
+                    <div class="flex gap-2">
+                        <div
+                            class="mb-2 flex flex-1 flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]"
+                            wire:key="{{ $index }}"
+                        >
+                            <div class="flex gap-4">
+                                @if ($this->show_dimensions)
+                                    <div class="flex-1">
+                                        <span class="text-sm">{{ __('Dimensi') }}</span>
+                                        <div x-data="{ isSelectBoxOpen: false }">
+                                            <div
+                                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                                class="relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-4 text-sm font-medium text-secondary-gray"
+                                            >
+                                                <p>{{ $selected_dimension[$index]->name }}</p>
 
-                @foreach ($this->inputs as $index => $input)
-                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
-                        <div x-data="{ isSelectBoxOpen: false }" class="col-span-2">
-                            <div
-                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                @class([
-                                    'relative flex h-[47px] w-[165px] items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
-                                    'pointer-events-none bg-[#F8FAFC]' => $selected_category->id === '',
-                                    'cursor-pointer bg-white' => $selected_category->id !== '',
-                                ])
-                            >
-                                <p>{{ $selected_dimension[$index]->name }}</p>
+                                                <ul
+                                                    wire:key="dimensions-{{ $index }}"
+                                                    class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                                    x-show="isSelectBoxOpen"
+                                                >
+                                                    @foreach ($dimensions[$index] as $item)
+                                                        <li
+                                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                                            wire:click="selectDimension('{{ $index }}', '{{ $item->name }}')"
+                                                        >
+                                                            {{ $item->name }}
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                                <x-icon-chevrons-up-down class="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
 
-                                <ul
-                                    wire:key="dimensions-{{ $index }}"
-                                    class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                    x-show="isSelectBoxOpen"
-                                >
-                                    @foreach ($dimensions[$index] as $item)
-                                        <li
-                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                            wire:click="selectDimension('{{ $index }}', '{{ $item->name }}')"
-                                        >
-                                            {{ $item->name }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                                <x-icon-chevrons-up-down class="h-4 w-4" />
+                                @if ($this->show_scales)
+                                    <div class="flex-1">
+                                        <span class="text-sm">{{ __('Skala') }}</span>
+                                        <div x-data="{ isSelectBoxOpen: false }">
+                                            <div
+                                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                                class="relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-4 text-sm font-medium text-secondary-gray"
+                                            >
+                                                <p>{{ $selected_scales[$index]->name }}</p>
+
+                                                <ul
+                                                    wire:key="scales-{{ $index }}"
+                                                    class="medium-scrollbar absolute left-0 top-[45px] z-40 flex max-h-[250px] min-h-fit w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                                    x-show="isSelectBoxOpen"
+                                                >
+                                                    @foreach ($scales[$index] as $item)
+                                                        <li
+                                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                                            wire:click="selectScales('{{ $index }}', '{{ $item->name }}', '{{ $item->code }}')"
+                                                        >
+                                                            {{ $item->name }}
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                                <x-icon-chevrons-up-down class="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <div class="flex-1">
+                                    <span class="text-sm">{{ __('Kode Item') }}</span>
+                                    <input
+                                        type="text"
+                                        disabled
+                                        wire:model.defer="inputs.{{ $index }}.item_code"
+                                        class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="flex flex-1 gap-2">
+                                <div class="flex-1">
+                                    <span class="text-sm">Item</span>
+                                    <x-tiptap-editor
+                                        class="w-full"
+                                        wire:model="inputs.{{ $index }}.item_name"
+                                        isShowAttachment="$isShowAttachment"
+                                        :isShowButtonStrike="false"
+                                        :isShowButtonLink="false"
+                                        :isShowButtonOrderedList="false"
+                                        :isShowButtonAlignment="false"
+                                    />
+                                </div>
                             </div>
                         </div>
-
-                        <div x-data="{ isSelectBoxOpen: false }" class="col-span-3">
-                            <div
-                                x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                @class([
-                                    'relative flex h-[47px] w-full items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
-                                    'pointer-events-none bg-[#F8FAFC]' => $selected_dimension[$index]->id === '',
-                                    'cursor-pointer bg-white' => $selected_dimension[$index]->id !== '',
-                                ])
-                            >
-                                <p>{{ $selected_scales[$index]->name }}</p>
-
-                                <ul
-                                    wire:key="scales-{{ $index }}"
-                                    class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                    x-show="isSelectBoxOpen"
-                                >
-                                    @foreach ($scales[$index] as $item)
-                                        <li
-                                            class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                            wire:click="selectScales('{{ $index }}', '{{ $item->name }}')"
-                                        >
-                                            {{ $item->name }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                                <x-icon-chevrons-up-down class="h-4 w-4" />
-                            </div>
-                        </div>
-
-                        <input
-                            type="text"
-                            disabled
-                            wire:model.defer="inputs.{{ $index }}.item_code"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-
-                        <input
-                            type="text"
-                            wire:model.defer="inputs.{{ $index }}.item_name"
-                            @class([
-                                'col-span-4 w-full rounded-lg border border-gray-300 text-sm font-medium text-gray-600',
-                                'pointer-events-none bg-[#F8FAFC]' => $inputs[$index]->item_code === '',
-                                'bg-white' => $inputs[$index]->item_code !== '',
-                            ])
-                        />
 
                         @if ($index === count($inputs) - 1)
                             <x-buttons.primary-button
                                 wire:click="addInput({{$index}})"
-                                class="w-20 border-none bg-transparent"
+                                class="border-none bg-transparent"
                                 type="button"
                             >
                                 <x-icon-plus class="h-7 w-7 text-gray-700" />
@@ -661,34 +934,128 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 @endforeach
 
-                @if ($showTextValidationMessage)
-                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                        Silahkan isi bidang yang masih kosong
-                    </p>
-                @endif
+                <p
+                    class="space-y-1 text-sm text-red-600 dark:text-red-400"
+                    wire:show="showTextValidationMessage"
+                    wire:cloak
+                >
+                    {{ __('Silahkan isi bidang yang masih kosong') }}
+                </p>
             </div>
 
-            @if ($isScaleNameIsSame)
-                <p class="text-sm text-solid-red">*Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda.</p>
-            @endif
+            <p class="space-y-1 text-sm text-red-600 dark:text-red-400" wire:show="isScaleNameIsSame" wire:cloak>
+                {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
+            </p>
         </div>
 
-        <div class="my-2 flex gap-2">
-            <x-buttons.primary-button
-                type="button"
-                wire:loading.attr="disabled"
-                class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                wire:click="save"
+        <p class="space-y-1 text-sm text-red-600 dark:text-red-400" wire:show="isScaleNameIsSame" wire:cloak>
+            {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
+        </p>
+
+        <div class="mt-2">
+            <p class="text-base font-medium text-gray-700">{{ __('Deskripsikan Pilihan Most Least') }}</p>
+            <hr class="my-5" />
+            <div class="mb-3 flex flex-1 gap-4">
+                <div class="flex-1">
+                    <x-forms.input-label for="most" :value="__('Most')" class="font-semibold" />
+                    <x-forms.text-input
+                        id="most"
+                        class="mt-1 w-full"
+                        type="text"
+                        name="most"
+                        autocomplete="off"
+                        wire:model="most"
+                    />
+                </div>
+                <div class="flex-1">
+                    <x-forms.input-label for="least" :value="__('Least')" class="font-semibold" />
+                    <x-forms.text-input
+                        id="least"
+                        class="mt-1 w-full"
+                        type="text"
+                        name="least"
+                        autocomplete="off"
+                        wire:model="least"
+                    />
+                </div>
+            </div>
+
+            <p
+                class="space-y-1 text-sm text-red-600 dark:text-red-400"
+                wire:show="showQuestionValidationMessage"
+                wire:cloak
             >
-                {{ __('Simpan Soal Baru') }}
+                {{ __('Silahkan isi Pernyataan Most dan Least') }}
+            </p>
+        </div>
+
+        <div class="mt-10 text-center">
+            <span
+                wire:click="showPreview"
+                class="transition-300 cursor-pointer font-semibold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+            >
+                {{ $this->show_question_preview ? __('Pratinjau Ulang Soal') : __('Pratinjau Soal') }}
+            </span>
+        </div>
+
+        <div class="space-y-5 rounded-lg border border-light-blue p-5" wire:show="show_question_preview">
+            <h6 class="w-full text-right text-sm">
+                <span class="inline-block w-1/5 text-center">{!! $this->most !!}</span>
+                <span class="inline-block w-1/5 text-center">{!! $this->least !!}</span>
+            </h6>
+
+            @foreach ($this->inputs as $key => $input)
+                <li
+                    class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
+                >
+                    <div class="col-span-3 bg-white px-5 py-2.5">
+                        {!! $input->item_name !!}
+                    </div>
+
+                    <label
+                        for="__{{ $input->id }}"
+                        class="col-span-1 grid cursor-pointer place-items-center bg-blue-100 has-[:disabled]:cursor-not-allowed"
+                    >
+                        <input
+                            id="__{{ $input->id }}"
+                            name="most"
+                            type="radio"
+                            value="{{ $input->item_code }}"
+                            disabled
+                        />
+                    </label>
+                    <label
+                        for="{{ $input->id }}__"
+                        class="col-span-1 grid cursor-pointer place-items-center bg-red-100 has-[:disabled]:cursor-not-allowed"
+                    >
+                        <input
+                            id="{{ $input->id }}__"
+                            name="least"
+                            type="radio"
+                            disabled
+                            value="{{ $input->item_code }}"
+                        />
+                    </label>
+                </li>
+            @endforeach
+        </div>
+
+        <div class="flex gap-2">
+            <hr class="my-2" />
+            <x-buttons.primary-button
+                wire:click="save"
+                class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
+                wire:loading.attr="disabled"
+            >
+                {{ __('Simpan Soal') }}
             </x-buttons.primary-button>
 
-            <button
-                class="transition-300 h-fit px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+            <x-buttons.primary-button
+                class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
                 wire:click="backToPreviousPage"
             >
                 {{ __('Batal') }}
-            </button>
+            </x-buttons.primary-button>
         </div>
 
         <hr class="mb-2" />

@@ -475,30 +475,31 @@ new #[Layout('layouts.app')] class extends Component {
                             />
                         </div>
 
-                        <div class="mb-3 flex flex-1 gap-4">
-                            <div class="flex-1">
-                                <x-forms.input-label :value="__('Most')" class="font-semibold" />
-                                <x-forms.text-input
-                                    class="mt-1 w-full"
-                                    type="text"
-                                    name="most"
-                                    disabled
-                                    wire:model="most"
-                                />
-                            </div>
-                            <div class="flex-1">
-                                <x-forms.input-label :value="__('Least')" class="font-semibold" />
-                                <x-forms.text-input
-                                    class="mt-1 w-full"
-                                    type="text"
-                                    name="least"
-                                    disabled
-                                    wire:model="least"
-                                />
-                            </div>
-                        </div>
                         <hr class="my-5 h-[2px] w-full bg-white" />
                     @endforeach
+
+                    <div class="mb-3 flex flex-1 gap-4">
+                        <div class="flex-1">
+                            <x-forms.input-label :value="__('Most')" class="font-semibold" />
+                            <x-forms.text-input
+                                class="mt-1 w-full"
+                                type="text"
+                                name="most"
+                                disabled
+                                wire:model="most"
+                            />
+                        </div>
+                        <div class="flex-1">
+                            <x-forms.input-label :value="__('Least')" class="font-semibold" />
+                            <x-forms.text-input
+                                class="mt-1 w-full"
+                                type="text"
+                                name="least"
+                                disabled
+                                wire:model="least"
+                            />
+                        </div>
+                    </div>
                 </div>
             @endif
         </div>
