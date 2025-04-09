@@ -7,10 +7,12 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 use App\Services\QuestionServices;
+use App\Services\DimensionScaleServices;
 use App\DTO\Questions\UpdateMostLeast;
 
 new #[Layout('layouts.app')] class extends Component {
     private $questionServices;
+    private $dimensionScaleService;
 
     #[Locked]
     public $questionId;
@@ -53,6 +55,32 @@ new #[Layout('layouts.app')] class extends Component {
     public $showDimensionModal = false;
     public $showScaleModal = false;
 
+    public $all_dimension;
+    public $all_scale;
+
+    #[Url(as: 't')]
+    public $tabSelected = 'dimensions';
+    public $tab;
+
+    public $dimension_id = null;
+    public $scale_id = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $dimension_name = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $scale_code = null;
+
+    #[Validate('required', message: 'Silahkan isi')]
+    public $scale_name = null;
+
+    public $scale_definition = null;
+
+    public $editing_mode = false;
+    public $scale_options = [];
+    public array $list_of_scale = [];
+    public $selected_scale_option;
+
     public $existing_inputs = [];
 
     public $isDeleteModalOpen = false;
@@ -62,6 +90,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function boot(QuestionServices $questionServices)
     {
         $this->questionServices = $questionServices;
+        $this->dimensionScaleService = new DimensionScaleServices();
     }
 
     public function mount($id)
@@ -90,6 +119,37 @@ new #[Layout('layouts.app')] class extends Component {
         $this->getInitializeDataAfterMount();
 
         $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
+
+        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+
+        $this->tab = [
+            (object) [
+                'key' => 'dimensions',
+                'label' => __('Dimensi'),
+                'icon' => 'list-todo-white',
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'counter' => true,
+                'total_data' => count($this->all_dimension),
+            ],
+            (object) [
+                'key' => 'scales',
+                'label' => __('Skala'),
+                'icon' => 'clipboard-signature',
+                'counter' => true,
+                'counterColor' => '#DBEAFE',
+                'textCounterColor' => '#1E40AF',
+                'total_data' => count($this->all_scale),
+            ],
+        ];
+
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+        $this->selected_scale_option = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
+            'type' => 'scale-option',
+        ];
     }
 
     public function getInitializeDataAfterMount()
@@ -245,6 +305,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->existing_inputs = $this->inputs;
     }
 
+    public function openScaleDimensionModal()
+    {
+        $this->showScaleDimensionModal = true;
+    }
+
+    public function closeScaleDimensionModal()
+    {
+        $this->showScaleDimensionModal = false;
+    }
+
     public function getDimensionName($item_code): string
     {
         if (str_contains($item_code, 'MN') || str_contains($item_code, 'SF')) {
@@ -377,6 +447,208 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         return $latest_prefix;
+    }
+
+    #[On('changeTab')]
+    function changeTab($tab)
+    {
+        $this->tabSelected = $tab;
+    }
+
+    public function redirectToOperationModal()
+    {
+        if ($this->tabSelected === 'dimensions') {
+            $this->showScaleDimensionModal = false;
+            $this->showDimensionModal = true;
+        }
+
+        if ($this->tabSelected === 'scales') {
+            $this->showScaleDimensionModal = false;
+            $this->showScaleModal = true;
+        }
+    }
+
+    public function openEditDimensionModal(string $dimension_id)
+    {
+        $this->dimension_id = $dimension_id;
+        $this->editing_mode = true;
+        $this->dimension_name = $this->dimensionScaleService->getDimensionById($dimension_id)->name;
+        $this->scale_options = $this->dimensionScaleService->getDimensionById($dimension_id)->scales;
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+
+        $scale_ids = array_map(fn ($scale) => $scale->id, $this->scale_options);
+        $filtered_list_of_scale = array_values(
+            array_filter($this->list_of_scale, function ($item) use ($scale_ids) {
+                return ! in_array($item->id, $scale_ids);
+            }),
+        );
+        $this->list_of_scale = $filtered_list_of_scale;
+
+        $this->showScaleDimensionModal = false;
+        $this->showDimensionModal = true;
+    }
+
+    public function openEditScaleModal(string $scale_id)
+    {
+        $this->scale_id = $scale_id;
+        $this->editing_mode = true;
+        $this->scale_name = $this->dimensionScaleService->getScaleById($scale_id)->name;
+        $this->scale_code = $this->dimensionScaleService->getScaleById($scale_id)->code;
+        $this->scale_definition = $this->dimensionScaleService->getScaleById($scale_id)->definition;
+        $this->showScaleDimensionModal = false;
+        $this->showScaleModal = true;
+    }
+
+    public function saveDimension()
+    {
+        $this->validateOnly('dimension_name');
+        $dimension_name = trim($this->dimension_name);
+        $is_use_category = ! $this->question->is_use_category ? false : true;
+
+        if (! $this->editing_mode) {
+            $this->dimensionScaleService->addNewDimension($dimension_name, $this->scale_options, $is_use_category);
+            foreach ($this->inputs as $index => $item) {
+                if ($this->item_group_description === 'dimension-scale') {
+                    $this->dimensions[$index] = $this->questionServices->getListOfDimension(false);
+                }
+
+                if ($this->item_group_description === 'dimension') {
+                    $this->dimensions[$index] = $this->questionServices->getListOfDimension(false, false);
+                }
+            }
+
+            $this->dispatch(
+                'show-toast-success',
+                title: __('Dimensi'),
+                description: __('Dimensi baru berhasil ditambahkan'),
+            );
+        }
+
+        if ($this->editing_mode) {
+            $this->dimensionScaleService->editDimension($this->dimension_id, $dimension_name, $this->scale_options);
+            $this->dispatch('show-toast-success', title: __('Dimensi'), description: __('Dimensi berhasil diubah'));
+        }
+
+        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        $this->showDimensionModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->dimension_id = null;
+        $this->scale_options = [];
+    }
+
+    public function cancelAddDimension()
+    {
+        $this->reset('dimension_name');
+        $this->showDimensionModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->dimension_id = null;
+        $this->scale_options = [];
+        $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
+    }
+
+    public function filterScaleOption()
+    {
+        $selectedID = array_map(function ($obj) {
+            return $obj->id;
+        }, $this->scale_options);
+
+        return array_filter($this->list_of_scale, function ($dimension) use ($selectedID) {
+            return ! in_array($dimension->id, $selectedID);
+        });
+    }
+
+    public function addScaleOption()
+    {
+        if ($this->selected_scale_option->name === 'Pilih') {
+            return;
+        }
+
+        $this->scale_options[] = $this->selected_scale_option;
+        $this->selected_scale_option = (object) [
+            'id' => '',
+            'name' => __('Pilih'),
+            'type' => 'scale-option',
+        ];
+        $filtered_list_of_scale = $this->filterScaleOption();
+
+        $this->list_of_scale = $filtered_list_of_scale;
+    }
+
+    public function removeScaleOption(int $index)
+    {
+        foreach ($this->scale_options as $selectedItem) {
+            $exists = false;
+            foreach ($this->list_of_scale as $key => $item) {
+                if ($item->id === $selectedItem->id) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (! $exists) {
+                $this->list_of_scale[] = $selectedItem;
+            }
+        }
+
+        $this->list_of_scale = array_values($this->list_of_scale);
+
+        array_splice($this->scale_options, $index, 1);
+    }
+
+    public function saveScale()
+    {
+        $this->validateOnly('scale_code');
+        $this->validateOnly('scale_name');
+
+        $scale_name = trim($this->scale_name);
+        $is_use_category = ! $this->question->is_use_category ? false : true;
+
+        if (! $this->editing_mode) {
+            $this->dimensionScaleService->addNewScale(
+                $scale_name,
+                $is_use_category,
+                $this->scale_code,
+                $this->scale_definition,
+            );
+
+            if ($this->item_group_description === 'dimension-scale') {
+                $this->scales[$index] = $this->questionServices->getListOfScales($item->dimension);
+            }
+
+            if ($this->item_group_description === 'scale') {
+                $this->scales[$index] = $this->questionServices->getListOfScalesWithoutDimension();
+            }
+
+            $this->dispatch('show-toast-success', title: __('Skala'), description: __('Skala berhasil ditambahkan'));
+        }
+
+        if ($this->editing_mode) {
+            $this->dimensionScaleService->editScale(
+                $this->scale_id,
+                $scale_name,
+                $this->scale_code,
+                $this->scale_definition,
+            );
+            $this->dispatch('show-toast-success', title: __('Skala'), description: __('Skala berhasil diubah'));
+        }
+
+        $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+        $this->list_of_scale = $this->all_scale;
+        $this->showScaleModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+    }
+
+    public function cancelAddScale()
+    {
+        $this->showScaleModal = false;
+        $this->showScaleDimensionModal = true;
+        $this->editing_mode = false;
+        $this->scale_code = null;
+        $this->scale_name = null;
+        $this->scale_definition = null;
     }
 
     public function selectDimension($index, string $name)
@@ -1074,4 +1346,286 @@ new #[Layout('layouts.app')] class extends Component {
     @if ($this->isDeleteModalOpen)
         <livewire:components.delete-modal :title="'Soal'" :message="$this->delete_message" :data="$this->questionId" />
     @endif
+
+    {{-- ================= DIMENSION && SCALE MODAL ================= --}}
+    <div
+        wire:show="showScaleDimensionModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div
+            class="thin-scrollbar flex h-[70%] w-[70%] flex-col gap-8 overflow-y-auto rounded-[20px] bg-soft-blue-ui px-8 pt-2"
+        >
+            <div class="relative">
+                <div class="transition-300 absolute right-0 cursor-pointer rounded-full p-2 hover:bg-gray-200">
+                    <x-icon-x class="h-5 w-5" wire:click="closeScaleDimensionModal" />
+                </div>
+            </div>
+            <div class="flex w-full items-end justify-center">
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+            </div>
+
+            <div class="flex flex-col gap-4 px-8">
+                <div class="flex justify-end">
+                    <x-buttons.primary-button
+                        class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="redirectToOperationModal"
+                    >
+                        {{ $this->tabSelected === 'dimensions' ? __('Tambah Dimensi') : __('Tambah Skala') }}
+                    </x-buttons.primary-button>
+                </div>
+
+                @if ($this->tabSelected === 'dimensions')
+                    <div class="flex h-full flex-col gap-[15px]">
+                        @foreach ($this->all_dimension as $index => $dimension)
+                            <div
+                                class="h-fit w-full rounded-xl border"
+                                wire:key="{{ $dimension->id }}"
+                                x-data="{ isCollapsed: false }"
+                            >
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                                        <x-icon-puzzle class="h-6 w-6" />
+                                    </div>
+                                    <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                                        <div class="flex gap-3">
+                                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">
+                                                {{ $dimension->name }}
+                                            </p>
+                                            <x-icon-pencil-line
+                                                class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                                wire:click="openEditDimensionModal('{{ $dimension->id }}')"
+                                            />
+                                        </div>
+                                        <div class="flex items-center">
+                                            <x-icon-list-line class="mr-2" />
+                                            <p class="mr-10 text-sm">
+                                                {{ $dimension->total_scales }} {{ __('Skala') }}
+                                            </p>
+                                            <div
+                                                x-on:click="isCollapsed = ! isCollapsed"
+                                                class="transition-transform duration-500 ease-in-out"
+                                                :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"
+                                            >
+                                                <x-icon-chevron-right
+                                                    height="17"
+                                                    class="h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="max-h-[500px] w-full rounded-xl bg-white p-[30px]"
+                                    x-show="isCollapsed"
+                                    wire:key="{{ $dimension->id }}"
+                                >
+                                    <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] p-8">
+                                        @if (count($dimension->scales) > 0)
+                                            @foreach ($dimension->scales as $scale)
+                                                <div
+                                                    class="flex h-[46px] w-full items-center gap-x-5"
+                                                    wire:key="{{ $scale->id }}"
+                                                >
+                                                    <div class="relative flex h-full flex-1 items-center">
+                                                        <p class="text-sm font-medium text-secondary-gray">
+                                                            {{ $scale->name }}
+                                                        </p>
+                                                        <div
+                                                            class="absolute bottom-0 h-[1px] w-full bg-light-blue"
+                                                        ></div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        @endif
+
+                                        @if (count($dimension->scales) === 0)
+                                            <p class="text-center text-sm font-medium text-secondary-gray">
+                                                {{ __('Tidak ada Skala') }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if ($this->tabSelected === 'scales')
+                    <div class="flex h-full flex-col gap-[15px]">
+                        @foreach ($this->all_scale as $index => $scale)
+                            <div
+                                class="h-fit w-full rounded-xl border"
+                                wire:key="{{ $scale->id }}"
+                                x-data="{ isCollapsed: false }"
+                            >
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                                        <x-icon-puzzle class="h-6 w-6" />
+                                    </div>
+                                    <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                                        <div class="flex gap-3">
+                                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">
+                                                {{ $scale->name }}
+                                            </p>
+                                            <x-icon-pencil-line
+                                                class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                                wire:click="openEditScaleModal('{{ $scale->id }}')"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ================= DIMENSION MODAL ================= --}}
+    <div
+        wire:show="showDimensionModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div class="w-full max-w-lg space-y-8 rounded-[20px] bg-white px-10 pb-4 pt-10 shadow">
+            <div class="flex-1">
+                <x-forms.input-label for="dimension_name" :value="__('Nama Dimensi')" class="font-semibold" />
+                <x-forms.text-input
+                    id="dimension_name"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="dimension_name"
+                    autocomplete="off"
+                    wire:model.live="dimension_name"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('dimension_name')" />
+            </div>
+
+            <div class="flex flex-1 flex-col gap-y-1">
+                <x-forms.input-label :value="__('Daftar Skala (Opsional)')" class="font-semibold" />
+                <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] px-[30px] pt-[15px]">
+                    @foreach ($this->scale_options as $index => $scale)
+                        <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $scale->id }}">
+                            <div class="relative flex h-full flex-1 items-center">
+                                <p class="text-[15px] text-sm font-medium text-secondary-gray">
+                                    {{ $scale->name }}
+                                </p>
+                                <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
+                            </div>
+                            <div
+                                class="cursor-pointer rounded-full border-solid-red p-2 hover:border hover:bg-soft-red"
+                                wire:click="removeScaleOption({{ $index }})"
+                            >
+                                <x-icon-trash-2 class="text-solid-red" />
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
+                        <div class="flex-1" x-data="{ isDropdownOpen: false }">
+                            <livewire:components.selectbox
+                                :data_source="$list_of_scale"
+                                :selected_option="$selected_scale_option->name"
+                            />
+                        </div>
+                        <x-icon-plus
+                            class="{{ $this->selected_scale_option->name === 'Pilih' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
+                            wire:click="addScaleOption"
+                        />
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    wire:click="saveDimension"
+                >
+                    {{ __('Simpan') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="cancelAddDimension"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ================= SCALE MODAL ================= --}}
+    <div
+        wire:show="showScaleModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div class="w-full max-w-lg space-y-8 rounded-[20px] bg-white px-10 pb-4 pt-10 shadow">
+            <div class="flex-1">
+                <x-forms.input-label for="scale_code" :value="__('Kode Skala')" class="font-semibold" />
+                <x-forms.text-input
+                    id="scale_code"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="scale_code"
+                    autocomplete="off"
+                    wire:model.live="scale_code"
+                    oninput="this.value = this.value.toUpperCase()"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('scale_code')" />
+            </div>
+
+            <div class="flex-1">
+                <x-forms.input-label for="scale_name" :value="__('Nama Skala')" class="font-semibold" />
+                <x-forms.text-input
+                    id="scale_name"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="scale_name"
+                    autocomplete="off"
+                    wire:model.live="scale_name"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('scale_name')" />
+            </div>
+
+            <div class="flex-1">
+                <x-forms.input-label
+                    for="scale_definition"
+                    :value="__('Definisi Skala (Opsional)')"
+                    class="font-semibold"
+                />
+                <x-forms.text-area
+                    id="scale_definition"
+                    class="mt-1 w-full"
+                    type="text"
+                    placeholder=""
+                    name="scale_definition"
+                    autocomplete="off"
+                    wire:model.live="scale_definition"
+                />
+            </div>
+
+            <div class="space-y-3">
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    wire:click="saveScale"
+                >
+                    {{ __('Simpan') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="cancelAddScale"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
 </div>
