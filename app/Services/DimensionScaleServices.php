@@ -14,7 +14,7 @@ class DimensionScaleServices
      */
     public function __construct() {}
 
-    public function getAllDimensionByParams($params = null)
+    public function getAllDimensionByParams($with_scales = false, $params = null)
     {
         $company_id = null;
         if ($params !== null) {
@@ -28,23 +28,43 @@ class DimensionScaleServices
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $dimensions = $dimension_query->transform(
-            fn($dimension) => (object) [
-                'id' => $dimension->app_id,
-                'name' => $dimension->name,
-                'scales' => collect($dimension->scales)
-                    ->transform(
-                        fn($scale) => (object) [
-                            'id' => $scale->app_id,
-                            'name' => $scale->name,
-                        ]
-                    )
-                    ->all(),
-                'total_scales' => $dimension->scales->count(),
-            ]
-        )->all();
+        $filtered_dimensions = $dimension_query->filter(
+            function ($item) use ($with_scales) {
+                if ($with_scales) {
+                    return $item->scales->isNotEmpty();
+                }
+                return $item->scales->isEmpty();
+            }
+        )->values();
 
-        return $dimensions;
+        if ($with_scales) {
+            $dimensions = $filtered_dimensions->transform(
+                fn($dimension) => (object) [
+                    'id' => $dimension->app_id,
+                    'name' => $dimension->name,
+                    'scales' => collect($dimension->scales)
+                        ->transform(
+                            fn($scale) => (object) [
+                                'id' => $scale->app_id,
+                                'name' => $scale->name,
+                            ]
+                        )
+                        ->all(),
+                    'total_scales' => $dimension->scales->count(),
+                ]
+            );
+        }
+
+        if (!$with_scales) {
+            $dimensions = $filtered_dimensions->transform(
+                fn($dimension) => (object) [
+                    'id' => $dimension->app_id,
+                    'name' => $dimension->name,
+                ]
+            );
+        }
+
+        return $dimensions->all();
     }
 
     public function getAllScaleByParams($params = null)

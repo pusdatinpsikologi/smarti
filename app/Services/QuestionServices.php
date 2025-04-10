@@ -282,7 +282,7 @@ class QuestionServices
         ];
     }
 
-    public function getLatestNumberFromMLLSPrefix($code = '%ML%', $item_group, $prefix = null)
+    public function getLatestNumberFromMLLSPrefix($code, $item_group, $prefix = null)
     {
         $latest_most_least_question = Question::query()
             ->where('code', 'LIKE', $code)
