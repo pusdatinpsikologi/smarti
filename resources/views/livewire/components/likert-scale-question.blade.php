@@ -8,15 +8,6 @@
         />
     </div>
 
-    <div class="w-80" wire:show="show_custom_models" wire:cloak>
-        <x-forms.input-label :value="__('Kelompokan Item')" class="mb-1" />
-        <livewire:components.selectbox
-            :data_source="$item_group"
-            :selected_option="$selected_item_group->name"
-            id="item_group"
-        />
-    </div>
-
     <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }" wire:show="show_level" wire:cloak>
         <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
         <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
@@ -50,16 +41,12 @@
         @endfor
     </div>
 
-    <div wire:show="show_items_table" wire:cloak>
-        <x-forms.input-label :value="__('Pertanyaan')" class="mb-2 font-semibold" />
-        <x-tiptap-editor
-            class="w-full"
-            wire:model="description"
-            isShowAttachment="$isShowAttachment"
-            :isShowButtonStrike="false"
-            :isShowButtonLink="false"
-            :isShowButtonOrderedList="false"
-            :isShowButtonAlignment="false"
+    <div class="w-80" wire:show="show_custom_models" wire:cloak>
+        <x-forms.input-label :value="__('Kelompokan Item')" class="mb-1" />
+        <livewire:components.selectbox
+            :data_source="$item_group"
+            :selected_option="$selected_item_group->name"
+            id="item_group"
         />
     </div>
 
@@ -209,7 +196,6 @@
                 <livewire:components.selectbox
                     :data_source="$minimum_scales"
                     :selected_option="$selected_minimum_scale->name"
-                    disabled="{{ $selected_level->id === '' ? 'disabled' : '' }}"
                 />
             </div>
 
@@ -219,7 +205,7 @@
                 <livewire:components.selectbox
                     :data_source="$maximum_scales"
                     :selected_option="$selected_maximum_scale->name"
-                    disabled="{{ $selected_level->id === '' || $selected_minimum_scale->id === '' || $selected_minimum_scale->id === '10' ? 'disabled' : '' }}"
+                    disabled="{{ $selected_minimum_scale->id === '' || $selected_minimum_scale->id === '10' ? 'disabled' : '' }}"
                 />
             </div>
         </div>
@@ -296,6 +282,7 @@
                     class="transition-300 {{ $this->scale_on_row ? 'cursor-not-allowed' : 'cursor-pointer' }} h-[100%] w-1/2 rounded-full bg-white has-[:checked]:translate-x-full"
                 >
                     <input
+                        wire:change="checkScaleOnTable"
                         type="checkbox"
                         class="hidden"
                         name="scale_on_table"
@@ -322,6 +309,7 @@
                 >
                     <input
                         type="checkbox"
+                        wire:change="checkScaleOnRow"
                         class="hidden"
                         name="scale_on_row"
                         id="scale_on_row"
@@ -345,13 +333,58 @@
         </span>
     </div>
 
-    <div wire:show="show_scale_inputs" class="mt-10 text-center" wire:cloak>
+    <div wire:show="show_question_preview_label" class="mt-10 text-center" wire:cloak>
         <span
             wire:click="showPreview"
             class="transition-300 cursor-pointer font-semibold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
         >
             {{ $this->show_question_preview ? __('Pratinjau Ulang Soal') : __('Pratinjau Soal') }}
         </span>
+    </div>
+
+    <div class="space-y-2 rounded-lg border border-light-blue p-5" wire:show="show_question_preview" wire:cloak>
+        <div class="mb-2 flex w-full flex-col text-[15px]">
+            <div class="pb-[13px] font-normal text-[#1F2937]">
+                @foreach ($this->levels as $level)
+                    <p class="text-right">
+                        {{ $level['name'] }}
+                    </p>
+                @endforeach
+            </div>
+            <div class="flex w-full justify-end">
+                <div class="flex max-w-[60%] flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
+                    @if ($this->scale_on_row)
+                        @foreach ($this->scale_descriptions as $key => $scale)
+                            <div class="flex-1 text-center">{{ $key }}</div>
+                        @endforeach
+                    @endif
+
+                    @if ($this->scale_on_table)
+                        @foreach ($this->scale_descriptions as $key => $scale)
+                            <div class="flex-1 text-center">{{ $scale['name'] }}</div>
+                        @endforeach
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        @foreach ($this->inputs as $key => $input)
+            <div class="mb-2 flex w-full items-stretch overflow-hidden rounded-xl border">
+                <div class="flex w-[40%] items-center whitespace-normal break-words px-[20px] py-[10px] text-sm">
+                    {!! $input->item_name !!}
+                </div>
+
+                <div class="flex w-[60%] max-w-[60%] bg-[#EDF6FF] px-4 py-[10px]">
+                    <div class="flex w-full flex-1 justify-between">
+                        @foreach ($this->scale_descriptions as $scale)
+                            <div class="flex flex-1 items-center justify-center">
+                                <input type="radio" class="cursor-not-allowed" disabled />
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endforeach
     </div>
 
     <div class="mt-8 flex gap-2" wire:show="show_scale_inputs" wire:cloak>

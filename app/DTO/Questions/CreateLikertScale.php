@@ -15,6 +15,5 @@ class CreateLikertScale
         public array $choices,
         public bool $isUseCategory,
         public string $itemGroup,
-        public ?string $description = null,
     ) {}
 }

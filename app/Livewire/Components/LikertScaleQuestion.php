@@ -60,8 +60,8 @@ class LikertScaleQuestion extends Component
     public $show_items_table = false;
     public $show_dimensions = false;
     public $show_scales = false;
+    public $show_question_preview_label = false;
 
-    public $description;
     public $latestNumberFromMLPrefix;
 
     public $show_question_preview = false;
@@ -118,31 +118,6 @@ class LikertScaleQuestion extends Component
             (object) [
                 'id' => '2',
                 'name' => '2',
-                'type' => 'level',
-            ],
-            (object) [
-                'id' => '3',
-                'name' => '3',
-                'type' => 'level',
-            ],
-            (object) [
-                'id' => '4',
-                'name' => '4',
-                'type' => 'level',
-            ],
-            (object) [
-                'id' => '5',
-                'name' => '5',
-                'type' => 'level',
-            ],
-            (object) [
-                'id' => '6',
-                'name' => '6',
-                'type' => 'level',
-            ],
-            (object) [
-                'id' => '7',
-                'name' => '7',
                 'type' => 'level',
             ],
         ];
@@ -248,10 +223,12 @@ class LikertScaleQuestion extends Component
         $this->scales = $this->questionServices->getListOfScales();
 
         $this->selected_level = (object) [
-            'id' => '',
-            'name' => __('Pilih'),
+            'id' => '1',
+            'name' => '1',
             'type' => 'level',
         ];
+
+        $this->levels[1] = ['name' => ''];
 
         $this->selected_minimum_scale = (object) [
             'id' => '',
@@ -591,6 +568,7 @@ class LikertScaleQuestion extends Component
 
             $this->show_custom_models = false;
             $this->show_level = true;
+            $this->show_level_inputs = true;
 
             if ($this->selected_category->name === 'Tanpa Kategori') {
                 $this->selected_item_group = (object) [
@@ -735,6 +713,8 @@ class LikertScaleQuestion extends Component
 
             $this->maximum_scales = $filtered_maximum_scales;
             $this->showMinimumScaleValidationMessage = false;
+            $this->scale_descriptions = [];
+            $this->show_question_preview = false;
         }
 
         if ($selectbox_id === 'maximum-scale') {
@@ -745,6 +725,26 @@ class LikertScaleQuestion extends Component
             $this->showMaximumScaleValidationMessage = false;
             $this->show_scale_description = true;
             $this->show_scale_inputs = false;
+        }
+    }
+
+    public function checkScaleOnTable()
+    {
+        $this->show_question_preview_label = false;
+        $this->show_question_preview = false;
+
+        if ($this->scale_on_table) {
+            $this->show_question_preview_label = true;
+        }
+    }
+
+    public function checkScaleOnRow()
+    {
+        $this->show_question_preview_label = false;
+        $this->show_question_preview = false;
+
+        if ($this->scale_on_row) {
+            $this->show_question_preview_label = true;
         }
     }
 
@@ -1130,6 +1130,7 @@ class LikertScaleQuestion extends Component
 
     public function save()
     {
+        dd($this->levels);
         $all_input_valid = $this->checkIfAllInputValid();
         if ($all_input_valid === false) {
             return;
@@ -1156,7 +1157,7 @@ class LikertScaleQuestion extends Component
         $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;
         $item_group_description = $this->getItemGroupDescription();
 
-        $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs, $isUseCategory, $item_group_description, $this->description);
+        $newQuestion = new CreateLikertScale($this->questionType, $settings, $this->inputs, $isUseCategory, $item_group_description);
         $this->questionServices->createLikertScaleQuestion($newQuestion);
         $this->backToPreviousPage();
     }

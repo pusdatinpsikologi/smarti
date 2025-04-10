@@ -715,7 +715,7 @@ class QuestionServices
         $new_mostleast_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
-            'description' => $formData->description,
+            'description' => '',
             'settings' => $formData->settings,
             'type' => 'Skala Likert',
             'is_use_category' => $formData->isUseCategory,
