@@ -264,7 +264,7 @@
             @for ($index = $this->selected_minimum_scale->id; $index <= $this->getScaleAmount(); $index++)
                 <div class="flex w-2/6 gap-4">
                     <div class="my-auto">
-                        <span class="text-secondary-gray">{{ $index }}</span>
+                        <span class="text-sm text-black-ui">{{ $index }}</span>
                     </div>
 
                     <div class="flex flex-col gap-2">

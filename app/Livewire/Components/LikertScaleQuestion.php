@@ -642,8 +642,8 @@ class LikertScaleQuestion extends Component
             if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
                 $this->show_dimensions = false;
                 $this->show_scales = false;
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestItemCodeMostLeast('without-dimension-scale');
-                $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestItemCodeWithoutDimensionAndScale);
+                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'without-dimension-scale');
+                $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix);
             }
         }
 

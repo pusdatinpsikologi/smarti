@@ -785,10 +785,12 @@ class QuestionServices
             $question->likert_scale_settings = array_map(function ($item) {
                 return (object) [
                     'level' => $item['level'],
+                    'level_description' => $item['level_description'],
                     'minimum_scale' => $item['minimum_scale'],
                     'maximum_scale' => $item['maximum_scale'],
-                    'level_one_questions' => $item['level_one_questions'],
-                    'level_two_questions' => $item['level_two_questions'],
+                    'scale_on_table' => $item['scale_on_table'],
+                    'scale_on_row' => $item['scale_on_row'],
+                    'scale_description' => $item['scale_description'],
                 ];
             }, $question_query->settings);
         }

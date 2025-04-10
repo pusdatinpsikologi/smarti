@@ -63,8 +63,10 @@ new #[Layout('layouts.app')] class extends Component {
     public function setMostLeastField($question)
     {
         if ($question->settings !== null && ! $question->is_use_category) {
-            $this->most = $question->settings[0]['most'];
-            $this->least = $question->settings[0]['least'];
+            if ($question->type === 'Most-Least') {
+                $this->most = $question->settings[0]['most'];
+                $this->least = $question->settings[0]['least'];
+            }
         }
     }
 
@@ -506,103 +508,110 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if (str_contains($this->question->code, 'LS'))
-        <div class="flex flex-col gap-5">
-            <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }">
-                <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
-                <input
-                    type="text"
-                    disabled
-                    value="{{ $this->question->likert_scale_settings[0]->level }}"
-                    class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
-                />
-            </div>
-            <div class="flex w-full gap-x-5">
-                <div class="flex w-1/2 flex-col gap-2">
-                    <x-forms.input-label for="first_level" :value="__('Pertanyaan Tingkat 1')" class="font-semibold" />
-                    <input
-                        type="text"
-                        disabled
-                        value="{{ $this->question->likert_scale_settings[0]->level_one_questions }}"
-                        class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
-                    />
-                </div>
-
-                @if ($this->question->likert_scale_settings[0]->level_two_questions !== '')
-                    <div class="flex flex-1 flex-col gap-2">
+        <div class="flex w-full flex-col gap-5">
+            <div class="flex flex-wrap gap-5">
+                @foreach ($this->question->likert_scale_settings[0]->level_description as $index => $level)
+                    <div class="flex w-fit flex-col gap-2">
                         <x-forms.input-label
-                            for="second_level"
-                            :value="__('Pertanyaan Tingkat 2')"
+                            for="level.{{ $index }}"
+                            :value="__('Pernyataan Tingkat '.($index))"
                             class="font-semibold"
                         />
-                        <input
+                        <x-forms.text-input
                             type="text"
-                            disabled
-                            value="{{ $this->question->likert_scale_settings[0]->level_two_questions }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
+                            id="level.{{ $index }}"
+                            name="level.{{ $index }}"
+                            value="{{ $level['name'] }}"
+                            readonly
+                            class="cursor-not-allowed"
                         />
                     </div>
-                @endif
+                @endforeach
             </div>
-            <div class="flex flex-col gap-1">
-                <p class="text-sm font-semibold">{{ __('Skala') }}</p>
-                <div class="flex gap-x-5">
-                    <div class="z-20 flex w-20 flex-col" x-data="{ isDropdownOpen: false }">
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->question->likert_scale_settings[0]->minimum_scale }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
-                        />
-                    </div>
 
-                    <p class="self-center">s/d</p>
-
-                    <div class="z-20 flex w-20 flex-col" x-data="{ isDropdownOpen: false }">
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->question->likert_scale_settings[0]->maximum_scale }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
-                        />
-                    </div>
+            <x-cards.project-group-card title="{{__('Konten Soal')}}">
+                <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+                    {!! $this->question->description !!}
                 </div>
+            </x-cards.project-group-card>
+
+            <div class="flex flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
+                @foreach ($this->inputs as $index => $input)
+                    <div class="flex gap-4">
+                        <div class="{{ $input->dimension === '' ? 'hidden' : 'block' }} flex-1">
+                            <span class="text-sm">{{ __('Dimensi') }}</span>
+                            <input
+                                type="text"
+                                disabled
+                                wire:model="inputs.{{ $index }}.dimension"
+                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                        </div>
+
+                        <div class="{{ $input->scale === '' ? 'hidden' : 'block' }} flex-1">
+                            <span class="text-sm">{{ __('Skala') }}</span>
+                            <input
+                                type="text"
+                                disabled
+                                wire:model="inputs.{{ $index }}.scale"
+                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                        </div>
+
+                        <div class="flex-1">
+                            <span class="text-sm">{{ __('Kode Item') }}</span>
+                            <input
+                                type="text"
+                                disabled
+                                wire:model="inputs.{{ $index }}.item_code"
+                                class="h-[47px] w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-sm">Item</span>
+                        <x-tiptap-editor
+                            class="w-full"
+                            wire:model="inputs.{{ $index }}.text"
+                            isShowAttachment="$isShowAttachment"
+                            :isShowButtonStrike="false"
+                            :isShowButtonLink="false"
+                            :isShowButtonOrderedList="false"
+                            :isShowButtonAlignment="false"
+                            :isEditable="false"
+                            :isShowButtonTrash="false"
+                        />
+                    </div>
+
+                    <hr class="my-5 h-[2px] w-full bg-white" />
+                @endforeach
             </div>
-            <hr />
 
-            <div class="grid w-full gap-1 rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]">
-                <div class="grid w-full grid-cols-12 gap-4 text-sm font-medium">
-                    <span class="col-span-2">{{ __('Dimensi') }}</span>
-                    <span class="col-span-3">{{ __('Skala') }}</span>
-                    <span class="col-span-2">{{ __('Kode Item') }}</span>
-                    <span>Item</span>
+            <div class="flex flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
+                <div class="text-sm">
+                    <span>{{ __('Skala') }}:</span>
+                    {{ $this->question->likert_scale_settings[0]->minimum_scale }}
+                    <span>s/d</span>
+                    {{ $this->question->likert_scale_settings[0]->maximum_scale }}
                 </div>
 
-                @foreach ($this->question->choices->items as $index => $item)
-                    <div class="mb-2 grid grid-cols-12 gap-4" wire:key="{{ $index }}">
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->getDimensionName($item->item_code) }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $this->getScaleName($item->item_code) }}"
-                            class="col-span-3 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $item->item_code }}"
-                            class="col-span-2 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
-                        <input
-                            type="text"
-                            disabled
-                            value="{{ $item->text }}"
-                            class="col-span-5 w-full cursor-not-allowed rounded-lg border border-gray-300 bg-[#F8FAFC] text-sm font-medium text-gray-600"
-                        />
+                @foreach ($this->question->likert_scale_settings[0]->scale_description as $index => $item)
+                    <div class="flex w-2/6 gap-4">
+                        <div class="my-auto">
+                            <span class="text-sm text-black-ui">{{ $index }}</span>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <x-forms.text-input
+                                type="text"
+                                id="scale_description.{{ $index }}"
+                                name="scale_description.{{ $index }}"
+                                value="{{ $item['name'] }}"
+                                readonly
+                                class="cursor-not-allowed"
+                            />
+                        </div>
                     </div>
                 @endforeach
             </div>
