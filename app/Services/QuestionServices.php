@@ -282,10 +282,10 @@ class QuestionServices
         ];
     }
 
-    public function getLatestNumberFromMLPrefix($item_group, $prefix = null)
+    public function getLatestNumberFromMLLSPrefix($code = '%ML%', $item_group, $prefix = null)
     {
         $latest_most_least_question = Question::query()
-            ->where('code', 'LIKE', '%ML%')
+            ->where('code', 'LIKE', $code)
             ->where('is_use_category', false)
             ->whereJsonContains('choices->item_group', $item_group)
             ->latest('id')
@@ -715,7 +715,7 @@ class QuestionServices
         $new_mostleast_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
-            'description' => '',
+            'description' => $formData->description,
             'settings' => $formData->settings,
             'type' => 'Skala Likert',
             'is_use_category' => $formData->isUseCategory,

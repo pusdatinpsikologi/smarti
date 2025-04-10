@@ -8,7 +8,7 @@
         />
     </div>
 
-    <div class="w-80" wire:show="show_custom_models">
+    <div class="w-80" wire:show="show_custom_models" wire:cloak>
         <x-forms.input-label :value="__('Kelompokan Item')" class="mb-1" />
         <livewire:components.selectbox
             :data_source="$item_group"
@@ -17,7 +17,7 @@
         />
     </div>
 
-    <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }" wire:show="show_level">
+    <div class="flex w-28 flex-col gap-2" x-data="{ isDropdownOpen: false }" wire:show="show_level" wire:cloak>
         <p class="text-[14px] font-semibold">{{ __('Tingkat') }}</p>
         <livewire:components.selectbox :data_source="$level" :selected_option="$selected_level->name" />
         @if ($showLevelValidationMessage)
@@ -27,7 +27,7 @@
         @endif
     </div>
 
-    <div class="flex flex-wrap gap-x-4 gap-y-6" wire:show="show_level_inputs">
+    <div class="flex flex-wrap gap-x-4 gap-y-6" wire:show="show_level_inputs" wire:cloak>
         @for ($index = 1; $index <= $this->selected_level->id; $index++)
             <div class="flex w-[40%] flex-col gap-2">
                 <x-forms.input-label
@@ -50,16 +50,31 @@
         @endfor
     </div>
 
-    <div class="flex w-full flex-col gap-2" wire:show="show_items_table">
-        <div class="pr-12 text-right">
-            <a
-                class="transition-300 text-sm text-blue-ui hover:font-semibold"
-                href="/dimension-scales?type=most-least-create"
-                wire:navigate
-            >
-                {{ __('Daftar Dimensi dan Skala') }}
-            </a>
-        </div>
+    <div wire:show="show_items_table" wire:cloak>
+        <x-forms.input-label :value="__('Pertanyaan')" class="mb-2 font-semibold" />
+        <x-tiptap-editor
+            class="w-full"
+            wire:model="description"
+            isShowAttachment="$isShowAttachment"
+            :isShowButtonStrike="false"
+            :isShowButtonLink="false"
+            :isShowButtonOrderedList="false"
+            :isShowButtonAlignment="false"
+        />
+    </div>
+
+    <div class="flex w-full flex-col gap-2" wire:show="show_items_table" wire:cloak>
+        @if ($this->selected_item_group->name !== 'Tanpa Dimensi dan Skala')
+            <div class="pr-12 text-right">
+                <span
+                    class="transition-300 cursor-pointer text-sm text-blue-ui hover:font-semibold"
+                    wire:click="openScaleDimensionModal"
+                >
+                    {{ __('Daftar Dimensi dan Skala') }}
+                </span>
+            </div>
+        @endif
+
         @foreach ($inputs as $index => $input)
             <div class="flex gap-2">
                 <div
@@ -178,20 +193,16 @@
             </div>
         @endforeach
 
-        @if ($showTextValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                {{ __('Silahkan isi bidang yang masih kosong') }}
-            </p>
-        @endif
+        <p class="space-y-1 text-sm text-red-600 dark:text-red-400" wire:show="showTextValidationMessage" wire:cloak>
+            {{ __('Silahkan isi bidang yang masih kosong') }}
+        </p>
     </div>
 
-    @if ($isScaleNameIsSame)
-        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">
-            {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
-        </p>
-    @endif
+    <p class="space-y-1 text-sm text-red-600 dark:text-red-400" wire:show="isScaleNameIsSame" wire:cloak>
+        {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
+    </p>
 
-    <div class="flex flex-col gap-1" wire:show="show_items_table">
+    <div class="flex flex-col gap-1" wire:show="show_items_table" wire:cloak>
         <p class="text-sm font-semibold">{{ __('Skala') }}</p>
         <div class="flex gap-x-5">
             <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
@@ -230,7 +241,7 @@
         <hr class="my-2" />
     </div>
 
-    <div wire:show="show_scale_description" class="flex gap-2">
+    <div wire:show="show_scale_description" class="flex gap-2" wire:cloak>
         <x-buttons.primary-button
             wire:click="showExistingScaleInputs"
             class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
@@ -246,7 +257,7 @@
         </x-buttons.primary-button>
     </div>
 
-    <div class="flex flex-col flex-wrap gap-y-2" wire:show="show_scale_inputs">
+    <div class="flex flex-col flex-wrap gap-y-2" wire:show="show_scale_inputs" wire:cloak>
         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Deskripsikan Skala') }}</p>
 
         <div class="flex flex-col gap-4 rounded-2xl border border-light-blue bg-[#D9ECFB] p-4">
@@ -334,7 +345,7 @@
         </span>
     </div>
 
-    <div wire:show="show_scale_inputs" class="mt-10 text-center">
+    <div wire:show="show_scale_inputs" class="mt-10 text-center" wire:cloak>
         <span
             wire:click="showPreview"
             class="transition-300 cursor-pointer font-semibold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
@@ -343,7 +354,7 @@
         </span>
     </div>
 
-    <div class="mt-8 flex gap-2" wire:show="show_scale_inputs">
+    <div class="mt-8 flex gap-2" wire:show="show_scale_inputs" wire:cloak>
         <x-buttons.primary-button
             wire:click="save"
             class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-[14px] text-[15px] text-white hover:bg-slightly-dark-blue-ui"
@@ -354,14 +365,16 @@
 
         <x-buttons.primary-button
             class="transition-300 h-fit border-none px-4 py-[14px] text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-            wire:click="cancel"
+            wire:click="backToPreviousPage"
         >
             {{ __('Batal') }}
         </x-buttons.primary-button>
     </div>
 
+    {{-- ================= SCALE DESCRIPTION MODAL ================= --}}
     <div
         wire:show="showModalScaleDescription"
+        wire:cloak
         class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
     >
         <div
@@ -395,6 +408,288 @@
                         </div>
                     </div>
                 @endforeach
+            </div>
+        </div>
+    </div>
+
+    {{-- ================= DIMENSION && SCALE MODAL ================= --}}
+    <div
+        wire:show="showScaleDimensionModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div
+            class="thin-scrollbar flex h-[70%] w-[70%] flex-col gap-8 overflow-y-auto rounded-[20px] bg-soft-blue-ui px-8 pt-2"
+        >
+            <div class="relative">
+                <div class="transition-300 absolute right-0 cursor-pointer rounded-full p-2 hover:bg-gray-200">
+                    <x-icon-x class="h-5 w-5" wire:click="closeScaleDimensionModal" />
+                </div>
+            </div>
+            <div class="flex w-full items-end justify-center">
+                <livewire:components.tab :tab="$tab" :tabSelected="$tabSelected" />
+            </div>
+
+            <div class="flex flex-col gap-4 px-8">
+                <div class="flex justify-end">
+                    <x-buttons.primary-button
+                        class="transition-300 shrink-0 rounded-lg bg-blue-ui px-4 py-2 text-sm font-medium text-white hover:bg-slightly-dark-blue-ui"
+                        wire:click="redirectToOperationModal"
+                    >
+                        {{ $this->tabSelected === 'dimensions' ? __('Tambah Dimensi') : __('Tambah Skala') }}
+                    </x-buttons.primary-button>
+                </div>
+
+                @if ($this->tabSelected === 'dimensions')
+                    <div class="flex h-full flex-col gap-[15px]">
+                        @foreach ($this->all_dimension as $index => $dimension)
+                            <div
+                                class="h-fit w-full rounded-xl border"
+                                wire:key="{{ $dimension->id }}"
+                                x-data="{ isCollapsed: false }"
+                            >
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                                        <x-icon-puzzle class="h-6 w-6" />
+                                    </div>
+                                    <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                                        <div class="flex gap-3">
+                                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">
+                                                {{ $dimension->name }}
+                                            </p>
+                                            <x-icon-pencil-line
+                                                class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                                wire:click="openEditDimensionModal('{{ $dimension->id }}')"
+                                            />
+                                        </div>
+                                        <div class="flex items-center">
+                                            <x-icon-list-line class="mr-2" />
+                                            <p class="mr-10 text-sm">
+                                                {{ $dimension->total_scales }} {{ __('Skala') }}
+                                            </p>
+                                            <div
+                                                x-on:click="isCollapsed = ! isCollapsed"
+                                                class="transition-transform duration-500 ease-in-out"
+                                                :class="isCollapsed ?'rotate-90 ' : 'rotate-0'"
+                                            >
+                                                <x-icon-chevron-right
+                                                    height="17"
+                                                    class="h-[35px] w-[35px] cursor-pointer text-[#1F2937]"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="max-h-[500px] w-full rounded-xl bg-white p-[30px]"
+                                    x-show="isCollapsed"
+                                    wire:key="{{ $dimension->id }}"
+                                >
+                                    <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] p-8">
+                                        @if (count($dimension->scales) > 0)
+                                            @foreach ($dimension->scales as $scale)
+                                                <div
+                                                    class="flex h-[46px] w-full items-center gap-x-5"
+                                                    wire:key="{{ $scale->id }}"
+                                                >
+                                                    <div class="relative flex h-full flex-1 items-center">
+                                                        <p class="text-sm font-medium text-secondary-gray">
+                                                            {{ $scale->name }}
+                                                        </p>
+                                                        <div
+                                                            class="absolute bottom-0 h-[1px] w-full bg-light-blue"
+                                                        ></div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        @endif
+
+                                        @if (count($dimension->scales) === 0)
+                                            <p class="text-center text-sm font-medium text-secondary-gray">
+                                                {{ __('Tidak ada Skala') }}
+                                            </p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if ($this->tabSelected === 'scales')
+                    <div class="flex h-full flex-col gap-[15px]">
+                        @foreach ($this->all_scale as $index => $scale)
+                            <div
+                                class="h-fit w-full rounded-xl border"
+                                wire:key="{{ $scale->id }}"
+                                x-data="{ isCollapsed: false }"
+                            >
+                                <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                                    <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                                        <x-icon-puzzle class="h-6 w-6" />
+                                    </div>
+                                    <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                                        <div class="flex gap-3">
+                                            <p class="flex-1 text-sm font-semibold text-[#1F2937]">
+                                                {{ $scale->name }}
+                                            </p>
+                                            <x-icon-pencil-line
+                                                class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                                wire:click="openEditScaleModal('{{ $scale->id }}')"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ================= DIMENSION MODAL ================= --}}
+    <div
+        wire:show="showDimensionModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div class="w-full max-w-lg space-y-8 rounded-[20px] bg-white px-10 pb-4 pt-10 shadow">
+            <div class="flex-1">
+                <x-forms.input-label for="dimension_name" :value="__('Nama Dimensi')" class="font-semibold" />
+                <x-forms.text-input
+                    id="dimension_name"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="dimension_name"
+                    autocomplete="off"
+                    wire:model.live="dimension_name"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('dimension_name')" />
+            </div>
+
+            <div class="flex flex-1 flex-col gap-y-1">
+                <x-forms.input-label :value="__('Daftar Skala (Opsional)')" class="font-semibold" />
+                <div class="h-fit w-full rounded-xl border border-light-blue bg-[#D9ECFB] px-[30px] pt-[15px]">
+                    @foreach ($this->scale_options as $index => $scale)
+                        <div class="flex h-[46px] w-full items-center gap-x-5" wire:key="{{ $scale->id }}">
+                            <div class="relative flex h-full flex-1 items-center">
+                                <p class="text-[15px] text-sm font-medium text-secondary-gray">
+                                    {{ $scale->name }}
+                                </p>
+                                <div class="absolute bottom-0 h-[1px] w-full bg-light-blue"></div>
+                            </div>
+                            <div
+                                class="cursor-pointer rounded-full border-solid-red p-2 hover:border hover:bg-soft-red"
+                                wire:click="removeScaleOption({{ $index }})"
+                            >
+                                <x-icon-trash-2 class="text-solid-red" />
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="mb-[30px] mt-[15px] flex h-[46px] w-full items-center gap-x-5">
+                        <div class="flex-1" x-data="{ isDropdownOpen: false }">
+                            <livewire:components.selectbox
+                                :data_source="$list_of_scale"
+                                :selected_option="$selected_scale_option->name"
+                            />
+                        </div>
+                        <x-icon-plus
+                            class="{{ $this->selected_scale_option->name === 'Pilih' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-5 w-5 text-[#14B8A6]"
+                            wire:click="addScaleOption"
+                        />
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    wire:click="saveDimension"
+                >
+                    {{ __('Simpan') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="cancelAddDimension"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ================= SCALE MODAL ================= --}}
+    <div
+        wire:show="showScaleModal"
+        wire:cloak
+        class="fixed left-0 top-0 z-20 flex h-screen w-screen items-center justify-center bg-black/40"
+    >
+        <div class="w-full max-w-lg space-y-8 rounded-[20px] bg-white px-10 pb-4 pt-10 shadow">
+            <div class="flex-1">
+                <x-forms.input-label for="scale_code" :value="__('Kode Skala')" class="font-semibold" />
+                <x-forms.text-input
+                    id="scale_code"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="scale_code"
+                    autocomplete="off"
+                    wire:model.live="scale_code"
+                    oninput="this.value = this.value.toUpperCase()"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('scale_code')" />
+            </div>
+
+            <div class="flex-1">
+                <x-forms.input-label for="scale_name" :value="__('Nama Skala')" class="font-semibold" />
+                <x-forms.text-input
+                    id="scale_name"
+                    class="mt-1 w-full"
+                    type="text"
+                    name="scale_name"
+                    autocomplete="off"
+                    wire:model.live="scale_name"
+                />
+                <x-forms.input-error class="mt-2" :messages="$errors->get('scale_name')" />
+            </div>
+
+            <div class="flex-1">
+                <x-forms.input-label
+                    for="scale_definition"
+                    :value="__('Definisi Skala (Opsional)')"
+                    class="font-semibold"
+                />
+                <x-forms.text-area
+                    id="scale_definition"
+                    class="mt-1 w-full"
+                    type="text"
+                    placeholder=""
+                    name="scale_definition"
+                    autocomplete="off"
+                    wire:model.live="scale_definition"
+                />
+            </div>
+
+            <div class="space-y-3">
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
+                    wire:click="saveScale"
+                >
+                    {{ __('Simpan') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    type="button"
+                    class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
+                    wire:click="cancelAddScale"
+                >
+                    {{ __('Batal') }}
+                </x-buttons.primary-button>
             </div>
         </div>
     </div>

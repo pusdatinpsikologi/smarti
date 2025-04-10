@@ -493,7 +493,7 @@ class MostLeastQuestion extends Component
             if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
                 $this->show_dimensions = false;
                 $this->show_scales = false;
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLPrefix('without-dimension-scale');
+                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('without-dimension-scale');
                 $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix);
             }
         }
@@ -528,7 +528,7 @@ class MostLeastQuestion extends Component
         $this->scales = $this->scales[$index];
 
         if ($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Berdasarkan Dimensi') {
-            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLPrefix('dimension');
+            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('dimension');
             $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
         }
     }
@@ -547,11 +547,11 @@ class MostLeastQuestion extends Component
 
         if ($this->selected_category->name === 'Tanpa Kategori') {
             if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLPrefix('dimension-scale', $code);
+                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('dimension-scale', $code);
             }
 
             if ($this->selected_item_group->name === 'Berdasarkan Skala') {
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLPrefix('scale', $code);
+                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('scale', $code);
             }
 
             $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
@@ -648,7 +648,7 @@ class MostLeastQuestion extends Component
         ];
 
         if ($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
-            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLPrefix('without-dimension-scale');
+            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('without-dimension-scale');
             $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $increment_index);
         }
     }

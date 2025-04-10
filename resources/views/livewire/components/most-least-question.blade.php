@@ -10,7 +10,7 @@
         />
     </div>
 
-    <div class="w-80" wire:show="show_custom_models">
+    <div class="w-80" wire:show="show_custom_models" wire:cloak>
         <x-forms.input-label :value="__('Kelompokan Item')" class="mb-1" />
         <livewire:components.selectbox
             :data_source="$item_group"
@@ -19,7 +19,7 @@
         />
     </div>
 
-    <div wire:show="show_items_table">
+    <div wire:show="show_items_table" wire:cloak>
         <x-forms.input-label :value="__('Pertanyaan')" class="mb-2 font-semibold" />
         <x-tiptap-editor
             class="w-full"
@@ -32,7 +32,7 @@
         />
     </div>
 
-    <div class="flex w-full flex-col gap-2" wire:show="show_items_table">
+    <div class="flex w-full flex-col gap-2" wire:show="show_items_table" wire:cloak>
         @if ($this->selected_item_group->name !== 'Tanpa Dimensi dan Skala')
             <div class="pr-12 text-right">
                 <span
@@ -175,7 +175,7 @@
         {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
     </p>
 
-    <div wire:show="show_items_table" class="mt-2">
+    <div wire:show="show_items_table" class="mt-2" wire:cloak>
         <p class="text-base font-medium text-gray-700">{{ __('Deskripsikan Pilihan Most Least') }}</p>
         <hr class="my-5" />
         <div class="mb-3 flex flex-1 gap-4">
@@ -212,7 +212,7 @@
         </p>
     </div>
 
-    <div wire:show="show_items_table" class="mt-10 text-center">
+    <div wire:show="show_items_table" class="mt-10 text-center" wire:cloak>
         <span
             wire:click="showPreview"
             class="transition-300 cursor-pointer font-semibold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
@@ -221,7 +221,7 @@
         </span>
     </div>
 
-    <div class="space-y-5 rounded-lg border border-light-blue p-5" wire:show="show_question_preview">
+    <div class="space-y-5 rounded-lg border border-light-blue p-5" wire:show="show_question_preview" wire:cloak>
         <h6 class="w-full text-right text-sm">
             <span class="inline-block w-1/5 text-center">{!! $this->most !!}</span>
             <span class="inline-block w-1/5 text-center">{!! $this->least !!}</span>
@@ -261,7 +261,7 @@
         @endforeach
     </div>
 
-    <div class="flex gap-2" wire:show="show_items_table">
+    <div class="flex gap-2" wire:show="show_items_table" wire:cloak>
         <hr class="my-2" />
         <x-buttons.primary-button
             wire:click="save"
