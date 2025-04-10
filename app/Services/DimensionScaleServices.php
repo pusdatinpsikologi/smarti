@@ -133,7 +133,7 @@ class DimensionScaleServices
         $targeted_dimension->save();
     }
 
-    public function addNewScale(string $scale_name, bool $is_use_category, string $scale_code, string $scale_definition)
+    public function addNewScale(string $scale_name, bool $is_use_category, string $scale_code, ?string $scale_definition)
     {
         $new_scale = Scale::create([
             'name' => $scale_name,
@@ -157,7 +157,7 @@ class DimensionScaleServices
         ];
     }
 
-    public function editScale(string $scale_id, string $scale_name, string $scale_code, string $scale_definition)
+    public function editScale(string $scale_id, string $scale_name, string $scale_code, ?string $scale_definition)
     {
         $targeted_scale = Scale::whereCuid($scale_id)->first();
         $targeted_scale->code = $scale_code;
