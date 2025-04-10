@@ -366,6 +366,19 @@
                     @endif
                 </div>
             </div>
+            @if ($this->scale_on_row)
+                <div class="flex w-full justify-end">
+                    <div class="flex max-w-[60%] flex-1 gap-4">
+                        @foreach ($this->scale_descriptions as $key => $scale)
+                            <div class="flex-1 text-center text-secondary-gray">
+                                @if ($loop->first || $loop->last)
+                                    {{ $scale['name'] }}
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         @foreach ($this->inputs as $key => $input)
