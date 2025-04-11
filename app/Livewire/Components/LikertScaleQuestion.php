@@ -80,7 +80,7 @@ class LikertScaleQuestion extends Component
 
     #[Url(as: 't')]
     public $tabSelected = 'dimensions';
-    public $tab;
+    public $tab = [];
 
     public $dimension_id = null;
     public $scale_id = null;
@@ -283,29 +283,7 @@ class LikertScaleQuestion extends Component
 
         $this->existing_scale_descriptions = include base_path('app/Static-Data/scale-description.php');
 
-        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
-        $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
-
-        $this->tab = [
-            (object) [
-                'key' => 'dimensions',
-                'label' => __('Dimensi'),
-                'icon' => 'list-todo-white',
-                'counterColor' => '#DBEAFE',
-                'textCounterColor' => '#1E40AF',
-                'counter' => true,
-                'total_data' => count($this->all_dimension),
-            ],
-            (object) [
-                'key' => 'scales',
-                'label' => __('Skala'),
-                'icon' => 'clipboard-signature',
-                'counter' => true,
-                'counterColor' => '#DBEAFE',
-                'textCounterColor' => '#1E40AF',
-                'total_data' => count($this->all_scale),
-            ],
-        ];
+        $this->tab = [];
 
         $this->list_of_scale = $this->dimensionScaleService->getAllScaleByParams();
         $this->selected_scale_option = (object) [
@@ -453,7 +431,14 @@ class LikertScaleQuestion extends Component
             $this->dispatch('show-toast-success', title: __('Dimensi'), description: __('Dimensi berhasil diubah'));
         }
 
-        $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
+            $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(true);
+        }
+
+        if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
+            $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+        }
+
         $this->showDimensionModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
@@ -598,23 +583,73 @@ class LikertScaleQuestion extends Component
 
             $this->show_items_table = true;
             $this->resetFilledInput();
+            $this->tab = [];
+            $this->tabSelected = 'dimensions';
 
             if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
                 $this->show_dimensions = true;
                 $this->show_scales = true;
                 $this->dimensions = $this->questionServices->getListOfDimension(false);
+                $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(true);
+                $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+                $this->tab = [
+                    (object) [
+                        'key' => 'dimensions',
+                        'label' => __('Dimensi'),
+                        'icon' => 'list-todo-white',
+                        'counterColor' => '#DBEAFE',
+                        'textCounterColor' => '#1E40AF',
+                        'counter' => true,
+                        'total_data' => count($this->all_dimension),
+                    ],
+                    (object) [
+                        'key' => 'scales',
+                        'label' => __('Skala'),
+                        'icon' => 'clipboard-signature',
+                        'counter' => true,
+                        'counterColor' => '#DBEAFE',
+                        'textCounterColor' => '#1E40AF',
+                        'total_data' => count($this->all_scale),
+                    ],
+                ];
             }
 
             if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
                 $this->show_dimensions = true;
                 $this->show_scales = false;
                 $this->dimensions = $this->questionServices->getListOfDimension(false, false);
+                $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(false);
+                $this->tab = [
+                    (object) [
+                        'key' => 'dimensions',
+                        'label' => __('Dimensi'),
+                        'icon' => 'list-todo-white',
+                        'counterColor' => '#DBEAFE',
+                        'textCounterColor' => '#1E40AF',
+                        'counter' => true,
+                        'total_data' => count($this->all_dimension),
+                    ],
+
+                ];
             }
 
             if ($this->selected_item_group->name === 'Berdasarkan Skala') {
                 $this->show_dimensions = false;
                 $this->show_scales = true;
                 $this->scales = $this->questionServices->getListOfScalesWithoutDimension();
+                $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+                $this->tab = [
+                    (object) [
+                        'key' => 'scales',
+                        'label' => __('Skala'),
+                        'icon' => 'clipboard-signature',
+                        'counter' => true,
+                        'counterColor' => '#DBEAFE',
+                        'textCounterColor' => '#1E40AF',
+                        'total_data' => count($this->all_scale),
+                    ],
+                ];
+                $this->tabSelected = 'scales';
             }
 
             if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
