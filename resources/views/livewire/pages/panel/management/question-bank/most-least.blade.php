@@ -1258,10 +1258,6 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
         </div>
 
-        <p class="space-y-1 text-sm text-red-600 dark:text-red-400" wire:show="isScaleNameIsSame" wire:cloak>
-            {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
-        </p>
-
         <div class="mt-2">
             <p class="text-base font-medium text-gray-700">{{ __('Deskripsikan Pilihan Most Least') }}</p>
             <hr class="my-5" />
