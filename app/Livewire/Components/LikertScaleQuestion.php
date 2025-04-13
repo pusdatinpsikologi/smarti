@@ -62,7 +62,7 @@ class LikertScaleQuestion extends Component
     public $show_scales = false;
     public $show_question_preview_label = false;
 
-    public $latestNumberFromMLPrefix;
+    public $latestNumberFromLSPrefix;
 
     public $show_question_preview = false;
     public $attachment;
@@ -339,11 +339,11 @@ class LikertScaleQuestion extends Component
         return $count;
     }
 
-    public function generateItemCodeWithoutCategory($latestNumberFromMLPrefix, $index = null)
+    public function generateItemCodeWithoutCategory($latestNumberFromLSPrefix, $index = null)
     {
         $prefix = 'LS';
         $index = (int) $index;
-        $most_least_persistent_prefix = $latestNumberFromMLPrefix === null ? 1 : $latestNumberFromMLPrefix + 1;
+        $most_least_persistent_prefix = $latestNumberFromLSPrefix === null ? 1 : $latestNumberFromLSPrefix + 1;
         $latest_prefix = null;
 
         if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
@@ -655,8 +655,8 @@ class LikertScaleQuestion extends Component
             if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
                 $this->show_dimensions = false;
                 $this->show_scales = false;
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'without-dimension-scale');
-                $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix);
+                $this->latestNumberFromLSPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'without-dimension-scale');
+                $this->inputs[0]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix);
             }
         }
 
@@ -760,6 +760,15 @@ class LikertScaleQuestion extends Component
             $this->showMaximumScaleValidationMessage = false;
             $this->show_scale_description = true;
             $this->show_scale_inputs = false;
+            $this->show_question_preview = false;
+        }
+
+        if ($selectbox_id === 'scale-option') {
+            $this->selected_scale_option = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'scale-option',
+            ];
         }
     }
 
@@ -804,8 +813,8 @@ class LikertScaleQuestion extends Component
         $this->scales = $this->scales[$index];
 
         if ($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Berdasarkan Dimensi') {
-            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'dimension');
-            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+            $this->latestNumberFromLSPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'dimension');
+            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix, $index);
         }
     }
 
@@ -823,14 +832,14 @@ class LikertScaleQuestion extends Component
 
         if ($this->selected_category->name === 'Tanpa Kategori') {
             if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'dimension-scale', $code);
+                $this->latestNumberFromLSPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'dimension-scale', $code);
             }
 
             if ($this->selected_item_group->name === 'Berdasarkan Skala') {
-                $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'scale', $code);
+                $this->latestNumberFromLSPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'scale', $code);
             }
 
-            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+            $this->inputs[$index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix, $index);
         } else {
             $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
                 $category_prefix,
@@ -924,8 +933,8 @@ class LikertScaleQuestion extends Component
         ];
 
         if ($this->selected_category->name === 'Tanpa Kategori' && $this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
-            $this->latestNumberFromMLPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'without-dimension-scale');
-            $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $increment_index);
+            $this->latestNumberFromLSPrefix = $this->questionServices->getLatestNumberFromMLLSPrefix('%LS%', 'without-dimension-scale');
+            $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix, $increment_index);
         }
     }
 
@@ -965,7 +974,7 @@ class LikertScaleQuestion extends Component
 
             if ($this->selected_category->name === 'Tanpa Kategori') {
                 if ($this->selected_item_group->name === 'Tanpa Dimensi dan Skala') {
-                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                    $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix, $index);
                 }
 
                 if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
@@ -997,7 +1006,7 @@ class LikertScaleQuestion extends Component
                         'name' => $item->dimension !== '' ? $item->dimension : __('Pilih'),
                     ];
                     if ($item->item_code !== '') {
-                        $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromMLPrefix, $index);
+                        $item->item_code = $this->generateItemCodeWithoutCategory($this->latestNumberFromLSPrefix, $index);
                     }
                 }
 
@@ -1165,7 +1174,6 @@ class LikertScaleQuestion extends Component
 
     public function save()
     {
-        dd($this->levels);
         $all_input_valid = $this->checkIfAllInputValid();
         if ($all_input_valid === false) {
             return;

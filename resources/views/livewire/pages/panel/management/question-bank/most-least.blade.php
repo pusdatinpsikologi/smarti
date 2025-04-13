@@ -134,6 +134,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->most = $this->question->settings[0]['most'];
         $this->least = $this->question->settings[0]['least'];
         $this->item_group_description = $this->question->choices->item_group;
+        $this->show_question_preview = true;
 
         $this->selected_dimension[] = (object) [
             'id' => '',
@@ -671,6 +672,18 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showScaleModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
+    }
+
+    #[On('option name changed')]
+    public function setOption(string $option_name, string $option_id, string $selectbox_id)
+    {
+        if ($selectbox_id === 'scale-option') {
+            $this->selected_scale_option = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+                'type' => 'scale-option',
+            ];
+        }
     }
 
     public function cancelAddScale()

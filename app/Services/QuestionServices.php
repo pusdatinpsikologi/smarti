@@ -731,11 +731,14 @@ class QuestionServices
                 'id' => gettype($item->id) !== 'string' ? $this->randomizeService->setCuid2(15) : $item->id,
                 'text' => $item->item_name,
                 'item_code' => $item->item_code,
+                'dimension' => $item->dimension,
+                'scale' => $item->scale,
             ];
         }, $formData->choices);
 
         $choices = (object) [
             'items' => $mapped_choices,
+            'item_group' => $formData->itemGroup,
         ];
 
         $selected_question = Question::whereCuid($formData->questionId)->first();
