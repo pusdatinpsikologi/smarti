@@ -369,12 +369,23 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
 
             @if ($this->test->status !== 'expired')
-                <x-buttons.primary-button
-                    wire:click="{{$this->test->status === 'done' ? 'goToTestResultPage' : 'next'}}"
-                    class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
-                >
-                    {{ $this->test->status === 'done' ? __('Lihat Laporan') : __('Lanjut') }}
-                </x-buttons.primary-button>
+                @if ($this->test->test_result_status === 'published')
+                    <x-buttons.primary-button
+                        wire:click="goToTestResultPage"
+                        class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                    >
+                        {{ __('Lihat Laporan') }}
+                    </x-buttons.primary-button>
+                @endif
+
+                @if ($this->test->status !== 'done')
+                    <x-buttons.primary-button
+                        wire:click="next"
+                        class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
+                    >
+                        {{ __('Lanjut') }}
+                    </x-buttons.primary-button>
+                @endif
             @endif
         </div>
     </article>

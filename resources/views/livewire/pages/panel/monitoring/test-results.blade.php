@@ -5,12 +5,14 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestServices;
+use App\Services\MyTestForGuestService;
 use App\Services\DateService;
 use App\Services\UserPermissionsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testServices;
+    private $testGuestServices;
     private $dateService;
     private $userPermissionService;
     private $testMonitoringService;
@@ -29,6 +31,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $attachment;
     public $isShowAttachment = false;
     public $showDownloadReport = false;
+    public $showPublishModal = false;
 
     public $UIAdmin;
 
@@ -37,6 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testServices = new MyTestServices();
         $this->dateService = new DateService();
         $this->userPermissionService = new UserPermissionsService();
+        $this->testGuestServices = new MyTestForGuestService();
     }
 
     public function mount($id, $testId)
@@ -104,6 +108,38 @@ new #[Layout('layouts.app')] class extends Component {
     public function backToPreviousPage()
     {
         $this->redirectIntended('/monitoring', navigate: true);
+    }
+
+    public function publishTestResult()
+    {
+        $this->showPublishModal = true;
+    }
+
+    #[On('confirm')]
+    public function confirm(bool|string $close)
+    {
+        if ($close === 'close') {
+            $this->showPublishModal = false;
+            return;
+        }
+
+        if ($close === true) {
+            if (! $this->test->is_guest) {
+                $this->testServices->publishTestResult($this->testId);
+                $this->dispatch(
+                    'show-toast-success',
+                    title: 'Hasil tes',
+                    description: 'Hasil tes berhasil dipublikasikan',
+                );
+            }
+
+            if ($this->test->is_guest) {
+                $this->testGuestServices->publishTestResult($this->testId);
+                $this->dispatch('show-toast-success', title: 'Hasil tes', description: 'Hasil tes berhasil dikirimkan');
+            }
+        }
+
+        $this->showPublishModal = false;
     }
 
     public function generateIQReports()
@@ -303,6 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
 ?>
 
 <div class="flex flex-col gap-4 px-8 py-8">
+    <x-toast-success />
     <section class="grid grid-cols-12 gap-10">
         <blockquote class="col-span-12 space-y-2">
             <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
@@ -412,7 +449,8 @@ new #[Layout('layouts.app')] class extends Component {
                         <li class="flex-1 space-y-4">
                             <x-buttons.primary-button
                                 type="button"
-                                class="flex items-center justify-center rounded-lg border-none bg-smooth-green px-4 py-[14px] text-sm font-semibold text-tertiary-green"
+                                wire:click="publishTestResult"
+                                class="transition-300 flex items-center justify-center rounded-lg border-none bg-smooth-green px-4 py-[14px] text-sm font-semibold text-tertiary-green hover:bg-[#C7F5EB]"
                             >
                                 <x-icon-send-test class="h-4 w-4" />
                                 {{ __('Publikasikan') }}
@@ -572,6 +610,14 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             </div>
         @endif
+    @endif
+
+    @if ($this->showPublishModal)
+        <livewire:components.confirmation-modal
+            :message="'Apakah anda yakin untuk mempublikasikan hasil tes ini?'"
+            :positive_confirm_text="'Ya'"
+            :negative_confirm_text="'Tidak'"
+        />
     @endif
 
     <livewire:components.chat-drawer />

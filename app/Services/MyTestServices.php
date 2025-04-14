@@ -249,6 +249,7 @@ class MyTestServices
                 $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '';
             $purchased_test->interpretation =
                 $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '';
+            $purchased_test->test_result_status = $purchased_test_user->testIntelligenceResult()->latest()->first()->status ?? '';
         }
 
         if (
@@ -261,6 +262,7 @@ class MyTestServices
             $purchased_test->normative_profile = $mapped_normative_profile ?? '';
             $purchased_test->validity_of_answer = $purchased_test_user->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
             $purchased_test->answer_consistency = $purchased_test_user->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
+            $purchased_test->test_result_status = $purchased_test_user->careerInterestTestResult()->latest()->first()->status ?? '';
         }
 
         return $purchased_test;
@@ -322,6 +324,7 @@ class MyTestServices
             ->whereCuid($id)
             ->firstOrFail();
 
+
         $filtered_subtest = array_values(
             array_filter($purchased_test_user->subtests, function ($subtest) {
                 return $subtest['totalScore'] > 0;
@@ -382,8 +385,8 @@ class MyTestServices
 
         if (
             str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
-            || str_contains($purchased_test_user->purchasedTest->name, 'Intelligence')
-            || str_contains($purchased_test_user->purchasedTest->name, 'Intelegensi')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Intelligence')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Intelegensi')
         ) {
             $purchased_test->total_valid_subtest = count($filtered_subtest);
             $purchased_test->total_score =
@@ -439,7 +442,7 @@ class MyTestServices
         $purchased_test_user = null;
         $mapped_dimension_profile = [];
         $mapped_normative_profile = [];
-
+        $is_guest = false;
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
             $filtered_subtest = array_values(
@@ -507,6 +510,7 @@ class MyTestServices
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
             $purchased_test_user = $purchased_test_query->participantTests->first();
+            $is_guest = true;
         }
 
         if ($filtered_user->isNotEmpty()) {
@@ -554,6 +558,7 @@ class MyTestServices
             ),
             'feedback_id' => $purchased_test_user->pivot->testFeedback()->latest()->first(),
             'status' => $purchased_test_user->pivot->status,
+            'is_guest' => $is_guest,
         ];
 
         if (
@@ -749,5 +754,35 @@ class MyTestServices
         $purchased_test_user->voucher_status = 'redeemed';
         $purchased_test_user->updated_by = Auth::user()->email;
         $purchased_test_user->save();
+    }
+
+
+    public function publishTestResult(string $id)
+    {
+        $purchased_test_user = PurchasedTestUser::with(['careerInterestTestResult', 'testIntelligenceResult'])
+            ->whereCuid($id)
+            ->first();
+
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'IQ')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Intelligence')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Intelegensi')
+        ) {
+            $intelligence_test_result = $purchased_test_user->testIntelligenceResult()->latest()->first();
+            $intelligence_test_result->status = 'published';
+            $intelligence_test_result->updated_by = Auth::user()->email;
+            $intelligence_test_result->save();
+        }
+
+        if (
+            str_contains($purchased_test_user->purchasedTest->category_name, 'Karir')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Minat')
+            || str_contains($purchased_test_user->purchasedTest->category_name, 'Bakat')
+        ) {
+            $career_interest_test_result = $purchased_test_user->careerInterestTestResult()->latest()->first();
+            $career_interest_test_result->status = 'published';
+            $career_interest_test_result->updated_by = Auth::user()->email;
+            $career_interest_test_result->save();
+        }
     }
 }

@@ -5,14 +5,19 @@ namespace App\Services;
 use App\DTO\Guest\UpdateParticipant;
 use App\Models\IntelligenceTest\IntelligenceInterpretation;
 use App\Models\ParticipantPurchasedTest;
+use App\Models\ParticipantTest;
+use App\Notifications\TestResultForGuest;
 use DateTime;
 use DateTimeZone;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class MyTestForGuestService
 {
     protected $subtestServices;
     protected $userServices;
     protected $dateService;
+    protected $testServices;
 
     /**
      * Create a new class instance.
@@ -20,6 +25,7 @@ class MyTestForGuestService
     public function __construct()
     {
         $this->userServices = new UserService();
+        $this->testServices = new MyTestServices();
     }
 
     public function getSubtestObject($subtest, $index)
@@ -380,5 +386,48 @@ class MyTestForGuestService
         }
 
         return true;
+    }
+
+    public function sendTestResultForGuest(int $participant_id, $purchased_test_id, $test_category_name)
+    {
+        $guest_participant = ParticipantTest::where('id', $participant_id)->first();
+        $guest_participant->notify(
+            new TestResultForGuest($purchased_test_id, $test_category_name),
+        );
+
+        Log::info('Email sent to: ' . $guest_participant->email);
+    }
+
+    public function publishTestResult(string $id)
+    {
+        $purchased_test_guest = ParticipantPurchasedTest::with(['careerInterestTestResult', 'testIntelligenceResult'])
+            ->whereCuid($id)
+            ->first();
+
+        if (
+            str_contains($purchased_test_guest->purchasedTest->category_name, 'IQ')
+            || str_contains($purchased_test_guest->purchasedTest->category_name, 'Intelligence')
+            || str_contains($purchased_test_guest->purchasedTest->category_name, 'Intelegensi')
+        ) {
+            $intelligence_test_result = $purchased_test_guest->testIntelligenceResult()->latest()->first();
+            $intelligence_test_result->status = 'published';
+            $intelligence_test_result->updated_by = Auth::user()->email;
+            $intelligence_test_result->save();
+
+            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'iq');
+        }
+
+        if (
+            str_contains($purchased_test_guest->purchasedTest->category_name, 'Karir')
+            || str_contains($purchased_test_guest->purchasedTest->category_name, 'Minat')
+            || str_contains($purchased_test_guest->purchasedTest->category_name, 'Bakat')
+        ) {
+            $career_interest_test_result = $purchased_test_guest->careerInterestTestResult()->latest()->first();
+            $career_interest_test_result->status = 'published';
+            $career_interest_test_result->updated_by = Auth::user()->email;
+            $career_interest_test_result->save();
+
+            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'career-interest');
+        }
     }
 }

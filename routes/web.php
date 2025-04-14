@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\CarrerInterestReportController;
+use App\Http\Controllers\IntelligenceReportController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +9,9 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
 Route::post('/api/payment-callback', [PaymentController::class, 'callme'])->name('payments.callback');
+
+Route::get('/iq-result/{id}', [IntelligenceReportController::class, 'generateIQReports'])->name('iq-result');
+Route::get('/career-interest-result/{id}', [CarrerInterestReportController::class, 'generateCareerInterestReports'])->name('career-interest-result');
 
 Volt::route('/', 'pages.auth.login')->name('login')->middleware('logged-in-user');
 
