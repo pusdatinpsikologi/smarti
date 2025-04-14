@@ -10,6 +10,7 @@ use App\Http\Middleware\CheckSubtestIdOnProgress;
 use App\Http\Middleware\CheckSubtestStatus;
 use App\Http\Middleware\CheckTestParticipants;
 use App\Http\Middleware\CheckTestPayment;
+use App\Http\Middleware\CheckTestResult;
 use App\Http\Middleware\CheckUserDashboard;
 use App\Http\Middleware\CheckUserOnboard;
 use App\Http\Middleware\LanguageMiddleware;
@@ -35,7 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'voucher-status' => CheckParticipantVoucherStatus::class,
             'expired-test-for-participant' => CheckExpiredTestForParticipant::class,
             'expired-test-for-admin' => CheckExpiredTestForAdmin::class,
-            'test-payment' => CheckTestPayment::class
+            'test-payment' => CheckTestPayment::class,
+            'expired-test-result-for-guest' => CheckTestResult::class
         ]);
         $middleware->validateCsrfTokens(
             except: ['/api/payment-callback', 'https://online.psikologi.ui.ac.id/api/payment-callback']

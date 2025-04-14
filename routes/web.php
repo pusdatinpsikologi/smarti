@@ -10,8 +10,13 @@ use Livewire\Volt\Volt;
 
 Route::post('/api/payment-callback', [PaymentController::class, 'callme'])->name('payments.callback');
 
-Route::get('/iq-result/{id}', [IntelligenceReportController::class, 'generateIQReports'])->name('iq-result');
-Route::get('/career-interest-result/{id}', [CarrerInterestReportController::class, 'generateCareerInterestReports'])->name('career-interest-result');
+Route::get('/iq-result/{id}', [IntelligenceReportController::class, 'generateIQReports'])
+    ->middleware('expired-test-result-for-guest')
+    ->name('iq-result');
+
+Route::get('/career-interest-result/{id}', [CarrerInterestReportController::class, 'generateCareerInterestReports'])
+    ->middleware('expired-test-result-for-guest')
+    ->name('career-interest-result');
 
 Volt::route('/', 'pages.auth.login')->name('login')->middleware('logged-in-user');
 

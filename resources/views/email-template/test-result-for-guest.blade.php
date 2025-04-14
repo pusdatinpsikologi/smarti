@@ -26,22 +26,25 @@
                 class="flex w-[660px] max-w-full flex-col gap-4 rounded-md bg-white p-8 text-left text-[#718096] shadow-md"
             >
                 <div>
-                    <span>Selamat! Anda telah berhasil melakukan Tes.</span>
+                    <span>
+                        Halo {{ $participant_name }}, Terimakasih atas partisipasi Anda dalam menyelesaikan
+                        {{ $test_name }} pada {{ $start_date }}, {{ $time }}
+                    </span>
                 </div>
 
                 <div>
-                    <p>Untuk melihat hasil Tes, silahkan klik tombol berikut.</p>
-                    <p>Terima Kasih.</p>
+                    <span>Anda dapat mengunduh hasil tes pada link berikut:</span>
                 </div>
 
                 <div class="flex w-full items-center justify-center">
-                    <a
-                        class="transition-300 block w-auto rounded-lg bg-blue-ui px-6 py-[14px] text-[14px] text-white hover:bg-slightly-dark-blue-ui"
-                        href="{{ $url }}"
-                        rel="noopener"
-                    >
-                        Unduh Hasil Tes
-                    </a>
+                    <a class="font-semibold text-blue-ui" href="{{ $url }}" rel="noopener">Hasil Tes</a>
+                </div>
+
+                <div>
+                    <span>
+                        Link akan kadaluarsa 1 bulan dari jadwal tes. Mohon lakukan unduh hasil sebelum tenggat waktu
+                        tersebut.
+                    </span>
                 </div>
 
                 <div>

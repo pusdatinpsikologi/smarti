@@ -388,11 +388,11 @@ class MyTestForGuestService
         return true;
     }
 
-    public function sendTestResultForGuest(int $participant_id, $purchased_test_id, $test_category_name)
+    public function sendTestResultForGuest(int $participant_id, $purchased_test_id, $test_category_name, $test_name, $start_date, $end_date)
     {
         $guest_participant = ParticipantTest::where('id', $participant_id)->first();
         $guest_participant->notify(
-            new TestResultForGuest($purchased_test_id, $test_category_name),
+            new TestResultForGuest($purchased_test_id, $test_category_name, $guest_participant->name, $test_name, $start_date, $end_date),
         );
 
         Log::info('Email sent to: ' . $guest_participant->email);
@@ -414,7 +414,7 @@ class MyTestForGuestService
             $intelligence_test_result->updated_by = Auth::user()->email;
             $intelligence_test_result->save();
 
-            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'iq');
+            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'iq', $purchased_test_guest->purchasedTest->name, $purchased_test_guest->purchasedTest->start_date, $purchased_test_guest->purchasedTest->end_date);
         }
 
         if (
@@ -427,7 +427,7 @@ class MyTestForGuestService
             $career_interest_test_result->updated_by = Auth::user()->email;
             $career_interest_test_result->save();
 
-            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'career-interest');
+            $this->sendTestResultForGuest($purchased_test_guest->participant->id, $id, 'career-interest', $purchased_test_guest->purchasedTest->name, $purchased_test_guest->purchasedTest->start_date, $purchased_test_guest->purchasedTest->end_date);
         }
     }
 }
