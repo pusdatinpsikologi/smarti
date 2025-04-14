@@ -195,7 +195,23 @@
         {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
     </p>
 
-    <div class="flex flex-col gap-1" wire:show="show_items_table" wire:cloak>
+    <div wire:show="show_items_table" class="flex gap-2" wire:cloak>
+        <x-buttons.primary-button
+            wire:click="showExistingScaleInputs"
+            class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+        >
+            {{ __('Pilih Skala Yang Tersedia') }}
+        </x-buttons.primary-button>
+
+        <x-buttons.primary-button
+            wire:click="showNewScaleInputs"
+            class="transition-300 h-fit w-fit rounded-lg border bg-blue-ui px-3 py-3 text-[15px] font-medium text-white hover:bg-slightly-dark-blue-ui"
+        >
+            {{ __('Buat Skala Baru') }}
+        </x-buttons.primary-button>
+    </div>
+
+    <div class="flex flex-col gap-1" wire:show="show_scale_description" wire:cloak>
         <p class="text-sm font-semibold">{{ __('Skala') }}</p>
         <div class="flex gap-x-5">
             <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
@@ -233,27 +249,11 @@
         <hr class="my-2" />
     </div>
 
-    <div wire:show="show_scale_description" class="flex gap-2" wire:cloak>
-        <x-buttons.primary-button
-            wire:click="showExistingScaleInputs"
-            class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-        >
-            {{ __('Pilih Skala Yang Tersedia') }}
-        </x-buttons.primary-button>
-
-        <x-buttons.primary-button
-            wire:click="showNewScaleInputs"
-            class="transition-300 h-fit w-fit rounded-lg border bg-blue-ui px-3 py-3 text-[15px] font-medium text-white hover:bg-slightly-dark-blue-ui"
-        >
-            {{ __('Buat Skala Baru') }}
-        </x-buttons.primary-button>
-    </div>
-
     <div class="flex flex-col flex-wrap gap-y-2" wire:show="show_scale_inputs" wire:cloak>
         <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Deskripsikan Skala') }}</p>
 
         <div class="flex flex-col gap-4 rounded-2xl border border-light-blue bg-[#D9ECFB] p-4">
-            @for ($index = $this->selected_minimum_scale->id; $index <= $this->getScaleAmount(); $index++)
+            @for ($index = $this->selected_minimum_scale->id; $index < (int) $this->selected_maximum_scale->id + 1; $index++)
                 <div class="flex w-2/6 gap-4">
                     <div class="my-auto">
                         <span class="text-sm text-black-ui">{{ $index }}</span>

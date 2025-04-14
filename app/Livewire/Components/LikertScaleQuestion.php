@@ -681,8 +681,6 @@ class LikertScaleQuestion extends Component
                 'name' => $option_name,
             ];
 
-            $this->show_scale_inputs = false;
-
             $this->selected_maximum_scale = (object) [
                 'id' => '',
                 'name' => __('Pilih'),
@@ -748,6 +746,7 @@ class LikertScaleQuestion extends Component
 
             $this->maximum_scales = $filtered_maximum_scales;
             $this->showMinimumScaleValidationMessage = false;
+            $this->show_scale_inputs = false;
             $this->scale_descriptions = [];
             $this->show_question_preview = false;
         }
@@ -757,9 +756,9 @@ class LikertScaleQuestion extends Component
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->scale_descriptions = [];
             $this->showMaximumScaleValidationMessage = false;
-            $this->show_scale_description = true;
-            $this->show_scale_inputs = false;
+            $this->show_scale_inputs = true;
             $this->show_question_preview = false;
         }
 
@@ -1036,39 +1035,52 @@ class LikertScaleQuestion extends Component
         $this->show_question_preview = true;
     }
 
-    public function getScaleAmount()
-    {
-        if ($this->selected_minimum_scale->id === 0 && $this->selected_maximum_scale->id > 0) {
-            return $this->selected_maximum_scale->id + 1;
-        }
-
-        return $this->selected_maximum_scale->id;
-    }
-
     public function showNewScaleInputs()
     {
-        $this->show_scale_inputs = true;
+        $this->show_scale_description = true;
+        $this->show_question_preview = false;
 
         $this->scale_descriptions = [];
-        for ($i = $this->selected_minimum_scale->id; $i <= $this->getScaleAmount(); $i++) {
-            $this->scale_descriptions[$i] = ['name' => ''];
+
+        if ($this->selected_minimum_scale->id !== '') {
+            for ($i = $this->selected_minimum_scale->id; $i < (int) $this->selected_maximum_scale->id + 1; $i++) {
+                $this->scale_descriptions[$i] = ['name' => ''];
+            }
         }
     }
 
     public function showExistingScaleInputs()
     {
         $this->showModalScaleDescription = true;
+        $this->show_question_preview = false;
     }
 
     public function selectExistingScale($items)
     {
         $existing_scale = json_decode($items);
+        $all_scale_number = array_map(function ($item) {
+            return $item->id;
+        }, $existing_scale);
 
+        $this->selected_minimum_scale = (object) [
+            'id' => min($all_scale_number),
+            'name' => min($all_scale_number),
+            'type' => 'minimum-scale',
+        ];
+
+        $this->selected_maximum_scale = (object) [
+            'id' => max($all_scale_number),
+            'name' => max($all_scale_number),
+            'type' => 'maximum-scale',
+        ];
+
+        $this->scale_descriptions = [];
         foreach ($existing_scale as $item) {
             $this->scale_descriptions[$item->id] = ['name' => $item->name];
         }
 
         $this->showModalScaleDescription = false;
+        $this->show_scale_description = true;
         $this->show_scale_inputs = true;
     }
 

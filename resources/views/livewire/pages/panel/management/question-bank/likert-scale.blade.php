@@ -864,8 +864,6 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $option_name,
             ];
 
-            $this->show_scale_inputs = false;
-
             $this->selected_maximum_scale = (object) [
                 'id' => '',
                 'name' => 'Pilih',
@@ -931,6 +929,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             $this->maximum_scales = $filtered_maximum_scales;
             $this->showMinimumScaleValidationMessage = false;
+            $this->show_scale_inputs = false;
             $this->scale_descriptions = [];
             $this->show_question_preview = false;
         }
@@ -940,9 +939,9 @@ new #[Layout('layouts.app')] class extends Component {
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->scale_descriptions = [];
             $this->showMaximumScaleValidationMessage = false;
-            $this->show_scale_description = true;
-            $this->show_scale_inputs = false;
+            $this->show_scale_inputs = true;
             $this->show_question_preview = false;
         }
 
@@ -1289,22 +1288,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->show_question_preview = true;
     }
 
-    public function getScaleAmount()
-    {
-        if ($this->selected_minimum_scale->id === 0 && $this->selected_maximum_scale->id > 0) {
-            return $this->selected_maximum_scale->id + 1;
-        }
-
-        return $this->selected_maximum_scale->id;
-    }
-
     public function showNewScaleInputs()
     {
-        $this->show_scale_inputs = true;
+        $this->show_scale_description = true;
+        $this->show_question_preview = false;
 
         $this->scale_descriptions = [];
-        for ($i = $this->selected_minimum_scale->id; $i <= $this->getScaleAmount(); $i++) {
-            $this->scale_descriptions[$i] = ['name' => ''];
+        if ($this->selected_minimum_scale->id !== '') {
+            for ($i = $this->selected_minimum_scale->id; $i < (int) $this->selected_maximum_scale->id + 1; $i++) {
+                $this->scale_descriptions[$i] = ['name' => ''];
+            }
         }
     }
 
@@ -1317,12 +1310,29 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $existing_scale = json_decode($items);
 
+        $all_scale_number = array_map(function ($item) {
+            return $item->id;
+        }, $existing_scale);
+
+        $this->selected_minimum_scale = (object) [
+            'id' => min($all_scale_number),
+            'name' => min($all_scale_number),
+            'type' => 'minimum-scale',
+        ];
+
+        $this->selected_maximum_scale = (object) [
+            'id' => max($all_scale_number),
+            'name' => max($all_scale_number),
+            'type' => 'maximum-scale',
+        ];
+
         $this->scale_descriptions = [];
         foreach ($existing_scale as $item) {
             $this->scale_descriptions[$item->id] = ['name' => $item->name];
         }
 
         $this->showModalScaleDescription = false;
+        $this->show_scale_description = true;
         $this->show_scale_inputs = true;
     }
 
@@ -1658,7 +1668,23 @@ new #[Layout('layouts.app')] class extends Component {
                 {{ __('Terdapat Skala yang sama, silahkan isi dengan Skala yang berbeda') }}
             </p>
 
-            <div class="flex flex-col gap-1">
+            <div wire:show="show_scale_description" class="flex gap-2" wire:cloak>
+                <x-buttons.primary-button
+                    wire:click="showExistingScaleInputs"
+                    class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
+                >
+                    {{ __('Pilih Skala Yang Tersedia') }}
+                </x-buttons.primary-button>
+
+                <x-buttons.primary-button
+                    wire:click="showNewScaleInputs"
+                    class="transition-300 h-fit w-fit rounded-lg border bg-blue-ui px-3 py-3 text-[15px] font-medium text-white hover:bg-slightly-dark-blue-ui"
+                >
+                    {{ __('Buat Skala Baru') }}
+                </x-buttons.primary-button>
+            </div>
+
+            <div class="flex flex-col gap-1" wire:show="show_scale_description">
                 <p class="text-sm font-semibold">{{ __('Skala') }}</p>
                 <div class="flex gap-x-5">
                     <div class="z-20 flex w-28 flex-col" x-data="{ isDropdownOpen: false }">
@@ -1680,30 +1706,14 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
             </div>
-            <hr />
-
-            <div wire:show="show_scale_description" class="flex gap-2" wire:cloak>
-                <x-buttons.primary-button
-                    wire:click="showExistingScaleInputs"
-                    class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                >
-                    {{ __('Pilih Skala Yang Tersedia') }}
-                </x-buttons.primary-button>
-
-                <x-buttons.primary-button
-                    wire:click="showNewScaleInputs"
-                    class="transition-300 h-fit w-fit rounded-lg border bg-blue-ui px-3 py-3 text-[15px] font-medium text-white hover:bg-slightly-dark-blue-ui"
-                >
-                    {{ __('Buat Skala Baru') }}
-                </x-buttons.primary-button>
-            </div>
+            <hr class="my-2" />
         </div>
 
         <div class="flex flex-col flex-wrap gap-y-2" wire:show="show_scale_inputs" wire:cloak>
             <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Deskripsikan Skala') }}</p>
 
             <div class="flex flex-col gap-4 rounded-2xl border border-light-blue bg-[#D9ECFB] p-4">
-                @for ($index = $this->selected_minimum_scale->id; $index <= $this->getScaleAmount(); $index++)
+                @for ($index = $this->selected_minimum_scale->id; $index < (int) $this->selected_maximum_scale->id + 1; $index++)
                     <div class="flex w-2/6 gap-4">
                         <div class="my-auto">
                             <span class="text-sm text-black-ui">{{ $index }}</span>
