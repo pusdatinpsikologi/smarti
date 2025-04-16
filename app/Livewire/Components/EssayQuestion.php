@@ -91,8 +91,12 @@ class EssayQuestion extends Component
 
     public function removeInput($index)
     {
+        $this->uniqueId--;
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+        foreach ($this->inputs as $i => $input) {
+            $this->inputs[$i]->id = $i;
+        }
     }
 
     public function checkIfAllInputValid()

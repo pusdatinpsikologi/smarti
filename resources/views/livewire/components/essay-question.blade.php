@@ -26,6 +26,7 @@
             <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
                 <input
                     type="text"
+                    id="inputs.{{ $index }}"
                     wire:model.defer="inputs.{{ $index }}.text"
                     class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
                 />
