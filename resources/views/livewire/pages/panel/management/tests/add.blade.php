@@ -173,12 +173,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->test_calculation_type = [
             (object) [
                 'id' => 1,
-                'name' => 'Kalkulasi dari Norma',
+                'name' => 'Kalkulasi dari Norma tanpa kalibrasi',
                 'type' => 'test-calculation-type',
             ],
             (object) [
                 'id' => 2,
-                'name' => 'Kalkulasi hanya dari Total Poin',
+                'name' => 'Kalkulasi dari Norma dengan kalibrasi',
                 'type' => 'test-calculation-type',
             ],
         ];
@@ -203,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_test_calculation_type = (object) [
-            'id' => 0,
+            'id' => '',
             'name' => __('Pilih'),
             'type' => 'test-calculation-type',
         ];
@@ -1131,10 +1131,10 @@ new #[Layout('layouts.app')] class extends Component {
             >
                 <div class="flex flex-col gap-2">
                     <p class="mb-[10px] text-[14px] font-semibold">{{ __('Pilih Kategori') }}</p>
-
                     <livewire:components.selectbox
                         :data_source="$list_of_test_category"
                         :selected_option="$selected_test_category->name"
+                        disabled="{{ $this->selected_test_calculation_type->id === '' }}"
                     />
 
                     @if ($showTestCategoryValidationMessage)
@@ -1470,7 +1470,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:cloak
         >
             <div
-                class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                class="thin-scrollbar flex h-[85%] w-[85%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
                 <div class="pb-5">
@@ -1562,6 +1562,64 @@ new #[Layout('layouts.app')] class extends Component {
                         </span>
                     @endif
                 @endif
+
+                <div>
+                    <p class="mt-5 text-sm font-medium text-[#1F2937]">{{ __('Perhitungan Tes') }}</p>
+                    <x-forms.text-input
+                        type="text"
+                        id="test_component"
+                        name="test_component"
+                        class="mt-1 cursor-not-allowed"
+                        readonly
+                        value="{{ $this->selected_test_calculation_type->name }}"
+                    />
+                </div>
+
+                <div class="mt-5 w-full shrink-0 rounded-2xl border border-light-blue bg-[#D9ECFB] p-5">
+                    <div class="flex w-full">
+                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Norma') }}</span>
+                        <span class="flex-1 text-sm font-semibold text-[#1F2937]">{{ __('Ukuran') }}</span>
+                    </div>
+                    <div class="mt-2 flex w-full gap-x-5">
+                        <div class="flex-1">
+                            <livewire:components.selectbox
+                                :data_source="$list_of_measuring_instrument"
+                                :selected_option="$selected_measuring_instrument->name"
+                            />
+                        </div>
+                        <div class="flex flex-1 items-center">
+                            <input
+                                type="text"
+                                name="test_name"
+                                id="test_name"
+                                disabled
+                                wire:model="question_type"
+                                class="w-full select-none rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-secondary-gray shadow-text-input"
+                            />
+                        </div>
+                    </div>
+
+                    @if ($this->targeted_measuring_instrument)
+                        @foreach ($this->targeted_measuring_instrument as $index => $measuring_instrument)
+                            <div class="mt-4 flex w-full gap-x-5 text-sm">
+                                <div class="w-full flex-1">
+                                    <p class="pl-4">{{ $measuring_instrument->name }}</p>
+                                    <hr class="my-3 border-light-blue" />
+                                </div>
+                                <div class="flex w-full flex-1">
+                                    <div class="w-full">
+                                        <p class="pl-4">{{ $measuring_instrument->question_type }}</p>
+                                        <hr class="my-3 border-light-blue" />
+                                    </div>
+                                    <x-icon-trash-2
+                                        class="h-6 w-6 cursor-pointer text-solid-red"
+                                        wire:click="showModalDeleteMeasuringInstrument('{{ $index }}')"
+                                    />
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
 
                 <div class="mb-[30px] mt-[35px] flex w-full items-center gap-x-4 text-secondary-gray">
                     <span class="h-[1px] w-full bg-secondary-gray"></span>

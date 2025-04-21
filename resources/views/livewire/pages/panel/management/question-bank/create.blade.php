@@ -63,5 +63,9 @@ new #[Layout('layouts.app')] class extends Component {
             <livewire:components.multiple-choice-reading-question :questionType="$questionType" />
 
             @break
+        @case('Multi Pick')
+            <livewire:components.multi-pick-question :questionType="$questionType" />
+
+            @break
     @endswitch
 </div>

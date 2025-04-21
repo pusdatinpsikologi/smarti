@@ -68,12 +68,14 @@
             @foreach ($inputs as $index => $input)
                 <div class="mb-2 flex items-center space-x-2" wire:key="inputs.{{ $index }}">
                     <input
+                        id="inputs.{{ $index }}"
                         type="checkbox"
                         wire:model.lazy="inputs.{{ $index }}.checked"
                         class="h-5 w-5 rounded accent-blue-ui"
                     />
 
                     <input
+                        id="inputs.{{ $index }}"
                         type="text"
                         wire:model.defer="inputs.{{ $index }}.text"
                         class="w-full flex-1 rounded-lg border border-gray-300 text-base font-medium text-gray-600"
@@ -120,6 +122,7 @@
                 <div class="flex gap-5">
                     <div class="m-auto">
                         <input
+                            id="inputs.{{ $index }}"
                             type="checkbox"
                             wire:model.lazy="inputs.{{ $index }}.checked"
                             class="h-5 w-5 rounded accent-blue-ui"
