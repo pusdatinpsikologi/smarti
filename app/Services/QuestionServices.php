@@ -758,19 +758,21 @@ class QuestionServices
     {
         $choices = (object) [
             'items' => [
-                'id' => $this->randomizeService->setCuid2(15),
-                'text' => $formData->content,
-                'radio_option' => $formData->radioOptions,
-                'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) use ($formData) {
-                    return (object) [
-                        'id' => $this->randomizeService->setCuid2(15),
-                        'title' => $subquestion->title,
-                        'text' => $subquestion->text,
-                        'mode' => $subquestion->mode,
-                        'show_option_questions' => $subquestion->show_option_questions,
+                (object) [
+                    'id' => $this->randomizeService->setCuid2(15),
+                    'text' => $formData->content,
+                    'radio_option' => $formData->radioOptions,
+                    'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) use ($formData) {
+                        return (object) [
+                            'id' => $this->randomizeService->setCuid2(15),
+                            'title' => $subquestion->title,
+                            'text' => $subquestion->text,
+                            'mode' => $subquestion->mode,
+                            'show_option_questions' => $subquestion->show_option_questions,
 
-                    ];
-                }, $formData->subquestion),
+                        ];
+                    }, $formData->subquestion),
+                ]
             ],
         ];
 

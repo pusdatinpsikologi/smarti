@@ -49,14 +49,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function setInputsField($question)
     {
-        foreach ($question->choices->items as $key => $item) {
-            $this->inputs[$key] = (object) [
-                'id' => $item->id,
-                'text' => $item->text,
-                'item_code' => $item->item_code,
-                'dimension' => $item->dimension,
-                'scale' => $item->scale,
-            ];
+        if ($question->type === 'Most-Least' || $question->type === 'Likert Scale') {
+            foreach ($question->choices->items as $key => $item) {
+                $this->inputs[$key] = (object) [
+                    'id' => $item->id,
+                    'text' => $item->text,
+                    'item_code' => $item->item_code,
+                    'dimension' => $item->dimension,
+                    'scale' => $item->scale,
+                ];
+            }
         }
     }
 
@@ -246,7 +248,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
     <hr class="my-[30px]" />
 
-    @if (! str_contains($this->question->code, 'ML') && ! str_contains($this->question->code, 'LS'))
+    @if (! str_contains($this->question->code, 'ML') && ! str_contains($this->question->code, 'LS') && ! str_contains($this->question->code, 'MP'))
         @if (str_contains($this->question->code, 'MC'))
             <x-cards.project-group-card title="{{ __('Bacaan') }}" class="mb-2">
                 <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
