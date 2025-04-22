@@ -160,12 +160,20 @@ class MultiPickQuestion extends Component
                             'id' => '',
                             'name' => __('Pilih'),
                         ];
+                        $this->selected_option_questions[$index] = (object) [
+                            'id' => '',
+                            'name' => __('Pilih'),
+                        ];
                     }
                 }
             }
         } else {
             foreach ($this->subquestion_inputs as $index => $subquestion) {
                 $this->selected_option_type_child[$index] = (object) [
+                    'id' => '',
+                    'name' => __('Pilih'),
+                ];
+                $this->selected_option_questions[$index] = (object) [
                     'id' => '',
                     'name' => __('Pilih'),
                 ];
@@ -186,6 +194,10 @@ class MultiPickQuestion extends Component
             $this->subquestion_inputs[$i]->show_option_questions = false;
             $this->subquestion_inputs[$i]->options = [];
             $this->selected_option_type_child[$i] = (object) [
+                'id' => '',
+                'name' => __('Pilih'),
+            ];
+            $this->selected_option_questions[$i] = (object) [
                 'id' => '',
                 'name' => __('Pilih'),
             ];
@@ -305,13 +317,13 @@ class MultiPickQuestion extends Component
                 if ($this->selected_option_type->name === 'Pilihan Tunggal') {
                     $this->all_options_questions[$index] = [
                         (object) [
-                            'id' => 'Soal 1 Opsi 1',
-                            'name' => 'Soal 1 Opsi 1',
+                            'id' => 'Soal Opsi 1',
+                            'name' => 'Soal Opsi 1',
                             'type' => 'option-question',
                         ],
                         (object) [
-                            'id' => 'Soal 1 Opsi 2',
-                            'name' =>  'Soal 1 Opsi 2',
+                            'id' => 'Soal Opsi 2',
+                            'name' =>  'Soal Opsi 2',
                             'type' => 'option-question',
                         ],
                     ];
