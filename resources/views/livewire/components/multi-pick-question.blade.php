@@ -120,7 +120,7 @@
                                             class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                             x-show="isSelectBoxOpen"
                                         >
-                                            @foreach ($all_options_questions as $item)
+                                            @foreach ($all_options_questions[$index] as $item)
                                                 <li
                                                     class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
                                                     wire:click="selectOptionQuestions('{{ $index }}', '{{ $item->name }}')"
@@ -150,7 +150,7 @@
                                             type="text"
                                             autocomplete="off"
                                             wire:model="subquestion_inputs.{{ $index }}.options.{{ $option_index }}.text"
-                                            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-light-grey bg-transparent p-0 outline-0 focus:outline-0 focus:ring-0"
+                                            class="block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                         />
                                     </div>
                                 @endforeach
