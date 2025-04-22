@@ -5,6 +5,7 @@ namespace App\Services;
 use App\DTO\Questions\CreateEssay;
 use App\DTO\Questions\CreateLikertScale;
 use App\DTO\Questions\CreateMostLeast;
+use App\DTO\Questions\CreateMultipick;
 use App\DTO\Questions\CreateMultipleChoice;
 use App\DTO\Questions\CreateMultipleChoiceReading;
 use App\DTO\Questions\UpdateEssay;
@@ -134,6 +135,9 @@ class QuestionServices
                 break;
             case 'Skala Likert':
                 $prefix = 'LS';
+                break;
+            case 'Multi Pick':
+                $prefix = 'MP';
                 break;
             default:
                 $prefix = 'MI';
@@ -748,6 +752,36 @@ class QuestionServices
         $selected_question->save();
 
         return $selected_question;
+    }
+
+    public function createMultipickQuestion(CreateMultipick $formData): Question
+    {
+        $choices = (object) [
+            'items' => [
+                'id' => $this->randomizeService->setCuid2(15),
+                'text' => $formData->content,
+                'radio_option' => $formData->radioOptions,
+                'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) use ($formData) {
+                    return (object) [
+                        'id' => $this->randomizeService->setCuid2(15),
+                        'title' => $subquestion->title,
+                        'text' => $subquestion->text,
+                        'mode' => $subquestion->mode,
+                        'show_option_questions' => $subquestion->show_option_questions,
+
+                    ];
+                }, $formData->subquestion),
+            ],
+        ];
+
+        $new_mostleast_question = Question::query()->create([
+            'code' => $this->generateQuestionCode($formData->questionType),
+            'choices' => $choices,
+            'description' => '',
+            'type' => 'Multi Pick',
+        ]);
+
+        return $new_mostleast_question;
     }
 
     public function getQuestionById($id): object

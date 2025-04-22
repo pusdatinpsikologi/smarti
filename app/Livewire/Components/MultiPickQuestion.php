@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\DTO\Questions\CreateMultipick;
 use App\Services\QuestionServices;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -379,16 +380,15 @@ class MultiPickQuestion extends Component
         if ($all_input_valid === false) {
             return;
         }
-        dd($this->inputs, $this->subquestion_inputs);
 
-        // $newQuestion = new CreateEssay(
-        //     $this->selected_question_level->id,
-        //     $this->content,
-        //     $this->questionType,
-        //     $this->inputs
-        // );
+        $newQuestion = new CreateMultipick(
+            $this->questionType,
+            $this->content,
+            [$this->first_radio_button, $this->second_radio_button],
+            $this->subquestion_inputs
+        );
 
-        // $this->questionService->createEssayQuestion($newQuestion);
+        $this->questionService->createMultipickQuestion($newQuestion);
         $this->redirectRoute('question-bank', navigate: true);
     }
 
