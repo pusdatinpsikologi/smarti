@@ -10,7 +10,6 @@ use Livewire\Component;
 class MultiPickQuestion extends Component
 {
     private $questionService;
-    public $questionLevel;
     public $content;
     public $questionType;
 
@@ -46,24 +45,6 @@ class MultiPickQuestion extends Component
 
     public function mount()
     {
-        $this->questionLevel = [
-            (object) [
-                'id' => 'Mudah',
-                'name' => __('Mudah'),
-                'type' => 'question-level',
-            ],
-            (object) [
-                'id' => 'Sedang',
-                'name' => __('Sedang'),
-                'type' => 'question-level',
-            ],
-            (object) [
-                'id' => 'Sulit',
-                'name' => __('Sulit'),
-                'type' => 'question-level',
-            ],
-        ];
-
         $this->inputs[] = (object) [
             'id' => $this->uniqueId++,
             'text' => '',
@@ -114,25 +95,6 @@ class MultiPickQuestion extends Component
     {
         if ($this->content !== null) {
             $this->showContentValidationMessage = false;
-        }
-    }
-
-    public function addInput()
-    {
-        $this->inputs[] = (object) [
-            'id' => $this->uniqueId++,
-            'text' => '',
-        ];
-    }
-
-    public function removeInput($index)
-    {
-        $this->uniqueId--;
-        unset($this->inputs[$index]);
-
-        $this->inputs = array_values($this->inputs);
-        foreach ($this->inputs as $i => $input) {
-            $this->inputs[$i]->id = $i;
         }
     }
 
@@ -231,6 +193,8 @@ class MultiPickQuestion extends Component
         $subquestion_before = $this->subquestion_inputs[$index]->id === 0 ? 0 : $this->subquestion_inputs[$index]->id - 1;
 
         $this->subquestion_inputs = $this->filterSubQuestionInputs($index);
+        dump($this->subquestion_inputs);
+
 
         if ($name === 'Pilihan Lebih dari satu') {
             $this->uniqueOptionId = 0;

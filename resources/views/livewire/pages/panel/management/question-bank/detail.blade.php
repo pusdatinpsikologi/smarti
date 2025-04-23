@@ -205,6 +205,10 @@ new #[Layout('layouts.app')] class extends Component {
         if (str_contains($this->question->code, 'LS')) {
             $this->redirectRoute('question/{id}/update/likert-scale', $this->id, navigate: true);
         }
+
+        if (str_contains($this->question->code, 'MP')) {
+            $this->redirectRoute('question/{id}/update/multipick', $this->id, navigate: true);
+        }
     }
 
     #[On('back to previous page')]

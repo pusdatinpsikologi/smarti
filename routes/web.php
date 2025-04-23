@@ -259,6 +259,10 @@ Route::middleware(['auth', 'language'])->group(function () {
             ->name('question/{id}/update/likert-scale')
             ->middleware('permission:view-question-bank');
 
+        Volt::route('question/{id}/update/multipick', 'pages.panel.management.question-bank.multipick')
+            ->name('question/{id}/update/multipick')
+            ->middleware('permission:view-question-bank');
+
         Volt::route('question/{type}/create', 'pages.panel.management.question-bank.create')
             ->name('question/{type}/create')
             ->middleware('permission:view-question-bank');

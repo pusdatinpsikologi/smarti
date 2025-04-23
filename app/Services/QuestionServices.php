@@ -11,6 +11,7 @@ use App\DTO\Questions\CreateMultipleChoiceReading;
 use App\DTO\Questions\UpdateEssay;
 use App\DTO\Questions\UpdateLikertScale;
 use App\DTO\Questions\UpdateMostLeast;
+use App\DTO\Questions\UpdateMultipick;
 use App\DTO\Questions\UpdateMultipleChoice;
 use App\DTO\Questions\UpdateMultipleChoiceReading;
 use App\Enums\QuestionLevel;
@@ -775,14 +776,42 @@ class QuestionServices
             ],
         ];
 
-        $new_mostleast_question = Question::query()->create([
+        $new_multipick_question = Question::query()->create([
             'code' => $this->generateQuestionCode($formData->questionType),
             'choices' => $choices,
             'description' => '',
             'type' => 'Multi Pick',
         ]);
 
-        return $new_mostleast_question;
+        return $new_multipick_question;
+    }
+
+    public function updateMultipickQuestion(UpdateMultipick $formData): Question
+    {
+        $choices = (object) [
+            'items' => [
+                (object) [
+                    'id' => $this->randomizeService->setCuid2(15),
+                    'text' => $formData->content,
+                    'radio_option' => $formData->radioOptions,
+                    'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) {
+                        $subquestion->id = $this->randomizeService->setCuid2(15);
+                        $subquestion->options = array_map(function ($option) {
+                            $option->id = $this->randomizeService->setCuid2(15);
+                            return $option;
+                        }, $subquestion->options);
+
+                        return $subquestion;
+                    }, $formData->subquestion),
+                ]
+            ],
+        ];
+
+        $selected_multipick_question = Question::whereCuid($formData->question_id)->first();
+        $selected_multipick_question->choices = $choices;
+        $selected_multipick_question->save();
+
+        return $selected_multipick_question;
     }
 
     public function getQuestionById($id): object
