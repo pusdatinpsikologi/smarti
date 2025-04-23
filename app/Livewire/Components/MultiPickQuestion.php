@@ -381,10 +381,15 @@ class MultiPickQuestion extends Component
             return;
         }
 
+        $radioOptions = [];
+        if ($this->selected_option_type->name === 'Pilihan Tunggal') {
+            $radioOptions = [$this->first_radio_button, $this->second_radio_button];
+        }
+
         $newQuestion = new CreateMultipick(
             $this->questionType,
             $this->content,
-            [$this->first_radio_button, $this->second_radio_button],
+            $radioOptions,
             $this->subquestion_inputs
         );
 

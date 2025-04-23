@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-28">
+<div class="flex flex-col gap-20">
     <div class="flex flex-col gap-5">
         <p class="text-sm text-secondary-gray">
             {{ __('Multipick dapat berupa pilihan tunggal atau pilihan lebih dari satu.') }}
@@ -169,7 +169,7 @@
                                             type="text"
                                             autocomplete="off"
                                             wire:model="subquestion_inputs.{{ $index }}.options.{{ $option_index }}.text"
-                                            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-light-grey bg-transparent p-0 outline-0 focus:outline-0 focus:ring-0"
+                                            class="block w-full rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
                                         />
 
                                         @if ($option_index === count($subquestion_inputs[$index]->options) - 1)

@@ -762,15 +762,14 @@ class QuestionServices
                     'id' => $this->randomizeService->setCuid2(15),
                     'text' => $formData->content,
                     'radio_option' => $formData->radioOptions,
-                    'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) use ($formData) {
-                        return (object) [
-                            'id' => $this->randomizeService->setCuid2(15),
-                            'title' => $subquestion->title,
-                            'text' => $subquestion->text,
-                            'mode' => $subquestion->mode,
-                            'show_option_questions' => $subquestion->show_option_questions,
+                    'subquestions' => count($formData->subquestion) === 0 ? null : array_map(function ($subquestion) {
+                        $subquestion->id = $this->randomizeService->setCuid2(15);
+                        $subquestion->options = array_map(function ($option) {
+                            $option->id = $this->randomizeService->setCuid2(15);
+                            return $option;
+                        }, $subquestion->options);
 
-                        ];
+                        return $subquestion;
                     }, $formData->subquestion),
                 ]
             ],

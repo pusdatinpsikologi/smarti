@@ -19,6 +19,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $attachment;
     public $most;
     public $least;
+    public $first_radio_button;
+    public $second_radio_button;
 
     public function boot(QuestionServices $questionService, DateService $dateService)
     {
@@ -45,11 +47,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->question = $this->questionService->getQuestionById($id);
         $this->setInputsField($this->question);
         $this->setMostLeastField($this->question);
+        $this->setMultiPickField($this->question);
     }
 
     public function setInputsField($question)
     {
-        if ($question->type === 'Most-Least' || $question->type === 'Likert Scale') {
+        if ($question->type === 'Most-Least' || $question->type === 'Skala Likert') {
             foreach ($question->choices->items as $key => $item) {
                 $this->inputs[$key] = (object) [
                     'id' => $item->id,
@@ -68,6 +71,16 @@ new #[Layout('layouts.app')] class extends Component {
             if ($question->type === 'Most-Least') {
                 $this->most = $question->settings[0]['most'];
                 $this->least = $question->settings[0]['least'];
+            }
+        }
+    }
+
+    public function setMultiPickField($question)
+    {
+        if ($question->type === 'Multi Pick') {
+            if (count($question->choices->items[0]->radio_option) > 0) {
+                $this->first_radio_button = $question->choices->items[0]->radio_option[0];
+                $this->second_radio_button = $question->choices->items[0]->radio_option[1];
             }
         }
     }
@@ -246,6 +259,7 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
     </div>
+
     <hr class="my-[30px]" />
 
     @if (! str_contains($this->question->code, 'ML') && ! str_contains($this->question->code, 'LS') && ! str_contains($this->question->code, 'MP'))
@@ -620,7 +634,138 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
-    <div class="mt-5 flex gap-2">
+    @if (str_contains($this->question->code, 'MP'))
+        <div class="flex flex-col gap-5">
+            <x-cards.project-group-card title="{{__('Konten Soal')}}">
+                <div class="flex h-fit w-full flex-col gap-5 rounded-lg bg-[#F7FBFF] px-[30px] py-[25px] text-sm">
+                    {!! $this->question->choices->items[0]->text !!}
+                </div>
+            </x-cards.project-group-card>
+
+            @if (count($this->question->choices->items[0]->radio_option) > 0)
+                <div class="flex flex-col space-y-5">
+                    <div class="flex gap-4">
+                        <div class="pt-8">
+                            <input type="radio" class="my-auto h-5 w-5 cursor-not-allowed" disabled />
+                        </div>
+
+                        <div class="w-full">
+                            <x-forms.input-label
+                                for="first_radio_button"
+                                :value="__('Opsi 1')"
+                                class="font-semibold"
+                            />
+                            <x-forms.text-input
+                                id="first_radio_button"
+                                class="mt-1 w-full cursor-not-allowed"
+                                type="text"
+                                name="first_radio_button"
+                                readonly
+                                wire:model="first_radio_button"
+                            />
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="pt-8">
+                            <input type="radio" class="my-auto h-5 w-5 cursor-not-allowed" disabled />
+                        </div>
+
+                        <div class="w-full">
+                            <x-forms.input-label
+                                for="first_radio_button"
+                                :value="__('Opsi 2')"
+                                class="font-semibold"
+                            />
+                            <x-forms.text-input
+                                id="second_radio_button"
+                                class="mt-1 w-full cursor-not-allowed"
+                                type="text"
+                                name="second_radio_button"
+                                readonly
+                                wire:model="second_radio_button"
+                            />
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            @if ($this->question->choices->items[0]->subquestions)
+                <div class="space-y-2">
+                    <p class="text-sm font-semibold">{{ __('Subsoal') }}</p>
+                    <div class="flex flex-col gap-4">
+                        @foreach ($this->question->choices->items[0]->subquestions as $index => $subquestion)
+                            <div class="flex flex-col gap-6 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
+                                <p class="font-bold">{{ __('Subsoal ' . $index + 1) }}</p>
+                                <div class="w-[250px]">
+                                    <livewire:components.selectbox
+                                        :selected_option="$subquestion['mode']"
+                                        :data_source="[]"
+                                        disabled
+                                    />
+                                </div>
+
+                                @if (isset($subquestion['option_question']))
+                                    <div class="w-[250px]">
+                                        <p class="mb-2 text-sm font-semibold">{{ __('Opsi') }}</p>
+                                        <livewire:components.selectbox
+                                            :selected_option="$subquestion['option_question']"
+                                            :data_source="[]"
+                                            disabled
+                                        />
+                                    </div>
+                                @endif
+
+                                <div>
+                                    <p class="mb-2 text-sm font-semibold">{{ __('Konten Subsoal') }}</p>
+                                    <p>{!! $subquestion['text'] !!}</p>
+                                </div>
+
+                                <div class="flex flex-1 flex-col gap-6">
+                                    @foreach ($subquestion['options'] as $option)
+                                        @if ($subquestion['mode'] === 'Pilihan Tunggal')
+                                            <div class="flex gap-4">
+                                                <input
+                                                    type="radio"
+                                                    class="my-auto h-5 w-5 cursor-not-allowed"
+                                                    disabled
+                                                />
+                                                <input
+                                                    id="options.{{ $option['id'] }}"
+                                                    type="text"
+                                                    value="{{ $option['text'] }}"
+                                                    readonly
+                                                    class="block w-full cursor-not-allowed rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                                />
+                                            </div>
+                                        @endif
+
+                                        @if ($subquestion['mode'] === 'Pilihan Lebih dari satu')
+                                            <div class="flex gap-4">
+                                                <input
+                                                    type="checkbox"
+                                                    disabled
+                                                    class="my-auto h-5 w-5 rounded accent-blue-ui"
+                                                />
+                                                <input
+                                                    id="options.{{ $option['id'] }}"
+                                                    type="text"
+                                                    readonly
+                                                    value="{{ $option['text'] }}"
+                                                    class="block w-full cursor-not-allowed rounded-lg border-gray-200 px-4 py-3 text-sm shadow-text-input focus:border-blue-500 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                                                />
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    <div class="mt-10 flex gap-2">
         <button
             class="h-fit rounded-lg bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
             wire:click="goToEditPage"
