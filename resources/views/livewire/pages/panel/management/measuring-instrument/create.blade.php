@@ -47,8 +47,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $deleteModalData;
     public $selectQuestionModalState = false;
     public $selectSampleQuestionModalState = false;
+    public $showAllQuestionTypes = false;
     public $selectInstructionsArray;
     public $question;
+    public $question_types;
     public $isCreateNewInstructions;
     public $selectedQuestions;
     public $selectedSampleQuestions;
@@ -117,7 +119,59 @@ new #[Layout('layouts.app')] class extends Component {
                 'title' => __('Skala Likert'),
                 'icon' => 'thumbs-up',
             ],
+            (object) [
+                'key' => 'multi-pick',
+                'title' => __('Multi Pick'),
+                'icon' => 'multi-pick',
+            ],
+            (object) [
+                'key' => 'mixed',
+                'title' => __('Mix Question'),
+                'icon' => 'mix-question',
+            ],
         ];
+
+        $this->question_types = [
+            (object) [
+                'key' => 'multiple_choice',
+                'title' => __('Pilihan Ganda'),
+                'icon' => 'list-line',
+            ],
+            (object) [
+                'key' => 'multiple_choice_reading',
+                'title' => __('Pilihan Ganda Bacaan'),
+                'icon' => 'list-todo-white',
+            ],
+            (object) [
+                'key' => 'essay',
+                'title' => __('Esai'),
+                'icon' => 'pencil-line',
+            ],
+            (object) [
+                'key' => 'most_least',
+                'title' => __('Most-Least'),
+                'icon' => 'sparkles',
+            ],
+            (object) [
+                'key' => 'likert_scale',
+                'title' => __('Skala Likert'),
+                'icon' => 'thumbs-up',
+            ],
+            (object) [
+                'key' => 'multi-pick',
+                'title' => __('Multi Pick'),
+                'icon' => 'multi-pick',
+            ],
+        ];
+    }
+
+    public function showModalQuestion()
+    {
+        if ($this->selectedQuestionType === 'mixed') {
+            $this->showAllQuestionTypes = ! $this->showAllQuestionTypes;
+        } else {
+            $this->modalHandler('selectQuestionModalState');
+        }
     }
 
     public function modalHandler($path)
@@ -130,7 +184,7 @@ new #[Layout('layouts.app')] class extends Component {
             );
 
             if (empty($this->selectedQuestions)) {
-                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
+                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
             } else {
                 $this->list_of_question = $this->list_of_question;
             }
@@ -191,6 +245,12 @@ new #[Layout('layouts.app')] class extends Component {
                 break;
             case 'likert_scale':
                 $this->questionType = QuestionType::LIKERT_SCALE;
+                break;
+            case 'multi-pick':
+                $this->questionType = QuestionType::MULTIPICK;
+                break;
+            case 'mixed':
+                $this->questionType = QuestionType::MIXED;
                 break;
         }
 
@@ -861,7 +921,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     :disabled="$this->selectedQuestionType === null ? true : false"
                     class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
-                    wire:click="modalHandler('selectQuestionModalState')"
+                    wire:click="showModalQuestion"
                 >
                     <x-icon-plus />
                     {{ __('Tambah Soal') }}
@@ -945,7 +1005,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full justify-end">
                         <button
                             class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
-                            wire:click="modalHandler('selectQuestionModalState')"
+                            wire:click="showModalQuestion"
                         >
                             <x-icon-plus class="h-5 w-5" />
                             Tambah Soal
@@ -971,7 +1031,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- modal instructions --}}
     @if ($this->selectInstructionsModalState)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
+            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
             wire:click="modalHandler('selectInstructionsModalState')"
         >
             <div
@@ -1194,7 +1254,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectQuestionModalState)
-        <div class="absolute left-0 top-0 z-20 h-screen w-full bg-black/40 p-5">
+        <div class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40 p-8">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"
@@ -1459,7 +1519,7 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     @if ($this->selectSampleQuestionModalState)
-        <div class="absolute left-0 top-0 h-screen w-full bg-black/40 p-5 backdrop-blur-md">
+        <div class="absolute left-0 top-0 z-50 h-screen w-full bg-black/40 p-5 backdrop-blur-md">
             <div
                 class="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#D9ECFB]"
                 onclick="event.stopPropagation()"
@@ -1722,6 +1782,31 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     @endif
+
+    <div
+        wire:show="showAllQuestionTypes"
+        wire:click="showModalQuestion"
+        class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
+    >
+        <div class="rouded-xl rounded-xl bg-soft-blue-sky px-[50px] py-10">
+            <p class="font-quicksand text-2xl font-bold">{{ __('Pilih Tipe Soal') }}</p>
+            <div class="mt-[10px] flex w-full gap-x-[10px]">
+                @foreach ($this->question_types as $item)
+                    <div
+                        class="transition-300 group relative flex h-[125px] w-[125px] cursor-pointer justify-center rounded-xl border bg-white hover:border-blue-ui"
+                    >
+                        <x-dynamic-component
+                            :component="'icon-' . $item->icon"
+                            class="relative mb-[15px] mt-[25px] h-[35px] w-[35px] group-hover:text-blue-ui"
+                        />
+                        <p class="absolute top-[60%] text-center text-[13px] font-medium group-hover:text-blue-ui">
+                            {{ $item->title }}
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
 
     @if ($this->deleteModalState)
         <livewire:components.delete-modal
