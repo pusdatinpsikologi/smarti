@@ -37,7 +37,6 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required')]
     public $instructionContent;
 
-    public $isTestExampleActive;
     public $isAddingQuestions = false;
     public $question_type = null;
 
@@ -234,7 +233,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function selectQuestionHandler($code)
     {
-        $test = array_map(function ($item) use ($code) {
+        $this->list_of_question = array_map(function ($item) use ($code) {
             if ($item->code == $code) {
                 $item->isSelected = ! $item->isSelected;
                 $this->question = $item;
@@ -516,7 +515,6 @@ new #[Layout('layouts.app')] class extends Component {
         $this->reset('instructionTitle');
         $this->reset('instructionContent');
         $this->selectedSampleQuestions = [];
-        $this->isTestExampleActive = false;
         $this->isCreateNewInstructions = false;
     }
 }; ?>

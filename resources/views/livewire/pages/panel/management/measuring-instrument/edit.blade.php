@@ -41,8 +41,8 @@ new #[Layout('layouts.app')] class extends Component {
     #[Validate('required')]
     public $instructionContent;
 
-    public $isTestExampleActive;
     public $isAddingQuestions = false;
+    public $question_type = null;
 
     // modal
     public $selectInstructionsModalState = false;
@@ -51,8 +51,10 @@ new #[Layout('layouts.app')] class extends Component {
     public $deleteModalData;
     public $selectQuestionModalState = false;
     public $selectSampleQuestionModalState = false;
+    public $showAllQuestionTypes = false;
     public $selectInstructionsArray;
     public $question;
+    public $question_types;
     public $isCreateNewInstructions;
     public $selectedQuestions;
     public $selectedSampleQuestions;
@@ -102,7 +104,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selectedQuestions = $this->existing_measuring_instruments->questions;
 
-        $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
+        $this->list_of_question =
+            $this->questionType->value !== 'Mixed'
+                ? $this->questionService->getQuestionByCategory($this->questionType)
+                : $this->questionService->getQuestionByCategory();
 
         foreach (array_column($this->selectedQuestions, 'code') as $code) {
             $this->list_of_question = array_map(function ($item) use ($code) {
@@ -159,42 +164,119 @@ new #[Layout('layouts.app')] class extends Component {
                 'title' => __('Skala Likert'),
                 'icon' => 'thumbs-up',
             ],
+            (object) [
+                'key' => 'multi-pick',
+                'title' => __('Multi Pick'),
+                'icon' => 'multi-pick',
+            ],
+            (object) [
+                'key' => 'mixed',
+                'title' => __('Mix Question'),
+                'icon' => 'mix-question',
+            ],
+        ];
+
+        $this->question_types = [
+            (object) [
+                'key' => 'multiple_choice',
+                'title' => __('Pilihan Ganda'),
+                'icon' => 'list-line',
+            ],
+            (object) [
+                'key' => 'multiple_choice_reading',
+                'title' => __('Pilihan Ganda Bacaan'),
+                'icon' => 'list-todo-white',
+            ],
+            (object) [
+                'key' => 'essay',
+                'title' => __('Esai'),
+                'icon' => 'pencil-line',
+            ],
+            (object) [
+                'key' => 'most_least',
+                'title' => __('Most-Least'),
+                'icon' => 'sparkles',
+            ],
+            (object) [
+                'key' => 'likert_scale',
+                'title' => __('Skala Likert'),
+                'icon' => 'thumbs-up',
+            ],
+            (object) [
+                'key' => 'multi-pick',
+                'title' => __('Multi Pick'),
+                'icon' => 'multi-pick',
+            ],
         ];
     }
 
-    public function modalHandler($path)
+    public function showModalQuestion()
+    {
+        if ($this->selectedQuestionType === 'mixed') {
+            $this->showAllQuestionTypes = ! $this->showAllQuestionTypes;
+        } else {
+            $this->modalHandler('selectQuestionModalState');
+        }
+    }
+
+    public function modalHandler($path, $question_type_selected = null)
     {
         $this->$path = ! $this->$path;
+        $this->question_type =
+            $question_type_selected === null
+                ? $this->questionType
+                : $this->getQuestionTypeMapping($question_type_selected);
 
+        if ($this->questionType != null) {
+            if (empty($this->selectedQuestions)) {
+                if ($this->questionType->value !== 'Mixed') {
+                    $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
+                } else {
+                    $all_questions = $this->questionService->getQuestionByCategory();
+                    $this->list_of_question = $all_questions;
+                }
+
+                $this->question = array_values(
+                    array_filter($this->list_of_question, function ($item) {
+                        return $item->type === $this->question_type->value;
+                    }),
+                )[0]; // always retrieve the first question
+            } else {
+                $this->question = array_values(
+                    array_filter($this->list_of_question, function ($item) {
+                        return $item->type === $this->question_type->value;
+                    }),
+                )[0]; // always retrieve the first question
+
+                $this->queryParamQuestion = '';
+                $this->showContentValidationMessage = false;
+                $this->showSampleQuestionValidationMessage = false;
+            }
+        }
+    }
+
+    public function openInstructionModal()
+    {
+        $this->selectInstructionsModalState = true;
         if ($this->questionType != null) {
             $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
                 $this->questionType->value,
             );
 
-            if (empty($this->selectedQuestions)) {
-                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType);
-                $this->question = $this->list_of_question[0]; // always retrieve the first question
-            } else {
-                $this->list_of_question = array_map(function ($item) {
-                    $item->isSelected = false;
-                    return $item;
-                }, $this->list_of_question);
-
-                foreach (array_column($this->selectedQuestions, 'code') as $code) {
-                    $this->list_of_question = array_map(function ($item) use ($code) {
-                        if ($item->code === $code) {
-                            $item->isSelected = true;
-                            $this->question = $item;
-                        }
-                        return $item;
-                    }, $this->list_of_question);
-                }
-            }
-
             $this->queryParamQuestion = '';
             $this->showContentValidationMessage = false;
             $this->showSampleQuestionValidationMessage = false;
         }
+    }
+
+    public function closeInstructionModal()
+    {
+        $this->selectInstructionsModalState = false;
+    }
+
+    public function closeQuestionsModal()
+    {
+        $this->selectQuestionModalState = false;
     }
 
     public function selectQuestionHandler($code)
@@ -252,6 +334,10 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->questionType = QuestionType::LIKERT_SCALE;
                 return 'likert_scale';
                 break;
+            case 'Mixed':
+                $this->questionType = QuestionType::MIXED;
+                return 'mixed';
+                break;
         }
     }
 
@@ -279,6 +365,30 @@ new #[Layout('layouts.app')] class extends Component {
         $this->selectedQuestions = [];
         $this->selectedInstructions = null;
         $this->selectedSampleQuestions = [];
+    }
+
+    public function getQuestionTypeMapping($questionType)
+    {
+        switch ($questionType) {
+            case 'multiple_choice':
+                return QuestionType::MULTIPLE_CHOICE_TEXT;
+                break;
+            case 'multiple_choice_reading':
+                return QuestionType::MULTIPLE_CHOICE_IMAGE;
+                break;
+            case 'essay':
+                return QuestionType::ESSAY;
+                break;
+            case 'most_least':
+                return QuestionType::MOST_LEAST;
+                break;
+            case 'likert_scale':
+                return QuestionType::LIKERT_SCALE;
+                break;
+            case 'multi-pick':
+                return QuestionType::MULTIPICK;
+                break;
+        }
     }
 
     public function displayQuestion($question_id)
@@ -338,7 +448,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->list_of_question = $this->questionService->getQuestionByCategory(
-            $this->questionType,
+            $this->questionType->value === 'Mixed' ? null : $this->questionType->value,
             $this->queryParamQuestion,
         );
     }
@@ -357,7 +467,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->isCreateNewInstructions = ! $this->isCreateNewInstructions;
         }
 
-        $this->modalHandler('selectInstructionsModalState');
+        $this->closeInstructionModal();
     }
 
     public function rules()
@@ -445,7 +555,7 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if (empty($this->selectedSampleQuestions)) {
+        if ($this->questionType->value !== 'Mixed' && empty($this->selectedSampleQuestions)) {
             $this->showSampleQuestionValidationMessage = true;
             return false;
         }
@@ -470,18 +580,17 @@ new #[Layout('layouts.app')] class extends Component {
             $this->instructionTitle,
             $this->instructionContent,
             $this->questionType,
-            $this->selectedSampleQuestions[0]->description,
-            $this->selectedSampleQuestions[0]->choices,
-            $this->selectedSampleQuestions[0]->attachment,
-            $this->selectedSampleQuestions[0]->literature_title,
-            $this->selectedSampleQuestions[0]->literature_content,
+            $this->selectedSampleQuestions === null ? null : $this->selectedSampleQuestions[0]->description,
+            $this->selectedSampleQuestions === null ? null : $this->selectedSampleQuestions[0]->choices,
+            $this->selectedSampleQuestions === null ? null : $this->selectedSampleQuestions[0]->attachment,
+            $this->selectedSampleQuestions === null ? null : $this->selectedSampleQuestions[0]->literature_title,
+            $this->selectedSampleQuestions === null ? null : $this->selectedSampleQuestions[0]->literature_content,
         );
 
         $this->selectedInstructions = $this->measuringInstrumentService->createInstruction($new_instruction);
         $this->reset('instructionTitle');
         $this->reset('instructionContent');
         $this->selectedSampleQuestions = [];
-        $this->isTestExampleActive = false;
         $this->isCreateNewInstructions = false;
     }
 }; ?>
@@ -555,7 +664,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     :disabled="$this->selectedQuestionType === null ? true : false"
                     class="transition-300 flex h-fit w-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                    wire:click="modalHandler('selectInstructionsModalState')"
+                    wire:click="openInstructionModal"
                 >
                     {{ __('Pilih Instruksi') }}
                     <x-icon-chevron-right class="h-4 w-4" />
@@ -733,7 +842,7 @@ new #[Layout('layouts.app')] class extends Component {
             @if ($this->isCreateNewInstructions)
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <p class="mb-[10px] text-lg font-semibold">{{ __('Buat Instruksi Baru') }}</p>
-                    <p class="mb-[10px] text-sm font-semibold">{{ __('Judul Bacaan') }}</p>
+                    <p class="mb-[10px] text-sm font-semibold">{{ __('Judul Instruksi') }}</p>
                     <input
                         type="text"
                         name="multiple_choice_text"
@@ -949,7 +1058,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <x-buttons.primary-button
                     :disabled="$this->selectedQuestionType === null ? true : false"
                     class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
-                    wire:click="modalHandler('selectQuestionModalState')"
+                    wire:click="showModalQuestion"
                 >
                     <x-icon-plus />
                     {{ __('Tambah Soal') }}
@@ -1031,7 +1140,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full justify-end">
                         <button
                             class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-3 text-[15px] text-blue-ui hover:bg-blue-200"
-                            wire:click="modalHandler('selectQuestionModalState')"
+                            wire:click="showModalQuestion"
                         >
                             <x-icon-plus class="h-5 w-5" />
                             {{ __('Tambah Soal') }}
@@ -1055,11 +1164,11 @@ new #[Layout('layouts.app')] class extends Component {
         </button>
     </div>
 
-    {{-- modal instructions --}}
+    {{-- INSTRUCTION MODAL --}}
     @if ($this->selectInstructionsModalState)
         <div
             class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
-            wire:click="modalHandler('selectInstructionsModalState')"
+            wire:click="closeInstructionModal"
         >
             <div
                 @class([
@@ -1280,6 +1389,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
+    {{-- QUESTION LIST MODAL --}}
     @if ($this->selectQuestionModalState)
         <div class="absolute left-0 top-0 z-20 h-screen w-full bg-black/40 p-5">
             <div
@@ -1297,59 +1407,61 @@ new #[Layout('layouts.app')] class extends Component {
                             <livewire:components.search placeholder="{{ __('Cari Kode Soal') }}" />
                         </div>
                         @foreach ($this->list_of_question as $question)
-                            <div
-                                wire:key="{{ $question->id }}"
-                                class="my-[10px] flex h-[75px] w-full cursor-pointer overflow-hidden rounded-xl border shadow-sm"
-                                wire:click="displayQuestion('{{ $question->id }}')"
-                            >
+                            @if ($question->type === $this->question_type->value)
                                 <div
-                                    @class([
-                                        'flex h-full w-[62px] shrink-0 items-center justify-center ',
-                                        'bg-[#D6F2EC]' => $question->isSelected,
-                                        'bg-[#CFDEE9]' => $question->isSelected === false,
-                                    ])
+                                    wire:key="{{ $question->id }}"
+                                    class="my-[10px] flex h-[75px] w-full cursor-pointer overflow-hidden rounded-xl border shadow-sm"
+                                    wire:click="displayQuestion('{{ $question->id }}')"
                                 >
-                                    @if ($question->isSelected)
-                                        <x-icon-check class="h-7 w-7 text-[#000000]" />
-                                    @else
-                                        <x-icon-file-text class="h-7 w-7 text-[#000000]" />
-                                    @endif
-                                </div>
-                                <div
-                                    @class([
-                                        'flex w-full max-w-full flex-col justify-center overflow-hidden px-5 hover:bg-[#F9FFFE]',
-                                        'bg-white' => $question->isSelected == false,
-                                        'bg-[#F9FFFE]' => $question->isSelected,
-                                    ])
-                                >
-                                    <div class="flex gap-x-10">
-                                        <p class="text-xs text-[#6B7280]">
-                                            {{ __('Kode Soal') }}
-                                            <span class="font-bold text-blue-ui">{{ $question->code }}</span>
-                                        </p>
-                                        <p class="text-xs text-[#6B7280]">
-                                            {{ __('Level') }}
-                                            <span
-                                                @class([
-                                                    'font-bold',
-                                                    'text-solid-green' => $question->level === 'Easy',
-                                                    'text-yellow-ui' => $question->level === 'Medium',
-                                                    'text-solid-red' => $question->level === 'Hard',
-                                                ])
-                                            >
-                                                {{ $question->level }}
-                                            </span>
-                                        </p>
-                                    </div>
-                                    <hr class="my-[5px]" />
-
                                     <div
-                                        class="question-desc overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                        @class([
+                                            'flex h-full w-[62px] shrink-0 items-center justify-center ',
+                                            'bg-[#D6F2EC]' => $question->isSelected,
+                                            'bg-[#CFDEE9]' => $question->isSelected === false,
+                                        ])
                                     >
-                                        {!! $question->description !!}
+                                        @if ($question->isSelected)
+                                            <x-icon-check class="h-7 w-7 text-[#000000]" />
+                                        @else
+                                            <x-icon-file-text class="h-7 w-7 text-[#000000]" />
+                                        @endif
+                                    </div>
+                                    <div
+                                        @class([
+                                            'flex w-full max-w-full flex-col justify-center overflow-hidden px-5 hover:bg-[#F9FFFE]',
+                                            'bg-white' => $question->isSelected == false,
+                                            'bg-[#F9FFFE]' => $question->isSelected,
+                                        ])
+                                    >
+                                        <div class="flex gap-x-10">
+                                            <p class="text-xs text-[#6B7280]">
+                                                {{ __('Kode Soal') }}
+                                                <span class="font-bold text-blue-ui">{{ $question->code }}</span>
+                                            </p>
+                                            <p class="text-xs text-[#6B7280]">
+                                                {{ __('Level') }}
+                                                <span
+                                                    @class([
+                                                        'font-bold',
+                                                        'text-solid-green' => $question->level === 'Easy',
+                                                        'text-yellow-ui' => $question->level === 'Medium',
+                                                        'text-solid-red' => $question->level === 'Hard',
+                                                    ])
+                                                >
+                                                    {{ $question->level }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <hr class="my-[5px]" />
+
+                                        <div
+                                            class="question-desc overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
+                                        >
+                                            {!! $question->description !!}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            @endif
                         @endforeach
 
                         @if (empty($this->list_of_question))
@@ -1536,7 +1648,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex h-fit w-full justify-end px-5 py-[15px]">
                     <button
                         class="transition-300 h-fit rounded-lg border border-blue-ui px-3 py-3 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
-                        wire:click="modalHandler('selectQuestionModalState')"
+                        wire:click="closeQuestionsModal"
                     >
                         {{ __('Kembali ke Alat Ukur') }}
                     </button>
@@ -1545,6 +1657,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
     @endif
 
+    {{-- SAMPLE QUESTION MODAL --}}
     @if ($this->selectSampleQuestionModalState)
         <div class="absolute left-0 top-0 h-screen w-full bg-black/40 p-5 backdrop-blur-md">
             <div
@@ -1809,6 +1922,34 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
         </div>
     @endif
+
+    {{-- QUESTION TYPES MODAL --}}
+    <div
+        wire:cloak
+        wire:show="showAllQuestionTypes"
+        wire:click="showModalQuestion"
+        class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
+    >
+        <div class="rouded-xl rounded-xl bg-soft-blue-sky px-[50px] py-10">
+            <p class="font-quicksand text-2xl font-bold">{{ __('Pilih Tipe Soal') }}</p>
+            <div class="mt-[10px] flex w-full gap-x-[10px]">
+                @foreach ($this->question_types as $item)
+                    <div
+                        wire:click="modalHandler('selectQuestionModalState', '{{ $item->key }}')"
+                        class="transition-300 group relative flex h-[125px] w-[125px] cursor-pointer justify-center rounded-xl border bg-white hover:border-blue-ui"
+                    >
+                        <x-dynamic-component
+                            :component="'icon-' . $item->icon"
+                            class="relative mb-[15px] mt-[25px] h-[35px] w-[35px] group-hover:text-blue-ui"
+                        />
+                        <p class="absolute top-[60%] text-center text-[13px] font-medium group-hover:text-blue-ui">
+                            {{ $item->title }}
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
 
     @if ($this->deleteModalState)
         <livewire:components.delete-modal

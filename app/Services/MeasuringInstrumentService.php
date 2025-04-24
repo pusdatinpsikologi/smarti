@@ -112,6 +112,9 @@ class MeasuringInstrumentService
             case 'Skala Likert':
                 $prefix = 'MILS';
                 break;
+            case 'Mixed':
+                $prefix = 'MIMX';
+                break;
             default:
                 $prefix = 'MIMI';
                 break;
