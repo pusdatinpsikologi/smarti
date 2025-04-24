@@ -265,27 +265,29 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function removeSubQuestionInput($index)
     {
+        $last_index = count($this->subquestion_inputs) - 1;
         unset($this->subquestion_inputs[$index]);
         $this->subquestion_inputs = array_values($this->subquestion_inputs);
-        $last_index = array_keys($this->subquestion_inputs);
+
+        if ($index === $last_index) {
+            return;
+        }
 
         foreach ($this->subquestion_inputs as $i => $input) {
-            if (count($last_index) > 0 && $i !== $last_index[0]) {
-                $this->subquestion_inputs[$i]->id = $i;
-                $this->subquestion_inputs[$i]->title = 'Subsoal' . ' ' . $i + 1;
-                $this->subquestion_inputs[$i]->text = '';
-                $this->subquestion_inputs[$i]->mode = '';
-                $this->subquestion_inputs[$i]->show_option_questions = false;
-                $this->subquestion_inputs[$i]->options = [];
-                $this->selected_option_type_child[$i] = (object) [
-                    'id' => '',
-                    'name' => __('Pilih'),
-                ];
-                $this->selected_option_questions[$i] = (object) [
-                    'id' => '',
-                    'name' => __('Pilih'),
-                ];
-            }
+            $this->subquestion_inputs[$i]->id = $i;
+            $this->subquestion_inputs[$i]->title = 'Subsoal' . ' ' . $i + 1;
+            $this->subquestion_inputs[$i]->text = '';
+            $this->subquestion_inputs[$i]->mode = '';
+            $this->subquestion_inputs[$i]->show_option_questions = false;
+            $this->subquestion_inputs[$i]->options = [];
+            $this->selected_option_type_child[$i] = (object) [
+                'id' => '',
+                'name' => __('Pilih'),
+            ];
+            $this->selected_option_questions[$i] = (object) [
+                'id' => '',
+                'name' => __('Pilih'),
+            ];
         }
     }
 
