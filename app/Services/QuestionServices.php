@@ -87,7 +87,9 @@ class QuestionServices
     public function getQuestionByCategory($type = null, $query_params = null): array
     {
         $question_category_query = Question::with(['questionCategories', 'literatures'])
-            ->where('type', $type)
+            ->when($type, function ($query) use ($type) {
+                $query->where('type', $type);
+            })
             ->when($query_params, function ($query) use ($query_params) {
                 $query
                     ->whereLike('code', '%' . $query_params . '%');
@@ -108,6 +110,7 @@ class QuestionServices
                         ? $question->literatures->content
                         : null,
                     'isSelected' => false,
+                    'type' => $question->type,
                 ]
             )
             ->all();

@@ -10,5 +10,5 @@ enum QuestionType: string
     case MOST_LEAST = 'Most-Least';
     case LIKERT_SCALE = 'Skala Likert';
     case MULTIPICK = 'Multi Pick';
-    case MIXED = 'Mix Question';
+    case MIXED = 'Mixed';
 }
