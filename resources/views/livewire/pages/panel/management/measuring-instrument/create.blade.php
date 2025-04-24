@@ -645,22 +645,24 @@ new #[Layout('layouts.app')] class extends Component {
                     @endif
 
                     <div class="flex flex-col gap-2">
-                        <p class="text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
-                        <div class="question-desc">
-                            {!! $selectedInstructions->sample_question_description !!}
+                        @if ($this->questionType->value !== 'Mixed')
+                            <p class="text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
+                            <div class="question-desc">
+                                {!! $selectedInstructions->sample_question_description !!}
 
-                            @if (isset($selectedInstructions->sample_question_attachment))
-                                <div class="question-desc text-[#1F2937]">
-                                    <img
-                                        src="{{ $selectedInstructions->sample_question_attachment }}"
-                                        alt="image"
-                                        class="r h-fit w-72 object-cover"
-                                    />
-                                </div>
-                            @endif
-                        </div>
+                                @if (isset($selectedInstructions->sample_question_attachment))
+                                    <div class="question-desc text-[#1F2937]">
+                                        <img
+                                            src="{{ $selectedInstructions->sample_question_attachment }}"
+                                            alt="image"
+                                            class="r h-fit w-72 object-cover"
+                                        />
+                                    </div>
+                                @endif
+                            </div>
 
-                        <hr class="my-5" />
+                            <hr class="my-5" />
+                        @endif
 
                         @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
                             <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
@@ -787,171 +789,174 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
                     </div>
 
-                    <hr class="my-5" />
+                    @if ($this->questionType->value !== 'Mixed')
+                        <hr class="my-5" />
 
-                    <div class="flex flex-col gap-3">
-                        <div class="flex items-center justify-between">
-                            <p class="text-sm font-medium">{{ __('Contoh Soal') }}</p>
-                            <div class="flex flex-col gap-2">
-                                <x-buttons.primary-button
-                                    type="button"
-                                    wire:click="modalHandler('selectSampleQuestionModalState')"
-                                    class="transition-300 h-fit rounded-lg border border-blue-ui px-3 py-2 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
-                                >
-                                    {{ __('Pilih Contoh Soal') }}
-                                </x-buttons.primary-button>
-                                @if ($this->showSampleQuestionValidationMessage)
-                                    <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
-                                        {{ __('Silahkan isi') }}
-                                    </span>
-                                @endif
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium">{{ __('Contoh Soal') }}</p>
+                                <div class="flex flex-col gap-2">
+                                    <x-buttons.primary-button
+                                        type="button"
+                                        wire:click="modalHandler('selectSampleQuestionModalState')"
+                                        class="transition-300 h-fit rounded-lg border border-blue-ui px-3 py-2 text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
+                                    >
+                                        {{ __('Pilih Contoh Soal') }}
+                                    </x-buttons.primary-button>
+                                    @if ($this->showSampleQuestionValidationMessage)
+                                        <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
+                                            {{ __('Silahkan isi') }}
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
+
+                            @if (! empty($this->selectedSampleQuestions))
+                                <div class="flex flex-col gap-2 rounded-2xl bg-white p-[30px]">
+                                    @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
+                                        <div>
+                                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
+
+                                            <div class="flex flex-col gap-2 text-sm">
+                                                <p class="text-[#1F2937]">
+                                                    <span class="font-medium">{{ __('Judul Paragraf') }}</span>
+                                                    : {{ $this->selectedSampleQuestions[0]->literature_title }}
+                                                </p>
+                                                <p class="text-[#1F2937]">
+                                                    <span class="font-medium">{{ __('Konten Paragraf') }}</span>
+                                                    : {!! $this->selectedSampleQuestions[0]->literature_content !!}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    <div class="flex flex-col gap-2">
+                                        <p class="text-sm font-bold">Detail Soal</p>
+                                        <div class="question-desc">
+                                            {!! $this->selectedSampleQuestions[0]->description !!}
+                                        </div>
+                                        @if ($this->selectedSampleQuestions[0]->attachment !== null)
+                                            <div class="question-desc text-[#1F2937]">
+                                                <img
+                                                    src="{{ $this->selectedSampleQuestions[0]->attachment }}"
+                                                    alt="image"
+                                                    class="r h-fit w-72 object-cover"
+                                                />
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <hr class="my-4" />
+
+                                    <div class="flex flex-col gap-2">
+                                        @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
+                                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
+                                        @endif
+
+                                        @if (empty($this->selectedSampleQuestions[0]->choices->items))
+                                            <div class="flex h-fit w-full gap-2 text-sm">
+                                                <div class="font-bold text-dark-green">
+                                                    @if (is_array($this->selectedSampleQuestions[0]->choices->answer))
+                                                        @foreach ($this->selectedSampleQuestions[0]->choices->answer as $answer)
+                                                            {{ $answer }}
+                                                        @endforeach
+                                                    @endif
+
+                                                    @if (! is_array($this->selectedSampleQuestions[0]->choices->answer))
+                                                        {{ $this->selectedSampleQuestions[0]->choices->answer }}
+                                                    @endif
+                                                </div>
+                                                <div class="my-auto rounded-full bg-smooth-green p-1">
+                                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                </div>
+                                            </div>
+                                        @endif
+
+                                        @if (! empty($this->selectedSampleQuestions[0]->choices->items))
+                                            @if ($this->questionType->value === 'Pilihan Ganda' || $this->questionType->value === 'Pilihan Ganda Bacaan')
+                                                <div
+                                                    @class([
+                                                        'flex flex-wrap gap-3 gap-x-5 text-sm',
+                                                        'flex-col' => $this->selectedSampleQuestions[0]->choices->items[0]->text !== null,
+                                                    ])
+                                                >
+                                                    @foreach ($this->selectedSampleQuestions[0]->choices->items as $item)
+                                                        @if ($item->text !== null)
+                                                            <div class="flex w-full gap-x-2">
+                                                                <div
+                                                                    wire:key="choice-{{ $item->id }}"
+                                                                    @class([
+                                                                        'text-sm',
+                                                                        'font-bold text-dark-green' => $item->checked,
+                                                                    ])
+                                                                >
+                                                                    {{ ucfirst($item->text) }}
+                                                                </div>
+                                                                <div>
+                                                                    @if ($item->checked)
+                                                                        <p class="rounded-full bg-smooth-green p-1">
+                                                                            <x-icon-check
+                                                                                class="h-3 w-3 text-tertiary-green"
+                                                                            />
+                                                                        </p>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($item->text === null)
+                                                            <div class="flex flex-col gap-y-2">
+                                                                <div
+                                                                    wire:key="{{ $item->id }}"
+                                                                    class="{{ $item->checked ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                                                >
+                                                                    <img
+                                                                        src="{{ $item->image_url }}"
+                                                                        alt="image"
+                                                                        class="h-14 w-14 rounded-lg object-cover"
+                                                                    />
+                                                                </div>
+
+                                                                <div class="m-auto">
+                                                                    @if ($item->checked)
+                                                                        <p
+                                                                            class="h-fit w-fit rounded-full bg-smooth-green p-1"
+                                                                        >
+                                                                            <x-icon-check
+                                                                                class="h-5 w-5 text-tertiary-green"
+                                                                            />
+                                                                        </p>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                </div>
+                                            @endif
+
+                                            @if ($this->questionType->value === 'Most-Least' || $this->questionType->value === 'Skala Likert')
+                                                <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
+                                                    <p class="text-[15px] font-bold">Item</p>
+
+                                                    @foreach ($this->selectedSampleQuestions[0]->choices->items as $item)
+                                                        <div
+                                                            wire:key="{{ $item->id }}"
+                                                            class="rounded-xl border border-slight-grey px-5 py-[13px]"
+                                                        >
+                                                            <p>{{ $item->text }}</p>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
                         </div>
 
-                        @if (! empty($this->selectedSampleQuestions))
-                            <div class="flex flex-col gap-2 rounded-2xl bg-white p-[30px]">
-                                @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
-                                    <div>
-                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
+                        <hr class="mt-5" />
+                    @endif
 
-                                        <div class="flex flex-col gap-2 text-sm">
-                                            <p class="text-[#1F2937]">
-                                                <span class="font-medium">{{ __('Judul Paragraf') }}</span>
-                                                : {{ $this->selectedSampleQuestions[0]->literature_title }}
-                                            </p>
-                                            <p class="text-[#1F2937]">
-                                                <span class="font-medium">{{ __('Konten Paragraf') }}</span>
-                                                : {!! $this->selectedSampleQuestions[0]->literature_content !!}
-                                            </p>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <div class="flex flex-col gap-2">
-                                    <p class="text-sm font-bold">Detail Soal</p>
-                                    <div class="question-desc">
-                                        {!! $this->selectedSampleQuestions[0]->description !!}
-                                    </div>
-                                    @if ($this->selectedSampleQuestions[0]->attachment !== null)
-                                        <div class="question-desc text-[#1F2937]">
-                                            <img
-                                                src="{{ $this->selectedSampleQuestions[0]->attachment }}"
-                                                alt="image"
-                                                class="r h-fit w-72 object-cover"
-                                            />
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <hr class="my-4" />
-
-                                <div class="flex flex-col gap-2">
-                                    @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
-                                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
-                                    @endif
-
-                                    @if (empty($this->selectedSampleQuestions[0]->choices->items))
-                                        <div class="flex h-fit w-full gap-2 text-sm">
-                                            <div class="font-bold text-dark-green">
-                                                @if (is_array($this->selectedSampleQuestions[0]->choices->answer))
-                                                    @foreach ($this->selectedSampleQuestions[0]->choices->answer as $answer)
-                                                        {{ $answer }}
-                                                    @endforeach
-                                                @endif
-
-                                                @if (! is_array($this->selectedSampleQuestions[0]->choices->answer))
-                                                    {{ $this->selectedSampleQuestions[0]->choices->answer }}
-                                                @endif
-                                            </div>
-                                            <div class="my-auto rounded-full bg-smooth-green p-1">
-                                                <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    @if (! empty($this->selectedSampleQuestions[0]->choices->items))
-                                        @if ($this->questionType->value === 'Pilihan Ganda' || $this->questionType->value === 'Pilihan Ganda Bacaan')
-                                            <div
-                                                @class([
-                                                    'flex flex-wrap gap-3 gap-x-5 text-sm',
-                                                    'flex-col' => $this->selectedSampleQuestions[0]->choices->items[0]->text !== null,
-                                                ])
-                                            >
-                                                @foreach ($this->selectedSampleQuestions[0]->choices->items as $item)
-                                                    @if ($item->text !== null)
-                                                        <div class="flex w-full gap-x-2">
-                                                            <div
-                                                                wire:key="choice-{{ $item->id }}"
-                                                                @class([
-                                                                    'text-sm',
-                                                                    'font-bold text-dark-green' => $item->checked,
-                                                                ])
-                                                            >
-                                                                {{ ucfirst($item->text) }}
-                                                            </div>
-                                                            <div>
-                                                                @if ($item->checked)
-                                                                    <p class="rounded-full bg-smooth-green p-1">
-                                                                        <x-icon-check
-                                                                            class="h-3 w-3 text-tertiary-green"
-                                                                        />
-                                                                    </p>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    @endif
-
-                                                    @if ($item->text === null)
-                                                        <div class="flex flex-col gap-y-2">
-                                                            <div
-                                                                wire:key="{{ $item->id }}"
-                                                                class="{{ $item->checked ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
-                                                            >
-                                                                <img
-                                                                    src="{{ $item->image_url }}"
-                                                                    alt="image"
-                                                                    class="h-14 w-14 rounded-lg object-cover"
-                                                                />
-                                                            </div>
-
-                                                            <div class="m-auto">
-                                                                @if ($item->checked)
-                                                                    <p
-                                                                        class="h-fit w-fit rounded-full bg-smooth-green p-1"
-                                                                    >
-                                                                        <x-icon-check
-                                                                            class="h-5 w-5 text-tertiary-green"
-                                                                        />
-                                                                    </p>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    @endif
-                                                @endforeach
-                                            </div>
-                                        @endif
-
-                                        @if ($this->questionType->value === 'Most-Least' || $this->questionType->value === 'Skala Likert')
-                                            <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
-                                                <p class="text-[15px] font-bold">Item</p>
-
-                                                @foreach ($this->selectedSampleQuestions[0]->choices->items as $item)
-                                                    <div
-                                                        wire:key="{{ $item->id }}"
-                                                        class="rounded-xl border border-slight-grey px-5 py-[13px]"
-                                                    >
-                                                        <p>{{ $item->text }}</p>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-
-                    <hr class="mt-5" />
                     <x-buttons.primary-button
                         type="button"
                         wire:click="saveInstruction"
