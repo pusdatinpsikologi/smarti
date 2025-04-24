@@ -326,7 +326,6 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ($name === 'Pilihan Tunggal') {
-            // dd($this->subquestion_inputs);
             $this->subquestion_inputs[$index]->options = [
                 (object) [
                     'id' => 0,
