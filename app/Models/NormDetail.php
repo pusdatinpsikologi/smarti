@@ -17,8 +17,8 @@ class NormDetail extends Model
     }
 
     protected $fillable = [
-        'minimum_range',
-        'maximum_range',
+        'minimum_score',
+        'maximum_score',
         'category',
         'interpretation',
     ];
