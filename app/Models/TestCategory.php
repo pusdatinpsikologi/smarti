@@ -31,4 +31,9 @@ class TestCategory extends Model
     {
         return $this->hasMany(Test::class);
     }
+
+    public function norms(): HasMany
+    {
+        return $this->hasMany(Norm::class);
+    }
 }

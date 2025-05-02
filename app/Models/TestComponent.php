@@ -31,4 +31,9 @@ class TestComponent extends Model
     {
         return $this->hasMany(Subtest::class, 'subtest_id');
     }
+
+    public function norms(): HasMany
+    {
+        return $this->hasMany(Norm::class);
+    }
 }
