@@ -118,6 +118,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $showTestCategoryValidationMessage = false;
     public $showTestComponentValidationMessage = false;
 
+    public $all_selected_subtests = [];
+
     public function boot(
         TestService $testService,
         TestCategoryService $testCategoryService,
@@ -834,8 +836,34 @@ new #[Layout('layouts.app')] class extends Component {
         $this->showTestComponentValidationMessage = false;
     }
 
+    public function activateInformedConsent()
+    {
+        if (empty($this->list_of_component)) {
+            return true;
+        }
+
+        $null_subtest = array_find($this->list_of_component, function ($item) {
+            return $item->subtest === null;
+        });
+
+        if ($null_subtest) {
+            return true;
+        }
+
+        $this->all_selected_subtests = array_map(function ($subtest) {
+            return (object) [
+                'id' => $subtest->id,
+                'name' => $subtest->name,
+                'type' => 'subtest-option',
+            ];
+        }, $this->list_of_component);
+
+        return false;
+    }
+
     public function save()
     {
+        dd($this->list_of_component);
         $all_input_valid = $this->checkIfAllInputValid();
         if ($all_input_valid === false) {
             return;
@@ -1274,7 +1302,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex items-center">
                 <x-buttons.primary-button
                     type="button"
-                    disabled="{{ $this->selected_test_category->id === '' }}"
+                    disabled="{{ $this->activateInformedConsent() }}"
                     wire:click="showInformedSubtestModal"
                     class="transition-300 w-full rounded-lg bg-gray-100 px-3 py-3 text-[15px] text-secondary-gray hover:bg-gray-200"
                 >
@@ -2255,7 +2283,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </p>
                     @if (! empty($this->list_of_component))
                         <livewire:components.selectbox
-                            :data_source="$list_of_component"
+                            :data_source="$all_selected_subtests"
                             :selected_option="$selected_subtest->name"
                         />
                     @endif
@@ -2281,7 +2309,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="w-full flex-1 rounded-lg border border-gray-300 text-sm font-medium text-gray-600"
                             />
 
-                            @if ($this->list_of_component)
+                            @if ($this->all_selected_subtests)
                                 <div class="flex-1">
                                     <div x-data="{ isSelectBoxOpen: false }">
                                         <div
@@ -2295,7 +2323,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 class="medium-scrollbar absolute left-0 top-[45px] z-40 flex max-h-[250px] min-h-fit w-full cursor-pointer flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
                                                 x-show="isSelectBoxOpen"
                                             >
-                                                @foreach ($this->list_of_component as $item)
+                                                @foreach ($this->all_selected_subtests as $item)
                                                     <li
                                                         class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
                                                         wire:click="selectDynamicSubtest('{{ $index }}', '{{ $item->name }}', '{{ $item->type }}')"
