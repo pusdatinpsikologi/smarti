@@ -86,153 +86,155 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="my-[30px]" />
 
     <div class="flex flex-col gap-y-4">
-        <x-cards.project-group-card title="{{ __('Instruksi Pengerjaan') }}">
-            <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
-                <p class="text-lg font-semibold">{{ $this->measuringInstrument->instruction_title }}</p>
+        @if ($this->measuringInstrument->instruction_id !== null)
+            <x-cards.project-group-card title="{{ __('Instruksi Pengerjaan') }}">
+                <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
+                    <p class="text-lg font-semibold">{{ $this->measuringInstrument->instruction_title }}</p>
 
-                <div class="mt-5">
-                    <p class="mb-5 text-[15px] font-bold">{{ __('Detail Instruksi') }}</p>
-                    <ul class="list-decimal text-sm text-[#1F2937]">
-                        {!! $this->measuringInstrument->instruction_description !!}
-                    </ul>
-                </div>
+                    <div class="mt-5">
+                        <p class="mb-5 text-[15px] font-bold">{{ __('Detail Instruksi') }}</p>
+                        <ul class="list-decimal text-sm text-[#1F2937]">
+                            {!! $this->measuringInstrument->instruction_description !!}
+                        </ul>
+                    </div>
 
-                @if ($this->measuringInstrument->sample_question_literature_title !== null && $this->measuringInstrument->sample_question_literature_content !== null)
+                    @if ($this->measuringInstrument->sample_question_literature_title !== null && $this->measuringInstrument->sample_question_literature_content !== null)
+                        <hr class="my-5" />
+
+                        <div>
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
+
+                            <div class="flex flex-col gap-2 text-sm">
+                                <p class="text-[#1F2937]">
+                                    <span class="font-medium">{{ __('Judul Paragraf') }}</span>
+                                    : {{ $this->measuringInstrument->sample_question_literature_title }}
+                                </p>
+                                <p class="text-[#1F2937]">
+                                    <span class="font-medium">{{ __('Konten Paragraf') }}</span>
+                                    : {!! $this->measuringInstrument->sample_question_literature_content !!}
+                                </p>
+                            </div>
+                        </div>
+                    @endif
+
+                    <hr class="my-5" />
+
+                    <div class="question-desc">
+                        <p class="mb-5 text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
+                        {!! $this->measuringInstrument->sample_question_description !!}
+
+                        @if (isset($this->measuringInstrument->sample_question_attachment))
+                            <div class="question-desc text-[#1F2937]">
+                                <img
+                                    src="{{ $this->measuringInstrument->sample_question_attachment }}"
+                                    alt="image"
+                                    class="r h-fit w-72 object-cover"
+                                />
+                            </div>
+                        @endif
+                    </div>
+
                     <hr class="my-5" />
 
                     <div>
-                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
-
-                        <div class="flex flex-col gap-2 text-sm">
-                            <p class="text-[#1F2937]">
-                                <span class="font-medium">{{ __('Judul Paragraf') }}</span>
-                                : {{ $this->measuringInstrument->sample_question_literature_title }}
-                            </p>
-                            <p class="text-[#1F2937]">
-                                <span class="font-medium">{{ __('Konten Paragraf') }}</span>
-                                : {!! $this->measuringInstrument->sample_question_literature_content !!}
-                            </p>
-                        </div>
-                    </div>
-                @endif
-
-                <hr class="my-5" />
-
-                <div class="question-desc">
-                    <p class="mb-5 text-[15px] font-bold">{{ __('Contoh Soal') }}</p>
-                    {!! $this->measuringInstrument->sample_question_description !!}
-
-                    @if (isset($this->measuringInstrument->sample_question_attachment))
-                        <div class="question-desc text-[#1F2937]">
-                            <img
-                                src="{{ $this->measuringInstrument->sample_question_attachment }}"
-                                alt="image"
-                                class="r h-fit w-72 object-cover"
-                            />
-                        </div>
-                    @endif
-                </div>
-
-                <hr class="my-5" />
-
-                <div>
-                    @if (! str_contains($this->measuringInstrument->type->value, 'Most-Least') && ! str_contains($this->measuringInstrument->type->value, 'Skala Likert'))
-                        <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
-                    @endif
-
-                    @if ($this->measuringInstrument->sample_question_choices !== null)
-                        @if ($this->measuringInstrument->type->value === 'Pilihan Ganda' || $this->measuringInstrument->type->value === 'Pilihan Ganda Bacaan')
-                            <div
-                                @class([
-                                    'flex flex-wrap gap-3 gap-x-5 text-sm',
-                                    'flex-col' => $this->measuringInstrument->sample_question_choices['items'][0]['text'] !== null,
-                                ])
-                            >
-                                @foreach ($this->measuringInstrument->sample_question_choices['items'] as $item)
-                                    @if ($item['text'] !== null)
-                                        <div class="flex w-full gap-x-2">
-                                            <div
-                                                wire:key="choice-{{ $item['id'] }}"
-                                                @class([
-                                                    'text-sm',
-                                                    'font-bold text-dark-green' => $item['checked'],
-                                                ])
-                                            >
-                                                {{ ucfirst($item['text']) }}
-                                            </div>
-                                            <div>
-                                                @if ($item['checked'])
-                                                    <p class="rounded-full bg-smooth-green p-1">
-                                                        <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                                    </p>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    @if ($item['text'] === null)
-                                        <div class="flex flex-col gap-y-2">
-                                            <div
-                                                wire:key="{{ $item['id'] }}"
-                                                class="{{ $item['checked'] ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
-                                            >
-                                                <img
-                                                    src="{{ $item['image_url'] }}"
-                                                    alt="image"
-                                                    class="h-14 w-14 rounded-lg object-cover"
-                                                />
-                                            </div>
-
-                                            <div class="m-auto">
-                                                @if ($item['checked'])
-                                                    <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
-                                                        <x-icon-check class="h-5 w-5 text-tertiary-green" />
-                                                    </p>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endif
-                                @endforeach
-                            </div>
+                        @if (! str_contains($this->measuringInstrument->type, 'Most-Least') && ! str_contains($this->measuringInstrument->type, 'Skala Likert'))
+                            <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
-                        @if ($this->measuringInstrument->type->value === 'Essay')
-                            <div class="flex h-fit w-full gap-2">
-                                <div class="text-sm font-bold text-dark-green">
-                                    @if (is_array($this->measuringInstrument->sample_question_choices['answer']))
-                                        @foreach ($this->measuringInstrument->sample_question_choices['answer'] as $answer)
-                                            {{ $answer }}
-                                        @endforeach
-                                    @endif
+                        @if ($this->measuringInstrument->sample_question_choices !== null)
+                            @if ($this->measuringInstrument->type === 'Pilihan Ganda' || $this->measuringInstrument->type === 'Pilihan Ganda Bacaan')
+                                <div
+                                    @class([
+                                        'flex flex-wrap gap-3 gap-x-5 text-sm',
+                                        'flex-col' => $this->measuringInstrument->sample_question_choices['items'][0]['text'] !== null,
+                                    ])
+                                >
+                                    @foreach ($this->measuringInstrument->sample_question_choices['items'] as $item)
+                                        @if ($item['text'] !== null)
+                                            <div class="flex w-full gap-x-2">
+                                                <div
+                                                    wire:key="choice-{{ $item['id'] }}"
+                                                    @class([
+                                                        'text-sm',
+                                                        'font-bold text-dark-green' => $item['checked'],
+                                                    ])
+                                                >
+                                                    {{ ucfirst($item['text']) }}
+                                                </div>
+                                                <div>
+                                                    @if ($item['checked'])
+                                                        <p class="rounded-full bg-smooth-green p-1">
+                                                            <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                                        </p>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
 
-                                    @if (! is_array($this->measuringInstrument->sample_question_choices['answer']))
-                                        {{ $this->measuringInstrument->sample_question_choices['answer'] }}
-                                    @endif
+                                        @if ($item['text'] === null)
+                                            <div class="flex flex-col gap-y-2">
+                                                <div
+                                                    wire:key="{{ $item['id'] }}"
+                                                    class="{{ $item['checked'] ? 'border-dark-green bg-smooth-green' : 'border-blue-ui ' }} rounded-lg border p-4"
+                                                >
+                                                    <img
+                                                        src="{{ $item['image_url'] }}"
+                                                        alt="image"
+                                                        class="h-14 w-14 rounded-lg object-cover"
+                                                    />
+                                                </div>
+
+                                                <div class="m-auto">
+                                                    @if ($item['checked'])
+                                                        <p class="h-fit w-fit rounded-full bg-smooth-green p-1">
+                                                            <x-icon-check class="h-5 w-5 text-tertiary-green" />
+                                                        </p>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
+                                    @endforeach
                                 </div>
-                                <div class="my-auto rounded-full bg-smooth-green p-1">
-                                    <x-icon-check class="h-3 w-3 text-tertiary-green" />
-                                </div>
-                            </div>
-                        @endif
+                            @endif
 
-                        @if ($this->measuringInstrument->type->value === 'Most-Least' || $this->measuringInstrument->type->value === 'Skala Likert')
-                            <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
-                                <p class="text-[15px] font-bold">Item</p>
+                            @if ($this->measuringInstrument->type === 'Essay')
+                                <div class="flex h-fit w-full gap-2">
+                                    <div class="text-sm font-bold text-dark-green">
+                                        @if (is_array($this->measuringInstrument->sample_question_choices['answer']))
+                                            @foreach ($this->measuringInstrument->sample_question_choices['answer'] as $answer)
+                                                {{ $answer }}
+                                            @endforeach
+                                        @endif
 
-                                @foreach ($this->measuringInstrument->sample_question_choices['items'] as $item)
-                                    <div
-                                        wire:key="{{ $item['id'] }}"
-                                        class="rounded-xl border border-slight-grey px-5 py-[13px]"
-                                    >
-                                        <p>{{ $item['text'] }}</p>
+                                        @if (! is_array($this->measuringInstrument->sample_question_choices['answer']))
+                                            {{ $this->measuringInstrument->sample_question_choices['answer'] }}
+                                        @endif
                                     </div>
-                                @endforeach
-                            </div>
+                                    <div class="my-auto rounded-full bg-smooth-green p-1">
+                                        <x-icon-check class="h-3 w-3 text-tertiary-green" />
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if ($this->measuringInstrument->type === 'Most-Least' || $this->measuringInstrument->type === 'Skala Likert')
+                                <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
+                                    <p class="text-[15px] font-bold">Item</p>
+
+                                    @foreach ($this->measuringInstrument->sample_question_choices['items'] as $item)
+                                        <div
+                                            wire:key="{{ $item['id'] }}"
+                                            class="rounded-xl border border-slight-grey px-5 py-[13px]"
+                                        >
+                                            <p>{{ $item['text'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
                         @endif
-                    @endif
+                    </div>
                 </div>
-            </div>
-        </x-cards.project-group-card>
+            </x-cards.project-group-card>
+        @endif
 
         <x-cards.project-group-card
             :classNames="['card' => 'flex flex-col items-center justify-center', 'container' => 'mt-[30px]']"

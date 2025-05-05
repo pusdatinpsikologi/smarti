@@ -62,7 +62,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $queryParamQuestion;
 
     public $showQuestionTypeValidationMessage = false;
-    public $showInstructionValidationMessage = false;
     public $showQuestionsValidationMessage = false;
 
     public function boot(
@@ -415,11 +414,6 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->selectedInstructions === null) {
-            $this->showInstructionValidationMessage = true;
-            return false;
-        }
-
         if ($this->selectedQuestions === null || empty($this->selectedQuestions)) {
             $this->showQuestionsValidationMessage = true;
             return false;
@@ -437,11 +431,11 @@ new #[Layout('layouts.app')] class extends Component {
             return $item->id;
         }, $this->selectedQuestions);
 
-        if ($this->selectedInstructions && $this->selectedQuestions) {
+        if ($this->selectedQuestions) {
             $newMeasuringInstrument = new CreateMeasuringInstrument(
                 $this->questionType->value,
                 $this->measuringInstrumentName,
-                $this->selectedInstructions->id,
+                $this->selectedInstructions === null ? null : $this->selectedInstructions->id,
                 array_values($this->selectedQuestionIds),
             );
 
@@ -600,12 +594,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             </div>
 
-            @if ($this->showInstructionValidationMessage && empty($this->selectedInstructions))
-                <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
-                    {{ __('Silahkan isi') }}
-                </span>
-            @endif
-
             @if (! is_null($selectedInstructions))
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <div class="flex w-full justify-between">
@@ -752,7 +740,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item['id'] }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item['text'] }}</p>
+                                            <p>{!! $item['text'] !!}</p>
                                         </div>
                                     @endforeach
                                 </div>
@@ -943,7 +931,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                             wire:key="{{ $item->id }}"
                                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                                         >
-                                                            <p>{{ $item->text }}</p>
+                                                            <p>{!! $item->text !!}</p>
                                                         </div>
                                                     @endforeach
                                                 </div>
@@ -1287,7 +1275,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                         wire:key="{{ $item['id'] }}"
                                                         class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                                     >
-                                                        <p>{{ $item['text'] }}</p>
+                                                        <p>{!! $item['text'] !!}</p>
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -1549,7 +1537,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item->id }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item->text }}</p>
+                                            <p>{!! $item->text !!}</p>
                                         </div>
                                     @endforeach
                                 </div>
@@ -1815,7 +1803,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item->id }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item->text }}</p>
+                                            <p>{!! $item->text !!}</p>
                                         </div>
                                     @endforeach
                                 </div>

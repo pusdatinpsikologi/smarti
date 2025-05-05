@@ -11,8 +11,7 @@ class CreateMeasuringInstrument
     public function __construct(
         public string $questionType,
         public string $name,
-        public string $questionCategoryId,
+        public ?string $questionCategoryId = null,
         public array $questionsId
-    ) {
-    }
+    ) {}
 }

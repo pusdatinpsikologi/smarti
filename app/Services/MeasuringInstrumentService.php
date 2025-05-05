@@ -64,18 +64,18 @@ class MeasuringInstrumentService
             'id' => $measuring_instrument_query->app_id,
             'code' => $measuring_instrument_query->code,
             'name' => $measuring_instrument_query->name,
-            'type' => $measuring_instrument_query->questionCategories->type,
-            'instruction_id' => $measuring_instrument_query->questionCategories->app_id,
-            'instruction_title' => $measuring_instrument_query->questionCategories->instruction_title,
-            'instruction_description' => $measuring_instrument_query->questionCategories->instruction_description,
+            'type' => $measuring_instrument_query->questionCategories === null ? $measuring_instrument_query->type : $measuring_instrument_query->questionCategories->type->value,
+            'instruction_id' => $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->app_id,
+            'instruction_title' => $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->instruction_title,
+            'instruction_description' => $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->instruction_description,
             'sample_question_description' =>
-            $measuring_instrument_query->questionCategories->sample_question_description,
-            'sample_question_choices' => $measuring_instrument_query->questionCategories->sample_question_choices,
-            'sample_question_attachment' => $measuring_instrument_query->questionCategories->sample_question_attachment,
+            $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->sample_question_description,
+            'sample_question_choices' => $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->sample_question_choices,
+            'sample_question_attachment' => $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->sample_question_attachment,
             'sample_question_literature_title' =>
-            $measuring_instrument_query->questionCategories->sample_question_literature_title,
+            $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->sample_question_literature_title,
             'sample_question_literature_content' =>
-            $measuring_instrument_query->questionCategories->sample_question_literature_content,
+            $measuring_instrument_query->questionCategories === null ? null : $measuring_instrument_query->questionCategories->sample_question_literature_content,
             'questions' => collect($measuring_instrument_query->questions)
                 ->transform(
                     fn($question) => (object) [
@@ -143,14 +143,17 @@ class MeasuringInstrumentService
             'created_by' => Auth::user()->name,
         ]);
 
-        $questionCategoryId = QuestionCategory::whereCuid($formData->questionCategoryId)->first()->id;
+        $questionCategoryId = null;
+        if ($formData->questionCategoryId !== null) {
+            $questionCategoryId = QuestionCategory::whereCuid($formData->questionCategoryId)->first()->id;
+        }
 
         $questionIds = [];
         foreach ($formData->questionsId as $id) {
             $question = Question::whereCuid($id)->first();
             $questionIds[] = $question->id;
 
-            if ($question->question_category_id === null) {
+            if ($question->question_category_id === null && $questionCategoryId !== null) {
                 $question->questionCategories()->associate($questionCategoryId);
                 $question->save();
             }
@@ -169,20 +172,23 @@ class MeasuringInstrumentService
         $selected_measuring_instrument->name = $formData->name;
         $selected_measuring_instrument->updated_by = Auth::user()->email;
 
-        $question_categories = QuestionCategory::whereCuid($formData->questionCategoryId)->first();
+        $question_categories = null;
+        if ($formData->questionCategoryId !== null) {
+            $question_categories = QuestionCategory::whereCuid($formData->questionCategoryId)->first();
+        }
 
         $questionIds = [];
         foreach ($formData->questionsId as $id) {
             $question = Question::whereCuid($id)->first();
             $questionIds[] = $question->id;
 
-            if ($question->question_category_id === null) {
+            if ($question->question_category_id === null && $question_categories !== null) {
                 $question->questionCategories()->associate($question_categories->id);
                 $question->save();
             }
         }
 
-        $selected_measuring_instrument->question_category_id = $question_categories->id;
+        $selected_measuring_instrument->question_category_id = $question_categories === null ? null : $question_categories->id;
         $selected_measuring_instrument->save();
         $selected_measuring_instrument->questions()->sync($questionIds);
 

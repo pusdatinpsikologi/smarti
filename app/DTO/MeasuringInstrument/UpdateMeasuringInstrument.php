@@ -11,7 +11,7 @@ class UpdateMeasuringInstrument
         public string $measuringInstrumentId,
         public string $questionType,
         public string $name,
-        public string $questionCategoryId,
+        public ?string $questionCategoryId = null,
         public array $questionsId
     ) {}
 }

@@ -66,7 +66,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $queryParamQuestion;
 
     public $showQuestionTypeValidationMessage = false;
-    public $showInstructionValidationMessage = false;
     public $showQuestionsValidationMessage = false;
 
     public function boot(
@@ -84,9 +83,9 @@ new #[Layout('layouts.app')] class extends Component {
         $this->existing_measuring_instruments = $this->measuringInstrumentService->getMeasuringInstrumentDetail($id);
 
         $this->measuringInstrumentName = $this->existing_measuring_instruments->name;
-        $this->selectedQuestionType = $this->getQuestionType($this->existing_measuring_instruments->type->value);
+        $this->selectedQuestionType = $this->getQuestionType($this->existing_measuring_instruments->type);
         $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
-            $this->existing_measuring_instruments->type->value,
+            $this->existing_measuring_instruments->type,
         );
 
         $this->selectedInstructions = (object) [
@@ -486,11 +485,6 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->selectedInstructions === null) {
-            $this->showInstructionValidationMessage = true;
-            return false;
-        }
-
         if ($this->selectedQuestions === null || empty($this->selectedQuestions)) {
             $this->showQuestionsValidationMessage = true;
             return false;
@@ -508,12 +502,12 @@ new #[Layout('layouts.app')] class extends Component {
             return $item->id;
         }, $this->selectedQuestions);
 
-        if ($this->selectedInstructions && $this->selectedQuestions) {
+        if ($this->selectedQuestions) {
             $existingMeasuringInstrument = new UpdateMeasuringInstrument(
                 $this->measuringInstrumentId,
                 $this->questionType->value,
                 $this->measuringInstrumentName,
-                $this->selectedInstructions->id,
+                $this->selectedInstructions === null ? null : $this->selectedInstructions->id,
                 array_values($this->selectedQuestionIds),
             );
 
@@ -679,13 +673,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </x-buttons.primary-button>
             </div>
 
-            @if ($this->showInstructionValidationMessage && empty($this->selectedInstructions))
-                <span class="error space-y-1 text-sm text-red-600 dark:text-red-400">
-                    {{ __('Silahkan isi') }}
-                </span>
-            @endif
-
-            @if (! is_null($selectedInstructions))
+            @if (! is_null($selectedInstructions) && $selectedInstructions->id !== null)
                 <div class="mt-[15px] rounded-lg bg-[#F7FBFF] p-[30px]">
                     <div class="flex w-full justify-between">
                         <p class="text-lg font-semibold">{{ $selectedInstructions->title }}</p>
@@ -831,7 +819,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item['id'] }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item['text'] }}</p>
+                                            <p>{!! $item['text'] !!}</p>
                                         </div>
                                     @endforeach
                                 </div>
@@ -1022,7 +1010,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                             wire:key="{{ $item->id }}"
                                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                                         >
-                                                            <p>{{ $item->text }}</p>
+                                                            <p>{!! $item->text !!}</p>
                                                         </div>
                                                     @endforeach
                                                 </div>
@@ -1365,7 +1353,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                         wire:key="{{ $item['id'] }}"
                                                         class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                                     >
-                                                        <p>{{ $item['text'] }}</p>
+                                                        <p>{!! $item['text'] !!}</p>
                                                     </div>
                                                 @endforeach
                                             </div>
@@ -1626,7 +1614,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item->id }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item->text }}</p>
+                                            <p>{!! $item->text !!}</p>
                                         </div>
                                     @endforeach
                                 </div>
@@ -1892,7 +1880,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             wire:key="{{ $item->id }}"
                                             class="rounded-xl border border-slight-grey px-5 py-[13px]"
                                         >
-                                            <p>{{ $item->text }}</p>
+                                            <p>{!! $item->text !!}</p>
                                         </div>
                                     @endforeach
                                 </div>
