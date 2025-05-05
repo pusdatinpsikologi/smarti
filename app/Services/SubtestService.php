@@ -76,12 +76,12 @@ class SubtestService
                                 'id' => $measuringInstrument->app_id,
                                 'code' => $measuringInstrument->code,
                                 'name' => $measuringInstrument->name . ' ' . '(' . $measuringInstrument->code . ')',
-                                'question_category' => $measuringInstrument->questionCategories->type->value,
+                                'question_category' => $measuringInstrument->questionCategories === null ? $measuringInstrument->type : $measuringInstrument->questionCategories->type->value,
                                 'total_questions' => $measuringInstrument->questions->count(),
                                 'total_easy_questions' => $measuringInstrument->questions->where('level', 'Easy')->count(),
                                 'total_medium_questions' => $measuringInstrument->questions->where('level', 'Medium')->count(),
                                 'total_hard_questions' => $measuringInstrument->questions->where('level', 'Hard')->count(),
-                                'type' => $measuringInstrument->questionCategories->type->value,
+                                'type' => $measuringInstrument->questionCategories === null ? $measuringInstrument->type : $measuringInstrument->questionCategories->type->value,
                             ]
                         )
                         ->all(),

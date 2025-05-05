@@ -232,7 +232,7 @@ class MeasuringInstrumentService
             return (object) [
                 'id' => $measuring_instrument->app_id,
                 'name' => $measuring_instrument->name . ' ' . '(' . $measuring_instrument->code . ')',
-                'question_category' => $measuring_instrument->questionCategories->type->value,
+                'question_category' => $measuring_instrument->questionCategories === null ? $measuring_instrument->type : $measuring_instrument->questionCategories->type->value,
                 'total_questions' => $measuring_instrument->questions->count(),
                 'total_easy_questions' => $measuring_instrument->questions->where('level', 'Easy')->count(),
                 'total_medium_questions' => $measuring_instrument->questions->where('level', 'Medium')->count(),
