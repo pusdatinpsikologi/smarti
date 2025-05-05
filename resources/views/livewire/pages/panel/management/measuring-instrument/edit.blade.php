@@ -227,30 +227,43 @@ new #[Layout('layouts.app')] class extends Component {
                 : $this->getQuestionTypeMapping($question_type_selected);
 
         if ($this->questionType != null) {
-            if (empty($this->selectedQuestions)) {
-                if ($this->questionType->value !== 'Mixed') {
-                    $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
-                } else {
-                    $all_questions = $this->questionService->getQuestionByCategory();
-                    $this->list_of_question = $all_questions;
+            if ($this->questionType->value !== 'Mixed') {
+                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
+                if (! empty($this->selectedQuestions)) {
+                    $this->list_of_question = array_map(function ($item) {
+                        foreach ($this->selectedQuestions as $selected_question) {
+                            if ($item->id === $selected_question->id) {
+                                $item->isSelected = ! $item->isSelected;
+                            }
+                        }
+                        return $item;
+                    }, $this->list_of_question);
                 }
-
-                $this->question = array_values(
-                    array_filter($this->list_of_question, function ($item) {
-                        return $item->type === $this->question_type->value;
-                    }),
-                )[0]; // always retrieve the first question
-            } else {
-                $this->question = array_values(
-                    array_filter($this->list_of_question, function ($item) {
-                        return $item->type === $this->question_type->value;
-                    }),
-                )[0]; // always retrieve the first question
-
-                $this->queryParamQuestion = '';
-                $this->showContentValidationMessage = false;
-                $this->showSampleQuestionValidationMessage = false;
             }
+
+            if ($this->questionType->value === 'Mixed') {
+                $this->list_of_question = $this->questionService->getQuestionByCategory();
+                if (! empty($this->selectedQuestions)) {
+                    $this->list_of_question = array_map(function ($item) {
+                        foreach ($this->selectedQuestions as $selected_question) {
+                            if ($item->id === $selected_question->id) {
+                                $item->isSelected = ! $item->isSelected;
+                            }
+                        }
+                        return $item;
+                    }, $this->list_of_question);
+                }
+            }
+
+            $this->question = array_values(
+                array_filter($this->list_of_question, function ($item) {
+                    return $item->type === $this->question_type->value;
+                }),
+            )[0]; // always retrieve the first question
+
+            $this->queryParamQuestion = '';
+            $this->showContentValidationMessage = false;
+            $this->showSampleQuestionValidationMessage = false;
         }
     }
 
@@ -450,6 +463,17 @@ new #[Layout('layouts.app')] class extends Component {
             $this->questionType->value === 'Mixed' ? null : $this->questionType->value,
             $this->queryParamQuestion,
         );
+
+        if (! empty($this->selectedQuestions)) {
+            $this->list_of_question = array_map(function ($item) {
+                foreach ($this->selectedQuestions as $selected_question) {
+                    if ($item->id === $selected_question->id) {
+                        $item->isSelected = ! $item->isSelected;
+                    }
+                }
+                return $item;
+            }, $this->list_of_question);
+        }
     }
 
     #[On('back to previous page')]

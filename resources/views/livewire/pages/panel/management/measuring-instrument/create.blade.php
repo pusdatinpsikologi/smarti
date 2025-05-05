@@ -182,16 +182,32 @@ new #[Layout('layouts.app')] class extends Component {
                 : $this->getQuestionTypeMapping($question_type_selected);
 
         if ($this->questionType != null) {
-            if (empty($this->selectedQuestions)) {
-                if ($this->questionType->value !== 'Mixed') {
-                    $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
-                } else {
-                    $all_questions = $this->questionService->getQuestionByCategory();
-                    $this->list_of_question = $all_questions;
+            if ($this->questionType->value !== 'Mixed') {
+                $this->list_of_question = $this->questionService->getQuestionByCategory($this->questionType->value);
+                if (! empty($this->selectedQuestions)) {
+                    $this->list_of_question = array_map(function ($item) {
+                        foreach ($this->selectedQuestions as $selected_question) {
+                            if ($item->id === $selected_question->id) {
+                                $item->isSelected = ! $item->isSelected;
+                            }
+                        }
+                        return $item;
+                    }, $this->list_of_question);
                 }
-            } else {
-                $selected_list_of_question = $this->list_of_question;
-                $this->list_of_question = $selected_list_of_question;
+            }
+
+            if ($this->questionType->value === 'Mixed') {
+                $this->list_of_question = $this->questionService->getQuestionByCategory();
+                if (! empty($this->selectedQuestions)) {
+                    $this->list_of_question = array_map(function ($item) {
+                        foreach ($this->selectedQuestions as $selected_question) {
+                            if ($item->id === $selected_question->id) {
+                                $item->isSelected = ! $item->isSelected;
+                            }
+                        }
+                        return $item;
+                    }, $this->list_of_question);
+                }
             }
 
             $this->question = array_values(
@@ -377,6 +393,17 @@ new #[Layout('layouts.app')] class extends Component {
             $this->questionType->value === 'Mixed' ? null : $this->questionType->value,
             $this->queryParamQuestion,
         );
+
+        if (! empty($this->selectedQuestions)) {
+            $this->list_of_question = array_map(function ($item) {
+                foreach ($this->selectedQuestions as $selected_question) {
+                    if ($item->id === $selected_question->id) {
+                        $item->isSelected = ! $item->isSelected;
+                    }
+                }
+                return $item;
+            }, $this->list_of_question);
+        }
     }
 
     #[On('back to previous page')]
