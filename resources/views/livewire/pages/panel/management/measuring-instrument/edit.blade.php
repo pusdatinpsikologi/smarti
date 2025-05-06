@@ -81,7 +81,6 @@ new #[Layout('layouts.app')] class extends Component {
     public function setExistingMeasuringInstrumentData($id)
     {
         $this->existing_measuring_instruments = $this->measuringInstrumentService->getMeasuringInstrumentDetail($id);
-
         $this->measuringInstrumentName = $this->existing_measuring_instruments->name;
         $this->selectedQuestionType = $this->getQuestionType($this->existing_measuring_instruments->type);
         $this->list_of_instruction = $this->questionCategoryService->getInstructionByQuestionType(
@@ -345,6 +344,10 @@ new #[Layout('layouts.app')] class extends Component {
             case 'Skala Likert':
                 $this->questionType = QuestionType::LIKERT_SCALE;
                 return 'likert_scale';
+                break;
+            case 'Multi Pick':
+                $this->questionType = QuestionType::MIXED;
+                return 'multi-pick';
                 break;
             case 'Mixed':
                 $this->questionType = QuestionType::MIXED;
