@@ -82,6 +82,9 @@ class TestService
             'total_score' => $formdata->total_score,
             'is_use_camera' => $formdata->is_use_camera,
             'is_show_test_result' => $formdata->is_show_test_result,
+            'calculation_type' => $formdata->calculation_type,
+            'location' => $formdata->location,
+            'informed_consent' => $formdata->informed_consent,
             'status' => 'activated',
         ]);
 
@@ -171,7 +174,7 @@ class TestService
                         'measuring_instrument' => array_map(function ($measuring_instrument) {
                             return (object) [
                                 'name' => $measuring_instrument->name,
-                                'type' => $measuring_instrument->questionCategories->type->value,
+                                'type' => $measuring_instrument->questionCategories === null ? null : $measuring_instrument->questionCategories->type->value,
                             ];
                         }, $subtest->measuringInstruments->all()),
                         'component_id' => $subtest->testComponents->id,

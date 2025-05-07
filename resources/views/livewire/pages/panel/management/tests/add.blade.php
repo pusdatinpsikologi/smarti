@@ -874,7 +874,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        dd($this->list_of_component);
         $all_input_valid = $this->checkIfAllInputValid();
         if ($all_input_valid === false) {
             return;
@@ -903,7 +902,10 @@ new #[Layout('layouts.app')] class extends Component {
             $this->total_score,
             $this->is_use_camera,
             $this->is_show_test_result,
+            $this->selected_test_calculation_type->name,
+            $this->test_location,
             $list_of_subtest_id,
+            $this->informed_consent,
         );
 
         $this->testService->createTest($new_test);

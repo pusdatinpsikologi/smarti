@@ -14,6 +14,10 @@ class Test extends Model
 {
     use HasFactory, GeneratesCuid, SoftDeletes;
 
+    protected $casts = [
+        'informed_consent' => 'array',
+    ];
+
     protected $fillable = [
         'code',
         'name',
@@ -26,7 +30,9 @@ class Test extends Model
         'is_use_camera',
         'is_use_automatic_assessment',
         'is_show_test_result',
-        'test_category_id',
+        'calculation_type',
+        'location',
+        'informed_consent',
     ];
 
     public static function cuidColumn(): string

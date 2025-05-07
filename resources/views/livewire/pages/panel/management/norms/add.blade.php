@@ -329,12 +329,21 @@ new #[Layout('layouts.app')] class extends Component {
                 <p class="mt-[10px] text-[15px] text-secondary-gray">
                     {{ __('Norma terikat pada Komponen Tes, harap pilih kategori dan komponen tes') }}
                 </p>
-                <div class="flex w-1/2 flex-1 flex-col gap-1">
-                    <x-forms.input-label :value="__('Kategori Tes')" class="font-semibold" />
-                    <livewire:components.selectbox
-                        :data_source="$test_category"
-                        :selected_option="$selected_test_category->name"
-                    />
+                <div class="flex gap-2">
+                    <div class="flex w-1/2 flex-1 flex-col gap-1">
+                        <x-forms.input-label :value="__('Kategori Tes')" class="font-semibold" />
+                        <livewire:components.selectbox
+                            :data_source="$test_category"
+                            :selected_option="$selected_test_category->name"
+                        />
+                    </div>
+                    <div class="flex w-1/2 flex-1 flex-col gap-1">
+                        <x-forms.input-label :value="__('Komponen Tes')" class="font-semibold" />
+                        <livewire:components.selectbox
+                            :data_source="$test_category"
+                            :selected_option="$selected_test_category->name"
+                        />
+                    </div>
                 </div>
             </div>
         </div>
