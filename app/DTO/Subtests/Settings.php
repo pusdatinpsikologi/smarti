@@ -13,8 +13,6 @@ class Settings
         public bool $is_random_questions,
         public bool $is_have_time_limit,
         public int $number_of_questions,
-        public int $number_of_points,
-        public int $score_maximum,
         public int $duration,
         public ?int $number_of_easy_questions,
         public ?int $number_of_medium_questions,

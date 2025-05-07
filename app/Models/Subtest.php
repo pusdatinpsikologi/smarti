@@ -52,4 +52,9 @@ class Subtest extends Model
             ->using(SubtestTests::class)
             ->withTimestamps();
     }
+
+    public function norm(): BelongsTo
+    {
+        return $this->belongsTo(Norm::class, 'norm_id');
+    }
 }

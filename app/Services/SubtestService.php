@@ -21,8 +21,6 @@ class SubtestService
             'number_of_easy_questions' => $formData->settings->number_of_easy_questions,
             'number_of_medium_questions' => $formData->settings->number_of_medium_questions,
             'number_of_hard_questions' => $formData->settings->number_of_hard_questions,
-            'number_of_points' => $formData->settings->number_of_points,
-            'score_maximum' => $formData->settings->score_maximum,
             'duration' => $formData->settings->duration,
             'is_random_questions' => $formData->settings->is_random_questions,
             'is_back_to_previous_question' => $formData->settings->is_back_to_previous_question,
@@ -31,6 +29,7 @@ class SubtestService
         ]);
 
         $new_subtest->testComponents()->associate($formData->component_id);
+        $new_subtest->norm()->associate($formData->norm_id);
         $new_subtest->save();
 
         foreach ($formData->measuring_instrument_id as $id) {
@@ -43,7 +42,7 @@ class SubtestService
 
     public function getAllSubtest($component_id = null, $query_params = null)
     {
-        $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories', 'measuringInstruments.questions'])
+        $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories', 'measuringInstruments.questions', 'norm'])
             ->whereHas('testComponents', function ($query) use ($query_params, $component_id) {
                 $query->where('test_component_id', $component_id);
 
@@ -61,7 +60,6 @@ class SubtestService
                     'title' => $subtest->title,
                     'number_of_questions' => $subtest->number_of_questions,
                     'duration' => $subtest->duration,
-                    'score_maximum' => $subtest->score_maximum,
                     'is_have_time_limit' => $subtest->is_have_time_limit,
                     'is_back_to_previous_question' => $subtest->is_back_to_previous_question,
                     'is_random_questions' => $subtest->is_random_questions,
@@ -69,7 +67,6 @@ class SubtestService
                     'number_of_easy_questions' => $subtest->number_of_easy_questions,
                     'number_of_medium_questions' => $subtest->number_of_medium_questions,
                     'number_of_hard_questions' => $subtest->number_of_hard_questions,
-                    'number_of_points' => $subtest->number_of_points,
                     'measuring_instrument' => $subtest->measuringInstruments
                         ->transform(
                             fn($measuringInstrument) => (object) [
@@ -85,6 +82,14 @@ class SubtestService
                             ]
                         )
                         ->all(),
+                    'norm' => $subtest->norm === null ? null : (object)[
+                        'id' => $subtest->norm->id,
+                        'name' => $subtest->norm->name,
+                        'year' => $subtest->norm->year,
+                        'norm_indicator' => $subtest->norm->norm_indicator,
+                        'number_of_questions' => $subtest->norm->number_of_questions,
+                        'type' => 'norm-option',
+                    ],
                     'is_designed_by_admin' => $subtest->is_designed_by_admin,
                 ]
             )
@@ -124,13 +129,17 @@ class SubtestService
         $subtest->number_of_easy_questions = $formData->settings->number_of_easy_questions;
         $subtest->number_of_medium_questions = $formData->settings->number_of_medium_questions;
         $subtest->number_of_hard_questions = $formData->settings->number_of_hard_questions;
-        $subtest->number_of_points = $formData->settings->number_of_points;
-        $subtest->score_maximum = $formData->settings->score_maximum;
         $subtest->duration = $formData->settings->duration;
         $subtest->is_random_questions = $formData->settings->is_random_questions;
         $subtest->is_back_to_previous_question = $formData->settings->is_back_to_previous_question;
         $subtest->is_random_answers = $formData->settings->is_random_answers;
         $subtest->is_have_time_limit = $formData->settings->is_have_time_limit;
+
+        if ($subtest->norm_id !== $formData->norm_id) {
+            $subtest->norm()->dissociate();
+            $subtest->norm()->associate($formData->norm_id);
+        }
+
         $subtest->save();
 
         $measuring_instrument_ids = [];

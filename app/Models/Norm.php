@@ -33,4 +33,9 @@ class Norm extends Model
     {
         return $this->belongsTo(TestComponent::class, 'test_component_id');
     }
+
+    public function subtests(): HasMany
+    {
+        return $this->hasMany(Subtest::class);
+    }
 }
