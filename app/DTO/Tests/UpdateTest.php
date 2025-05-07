@@ -18,7 +18,9 @@ class UpdateTest
         public int $total_score,
         public bool $is_use_camera,
         public bool $is_show_test_result,
-        public array $list_of_subtest
-    ) {
-    }
+        public string $calculation_type,
+        public string $location,
+        public array $list_of_subtest,
+        public array $informed_consent
+    ) {}
 }

@@ -179,12 +179,12 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->test_calculation_type = [
             (object) [
-                'id' => 1,
+                'id' => 'Norma tanpa Kalibrasi',
                 'name' => 'Norma tanpa Kalibrasi',
                 'type' => 'test-calculation-type',
             ],
             (object) [
-                'id' => 2,
+                'id' => 'Norma Kalibrasi',
                 'name' => 'Norma Kalibrasi',
                 'type' => 'test-calculation-type',
             ],
@@ -355,6 +355,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
         if ($selectbox_id === 'test-type') {
+            $this->show_test_location = false;
             $this->selected_test_type = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
@@ -363,6 +364,8 @@ new #[Layout('layouts.app')] class extends Component {
 
             if ($option_id === 'offline') {
                 $this->show_test_location = true;
+            } else {
+                $this->test_location = '';
             }
         }
 
@@ -741,6 +744,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
+        $this->resetSelectedNorm();
         $this->addSubtestModal = false;
         $this->selectSubtestModal = true;
     }
@@ -795,6 +799,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
+        $this->resetSelectedNorm();
         $this->editSubtestModal = false;
         $this->selectSubtestModal = true;
     }
@@ -861,10 +866,10 @@ new #[Layout('layouts.app')] class extends Component {
             return true;
         }
 
-        $this->all_selected_subtests = array_map(function ($subtest) {
+        $this->all_selected_subtests = array_map(function ($component) {
             return (object) [
-                'id' => $subtest->app_id,
-                'name' => $subtest->name,
+                'id' => $component->subtest->id,
+                'name' => $component->subtest->title,
                 'type' => 'subtest-option',
             ];
         }, $this->list_of_component);
@@ -905,7 +910,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_test_calculation_type->name,
             $this->test_location,
             $list_of_subtest_id,
-            $this->informed_consent,
+            $this->informed_consent === [] ? null : $this->informed_consent,
         );
 
         $this->testService->createTest($new_test);
@@ -995,7 +1000,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function resetAllInformedConsentInput()
     {
-        $this->uniqureId = 0;
+        $this->uniqueId = 0;
         $this->inputs = [];
         $this->informed_question = '';
         $this->selected_dynamic_subtest = [];
@@ -1331,29 +1336,79 @@ new #[Layout('layouts.app')] class extends Component {
                                             </div>
                                         </div>
 
-                                        <div class="mt-[30px] grid w-full grid-cols-4 gap-y-[30px]">
-                                            <div class="">
-                                                <p class="text-xs">{{ __('Tipe Soal') }}</p>
-                                                <p class="text-sm font-medium">
-                                                    {{ $component->subtest->measuring_instrument[0]->type }}
-                                                </p>
-                                            </div>
-                                            <div class="">
-                                                <p class="text-xs">{{ __('Jumlah Soal') }}</p>
-                                                <p class="text-sm font-medium">
-                                                    {{ $component->subtest->number_of_questions }} {{ __('Soal') }}
-                                                </p>
+                                        <div
+                                            class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 pt-5"
+                                        >
+                                            <div class="grid w-full grid-cols-3 gap-[20px]">
+                                                <div>
+                                                    <p class="text-xs">{{ __('Tipe Soal') }}</p>
+                                                    <p class="text-sm font-medium">
+                                                        {{ $component->subtest->measuring_instrument[0]->type }}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs">{{ __('Jumlah Soal') }}</p>
+                                                    <p class="text-sm font-medium">
+                                                        {{ $component->subtest->number_of_questions }}
+                                                        {{ __('Soal') }}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs">{{ __('Waktu Pengerjaan Subtes') }}</p>
+                                                    <p class="text-sm font-medium">
+                                                        {{ $component->subtest->duration }} {{ __('Menit') }}
+                                                    </p>
+                                                </div>
                                             </div>
 
-                                            <div class="">
-                                                <p class="text-xs">{{ __('Waktu Pengerjaan Subtes') }}</p>
-                                                <p class="text-sm font-medium">
-                                                    {{ $component->subtest->duration }} {{ __('Menit') }}
-                                                </p>
-                                            </div>
-                                            <div class="">
-                                                <p class="text-xs">{{ __('Waktu Pengerjaan Soal') }}</p>
-                                                <p class="text-sm font-medium">0 {{ __('Menit') }}</p>
+                                            <div class="flex w-full flex-1 flex-col">
+                                                <div class="flex h-full w-full flex-col">
+                                                    <div class="flex w-full justify-between">
+                                                        <p
+                                                            class="font-quicksand text-[15px] font-semibold text-[#1F2937]"
+                                                        >
+                                                            {{ __('Opsi Tes') }}
+                                                        </p>
+                                                    </div>
+
+                                                    <div class="flex flex-col justify-center">
+                                                        @if ($component->subtest->is_random_questions)
+                                                            <div class="mt-2 flex gap-x-3">
+                                                                <x-icon-check class="text-[#2563EB]" />
+                                                                <p class="text-xs text-[#1F2937]">
+                                                                    {{ __('Acak Soal Otomatis') }}
+                                                                </p>
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($component->subtest->is_back_to_previous_question)
+                                                            <div class="flex gap-x-3 py-[5px]">
+                                                                <x-icon-check class="text-[#2563EB]" />
+                                                                <p class="text-xs text-[#1F2937]">
+                                                                    {{ __('Kembali ke Pertanyaan Sebelumnya') }}
+                                                                </p>
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($component->subtest->is_random_answers)
+                                                            <div class="flex gap-x-3 py-[5px]">
+                                                                <x-icon-check class="text-[#2563EB]" />
+                                                                <p class="text-xs text-[#1F2937]">
+                                                                    {{ __('Acak Jawaban Otomatis') }}
+                                                                </p>
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($component->subtest->is_have_time_limit)
+                                                            <div class="flex gap-x-3 py-[5px]">
+                                                                <x-icon-check class="text-[#2563EB]" />
+                                                                <p class="text-xs text-[#1F2937]">
+                                                                    {{ __('Batasi Waktu Pengerjaan') }}
+                                                                </p>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1477,7 +1532,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     : {{ $subtest->measuring_instrument[0]->name }}
                                 </p>
 
-                                <div class="grid w-full grid-cols-4 gap-[20px]">
+                                <div class="grid w-full grid-cols-3 gap-[20px]">
                                     <div>
                                         <p class="text-xs">{{ __('Tipe Soal') }}</p>
                                         <p class="text-sm font-medium">
@@ -1577,7 +1632,7 @@ new #[Layout('layouts.app')] class extends Component {
             wire:cloak
         >
             <div
-                class="thin-scrollbar flex h-[85%] w-[85%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
+                class="thin-scrollbar flex h-[70%] w-[70%] flex-col overflow-y-auto rounded-[20px] bg-white px-[30px] py-[30px]"
                 onclick="event.stopPropagation()"
             >
                 <div class="pb-5">

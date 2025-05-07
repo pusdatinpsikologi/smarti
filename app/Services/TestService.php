@@ -114,6 +114,9 @@ class TestService
         $selected_test->total_score = $formdata->total_score;
         $selected_test->is_use_camera = $formdata->is_use_camera;
         $selected_test->is_show_test_result = $formdata->is_show_test_result;
+        $selected_test->calculation_type = $formdata->calculation_type;
+        $selected_test->location = $formdata->location;
+        $selected_test->informed_consent = $formdata->informed_consent;
         $selected_test->save();
 
         $test_category_id = TestCategory::whereCuid($formdata->test_category_id)
@@ -182,6 +185,25 @@ class TestService
                     ];
                 })
                 ->all(),
+            'calculation_type' => $test_query->calculation_type,
+            'location' => $test_query->location,
+            'informed_consent' => $test_query->informed_consent === null ? null : array_map(function ($informed_consent) {
+                return (object) [
+                    'id' => $informed_consent['id'],
+                    'name' => $informed_consent['name'],
+                    'informed_question' => $informed_consent['informed_question'],
+                    'options' => array_map(function ($option) {
+                        return (object) [
+                            'id' => $option['id'],
+                            'text' => $option['text'],
+                            'subtest' => (object) [
+                                'id' => $option['subtest']['id'],
+                                'name' => $option['subtest']['name'],
+                            ],
+                        ];
+                    }, $informed_consent['options']),
+                ];
+            }, $test_query->informed_consent),
         ];
     }
 
