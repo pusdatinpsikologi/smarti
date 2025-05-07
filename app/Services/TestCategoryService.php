@@ -128,6 +128,7 @@ class TestCategoryService
                         ->transform(
                             fn($component) => (object) [
                                 'id' => $component->id,
+                                'app_id' => $component->app_id,
                                 'name' => $component->name,
                             ]
                         )

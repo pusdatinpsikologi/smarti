@@ -44,6 +44,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_test_calculation_type;
     public $show_informed_subtest_modal = false;
     public $informed_question = '';
+    public $informed_consent = [];
     public $attachment;
     public $isShowAttachment = false;
 
@@ -175,12 +176,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->test_calculation_type = [
             (object) [
                 'id' => 1,
-                'name' => 'Kalkulasi dari Norma tanpa kalibrasi',
+                'name' => 'Norma tanpa Kalibrasi',
                 'type' => 'test-calculation-type',
             ],
             (object) [
                 'id' => 2,
-                'name' => 'Kalkulasi dari Norma dengan kalibrasi',
+                'name' => 'Norma Kalibrasi',
                 'type' => 'test-calculation-type',
             ],
         ];
@@ -372,6 +373,7 @@ new #[Layout('layouts.app')] class extends Component {
                     return collect($test_category->components)->map(function ($component) {
                         return (object) [
                             'id' => $component->id,
+                            'app_id' => $component->app_id,
                             'name' => $component->name,
                             'subtest' => null,
                             'type' => 'subtest-option',
@@ -852,7 +854,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->all_selected_subtests = array_map(function ($subtest) {
             return (object) [
-                'id' => $subtest->id,
+                'id' => $subtest->app_id,
                 'name' => $subtest->name,
                 'type' => 'subtest-option',
             ];
@@ -956,23 +958,82 @@ new #[Layout('layouts.app')] class extends Component {
         $this->inputs = array_values($this->inputs);
     }
 
-    public function selectDynamicSubtest($index, $name, $type)
+    public function selectDynamicSubtest($index, $app_id, $name, $type)
     {
         $this->selected_dynamic_subtest[$index] = (object) [
-            'id' => $name,
+            'id' => $app_id,
             'name' => $name,
             'type' => $type,
         ];
 
-        $this->inputs[$index]->subtest = $name;
+        $this->inputs[$index]->subtest = (object) [
+            'id' => $app_id,
+            'name' => $name,
+        ];
+    }
+
+    public function resetAllInformedConsentInput()
+    {
+        $this->uniqureId = 0;
+        $this->inputs = [];
+        $this->informed_question = '';
+        $this->selected_dynamic_subtest = [];
+
+        $this->selected_subtest = (object) [
+            'id' => '',
+            'name' => __('Pilih Subtes'),
+            'type' => 'subtest-option',
+        ];
+
+        $this->selected_dynamic_subtest[] = (object) [
+            'id' => '',
+            'name' => __('Pilih Subtes'),
+            'type' => 'subtest-dynamic',
+        ];
+
+        $this->inputs[] = (object) [
+            'id' => $this->uniqueId++,
+            'text' => '',
+            'subtest' => '',
+        ];
     }
 
     public function saveInformedSubtest()
     {
+        if (! empty($this->informed_consent)) {
+            $existing_informed_consent = array_filter($this->informed_consent, function ($item) {
+                return $item->id === $this->selected_subtest->id;
+            });
+            if ($existing_informed_consent) {
+                $this->dispatch(
+                    'show-toast-error',
+                    title: __('Persetujuan Terinformasi'),
+                    description: __('Persetujuan Terinformasi sudah ada, silahkan buat baru.'),
+                );
+                return;
+            }
+        }
+
+        $informed_consent_object = (object) [
+            'id' => $this->selected_subtest->id,
+            'name' => 'Persetujuan Terinformasi setelah Subtes' . ' ' . $this->selected_subtest->name,
+            'informed_question' => $this->informed_question,
+            'options' => $this->inputs,
+        ];
+
+        array_push($this->informed_consent, $informed_consent_object);
+        $this->cancelInformedSubtest();
+    }
+
+    public function removeInformedConsent(int $index)
+    {
+        unset($this->informed_consent[$index]);
+        $this->informed_consent = array_values($this->informed_consent);
     }
 
     public function cancelInformedSubtest()
     {
+        $this->resetAllInformedConsentInput();
         $this->show_informed_subtest_modal = false;
     }
 
@@ -1154,7 +1215,7 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
 
             <div
-                class="mt-[20px] h-fit w-full border border-light-blue bg-[#D9ECFB] p-[30px]"
+                class="mt-[20px] h-fit w-full rounded-lg border border-light-blue bg-[#D9ECFB] p-[30px]"
                 x-data="{ isDropdownOpen: false }"
             >
                 <div class="flex flex-col gap-2">
@@ -1332,6 +1393,26 @@ new #[Layout('layouts.app')] class extends Component {
                 </p>
             </div>
         </div>
+
+        @if (! empty($this->informed_consent))
+            <div>
+                <hr class="my-5" />
+                <div class="flex flex-col gap-2">
+                    @foreach ($this->informed_consent as $index => $informed_consent)
+                        <div
+                            class="flex w-full justify-between rounded-lg border border-light-blue bg-[#D9ECFB] p-[10px]"
+                        >
+                            <p class="text-sm font-semibold">{{ $informed_consent->name }}</p>
+
+                            <x-icon-trash-2
+                                class="h-6 w-6 cursor-pointer text-solid-red"
+                                wire:click="removeInformedConsent('{{ $index }}')"
+                            />
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="mb-5 flex gap-2">
             <x-buttons.primary-button
@@ -2326,7 +2407,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                 @foreach ($this->all_selected_subtests as $item)
                                                     <li
                                                         class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                                        wire:click="selectDynamicSubtest('{{ $index }}', '{{ $item->name }}', '{{ $item->type }}')"
+                                                        wire:click="selectDynamicSubtest('{{ $index }}', '{{ $item->id }}', '{{ $item->name }}', '{{ $item->type }}')"
                                                     >
                                                         {{ $item->name }}
                                                     </li>
