@@ -21,6 +21,6 @@ class UpdateTest
         public string $calculation_type,
         public string $location,
         public array $list_of_subtest,
-        public array $informed_consent
+        public ?array $informed_consent = null
     ) {}
 }
