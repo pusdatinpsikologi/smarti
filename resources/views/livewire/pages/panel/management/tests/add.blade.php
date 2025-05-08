@@ -954,6 +954,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->editSubtestModal = false;
 
         $this->resetSelectedMeasuringInstrument();
+        $this->resetSelectedNorm();
     }
 
     public function showInformedSubtestModal()
