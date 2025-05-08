@@ -7,10 +7,12 @@ use Livewire\Attributes\Url;
 use App\Services\TestCategoryService;
 use App\Services\TestComponentService;
 use App\Services\TestService;
+use App\Services\NormService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $testCategoryService;
     private $testService;
+    private $normService;
 
     #[Url(as: 't')]
     public $tabSelected = 'test';
@@ -19,6 +21,9 @@ new #[Layout('layouts.app')] class extends Component {
 
     #[Url(as: 'c')]
     public $testCategoryParams;
+
+    #[Url(as: 'cn')]
+    public $normParams;
 
     public $itemsPerPage = 50;
     public $filter_number = [];
@@ -29,10 +34,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_test_id = '';
     public $selected_filter_number_test;
     public $selected_filter_number_test_category;
+    public $selected_filter_number_norms;
 
     public $testCategories;
     public $testModalStatus;
     public $test_status = '';
+    public $norms;
 
     public string $selectbox_test_component = 'selectbox test component';
 
@@ -43,10 +50,12 @@ new #[Layout('layouts.app')] class extends Component {
         TestComponentService $testComponentService,
         TestCategoryService $testCategoryService,
         TestService $testService,
+        NormService $normService,
     ) {
         $this->testComponentService = $testComponentService;
         $this->testCategoryService = $testCategoryService;
         $this->testService = $testService;
+        $this->normService = $normService;
     }
 
     public function mount()
@@ -55,6 +64,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->testCategories = $this->testCategoryService->getAllTestCategory($this->itemsPerPage);
         $this->list_of_component = $this->testComponentService->getAllTestComponent();
+        $this->norms = $this->normService->getAllNorm($this->itemsPerPage);
 
         $this->tab = [
             (object) [
@@ -82,7 +92,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'counter' => true,
                 'counterColor' => '#DBEAFE',
                 'textCounterColor' => '#1E40AF',
-                'total_data' => 0,
+                'total_data' => $this->norms->total,
             ],
         ];
 
@@ -135,6 +145,12 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => '50',
             'type' => 'filter-number',
         ];
+
+        $this->selected_filter_number_norms = (object) [
+            'id' => 50,
+            'name' => '50',
+            'type' => 'filter-number',
+        ];
     }
 
     #[On('changeTab')]
@@ -148,7 +164,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($this->tabSelected === 'test') {
             $this->list_of_test = $this->testService->getAllTests($query, $this->itemsPerPage);
-            $this->tab[0]->total_data = count($this->list_of_test);
+            $this->tab[0]->total_data = $this->list_of_test->total;
         }
 
         if ($this->tabSelected === 'test-category') {
@@ -158,6 +174,25 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->testCategoryParams,
             );
             $this->tab[1]->total_data = $this->testCategories->total;
+        }
+
+        if ($this->tabSelected === 'norms') {
+            $this->normParams = $query;
+            $this->norms = $this->normService->getAllNorm($this->itemsPerPage, $this->normParams);
+            $this->tab[2]->total_data = $this->norms->total;
+        }
+    }
+
+    public function setFilterNumberName()
+    {
+        if ($this->tabSelected === 'test') {
+            return $this->selected_filter_number_test->name;
+        }
+        if ($this->tabSelected === 'test-category') {
+            return $this->selected_filter_number_test_category->name;
+        }
+        if ($this->tabSelected === 'norms') {
+            return $this->selected_filter_number_norms->name;
         }
     }
 
@@ -187,6 +222,15 @@ new #[Layout('layouts.app')] class extends Component {
             'id' => $option_id,
             'name' => $option_name,
         ];
+
+        if ($this->tabSelected === 'norms' && $selectbox_id === 'filter-number') {
+            $this->selected_filter_number_norms = (object) [
+                'id' => $option_id,
+                'name' => $option_name,
+            ];
+
+            $this->norms = $this->normService->getAllNorm($this->itemsPerPage);
+        }
     }
 
     public function addComponent()
@@ -295,7 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="ml-[10px] min-w-[76px]" x-data="{ isDropdownOpen: false }">
                     <livewire:components.selectbox
                         :data_source="$filter_number"
-                        :selected_option="$this->tabSelected === 'test' ? $this->selected_filter_number_test->name : $this->selected_filter_number_test_category->name"
+                        :selected_option="$this->setFilterNumberName()"
                     />
                 </div>
             </div>
@@ -437,6 +481,33 @@ new #[Layout('layouts.app')] class extends Component {
                                     </div>
                                 </div>
                             @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    @if ($this->tabSelected == 'norms')
+        <div class="flex h-full flex-col gap-[15px]">
+            @foreach ($this->norms->list as $index => $norm)
+                <div
+                    class="h-fit w-full rounded-xl border"
+                    wire:key="{{ $norm->id }}"
+                    x-data="{ isCollapsed: false }"
+                >
+                    <div class="flex h-[74px] w-full overflow-hidden rounded-xl border bg-white shadow-sm">
+                        <div class="flex h-full w-[62px] shrink-0 items-center justify-center bg-[#FFD503]">
+                            <x-icon-puzzle class="h-6 w-6" />
+                        </div>
+                        <div class="flex h-full w-full items-center justify-between p-5 hover:bg-[#FFFEF7]">
+                            <div class="flex gap-3">
+                                <p class="flex-1 text-sm font-semibold text-[#1F2937]">{{ $norm->name }}</p>
+                                <x-icon-pencil-line
+                                    class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
+                                    wire:click="goToTestComponentEditPage('{{ $norm->id }}')"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
