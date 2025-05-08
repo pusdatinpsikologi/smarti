@@ -169,12 +169,12 @@ class PurchasedTestServices
                                         'userAnswer' => null,
                                         'answered_at' => null,
                                     ]),
+                                    'settings' => $question->settings === null ? null : (object) $question->settings,
                                 ]
                             )
                         )->all(),
                 ]
             )->all();
-
 
         if ($scheduled_test_query->informed_consent !== null) {
             return $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
