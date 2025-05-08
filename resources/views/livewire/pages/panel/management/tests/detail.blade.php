@@ -45,7 +45,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $subtest_component_index;
     public $subtest_id;
     public $editSubtestModal = false;
-    public $test_location = '';
+    public $test_location = null;
     public $show_test_location = false;
     public $test_calculation_type;
     public $selected_test_calculation_type;
@@ -413,7 +413,7 @@ new #[Layout('layouts.app')] class extends Component {
             if ($option_id === 'offline') {
                 $this->show_test_location = true;
             } else {
-                $this->test_location = $this->test->location ?? '';
+                $this->test_location = $this->test->location ?? null;
             }
         }
 

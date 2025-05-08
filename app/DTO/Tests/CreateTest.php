@@ -19,7 +19,7 @@ class CreateTest
         public bool $is_use_camera,
         public bool $is_show_test_result,
         public string $calculation_type,
-        public string $location,
+        public ?string $location = null,
         public array $list_of_subtest,
         public ?array $informed_consent = null
     ) {}
