@@ -1265,6 +1265,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="text-sm text-secondary-gray">
                             <p>{{ __('Durasi') }}</p>
                             <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
+                            {{ __('Menit') }}
                         </div>
                     </div>
                 @endif
@@ -1436,7 +1437,7 @@ new #[Layout('layouts.app')] class extends Component {
                                             </p>
                                         </div>
                                         <div class="">
-                                            <p class="text-xs text-secondary-gray">{{ __('Soal') }}</p>
+                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
                                             <p class="text-[14px] font-medium text-[#1F2937]">
                                                 {{ $scheduled_test->duration }} {{ __('Menit') }}
                                             </p>
