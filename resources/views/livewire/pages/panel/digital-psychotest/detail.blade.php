@@ -99,7 +99,7 @@ new #[Layout('layouts.app')] class extends Component {
             </picture>
         </figure>
 
-        <dl class="mw flex flex-col gap-y-4 p-5">
+        <dl class="flex flex-col gap-y-4 p-5">
             <dt class="font-semibold">
                 {{ __('Subtes') }}
             </dt>

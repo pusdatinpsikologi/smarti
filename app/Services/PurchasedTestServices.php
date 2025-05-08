@@ -34,6 +34,10 @@ class PurchasedTestServices
                         'id' => $informed_consent['id'],
                         'name' => $informed_consent['name'],
                         'measuring_instrument' => null,
+                        'settings' => null,
+                        'questions' => null,
+                        'totalScore' => null,
+                        'isComplete' => false,
                         'options' => array_map(function ($option) {
                             return (object)[
                                 'subtest' => (object)[

@@ -147,41 +147,62 @@ class MyTestServices
             'is_use_camera' => $purchased_test_user->purchasedTest->is_use_camera,
             'duration' => $purchased_test_user->purchasedTest->duration,
             'subtests' => array_map(function ($subtest) {
-                $subtest_metadata = (object) [
-                    'id' => $subtest['id'],
-                    'name' => $subtest['name'],
-                    'settings' => (object) [
-                        'number_of_questions' => $subtest['settings']['number_of_questions'],
-                        'duration' => $subtest['settings']['duration'],
-                    ],
-                    'instruction_title' => $subtest['questions'][0]['instruction_title'],
-                    'instruction_description' => $subtest['questions'][0]['instruction_description'],
-                ];
+                if ($subtest['settings'] !== null && $subtest['questions'] !== null) {
+                    $subtest_metadata = (object) [
+                        'id' => $subtest['id'],
+                        'name' => $subtest['name'],
+                        'settings' => (object) [
+                            'number_of_questions' => $subtest['settings']['number_of_questions'],
+                            'duration' => $subtest['settings']['duration'],
+                        ],
+                        'instruction_title' => $subtest['questions'][0]['instruction_title'],
+                        'instruction_description' => $subtest['questions'][0]['instruction_description'],
+                    ];
 
-                if ($subtest['questions'][0]['sample_question_choices'] !== null) {
-                    $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
-                }
+                    if ($subtest['questions'][0]['sample_question_choices'] !== null) {
+                        $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
-                    $subtest_metadata->sample_question_attachment =
-                        $subtest['questions'][0]['sample_question_attachment'];
-                }
+                    if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
+                        $subtest_metadata->sample_question_attachment =
+                            $subtest['questions'][0]['sample_question_attachment'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_description'] !== null) {
-                    $subtest_metadata->sample_question_description =
-                        $subtest['questions'][0]['sample_question_description'];
-                }
+                    if ($subtest['questions'][0]['sample_question_description'] !== '') {
+                        $subtest_metadata->sample_question_description =
+                            $subtest['questions'][0]['sample_question_description'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
-                    $subtest_metadata->sample_question_literature_content =
-                        $subtest['questions'][0]['sample_question_literature_content'];
-                }
+                    if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
+                        $subtest_metadata->sample_question_literature_content =
+                            $subtest['questions'][0]['sample_question_literature_content'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
-                    $subtest_metadata->sample_question_literature_title =
-                        $subtest['questions'][0]['sample_question_literature_title'];
+                    if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
+                        $subtest_metadata->sample_question_literature_title =
+                            $subtest['questions'][0]['sample_question_literature_title'];
+                    }
+                    return $subtest_metadata;
+                } else {
+                    return (object)[
+                        'id' => $subtest['id'],
+                        'name' => $subtest['name'],
+                        'measuring_instrument' => null,
+                        'settings' => null,
+                        'questions' => null,
+                        'totalScore' => null,
+                        'isComplete' => false,
+                        'options' => array_map(function ($option) {
+                            return (object)[
+                                'subtest' => (object)[
+                                    'id' => $option['subtest']['id'],
+                                    'name' => $option['subtest']['name'],
+                                ],
+                            ];
+                        }, $subtest['options']),
+                        'informed_question' => $subtest['informed_question'],
+                    ];
                 }
-                return $subtest_metadata;
             }, $purchased_test_user->subtests),
             'status' => $purchased_test_user->status,
         ];
@@ -264,6 +285,8 @@ class MyTestServices
             $purchased_test->answer_consistency = $purchased_test_user->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
             $purchased_test->test_result_status = $purchased_test_user->careerInterestTestResult()->latest()->first()->status ?? '';
         }
+
+        $purchased_test->test_result_status = null;
 
         return $purchased_test;
     }

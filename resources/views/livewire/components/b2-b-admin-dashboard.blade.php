@@ -16,7 +16,7 @@
                 </div>
             </div>
             @if ($this->latest_test !== null)
-                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border">
+                <div class="flex h-[543px] w-[316px] flex-col overflow-hidden rounded-[10px] border bg-white">
                     <div class="h-[200px] w-full">
                         <img
                             src="{{ $latest_test->thumbnail }}"

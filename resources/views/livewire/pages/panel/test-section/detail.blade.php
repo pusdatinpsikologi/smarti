@@ -272,16 +272,20 @@ new #[Layout('layouts.app')] class extends Component {
                 <img
                     src="{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}"
                     alt="Thumbnail - {{ $test->name }}"
+                    class="h-full w-full object-cover"
                 />
             </picture>
         </figure>
 
         <dl class="flex flex-col gap-y-4 p-5">
-            <dt class="font-semibold">Subtest</dt>
+            <dt class="font-semibold">{{ __('Subtes') }}</dt>
 
             <ul class="flex flex-col">
                 @foreach ($this->test->subtests as $subtest)
-                    <li class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2">
+                    <li
+                        class="!my-0 inline-flex items-center gap-x-2 text-wrap border-b px-4 py-2 text-sm"
+                        wire:key="{{ $subtest->id }}"
+                    >
                         <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                         {{ $subtest->name }}
                     </li>
@@ -289,14 +293,13 @@ new #[Layout('layouts.app')] class extends Component {
             </ul>
 
             <div>
-                <dt class="font-semibold">Total Waktu</dt>
-
-                <dd>{{ $test->duration }} Menit</dd>
+                <dt class="font-semibold">{{ __('Total Waktu') }}</dt>
+                <dd>{{ $test->duration }} {{ __('Menit') }}</dd>
             </div>
         </dl>
     </article>
 
-    <article class="col-span-8 space-y-7">
+    <article class="col-span-8 space-y-5">
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             {{ __('Detail Tes') }}
             <hr class="w-full" />
