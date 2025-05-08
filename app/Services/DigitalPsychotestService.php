@@ -149,6 +149,22 @@ class DigitalPsychotestService
             ];
         }
 
+        if (
+            str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'Survei Kesehatan Mental BI')
+            || str_contains($scheduled_test_query->tests->pluck('testCategories')->first()->name, 'SKM')
+        ) {
+            $subtestOrder = [
+                'Kessler-10',
+                'Resiliensi',
+                'Kepuasan Hidup',
+                'Positive Affect Negative Affect Scale (PANAS)',
+                'Ranah Kepuasan Hidup (LSD)',
+                'Depresi',
+                'Skrining Psikotrauma Global',
+                'Sikap Terhadap Bekerja di BI'
+            ];
+        }
+
         $orderMap = array_flip($subtestOrder);
 
         return $scheduled_test_query->tests

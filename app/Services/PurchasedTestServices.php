@@ -23,8 +23,37 @@ class PurchasedTestServices
         $this->testPaymentService = new TestPaymentService();
     }
 
+
+    public function addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped)
+    {
+        foreach ($scheduled_test_query->informed_consent as $informed_consent) {
+            $target_subtest_index = array_search($informed_consent['id'], array_column($subtest_mapped, 'id'));
+            if ($target_subtest_index !== false) {
+                array_splice($subtest_mapped, $target_subtest_index + 1, 0, [
+                    (object)[
+                        'id' => $informed_consent['id'],
+                        'name' => $informed_consent['name'],
+                        'measuring_instrument' => null,
+                        'options' => array_map(function ($option) {
+                            return (object)[
+                                'subtest' => (object)[
+                                    'id' => $option['subtest']['id'],
+                                    'name' => $option['subtest']['name'],
+                                ],
+                            ];
+                        }, $informed_consent['options']),
+                        'informed_question' => $informed_consent['informed_question'],
+                    ]
+                ]);
+            }
+        }
+
+        return $subtest_mapped;
+    }
+
     public function reOrderSubtest($scheduled_test_query)
     {
+
         $subtestOrder = [];
         if (
             str_contains($scheduled_test_query->testCategories->name, 'IQ')
@@ -54,9 +83,25 @@ class PurchasedTestServices
             ];
         }
 
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'Survei Kesehatan Mental BI')
+            || str_contains($scheduled_test_query->testCategories->name, 'SKM')
+        ) {
+            $subtestOrder = [
+                'Kessler-10',
+                'Resiliensi',
+                'Kepuasan Hidup',
+                'Positive Affect Negative Affect Scale (PANAS)',
+                'Ranah Kepuasan Hidup (LSD)',
+                'Depresi',
+                'Skrining Psikotrauma Global',
+                'Sikap Terhadap Bekerja di BI'
+            ];
+        }
+
         $orderMap = array_flip($subtestOrder);
 
-        return $scheduled_test_query->subtests
+        $subtest_mapped =  $scheduled_test_query->subtests
             ->sortBy(function ($subtest) use ($orderMap) {
                 return $orderMap[$subtest->title] ?? PHP_INT_MAX;
             })
@@ -89,32 +134,32 @@ class PurchasedTestServices
                                     'level' => $question->level,
                                     'attachment' => $question->attachment,
                                     'description' => $question->description,
-                                    'instruction_title' => $question->questionCategories->instruction_title,
+                                    'instruction_title' => $question->questionCategories?->instruction_title,
                                     'instruction_description' =>
-                                    $question->questionCategories->instruction_description,
+                                    $question->questionCategories?->instruction_description,
                                     'literature_title' =>
                                     $question->literatures !== null ? $question->literatures->title : null,
                                     'literature_content' =>
                                     $question->literatures !== null ? $question->literatures->content : null,
                                     'sample_question_description' =>
-                                    $question->questionCategories->sample_question_description !== null
-                                        ? $question->questionCategories->sample_question_description
+                                    $question->questionCategories?->sample_question_description !== null
+                                        ? $question->questionCategories?->sample_question_description
                                         : null,
                                     'sample_question_attachment' =>
-                                    $question->questionCategories->sample_question_attachment !== null
-                                        ? $question->questionCategories->sample_question_attachment
+                                    $question->questionCategories?->sample_question_attachment !== null
+                                        ? $question->questionCategories?->sample_question_attachment
                                         : null,
                                     'sample_question_choices' =>
-                                    $question->questionCategories->sample_question_choices !== null
-                                        ? $question->questionCategories->sample_question_choices
+                                    $question->questionCategories?->sample_question_choices !== null
+                                        ? $question->questionCategories?->sample_question_choices
                                         : null,
                                     'sample_question_literature_title' =>
-                                    $question->questionCategories->sample_question_literature_title !== null
-                                        ? $question->questionCategories->sample_question_literature_title
+                                    $question->questionCategories?->sample_question_literature_title !== null
+                                        ? $question->questionCategories?->sample_question_literature_title
                                         : null,
                                     'sample_question_literature_content' =>
-                                    $question->questionCategories->sample_question_literature_content !== null
-                                        ? $question->questionCategories->sample_question_literature_content
+                                    $question->questionCategories?->sample_question_literature_content !== null
+                                        ? $question->questionCategories?->sample_question_literature_content
                                         : null,
                                     'choices' => (object) array_merge((array) $question->choices, [
                                         'userAnswer' => null,
@@ -125,6 +170,13 @@ class PurchasedTestServices
                         )->all(),
                 ]
             )->all();
+
+
+        if ($scheduled_test_query->informed_consent !== null) {
+            return $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
+        }
+
+        return $subtest_mapped;
     }
 
 
@@ -356,6 +408,7 @@ class PurchasedTestServices
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
+            $new_purchased_test = null;
 
             foreach ($scheduled_test_ids as $scheduled_test_id) {
                 $scheduled_test_query = ScheduledTest::with([
@@ -456,6 +509,8 @@ class PurchasedTestServices
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
             $list_new_purchased_test = [];
+            $invoice = Invoice::find($payment_response->invoice_id);
+            $new_purchased_test = null;
 
             foreach ($scheduled_test_ids as $scheduled_test_id) {
                 $scheduled_test_query = ScheduledTest::with([
@@ -535,7 +590,6 @@ class PurchasedTestServices
                 $test_package_query = TestPackage::whereCuid($parent_test_package_id)->first();
                 $new_purchased_test->testPackages()->attach($test_package_query->id);
 
-                $invoice = Invoice::find($payment_response->invoice_id);
                 $invoice->purchasedTests()->attach($new_purchased_test->id, ['created_by' => $administrator_name]);
 
                 Session::put('invoice_id', $invoice->id);
@@ -725,6 +779,7 @@ class PurchasedTestServices
         if ($payment_response->status === 'success') {
             $administrator_name = Auth::user()->name;
             $user_id = Auth::user()->id;
+            $new_purchased_test = null;
 
             foreach ($scheduled_test_ids as $scheduled_test_id) {
                 $scheduled_test_query = ScheduledTest::with([
