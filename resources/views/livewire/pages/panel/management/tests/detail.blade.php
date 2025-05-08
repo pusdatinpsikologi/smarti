@@ -118,7 +118,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $total_subtest_hard_questions;
 
     public int $measuring_instrument_index;
-    public string $measuring_instrument_code;
+    public string $measuring_instrument_code = '';
     public array $targeted_measuring_instrument = [];
 
     public $isDeleteSubtestComponentModalOpen = false;
@@ -1974,7 +1974,6 @@ new #[Layout('layouts.app')] class extends Component {
                                         name="total_question"
                                         id="total_question"
                                         autocomplete="off"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         wire:model="subtest_total_question"
                                         class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
@@ -2347,7 +2346,6 @@ new #[Layout('layouts.app')] class extends Component {
                                         name="total_question"
                                         id="total_question"
                                         autocomplete="off"
-                                        wire:input.debounce.300ms="calculateSubtestTotalPoint"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                         wire:model="subtest_total_question"
                                         class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
