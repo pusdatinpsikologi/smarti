@@ -12,7 +12,7 @@ class CreateSubtest
         public string $name,
         public string $component_id,
         public array $measuring_instrument_id,
-        public string $norm_id,
+        public ?string $norm_id = null,
         public Settings $settings
     ) {}
 }

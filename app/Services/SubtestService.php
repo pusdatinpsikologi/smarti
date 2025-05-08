@@ -29,7 +29,10 @@ class SubtestService
         ]);
 
         $new_subtest->testComponents()->associate($formData->component_id);
-        $new_subtest->norm()->associate($formData->norm_id);
+
+        if ($formData->norm_id !== null) {
+            $new_subtest->norm()->associate($formData->norm_id);
+        }
         $new_subtest->save();
 
         foreach ($formData->measuring_instrument_id as $id) {
@@ -135,7 +138,7 @@ class SubtestService
         $subtest->is_random_answers = $formData->settings->is_random_answers;
         $subtest->is_have_time_limit = $formData->settings->is_have_time_limit;
 
-        if ($subtest->norm_id !== $formData->norm_id) {
+        if ($subtest->norm_id !== null && $subtest->norm_id !== $formData->norm_id) {
             $subtest->norm()->dissociate();
             $subtest->norm()->associate($formData->norm_id);
         }

@@ -735,7 +735,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->subtest_name,
             $this->component_id,
             $this->getMeasuringInstrumentID(),
-            $this->selected_norm->id,
+            $this->selected_norm->id === '' ? null : $this->selected_norm->id,
             $subtest_settings,
         );
 
@@ -790,7 +790,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->subtest_name,
             $this->component_id,
             $this->getMeasuringInstrumentID(),
-            $this->selected_norm->id,
+            $this->selected_norm->id === '' ? null : $this->selected_norm->id,
             $subtest_settings,
         );
 
