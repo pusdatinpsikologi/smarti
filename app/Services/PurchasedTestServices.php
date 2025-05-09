@@ -170,6 +170,7 @@ class PurchasedTestServices
                                         'answered_at' => null,
                                     ]),
                                     'settings' => $question->settings === null ? null : (object) $question->settings,
+                                    'type' => $question->type,
                                 ]
                             )
                         )->all(),
