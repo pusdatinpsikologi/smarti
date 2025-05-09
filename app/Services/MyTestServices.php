@@ -71,7 +71,8 @@ class MyTestServices
 
                                 ];
                             }, $question['settings']['scale_description']),
-                        ]
+                        ],
+                        'type' => $question['type'],
                     ];
                 },
                 $subtest['questions'],

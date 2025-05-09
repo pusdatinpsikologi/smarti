@@ -12,60 +12,88 @@
             <div class="my-auto max-w-[45%] flex-1">
                 {!! $this->question->choices->items[0]->text !!}
             </div>
-            <div class="flex flex-1 flex-col gap-1">
-                <div class="flex w-full flex-col text-[15px]">
-                    <div class="flex w-full justify-end">
-                        <div class="flex flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
-                            @if ($this->question->settings->scale_on_row)
-                                @foreach ($this->question->settings->scale_description as $key => $scale)
-                                    <div class="flex flex-1 items-center justify-center">{{ $key }}</div>
-                                @endforeach
-                            @endif
 
-                            @if ($this->question->settings->scale_on_table)
-                                @foreach ($this->question->settings->scale_description as $key => $scale)
-                                    <div class="flex flex-1 items-center justify-center">{{ $scale->name }}</div>
-                                @endforeach
-                            @endif
-                        </div>
-                    </div>
-                    @if ($this->question->settings->scale_on_row)
+            @if ($this->question->type === 'Skala Likert')
+                <div class="flex flex-1 flex-col gap-1">
+                    <div class="flex w-full flex-col text-[15px]">
                         <div class="flex w-full justify-end">
-                            <div class="flex max-w-[60%] flex-1 gap-4">
-                                @foreach ($this->question->settings->scale_description as $key => $scale)
-                                    <div class="flex-1 items-center justify-center text-secondary-gray">
-                                        @if ($loop->first || $loop->last)
-                                            {{ $scale->name }}
-                                        @endif
+                            <div class="flex flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
+                                @if ($this->question->settings->scale_on_row)
+                                    @foreach ($this->question->settings->scale_description as $key => $scale)
+                                        <div class="flex flex-1 items-center justify-center">{{ $key }}</div>
+                                    @endforeach
+                                @endif
+
+                                @if ($this->question->settings->scale_on_table)
+                                    @foreach ($this->question->settings->scale_description as $key => $scale)
+                                        <div class="flex flex-1 items-center justify-center">{{ $scale->name }}</div>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                        @if ($this->question->settings->scale_on_row)
+                            <div class="flex w-full justify-end">
+                                <div class="flex max-w-[60%] flex-1 gap-4">
+                                    @foreach ($this->question->settings->scale_description as $key => $scale)
+                                        <div class="flex-1 items-center justify-center text-secondary-gray">
+                                            @if ($loop->first || $loop->last)
+                                                {{ $scale->name }}
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="mb-2 flex w-full rounded-xl border">
+                        <div class="flex w-full bg-[#EDF6FF] px-4 py-[10px]">
+                            <div class="flex w-full flex-1 justify-between">
+                                @foreach ($this->question->settings->scale_description as $index => $scale)
+                                    <div
+                                        class="flex flex-1 items-center justify-center"
+                                        wire:key="{{ $currentQuestionId . '-' . $index }}"
+                                    >
+                                        <input
+                                            type="radio"
+                                            class="h-6 w-6 cursor-pointer"
+                                            id="scale-{{ $index }}"
+                                            name="like[{{ $currentQuestionId }}]"
+                                            value="{{ $index }}"
+                                            wire:model.live="like"
+                                        />
                                     </div>
                                 @endforeach
                             </div>
                         </div>
-                    @endif
-                </div>
-
-                <div class="mb-2 flex w-full rounded-xl border">
-                    <div class="flex w-full bg-[#EDF6FF] px-4 py-[10px]">
-                        <div class="flex w-full flex-1 justify-between">
-                            @foreach ($this->question->settings->scale_description as $index => $scale)
-                                <div
-                                    class="flex flex-1 items-center justify-center"
-                                    wire:key="{{ $currentQuestionId . '-' . $index }}"
-                                >
-                                    <input
-                                        type="radio"
-                                        class="h-6 w-6 cursor-pointer"
-                                        id="scale-{{ $index }}"
-                                        name="like[{{ $currentQuestionId }}]"
-                                        value="{{ $index }}"
-                                        wire:model.live="like"
-                                    />
-                                </div>
-                            @endforeach
-                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
+
+            @if ($this->question->type === 'Most-Least')
+                <div
+                    class="flex flex-1 items-center justify-center"
+                    wire:key="{{ $currentQuestionId . '-' . $index }}"
+                >
+                    <input
+                        type="radio"
+                        class="h-6 w-6 cursor-pointer"
+                        id="most-{{ $index }}"
+                        name="most_least[{{ $currentQuestionId }}]"
+                        value="0"
+                        wire:model.live="most_least"
+                    />
+
+                    <input
+                        type="radio"
+                        class="h-6 w-6 cursor-pointer"
+                        id="least-{{ $index }}"
+                        name="most_least[{{ $currentQuestionId }}]"
+                        value="1"
+                        wire:model.live="most_least"
+                    />
+                </div>
+            @endif
         </div>
 
         <div
@@ -114,22 +142,21 @@
             </div>
         </div>
     </div>
-    {{--
-        @script
-        <script>
-        Livewire.on('redirect to next subtest', () => {
-        let counter = 5;
-        waitingText = document.getElementById('waiting-text');
 
-        const redirectionInterval = setInterval(() => {
-        waitingText.textContent = `Tunggu Sebentar ${counter--}`;
-        if (counter === 0) {
-        clearInterval(redirectionInterval);
-        $wire.submit();
-        }
-        }, 1000);
-        });
+    @script
+        <script>
+            Livewire.on('redirect to next subtest', () => {
+                let counter = 5;
+                waitingText = document.getElementById('waiting-text');
+
+                const redirectionInterval = setInterval(() => {
+                    waitingText.textContent = `Tunggu Sebentar ${counter--}`;
+                    if (counter === 0) {
+                        clearInterval(redirectionInterval);
+                        $wire.submit();
+                    }
+                }, 1000);
+            });
         </script>
-        @endscript
-    --}}
+    @endscript
 </div>

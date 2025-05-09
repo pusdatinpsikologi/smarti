@@ -27,7 +27,8 @@ class DynamicQuestions extends Component
 
     public int $subtestOrder;
     public $like = null;
-    public array $confident = [];
+    public $most_least = null;
+
     public $isModalOpen = false;
     public $is_back_to_previous_question = false;
 
@@ -54,7 +55,6 @@ class DynamicQuestions extends Component
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
-            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
         }
     }
 
@@ -66,7 +66,6 @@ class DynamicQuestions extends Component
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
-            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
         }
     }
 
@@ -78,9 +77,8 @@ class DynamicQuestions extends Component
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
-            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
         } else {
-            $this->reset('like', 'confident');
+            $this->reset('like');
         }
     }
 
@@ -115,7 +113,6 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->like,
-            $this->confident
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -130,7 +127,6 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->like,
-            $this->confident
         );
 
         $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
@@ -140,11 +136,10 @@ class DynamicQuestions extends Component
     {
         $this->answerTheQuestion();
 
-        $this->reset('like', 'confident');
+        $this->reset('like');
 
         if ($this->question->choices->userAnswer !== null) {
             $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
-            $this->confident = (array) $this->question->choices->userAnswer->perceived ?? [];
         }
     }
 
@@ -172,7 +167,6 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->like,
-            $this->confident
         );
 
         DB::transaction(function () {
@@ -198,7 +192,6 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->like,
-            $this->confident
         );
 
         $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId, true);
