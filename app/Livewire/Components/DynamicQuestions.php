@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components;
 
+use App\Services\DynamicTestService;
 use App\Services\MyTestServices;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
@@ -14,7 +15,7 @@ class DynamicQuestions extends Component
     public $subtest;
     public $subtestName;
     private $testServices;
-    private $careerInterestTestService;
+    private $dynamicTestService;
 
     public $question;
     public $questionAt;
@@ -26,7 +27,7 @@ class DynamicQuestions extends Component
     public $answer;
 
     public int $subtestOrder;
-    public $like = null;
+    public $likert_scale = null;
     public $most_least = null;
 
     public $isModalOpen = false;
@@ -34,6 +35,7 @@ class DynamicQuestions extends Component
 
     public function boot()
     {
+        $this->dynamicTestService = new DynamicTestService();
         $this->testServices = new MyTestServices();
     }
 
@@ -53,8 +55,16 @@ class DynamicQuestions extends Component
 
         $this->currentQuestionId = $this->question->id;
 
+        $this->checkIfUserAnswerNotNull();
+    }
+
+    public function checkIfUserAnswerNotNull()
+    {
         if ($this->question->choices->userAnswer !== null) {
-            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            if ($this->question->type === 'Skala Likert') {
+                $this->likert_scale = $this->question->choices->userAnswer ?? null;
+                return $this->likert_scale;
+            }
         }
     }
 
@@ -63,10 +73,7 @@ class DynamicQuestions extends Component
         if ($this->questionAt > 1) {
             $this->answerUnoptimisticQuestion();
         }
-
-        if ($this->question->choices->userAnswer !== null) {
-            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
-        }
+        $this->checkIfUserAnswerNotNull();
     }
 
     #[On('select question')]
@@ -75,10 +82,12 @@ class DynamicQuestions extends Component
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
 
+        $user_answer_is_not_null = $this->checkIfUserAnswerNotNull();
+
         if ($this->question->choices->userAnswer !== null) {
-            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+            $this->likert_scale = $this->question->choices->userAnswer ?? null;
         } else {
-            $this->reset('like');
+            $this->reset('likert_scale');
         }
     }
 
@@ -108,11 +117,11 @@ class DynamicQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $updated_subtest = $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
+        $updated_subtest = $this->dynamicTestService->answerLikertScale(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->like,
+            $this->likert_scale,
         );
 
         $this->getLatestSubtest($updated_subtest);
@@ -122,11 +131,11 @@ class DynamicQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $updated_subtest = $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
+        $updated_subtest = $this->dynamicTestService->answerLikertScale(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->like,
+            $this->likert_scale,
         );
 
         $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
@@ -135,12 +144,10 @@ class DynamicQuestions extends Component
     public function moveToNextQuestion()
     {
         $this->answerTheQuestion();
-
-        $this->reset('like');
-
-        if ($this->question->choices->userAnswer !== null) {
-            $this->like = (array) $this->question->choices->userAnswer->activity ?? [];
+        if ($this->question->type === 'Skala Likert') {
+            $this->reset('likert_scale');
         }
+        $this->checkIfUserAnswerNotNull();
     }
 
     public function getNextSubtestId()
@@ -162,15 +169,15 @@ class DynamicQuestions extends Component
     {
         $this->currentQuestionId = $this->question->id;
 
-        $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
+        $this->dynamicTestService->answerLikertScale(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->like,
+            $this->likert_scale,
         );
 
         DB::transaction(function () {
-            $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId);
+            $this->dynamicTestService->calculateAllAnswerBasedOnNorm($this->testId, $this->subtestId);
         });
 
         $next_subtest_id = $this->getNextSubtestId();
@@ -191,7 +198,7 @@ class DynamicQuestions extends Component
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->like,
+            $this->likert_scale,
         );
 
         $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId, true);
@@ -201,7 +208,7 @@ class DynamicQuestions extends Component
 
     public function getAllInputsFilledProperty()
     {
-        if ($this->like !== null) {
+        if ($this->likert_scale !== null) {
             return true;
         }
         return false;

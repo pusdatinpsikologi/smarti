@@ -60,7 +60,7 @@
                                             id="scale-{{ $index }}"
                                             name="like[{{ $currentQuestionId }}]"
                                             value="{{ $index }}"
-                                            wire:model.live="like"
+                                            wire:model.live="likert_scale"
                                         />
                                     </div>
                                 @endforeach
@@ -143,20 +143,22 @@
         </div>
     </div>
 
-    @script
+    {{--
+        @script
         <script>
-            Livewire.on('redirect to next subtest', () => {
-                let counter = 5;
-                waitingText = document.getElementById('waiting-text');
+        Livewire.on('redirect to next subtest', () => {
+        let counter = 5;
+        waitingText = document.getElementById('waiting-text');
 
-                const redirectionInterval = setInterval(() => {
-                    waitingText.textContent = `Tunggu Sebentar ${counter--}`;
-                    if (counter === 0) {
-                        clearInterval(redirectionInterval);
-                        $wire.submit();
-                    }
-                }, 1000);
-            });
+        const redirectionInterval = setInterval(() => {
+        waitingText.textContent = `Tunggu Sebentar ${counter--}`;
+        if (counter === 0) {
+        clearInterval(redirectionInterval);
+        $wire.submit();
+        }
+        }, 1000);
+        });
         </script>
-    @endscript
+        @endscript
+    --}}
 </div>
