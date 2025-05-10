@@ -181,6 +181,8 @@ class PurchasedTestServices
             return $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
         }
 
+        dd($subtest_mapped);
+
         return $subtest_mapped;
     }
 
