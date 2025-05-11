@@ -32,8 +32,8 @@
                             </div>
                         </div>
                         @if ($this->question->settings->scale_on_row)
-                            <div class="flex w-full justify-end">
-                                <div class="flex max-w-[60%] flex-1 gap-4">
+                            <div class="flex w-full justify-between">
+                                <div class="flex w-full flex-1 gap-4">
                                     @foreach ($this->question->settings->scale_description as $key => $scale)
                                         <div class="flex-1 items-center justify-center text-secondary-gray">
                                             @if ($loop->first || $loop->last)

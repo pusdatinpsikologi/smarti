@@ -6,6 +6,7 @@ use App\Models\PurchasedTestUser;
 use App\Models\Subtest;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
+use stdClass;
 
 class DynamicTestService
 {
@@ -57,6 +58,24 @@ class DynamicTestService
         return $purchased_test;
     }
 
+    public function getCategoryAndInterpretationNorm($norm_in_subtest, $allAnswerCount)
+    {
+        $category = '';
+        $interpretation = '';
+        foreach ($norm_in_subtest->norm->normDetails as $normDetail) {
+            if ($normDetail->minimum_score <= $allAnswerCount && $normDetail->maximum_score >= $allAnswerCount) {
+                $category = $normDetail->category;
+                $interpretation = $normDetail->interpretation;
+                break;
+            }
+        }
+
+        return (object)[
+            'category' => $category,
+            'interpretation' => $interpretation,
+        ];
+    }
+
     public function calculateAllAnswerBasedOnNorm(
         string $purchasedTestId,
         string $subtestId,
@@ -65,12 +84,9 @@ class DynamicTestService
         $subtests = $purchased_test->subtests;
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
-        $norm_in_subtest = Subtest::with('norm')->whereCuid($subtestId)->first();
-        dd($norm_in_subtest->norm);
-
-
-
+        $norm_in_subtest = Subtest::with('norm.normDetails')->whereCuid($subtestId)->first();
         $allAnswerCount = 0;
+        $norm = new stdClass();
 
         if ($subtestKey !== false) {
             foreach ($subtests[$subtestKey]['questions'] as $question) {
@@ -80,7 +96,17 @@ class DynamicTestService
                 }
             }
         }
+        $norm = $this->getCategoryAndInterpretationNorm($norm_in_subtest, $allAnswerCount);
 
-        dd($allAnswerCount);
+        $subtests[$subtestKey]['totalScore'] = $allAnswerCount;
+        $subtests[$subtestKey]['category'] = $norm->category;
+        $subtests[$subtestKey]['interpretation'] = $norm->interpretation;
+        $subtests[$subtestKey]['isComplete'] = true;
+
+        $purchased_test->subtests = array_values($subtests);
+        $purchased_test->updated_at = new DateTime('now');
+        $purchased_test->save();
+
+        return $purchased_test;
     }
 }

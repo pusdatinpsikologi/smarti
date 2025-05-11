@@ -78,6 +78,8 @@ class MyTestServices
                 $subtest['questions'],
                 array_keys($subtest['questions'])
             ),
+            'category' => isset($subtest['category']) ? $subtest['category'] : null,
+            'interpretation' => isset($subtest['interpretation']) ? $subtest['interpretation'] : null,
         ];
     }
 
