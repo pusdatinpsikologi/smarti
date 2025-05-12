@@ -8,8 +8,8 @@
             </div>
         </blockquote>
 
-        <div class="flex gap-10">
-            <div class="my-auto max-w-[45%] flex-1">
+        <div class="grid w-full grid-cols-2 gap-10">
+            <div class="my-auto flex-1">
                 {!! $this->question->choices->items[0]->text !!}
             </div>
 

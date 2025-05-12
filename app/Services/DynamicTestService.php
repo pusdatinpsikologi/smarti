@@ -76,17 +76,38 @@ class DynamicTestService
         ];
     }
 
-    public function calculateAllAnswerBasedOnNorm(
-        string $purchasedTestId,
-        string $subtestId,
-    ) {
-        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
-        $subtests = $purchased_test->subtests;
-        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+    public function getCategoryAndInterpretationNormPERMA($norm_in_subtest, $happiness, $loneliness)
+    {
+        $category = '';
+        $category_loneliness = '';
+        $interpretation = '';
+        $interpretation_loneliness = '';
 
-        $norm_in_subtest = Subtest::with('norm.normDetails')->whereCuid($subtestId)->first();
+        foreach ($norm_in_subtest->norm->normDetails as $normDetail) {
+            if (str_contains($normDetail->interpretation, 'Lon')) {
+                if ($normDetail->minimum_score <= $loneliness && $normDetail->maximum_score >= $loneliness) {
+                    $category_loneliness = $normDetail->category;
+                    $interpretation_loneliness = $normDetail->interpretation;
+                }
+            } else {
+                if ($normDetail->minimum_score <= $happiness && $normDetail->maximum_score >= $happiness) {
+                    $category = $normDetail->category;
+                    $interpretation = $normDetail->interpretation;
+                }
+            }
+        }
+
+        return (object)[
+            'category_happiness' => $category,
+            'interpretation_happiness' => $interpretation,
+            'category_loneliness' => $category_loneliness,
+            'interpretation_loneliness' => $interpretation_loneliness,
+        ];
+    }
+
+    public function calculateAllAnswerBasedOnNormStandard($subtestKey, $subtests)
+    {
         $allAnswerCount = 0;
-        $norm = new stdClass();
 
         if ($subtestKey !== false) {
             foreach ($subtests[$subtestKey]['questions'] as $question) {
@@ -96,11 +117,70 @@ class DynamicTestService
                 }
             }
         }
+        return $allAnswerCount;
+    }
+
+    public function calculateAllAnswerBasedOnNormPERMA($subtestKey, $subtests)
+    {
+        $allAnswerCount = 0;
+        $allAnswerNegativeAndLolinessCount = 0;
+
+        if ($subtestKey !== false) {
+            foreach ($subtests[$subtestKey]['questions'] as $question) {
+                if (isset($question['choices']['userAnswer'])) {
+                    $item_code = $question['choices']['items'][0]['item_code'];
+                    $code = '';
+                    $user_answer = (int)$question['choices']['userAnswer'];
+
+                    if (preg_match('/_([A-Z]+)\d+$/', $item_code, $matches)) {
+                        $code = $matches[1];
+                    }
+
+                    if (str_contains($code, 'LON') || str_contains($code, 'N')) {
+                        $allAnswerNegativeAndLolinessCount += $user_answer;
+                    } else {
+                        $allAnswerCount += $user_answer;
+                    }
+                }
+            }
+        }
+
+        return (object)[
+            'happiness' => $allAnswerCount,
+            'loneliness' => $allAnswerNegativeAndLolinessCount,
+        ];
+    }
+
+    public function calculateAllAnswerBasedOnNorm(
+        string $purchasedTestId,
+        string $subtestId,
+    ) {
+        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $subtests = $purchased_test->subtests;
+        $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
+
+        $norm_in_subtest = Subtest::with('norm.normDetails')->whereCuid($subtestId)->first();
+        $norm = new stdClass();
+        $allAnswerCount = 0;
+
+        $allAnswerCount = $this->calculateAllAnswerBasedOnNormStandard($subtestKey, $subtests);
         $norm = $this->getCategoryAndInterpretationNorm($norm_in_subtest, $allAnswerCount);
 
+        if (str_contains($norm_in_subtest->norm->name, 'PERMA')) {
+            $allAnswerCount = $this->calculateAllAnswerBasedOnNormPERMA($subtestKey, $subtests);
+            $norm = $this->getCategoryAndInterpretationNormPERMA($norm_in_subtest, $allAnswerCount->happiness, $allAnswerCount->loneliness);
+        }
+
         $subtests[$subtestKey]['totalScore'] = $allAnswerCount;
-        $subtests[$subtestKey]['category'] = $norm->category;
-        $subtests[$subtestKey]['interpretation'] = $norm->interpretation;
+        if (str_contains($norm_in_subtest->norm->name, 'PERMA')) {
+            $subtests[$subtestKey]['category_happiness'] = $norm->category_happiness;
+            $subtests[$subtestKey]['interpretation_happiness'] = $norm->interpretation_happiness;
+            $subtests[$subtestKey]['category_loneliness'] = $norm->category_loneliness;
+            $subtests[$subtestKey]['interpretation_loneliness'] = $norm->interpretation_loneliness;
+        } else {
+            $subtests[$subtestKey]['category'] = $norm->category;
+            $subtests[$subtestKey]['interpretation'] = $norm->interpretation;
+        }
         $subtests[$subtestKey]['isComplete'] = true;
 
         $purchased_test->subtests = array_values($subtests);

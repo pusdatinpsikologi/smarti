@@ -750,6 +750,9 @@ class MyTestServices
             return $item['order'] === $order;
         });
 
+        if ($subtest === null) {
+            return null;
+        }
         return $subtest['id'];
     }
 

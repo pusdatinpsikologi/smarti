@@ -71,7 +71,7 @@ class DynamicQuestions extends Component
     public function moveToPreviousQuestion()
     {
         if ($this->questionAt > 1) {
-            $this->answerUnoptimisticQuestion();
+            $this->answerTheQuestion(false); // with unoptimistic answer
         }
         $this->checkIfUserAnswerNotNull();
     }
@@ -82,8 +82,6 @@ class DynamicQuestions extends Component
         $this->questionAt = $value;
         $this->question = $this->questionList[$this->questionAt];
 
-        $user_answer_is_not_null = $this->checkIfUserAnswerNotNull();
-
         if ($this->question->choices->userAnswer !== null) {
             $this->likert_scale = $this->question->choices->userAnswer ?? null;
         } else {
@@ -91,59 +89,32 @@ class DynamicQuestions extends Component
         }
     }
 
-    public function getLatestSubtest($updated_subtest)
+    public function getLatestSubtest($updated_subtest, $is_optimistic)
     {
         $this->subtest = $updated_subtest;
         $this->subtest = array_find($this->subtest, function ($item) {
             return $item->id === $this->subtestId;
         });
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
-        $this->questionAt = min($this->questionList, $this->questionAt + 1);
+        $this->questionAt = min($this->questionList, $is_optimistic ?  $this->questionAt + 1 :  $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
     }
 
-    public function getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest)
-    {
-        $this->subtest = $updated_subtest;
-        $this->subtest = array_find($this->subtest, function ($item) {
-            return $item->id === $this->subtestId;
-        });
-        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
-        $this->questionAt = min($this->questionList, $this->questionAt - 1);
-        $this->question = $this->questionList[$this->questionAt];
-    }
-
-    public function answerTheQuestion()
+    public function answerTheQuestion($is_optimistic)
     {
         $this->currentQuestionId = $this->question->id;
-
         $updated_subtest = $this->dynamicTestService->answerLikertScale(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
             $this->likert_scale,
         );
-
-        $this->getLatestSubtest($updated_subtest);
-    }
-
-    public function answerUnoptimisticQuestion()
-    {
-        $this->currentQuestionId = $this->question->id;
-
-        $updated_subtest = $this->dynamicTestService->answerLikertScale(
-            $this->testId,
-            $this->subtestId,
-            $this->currentQuestionId,
-            $this->likert_scale,
-        );
-
-        $this->getLatestSubtestAfterSaveUnptimisticAnswer($updated_subtest);
+        $this->getLatestSubtest($updated_subtest, $is_optimistic ? true : false);
     }
 
     public function moveToNextQuestion()
     {
-        $this->answerTheQuestion();
+        $this->answerTheQuestion(true);
         if ($this->question->type === 'Skala Likert') {
             $this->reset('likert_scale');
         }
@@ -154,7 +125,6 @@ class DynamicQuestions extends Component
     {
         $next_order = $this->subtestOrder + 1;
         $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
-
         return $next_subtest_id;
     }
 
@@ -168,7 +138,6 @@ class DynamicQuestions extends Component
     public function submit()
     {
         $this->currentQuestionId = $this->question->id;
-
         $this->dynamicTestService->answerLikertScale(
             $this->testId,
             $this->subtestId,
@@ -181,12 +150,13 @@ class DynamicQuestions extends Component
         });
 
         $next_subtest_id = $this->getNextSubtestId();
-
-        $this->redirectRoute(
-            'my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->testId, $next_subtest_id],
-            navigate: true
-        );
+        if ($next_subtest_id !== null) {
+            $this->redirectRoute(
+                'my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $next_subtest_id],
+                navigate: true
+            );
+        }
     }
 
     #[On('Interruption on Likert Scale Normative-Activity Preferences & Perceived Competence')]
@@ -213,7 +183,6 @@ class DynamicQuestions extends Component
         }
         return false;
     }
-
 
     public function render()
     {
