@@ -218,6 +218,7 @@ new #[Layout('layouts.test')] class extends Component {
                     :subtest-order="$this->subtestOrder"
                     :total-subtest="$this->totalSubtest"
                     :is_show_test_result="$this->is_show_test_result"
+                    :is_guest="false"
                 />
         @endswitch
     </div>

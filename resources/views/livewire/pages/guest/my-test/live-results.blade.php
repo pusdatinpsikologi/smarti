@@ -4,7 +4,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use Livewire\Attributes\Locked;
 use App\Services\MyTestForGuestService;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.guest')] class extends Component {
     #[Locked]

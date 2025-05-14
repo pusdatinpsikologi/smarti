@@ -56,11 +56,32 @@ class MyTestForGuestService
                         'literature_title' => $question['literature_title'],
                         'literature_content' => $question['literature_content'],
                         'choices' => json_decode(json_encode($question['choices']), false),
+                        'settings' => (object) [
+                            'level' => $question['settings']['level'],
+                            'level_description' => array_map(function ($level) {
+                                return (object) [
+                                    'name' => $level['name'],
+                                ];
+                            }, $question['settings']['level_description']),
+                            'scale_on_row' => $question['settings']['scale_on_row'],
+                            'scale_on_table' => $question['settings']['scale_on_table'],
+                            'maximum_scale' => $question['settings']['maximum_scale'],
+                            'minimum_scale' => $question['settings']['minimum_scale'],
+                            'scale_description' => array_map(function ($scale) {
+                                return (object) [
+                                    'name' => $scale['name'],
+
+                                ];
+                            }, $question['settings']['scale_description']),
+                        ],
+                        'type' => $question['type'],
                     ];
                 },
                 $subtest['questions'],
                 array_keys($subtest['questions'])
             ),
+            'category' => isset($subtest['category']) ? $subtest['category'] : null,
+            'interpretation' => isset($subtest['interpretation']) ? $subtest['interpretation'] : null,
         ];
     }
 

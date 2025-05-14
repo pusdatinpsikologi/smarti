@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ParticipantPurchasedTest;
 use App\Models\PurchasedTestUser;
 use App\Models\Subtest;
 use DateTime;
@@ -11,12 +12,15 @@ use stdClass;
 class DynamicTestService
 {
     private $myTestServices;
+    protected $userServices;
+
     /**
      * Create a new class instance.
      */
     public function __construct()
     {
         $this->myTestServices = new MyTestServices();
+        $this->userServices = new UserService();
     }
 
     public function answerLikertScale(
@@ -24,8 +28,15 @@ class DynamicTestService
         string $subtestId,
         string $questionId,
         ?string $likert_scale = null,
+        bool $is_guest
     ) {
-        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        $purchased_test = null;
+
+        if ($is_guest) {
+            $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        } else {
+            $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        }
 
         $subtests = $purchased_test->subtests;
 
@@ -43,7 +54,7 @@ class DynamicTestService
 
         $purchased_test->subtests = $subtests;
         $purchased_test->updated_at = new DateTime('now');
-        $purchased_test->updated_by = Auth::user()->name;
+        $purchased_test->updated_by = $is_guest ? $purchased_test->participant->name : Auth::user()->name;
         $purchased_test->save();
 
         $purchased_test = array_map(
@@ -56,6 +67,25 @@ class DynamicTestService
 
 
         return $purchased_test;
+    }
+
+    public function getSubtestByOrder(string $purchasedTestId, int $order, bool $is_guest)
+    {
+        $purchased_test = null;
+        if ($is_guest) {
+            $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        } else {
+            $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        }
+
+        $subtest = array_find($purchased_test->subtests, function ($item) use ($order) {
+            return $item['order'] === $order;
+        });
+
+        if ($subtest === null) {
+            return null;
+        }
+        return $subtest['id'];
     }
 
     public function getCategoryAndInterpretationNorm($norm_in_subtest, $allAnswerCount)
@@ -154,9 +184,17 @@ class DynamicTestService
     public function calculateAllAnswerBasedOnNorm(
         string $purchasedTestId,
         string $subtestId,
-        bool $is_last_subtest
+        bool $is_last_subtest,
+        bool $is_guest
     ) {
-        $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+
+        $purchased_test = null;
+        if ($is_guest) {
+            $purchased_test = ParticipantPurchasedTest::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        } else {
+            $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
+        }
+
         $subtests = $purchased_test->subtests;
         $subtestKey = array_search($subtestId, array_column($subtests, 'id'));
 
@@ -196,6 +234,61 @@ class DynamicTestService
             $purchased_test->actual_end_date = new DateTime('now');
         }
         $purchased_test->save();
+
+        return $purchased_test;
+    }
+
+    public function getDynamicTestResultById(string $id, bool $is_guest)
+    {
+        $purchased_test_user = null;
+        $participant = null;
+
+        if ($is_guest) {
+            $purchased_test_user = ParticipantPurchasedTest::with('participant')
+                ->where('app_id', $id)
+                ->firstOrFail();
+            $participant = $purchased_test_user->participant;
+        } else {
+            $purchased_test_user = PurchasedTestUser::with('user')
+                ->where('app_id', $id)
+                ->firstOrFail();
+            $participant = $purchased_test_user->user;
+        }
+
+
+        $actual_date_object = new DateTime($purchased_test_user->actual_start_date);
+        $purchased_test = (object) [
+            'id' => $purchased_test_user->app_id,
+            'category_name' => $purchased_test_user->purchasedTest->category_name,
+            'name' => $purchased_test_user->purchasedTest->name,
+            'participant_birthdate' => $participant->birthdate->format('d/m/Y'),
+            'actual_date' => $actual_date_object->format('d/m/Y'),
+            'participant_age' => $this->userServices->getUserAgeByBirthdate($participant->birthdate),
+            'participant_gender' => $participant->gender,
+            'participant_education' => $participant->education,
+            'duration' => $purchased_test_user->purchasedTest->duration,
+            'participant_name' => $participant->name,
+            'total_question' => array_sum(
+                array_map(function ($subtest) {
+                    return $subtest['settings']['number_of_questions'] ?? 0;
+                }, $purchased_test_user->subtests)
+            ),
+            'subtests' => array_map(
+                function ($subtest) {
+                    $subtest_metadata = (object) [
+                        'id' => $subtest['id'],
+                        'order' => $subtest['order'],
+                        'name' => $subtest['name'],
+                        'total_score' => $subtest['totalScore'],
+                        'category' => $subtest['category']
+                    ];
+
+                    return $subtest_metadata;
+                },
+                $purchased_test_user->subtests,
+                array_keys($purchased_test_user->subtests)
+            ),
+        ];
 
         return $purchased_test;
     }

@@ -4,7 +4,6 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 use App\Services\MyTestServices;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 new #[Layout('layouts.test-base')] class extends Component {
     private $testServices;

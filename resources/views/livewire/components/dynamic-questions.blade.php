@@ -1,4 +1,4 @@
-<div class="flex w-full items-center justify-center pt-24">
+<div class="flex w-full items-center justify-center">
     <div class="flex w-full flex-col items-center px-20">
         <blockquote class="w-full flex-1 text-gray-800">
             <br />

@@ -43,6 +43,10 @@ Route::middleware('test-participants')->group(function () {
         'guest/my-test/{id}/live-results'
     );
 
+    Volt::route('guest/my-test/{id}/dynamic-live-results', 'pages.panel.test-section.dynamic-live-results')->name(
+        'guest/my-test/{id}/dynamic-live-results'
+    );
+
     Volt::route('guest/my-test/{id}/feedback', 'pages.guest.my-test.feedback')->name('guest/my-test/{id}/feedback');
 });
 

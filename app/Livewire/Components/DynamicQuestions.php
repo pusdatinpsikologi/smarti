@@ -3,7 +3,6 @@
 namespace App\Livewire\Components;
 
 use App\Services\DynamicTestService;
-use App\Services\MyTestServices;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -14,7 +13,6 @@ class DynamicQuestions extends Component
     public string $subtestId;
     public $subtest;
     public $subtestName;
-    private $testServices;
     private $dynamicTestService;
 
     public $question;
@@ -33,11 +31,12 @@ class DynamicQuestions extends Component
     public $isModalOpen = false;
     public $is_back_to_previous_question = false;
     public $is_show_test_result = false;
+    public $is_guest = false;
+    public $test_code = '';
 
     public function boot()
     {
         $this->dynamicTestService = new DynamicTestService();
-        $this->testServices = new MyTestServices();
     }
 
     public function mount()
@@ -55,6 +54,8 @@ class DynamicQuestions extends Component
         $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
 
         $this->currentQuestionId = $this->question->id;
+
+        $this->test_code = request()->query('test_code');
 
         $this->checkIfUserAnswerNotNull();
     }
@@ -109,6 +110,7 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->likert_scale,
+            $this->is_guest
         );
         $this->getLatestSubtest($updated_subtest, $is_optimistic ? true : false);
     }
@@ -125,7 +127,7 @@ class DynamicQuestions extends Component
     public function getNextSubtestId()
     {
         $next_order = $this->subtestOrder + 1;
-        $next_subtest_id = $this->testServices->getSubtestByOrder($this->testId, $next_order);
+        $next_subtest_id = $this->dynamicTestService->getSubtestByOrder($this->testId, $next_order, $this->is_guest);
         return $next_subtest_id;
     }
 
@@ -144,25 +146,42 @@ class DynamicQuestions extends Component
             $this->subtestId,
             $this->currentQuestionId,
             $this->likert_scale,
+            $this->is_guest
         );
 
         $next_subtest_id = $this->getNextSubtestId();
 
         DB::transaction(function () use ($next_subtest_id) {
-            $this->dynamicTestService->calculateAllAnswerBasedOnNorm($this->testId, $this->subtestId, $next_subtest_id === null ? true : false);
+            $this->dynamicTestService->calculateAllAnswerBasedOnNorm($this->testId, $this->subtestId, $next_subtest_id === null ? true : false, $this->is_guest);
         });
 
         if ($next_subtest_id !== null) {
-            $this->redirectRoute(
-                'my-test/{id}/subtest/{subtestId}/instructions',
-                [$this->testId, $next_subtest_id],
-                navigate: true
-            );
-        } else {
-            if ($this->is_show_test_result) {
-                $this->redirectRoute('my-test/{id}/dynamic-live-results', [$this->testId], navigate: true);
+            if (!$this->is_guest) {
+                $this->redirectRoute(
+                    'my-test/{id}/subtest/{subtestId}/instructions',
+                    [$this->testId, $next_subtest_id],
+                    navigate: true
+                );
             } else {
-                $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+                $this->redirectRoute(
+                    'guest/my-test/{id}/subtest/{subtestId}/instructions',
+                    [$this->testId, $next_subtest_id, 'test_code' => $this->test_code],
+                    navigate: true
+                );
+            }
+        } else {
+            if (!$this->is_guest) {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('my-test/{id}/dynamic-live-results', [$this->testId], navigate: true);
+                } else {
+                    $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+                }
+            } else {
+                if ($this->is_show_test_result) {
+                    $this->redirectRoute('guest/my-test/{id}/live-results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                } else {
+                    $this->redirectRoute('guest/my-test/{id}/results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                }
             }
         }
     }

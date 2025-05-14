@@ -3,25 +3,29 @@
 use Livewire\Attributes\On;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
-use App\Services\MyTestServices;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\DynamicTestService;
 
 new #[Layout('layouts.test-base')] class extends Component {
-    private $testServices;
+    private $dynamicTestService;
     public $testId;
     public $test;
     public array $listOfSubtest;
     public $breadcrumbs = [];
+    public $test_code = '';
 
     public function boot()
     {
-        $this->testServices = new MyTestServices();
+        $this->dynamicTestService = new DynamicTestService();
     }
 
     public function mount($id)
     {
+        $this->test_code = request()->query('test_code');
         $this->testId = $id;
-        $this->test = $this->testServices->getDynamicTestResultById($this->testId);
+        $this->test = $this->dynamicTestService->getDynamicTestResultById(
+            $this->testId,
+            $this->test_code !== '' ? true : false,
+        );
         $this->listOfSubtest = $this->test->subtests;
 
         $this->breadcrumbs = [
@@ -48,7 +52,15 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function goToFeedbackPage()
     {
-        $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
+        if ($this->test_code === '') {
+            $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
+        } else {
+            $this->redirectRoute(
+                'guest/my-test/{id}/feedback',
+                [$this->testId, 'test_code' => $this->test_code],
+                navigate: true,
+            );
+        }
     }
 };
 ?>
