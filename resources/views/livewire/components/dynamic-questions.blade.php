@@ -33,13 +33,13 @@
                         </div>
                         @if ($this->question->settings->scale_on_row)
                             <div class="flex w-full justify-between">
-                                <div class="flex w-full flex-1 gap-4">
+                                <div class="flex w-full flex-1 justify-between gap-4">
                                     @foreach ($this->question->settings->scale_description as $key => $scale)
-                                        <div class="flex-1 items-center justify-center text-secondary-gray">
+                                        <span class="text-black-ui">
                                             @if ($loop->first || $loop->last)
                                                 {{ $scale->name }}
                                             @endif
-                                        </div>
+                                        </span>
                                     @endforeach
                                 </div>
                             </div>
@@ -143,22 +143,20 @@
         </div>
     </div>
 
-    {{--
-        @script
+    @script
         <script>
-        Livewire.on('redirect to next subtest', () => {
-        let counter = 5;
-        waitingText = document.getElementById('waiting-text');
+            Livewire.on('redirect to next subtest', () => {
+                let counter = 5;
+                waitingText = document.getElementById('waiting-text');
 
-        const redirectionInterval = setInterval(() => {
-        waitingText.textContent = `Tunggu Sebentar ${counter--}`;
-        if (counter === 0) {
-        clearInterval(redirectionInterval);
-        $wire.submit();
-        }
-        }, 1000);
-        });
+                const redirectionInterval = setInterval(() => {
+                    waitingText.textContent = `Tunggu Sebentar ${counter--}`;
+                    if (counter === 0) {
+                        clearInterval(redirectionInterval);
+                        $wire.submit();
+                    }
+                }, 1000);
+            });
         </script>
-        @endscript
-    --}}
+    @endscript
 </div>

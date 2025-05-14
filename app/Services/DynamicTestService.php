@@ -154,6 +154,7 @@ class DynamicTestService
     public function calculateAllAnswerBasedOnNorm(
         string $purchasedTestId,
         string $subtestId,
+        bool $is_last_subtest
     ) {
         $purchased_test = PurchasedTestUser::with('purchasedTest')->where('app_id', $purchasedTestId)->first();
         $subtests = $purchased_test->subtests;
@@ -173,10 +174,14 @@ class DynamicTestService
 
         $subtests[$subtestKey]['totalScore'] = $allAnswerCount;
         if (str_contains($norm_in_subtest->norm->name, 'PERMA')) {
-            $subtests[$subtestKey]['category_happiness'] = $norm->category_happiness;
-            $subtests[$subtestKey]['interpretation_happiness'] = $norm->interpretation_happiness;
-            $subtests[$subtestKey]['category_loneliness'] = $norm->category_loneliness;
-            $subtests[$subtestKey]['interpretation_loneliness'] = $norm->interpretation_loneliness;
+            $subtests[$subtestKey]['category'] = (object) [
+                'happiness' => $norm->category_happiness,
+                'loneliness' => $norm->category_loneliness,
+            ];
+            $subtests[$subtestKey]['interpretation'] = (object) [
+                'happiness' => $norm->interpretation_happiness,
+                'loneliness' => $norm->interpretation_loneliness,
+            ];
         } else {
             $subtests[$subtestKey]['category'] = $norm->category;
             $subtests[$subtestKey]['interpretation'] = $norm->interpretation;
@@ -185,6 +190,11 @@ class DynamicTestService
 
         $purchased_test->subtests = array_values($subtests);
         $purchased_test->updated_at = new DateTime('now');
+
+        if ($is_last_subtest) {
+            $purchased_test->status = 'done';
+            $purchased_test->actual_end_date = new DateTime('now');
+        }
         $purchased_test->save();
 
         return $purchased_test;

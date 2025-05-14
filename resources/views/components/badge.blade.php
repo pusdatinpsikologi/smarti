@@ -4,7 +4,7 @@
     'iconPosition' => 'left',
 ])
 
-<div class="flex">
+<div class="flex items-center justify-center">
     <span
         {{ $attributes->merge(['class' => 'rounded-full border  font-medium flex gap-1']) }}
     >

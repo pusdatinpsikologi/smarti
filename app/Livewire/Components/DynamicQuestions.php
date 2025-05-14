@@ -32,6 +32,7 @@ class DynamicQuestions extends Component
 
     public $isModalOpen = false;
     public $is_back_to_previous_question = false;
+    public $is_show_test_result = false;
 
     public function boot()
     {
@@ -145,35 +146,25 @@ class DynamicQuestions extends Component
             $this->likert_scale,
         );
 
-        DB::transaction(function () {
-            $this->dynamicTestService->calculateAllAnswerBasedOnNorm($this->testId, $this->subtestId);
+        $next_subtest_id = $this->getNextSubtestId();
+
+        DB::transaction(function () use ($next_subtest_id) {
+            $this->dynamicTestService->calculateAllAnswerBasedOnNorm($this->testId, $this->subtestId, $next_subtest_id === null ? true : false);
         });
 
-        $next_subtest_id = $this->getNextSubtestId();
         if ($next_subtest_id !== null) {
             $this->redirectRoute(
                 'my-test/{id}/subtest/{subtestId}/instructions',
                 [$this->testId, $next_subtest_id],
                 navigate: true
             );
+        } else {
+            if ($this->is_show_test_result) {
+                $this->redirectRoute('my-test/{id}/dynamic-live-results', [$this->testId], navigate: true);
+            } else {
+                $this->redirectRoute('my-test/{id}/results', [$this->testId], navigate: true);
+            }
         }
-    }
-
-    #[On('Interruption on Likert Scale Normative-Activity Preferences & Perceived Competence')]
-    public function submitBecauseInterruption()
-    {
-        $this->currentQuestionId = $this->question->id;
-
-        $this->careerInterestTestService->answerNormativeActivityPerceivedQuestion(
-            $this->testId,
-            $this->subtestId,
-            $this->currentQuestionId,
-            $this->likert_scale,
-        );
-
-        $this->careerInterestTestService->calculateActivityAndPerceivedNormative($this->testId, $this->subtestId, true);
-
-        $this->dispatch('stream already ended because of interruption');
     }
 
     public function getAllInputsFilledProperty()

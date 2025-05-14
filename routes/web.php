@@ -178,6 +178,10 @@ Route::middleware(['auth', 'language'])->group(function () {
             'my-test/{id}/live-results'
         );
 
+        Volt::route('my-test/{id}/dynamic-live-results', 'pages.panel.test-section.dynamic-live-results')->name(
+            'my-test/{id}/dynamic-live-results'
+        );
+
         Volt::route('my-test/{id}/feedback', 'pages.panel.test-section.feedback')->name('my-test/{id}/feedback');
     });
 
