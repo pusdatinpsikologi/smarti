@@ -6,6 +6,7 @@ use App\DTO\Norms\AddNorm;
 use App\Models\Norm;
 use App\Models\NormDetail;
 use App\Models\TestCategory;
+use Illuminate\Support\Facades\Auth;
 
 class NormService
 {
@@ -66,29 +67,89 @@ class NormService
 
     public function addNorm(AddNorm $formData)
     {
+        $administrator_email = Auth::user()->email;
+
         $test_category_query = TestCategory::whereCuid($formData->test_category_id)->firstOrFail();
         $norm_query = Norm::query()->create([
             'name' => $formData->name,
             'number_of_questions' => $formData->number_of_questions,
-            'norm_indicator' => $formData->type,
+            'type' => $formData->type,
+            'norm_indicator' => $formData->norm_indicator,
+            'minimum_age' => $formData->minimum_age === '' ? null : $formData->minimum_age,
+            'maximum_age' => $formData->maximum_age === '' ? null : $formData->maximum_age,
+            'created_by' => $administrator_email
         ]);
 
         $norm_query->testCategory()->associate($test_category_query->id);
         $norm_query->testComponents()->associate((int) $formData->test_component_id);
         $norm_query->save();
 
-        if ($formData->type === 'norm-without-calibration') {
+        if ($formData->type === 'Norma tanpa Kalibrasi') {
             foreach ($formData->norm_detail as $norm_detail) {
                 $norm_detail_query = NormDetail::query()->create([
                     'minimum_score' => $norm_detail->minimum_score,
                     'maximum_score' => $norm_detail->maximum_score,
                     'category' => $norm_detail->category,
                     'interpretation' => $norm_detail->interpretation,
+                    'created_by' => $administrator_email
+
                 ]);
                 $norm_detail_query->norms()->associate($norm_query->id);
                 $norm_detail_query->save();
             }
         }
+
+        if ($formData->type === 'Norma Kalibrasi') {
+            if ($formData->norm_indicator === 'age') {
+                foreach ($formData->norm_detail as $norm_detail) {
+                    $norm_detail_query = NormDetail::query()->create([
+                        'age' => $norm_detail->age,
+                        'raw_score' => $norm_detail->raw_score,
+                        'final_score' => $norm_detail->final_score,
+                        'category' => $norm_detail->category,
+                        'interpretation' => $norm_detail->interpretation,
+                        'created_by' => $administrator_email
+
+                    ]);
+                    $norm_detail_query->norms()->associate($norm_query->id);
+                    $norm_detail_query->save();
+                }
+            }
+
+            if ($formData->norm_indicator === 'gender') {
+                foreach ($formData->norm_detail as $norm_detail) {
+                    $norm_detail_query = NormDetail::query()->create([
+                        'age' => $norm_detail->age,
+                        'raw_score' => $norm_detail->raw_score,
+                        'final_score' => $norm_detail->final_score,
+                        'category' => $norm_detail->category,
+                        'interpretation' => $norm_detail->interpretation,
+                        'created_by' => $administrator_email
+
+                    ]);
+                    $norm_detail_query->norms()->associate($norm_query->id);
+                    $norm_detail_query->save();
+                }
+            }
+
+            if ($formData->norm_indicator === 'age-and-gender') {
+                foreach ($formData->norm_detail as $norm_detail) {
+                    $norm_detail_query = NormDetail::query()->create([
+                        'age' => $norm_detail->age,
+                        'gender' => $norm_detail->gender,
+                        'raw_score' => $norm_detail->raw_score,
+                        'final_score' => $norm_detail->final_score,
+                        'category' => $norm_detail->category,
+                        'interpretation' => $norm_detail->interpretation,
+                        'created_by' => $administrator_email
+
+                    ]);
+                    $norm_detail_query->norms()->associate($norm_query->id);
+                    $norm_detail_query->save();
+                }
+            }
+        }
+
         return $norm_query;
     }
 }

@@ -8,6 +8,9 @@ use App\Services\TestCategoryService;
 use App\Services\NormService;
 use App\DTO\Norms\AddNorm;
 use App\Imports\NormWithoutCalibrationImport;
+use App\Imports\NormWithAgeGenderImport;
+use App\Imports\NormWithAgeImport;
+use App\Imports\NormWithGenderImport;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
@@ -35,8 +38,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $norm_name = '';
 
     public $number_of_question_in_norm = '';
-    public $minimum_age;
-    public $maximum_age;
+    public $minimum_age = '';
+    public $maximum_age = '';
     public $file;
     public $template_path = '';
 
@@ -126,6 +129,12 @@ new #[Layout('layouts.app')] class extends Component {
         ];
     }
 
+    public function resetNormData()
+    {
+        $this->imported_norms = [];
+        $this->list_of_norms = [];
+    }
+
     #[On('option name changed')]
     public function setOption(string $option_name, string $option_id, string $selectbox_id)
     {
@@ -139,8 +148,25 @@ new #[Layout('layouts.app')] class extends Component {
             $this->show_norm_settings = true;
             $this->show_norm_field = false;
             $this->show_norm_with_calibration = true;
-            $this->imported_norms = [];
-            $this->list_of_norms = [];
+            $this->minimum_age = '';
+            $this->maximum_age = '';
+            $this->resetNormData();
+
+            $this->selected_norm_indicator = (object) [
+                'id' => '',
+                'name' => __('Pilih'),
+                'type' => 'norm-indicator',
+            ];
+            $this->selected_test_category = (object) [
+                'id' => '',
+                'name' => __('Pilih'),
+                'type' => 'test-category',
+            ];
+            $this->selected_test_component = (object) [
+                'id' => '',
+                'name' => __('Pilih Komponen'),
+                'type' => 'test-component',
+            ];
 
             if ($option_id === 'norm-without-calibration') {
                 $this->show_norm_with_calibration = false;
@@ -150,10 +176,26 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ($selectbox_id === 'norm-indicator') {
+            $this->template_path = '';
+            $this->resetNormData();
+
             $this->selected_norm_indicator = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+
+            if ($this->selected_norm_indicator->id === 'age') {
+                $this->template_path = '/private/downloadable/norm-with-age-template.xlsx';
+            }
+
+            if ($this->selected_norm_indicator->id === 'gender') {
+                $this->template_path = '/private/downloadable/norm-with-gender-template.xlsx';
+            }
+
+            if ($this->selected_norm_indicator->id === 'age-and-gender') {
+                $this->template_path = '/private/downloadable/norm-with-calibration-template.xlsx';
+            }
+
             $this->show_norm_field = true;
         }
 
@@ -187,15 +229,116 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showModalImportWhenUpload()
     {
+        $this->resetNormData();
         $this->showModalImportNorm = true;
+    }
+
+    public function showToastErrorForInvalidRawAndFinalScore($item)
+    {
+        if (! is_int($item->raw_score)) {
+            $this->showModalImportNorm = false;
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Error',
+                description: 'Raw Score harus Angka, silahkan ubah datanya',
+            );
+
+            return false;
+        }
+        if (! is_int($item->final_score)) {
+            $this->showModalImportNorm = false;
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Error',
+                description: 'Final Score harus Angka, silahkan ubah datanya',
+            );
+
+            return false;
+        }
+    }
+
+    public function showToastErrorForInvalidCategoryAndInterpretation($item)
+    {
+        if (! is_string($item->category)) {
+            $this->showModalImportNorm = false;
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Error',
+                description: 'Category harus Karakter, silahkan ubah datanya',
+            );
+            return false;
+        }
+        if (! is_string($item->interpretation)) {
+            $this->showModalImportNorm = false;
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Error',
+                description: 'Interpretasi harus Karakter, silahkan ubah datanya',
+            );
+            return false;
+        }
+    }
+
+    public function showToastErrorForInvalidAge($item)
+    {
+        if (! is_int($item->age)) {
+            $this->showModalImportNorm = false;
+            $this->dispatch('show-toast-error', title: 'Error', description: 'Umur harus Angka, silahkan ubah datanya');
+            return false;
+        }
+    }
+
+    public function showToastErrorForInvalidGender($item)
+    {
+        if ($item->gender !== 'Pria' && $item->gender !== 'Wanita') {
+            $this->showModalImportNorm = false;
+            $this->dispatch(
+                'show-toast-error',
+                title: 'Error',
+                description: 'Jenis Kelamin harus Pria/Wanita, silahkan ubah datanya',
+            );
+            return false;
+        }
+    }
+
+    public function setSkeletonNumberBasedOnNormType()
+    {
+        if ($this->selected_norm_type->id === 'norm-without-calibration') {
+            return 4;
+        }
+
+        if ($this->selected_norm_indicator->id === 'age-and-gender') {
+            return 6;
+        }
+
+        if ($this->selected_norm_indicator->id === 'age' || $this->selected_norm_indicator->id === 'gender') {
+            return 5;
+        }
     }
 
     public function extractData()
     {
+        $this->resetNormData();
         $this->validateOnly('file');
 
         if ($this->selected_norm_type->id === 'norm-without-calibration') {
             $norm_without_calibration_collections = (new NormWithoutCalibrationImport())->toCollection($this->file);
+            $header = collect($norm_without_calibration_collections[0])->first();
+            if (
+                $header[0] !== 'Minimum Score' ||
+                $header[1] !== 'Maximum Score' ||
+                $header[2] !== 'Kategori' ||
+                $header[3] !== 'Interpretasi'
+            ) {
+                $this->showModalImportNorm = false;
+                $this->dispatch(
+                    'show-toast-error',
+                    title: 'Error',
+                    description: 'Header harus seperti ini: Minimum Score, Maximum Score, Kategori, Intepretasi',
+                );
+                return false;
+            }
+
             $norm_without_calibration_mapped = collect($norm_without_calibration_collections[0])
                 ->skip(1)
                 ->map(function ($item, $index) {
@@ -227,24 +370,141 @@ new #[Layout('layouts.app')] class extends Component {
                     );
                     return false;
                 }
-                if (! is_string($item->category)) {
-                    $this->dispatch(
-                        'show-toast-error',
-                        title: 'Error',
-                        description: 'Categoory harus Karakter, silahkan ubah datanya',
-                    );
-                    return false;
-                }
-                if (! is_string($item->interpretation)) {
-                    $this->dispatch(
-                        'show-toast-error',
-                        title: 'Error',
-                        description: 'Categoory harus Karakter, silahkan ubah datanya',
-                    );
-                    return false;
-                }
+                $this->showToastErrorForInvalidCategoryAndInterpretation($item);
             }
             $this->imported_norms = $norm_without_calibration_mapped;
+        }
+
+        if ($this->selected_norm_type->id === 'norm-with-calibration') {
+            if ($this->selected_norm_indicator->id === 'age-and-gender') {
+                $norm_age_gender_collections = (new NormWithAgeGenderImport())->toCollection($this->file);
+
+                $header = collect($norm_age_gender_collections[0])->first();
+                if (
+                    $header[0] !== 'Jenis Kelamin' ||
+                    $header[1] !== 'Usia' ||
+                    $header[2] !== 'Raw Score' ||
+                    $header[3] !== 'Final Score' ||
+                    $header[4] !== 'Kategori' ||
+                    $header[5] !== 'Interpretasi'
+                ) {
+                    $this->showModalImportNorm = false;
+                    $this->dispatch(
+                        'show-toast-error',
+                        title: 'Error',
+                        description: 'Header harus seperti ini: Jenis Kelamin, Usia, Raw Score, Final Score, Kategori, Intepretasi',
+                    );
+                    return false;
+                }
+
+                $norm_age_gender_mapped = collect($norm_age_gender_collections[0])
+                    ->skip(1)
+                    ->map(function ($item, $index) {
+                        return (object) [
+                            'id' => $index,
+                            'gender' => $item[0],
+                            'age' => $item[1],
+                            'raw_score' => $item[2],
+                            'final_score' => $item[3],
+                            'category' => $item[4],
+                            'interpretation' => $item[5],
+                        ];
+                    })
+                    ->all();
+                $norm_age_gender_mapped = array_values($norm_age_gender_mapped);
+
+                foreach ($norm_age_gender_mapped as $key => $item) {
+                    $this->showToastErrorForInvalidGender($item);
+                    $this->showToastErrorForInvalidAge($item);
+                    $this->showToastErrorForInvalidRawAndFinalScore($item);
+                    $this->showToastErrorForInvalidCategoryAndInterpretation($item);
+                }
+                $this->imported_norms = $norm_age_gender_mapped;
+            }
+
+            if ($this->selected_norm_indicator->id === 'age') {
+                $norm_age_collections = (new NormWithAgeImport())->toCollection($this->file);
+                $header = collect($norm_age_collections[0])->first();
+                if (
+                    $header[0] !== 'Usia' ||
+                    $header[1] !== 'Raw Score' ||
+                    $header[2] !== 'Final Score' ||
+                    $header[3] !== 'Kategori' ||
+                    $header[4] !== 'Interpretasi'
+                ) {
+                    $this->showModalImportNorm = false;
+                    $this->dispatch(
+                        'show-toast-error',
+                        title: 'Error',
+                        description: 'Header harus seperti ini: Usia, Raw Score, Final Score, Kategori, Intepretasi',
+                    );
+                    return false;
+                }
+
+                $norm_age_mapped = collect($norm_age_collections[0])
+                    ->skip(1)
+                    ->map(function ($item, $index) {
+                        return (object) [
+                            'id' => $index,
+                            'age' => $item[0],
+                            'raw_score' => $item[1],
+                            'final_score' => $item[2],
+                            'category' => $item[3],
+                            'interpretation' => $item[4],
+                        ];
+                    })
+                    ->all();
+                $norm_age_mapped = array_values($norm_age_mapped);
+
+                foreach ($norm_age_mapped as $key => $item) {
+                    $this->showToastErrorForInvalidAge($item);
+                    $this->showToastErrorForInvalidRawAndFinalScore($item);
+                    $this->showToastErrorForInvalidCategoryAndInterpretation($item);
+                }
+                $this->imported_norms = $norm_age_mapped;
+            }
+
+            if ($this->selected_norm_indicator->id === 'gender') {
+                $norm_gender_collections = (new NormWithGenderImport())->toCollection($this->file);
+                $header = collect($norm_gender_collections[0])->first();
+                if (
+                    $header[0] !== 'Jenis Kelamin' ||
+                    $header[1] !== 'Raw Score' ||
+                    $header[2] !== 'Final Score' ||
+                    $header[3] !== 'Kategori' ||
+                    $header[4] !== 'Interpretasi'
+                ) {
+                    $this->showModalImportNorm = false;
+                    $this->dispatch(
+                        'show-toast-error',
+                        title: 'Error',
+                        description: 'Header harus seperti ini: Jenis Kelamin, Raw Score, Final Score, Kategori, Intepretasi',
+                    );
+                    return false;
+                }
+
+                $norm_gender_mapped = collect($norm_gender_collections[0])
+                    ->skip(1)
+                    ->map(function ($item, $index) {
+                        return (object) [
+                            'id' => $index,
+                            'gender' => $item[0],
+                            'raw_score' => $item[1],
+                            'final_score' => $item[2],
+                            'category' => $item[3],
+                            'interpretation' => $item[4],
+                        ];
+                    })
+                    ->all();
+                $norm_gender_mapped = array_values($norm_gender_mapped);
+
+                foreach ($norm_gender_mapped as $key => $item) {
+                    $this->showToastErrorForInvalidGender($item);
+                    $this->showToastErrorForInvalidRawAndFinalScore($item);
+                    $this->showToastErrorForInvalidCategoryAndInterpretation($item);
+                }
+                $this->imported_norms = $norm_gender_mapped;
+            }
         }
     }
 
@@ -275,17 +535,34 @@ new #[Layout('layouts.app')] class extends Component {
             }
             return false;
         }
+
+        if ($this->selected_norm_type->id === 'norm-with-calibration') {
+            if (
+                $this->selected_norm_indicator->id === 'age' ||
+                $this->selected_norm_indicator->id === 'age-and-gender'
+            ) {
+                if ($this->minimum_age === '' || $this->maximum_age === '') {
+                    return true;
+                }
+                return false;
+            }
+        }
     }
 
     public function save()
     {
         $new_norm = new AddNorm(
             $this->norm_name,
-            $this->selected_norm_type->id,
+            $this->selected_norm_type->name,
+            $this->selected_norm_type->id === 'norm-without-calibration'
+                ? 'norm-without-caliibraton'
+                : $this->selected_norm_indicator->id,
             $this->number_of_question_in_norm,
             $this->list_of_norms,
             $this->selected_test_category->id,
             $this->selected_test_component->id,
+            $this->minimum_age,
+            $this->maximum_age,
         );
 
         $this->normService->addNorm($new_norm);
@@ -397,11 +674,12 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="w-full">
                             <x-forms.input-label for="minimum_age" :value="__('Usia Minimal')" class="font-semibold" />
                             <x-forms.text-input
-                                wire:model="minimum_age"
+                                wire:model.live="minimum_age"
                                 id="minimum_age"
                                 name="minimum_age"
                                 class="mt-1 block"
                                 type="text"
+                                disabled="{{ $this->selected_norm_indicator->id === 'gender' }}"
                                 onkeypress="return /[0-9]/i.test(event.key)"
                             />
                         </div>
@@ -412,11 +690,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="font-semibold"
                             />
                             <x-forms.text-input
-                                wire:model="maximum_age"
+                                wire:model.live="maximum_age"
                                 id="maximum_age"
                                 name="maximum_age"
                                 class="mt-1 block"
                                 type="text"
+                                disabled="{{ $this->selected_norm_indicator->id === 'gender' }}"
                                 onkeypress="return /[0-9]/i.test(event.key)"
                             />
                         </div>
@@ -481,52 +760,128 @@ new #[Layout('layouts.app')] class extends Component {
                         >
                             <span>{{ __('Unggah Ulang Norma') }}</span>
                         </p>
-                        <table class="min-w-full text-[15px] font-medium">
-                            <thead>
-                                <tr class="bg-[#D9ECFB]">
-                                    @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-[15px] font-medium">
+                                <thead>
+                                    <tr class="bg-[#D9ECFB]">
+                                        @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                            <th
+                                                class="min-w-[280px] max-w-fit py-4 pl-4 text-start font-medium text-secondary-gray"
+                                            >
+                                                {{ __('Minimum Score') }}
+                                            </th>
+                                            <th
+                                                class="min-w-[280px] max-w-fit pl-4 text-start font-medium text-secondary-gray"
+                                            >
+                                                {{ __('Maximum Score') }}
+                                            </th>
+                                        @endif
+
+                                        @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                            @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                                <th
+                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                                >
+                                                    {{ __('Jenis Kelamin') }}
+                                                </th>
+                                                <th
+                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                                >
+                                                    {{ __('Usia') }}
+                                                </th>
+                                            @endif
+
+                                            @if ($this->selected_norm_indicator->id === 'age')
+                                                <th
+                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                                >
+                                                    {{ __('Usia') }}
+                                                </th>
+                                            @endif
+
+                                            @if ($this->selected_norm_indicator->id === 'gender')
+                                                <th
+                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                                >
+                                                    {{ __('Jenis Kelamin') }}
+                                                </th>
+                                            @endif
+
+                                            <th
+                                                class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                            >
+                                                {{ __('Raw Score') }}
+                                            </th>
+                                            <th
+                                                class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
+                                            >
+                                                {{ __('Final Score') }}
+                                            </th>
+                                        @endif
+
                                         <th
-                                            class="min-w-[280px] max-w-fit py-4 pl-4 text-start font-medium text-secondary-gray"
-                                        >
-                                            {{ __('Minimum Score') }}
-                                        </th>
-                                        <th
-                                            class="min-w-[280px] max-w-fit pl-4 text-start font-medium text-secondary-gray"
-                                        >
-                                            {{ __('Maximum Score') }}
-                                        </th>
-                                        <th
-                                            class="min-w-[240px] max-w-fit pl-4 text-start font-medium text-secondary-gray"
+                                            class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
                                         >
                                             {{ __('Kategori') }}
                                         </th>
                                         <th
-                                            class="min-w-[240px] max-w-fit pl-4 text-start font-medium text-secondary-gray"
+                                            class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
                                         >
                                             {{ __('Intepretasi') }}
                                         </th>
-                                    @endif
-                                </tr>
-                            </thead>
+                                    </tr>
+                                </thead>
 
-                            <tbody class="min-w-fit">
-                                @foreach ($this->list_of_norms as $key => $norm)
-                                    <tr
-                                        class="transition-300 border-b bg-soft-blue-ui px-5 py-4 text-black-ui even:bg-white hover:bg-gray-50"
-                                        wire:key="{{ $norm->id }}"
-                                    >
-                                        @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                            <td class="px-4 py-2">
-                                                {{ $norm->minimum_score }}
-                                            </td>
-                                            <td class="px-4 py-4">{{ $norm->maximum_score }}</td>
+                                <tbody class="min-w-fit">
+                                    @foreach ($this->list_of_norms as $key => $norm)
+                                        <tr
+                                            class="transition-300 border-b bg-soft-blue-ui px-5 py-4 text-black-ui even:bg-white hover:bg-gray-50"
+                                            wire:key="{{ $norm->id }}"
+                                        >
+                                            @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                                <td class="px-4 py-2">
+                                                    {{ $norm->minimum_score }}
+                                                </td>
+                                                <td class="px-4 py-4">{{ $norm->maximum_score }}</td>
+                                            @endif
+
+                                            @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                                @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                                    <td class="px-4 py-2">
+                                                        {{ $norm->gender }}
+                                                    </td>
+                                                    <td class="px-4 py-2">
+                                                        {{ $norm->age }}
+                                                    </td>
+                                                @endif
+
+                                                @if ($this->selected_norm_indicator->id === 'age')
+                                                    <td class="px-4 py-2">
+                                                        {{ $norm->age }}
+                                                    </td>
+                                                @endif
+
+                                                @if ($this->selected_norm_indicator->id === 'gender')
+                                                    <td class="px-4 py-2">
+                                                        {{ $norm->gender }}
+                                                    </td>
+                                                @endif
+
+                                                <td class="px-4 py-2">
+                                                    {{ $norm->raw_score }}
+                                                </td>
+                                                <td class="px-4 py-2">
+                                                    {{ $norm->final_score }}
+                                                </td>
+                                            @endif
+
                                             <td class="px-4 py-4">{{ $norm->category }}</td>
                                             <td class="px-4 py-4">{{ $norm->interpretation }}</td>
-                                        @endif
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
                 </div>
 
@@ -583,86 +938,130 @@ new #[Layout('layouts.app')] class extends Component {
         wire:show="showModalImportNorm"
         wire:cloak
     >
-        <fieldset class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow">
+        <fieldset class="space-y-8 overflow-x-auto rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap font-quicksand text-2xl font-bold">{{ __('Pratinjau Norma') }}</h3>
             </hgroup>
 
-            <table class="flex w-full select-none flex-col">
-                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                    <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                        @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                {{ __('Minimum Score') }}
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                {{ __('Maximum Score') }}
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                            >
+            <div class="w-full overflow-x-auto">
+                <table class="min-w-max table-fixed text-[15px] font-medium">
+                    <thead class="bg-[#D9ECFB] normal-case">
+                        <tr>
+                            @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Minimum Score') }}
+                                </th>
+                                <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Maximum Score') }}
+                                </th>
+                            @endif
+
+                            @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                    <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Jenis Kelamin') }}
+                                    </th>
+                                    <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Usia') }}
+                                    </th>
+                                @endif
+
+                                @if ($this->selected_norm_indicator->id === 'age')
+                                    <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Usia') }}
+                                    </th>
+                                @endif
+
+                                @if ($this->selected_norm_indicator->id === 'gender')
+                                    <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Jenis Kelamin') }}
+                                    </th>
+                                @endif
+
+                                <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Raw Score') }}
+                                </th>
+                                <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
+                                    {{ __('Final Score') }}
+                                </th>
+                            @endif
+
+                            <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
                                 {{ __('Kategori') }}
                             </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                            >
-                                {{ __('Intepretasi') }}
+                            <th class="p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Interpretasi') }}
                             </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="min-w-fit">
+                        @if (! empty($this->imported_norms))
+                            @foreach ($this->imported_norms as $key => $item)
+                                <tr
+                                    wire:key="{{ $item->id }}"
+                                    class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
+                                >
+                                    @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                        <td class="px-4 py-2">
+                                            {{ $item->minimum_score }}
+                                        </td>
+                                        <td class="px-4 py-2">
+                                            {{ $item->maximum_score }}
+                                        </td>
+                                    @endif
+
+                                    @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                        @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                            <td class="px-4 py-2">
+                                                {{ $item->gender }}
+                                            </td>
+                                            <td class="px-4 py-2">
+                                                {{ $item->age }}
+                                            </td>
+                                        @endif
+
+                                        @if ($this->selected_norm_indicator->id === 'age')
+                                            <td class="px-4 py-2">
+                                                {{ $item->age }}
+                                            </td>
+                                        @endif
+
+                                        @if ($this->selected_norm_indicator->id === 'gender')
+                                            <td class="px-4 py-2">
+                                                {{ $item->gender }}
+                                            </td>
+                                        @endif
+
+                                        <td class="px-4 py-2">
+                                            {{ $item->raw_score }}
+                                        </td>
+                                        <td class="px-4 py-2">
+                                            {{ $item->final_score }}
+                                        </td>
+                                    @endif
+
+                                    <td class="px-4 py-4">{{ $item->category }}</td>
+                                    <td class="px-4 py-4">{{ $item->interpretation }}</td>
+                                </tr>
+                            @endforeach
+                        @else
+                            @foreach (range(1, $this->setSkeletonNumberBasedOnNormType()) as $key => $item)
+                                <tr
+                                    wire:key="{{ $key }}"
+                                    class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
+                                >
+                                    @foreach (range(1, $this->setSkeletonNumberBasedOnNormType()) as $key => $item)
+                                        <td class="px-1 py-1">
+                                            <div class="rounded-full bg-slate-200 p-3"></div>
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
                         @endif
-                    </tr>
-                </thead>
-                <tbody class="flex w-full flex-col">
-                    @if (! empty($this->imported_norms))
-                        @foreach ($this->imported_norms as $key => $item)
-                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                                @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->minimum_score }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->maximum_score }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->category }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->interpretation }}
-                                    </td>
-                                @endif
-                            </tr>
-                        @endforeach
-                    @else
-                        @foreach (range(1, 4) as $key => $item)
-                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                                <td
-                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-sm font-normal capitalize text-gray-800"
-                                ></td>
-                                <td
-                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-sm font-normal capitalize text-gray-800"
-                                ></td>
-                                <td
-                                    class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-sm font-normal capitalize text-gray-800"
-                                ></td>
-                                <td
-                                    class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-sm font-normal capitalize text-gray-800"
-                                ></td>
-                            </tr>
-                        @endforeach
-                    @endif
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
 
             <menu class="space-x-5">
                 <x-buttons.primary-button
