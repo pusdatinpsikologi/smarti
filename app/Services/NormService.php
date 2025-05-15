@@ -119,7 +119,7 @@ class NormService
             if ($formData->norm_indicator === 'gender') {
                 foreach ($formData->norm_detail as $norm_detail) {
                     $norm_detail_query = NormDetail::query()->create([
-                        'age' => $norm_detail->age,
+                        'gender' => $norm_detail->gender,
                         'raw_score' => $norm_detail->raw_score,
                         'final_score' => $norm_detail->final_score,
                         'category' => $norm_detail->category,
@@ -151,5 +151,53 @@ class NormService
         }
 
         return $norm_query;
+    }
+
+
+    public function getNormDetail(string $norm_id)
+    {
+        $norm_query = Norm::with('normDetails')->whereCuid($norm_id)->first();
+
+        $selected_norm = (object) [
+            'id' => $norm_query->app_id,
+            'name' => $norm_query->name,
+            'type' => $norm_query->type,
+            'number_of_questions' => $norm_query->number_of_questions,
+            'indicator' => $norm_query->norm_indicator,
+            'minimum_age' => $norm_query->minimum_age,
+            'maximum_age' => $norm_query->maximum_age,
+            'details' => $norm_query->normDetails->map(function ($normDetail) use ($norm_query) {
+
+                $norm_detail = (object) [
+                    'category' => $normDetail->category,
+                    'interpretation' => $normDetail->interpretation,
+                ];
+
+                if ($norm_query->norm_indicator === 'norm-without-caliibraton') {
+                    $norm_detail->minimum_score = $normDetail->minimum_score;
+                    $norm_detail->maximum_score = $normDetail->maximum_score;
+                }
+
+                if ($norm_query->norm_indicator === 'age') {
+                    $norm_detail->age = $normDetail->age;
+                    $norm_detail->raw_score = $normDetail->raw_score;
+                    $norm_detail->final_score = $normDetail->final_score;
+                }
+                if ($norm_query->norm_indicator === 'gender') {
+                    $norm_detail->gender = $normDetail->gender;
+                    $norm_detail->raw_score = $normDetail->raw_score;
+                    $norm_detail->final_score = $normDetail->final_score;
+                }
+                if ($norm_query->norm_indicator === 'age-and-gender') {
+                    $norm_detail->age = $normDetail->age;
+                    $norm_detail->gender = $normDetail->gender;
+                    $norm_detail->raw_score = $normDetail->raw_score;
+                    $norm_detail->final_score = $normDetail->final_score;
+                }
+
+                return $norm_detail;
+            })->all(),
+        ];
+        return $selected_norm;
     }
 }

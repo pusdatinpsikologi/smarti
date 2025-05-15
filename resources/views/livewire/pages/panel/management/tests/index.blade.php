@@ -282,6 +282,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->redirectRoute('tests/components/{id}/edit', $id, navigate: true);
     }
 
+    public function goToNormEditPage($id)
+    {
+        $this->redirectRoute('tests/norms/{id}/edit', $id, navigate: true);
+    }
+
     #[On('confirm')]
     public function confirm(bool|string $close, $data)
     {
@@ -505,7 +510,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="flex-1 text-sm font-semibold text-[#1F2937]">{{ $norm->name }}</p>
                                 <x-icon-pencil-line
                                     class="my-auto h-5 w-5 cursor-pointer text-[#1F2937]"
-                                    wire:click="goToTestComponentEditPage('{{ $norm->id }}')"
+                                    wire:click="goToNormEditPage('{{ $norm->id }}')"
                                 />
                             </div>
                         </div>
