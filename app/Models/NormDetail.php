@@ -21,6 +21,8 @@ class NormDetail extends Model
         'maximum_score',
         'category',
         'interpretation',
+        'age',
+        'gender'
     ];
 
     public function norms(): BelongsTo

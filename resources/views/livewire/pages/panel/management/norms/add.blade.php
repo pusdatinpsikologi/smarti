@@ -4,17 +4,17 @@ use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
-use App\Services\TestComponentService;
 use App\Services\TestCategoryService;
-use App\DTO\Tests\CreateTestCategory;
+use App\Services\NormService;
+use App\DTO\Norms\AddNorm;
 use App\Imports\NormWithoutCalibrationImport;
 use Livewire\WithFileUploads;
 
 new #[Layout('layouts.app')] class extends Component {
     use WithFileUploads;
 
-    private $testComponentService;
     private $testCategoryService;
+    private $normService;
 
     public $breadcrumbs = [];
     public $test_components = [];
@@ -32,9 +32,9 @@ new #[Layout('layouts.app')] class extends Component {
     public $selected_test_component;
 
     #[Validate('required', message: 'Silahkan isi')]
-    public $norm_name;
+    public $norm_name = '';
 
-    public $number_of_question_in_norm;
+    public $number_of_question_in_norm = '';
     public $minimum_age;
     public $maximum_age;
     public $file;
@@ -46,11 +46,12 @@ new #[Layout('layouts.app')] class extends Component {
     public $imported_norms = [];
     public $list_of_norms = [];
     public $showModalImportNorm = false;
+    public $show_button_field = false;
 
-    public function boot(TestComponentService $testComponentService, TestCategoryService $testCategoryService)
+    public function boot()
     {
-        $this->testComponentService = $testComponentService;
-        $this->testCategoryService = $testCategoryService;
+        $this->normService = new NormService();
+        $this->testCategoryService = new TestCategoryService();
     }
 
     public function mount()
@@ -162,6 +163,13 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => $option_name,
             ];
 
+            $this->selected_test_component = (object) [
+                'id' => '',
+                'name' => __('Pilih Komponen'),
+                'type' => 'test-component',
+            ];
+            $this->list_of_component = [];
+
             $test_category_target = array_find($this->test_category, function ($item) use ($option_id) {
                 return $item->id === $option_id;
             });
@@ -169,11 +177,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ($selectbox_id === 'test-component') {
-            dd($this->list_of_component);
             $this->selected_test_component = (object) [
                 'id' => $option_id,
                 'name' => $option_name,
             ];
+            $this->show_button_field = true;
         }
     }
 
@@ -259,9 +267,19 @@ new #[Layout('layouts.app')] class extends Component {
         $this->imported_norms = [];
     }
 
+    public function setDisabledButtonSave()
+    {
+        if ($this->selected_norm_type->id === 'norm-without-calibration') {
+            if ($this->norm_name === '' || $this->number_of_question_in_norm === '' || empty($this->list_of_norms)) {
+                return true;
+            }
+            return false;
+        }
+    }
+
     public function save()
     {
-        dd(
+        $new_norm = new AddNorm(
             $this->norm_name,
             $this->selected_norm_type->id,
             $this->number_of_question_in_norm,
@@ -269,6 +287,10 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_test_category->id,
             $this->selected_test_component->id,
         );
+
+        $this->normService->addNorm($new_norm);
+        $this->dispatch('show-toast-success', title: __('Norma'), description: __('Norma baru berhasil ditambahkan!'));
+        $this->dispatch('added new norms');
     }
 
     public function resetSelectedInput()
@@ -306,7 +328,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex flex-col gap-y-5">
         <div class="w-1/2">
             <x-forms.input-label for="norm_name" :value="__('Nama Norma')" class="font-semibold" />
-            <x-forms.text-input wire:model="norm_name" id="norm_name" name="norm_name" class="mt-1" type="text" />
+            <x-forms.text-input wire:model.live="norm_name" id="norm_name" name="norm_name" class="mt-1" type="text" />
             <x-forms.input-error class="mt-2" :messages="$errors->get('norm_name')" />
         </div>
         <div class="flex w-full gap-4">
@@ -335,7 +357,7 @@ new #[Layout('layouts.app')] class extends Component {
                     class="font-semibold"
                 />
                 <x-forms.text-input
-                    wire:model="number_of_question_in_norm"
+                    wire:model.live="number_of_question_in_norm"
                     id="number_of_question_in_norm"
                     name="number_of_question_in_norm"
                     class="block w-full"
@@ -402,7 +424,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
 
-            <div class="mt-8 flex flex-col gap-4" wire:show="show_norm_field" wire:cloak>
+            <div class="flex flex-col gap-4" wire:show="show_norm_field" wire:cloak>
                 <div class="flex flex-col gap-2">
                     <span class="text-lg font-semibold text-black-ui">{{ __('Unggah Norma') }}</span>
 
@@ -532,10 +554,10 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
 
-            <div class="my-4 flex gap-2" wire:show="show_norm_field" wire:cloak>
+            <div class="my-4 flex gap-2" wire:show="show_button_field" wire:cloak>
                 <x-buttons.primary-button
                     type="button"
-                    :disabled="false"
+                    :disabled="$this->setDisabledButtonSave()"
                     wire:click="save"
                     class="transition-300 mr-[10px] w-fit rounded-md bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                 >
@@ -666,7 +688,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 @script
     <script>
-        Livewire.on('new test component created', () => {
+        Livewire.on('added new norms', () => {
             setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 2000);

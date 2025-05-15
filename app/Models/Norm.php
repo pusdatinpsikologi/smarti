@@ -17,7 +17,7 @@ class Norm extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'year', 'norm_indicator', 'number_of_questions'];
 
     public function normDetails(): HasMany
     {

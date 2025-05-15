@@ -7,5 +7,12 @@ class AddNorm
     /**
      * Create a new class instance.
      */
-    public function __construct(public string $name, public string $type, public string $number_of_questions, array $norm_detail,) {}
+    public function __construct(
+        public string $name,
+        public string $type,
+        public string $number_of_questions,
+        public array $norm_detail,
+        public string $test_category_id,
+        public string $test_component_id
+    ) {}
 }
