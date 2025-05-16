@@ -31,7 +31,7 @@ class PurchasedTestServices
             if ($target_subtest_index !== false) {
                 array_splice($subtest_mapped, $target_subtest_index + 1, 0, [
                     (object)[
-                        'id' => $informed_consent['id'],
+                        'id' => $this->randomizeService->setCuid2(15),
                         'name' => $informed_consent['name'],
                         'order' => null,
                         'measuring_instrument' => null,
@@ -179,7 +179,13 @@ class PurchasedTestServices
             )->all();
 
         if ($scheduled_test_query->informed_consent !== null) {
-            return $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
+            $subtest_with_informed_consent = $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
+            $subtest_with_informed_consent_mapped = array_map(function ($item, $index) {
+                $item->order = $index + 1;
+                return $item;
+            }, $subtest_with_informed_consent, array_keys($subtest_with_informed_consent));
+
+            return $subtest_with_informed_consent_mapped;
         }
 
         return $subtest_mapped;
