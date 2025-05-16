@@ -150,6 +150,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->show_norm_with_calibration = true;
             $this->minimum_age = '';
             $this->maximum_age = '';
+            $this->show_button_field = false;
             $this->resetNormData();
 
             $this->selected_norm_indicator = (object) [
@@ -555,7 +556,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->norm_name,
             $this->selected_norm_type->name,
             $this->selected_norm_type->id === 'norm-without-calibration'
-                ? 'norm-without-caliibraton'
+                ? 'norm-without-calibration'
                 : $this->selected_norm_indicator->id,
             $this->number_of_question_in_norm,
             $this->list_of_norms,

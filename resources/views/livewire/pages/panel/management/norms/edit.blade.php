@@ -59,23 +59,12 @@ new #[Layout('layouts.app')] class extends Component {
         $this->testCategoryService = new TestCategoryService();
     }
 
-    public function mount($id)
+    public function getInitialNormData($id)
     {
         $this->norm_id = $id;
         $this->norm = $this->normService->getNormDetail($id);
 
-        $this->breadcrumbs = [
-            (object) [
-                'name' => 'Norma',
-                'icon' => 'puzzle',
-                'is_current_page' => false,
-            ],
-            (object) [
-                'name' => 'Tambah Norma',
-                'icon' => null,
-                'is_current_page' => true,
-            ],
-        ];
+        $this->norm_name = $this->norm->name;
 
         $this->norm_types = [
             (object) [
@@ -91,10 +80,20 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_norm_type = (object) [
-            'id' => '',
-            'name' => __('Pilih'),
+            'id' =>
+                $this->norm->indicator === 'norm-without-calibration'
+                    ? $this->norm->indicator
+                    : 'norm-with-calibration',
+            'name' => $this->norm->type,
             'type' => 'norm-type',
         ];
+
+        $this->number_of_question_in_norm = $this->norm->number_of_questions;
+        $this->show_norm_settings = true;
+        $this->show_norm_field = true;
+        $this->show_norm_with_calibration = $this->norm->indicator === 'norm-without-calibration' ? false : true;
+        $this->minimum_age = $this->norm->minimum_age ?? '';
+        $this->maximum_age = $this->norm->maximum_age ?? '';
 
         $this->norms_indicator = [
             (object) [
@@ -115,23 +114,69 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_norm_indicator = (object) [
-            'id' => '',
-            'name' => __('Pilih'),
+            'id' => $this->norm->indicator !== 'norm-without-calibration' ? $this->norm->indicator : '',
+            'name' => $this->setNormIndicatorName($this->norm->indicator),
             'type' => 'norm-indicator',
         ];
 
+        $this->list_of_norms = $this->norm->details;
+
         $this->test_category = $this->testCategoryService->getTestCategoryOptions();
         $this->selected_test_category = (object) [
-            'id' => '',
-            'name' => __('Pilih'),
+            'id' => $this->norm->test_category->id,
+            'name' => $this->norm->test_category->name,
             'type' => 'test-category',
         ];
 
+        $this->list_of_component = [];
+
+        $test_category_target = array_find($this->test_category, function ($item) {
+            return $this->norm->test_category->id === $item->id;
+        });
+        $this->list_of_component = $test_category_target->components;
+
+        $test_component_target = array_find($this->list_of_component, function ($item) {
+            return $this->norm->test_component === $item->id;
+        });
+
         $this->selected_test_component = (object) [
-            'id' => '',
-            'name' => __('Pilih Komponen'),
+            'id' => $test_component_target->id,
+            'name' => $test_component_target->name,
             'type' => 'test-component',
         ];
+
+        $this->show_button_field = $this->selected_test_component->id !== '' ? true : false;
+    }
+
+    public function setNormIndicatorName($indicator_name)
+    {
+        if ($indicator_name === 'age') {
+            return 'Usia';
+        }
+        if ($indicator_name === 'gender') {
+            return 'Jenis Kelamin';
+        }
+        if ($indicator_name === 'age-and-gender') {
+            return 'Usia dan Jenis Kelamin';
+        }
+    }
+
+    public function mount($id)
+    {
+        $this->breadcrumbs = [
+            (object) [
+                'name' => 'Norma',
+                'icon' => 'puzzle',
+                'is_current_page' => false,
+            ],
+            (object) [
+                'name' => 'Ubah Norma',
+                'icon' => null,
+                'is_current_page' => true,
+            ],
+        ];
+
+        $this->getInitialNormData($id);
     }
 
     public function resetNormData()
@@ -155,6 +200,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->show_norm_with_calibration = true;
             $this->minimum_age = '';
             $this->maximum_age = '';
+            $this->show_button_field = false;
             $this->resetNormData();
 
             $this->selected_norm_indicator = (object) [
@@ -560,7 +606,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->norm_name,
             $this->selected_norm_type->name,
             $this->selected_norm_type->id === 'norm-without-calibration'
-                ? 'norm-without-caliibraton'
+                ? 'norm-without-calibration'
                 : $this->selected_norm_indicator->id,
             $this->number_of_question_in_norm,
             $this->list_of_norms,
@@ -570,9 +616,9 @@ new #[Layout('layouts.app')] class extends Component {
             $this->maximum_age,
         );
 
-        $this->normService->addNorm($new_norm);
-        $this->dispatch('show-toast-success', title: __('Norma'), description: __('Norma baru berhasil ditambahkan!'));
-        $this->dispatch('added new norms');
+        $this->normService->editNorm($this->norm_id, $new_norm);
+        $this->dispatch('show-toast-success', title: __('Norma'), description: __('Norma berhasil diubah!'));
+        $this->dispatch('updated norms');
     }
 
     public function resetSelectedInput()
@@ -601,7 +647,7 @@ new #[Layout('layouts.app')] class extends Component {
 <div class="mb-24 flex w-full flex-col gap-2 p-8">
     <div class="pt-9">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
-        <h1 class="mt-3 text-3xl font-bold">{{ __('Norma Baru') }}</h1>
+        <h1 class="mt-3 text-3xl font-bold">{{ __('Norma') }}</h1>
     </div>
 
     <x-toast-success />
@@ -1092,7 +1138,7 @@ new #[Layout('layouts.app')] class extends Component {
 
 @script
     <script>
-        Livewire.on('added new norms', () => {
+        Livewire.on('updated norms', () => {
             setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 2000);
