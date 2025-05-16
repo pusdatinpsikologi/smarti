@@ -35,7 +35,7 @@ class MyTestServices
             'isComplete' => $subtest['isComplete'],
             'totalScore' => $subtest['totalScore'],
             'measuring_instrument' => $subtest['measuring_instrument'],
-            'settings' => (object) [
+            'settings' => $subtest['settings'] === null ? null : (object) [
                 'number_of_questions' => $subtest['settings']['number_of_questions'],
                 'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
                 'is_random_questions' => $subtest['settings']['is_random_questions'],
@@ -43,7 +43,7 @@ class MyTestServices
                 'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
                 'duration' => $subtest['settings']['duration'],
             ],
-            'questions' => array_map(
+            'questions' => $subtest['questions'] === null ? null : array_map(
                 function ($question) {
                     return (object) [
                         'id' => $question['id'],
@@ -225,7 +225,14 @@ class MyTestServices
                 }
             }, $purchased_test_user->subtests),
             'status' => $purchased_test_user->status,
+
         ];
+
+        if ($purchased_test_user->purchasedTest->preface !== null) {
+            $purchased_test_metadata->preface = array_map(function ($preface) {
+                return (object) $preface;
+            }, $purchased_test_user->purchasedTest->preface);
+        }
 
         $purchased_test = null;
         $actual_date_object = new DateTime($purchased_test_user->actual_start_date);

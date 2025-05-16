@@ -19,6 +19,7 @@ class PurchasedTest extends Model
 
     protected $casts = [
         'subtests' => 'array',
+        'preface' => 'array',
     ];
 
     protected $fillable = [
@@ -41,6 +42,7 @@ class PurchasedTest extends Model
         'scheduled_test_id',
         'subtests',
         'status',
+        'preface',
         'created_by',
         'updated_by'
     ];

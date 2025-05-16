@@ -169,6 +169,8 @@ Route::middleware(['auth', 'language'])->group(function () {
             ->name('my-test/{id}/preparation')
             ->middleware('subtest-on-progress');
 
+        Volt::route('my-test/{id}/preface/{order}', 'pages.panel.test-section.dynamic-preface')->name('my-test/{id}/preface/{order}');
+
         Volt::route('my-test/{id}/subtest/{subtestId}/instructions', 'pages.panel.test-section.instructions')->name(
             'my-test/{id}/subtest/{subtestId}/instructions'
         );

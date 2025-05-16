@@ -16,6 +16,7 @@ class Test extends Model
 
     protected $casts = [
         'informed_consent' => 'array',
+        'preface' => 'array',
     ];
 
     protected $fillable = [
@@ -33,6 +34,7 @@ class Test extends Model
         'calculation_type',
         'location',
         'informed_consent',
+        'preface'
     ];
 
     public static function cuidColumn(): string

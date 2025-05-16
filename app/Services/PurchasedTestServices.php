@@ -33,6 +33,7 @@ class PurchasedTestServices
                     (object)[
                         'id' => $informed_consent['id'],
                         'name' => $informed_consent['name'],
+                        'order' => null,
                         'measuring_instrument' => null,
                         'settings' => null,
                         'questions' => null,
@@ -263,6 +264,7 @@ class PurchasedTestServices
                 'shift' => $scheduled_test->shift,
                 'category_name' => $scheduled_test->category_name,
                 'subtests' => $subtests,
+                'preface' => $test_query->preface,
                 'created_by' => $administrator_name,
             ]);
 
@@ -353,6 +355,7 @@ class PurchasedTestServices
                 'shift' => $scheduled_test->shift,
                 'category_name' => $scheduled_test->category_name,
                 'subtests' => $subtests,
+                'preface' => $test_query->preface,
                 'created_by' => $administrator_name,
             ]);
 
@@ -471,6 +474,7 @@ class PurchasedTestServices
                     'shift' => $scheduled_test->shift,
                     'category_name' => $scheduled_test->category_name,
                     'subtests' => $subtests,
+                    'preface' => $test_query->preface,
                     'created_by' => $administrator_name,
                 ]);
 
@@ -573,6 +577,7 @@ class PurchasedTestServices
                     'shift' => $scheduled_test->shift,
                     'category_name' => $scheduled_test->category_name,
                     'subtests' => $subtests,
+                    'preface' => $test_query->preface,
                     'created_by' => $administrator_name,
                 ]);
 
@@ -747,6 +752,7 @@ class PurchasedTestServices
                 'shift' => $scheduled_test->shift,
                 'category_name' => $scheduled_test->category_name,
                 'subtests' => $subtests,
+                'preface' => $test_query->preface,
                 'created_by' => $administrator_name,
             ]);
 
@@ -842,6 +848,7 @@ class PurchasedTestServices
                     'shift' => $scheduled_test->shift,
                     'category_name' => $scheduled_test->category_name,
                     'subtests' => $subtests,
+                    'preface' => $test_query->preface,
                     'created_by' => $administrator_name,
                 ]);
 

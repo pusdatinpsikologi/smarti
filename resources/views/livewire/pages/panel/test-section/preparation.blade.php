@@ -77,11 +77,19 @@ new #[Layout('layouts.test-base')] class extends Component {
             return;
         }
 
-        $this->redirectRoute(
-            'my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->testId, $this->subtestId],
-            navigate: true,
-        );
+        if (isset($this->test->preface)) {
+            $this->redirectRoute(
+                'my-test/{id}/preface/{order}',
+                [$this->testId, $this->test->preface[0]->order],
+                navigate: true,
+            );
+        } else {
+            $this->redirectRoute(
+                'my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->testId, $this->subtestId],
+                navigate: true,
+            );
+        }
     }
 
     #[On('back to previous page')]
