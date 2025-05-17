@@ -58,6 +58,15 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->redirectRoute('my-test/{id}/subtest/{subtestId}', [$this->testId, $this->subtestId], navigate: true);
     }
 
+    public function moveToTargetedSubtest($subtest_id)
+    {
+        $this->redirectRoute(
+            'my-test/{id}/subtest/{subtestId}/instructions',
+            [$this->testId, $subtest_id],
+            navigate: true,
+        );
+    }
+
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
@@ -202,14 +211,14 @@ new #[Layout('layouts.test-base')] class extends Component {
                     <x-buttons.primary-button
                         type="button"
                         class="transition-300 bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
-                        wire:click="moveToAnotherPreface"
+                        wire:click="moveToTargetedSubtest('{{ $this->subtest->options[0]->subtest->id }}')"
                     >
                         Ya
                     </x-buttons.primary-button>
                     <x-buttons.primary-button
                         type="button"
                         class="transition-300 bg-transparent px-4 py-2 shadow-text-input hover:bg-gray-200"
-                        wire:click="backToPreviousPage"
+                        wire:click="moveToTargetedSubtest('{{ $this->subtest->options[1]->subtest->id }}')"
                     >
                         Tidak
                     </x-buttons.primary-button>

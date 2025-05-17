@@ -24,7 +24,7 @@ new #[Layout('layouts.test-base')] class extends Component {
         $this->testId = $id;
         $this->test = $this->dynamicTestService->getDynamicTestResultById(
             $this->testId,
-            $this->test_code !== '' ? true : false,
+            $this->test_code !== null ? true : false,
         );
         $this->listOfSubtest = $this->test->subtests;
 
