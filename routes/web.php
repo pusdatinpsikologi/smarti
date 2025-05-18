@@ -29,6 +29,10 @@ Route::middleware('test-participants')->group(function () {
         'guest/my-test/{id}/preparation'
     );
 
+    Volt::route('guest/my-test/{id}/preface/{order}', 'pages.panel.test-section.dynamic-preface')->name(
+        'guest/my-test/{id}/preface/{order}'
+    );
+
     Volt::route('guest/my-test/{id}/subtest/{subtestId}/instructions', 'pages.guest.my-test.instructions')->name(
         'guest/my-test/{id}/subtest/{subtestId}/instructions'
     );

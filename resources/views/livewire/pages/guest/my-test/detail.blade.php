@@ -58,7 +58,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 <img
                     src="{{ $this->test->thumbnail }}"
                     alt="Thumbnail - {{ $this->test->name }}"
-                    class="rounded-xl object-cover"
+                    class="h-full w-full object-cover"
                 />
             </picture>
         </figure>
@@ -104,16 +104,22 @@ new #[Layout('layouts.test-base')] class extends Component {
                     {{ $this->dateService->getFormattedTimes($this->test->start_time, $this->test->end_time) }}
                 </span>
             </p>
-            <span class="rounded-full border border-badge-outline-blue px-4 py-2 text-badge-blue">Shift 1</span>
+            <x-badge
+                name="Shift {{$this->test->shift}}"
+                class="border-badge-outline-blue px-2 py-1 text-sm text-badge-blue"
+            />
         </blockquote>
+
         <h4 class="inline-flex w-full items-center gap-x-2.5 text-nowrap text-lg font-medium">
             {{ __('Teknis Pelaksanaan') }}
             <hr class="w-full" />
         </h4>
+
         <x-technical-implementation />
+
         <x-buttons.primary-button
             wire:click="next"
-            class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui"
+            class="h-[46px] bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui"
         >
             Lanjut
         </x-buttons.primary-button>

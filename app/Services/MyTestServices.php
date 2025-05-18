@@ -269,13 +269,17 @@ class MyTestServices
                             'order' => $subtest['order'],
                             'name' => $subtest['name'],
                             'total_score' => $subtest['totalScore'],
-                            'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
-                            'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
                         ];
 
                         if (isset($subtest['std_error'])) {
                             $subtest_metadata->std_error = $subtest['std_error'];
                         }
+
+                        if (str_contains($subtest['measuring_instrument'], 'IQ')) {
+                            $subtest_metadata->low_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation;
+                            $subtest_metadata->high_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation;
+                        }
+
                         return $subtest_metadata;
                     },
                     $purchased_test_user->subtests,
@@ -597,12 +601,17 @@ class MyTestServices
                         'order' => $subtest['order'],
                         'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
-                        'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
-                        'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
                     ];
+
                     if (isset($subtest['std_error'])) {
                         $subtest_metadata->std_error = $subtest['std_error'];
                     }
+
+                    if (str_contains($subtest['measuring_instrument'], 'IQ')) {
+                        $subtest_metadata->low_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation;
+                        $subtest_metadata->high_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation;
+                    }
+
                     return $subtest_metadata;
                 },
                 $filtered_subtest,

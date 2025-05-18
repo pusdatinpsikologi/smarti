@@ -28,63 +28,6 @@ class MyTestForGuestService
         $this->testServices = new MyTestServices();
     }
 
-    public function getSubtestObject($subtest, $index)
-    {
-        return (object) [
-            'id' => $subtest['id'],
-            'order' => $subtest['order'],
-            'name' => $subtest['name'],
-            'isComplete' => $subtest['isComplete'],
-            'totalScore' => $subtest['totalScore'],
-            'measuring_instrument' => $subtest['measuring_instrument'],
-            'settings' => (object) [
-                'number_of_questions' => $subtest['settings']['number_of_questions'],
-                'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
-                'is_random_questions' => $subtest['settings']['is_random_questions'],
-                'is_random_answers' => $subtest['settings']['is_random_answers'],
-                'is_back_to_previous_question' => $subtest['settings']['is_back_to_previous_question'],
-                'duration' => $subtest['settings']['duration'],
-            ],
-            'questions' => array_map(
-                function ($question) {
-                    return (object) [
-                        'id' => $question['id'],
-                        'order' => $question['order'],
-                        'level' => $question['level'],
-                        'attachment' => $question['attachment'],
-                        'description' => $question['description'],
-                        'literature_title' => $question['literature_title'],
-                        'literature_content' => $question['literature_content'],
-                        'choices' => json_decode(json_encode($question['choices']), false),
-                        'settings' => (object) [
-                            'level' => $question['settings']['level'],
-                            'level_description' => array_map(function ($level) {
-                                return (object) [
-                                    'name' => $level['name'],
-                                ];
-                            }, $question['settings']['level_description']),
-                            'scale_on_row' => $question['settings']['scale_on_row'],
-                            'scale_on_table' => $question['settings']['scale_on_table'],
-                            'maximum_scale' => $question['settings']['maximum_scale'],
-                            'minimum_scale' => $question['settings']['minimum_scale'],
-                            'scale_description' => array_map(function ($scale) {
-                                return (object) [
-                                    'name' => $scale['name'],
-
-                                ];
-                            }, $question['settings']['scale_description']),
-                        ],
-                        'type' => $question['type'],
-                    ];
-                },
-                $subtest['questions'],
-                array_keys($subtest['questions'])
-            ),
-            'category' => isset($subtest['category']) ? $subtest['category'] : null,
-            'interpretation' => isset($subtest['interpretation']) ? $subtest['interpretation'] : null,
-        ];
-    }
-
     public function getMyTestById(string $id)
     {
         $participant_purchased_test = ParticipantPurchasedTest::with(['purchasedTest', 'participant'])
@@ -145,44 +88,71 @@ class MyTestForGuestService
             'is_use_camera' => $participant_purchased_test->purchasedTest->is_use_camera,
             'duration' => $participant_purchased_test->purchasedTest->duration,
             'subtests' => array_map(function ($subtest) {
-                $subtest_metadata = (object) [
-                    'id' => $subtest['id'],
-                    'name' => $subtest['name'],
-                    'settings' => (object) [
-                        'number_of_questions' => $subtest['settings']['number_of_questions'],
-                        'duration' => $subtest['settings']['duration'],
-                    ],
-                    'instruction_title' => $subtest['questions'][0]['instruction_title'],
-                    'instruction_description' => $subtest['questions'][0]['instruction_description'],
-                ];
+                if ($subtest['settings'] !== null && $subtest['questions'] !== null) {
+                    $subtest_metadata = (object) [
+                        'id' => $subtest['id'],
+                        'name' => $subtest['name'],
+                        'settings' => (object) [
+                            'number_of_questions' => $subtest['settings']['number_of_questions'],
+                            'duration' => $subtest['settings']['duration'],
+                        ],
+                        'instruction_title' => $subtest['questions'][0]['instruction_title'],
+                        'instruction_description' => $subtest['questions'][0]['instruction_description'],
+                    ];
 
-                if ($subtest['questions'][0]['sample_question_choices'] !== null) {
-                    $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
-                }
+                    if ($subtest['questions'][0]['sample_question_choices'] !== null) {
+                        $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
-                    $subtest_metadata->sample_question_attachment =
-                        $subtest['questions'][0]['sample_question_attachment'];
-                }
+                    if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
+                        $subtest_metadata->sample_question_attachment =
+                            $subtest['questions'][0]['sample_question_attachment'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_description'] !== null) {
-                    $subtest_metadata->sample_question_description =
-                        $subtest['questions'][0]['sample_question_description'];
-                }
+                    if ($subtest['questions'][0]['sample_question_description'] !== '') {
+                        $subtest_metadata->sample_question_description =
+                            $subtest['questions'][0]['sample_question_description'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
-                    $subtest_metadata->sample_question_literature_content =
-                        $subtest['questions'][0]['sample_question_literature_content'];
-                }
+                    if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
+                        $subtest_metadata->sample_question_literature_content =
+                            $subtest['questions'][0]['sample_question_literature_content'];
+                    }
 
-                if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
-                    $subtest_metadata->sample_question_literature_title =
-                        $subtest['questions'][0]['sample_question_literature_title'];
+                    if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
+                        $subtest_metadata->sample_question_literature_title =
+                            $subtest['questions'][0]['sample_question_literature_title'];
+                    }
+                    return $subtest_metadata;
+                } else {
+                    return (object)[
+                        'id' => $subtest['id'],
+                        'name' => $subtest['name'],
+                        'measuring_instrument' => null,
+                        'settings' => null,
+                        'questions' => null,
+                        'totalScore' => null,
+                        'isComplete' => false,
+                        'options' => array_map(function ($option) {
+                            return (object)[
+                                'subtest' => (object)[
+                                    'id' => $option['subtest']['id'],
+                                    'name' => $option['subtest']['name'],
+                                ],
+                            ];
+                        }, $subtest['options']),
+                        'informed_question' => $subtest['informed_question'],
+                    ];
                 }
-                return $subtest_metadata;
             }, $participant_purchased_test->subtests),
             'status' => $participant_purchased_test->status,
         ];
+
+        if ($participant_purchased_test->purchasedTest->preface !== null) {
+            $purchased_test->preface = array_map(function ($preface) {
+                return (object) $preface;
+            }, $participant_purchased_test->purchasedTest->preface);
+        }
 
         return $purchased_test;
     }
@@ -218,8 +188,8 @@ class MyTestForGuestService
                 }, $purchased_test_user->subtests)
             ),
             'subtests' => array_map(
-                function ($subtest, $index) {
-                    return $this->getSubtestObject($subtest, $index);
+                function ($subtest) {
+                    return $this->testServices->getSubtestObject($subtest);
                 },
                 $purchased_test_user->subtests,
                 array_keys($purchased_test_user->subtests)
@@ -230,7 +200,6 @@ class MyTestForGuestService
             'total_score' => $purchased_test_user->testIntelligenceResult()->latest()->first()->total_score ?? '',
             'interpretation' => $purchased_test_user->testIntelligenceResult()->latest()->first()->interpretation ?? '',
         ];
-
         return $purchased_test;
     }
 
@@ -316,13 +285,18 @@ class MyTestForGuestService
                         'order' => $subtest['order'],
                         'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
-                        'low_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation,
-                        'high_interpretation' => $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation,
                     ];
 
                     if (isset($subtest['std_error'])) {
                         $subtest_metadata->std_error = $subtest['std_error'];
                     }
+
+                    if (str_contains($subtest['measuring_instrument'], 'IQ')) {
+                        $subtest_metadata->low_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation;
+                        $subtest_metadata->high_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation;
+                    }
+
+
                     return $subtest_metadata;
                 },
                 $participant_purchased_test->subtests,

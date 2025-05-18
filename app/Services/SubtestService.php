@@ -8,10 +8,14 @@ use App\Models\Subtest;
 
 class SubtestService
 {
+    private $randomizeService;
     /**
      * Create a new class instance.
      */
-    public function __construct() {}
+    public function __construct()
+    {
+        $this->randomizeService = new RandomizeService();
+    }
 
     public function createSubtest(CreateSubtest $formData)
     {
@@ -152,5 +156,177 @@ class SubtestService
         $subtest->measuringInstruments()->sync($measuring_instrument_ids);
 
         return $subtest;
+    }
+
+    public function addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped)
+    {
+        foreach ($scheduled_test_query->informed_consent as $informed_consent) {
+            $target_subtest_index = array_search($informed_consent['id'], array_column($subtest_mapped, 'id'));
+            if ($target_subtest_index !== false) {
+                array_splice($subtest_mapped, $target_subtest_index + 1, 0, [
+                    (object)[
+                        'id' => $this->randomizeService->setCuid2(15),
+                        'name' => $informed_consent['name'],
+                        'order' => null,
+                        'measuring_instrument' => null,
+                        'settings' => null,
+                        'questions' => null,
+                        'totalScore' => null,
+                        'isComplete' => false,
+                        'options' => array_map(function ($option) {
+                            return (object)[
+                                'subtest' => (object)[
+                                    'id' => $option['subtest']['id'],
+                                    'name' => $option['subtest']['name'],
+                                ],
+                            ];
+                        }, $informed_consent['options']),
+                        'informed_question' => $informed_consent['informed_question'],
+                    ]
+                ]);
+            }
+        }
+
+        return $subtest_mapped;
+    }
+
+    public function reOrderSubtest($scheduled_test_query)
+    {
+        $subtestOrder = [];
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'IQ')
+            || str_contains($scheduled_test_query->testCategories->name, 'Intelligence')
+            || str_contains($scheduled_test_query->testCategories->name, 'Intelegensi')
+        ) {
+            $subtestOrder = [
+                'Reading Comprehension',
+                'Working Memory',
+                'Quantitative',
+                'Induction',
+                'Visualization',
+                'Perceptual Speed',
+            ];
+        }
+
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'Minat')
+            || str_contains($scheduled_test_query->testCategories->name, 'Karir')
+            || str_contains($scheduled_test_query->testCategories->name, 'Bakat')
+        ) {
+            $subtestOrder = [
+                'Ipsative-Activity preferences',
+                'Ipsative-Occupation preferences',
+                'Normative-Activity Preferences & Perceived Competence',
+                'Normative-Occupation Preferences',
+            ];
+        }
+
+        if (
+            str_contains($scheduled_test_query->testCategories->name, 'Survei Kesehatan Mental BI')
+            || str_contains($scheduled_test_query->testCategories->name, 'SKM')
+        ) {
+            $subtestOrder = [
+                'Kessler-10',
+                'Resiliensi',
+                'Kepuasan Hidup',
+                'Positive Affect Negative Affect Scale (PANAS)',
+                'Ranah Kepuasan Hidup (LSD)',
+                'Depresi',
+                'Skrining Psikotrauma Global',
+                'Sikap Terhadap Bekerja di BI'
+            ];
+        }
+
+        $orderMap = array_flip($subtestOrder);
+
+        $subtest_mapped =  $scheduled_test_query->subtests
+            ->sortBy(function ($subtest) use ($orderMap) {
+                return $orderMap[$subtest->title] ?? PHP_INT_MAX;
+            })
+            ->values()
+            ->map(
+                fn($subtest, $index) => (object) [
+                    'id' => $subtest->app_id,
+                    'order' => $index + 1,
+                    'name' => $subtest->title,
+                    'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
+                    'settings' => (object) [
+                        'number_of_questions' => $subtest->number_of_questions,
+                        'duration' => $subtest->duration,
+                        'is_have_time_limit' => $subtest->is_have_time_limit,
+                        'is_random_questions' => $subtest->is_random_questions,
+                        'is_random_answers' => $subtest->is_random_answers,
+                        'is_back_to_previous_question' => $subtest->is_back_to_previous_question,
+                    ],
+                    'totalScore' => 0,
+                    'isComplete' => false,
+                    'questions' => $subtest->measuringInstruments
+                        ->flatMap(
+                            fn($measuringInstrument) => ($subtest->is_random_questions
+                                ? $measuringInstrument->questions
+                                : $measuringInstrument->questions
+                            )->map(
+                                function ($question, $index) {
+                                    $question_metadata = (object) [
+                                        'id' => $question->app_id,
+                                        'order' => $index + 1,
+                                        'level' => $question->level,
+                                        'attachment' => $question->attachment,
+                                        'description' => $question->description,
+                                        'instruction_title' => $question->questionCategories?->instruction_title,
+                                        'instruction_description' =>
+                                        $question->questionCategories?->instruction_description,
+                                        'literature_title' =>
+                                        $question->literatures !== null ? $question->literatures->title : null,
+                                        'literature_content' =>
+                                        $question->literatures !== null ? $question->literatures->content : null,
+                                        'choices' => (object) array_merge((array) $question->choices, [
+                                            'userAnswer' => null,
+                                            'answered_at' => null,
+                                        ]),
+                                        'settings' => $question->settings === null ? null : (object) $question->settings,
+                                        'type' => $question->type,
+                                    ];
+
+                                    if ($index === 0) {
+                                        $question_metadata->sample_question_description =
+                                            $question->questionCategories?->sample_question_description !== null
+                                            ? $question->questionCategories?->sample_question_description
+                                            : null;
+                                        $question_metadata->sample_question_attachment =
+                                            $question->questionCategories?->sample_question_attachment !== null
+                                            ? $question->questionCategories?->sample_question_attachment
+                                            : null;
+                                        $question_metadata->sample_question_choices =
+                                            $question->questionCategories?->sample_question_choices !== null
+                                            ? $question->questionCategories?->sample_question_choices
+                                            : null;
+                                        $question_metadata->sample_question_literature_title =
+                                            $question->questionCategories?->sample_question_literature_title !== null
+                                            ? $question->questionCategories?->sample_question_literature_title
+                                            : null;
+                                        $question_metadata->sample_question_literature_content =
+                                            $question->questionCategories?->sample_question_literature_content !== null
+                                            ? $question->questionCategories?->sample_question_literature_content
+                                            : null;
+                                    }
+                                    return $question_metadata;
+                                }
+                            )
+                        )->all(),
+                ]
+            )->all();
+
+        if ($scheduled_test_query->informed_consent !== null) {
+            $subtest_with_informed_consent = $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
+            $subtest_with_informed_consent_mapped = array_map(function ($item, $index) {
+                $item->order = $index + 1;
+                return $item;
+            }, $subtest_with_informed_consent, array_keys($subtest_with_informed_consent));
+
+            return $subtest_with_informed_consent_mapped;
+        }
+
+        return $subtest_mapped;
     }
 }

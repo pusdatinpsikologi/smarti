@@ -77,11 +77,19 @@ new #[Layout('layouts.test-base')] class extends Component {
             return;
         }
 
-        $this->redirectRoute(
-            'guest/my-test/{id}/subtest/{subtestId}/instructions',
-            [$this->test_id, $this->subtestId, 'test_code' => $this->test_code],
-            navigate: true,
-        );
+        if (isset($this->test->preface)) {
+            $this->redirectRoute(
+                'guest/my-test/{id}/preface/{order}',
+                [$this->test_id, $this->test->preface[0]->order, 'test_code' => $this->test_code],
+                navigate: true,
+            );
+        } else {
+            $this->redirectRoute(
+                'guest/my-test/{id}/subtest/{subtestId}/instructions',
+                [$this->test_id, $this->subtestId, 'test_code' => $this->test_code],
+                navigate: true,
+            );
+        }
     }
 
     #[On('back to previous page')]
@@ -194,7 +202,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         <x-buttons.primary-button
             type="button"
-            class="transition-300 bg-blue-ui px-4 py-3.5 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
+            class="bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
             :disabled="$this->isCannotStartTest"
             wire:click="startTest"
         >

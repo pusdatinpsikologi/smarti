@@ -6,14 +6,20 @@ use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
 use App\Services\MyTestServices;
+use App\Services\MyTestForGuestService;
 
 new #[Layout('layouts.test-base')] class extends Component {
     #[Locked]
     public string $testId;
 
-    public $test;
-    public $subtest;
+    #[Locked]
+    public string $test_code;
+
     private $testServices;
+    private $testGuestServices;
+
+    public $test = null;
+    public $subtest = null;
     public $preface = null;
     public $breadcrumbs = [];
     public $preface_order = '';
@@ -21,13 +27,22 @@ new #[Layout('layouts.test-base')] class extends Component {
     public function boot()
     {
         $this->testServices = new MyTestServices();
+        $this->testGuestServices = new MyTestForGuestService();
     }
 
     public function mount($id, $order)
     {
         $this->testId = $id;
         $this->preface_order = $order;
-        $this->test = $this->testServices->getTestDetailById($this->testId);
+
+        $this->test_code = request()->query('test_code');
+
+        if ($this->test_code !== null) {
+            $this->test = $this->testGuestServices->getTestDetailById($this->testId);
+        } else {
+            $this->test = $this->testServices->getTestDetailById($this->testId);
+        }
+
         $this->subtest = $this->test->subtests[0];
         $this->preface = array_find($this->test->preface, function ($item) use ($order) {
             return $item->order === (int) $order;
@@ -49,26 +64,51 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function moveToAnotherPreface()
     {
-        if (count($this->test->preface) === (int) $this->preface_order) {
+        if ($this->test_code !== null) {
+            if (count($this->test->preface) === (int) $this->preface_order) {
+                $this->redirectRoute(
+                    'guest/my-test/{id}/subtest/{subtestId}/instructions',
+                    [$this->testId, $this->subtest->id, 'test_code' => $this->test_code],
+                    navigate: true,
+                );
+                return;
+            }
+
             $this->redirectRoute(
-                'my-test/{id}/subtest/{subtestId}/instructions',
-                [$this->testId, $this->subtest->id],
+                'guest/my-test/{id}/preface/{order}',
+                [$this->testId, $this->preface->order + 1, 'test_code' => $this->test_code],
                 navigate: true,
             );
-            return;
-        }
+        } else {
+            if (count($this->test->preface) === (int) $this->preface_order) {
+                $this->redirectRoute(
+                    'my-test/{id}/subtest/{subtestId}/instructions',
+                    [$this->testId, $this->subtest->id],
+                    navigate: true,
+                );
+                return;
+            }
 
-        $this->redirectRoute(
-            'my-test/{id}/preface/{order}',
-            [$this->testId, $this->preface->order + 1],
-            navigate: true,
-        );
+            $this->redirectRoute(
+                'my-test/{id}/preface/{order}',
+                [$this->testId, $this->preface->order + 1],
+                navigate: true,
+            );
+        }
     }
 
     #[On('back to previous page')]
     public function backToPreviousPage()
     {
-        $this->redirectRoute('my-test/{id}/preparation', $this->testId, navigate: true);
+        if ($this->test_code !== null) {
+            $this->redirectRoute(
+                'guest/my-test/{id}/detail',
+                [$this->testId, 'test_code' => $this->test_code],
+                navigate: true,
+            );
+        } else {
+            $this->redirectRoute('my-test/{id}/preparation', $this->testId, navigate: true);
+        }
     }
 }; ?>
 
