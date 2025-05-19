@@ -52,7 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
     public $question;
     public $question_types;
     public $isCreateNewInstructions;
-    public $selectedQuestions;
+    public $selectedQuestions = [];
     public $selectedSampleQuestions;
     public $list_of_question;
     public $showSampleQuestionValidationMessage = false;
@@ -256,9 +256,15 @@ new #[Layout('layouts.app')] class extends Component {
             return $item;
         }, $this->list_of_question);
 
-        $this->selectedQuestions = array_filter($this->list_of_question, function ($item) {
-            return $item->isSelected;
+        $selected_question = array_find($this->list_of_question, function ($item) use ($code) {
+            return $item->code === $code;
         });
+
+        if (empty($this->selectedQuestions)) {
+            $this->selectedQuestions[] = $selected_question;
+        } else {
+            array_push($this->selectedQuestions, $selected_question);
+        }
     }
 
     public function selectSampleQuestion($code)

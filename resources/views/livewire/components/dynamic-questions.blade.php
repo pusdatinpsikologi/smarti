@@ -1,16 +1,12 @@
 <div class="flex w-full items-center justify-center">
     <div class="flex w-full flex-col items-center px-20">
-        <blockquote class="w-full flex-1 text-gray-800">
-            <br />
-            <div id="instruction" class="space-y-5"></div>
-            <div class="hidden">
-                {{ $this->question->description }}
-            </div>
-        </blockquote>
-
         <div class="grid w-full grid-cols-2 gap-10">
             <div class="my-auto flex-1">
-                {!! $this->question->choices->items[0]->text !!}
+                @if (count($this->question->choices->items) > 0)
+                    {!! $this->question->choices->items[0]->text !!}
+                @else
+                    {!! $this->question->description !!}
+                @endif
             </div>
 
             @if ($this->question->type === 'Skala Likert')

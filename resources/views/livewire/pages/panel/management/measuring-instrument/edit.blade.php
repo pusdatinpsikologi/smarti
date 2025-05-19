@@ -300,9 +300,15 @@ new #[Layout('layouts.app')] class extends Component {
             return $item;
         }, $this->list_of_question);
 
-        $this->selectedQuestions = array_filter($this->list_of_question, function ($item) {
-            return $item->isSelected;
+        $selected_question = array_find($this->list_of_question, function ($item) use ($code) {
+            return $item->code === $code;
         });
+
+        if (empty($this->selectedQuestions)) {
+            $this->selectedQuestions[] = $selected_question;
+        } else {
+            array_push($this->selectedQuestions, $selected_question);
+        }
     }
 
     public function selectSampleQuestion($code)
@@ -520,6 +526,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
+        dd($this->selectedQuestions);
         $all_field_is_valid = $this->validateAllRequiredField();
         if ($all_field_is_valid === false) {
             return;

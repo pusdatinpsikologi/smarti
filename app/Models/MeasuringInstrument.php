@@ -29,6 +29,7 @@ class MeasuringInstrument extends Model
     {
         return $this->belongsToMany(Question::class, 'measuring_instrument_questions')
             ->using(MeasuringInstrumentQuestion::class)
+            ->orderByPivot('id')
             ->withTimestamps();
     }
 
