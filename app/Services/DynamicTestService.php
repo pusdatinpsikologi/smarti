@@ -92,18 +92,19 @@ class DynamicTestService
     {
         $category = '';
         $interpretation = '';
-        foreach ($selected_subtest->norm->normDetails as $normDetail) {
-            if ($normDetail->minimum_score <= $allAnswerCount && $normDetail->maximum_score >= $allAnswerCount) {
-                $category = $normDetail->category;
-                $interpretation = $normDetail->interpretation;
-                break;
+        if ($selected_subtest->norm !== null) {
+            foreach ($selected_subtest->norm->normDetails as $normDetail) {
+                if ($normDetail->minimum_score <= $allAnswerCount && $normDetail->maximum_score >= $allAnswerCount) {
+                    $category = $normDetail->category;
+                    $interpretation = $normDetail->interpretation;
+                    break;
+                }
             }
+            return (object)[
+                'category' => $category,
+                'interpretation' => $interpretation,
+            ];
         }
-
-        return (object)[
-            'category' => $category,
-            'interpretation' => $interpretation,
-        ];
     }
 
     public function getCategoryAndInterpretationNormPERMA($selected_subtest, $happiness, $loneliness)
@@ -113,26 +114,28 @@ class DynamicTestService
         $interpretation = '';
         $interpretation_loneliness = '';
 
-        foreach ($selected_subtest->norm->normDetails as $normDetail) {
-            if (str_contains($normDetail->interpretation, 'Lon')) {
-                if ($normDetail->minimum_score <= $loneliness && $normDetail->maximum_score >= $loneliness) {
-                    $category_loneliness = $normDetail->category;
-                    $interpretation_loneliness = $normDetail->interpretation;
-                }
-            } else {
-                if ($normDetail->minimum_score <= $happiness && $normDetail->maximum_score >= $happiness) {
-                    $category = $normDetail->category;
-                    $interpretation = $normDetail->interpretation;
+        if ($selected_subtest->norm !== null) {
+            foreach ($selected_subtest->norm->normDetails as $normDetail) {
+                if (str_contains($normDetail->interpretation, 'Lon')) {
+                    if ($normDetail->minimum_score <= $loneliness && $normDetail->maximum_score >= $loneliness) {
+                        $category_loneliness = $normDetail->category;
+                        $interpretation_loneliness = $normDetail->interpretation;
+                    }
+                } else {
+                    if ($normDetail->minimum_score <= $happiness && $normDetail->maximum_score >= $happiness) {
+                        $category = $normDetail->category;
+                        $interpretation = $normDetail->interpretation;
+                    }
                 }
             }
-        }
 
-        return (object)[
-            'category_happiness' => $category,
-            'interpretation_happiness' => $interpretation,
-            'category_loneliness' => $category_loneliness,
-            'interpretation_loneliness' => $interpretation_loneliness,
-        ];
+            return (object)[
+                'category_happiness' => $category,
+                'interpretation_happiness' => $interpretation,
+                'category_loneliness' => $category_loneliness,
+                'interpretation_loneliness' => $interpretation_loneliness,
+            ];
+        }
     }
 
     public function calculateAllAnswerBasedOnNormStandard($subtestKey, $subtests)
