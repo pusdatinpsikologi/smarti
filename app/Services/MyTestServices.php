@@ -485,10 +485,8 @@ class MyTestServices
             ->first();
 
         $filtered_user = $purchased_test_query->users->filter(function ($user) {
-            return $user->roles->pluck('name')->first() === 'B2B User';
+            return $user->roles->pluck('name')->first() === 'B2B User' || $user->roles->pluck('name')->first() === 'B2C';
         })->values();
-
-        dd($filtered_user);
 
         if ($filtered_user->isEmpty() && $purchased_test_query->participantTests->isEmpty()) {
             return null;
@@ -515,7 +513,6 @@ class MyTestServices
                     return $subtest['totalScore'] > 0 && isset($subtest['category']);
                 })
             );
-            dd($filtered_subtest);
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
@@ -658,8 +655,6 @@ class MyTestServices
             $purchased_test->validity_of_answer = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->validity_of_answer ?? '';
             $purchased_test->answer_consistency = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
         }
-
-        // dd($purchased_test);
         return $purchased_test;
     }
 
