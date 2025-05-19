@@ -503,7 +503,7 @@ class MyTestServices
         if ($purchased_test_query->participantTests->isNotEmpty()) {
             $filtered_subtest = array_values(
                 array_filter($purchased_test_query->participantTests->first()->pivot->subtests, function ($subtest) {
-                    return $subtest['totalScore'] > 0;
+                    return $subtest['totalScore'] > 0 && isset($subtest['category']);
                 })
             );
         }
@@ -511,27 +511,35 @@ class MyTestServices
         if ($filtered_user->isNotEmpty()) {
             $filtered_subtest = array_values(
                 array_filter($purchased_test_query->users->first()->pivot->subtests, function ($subtest) {
-                    return $subtest['totalScore'] > 0;
+                    return $subtest['totalScore'] > 0 && isset($subtest['category']);
                 })
             );
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
+            $subtest_with_category_participant = array_values(array_filter($purchased_test_query->participantTests->first()->pivot->subtests, function ($subtest) {
+                return isset($subtest['category']);
+            }));
+
             $list_of_subtest = array_map(function ($subtest) {
                 return (object) [
                     'id' => $subtest['id'],
                     'name' => $subtest['name'],
                 ];
-            }, $purchased_test_query->participantTests->first()?->pivot->subtests);
+            }, $subtest_with_category_participant);
         }
 
         if ($filtered_user->isNotEmpty()) {
+            $subtest_with_category_user = array_values(array_filter($purchased_test_query->users->first()?->pivot->subtests, function ($subtest) {
+                return isset($subtest['category']);
+            }));
+
             $list_of_subtest = array_map(function ($subtest) {
                 return (object) [
                     'id' => $subtest['id'],
                     'name' => $subtest['name'],
                 ];
-            }, $purchased_test_query->users->first()?->pivot->subtests);
+            }, $subtest_with_category_user);
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
@@ -601,6 +609,7 @@ class MyTestServices
                         'order' => $subtest['order'],
                         'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
+                        'category' => $subtest['category']
                     ];
 
                     if (isset($subtest['std_error'])) {
@@ -648,6 +657,7 @@ class MyTestServices
             $purchased_test->answer_consistency = $purchased_test_user->pivot->careerInterestTestResult()->latest()->first()->consistency_of_answer ?? '';
         }
 
+        // dd($purchased_test);
         return $purchased_test;
     }
 
