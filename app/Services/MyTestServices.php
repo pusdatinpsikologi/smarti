@@ -514,6 +514,7 @@ class MyTestServices
                     return $subtest['totalScore'] > 0 && isset($subtest['category']);
                 })
             );
+            dd($filtered_subtest);
         }
 
         if ($purchased_test_query->participantTests->isNotEmpty()) {
