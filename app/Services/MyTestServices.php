@@ -488,6 +488,7 @@ class MyTestServices
             return $user->roles->pluck('name')->first() === 'B2B User';
         })->values();
 
+        dd($filtered_user);
 
         if ($filtered_user->isEmpty() && $purchased_test_query->participantTests->isEmpty()) {
             return null;
