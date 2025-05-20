@@ -52,7 +52,7 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     public function goToFeedbackPage()
     {
-        if ($this->test_code === '') {
+        if ($this->test_code === null || $this->test_code === '') {
             $this->redirectRoute('my-test/{id}/feedback', $this->testId, navigate: true);
         } else {
             $this->redirectRoute(

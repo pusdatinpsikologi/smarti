@@ -64,6 +64,7 @@ class MyTestServices
                         'description' => $question['description'],
                         'literature_title' => $question['literature_title'],
                         'literature_content' => $question['literature_content'],
+                        'instruction_description' => $question['instruction_description'],
                         'choices' => json_decode(json_encode($question['choices']), false),
                         'settings' => $this->arrayToObject($question['settings']),
                         'type' => $question['type'],

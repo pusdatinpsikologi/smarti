@@ -30,12 +30,17 @@ class DynamicQuestions extends Component
     public string $essay = '';
     public array|null $multiple_essay = [];
     public $multiple_choice = '';
+    public $checkbox = false;
+    public $checkbox_options = '';
+    public $radio_confirmation = '';
+    public array $multiple_checkbox = [];
 
     public $isModalOpen = false;
     public $is_back_to_previous_question = false;
     public $is_show_test_result = false;
     public $is_guest = false;
     public $test_code = '';
+    public $other_options = '';
 
     public function boot()
     {
@@ -44,7 +49,7 @@ class DynamicQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 29;
+        $this->questionAt = 36;
         // atur ulang index array dari 1, bukan dari 0
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
@@ -57,114 +62,95 @@ class DynamicQuestions extends Component
         $this->is_back_to_previous_question = $this->subtest->settings->is_back_to_previous_question;
 
         $this->currentQuestionId = $this->question->id;
-
         $this->test_code = request()->query('test_code');
 
-        $this->checkIfUserAnswerNotNull();
+        if ($this->question->choices->userAnswer !== null) {
+            $this->checkIfUserAnswerNotNull();
+        }
     }
 
     public function checkIfUserAnswerNotNull()
     {
-        if ($this->question->choices->userAnswer !== null) {
-            if ($this->question->type === 'Skala Likert') {
-                $this->likert_scale = $this->question->choices->userAnswer ?? null;
-                return $this->likert_scale;
+        if ($this->question->type === 'Skala Likert') {
+            $this->likert_scale = $this->question->choices->userAnswer ?? null;
+            return $this->likert_scale;
+        }
+
+        if ($this->question->type === 'Essay') {
+            $userAnswer =  $this->question->choices->userAnswer;
+
+            if (is_string($userAnswer)) {
+                $this->essay = $userAnswer;
+                return $this->essay;
             }
 
-            if ($this->question->type === 'Essay') {
-                $userAnswer =  $this->question->choices->userAnswer;
+            if (is_array($userAnswer)) {
+                $this->multiple_essay = $userAnswer;
+                return $this->multiple_essay;
+            }
+        }
 
-                if (is_string($userAnswer)) {
-                    $this->essay = $userAnswer;
-                    return $this->essay;
+        if ($this->question->type === 'Pilihan Ganda') {
+            $this->multiple_choice = $this->question->choices->userAnswer ?? null;
+            return $this->multiple_choice;
+        }
+
+        if ($this->question->type === 'Most-Least') {
+            $this->most_least = $this->question->choices->userAnswer ?? null;
+            return $this->most_least;
+        }
+
+        if ($this->question->type === 'Multi Pick') {
+            $items = $this->question->choices->items[0];
+            $user_answer = $this->question->choices->userAnswer;
+
+            if (!empty($items->subquestions)) {
+                if (!empty($user_answer)) {
+                    $this->checkbox = true;
+                    $this->other_options = $user_answer[0]->other_options;
+                    $this->multiple_checkbox = $user_answer[0]->multiple_checkbox;
+                    $this->radio_confirmation = $user_answer[0]->radio_confirmation;
+                } else {
+                    $this->checkbox = false;
                 }
-
-                if (is_array($userAnswer)) {
-                    $this->multiple_essay = $userAnswer;
-                    return $this->multiple_essay;
+            } else {
+                if (is_string($user_answer)) {
+                    $this->checkbox = true;
+                    $this->checkbox_options = $user_answer;
+                } else {
+                    $this->checkbox = false;
+                    $this->checkbox_options = '';
                 }
-            }
-
-            if ($this->question->type === 'Pilihan Ganda') {
-                $this->multiple_choice = $this->question->choices->userAnswer ?? null;
-                return $this->multiple_choice;
-            }
-
-            if ($this->question->type === 'Most-Least') {
-                $this->most_least = $this->question->choices->userAnswer ?? null;
-                return $this->most_least;
             }
         }
     }
 
-    public function moveToPreviousQuestion()
+    public function resetAllFields()
     {
-        if ($this->questionAt > 1) {
-            $this->answerTheQuestion(false); // with unoptimistic answer
+        if ($this->question->type === 'Skala Likert') {
+            $this->reset('likert_scale');
         }
-        $this->checkIfUserAnswerNotNull();
-    }
 
-    #[On('select question')]
-    public function selectQuestion(int $value)
-    {
-        $this->questionAt = $value;
-        $this->question = $this->questionList[$this->questionAt];
+        if ($this->question->type === 'Essay') {
+            $this->reset('essay', 'multiple_essay');
+        }
 
-        if ($this->question->choices->userAnswer !== null) {
-            if ($this->question->type === 'Skala Likert') {
-                $this->likert_scale = $this->question->choices->userAnswer ?? null;
-            }
+        if ($this->question->type === 'Pilihan Ganda') {
+            $this->reset('multiple_choice');
+        }
 
-            if ($this->question->type === 'Essay') {
-                $userAnswer =  $this->question->choices->userAnswer;
-                if (is_array($userAnswer)) {
-                    $this->multiple_essay = $userAnswer;
-                }
+        if ($this->question->type === 'Most-Least') {
+            $this->reset('most_least');
+        }
 
-                if (is_string($userAnswer)) {
-                    $this->essay = $userAnswer;
-                }
-            }
-
-            if ($this->question->type === 'Pilihan Ganda') {
-                $this->multiple_choice = $this->question->choices->userAnswer ?? '';
-            }
-
-            if ($this->question->type === 'Most-Least') {
-                $this->most_least = $this->question->choices->userAnswer ?? null;
-            }
-        } else {
-            if ($this->question->type === 'Skala Likert') {
-                $this->reset('likert_scale');
-            }
-
-            if ($this->question->type === 'Essay') {
-                $this->reset('essay', 'multiple_essay');
-            }
-
-            if ($this->question->type === 'Pilihan Ganda') {
-                $this->reset('multiple_choice');
-            }
-
-            if ($this->question->type === 'Most-Least') {
-                $this->reset('most_least');
-            }
+        if ($this->question->type === 'Multi Pick') {
+            $this->checkbox = false;
+            $this->reset('checkbox_options');
         }
     }
 
-    public function getLatestSubtest($updated_subtest, $is_optimistic)
-    {
-        $this->subtest = $updated_subtest;
-        $this->subtest = array_find($this->subtest, function ($item) {
-            return $item->id === $this->subtestId;
-        });
-        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
-        $this->questionAt = min($this->questionList, $is_optimistic ?  $this->questionAt + 1 :  $this->questionAt - 1);
-        $this->question = $this->questionList[$this->questionAt];
-    }
 
-    public function answerTheQuestion($is_optimistic)
+    public function setUserAnswer()
     {
         $user_answer = null;
 
@@ -173,7 +159,6 @@ class DynamicQuestions extends Component
         }
 
         if ($this->question->type === 'Essay') {
-            $answer_in_array = [];
             if (!empty($this->multiple_essay)) {
                 $user_answer = $this->multiple_essay;
             }
@@ -191,6 +176,68 @@ class DynamicQuestions extends Component
             $user_answer = $this->most_least;
         }
 
+        if ($this->question->type === 'Multi Pick') {
+            $items = $this->question->choices->items[0];
+
+            if (!empty($items->subquestions)) {
+                $answer_object = (object)[
+                    'radio_confirmation' => $this->radio_confirmation,
+                    'multiple_checkbox' => $this->multiple_checkbox,
+                    'other_options' => $this->other_options,
+                ];
+                $user_answer = [$answer_object];
+            } else {
+                if ($this->checkbox === true && $this->checkbox_options !== '') {
+                    $user_answer = $this->checkbox_options;
+                } else if ($this->checkbox === true && $this->checkbox_options === '') {
+                    $user_answer = $this->checkbox;
+                } else {
+                    $user_answer = null;
+                }
+            }
+        }
+
+        return $user_answer;
+    }
+
+    public function moveToPreviousQuestion()
+    {
+        if ($this->questionAt > 1) {
+            $this->answerTheQuestion(false); // with unoptimistic answer
+        }
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->checkIfUserAnswerNotNull();
+        }
+    }
+
+    #[On('select question')]
+    public function selectQuestion(int $value)
+    {
+        $this->questionAt = $value;
+        $this->question = $this->questionList[$this->questionAt];
+
+        if ($this->question->choices->userAnswer !== null) {
+            $this->checkIfUserAnswerNotNull();
+        } else {
+            $this->resetAllFields();
+        }
+    }
+
+    public function getLatestSubtest($updated_subtest, $is_optimistic)
+    {
+        $this->subtest = $updated_subtest;
+        $this->subtest = array_find($this->subtest, function ($item) {
+            return $item->id === $this->subtestId;
+        });
+        $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        $this->questionAt = min($this->questionList, $is_optimistic ?  $this->questionAt + 1 :  $this->questionAt - 1);
+        $this->question = $this->questionList[$this->questionAt];
+    }
+
+    public function answerTheQuestion($is_optimistic)
+    {
+        $user_answer = $this->setUserAnswer();
         $this->currentQuestionId = $this->question->id;
         $updated_subtest = $this->dynamicTestService->answerQuestion(
             $this->testId,
@@ -206,23 +253,10 @@ class DynamicQuestions extends Component
     public function moveToNextQuestion()
     {
         $this->answerTheQuestion(true);
-        if ($this->question->type === 'Skala Likert') {
-            $this->reset('likert_scale');
+        $this->resetAllFields();
+        if ($this->question->choices->userAnswer !== null) {
+            $this->checkIfUserAnswerNotNull();
         }
-
-        if ($this->question->type === 'Essay') {
-            $this->reset('essay', 'multiple_essay');
-        }
-
-        if ($this->question->type === 'Pilihan Ganda') {
-            $this->reset('multiple_choice');
-        }
-
-        if ($this->question->type === 'Most-Least') {
-            $this->reset('most_least');
-        }
-
-        $this->checkIfUserAnswerNotNull();
     }
 
     public function getNextSubtestId()
@@ -241,24 +275,7 @@ class DynamicQuestions extends Component
 
     public function submit()
     {
-        $user_answer = null;
-
-        if ($this->question->type === 'Skala Likert') {
-            $user_answer = $this->likert_scale;
-        }
-
-        if ($this->question->type === 'Essay') {
-            $user_answer = $this->essay;
-        }
-
-        if ($this->question->type === 'Pilihan Ganda') {
-            $user_answer = $this->multiple_choice;
-        }
-
-        if ($this->question->type === 'Most-Least') {
-            $user_answer = $this->most_least;
-        }
-
+        $user_answer = $this->setUserAnswer();
         $this->currentQuestionId = $this->question->id;
         $this->dynamicTestService->answerQuestion(
             $this->testId,
@@ -337,6 +354,10 @@ class DynamicQuestions extends Component
             if ($this->most_least !== null) {
                 return true;
             }
+        }
+
+        if ($this->question->type === 'Multi Pick') {
+            return true;
         }
 
         return false;

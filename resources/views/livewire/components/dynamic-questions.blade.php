@@ -104,7 +104,9 @@
                     </div>
                 @endif
             </div>
-        @else
+        @endif
+
+        @if ($this->question->type === 'Pilihan Ganda' || $this->question->type === 'Essay')
             <div class="flex w-[60%] flex-col gap-4 text-center">
                 {!! $this->question->description !!}
 
@@ -157,6 +159,140 @@
                             />
                             {{ $choice->text }}
                         </label>
+                    @endforeach
+                @endif
+            </div>
+        @endif
+
+        @if ($this->question->type === 'Multi Pick')
+            <div
+                class="{{ $this->checkbox === true ? 'max-h-[500px]' : '' }} flex w-[70%] flex-col gap-5 overflow-y-auto p-4"
+            >
+                @if ($this->question->instruction_description !== '')
+                    {!! $this->question->instruction_description !!}
+                @endif
+
+                @php
+                    $items = $this->question->choices->items[0];
+                @endphp
+
+                <div class="flex gap-8">
+                    <div class="my-auto">
+                        <input
+                            wire:model.live="checkbox"
+                            id="checkbox"
+                            type="checkbox"
+                            class="h-5 w-5 cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
+                        />
+                    </div>
+
+                    <div class="w-[80%]">
+                        {!! $items->text !!}
+                    </div>
+
+                    @if (! empty($items->radio_option))
+                        <div class="my-auto w-full">
+                            <div class="grid select-none grid-cols-2">
+                                <span class="text-center">{{ $items->radio_option[0] }}</span>
+                                <span class="text-center">{{ $items->radio_option[1] }}</span>
+                            </div>
+
+                            <div
+                                class="grid h-10 select-none grid-cols-2 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
+                            >
+                                <div class="flex items-center justify-center">
+                                    <input
+                                        type="radio"
+                                        class="{{ $this->checkbox === false ? 'cursor-not-allowed' : 'cursor-pointer' }} h-6 w-6"
+                                        id="my-self"
+                                        name="checkbox_options[{{ $currentQuestionId }}]"
+                                        value="{{ $items->radio_option[0] }}"
+                                        wire:model.live="checkbox_options"
+                                        {{ $this->checkbox === false ? 'disabled' : '' }}
+                                    />
+                                </div>
+                                <div class="flex items-center justify-center">
+                                    <input
+                                        type="radio"
+                                        class="{{ $this->checkbox === false ? 'cursor-not-allowed' : 'cursor-pointer' }} h-6 w-6"
+                                        id="others"
+                                        name="checkbox_options[{{ $currentQuestionId }}]"
+                                        value="{{ $items->radio_option[1] }}"
+                                        wire:model.live="checkbox_options"
+                                        {{ $this->checkbox === false ? 'disabled' : '' }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                @if ($this->checkbox === true && ! empty($items->subquestions))
+                    @foreach ($items->subquestions as $subquestion)
+                        <div class="flex gap-2">
+                            <div class="flex flex-col gap-5">
+                                <div class="w-full">
+                                    {!! $subquestion->text !!}
+                                </div>
+
+                                @if ($subquestion->mode === 'Pilihan Tunggal')
+                                    <div class="flex gap-4">
+                                        <div>
+                                            <input
+                                                type="radio"
+                                                class="h-6 w-6 cursor-pointer"
+                                                id="my-self"
+                                                name="radio_confirmation[{{ $currentQuestionId }}]"
+                                                value="{{ $subquestion->options[0]->text }}"
+                                                wire:model.live="radio_confirmation"
+                                            />
+                                            {{ $subquestion->options[0]->text }}
+                                        </div>
+
+                                        <div>
+                                            <input
+                                                type="radio"
+                                                class="h-6 w-6 cursor-pointer"
+                                                id="my-self"
+                                                name="radio_confirmation[{{ $currentQuestionId }}]"
+                                                value="{{ $subquestion->options[1]->text }}"
+                                                wire:model.live="radio_confirmation"
+                                            />
+                                            {{ $subquestion->options[1]->text }}
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if ($subquestion->mode === 'Pilihan Lebih dari satu')
+                                    <div class="flex flex-col gap-4">
+                                        @foreach ($subquestion->options as $key => $option)
+                                            <div wire:key="{{ $key }}" class="flex gap-2">
+                                                <input
+                                                    type="checkbox"
+                                                    class="my-auto h-5 w-5 cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
+                                                    name="multiple_checkbox{{ $key }}"
+                                                    id="multiple_checkbox{{ $key }}"
+                                                    value="{{ $option->text }}"
+                                                    wire:model.live="multiple_checkbox"
+                                                />
+                                                <div class="my-auto">
+                                                    {{ $option->text }}
+                                                </div>
+
+                                                @if ($loop->last)
+                                                    <x-forms.text-input
+                                                        type="text"
+                                                        id="other_options"
+                                                        name="other_options"
+                                                        wire:model="other_options"
+                                                    />
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     @endforeach
                 @endif
             </div>
