@@ -27,6 +27,9 @@ class DynamicQuestions extends Component
     public int $subtestOrder;
     public $likert_scale = null;
     public $most_least = null;
+    public string $essay = '';
+    public array|null $multiple_essay = [];
+    public $multiple_choice = '';
 
     public $isModalOpen = false;
     public $is_back_to_previous_question = false;
@@ -41,7 +44,7 @@ class DynamicQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 1;
+        $this->questionAt = 29;
         // atur ulang index array dari 1, bukan dari 0
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
@@ -67,6 +70,30 @@ class DynamicQuestions extends Component
                 $this->likert_scale = $this->question->choices->userAnswer ?? null;
                 return $this->likert_scale;
             }
+
+            if ($this->question->type === 'Essay') {
+                $userAnswer =  $this->question->choices->userAnswer;
+
+                if (is_string($userAnswer)) {
+                    $this->essay = $userAnswer;
+                    return $this->essay;
+                }
+
+                if (is_array($userAnswer)) {
+                    $this->multiple_essay = $userAnswer;
+                    return $this->multiple_essay;
+                }
+            }
+
+            if ($this->question->type === 'Pilihan Ganda') {
+                $this->multiple_choice = $this->question->choices->userAnswer ?? null;
+                return $this->multiple_choice;
+            }
+
+            if ($this->question->type === 'Most-Least') {
+                $this->most_least = $this->question->choices->userAnswer ?? null;
+                return $this->most_least;
+            }
         }
     }
 
@@ -85,9 +112,44 @@ class DynamicQuestions extends Component
         $this->question = $this->questionList[$this->questionAt];
 
         if ($this->question->choices->userAnswer !== null) {
-            $this->likert_scale = $this->question->choices->userAnswer ?? null;
+            if ($this->question->type === 'Skala Likert') {
+                $this->likert_scale = $this->question->choices->userAnswer ?? null;
+            }
+
+            if ($this->question->type === 'Essay') {
+                $userAnswer =  $this->question->choices->userAnswer;
+                if (is_array($userAnswer)) {
+                    $this->multiple_essay = $userAnswer;
+                }
+
+                if (is_string($userAnswer)) {
+                    $this->essay = $userAnswer;
+                }
+            }
+
+            if ($this->question->type === 'Pilihan Ganda') {
+                $this->multiple_choice = $this->question->choices->userAnswer ?? '';
+            }
+
+            if ($this->question->type === 'Most-Least') {
+                $this->most_least = $this->question->choices->userAnswer ?? null;
+            }
         } else {
-            $this->reset('likert_scale');
+            if ($this->question->type === 'Skala Likert') {
+                $this->reset('likert_scale');
+            }
+
+            if ($this->question->type === 'Essay') {
+                $this->reset('essay', 'multiple_essay');
+            }
+
+            if ($this->question->type === 'Pilihan Ganda') {
+                $this->reset('multiple_choice');
+            }
+
+            if ($this->question->type === 'Most-Least') {
+                $this->reset('most_least');
+            }
         }
     }
 
@@ -104,14 +166,40 @@ class DynamicQuestions extends Component
 
     public function answerTheQuestion($is_optimistic)
     {
+        $user_answer = null;
+
+        if ($this->question->type === 'Skala Likert') {
+            $user_answer = $this->likert_scale;
+        }
+
+        if ($this->question->type === 'Essay') {
+            $answer_in_array = [];
+            if (!empty($this->multiple_essay)) {
+                $user_answer = $this->multiple_essay;
+            }
+
+            if ($this->essay !== '') {
+                $user_answer = $this->essay;
+            }
+        }
+
+        if ($this->question->type === 'Pilihan Ganda') {
+            $user_answer = $this->multiple_choice;
+        }
+
+        if ($this->question->type === 'Most-Least') {
+            $user_answer = $this->most_least;
+        }
+
         $this->currentQuestionId = $this->question->id;
-        $updated_subtest = $this->dynamicTestService->answerLikertScale(
+        $updated_subtest = $this->dynamicTestService->answerQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->likert_scale,
+            $user_answer,
             $this->is_guest
         );
+
         $this->getLatestSubtest($updated_subtest, $is_optimistic ? true : false);
     }
 
@@ -121,6 +209,19 @@ class DynamicQuestions extends Component
         if ($this->question->type === 'Skala Likert') {
             $this->reset('likert_scale');
         }
+
+        if ($this->question->type === 'Essay') {
+            $this->reset('essay', 'multiple_essay');
+        }
+
+        if ($this->question->type === 'Pilihan Ganda') {
+            $this->reset('multiple_choice');
+        }
+
+        if ($this->question->type === 'Most-Least') {
+            $this->reset('most_least');
+        }
+
         $this->checkIfUserAnswerNotNull();
     }
 
@@ -140,12 +241,30 @@ class DynamicQuestions extends Component
 
     public function submit()
     {
+        $user_answer = null;
+
+        if ($this->question->type === 'Skala Likert') {
+            $user_answer = $this->likert_scale;
+        }
+
+        if ($this->question->type === 'Essay') {
+            $user_answer = $this->essay;
+        }
+
+        if ($this->question->type === 'Pilihan Ganda') {
+            $user_answer = $this->multiple_choice;
+        }
+
+        if ($this->question->type === 'Most-Least') {
+            $user_answer = $this->most_least;
+        }
+
         $this->currentQuestionId = $this->question->id;
-        $this->dynamicTestService->answerLikertScale(
+        $this->dynamicTestService->answerQuestion(
             $this->testId,
             $this->subtestId,
             $this->currentQuestionId,
-            $this->likert_scale,
+            $user_answer,
             $this->is_guest
         );
 
@@ -188,9 +307,38 @@ class DynamicQuestions extends Component
 
     public function getAllInputsFilledProperty()
     {
-        if ($this->likert_scale !== null) {
-            return true;
+        if ($this->question->type === 'Skala Likert') {
+            if ($this->likert_scale !== null) {
+                return true;
+            }
         }
+
+        if ($this->question->type === 'Essay') {
+            if ($this->essay !== null && $this->essay !== '') {
+                return true;
+            }
+
+            if (!empty($this->multiple_essay)) {
+                foreach ($this->multiple_essay as $essay) {
+                    if ($essay !== '') {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        if ($this->question->type === 'Pilihan Ganda') {
+            if ($this->multiple_choice !== '') {
+                return true;
+            }
+        }
+
+        if ($this->question->type === 'Most-Least') {
+            if ($this->most_least !== null) {
+                return true;
+            }
+        }
+
         return false;
     }
 

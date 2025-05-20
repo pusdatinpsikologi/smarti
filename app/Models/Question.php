@@ -72,23 +72,32 @@ class Question extends Model
             $settings = json_decode($settings, true);
         }
 
-        return (object) [
-            'level' => $settings[0]['level'] ?? null,
-            'level_description' => array_map(function ($item) {
-                return (object)[
-                    'name' => $item['name'],
-                ];
-            }, $settings[0]['level_description'] ?? []),
-            'minimum_scale' => $settings[0]['minimum_scale'] ?? null,
-            'maximum_scale' => $settings[0]['maximum_scale'] ?? null,
-            'scale_on_row' => $settings[0]['scale_on_row'] ?? null,
-            'scale_on_table' => $settings[0]['scale_on_table'] ?? null,
-            'scale_description' => array_map(function ($item) {
-                return (object)[
-                    'name' => $item['name'],
-                ];
-            }, $settings[0]['scale_description'] ?? []),
-        ];
+        if ($this->attributes['type'] === 'Skala Likert') {
+            return (object) [
+                'level' => $settings[0]['level'] ?? null,
+                'level_description' => array_map(function ($item) {
+                    return (object)[
+                        'name' => $item['name'],
+                    ];
+                }, $settings[0]['level_description'] ?? []),
+                'minimum_scale' => $settings[0]['minimum_scale'] ?? null,
+                'maximum_scale' => $settings[0]['maximum_scale'] ?? null,
+                'scale_on_row' => $settings[0]['scale_on_row'] ?? null,
+                'scale_on_table' => $settings[0]['scale_on_table'] ?? null,
+                'scale_description' => array_map(function ($item) {
+                    return (object)[
+                        'name' => $item['name'],
+                    ];
+                }, $settings[0]['scale_description'] ?? []),
+            ];
+        }
+
+        if ($this->attributes['type'] === 'Most-Least') {
+            return (object) [
+                'most' => $settings[0]['most'] ?? null,
+                'least' => $settings[0]['least'] ?? null,
+            ];
+        }
     }
 
     public function questionCategories(): BelongsTo

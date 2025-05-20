@@ -1,96 +1,166 @@
 <div class="flex w-full items-center justify-center">
     <div class="flex w-full flex-col items-center px-20">
-        <div class="grid w-full grid-cols-2 gap-10">
-            <div class="my-auto flex-1">
-                @if (count($this->question->choices->items) > 0)
-                    {!! $this->question->choices->items[0]->text !!}
-                @else
-                    {!! $this->question->description !!}
-                @endif
-            </div>
+        @if ($this->question->type === 'Skala Likert' || $this->question->type === 'Most-Least')
+            <div class="grid w-full grid-cols-2 gap-10">
+                <div class="my-auto flex-1">
+                    @if (count($this->question->choices->items) > 0)
+                        {!! $this->question->choices->items[0]->text !!}
+                    @else
+                        {!! $this->question->description !!}
+                    @endif
+                </div>
 
-            @if ($this->question->type === 'Skala Likert')
-                <div class="flex flex-1 flex-col gap-1">
-                    <div class="flex w-full flex-col text-[15px]">
-                        <div class="flex w-full justify-end">
-                            <div class="flex flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
-                                @if ($this->question->settings->scale_on_row)
-                                    @foreach ($this->question->settings->scale_description as $key => $scale)
-                                        <div class="flex flex-1 items-center justify-center">{{ $key }}</div>
-                                    @endforeach
-                                @endif
+                @if ($this->question->type === 'Skala Likert')
+                    <div class="flex flex-1 flex-col gap-1">
+                        <div class="flex w-full flex-col text-[15px]">
+                            <div class="flex w-full justify-end">
+                                <div class="flex flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
+                                    @if ($this->question->settings->scale_on_row)
+                                        @foreach ($this->question->settings->scale_description as $key => $scale)
+                                            <div class="flex flex-1 items-center justify-center">{{ $key }}</div>
+                                        @endforeach
+                                    @endif
 
-                                @if ($this->question->settings->scale_on_table)
-                                    @foreach ($this->question->settings->scale_description as $key => $scale)
-                                        <div class="flex flex-1 items-center justify-center">{{ $scale->name }}</div>
-                                    @endforeach
-                                @endif
-                            </div>
-                        </div>
-                        @if ($this->question->settings->scale_on_row)
-                            <div class="flex w-full justify-between">
-                                <div class="flex w-full flex-1 justify-between gap-4">
-                                    @foreach ($this->question->settings->scale_description as $key => $scale)
-                                        <span class="text-black-ui">
-                                            @if ($loop->first || $loop->last)
+                                    @if ($this->question->settings->scale_on_table)
+                                        @foreach ($this->question->settings->scale_description as $key => $scale)
+                                            <div class="flex flex-1 items-center justify-center">
                                                 {{ $scale->name }}
-                                            @endif
-                                        </span>
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </div>
+                            @if ($this->question->settings->scale_on_row)
+                                <div class="flex w-full justify-between">
+                                    <div class="flex w-full flex-1 justify-between gap-4">
+                                        @foreach ($this->question->settings->scale_description as $key => $scale)
+                                            {{-- @dump($scale) --}}
+                                            <span class="text-black-ui">
+                                                @if ($loop->first || ($loop->last === true || $loop->last === null))
+                                                    {{ $scale->name }}
+                                                @endif
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="mb-2 flex w-full rounded-xl border">
+                            <div class="flex w-full bg-[#EDF6FF] px-4 py-[10px]">
+                                <div class="flex w-full flex-1 justify-between">
+                                    @foreach ($this->question->settings->scale_description as $index => $scale)
+                                        <div
+                                            class="flex flex-1 items-center justify-center"
+                                            wire:key="{{ $currentQuestionId . '-' . $index }}"
+                                        >
+                                            <input
+                                                type="radio"
+                                                class="h-6 w-6 cursor-pointer"
+                                                id="scale-{{ $index }}"
+                                                name="like[{{ $currentQuestionId }}]"
+                                                value="{{ $index }}"
+                                                wire:model.live="likert_scale"
+                                            />
+                                        </div>
                                     @endforeach
                                 </div>
                             </div>
-                        @endif
+                        </div>
                     </div>
+                @endif
 
-                    <div class="mb-2 flex w-full rounded-xl border">
-                        <div class="flex w-full bg-[#EDF6FF] px-4 py-[10px]">
-                            <div class="flex w-full flex-1 justify-between">
-                                @foreach ($this->question->settings->scale_description as $index => $scale)
-                                    <div
-                                        class="flex flex-1 items-center justify-center"
-                                        wire:key="{{ $currentQuestionId . '-' . $index }}"
-                                    >
-                                        <input
-                                            type="radio"
-                                            class="h-6 w-6 cursor-pointer"
-                                            id="scale-{{ $index }}"
-                                            name="like[{{ $currentQuestionId }}]"
-                                            value="{{ $index }}"
-                                            wire:model.live="likert_scale"
-                                        />
-                                    </div>
-                                @endforeach
+                @if ($this->question->type === 'Most-Least')
+                    <div>
+                        <div class="grid select-none grid-cols-2">
+                            <span class="text-center">{{ $this->question->settings->most }}</span>
+                            <span class="text-center">{{ $this->question->settings->least }}</span>
+                        </div>
+
+                        <div
+                            class="grid h-10 select-none grid-cols-2 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
+                        >
+                            <div class="flex items-center justify-center bg-blue-100">
+                                <input
+                                    type="radio"
+                                    class="h-6 w-6 cursor-pointer"
+                                    id="most"
+                                    name="most_least[{{ $currentQuestionId }}]"
+                                    value="0"
+                                    wire:model.live="most_least"
+                                />
+                            </div>
+                            <div class="flex items-center justify-center bg-red-100">
+                                <input
+                                    type="radio"
+                                    class="h-6 w-6 cursor-pointer"
+                                    id="least"
+                                    name="most_least[{{ $currentQuestionId }}]"
+                                    value="1"
+                                    wire:model.live="most_least"
+                                />
                             </div>
                         </div>
                     </div>
-                </div>
-            @endif
+                @endif
+            </div>
+        @else
+            <div class="flex w-[60%] flex-col gap-4 text-center">
+                {!! $this->question->description !!}
 
-            @if ($this->question->type === 'Most-Least')
-                <div
-                    class="flex flex-1 items-center justify-center"
-                    wire:key="{{ $currentQuestionId . '-' . $index }}"
-                >
-                    <input
-                        type="radio"
-                        class="h-6 w-6 cursor-pointer"
-                        id="most-{{ $index }}"
-                        name="most_least[{{ $currentQuestionId }}]"
-                        value="0"
-                        wire:model.live="most_least"
-                    />
+                @if ($this->question->type === 'Essay')
+                    @php
+                        $ellipsis_count = substr_count($this->question->description, '...');
+                    @endphp
 
-                    <input
-                        type="radio"
-                        class="h-6 w-6 cursor-pointer"
-                        id="least-{{ $index }}"
-                        name="most_least[{{ $currentQuestionId }}]"
-                        value="1"
-                        wire:model.live="most_least"
-                    />
-                </div>
-            @endif
-        </div>
+                    @if ($ellipsis_count > 0)
+                        <div class="flex gap-2">
+                            @for ($i = 0; $i < $ellipsis_count; $i++)
+                                <x-forms.text-input
+                                    id="multiple_essay.{{ $i }}"
+                                    wire:model.live="multiple_essay.{{ $i }}"
+                                    type="text"
+                                    id="{{ $i }}"
+                                />
+                            @endfor
+                        </div>
+                    @else
+                        <textarea
+                            id="another-technical-problem"
+                            class="h-[120px] rounded-lg border border-soft-grey"
+                            wire:model.live="essay"
+                        ></textarea>
+                    @endif
+                @endif
+
+                @if ($this->question->type === 'Pilihan Ganda')
+                    @foreach ($question->choices->items as $choice)
+                        <label
+                            for="{{ $choice->id }}"
+                            wire:key="{{ $choice->id }}"
+                            class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                        >
+                            <div
+                                class="grid h-5 min-h-5 w-5 min-w-5 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
+                            >
+                                <x-icon-check class="h-full w-full text-white" />
+                            </div>
+
+                            <input
+                                type="radio"
+                                name="{{ $choice->id }}"
+                                id="{{ $choice->id }}"
+                                wire:model.live="multiple_choice"
+                                value="{{ $choice->text }}"
+                                class="hidden"
+                                {{ $this->multiple_choice == $choice->text ? 'checked' : '' }}
+                            />
+                            {{ $choice->text }}
+                        </label>
+                    @endforeach
+                @endif
+            </div>
+        @endif
 
         <div
             class="fixed bottom-0 z-20 flex h-[100px] w-full flex-wrap items-center justify-between border-t border-neutral-200 bg-white px-[42px]"

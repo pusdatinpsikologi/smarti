@@ -23,11 +23,11 @@ class DynamicTestService
         $this->userServices = new UserService();
     }
 
-    public function answerLikertScale(
+    public function answerQuestion(
         string $purchasedTestId,
         string $subtestId,
         string $questionId,
-        ?string $likert_scale = null,
+        array|string|null $userAnswer,
         bool $is_guest
     ) {
         $purchased_test = null;
@@ -45,7 +45,7 @@ class DynamicTestService
             $questionKey = array_search($questionId, array_column($subtests[$subtestKey]['questions'], 'id'));
 
             if ($questionKey !== false) {
-                $userAnswer = $likert_scale;
+                $userAnswer = $userAnswer;
 
                 $subtests[$subtestKey]['questions'][$questionKey]['choices']['userAnswer'] = $userAnswer;
                 $subtests[$subtestKey]['questions'][$questionKey]['choices']['answered_at'] = new DateTime('now');

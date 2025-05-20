@@ -13,7 +13,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public string $testId;
 
     #[Locked]
-    public string $test_code;
+    public ?string $test_code = null;
 
     private $testServices;
     private $testGuestServices;

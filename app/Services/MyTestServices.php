@@ -26,6 +26,17 @@ class MyTestServices
         $this->userPermissionServices = new UserPermissionsService();
     }
 
+
+    public function arrayToObject($array)
+    {
+        if (is_array($array)) {
+            return (object) array_map(function ($item) {
+                return $this->arrayToObject($item);
+            }, $array);
+        }
+        return $array;
+    }
+
     public function getSubtestObject($subtest)
     {
         return (object) [
@@ -54,24 +65,7 @@ class MyTestServices
                         'literature_title' => $question['literature_title'],
                         'literature_content' => $question['literature_content'],
                         'choices' => json_decode(json_encode($question['choices']), false),
-                        'settings' => (object) [
-                            'level' => $question['settings']['level'],
-                            'level_description' => array_map(function ($level) {
-                                return (object) [
-                                    'name' => $level['name'],
-                                ];
-                            }, $question['settings']['level_description']),
-                            'scale_on_row' => $question['settings']['scale_on_row'],
-                            'scale_on_table' => $question['settings']['scale_on_table'],
-                            'maximum_scale' => $question['settings']['maximum_scale'],
-                            'minimum_scale' => $question['settings']['minimum_scale'],
-                            'scale_description' => array_map(function ($scale) {
-                                return (object) [
-                                    'name' => $scale['name'],
-
-                                ];
-                            }, $question['settings']['scale_description']),
-                        ],
+                        'settings' => $this->arrayToObject($question['settings']),
                         'type' => $question['type'],
                     ];
                 },
@@ -340,8 +334,7 @@ class MyTestServices
                 function ($subtest) {
                     return $this->getSubtestObject($subtest);
                 },
-                $purchased_test_user->subtests,
-                array_keys($purchased_test_user->subtests)
+                $purchased_test_user->subtests
             ),
             'category_name' => $purchased_test_user->purchasedTest->category_name,
             'status' => $purchased_test_user->status,
