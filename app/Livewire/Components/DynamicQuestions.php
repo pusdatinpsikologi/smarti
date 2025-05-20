@@ -49,7 +49,7 @@ class DynamicQuestions extends Component
 
     public function mount()
     {
-        $this->questionAt = 36;
+        $this->questionAt = 1;
         // atur ulang index array dari 1, bukan dari 0
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 

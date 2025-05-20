@@ -94,8 +94,8 @@ new #[Layout('layouts.test-base')] class extends Component {
 
         $test_has_not_started = $this->testServicesForGuest->checkStartTest($this->test->start_date);
         if ($test_has_not_started) {
-            $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
-            return;
+            // $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
+            // return;
         }
 
         $age_not_match_with_norms = $this->testServicesForGuest->getBirthDateStatus($this->birthdate);
