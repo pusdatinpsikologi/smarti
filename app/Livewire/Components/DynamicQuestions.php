@@ -314,7 +314,7 @@ class DynamicQuestions extends Component
                 }
             } else {
                 if ($this->is_show_test_result) {
-                    $this->redirectRoute('guest/my-test/{id}/live-results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
+                    $this->redirectRoute('guest/my-test/{id}/dynamic-live-results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
                 } else {
                     $this->redirectRoute('guest/my-test/{id}/results', [$this->testId, 'test_code' => $this->test_code], navigate: true);
                 }
