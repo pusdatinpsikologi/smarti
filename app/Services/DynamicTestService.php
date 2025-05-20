@@ -86,9 +86,12 @@ class DynamicTestService
             return isset($item['informed_question']);
         });
 
-        $informed_consent = array_find($subtest_with_informed_consent['options'], function ($item) use ($subtest) {
-            return $item['subtest']['id'] === $subtest['id'];
-        });
+        $informed_consent = null;
+        if ($subtest_with_informed_consent !== null) {
+            $informed_consent = array_find($subtest_with_informed_consent['options'], function ($item) use ($subtest) {
+                return $item['subtest']['id'] === $subtest['id'];
+            });
+        }
 
         if ($subtest === null || !empty($informed_consent)) {
             return null;
