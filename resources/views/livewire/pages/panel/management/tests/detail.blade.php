@@ -1876,7 +1876,12 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="mb-5 flex w-full gap-5">
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                            <div>
+                                <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                                <span class="text-xs text-secondary-gray">
+                                    {{ __('Urutan jawaban antar peserta satu dengan yang lain tidak sama') }}
+                                </span>
+                            </div>
                             <label
                                 for="random_question_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
@@ -1920,7 +1925,12 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="mb-5 flex w-full gap-5">
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                            <div>
+                                <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                                <span class="text-xs text-secondary-gray">
+                                    {{ __('Urutan soal tampil antar peserta satu dengan yang lain tidak sama') }}
+                                </span>
+                            </div>
                             <label
                                 for="random_answer_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
@@ -2248,7 +2258,12 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <div class="mb-5 flex w-full gap-5">
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                            <div>
+                                <p class="text-[14px] font-semibold">{{ __('Acak Jawaban Otomatis') }}</p>
+                                <span class="text-xs text-secondary-gray">
+                                    {{ __('Urutan jawaban antar peserta satu dengan yang lain tidak sama') }}
+                                </span>
+                            </div>
                             <label
                                 for="random_question_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
@@ -2292,7 +2307,12 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     <div class="mb-5 flex w-full gap-5">
                         <div class="flex flex-1 justify-between border-b pb-5">
-                            <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                            <div>
+                                <p class="text-[14px] font-semibold">{{ __('Acak Soal Otomatis') }}</p>
+                                <span class="text-xs text-secondary-gray">
+                                    {{ __('Urutan soal tampil antar peserta satu dengan yang lain tidak sama') }}
+                                </span>
+                            </div>
                             <label
                                 for="random_answer_checkbox"
                                 class="transition-300 {{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-pointer' }} relative flex h-[28px] w-[50px] items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
