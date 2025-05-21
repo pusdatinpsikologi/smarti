@@ -237,6 +237,11 @@ class DynamicQuestions extends Component
             return $item->id === $this->subtestId;
         });
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
+        if ($this->subtest->have_many_measuring_instrument) {
+            foreach ($this->questionList as $key => $question) {
+                $question->order = $key;
+            }
+        }
         $this->questionAt = min($this->questionList, $is_optimistic ?  $this->questionAt + 1 :  $this->questionAt - 1);
         $this->question = $this->questionList[$this->questionAt];
     }
