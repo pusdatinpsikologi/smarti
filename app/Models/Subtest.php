@@ -42,6 +42,7 @@ class Subtest extends Model
     {
         return $this->belongsToMany(MeasuringInstrument::class, 'measuring_instrument_subtests')
             ->using(MeasuringInstrumentSubtest::class)
+            ->orderByPivot('id')
             ->withTimestamps();
     }
 
