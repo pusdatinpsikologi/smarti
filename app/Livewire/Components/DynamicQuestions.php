@@ -53,6 +53,12 @@ class DynamicQuestions extends Component
         // atur ulang index array dari 1, bukan dari 0
         $this->questionList = array_combine(range(1, count($this->subtest->questions)), $this->subtest->questions);
 
+        if ($this->subtest->have_many_measuring_instrument) {
+            foreach ($this->questionList as $key => $question) {
+                $question->order = $key;
+            }
+        }
+
         $this->question = $this->questionList[$this->questionAt];
 
         $this->totalQuestions = $this->subtest->settings->number_of_questions;

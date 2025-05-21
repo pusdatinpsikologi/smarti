@@ -46,6 +46,7 @@ class MyTestServices
             'isComplete' => $subtest['isComplete'],
             'totalScore' => $subtest['totalScore'],
             'measuring_instrument' => $subtest['measuring_instrument'],
+            'have_many_measuring_instrument' => isset($subtest['have_many_measuring_instrument']) ? $subtest['have_many_measuring_instrument'] : null,
             'settings' => $subtest['settings'] === null ? null : (object) [
                 'number_of_questions' => $subtest['settings']['number_of_questions'],
                 'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],

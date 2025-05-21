@@ -44,7 +44,7 @@
 
                                         @foreach ($this->question->settings->scale_description as $key => $scale)
                                             <span class="text-black-ui">
-                                                @if ($loop->first || $scale_description_length)
+                                                @if ($loop->first || $loop->iteration === $scale_description_length)
                                                     {{ $scale->name }}
                                                 @endif
                                             </span>

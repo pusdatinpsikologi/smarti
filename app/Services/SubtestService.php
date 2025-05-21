@@ -249,6 +249,7 @@ class SubtestService
                     'id' => $subtest->app_id,
                     'order' => $index + 1,
                     'name' => $subtest->title,
+                    'have_many_measuring_instrument' => $subtest->measuringInstruments->count() > 1,
                     'measuring_instrument' => $subtest->measuringInstruments->pluck('name')->first(),
                     'settings' => (object) [
                         'number_of_questions' => $subtest->number_of_questions,
