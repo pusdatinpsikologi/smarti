@@ -12,7 +12,12 @@
 
                 @if ($this->question->type === 'Skala Likert')
                     <div class="flex flex-1 flex-col gap-1">
-                        <div class="flex w-full flex-col text-[15px]">
+                        <div class="flex w-full flex-col gap-2 text-[15px]">
+                            <div>
+                                <p class="font-semibold">
+                                    {{ $this->question->settings->level_description->{'1'}->name }}
+                                </p>
+                            </div>
                             <div class="flex w-full justify-end">
                                 <div class="flex flex-1 gap-4 rounded-xl bg-[#0369A1] px-5 py-1 text-white">
                                     @if ($this->question->settings->scale_on_row)
@@ -33,10 +38,13 @@
                             @if ($this->question->settings->scale_on_row)
                                 <div class="flex w-full justify-between">
                                     <div class="flex w-full flex-1 justify-between gap-4">
+                                        @php
+                                            $scale_description_length = count((array) $this->question->settings->scale_description);
+                                        @endphp
+
                                         @foreach ($this->question->settings->scale_description as $key => $scale)
-                                            {{-- @dump($scale) --}}
                                             <span class="text-black-ui">
-                                                @if ($loop->first || ($loop->last === true || $loop->last === null))
+                                                @if ($loop->first || $scale_description_length)
                                                     {{ $scale->name }}
                                                 @endif
                                             </span>
@@ -72,6 +80,10 @@
 
                 @if ($this->question->type === 'Most-Least')
                     <div>
+                        @if ($this->question->instruction_description !== '')
+                            {!! $this->question->instruction_description !!}
+                        @endif
+
                         <div class="grid select-none grid-cols-2">
                             <span class="text-center">{{ $this->question->settings->most }}</span>
                             <span class="text-center">{{ $this->question->settings->least }}</span>

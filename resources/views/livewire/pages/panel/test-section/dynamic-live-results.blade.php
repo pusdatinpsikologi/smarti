@@ -108,12 +108,12 @@ new #[Layout('layouts.test-base')] class extends Component {
                     </div>
 
                     @if (is_array($item->total_score))
-                        <div class="flex flex-col">
+                        <div class="flex flex-col gap-2">
                             <div class="flex gap-2">
                                 <span class="font-semibold">Hap:</span>
                                 <span class="text-xl font-semibold">{{ $item->total_score['happiness'] }}</span>
                                 <x-badge
-                                    name="{{$item->category['happiness']}}"
+                                    name="{{$item->category['happiness']=== ''? 'Tidak ada kategori':$item->category['happiness']}}"
                                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                 />
                             </div>
@@ -123,7 +123,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                                     {{ $item->total_score['loneliness'] }}
                                 </span>
                                 <x-badge
-                                    name="{{$item->category['loneliness']}}"
+                                    name="{{$item->category['loneliness'] === '' ? 'Tidak ada kategori' : $item->category['loneliness']}}"
                                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                 />
                             </div>
@@ -133,7 +133,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                             @if (! is_array($item->total_score))
                                 <span>{{ $item->total_score }}</span>
                                 <x-badge
-                                    name="{{$item->category}}"
+                                    name="{{$item->category === '' ? 'Tidak ada kategori':$item->category}}"
                                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                 />
                             @endif
