@@ -243,11 +243,11 @@
                     @foreach ($items->subquestions as $subquestion)
                         <div class="flex gap-2">
                             <div class="flex flex-col gap-5">
-                                <div class="w-full">
-                                    {!! $subquestion->text !!}
-                                </div>
-
                                 @if ($subquestion->mode === 'Pilihan Tunggal')
+                                    <div class="w-full">
+                                        {!! $subquestion->text !!}
+                                    </div>
+
                                     <div class="flex gap-4">
                                         <div>
                                             <input
@@ -275,7 +275,11 @@
                                     </div>
                                 @endif
 
-                                @if ($subquestion->mode === 'Pilihan Lebih dari satu')
+                                @if ($subquestion->mode === 'Pilihan Lebih dari satu' && $this->radio_confirmation === 'Ya')
+                                    <div class="w-full">
+                                        {!! $subquestion->text !!}
+                                    </div>
+
                                     <div class="flex flex-col gap-4">
                                         @foreach ($subquestion->options as $key => $option)
                                             <div wire:key="{{ $key }}" class="flex gap-2">
@@ -316,7 +320,7 @@
             <button
                 class="rounded-lg bg-soft-blue px-[16px] py-[14px] text-[15px] font-semibold disabled:cursor-not-allowed disabled:bg-gray-200"
                 wire:click="moveToPreviousQuestion"
-                {{ $this->questionAt === 1 || $this->is_back_to_previous_question ? 'disabled' : '' }}
+                {{ $this->questionAt === 1 || ! $this->is_back_to_previous_question ? 'disabled' : '' }}
             >
                 Sebelumnya
             </button>
