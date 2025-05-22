@@ -526,7 +526,6 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function save()
     {
-        dd($this->selectedQuestions);
         $all_field_is_valid = $this->validateAllRequiredField();
         if ($all_field_is_valid === false) {
             return;
