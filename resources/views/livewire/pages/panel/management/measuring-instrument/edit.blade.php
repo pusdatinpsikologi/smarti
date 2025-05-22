@@ -1193,7 +1193,7 @@ new #[Layout('layouts.app')] class extends Component {
     {{-- INSTRUCTION MODAL --}}
     @if ($this->selectInstructionsModalState)
         <div
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
+            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
             wire:click="closeInstructionModal"
         >
             <div
