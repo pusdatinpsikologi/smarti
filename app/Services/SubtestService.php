@@ -318,7 +318,6 @@ class SubtestService
                 ]
             )->all();
 
-        dd($subtest_mapped[0]);
         if ($scheduled_test_query->informed_consent !== null) {
             $subtest_with_informed_consent = $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);
             $subtest_with_informed_consent_mapped = array_map(function ($item, $index) {
