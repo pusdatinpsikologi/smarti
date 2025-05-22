@@ -28,9 +28,9 @@
                             name="{{ $choice->id }}"
                             id="{{ $choice->id }}"
                             wire:model.defer="selectedAnswer"
-                            value="{{ substr($choice->text, 0, 1) }}"
+                            value="{{ $choice->text }}"
                             class="hidden"
-                            {{ $this->selectedAnswer == substr($choice->text, 0, 1) ? 'checked' : '' }}
+                            {{ $this->selectedAnswer === $choice->text ? 'checked' : '' }}
                         />
 
                         {{ $choice->text }}

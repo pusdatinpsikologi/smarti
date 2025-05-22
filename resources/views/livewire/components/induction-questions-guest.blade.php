@@ -20,10 +20,10 @@
                         type="radio"
                         name="induction"
                         id="induction-{{ $choice->id }}"
-                        value="{{ explode('.', basename($choice->image_url))[0] }}"
+                        value="{{ $choice->image_url }}"
                         wire:model.defer="selectedAnswer"
                         class="hidden"
-                        {{ $this->selectedAnswer == explode('.', basename($choice->image_url))[0] ? 'checked' : '' }}
+                        {{ $this->selectedAnswer === $choice->image_url ? 'checked' : '' }}
                     />
                     <img
                         src="{{ $choice->image_url }}"

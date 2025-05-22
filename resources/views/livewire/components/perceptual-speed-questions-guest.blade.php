@@ -20,10 +20,10 @@
                         type="radio"
                         name="perceptual-speed"
                         id="perceptual-speed-{{ $choice->id }}"
-                        value="{{ explode('.', basename($choice->image_url))[0] }}"
+                        value="{{ $choice->image_url }}"
                         wire:model="selectedAnswer"
                         class="hidden"
-                        {{ $this->selectedAnswer == explode('.', basename($choice->image_url))[0] ? 'checked' : '' }}
+                        {{ $this->selectedAnswer === $choice->image_url ? 'checked' : '' }}
                     />
                     <img
                         src="{{ $choice->image_url }}"

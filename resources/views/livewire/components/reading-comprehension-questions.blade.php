@@ -11,7 +11,26 @@
             <div class="flex h-[500px] w-full flex-col gap-y-5 overflow-y-auto">
                 {!! $question->description ?? '' !!}
 
-                @foreach ($question->choices->items as $choice)
+                @foreach ($question->choices->items as $key => $choice)
+                    @php
+                        $prefix = '';
+                        if ($key === 0) {
+                            $prefix = 'a.';
+                        }
+                        if ($key === 1) {
+                            $prefix = 'b.';
+                        }
+                        if ($key === 2) {
+                            $prefix = 'c.';
+                        }
+                        if ($key === 3) {
+                            $prefix = 'd.';
+                        }
+                        if ($key === 4) {
+                            $prefix = 'e.';
+                        }
+                    @endphp
+
                     <label
                         for="{{ $choice->id }}"
                         wire:key="{{ $choice->id }}"
@@ -28,12 +47,12 @@
                             name="{{ $choice->id }}"
                             id="{{ $choice->id }}"
                             wire:model.defer="selectedAnswer"
-                            value="{{ substr($choice->text, 0, 1) }}"
+                            value="{{ $choice->text }}"
                             class="hidden"
-                            {{ $this->selectedAnswer == substr($choice->text, 0, 1) ? 'checked' : '' }}
+                            {{ $this->selectedAnswer === $choice->text ? 'checked' : '' }}
                         />
 
-                        {{ $choice->text }}
+                        {{ $prefix . ' ' . $choice->text }}
                     </label>
                 @endforeach
             </div>
