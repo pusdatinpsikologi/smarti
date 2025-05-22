@@ -264,10 +264,14 @@ class SubtestService
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
                             fn($measuringInstrument) => ($subtest->is_random_questions
-                                ? $measuringInstrument->questions
+                                ? $measuringInstrument->questions->shuffle()
                                 : $measuringInstrument->questions
                             )->map(
-                                function ($question, $index) {
+                                function ($question, $index) use ($subtest) {
+                                    $randomize_answer = collect($question->choices->items)
+                                        ->shuffle()
+                                        ->all();
+
                                     $question_metadata = (object) [
                                         'id' => $question->app_id,
                                         'order' => $index + 1,
@@ -282,6 +286,9 @@ class SubtestService
                                         'literature_content' =>
                                         $question->literatures !== null ? $question->literatures->content : null,
                                         'choices' => (object) array_merge((array) $question->choices, [
+                                            'items' => ($subtest->is_random_answers && str_contains($question->type, 'Pilihan Ganda'))
+                                                ? $randomize_answer
+                                                : $question->choices->items,
                                             'userAnswer' => null,
                                             'answered_at' => null,
                                         ]),
