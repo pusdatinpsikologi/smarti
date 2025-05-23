@@ -263,9 +263,9 @@ class SubtestService
                     'isComplete' => false,
                     'questions' => $subtest->measuringInstruments
                         ->flatMap(
-                            fn($measuringInstrument) => ($subtest->is_random_questions
-                                ? $measuringInstrument->questions->shuffle()
-                                : $measuringInstrument->questions
+                            fn($measuringInstrument) => (
+                                $subtest->is_random_questions ? $measuringInstrument->questions->take($subtest->number_of_questions)->shuffle()
+                                : $measuringInstrument->questions->take($subtest->number_of_questions)
                             )->map(
                                 function ($question, $index) use ($subtest) {
                                     $randomize_answer = collect($question->choices->items)
@@ -324,6 +324,8 @@ class SubtestService
                         )->all(),
                 ]
             )->all();
+
+        dd($subtest_mapped);
 
         if ($scheduled_test_query->informed_consent !== null) {
             $subtest_with_informed_consent = $this->addInformedConsentToSubtest($scheduled_test_query, $subtest_mapped);

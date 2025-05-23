@@ -1614,7 +1614,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="thin-scrollbar flex w-full flex-1 flex-col gap-y-5 overflow-y-auto">
                         @foreach ($this->list_of_subtest as $index => $subtest)
                             <div
-                                class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 rounded-[20px] border p-5 hover:bg-soft-blue-ui"
+                                class="grid max-h-fit min-h-[200px] w-full grid-cols-[2fr_1fr] gap-x-20 rounded-[20px] border p-7 hover:bg-soft-blue-ui"
                             >
                                 <div class="flex min-w-[300px] max-w-[700px] flex-col gap-y-4">
                                     <p class="max-w-[700px] truncate font-quicksand text-lg font-semibold">
@@ -1791,7 +1791,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="mt-4 flex w-full gap-x-5 text-sm">
                                         <div class="w-full flex-1">
                                             <p class="pl-4">{{ $measuring_instrument->name }}</p>
-                                            <hr class="my-3 border-light-blue" />
+                                            <div>
+                                                <hr class="my-3 border-light-blue" />
+                                                <span class="pl-4 text-secondary-gray">
+                                                    {{ __('Total soal:') }}
+                                                    {{ $measuring_instrument->total_question }}
+                                                </span>
+                                            </div>
                                         </div>
                                         <div class="flex w-full flex-1">
                                             <div class="w-full">
@@ -2174,7 +2180,13 @@ new #[Layout('layouts.app')] class extends Component {
                                     <div class="mt-4 flex w-full gap-x-5 text-sm">
                                         <div class="w-full flex-1">
                                             <p class="pl-4">{{ $measuring_instrument->name }}</p>
-                                            <hr class="my-3 border-light-blue" />
+                                            <div>
+                                                <hr class="my-3 border-light-blue" />
+                                                <span class="pl-4 text-secondary-gray">
+                                                    {{ __('Total soal:') }}
+                                                    {{ $measuring_instrument->total_question }}
+                                                </span>
+                                            </div>
                                         </div>
                                         <div class="flex w-full flex-1">
                                             <div class="w-full">
