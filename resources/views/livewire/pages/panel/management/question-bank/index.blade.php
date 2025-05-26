@@ -446,7 +446,9 @@ new #[Layout('layouts.app')] class extends Component {
                                     </p>
                                 </div>
 
-                                <div class="col-span-5 w-[400px] whitespace-nowrap text-[20px] text-[#1F2937]">
+                                <div
+                                    class="3xl:w-full xs:w-[50px] col-span-5 whitespace-nowrap text-[20px] text-[#1F2937] sm:w-[300px] xl:w-[400px] 2xl:w-full"
+                                >
                                     <p class="text-xs text-secondary-gray">{{ __('Soal') }}</p>
                                     <div class="question-description font-semibold">
                                         {!! $question->description !!}

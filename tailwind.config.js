@@ -93,6 +93,10 @@ export default {
                     'radial-gradient(50% 50% at 50% 35%, #FFFFFF 0%, #62AAE0 58.12%, #4399DA 77.27%, #1982D2 100%)',
                 'radial-gradient-sky': 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(225,239,253,1) 100%)',
             },
+            screens: {
+                xs: '480px',
+                '3xl': '1800px',
+            },
         },
     },
 

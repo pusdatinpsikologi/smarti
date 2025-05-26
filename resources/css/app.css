@@ -20,11 +20,12 @@ body {
 
 .question-description {
     font-size: 16px;
-    > p {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
+}
+
+.question-description > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .transition-300 {
