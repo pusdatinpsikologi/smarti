@@ -225,7 +225,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function getInitializeDataAfterMount()
     {
         $this->item_group_description = $this->question->choices->item_group;
-        $this->likert_scale_settings = $this->question->likert_scale_settings[0];
+        $this->likert_scale_settings = $this->question->likert_scale_settings;
         $this->show_scale_description = true;
         $this->show_scale_inputs = true;
         $this->scale_on_table = $this->likert_scale_settings->scale_on_table;
@@ -241,7 +241,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         foreach ($this->likert_scale_settings->level_description as $index => $level) {
-            $this->levels[$index] = ['name' => $level['name']];
+            $this->levels[$index] = ['name' => $level->name];
         }
 
         $this->selected_minimum_scale = (object) [
@@ -455,7 +455,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         foreach ($this->likert_scale_settings->scale_description as $index => $item) {
-            $this->scale_descriptions[$index] = ['name' => $item['name']];
+            $this->scale_descriptions[$index] = ['name' => $item->name];
         }
 
         $this->existing_inputs = $this->inputs;

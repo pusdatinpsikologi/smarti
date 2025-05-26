@@ -131,8 +131,8 @@ new #[Layout('layouts.app')] class extends Component {
     public function getInitializeDataAfterMount()
     {
         $this->description = $this->question->description;
-        $this->most = $this->question->settings[0]['most'];
-        $this->least = $this->question->settings[0]['least'];
+        $this->most = $this->question->settings->most;
+        $this->least = $this->question->settings->least;
         $this->item_group_description = $this->question->choices->item_group;
         $this->show_question_preview = true;
 

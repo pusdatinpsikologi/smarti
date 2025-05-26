@@ -58,8 +58,8 @@ new #[Layout('layouts.app')] class extends Component {
                     'id' => $item->id,
                     'text' => $item->text,
                     'item_code' => $item->item_code,
-                    'dimension' => $item->dimension,
-                    'scale' => $item->scale,
+                    'dimension' => isset($item->dimension) ? $item->dimension : null,
+                    'scale' => isset($item->scale) ? $item->scale : null,
                 ];
             }
         }
@@ -69,8 +69,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         if ($question->settings !== null && ! $question->is_use_category) {
             if ($question->type === 'Most-Least') {
-                $this->most = $question->settings[0]['most'];
-                $this->least = $question->settings[0]['least'];
+                $this->most = $question->settings->most;
+                $this->least = $question->settings->least;
             }
         }
     }
@@ -530,7 +530,8 @@ new #[Layout('layouts.app')] class extends Component {
     @if (str_contains($this->question->code, 'LS'))
         <div class="flex w-full flex-col gap-5">
             <div class="flex flex-wrap gap-5">
-                @foreach ($this->question->likert_scale_settings[0]->level_description as $index => $level)
+                @foreach ($this->question->likert_scale_settings->level_description as $index => $level)
+                    {{-- @dd($level) --}}
                     <div class="flex w-fit flex-col gap-2">
                         <x-forms.input-label
                             for="level.{{ $index }}"
@@ -541,7 +542,7 @@ new #[Layout('layouts.app')] class extends Component {
                             type="text"
                             id="level.{{ $index }}"
                             name="level.{{ $index }}"
-                            value="{{ $level['name'] }}"
+                            value="{{ $level->name }}"
                             readonly
                             class="cursor-not-allowed"
                         />
@@ -611,12 +612,12 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="flex flex-col gap-4 rounded-lg border border-light-blue bg-[#D9ECFB] p-6">
                 <div class="text-sm">
                     <span>{{ __('Skala') }}:</span>
-                    {{ $this->question->likert_scale_settings[0]->minimum_scale }}
+                    {{ $this->question->likert_scale_settings->minimum_scale }}
                     <span>s/d</span>
-                    {{ $this->question->likert_scale_settings[0]->maximum_scale }}
+                    {{ $this->question->likert_scale_settings->maximum_scale }}
                 </div>
 
-                @foreach ($this->question->likert_scale_settings[0]->scale_description as $index => $item)
+                @foreach ($this->question->likert_scale_settings->scale_description as $index => $item)
                     <div class="flex w-2/6 gap-4">
                         <div class="my-auto">
                             <span class="text-sm text-black-ui">{{ $index }}</span>
@@ -627,7 +628,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 type="text"
                                 id="scale_description.{{ $index }}"
                                 name="scale_description.{{ $index }}"
-                                value="{{ $item['name'] }}"
+                                value="{{ $item->name }}"
                                 readonly
                                 class="cursor-not-allowed"
                             />
