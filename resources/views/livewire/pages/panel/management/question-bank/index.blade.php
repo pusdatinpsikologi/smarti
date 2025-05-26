@@ -153,6 +153,11 @@ new #[Layout('layouts.app')] class extends Component {
                 'name' => __('Skala Likert'),
                 'type' => 'question-type',
             ],
+            (object) [
+                'id' => 'Multi Pick',
+                'name' => __('Multi Pick'),
+                'type' => 'question-type',
+            ],
         ];
 
         $this->selected_question_type = (object) [

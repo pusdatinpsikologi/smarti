@@ -33,6 +33,19 @@ class QuestionServices
 
     public function getQuestionDescription($question)
     {
+        if (str_contains($question->code, 'LS')) {
+            if ($question->settings !== null) {
+                return $question->settings->level_description[1]->name;
+            }
+        }
+
+        if (str_contains($question->code, 'MP')) {
+            if (!empty($question->choices->items)) {
+                preg_match('/<p>(.*?)<\/p>/', $question->choices->items[0]->text, $matches);
+                return $matches[0];
+            }
+        }
+
         return $question->description;
     }
 
