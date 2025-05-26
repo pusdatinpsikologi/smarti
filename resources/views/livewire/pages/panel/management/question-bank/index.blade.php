@@ -200,8 +200,8 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->selected_filter_number = (object) [
-            'id' => 5,
-            'name' => '5',
+            'id' => 50,
+            'name' => '50',
             'type' => 'filter-number',
         ];
     }
@@ -303,6 +303,8 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->list_of_question = $this->questionService->getAllQuestions(
                     $this->page,
                     $this->questionItemsPerPage,
+                    null,
+                    $this->selected_question_type->id === 'Semua' ? null : $this->selected_question_type->id,
                 );
             }
 
