@@ -34,8 +34,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $list_of_measuring_instrument;
 
     // pagination
-    public $questionItemsPerPage = 5;
-    public $measuringInstrumentItemsPerPage = 5;
+    public $questionItemsPerPage = 50;
+    public $measuringInstrumentItemsPerPage = 50;
 
     public $questionCurrentPage = 1;
     public $measuringInstrumentCurrentPage = 1;
@@ -454,7 +454,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
 
                                 <div
-                                    class="3xl:w-full xs:w-[50px] col-span-5 whitespace-nowrap text-[20px] text-[#1F2937] sm:w-[300px] xl:w-[400px] 2xl:w-full"
+                                    class="col-span-5 whitespace-nowrap text-[20px] text-[#1F2937] xs:w-[50px] sm:w-[300px] xl:w-[400px] 2xl:w-full 3xl:w-full"
                                 >
                                     <p class="text-xs text-secondary-gray">{{ __('Soal') }}</p>
                                     <div class="question-description truncate font-semibold">
