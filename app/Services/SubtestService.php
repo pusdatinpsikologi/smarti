@@ -142,8 +142,10 @@ class SubtestService
         $subtest->is_random_answers = $formData->settings->is_random_answers;
         $subtest->is_have_time_limit = $formData->settings->is_have_time_limit;
 
-        if ($subtest->norm_id !== null && $subtest->norm_id !== $formData->norm_id) {
-            $subtest->norm()->dissociate();
+        if ($formData->norm_id !== null) {
+            if ($subtest->norm !== null) {
+                $subtest->norm()->dissociate();
+            }
             $subtest->norm()->associate($formData->norm_id);
         }
 

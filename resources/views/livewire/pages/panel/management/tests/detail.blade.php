@@ -704,6 +704,14 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
+        if ($this->targeted_norm === null) {
+            $this->subtest_total_question += $this->selected_measuring_instrument->total_question;
+        }
+
+        $this->total_subtest_easy_questions += $this->selected_measuring_instrument->total_easy_questions;
+        $this->total_subtest_medium_questions += $this->selected_measuring_instrument->total_medium_questions;
+        $this->total_subtest_hard_questions += $this->selected_measuring_instrument->total_hard_questions;
+
         $this->targeted_measuring_instrument[] = (object) [
             'id' => $this->selected_measuring_instrument->id,
             'name' => $this->selected_measuring_instrument->name,
@@ -744,7 +752,41 @@ new #[Layout('layouts.app')] class extends Component {
     public function removeTargetMeasuringInstrument($id)
     {
         unset($this->targeted_measuring_instrument[$id]);
-        $this->targeted_measuring_instrument = $this->targeted_measuring_instrument;
+        $this->targeted_measuring_instrument = array_values($this->targeted_measuring_instrument);
+
+        if ($this->targeted_norm === null) {
+            $this->subtest_total_question = array_reduce(
+                $this->targeted_measuring_instrument,
+                function ($carry, $item) {
+                    return $carry + $item->total_question;
+                },
+                0,
+            );
+        }
+
+        $this->total_subtest_easy_questions = array_reduce(
+            $this->targeted_measuring_instrument,
+            function ($carry, $item) {
+                return $carry + $item->total_easy_questions;
+            },
+            0,
+        );
+
+        $this->total_subtest_medium_questions = array_reduce(
+            $this->targeted_measuring_instrument,
+            function ($carry, $item) {
+                return $carry + $item->total_medium_questions;
+            },
+            0,
+        );
+
+        $this->total_subtest_hard_questions = array_reduce(
+            $this->targeted_measuring_instrument,
+            function ($carry, $item) {
+                return $carry + $item->total_hard_questions;
+            },
+            0,
+        );
     }
 
     public function saveSubtest()
@@ -757,19 +799,6 @@ new #[Layout('layouts.app')] class extends Component {
 
         if (empty($this->targeted_measuring_instrument)) {
             return false;
-        }
-
-        if (
-            str_contains($this->measuring_instrument_code, 'MIMC') ||
-            str_contains($this->measuring_instrument_code, 'MIES') ||
-            str_contains($this->measuring_instrument_code, 'MIMI')
-        ) {
-            $this->validate([
-                'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
-                'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
-                'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
-                'total_subtest_hard_questions' => "required|numeric|max:{$this->reduceTotalHardQuestion()}",
-            ]);
         }
 
         $subtest_settings = new Settings(
@@ -812,19 +841,6 @@ new #[Layout('layouts.app')] class extends Component {
 
         if (empty($this->targeted_measuring_instrument)) {
             return false;
-        }
-
-        if (
-            str_contains($this->measuring_instrument_code, 'MIMC') ||
-            str_contains($this->measuring_instrument_code, 'MIES') ||
-            str_contains($this->measuring_instrument_code, 'MIMI')
-        ) {
-            $this->validate([
-                'subtest_total_question' => "required|numeric|max:{$this->reduceTotalQuestion()}",
-                'total_subtest_easy_questions' => "required|numeric|max:{$this->reduceTotalEasyQuestion()}",
-                'total_subtest_medium_questions' => "required|numeric|max:{$this->reduceTotalMediumQuestion()}",
-                'total_subtest_hard_questions' => "required|numeric|max:{$this->reduceTotalHardQuestion()}",
-            ]);
         }
 
         $subtest_settings = new Settings(
@@ -997,6 +1013,7 @@ new #[Layout('layouts.app')] class extends Component {
             'name' => __('Pilih'),
             'type' => 'norm-option',
         ];
+        $this->norm_indicator = '';
     }
 
     public function cancelSubtest()
@@ -2031,9 +2048,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_easy_questions"
                                             id="total_easy_questions"
                                             autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            disabled
                                             wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_easy_questions')"
@@ -2051,9 +2068,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_medium_questions"
                                             id="total_medium_questions"
                                             autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            disabled
                                             wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_medium_questions')"
@@ -2068,9 +2085,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_hard_questions"
                                             id="total_hard_questions"
                                             autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            disabled
                                             wire:model.live="total_subtest_hard_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_hard_questions')"
@@ -2399,9 +2416,9 @@ new #[Layout('layouts.app')] class extends Component {
                                         name="total_duration"
                                         id="total_duration"
                                         autocomplete="off"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                        disabled
                                         wire:model.live="total_subtest_duration"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                        class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                     />
                                     <x-forms.input-error
                                         :messages="$errors->get('total_subtest_duration')"
@@ -2419,9 +2436,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_easy_questions"
                                             id="total_easy_questions"
                                             autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            disabled
                                             wire:model.live="total_subtest_easy_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_easy_questions')"
@@ -2439,9 +2456,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_medium_questions"
                                             id="total_medium_questions"
                                             autocomplete="off"
-                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            disabled
                                             wire:model.live="total_subtest_medium_questions"
-                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_medium_questions')"
