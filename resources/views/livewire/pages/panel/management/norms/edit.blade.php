@@ -286,7 +286,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showToastErrorForInvalidRawAndFinalScore($item)
     {
-        if (! is_int($item->raw_score)) {
+        if (is_string($item->raw_score)) {
             $this->showModalImportNorm = false;
             $this->dispatch(
                 'show-toast-error',
@@ -296,7 +296,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             return false;
         }
-        if (! is_int($item->final_score)) {
+        if (is_string($item->final_score)) {
             $this->showModalImportNorm = false;
             $this->dispatch(
                 'show-toast-error',
@@ -332,7 +332,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function showToastErrorForInvalidAge($item)
     {
-        if (! is_int($item->age)) {
+        if (is_string($item->age)) {
             $this->showModalImportNorm = false;
             $this->dispatch('show-toast-error', title: 'Error', description: 'Umur harus Angka, silahkan ubah datanya');
             return false;
@@ -405,7 +405,7 @@ new #[Layout('layouts.app')] class extends Component {
             $norm_without_calibration_mapped = array_values($norm_without_calibration_mapped);
 
             foreach ($norm_without_calibration_mapped as $key => $item) {
-                if (! is_int($item->minimum_score)) {
+                if (is_string($item->minimum_score)) {
                     $this->dispatch(
                         'show-toast-error',
                         title: 'Error',
@@ -413,7 +413,7 @@ new #[Layout('layouts.app')] class extends Component {
                     );
                     return false;
                 }
-                if (! is_int($item->maximum_score)) {
+                if (is_string($item->maximum_score)) {
                     $this->dispatch(
                         'show-toast-error',
                         title: 'Error',
