@@ -1900,6 +1900,15 @@ new #[Layout('layouts.app')] class extends Component {
                             Input Data Peserta baru
                         </fieldset>
                     </button>
+
+                    <a
+                        href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
+                        class="transition-300 col-span-4 mt-3 flex flex-row gap-2 bg-transparent p-2 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                        download="Template Upload Data - Distribusi Voucher"
+                    >
+                        <x-icon-download class="my-auto size-3.5" />
+                        <span>Download Template</span>
+                    </a>
                 </article>
             </div>
         </div>
