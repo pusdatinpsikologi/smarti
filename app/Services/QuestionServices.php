@@ -71,7 +71,7 @@ class QuestionServices
                     'id' => $question->app_id,
                     'code' => $question->code,
                     'description' => $this->getQuestionDescription($question),
-                    'type' => $question->questionCategories->type ?? $question->type,
+                    'type' => $question->type,
                     'level' => $question->level,
                 ]
             )
