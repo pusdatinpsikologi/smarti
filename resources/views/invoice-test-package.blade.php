@@ -50,7 +50,7 @@
         </style>
     </head>
     <body class="margin-custom">
-        <img src="smarti-logo-invoice.png" alt="SMARTI logo" style="width: 170px; height: 40px" />
+        <img src="smarti-logo-invoice.png" alt="SMARTI logo" style="width: 120px; height: 50px" />
         <div id="first-section">
             <div style="float: right">
                 <span>Nomor Tagihan: {{ $invoice_data['transaction_number'] }}</span>
