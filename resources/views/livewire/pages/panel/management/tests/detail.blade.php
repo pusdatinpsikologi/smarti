@@ -794,7 +794,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate([
             'subtest_name' => 'required',
             'subtest_total_question' => 'required',
-            'total_subtest_duration' => 'required',
+            'total_subtest_duration' => $this->is_have_time_limit ? 'required' : '',
         ]);
 
         if (empty($this->targeted_measuring_instrument)) {
@@ -807,7 +807,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->is_random_questions,
             $this->is_have_time_limit,
             $this->subtest_total_question,
-            $this->total_subtest_duration,
+            $this->total_subtest_duration ?? 0,
             $this->total_subtest_easy_questions,
             $this->total_subtest_medium_questions,
             $this->total_subtest_hard_questions,
@@ -1987,7 +1987,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="checkbox"
                                         class="hidden"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_have_time_limit"
+                                        wire:model.live="is_have_time_limit"
                                         name="limit_duration_checkbox"
                                         id="limit_duration_checkbox"
                                     />
@@ -2016,26 +2016,28 @@ new #[Layout('layouts.app')] class extends Component {
                                         class="mt-2"
                                     />
                                 </div>
-                                <div>
-                                    <x-forms.input-label
-                                        for="total_question"
-                                        :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
-                                    />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_duration"
-                                        id="total_duration"
-                                        autocomplete="off"
-                                        {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model.live="total_subtest_duration"
-                                        class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('total_subtest_duration')"
-                                        class="mt-2"
-                                    />
-                                </div>
+                                @if ($this->is_have_time_limit)
+                                    <div>
+                                        <x-forms.input-label
+                                            for="total_question"
+                                            :value="__('Jumlah Waktu Pengerjaan Subtes (Menit)')"
+                                        />
+                                        <input
+                                            type="text"
+                                            onkeypress="return /[0-9]/i.test(event.key)"
+                                            name="total_duration"
+                                            id="total_duration"
+                                            autocomplete="off"
+                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
+                                            wire:model.live="total_subtest_duration"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                        />
+                                        <x-forms.input-error
+                                            :messages="$errors->get('total_subtest_duration')"
+                                            class="mt-2"
+                                        />
+                                    </div>
+                                @endif
                             </div>
 
                             @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
@@ -2375,7 +2377,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         type="checkbox"
                                         class="hidden"
                                         {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
-                                        wire:model="is_have_time_limit"
+                                        wire:model.live="is_have_time_limit"
                                         name="limit_duration_checkbox"
                                         id="limit_duration_checkbox"
                                     />
@@ -2405,26 +2407,28 @@ new #[Layout('layouts.app')] class extends Component {
                                     />
                                 </div>
 
-                                <div>
-                                    <x-forms.input-label
-                                        for="total_question"
-                                        :value="__('Jumlah Waktu Pengerjaan Subtes (menit)')"
-                                    />
-                                    <input
-                                        type="text"
-                                        onkeypress="return /[0-9]/i.test(event.key)"
-                                        name="total_duration"
-                                        id="total_duration"
-                                        autocomplete="off"
-                                        disabled
-                                        wire:model.live="total_subtest_duration"
-                                        class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
-                                    />
-                                    <x-forms.input-error
-                                        :messages="$errors->get('total_subtest_duration')"
-                                        class="mt-2"
-                                    />
-                                </div>
+                                @if ($this->is_have_time_limit)
+                                    <div>
+                                        <x-forms.input-label
+                                            for="total_question"
+                                            :value="__('Jumlah Waktu Pengerjaan Subtes (menit)')"
+                                        />
+                                        <input
+                                            type="text"
+                                            onkeypress="return /[0-9]/i.test(event.key)"
+                                            name="total_duration"
+                                            id="total_duration"
+                                            autocomplete="off"
+                                            disabled
+                                            wire:model.live="total_subtest_duration"
+                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                        />
+                                        <x-forms.input-error
+                                            :messages="$errors->get('total_subtest_duration')"
+                                            class="mt-2"
+                                        />
+                                    </div>
+                                @endif
                             </div>
                             @if (str_contains($this->measuring_instrument_code, 'MIMC') || str_contains($this->measuring_instrument_code, 'MIES') || str_contains($this->measuring_instrument_code, 'MIMI'))
                                 <div class="flex gap-[10px]">
