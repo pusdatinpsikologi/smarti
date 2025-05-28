@@ -98,7 +98,7 @@ new #[Layout('layouts.test')] class extends Component {
             </figure>
             <div class="relative mt-2">
                 <div
-                    class="{{ $this->subtest->settings->is_have_time_limit ? 'hidden' : 'block' }} absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
+                    class="{{ $this->subtest->settings->is_have_time_limit ? 'block' : 'hidden' }} absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
                 >
                     <x-icon-timer class="h-5 w-5" />
                     <span id="timer" class="px-1 text-lg font-semibold empty:px-0">00:00</span>
@@ -285,7 +285,7 @@ new #[Layout('layouts.test')] class extends Component {
         });
 
         // close tab or refresh accidentally
-        document.addEventListener('beforeunload', function (event) {
+        window.addEventListener('beforeunload', function (event) {
             localStorage.setItem('remainingTime', JSON.stringify(remainingTimeMetadata));
             event.preventDefault();
         });

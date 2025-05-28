@@ -22,6 +22,7 @@ new #[Layout('layouts.test-base')] class extends Component {
     public $subtest;
     public $breadcrumbs = [];
     public $is_use_camera = false;
+    public $show_confirmation_modal = false;
 
     public function boot()
     {
@@ -55,6 +56,16 @@ new #[Layout('layouts.test-base')] class extends Component {
         ];
 
         $this->dispatch('subtests is done');
+    }
+
+    public function readyForTest()
+    {
+        $this->show_confirmation_modal = true;
+    }
+
+    public function notReadyForTest()
+    {
+        $this->show_confirmation_modal = false;
     }
 
     public function startTest()
@@ -95,70 +106,69 @@ new #[Layout('layouts.test-base')] class extends Component {
     </blockquote>
 
     <section
-        x-data="{ isEnsure: false }"
         class="flex min-h-screen w-full select-none justify-between gap-x-14 gap-y-10 overflow-auto bg-soft-blue-ui"
-        :class="isEnsure && 'overflow-hidden max-h-screen'"
     >
         <div
             class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
-            x-show="isEnsure"
-        ></div>
-        <article
-            class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
-            x-show="isEnsure"
+            wire:show="show_confirmation_modal"
+            wire:cloak
         >
-            <button class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]" x-on:click="isEnsure = false">
-                <x-icon-x class="h-4 w-4" />
-            </button>
-
-            <div
-                class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
+            <article
+                class="absolute right-1/2 top-1/2 z-50 flex w-full max-w-[400px] -translate-y-1/2 translate-x-1/2 flex-col items-center rounded-2xl bg-white p-10 shadow-card"
             >
-                <x-icon-alert-triangle />
-            </div>
-
-            <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
-
-            <p class="mt-2.5 text-center font-medium text-secondary-gray">
-                Apakah Anda yakin menjalankan “
-                <strong class="font-semibold text-gray-800">
-                    {{ $test->name }} -
-                    {{ $this->subtest->name }}
-                </strong>
-                ” ?
-            </p>
-
-            <dl class="mt-2.5 py-2.5">
-                <dd class="inline-flex items-center">
-                    <x-icon-check class="mr-2 h-6 w-6" />
-                    Test ini dibatasi oleh waktu
-                </dd>
-                <dd class="inline-flex items-center">
-                    <x-icon-check class="mr-2 h-6 w-6" />
-                    Waktu test ± {{ $this->test->duration }} menit
-                </dd>
-                <dd class="inline-flex items-center">
-                    <x-icon-check class="mr-2 h-6 w-6" />
-                    Test hanya bisa dilakukan 1x
-                </dd>
-            </dl>
-
-            <div class="mt-5">
-                <button
-                    class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
-                    x-on:click="isEnsure = false"
-                >
-                    Batal
+                <button class="-mr-[30px] -mt-[30px] ml-auto w-fit p-[11px]" wire:click="notReadyForTest">
+                    <x-icon-x class="h-4 w-4" />
                 </button>
 
-                <x-buttons.primary-button
-                    class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
-                    wire:click="startTest"
+                <div
+                    class="-mt-3 grid h-16 w-16 place-items-center rounded-full border-8 border-[#FEFCE8] bg-soft-yellow text-medium-chocolate"
                 >
-                    Ya, Mulai
-                </x-buttons.primary-button>
-            </div>
-        </article>
+                    <x-icon-alert-triangle />
+                </div>
+
+                <h5 class="mt-5 text-2xl font-bold text-gray-800">Perhatian</h5>
+
+                <p class="mt-2.5 text-center font-medium text-secondary-gray">
+                    Apakah Anda yakin menjalankan “
+                    <strong class="font-semibold text-gray-800">
+                        {{ $test->name }} -
+                        {{ $this->subtest->name }}
+                    </strong>
+                    ” ?
+                </p>
+
+                <dl class="mt-2.5 py-2.5">
+                    <dd class="inline-flex items-center">
+                        <x-icon-check class="mr-2 h-6 w-6" />
+                        Test ini dibatasi oleh waktu
+                    </dd>
+                    <dd class="inline-flex items-center">
+                        <x-icon-check class="mr-2 h-6 w-6" />
+                        Waktu test ± {{ $this->test->duration }} menit
+                    </dd>
+                    <dd class="inline-flex items-center">
+                        <x-icon-check class="mr-2 h-6 w-6" />
+                        Test hanya bisa dilakukan 1x
+                    </dd>
+                </dl>
+
+                <div class="mt-5">
+                    <button
+                        class="rounded-lg border px-4 py-2 shadow-text-input hover:bg-gray-200"
+                        wire:click="notReadyForTest"
+                    >
+                        Batal
+                    </button>
+
+                    <x-buttons.primary-button
+                        class="rounded-lg bg-blue-ui px-4 py-2 text-white shadow-text-input hover:bg-slightly-dark-blue-ui"
+                        wire:click="startTest"
+                    >
+                        Ya, Mulai
+                    </x-buttons.primary-button>
+                </div>
+            </article>
+        </div>
 
         <article
             x-data="{ isUseCamera: $wire.entangle('is_use_camera') }"
@@ -201,8 +211,10 @@ new #[Layout('layouts.test-base')] class extends Component {
 
                             @if ($this->subtestId == $subtest->id && ! isset($this->subtest->informed_question))
                                 <p class="mt-1 text-secondary-gray">
-                                    {{ $subtest->settings->number_of_questions }} Soal -
-                                    {{ $subtest->settings->duration }} menit
+                                    {{ $subtest->settings->number_of_questions }} Soal
+                                    @if ($this->subtest->settings->is_have_time_limit)
+                                        - {{ $subtest->settings->duration }} menit
+                                    @endif
                                 </p>
                             @endif
                         </blockquote>
@@ -617,7 +629,7 @@ new #[Layout('layouts.test-base')] class extends Component {
                 <x-buttons.primary-button
                     type="button"
                     class="select-none bg-blue-ui px-4 py-2 text-white hover:bg-slightly-dark-blue-ui disabled:bg-gray-200 disabled:text-gray-400"
-                    x-on:click="isEnsure = true"
+                    wire:click="readyForTest"
                 >
                     Mulai Test
                 </x-buttons.primary-button>
@@ -629,6 +641,11 @@ new #[Layout('layouts.test-base')] class extends Component {
 @script
     <script>
         setIntellectualPropertyProtection();
+
+        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+        if (remainingTimeAfterRefresh !== null) {
+            localStorage.removeItem('remainingTime');
+        }
 
         if ($wire.$get('is_use_camera') === false) {
             return;

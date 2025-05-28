@@ -127,3 +127,12 @@ new #[Layout('layouts.test-base')] class extends Component {
 
     <livewire:components.chat-drawer-participant :participant_id="$this->test->participant_id" />
 </section>
+
+@script
+    <script>
+        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+        if (remainingTimeAfterRefresh !== null && $wire.get('test_id') === remainingTimeAfterRefresh.testId) {
+            localStorage.removeItem('remainingTime');
+        }
+    </script>
+@endscript

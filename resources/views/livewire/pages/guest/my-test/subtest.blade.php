@@ -98,7 +98,7 @@ new #[Layout('layouts.guest')] class extends Component {
             </figure>
             <div class="relative mt-2">
                 <div
-                    class="absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
+                    class="{{ $this->subtest->settings->is_have_time_limit ? 'block' : 'hidden' }} absolute left-1/2 flex w-fit -translate-x-1/2 transform items-center justify-center space-x-px rounded-lg border border-gray-200 bg-yellow-ui p-2 text-center text-[12px] text-gray-800 shadow-sm"
                 >
                     <x-icon-timer class="h-5 w-5" />
                     <span id="timer" class="px-1 text-lg font-semibold empty:px-0">00:00</span>
@@ -230,6 +230,10 @@ new #[Layout('layouts.guest')] class extends Component {
 
         const timer = document.getElementById('timer');
         let remainingTime = Number(document.querySelector('#timer+input[type="hidden"]')?.value);
+        let remainingTimeAfterRefresh;
+        const testId = $wire.get('testId');
+        const subtestId = $wire.get('subtestId');
+        let remainingTimeMetadata;
 
         const Second = (initial) => initial * 1000;
 
@@ -251,12 +255,46 @@ new #[Layout('layouts.guest')] class extends Component {
 
         const timerDisplayInterval = setInterval(() => {
             remainingTime--;
+            remainingTimeMetadata = { testId, subtestId, remainingTime };
             timeLeftDisplay(remainingTime);
             stopTimer(timerDisplayInterval);
         }, Second(1));
 
+        // if user close the tab, and back again to the page
+        document.addEventListener('livewire:navigated', () => {
+            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+            if (
+                remainingTimeAfterRefresh !== null &&
+                remainingTimeAfterRefresh.testId === testId &&
+                remainingTimeAfterRefresh.subtestId === subtestId
+            ) {
+                remainingTime = remainingTimeAfterRefresh.remainingTime;
+            }
+        });
+
+        // if user still stay on page, but the browser is refreshed.
+        document.addEventListener('livewire:initialized', () => {
+            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+            if (
+                remainingTimeAfterRefresh !== null &&
+                remainingTimeAfterRefresh.testId === testId &&
+                remainingTimeAfterRefresh.subtestId === subtestId
+            ) {
+                remainingTime = remainingTimeAfterRefresh.remainingTime;
+            }
+        });
+
+        // close tab or refresh accidentally
+        window.addEventListener('beforeunload', function (event) {
+            localStorage.setItem('remainingTime', JSON.stringify(remainingTimeMetadata));
+            event.preventDefault();
+        });
+
         Livewire.on('subtests is done', () => {
             clearInterval(timerDisplayInterval);
+            if (localStorage.getItem('remainingTime') !== null) {
+                localStorage.removeItem('remainingTime');
+            }
         });
 
         if ($wire.$get('is_use_camera') === false) {

@@ -95,6 +95,7 @@ class MyTestForGuestService
                         'settings' => (object) [
                             'number_of_questions' => $subtest['settings']['number_of_questions'],
                             'duration' => $subtest['settings']['duration'],
+                            'is_have_time_limit' => $subtest['settings']['is_have_time_limit'],
                         ],
                         'instruction_title' => $subtest['questions'][0]['instruction_title'],
                         'instruction_description' => $subtest['questions'][0]['instruction_description'],
