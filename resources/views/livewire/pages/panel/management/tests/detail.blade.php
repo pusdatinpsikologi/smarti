@@ -807,7 +807,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->is_random_questions,
             $this->is_have_time_limit,
             $this->subtest_total_question,
-            $this->total_subtest_duration ?? 0,
+            $this->total_subtest_duration ?? 60,
             $this->total_subtest_easy_questions,
             $this->total_subtest_medium_questions,
             $this->total_subtest_hard_questions,
