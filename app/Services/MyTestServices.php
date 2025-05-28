@@ -810,6 +810,15 @@ class MyTestServices
         return false;
     }
 
+    public function checkEndTest(string $end_time)
+    {
+        $test_is_ended = new DateTime('now', new DateTimeZone('Asia/Jakarta')) > new DateTime($end_time, new DateTimeZone('Asia/Jakarta'));
+        if ($test_is_ended) {
+            return true;
+        }
+        return false;
+    }
+
     public function redeemTest(string $id)
     {
         $purchased_test_user = PurchasedTestUser::whereCuid($id)->first();

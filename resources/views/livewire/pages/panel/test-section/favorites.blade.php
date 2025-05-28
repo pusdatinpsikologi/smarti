@@ -3,26 +3,36 @@
 use Livewire\Volt\Component;
 use Livewire\Attributes\Layout;
 use App\Services\FavoriteTestService;
+use App\Services\MyTestServices;
 use Livewire\Attributes\On;
 use App\Services\DateService;
 use App\Services\DigitalPsychotestService;
 
 new #[Layout('layouts.app')] class extends Component {
     private $favorite_test_service;
+    private $myTestService;
     public $favoriteTests = [];
     public $fillColor = [];
+    public $test_is_ended = false;
 
     public function boot()
     {
         $this->favorite_test_service = new FavoriteTestService();
         $this->digital_psychotest_service = new DigitalPsychotestService();
         $this->dateService = new DateService();
+        $this->myTestService = new MyTestServices();
     }
 
     public function mount()
     {
         $this->favoriteTests = $this->favorite_test_service->getAllFavoriteTest();
         $this->setFillFavorite();
+    }
+
+    public function checkEndTest($end_time)
+    {
+        $this->test_is_ended = $this->myTestService->checkEndTest($end_time);
+        return $this->test_is_ended;
     }
 
     public function setFillFavorite()
@@ -233,7 +243,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                                     <x-buttons.primary-button
                                         type="button"
-                                        :disabled="false"
+                                        disabled="{{ $this->checkEndTest($test->end_time) }}"
                                         wire:click="moveToPageDetail('{{$test->is_package ? 'package' : 'regular'}}', '{{$test->is_package ? $test->id : $test->scheduled_test_parent_id}}')"
                                         class="transition-300 h-fit w-auto rounded-lg bg-blue-ui px-4 py-3.5 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
                                     >
