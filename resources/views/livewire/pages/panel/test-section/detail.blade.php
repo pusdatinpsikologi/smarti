@@ -16,6 +16,7 @@ new #[Layout('layouts.app')] class extends Component {
     private $dateService;
 
     public $test;
+    public $test_status;
     public array $listOfSubtest;
     public array $breadcrumbs = [];
 
@@ -29,6 +30,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->testId = $id;
         $this->test = $this->testServices->getTestDetailById($this->testId);
+        $this->test_status = $this->test->status;
 
         $this->breadcrumbs = [
             (object) [
@@ -395,3 +397,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     <livewire:components.chat-drawer />
 </section>
+
+@script
+    <script>
+        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+        if (
+            remainingTimeAfterRefresh !== null &&
+            $wire.get('testId') === remainingTimeAfterRefresh.testId &&
+            $wire.get('test_status') === 'done'
+        ) {
+            localStorage.removeItem('remainingTime');
+        }
+    </script>
+@endscript
