@@ -618,22 +618,45 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @foreach ($this->question->likert_scale_settings->scale_description as $index => $item)
-                    <div class="flex w-2/6 gap-4">
-                        <div class="my-auto">
-                            <span class="text-sm text-black-ui">{{ $index }}</span>
-                        </div>
+                    @if (! is_array($item))
+                        <div class="flex w-2/6 gap-4">
+                            <div class="my-auto">
+                                <span class="text-sm text-black-ui">{{ $index }}</span>
+                            </div>
 
-                        <div class="flex flex-col gap-2">
-                            <x-forms.text-input
-                                type="text"
-                                id="scale_description.{{ $index }}"
-                                name="scale_description.{{ $index }}"
-                                value="{{ $item->name }}"
-                                readonly
-                                class="cursor-not-allowed"
-                            />
+                            <div class="flex flex-col gap-2">
+                                <x-forms.text-input
+                                    type="text"
+                                    id="scale_description.{{ $index }}"
+                                    name="scale_description.{{ $index }}"
+                                    value="{{ $item->name }}"
+                                    readonly
+                                    class="cursor-not-allowed"
+                                />
+                            </div>
                         </div>
-                    </div>
+                    @endif
+
+                    @if (is_array($item))
+                        <div class="flex w-2/6 gap-4">
+                            <div class="my-auto">
+                                <span class="text-sm text-black-ui">{{ $index }}</span>
+                            </div>
+
+                            <div class="flex flex-col gap-2">
+                                @foreach ($item as $scale)
+                                    <x-forms.text-input
+                                        type="text"
+                                        id="scale_description.{{ $index }}"
+                                        name="scale_description.{{ $index }}"
+                                        value="{{ $scale->name }}"
+                                        readonly
+                                        class="cursor-not-allowed"
+                                    />
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
         </div>

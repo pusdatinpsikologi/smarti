@@ -84,10 +84,13 @@ class Question extends Model
                 'maximum_scale' => $settings[0]['maximum_scale'] ?? null,
                 'scale_on_row' => $settings[0]['scale_on_row'] ?? null,
                 'scale_on_table' => $settings[0]['scale_on_table'] ?? null,
-                'scale_description' => array_map(function ($item) {
-                    return (object)[
-                        'name' => $item['name'],
-                    ];
+                'scale_description' => array_map(function ($item) use ($settings) {
+                    if ($settings[0]['level'] === '2') {
+                        return array_map(function ($name) {
+                            return (object) $name;
+                        }, $item);
+                    }
+                    return (object) $item;
                 }, $settings[0]['scale_description'] ?? []),
             ];
         }
