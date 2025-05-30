@@ -352,7 +352,7 @@ new #[Layout('layouts.app')] class extends Component {
                 return 'likert_scale';
                 break;
             case 'Multi Pick':
-                $this->questionType = QuestionType::MIXED;
+                $this->questionType = QuestionType::MULTIPICK;
                 return 'multi-pick';
                 break;
             case 'Mixed':
