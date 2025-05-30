@@ -189,14 +189,16 @@
                 @endphp
 
                 <div class="flex gap-8">
-                    <div class="my-auto">
-                        <input
-                            wire:model.live="checkbox"
-                            id="checkbox"
-                            type="checkbox"
-                            class="h-5 w-5 cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
-                        />
-                    </div>
+                    @if (empty($items->radio_option))
+                        <div class="my-auto">
+                            <input
+                                wire:model.live="checkbox"
+                                id="checkbox"
+                                type="checkbox"
+                                class="h-5 w-5 cursor-pointer rounded accent-blue-ui disabled:cursor-not-allowed"
+                            />
+                        </div>
+                    @endif
 
                     <div class="w-[80%]">
                         {!! $items->text !!}
@@ -215,23 +217,21 @@
                                 <div class="flex items-center justify-center">
                                     <input
                                         type="radio"
-                                        class="{{ $this->checkbox === false ? 'cursor-not-allowed' : 'cursor-pointer' }} h-6 w-6"
+                                        class="h-6 w-6 cursor-pointer"
                                         id="my-self"
                                         name="checkbox_options[{{ $currentQuestionId }}]"
                                         value="{{ $items->radio_option[0] }}"
                                         wire:model.live="checkbox_options"
-                                        {{ $this->checkbox === false ? 'disabled' : '' }}
                                     />
                                 </div>
                                 <div class="flex items-center justify-center">
                                     <input
                                         type="radio"
-                                        class="{{ $this->checkbox === false ? 'cursor-not-allowed' : 'cursor-pointer' }} h-6 w-6"
+                                        class="h-6 w-6 cursor-pointer"
                                         id="others"
                                         name="checkbox_options[{{ $currentQuestionId }}]"
                                         value="{{ $items->radio_option[1] }}"
                                         wire:model.live="checkbox_options"
-                                        {{ $this->checkbox === false ? 'disabled' : '' }}
                                     />
                                 </div>
                             </div>
@@ -239,7 +239,7 @@
                     @endif
                 </div>
 
-                @if ($this->checkbox === true && ! empty($items->subquestions))
+                @if (($this->checkbox === true || strtolower($this->checkbox_options) === 'ya') && ! empty($items->subquestions))
                     @foreach ($items->subquestions as $subquestion)
                         <div class="flex gap-2">
                             <div class="flex flex-col gap-5">
@@ -275,7 +275,7 @@
                                     </div>
                                 @endif
 
-                                @if ($subquestion->mode === 'Pilihan Lebih dari satu' && $this->radio_confirmation === 'Ya')
+                                @if ($subquestion->mode === 'Pilihan Lebih dari satu' && strtolower($this->radio_confirmation) === 'ya')
                                     <div class="w-full">
                                         {!! $subquestion->text !!}
                                     </div>
@@ -295,7 +295,7 @@
                                                     {{ $option->text }}
                                                 </div>
 
-                                                @if ($loop->last)
+                                                @if ($loop->last && str_contains(strtolower($option->text), 'lainnya'))
                                                     <x-forms.text-input
                                                         type="text"
                                                         id="other_options"

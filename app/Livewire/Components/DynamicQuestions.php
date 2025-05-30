@@ -112,7 +112,14 @@ class DynamicQuestions extends Component
 
             if (!empty($items->subquestions)) {
                 if (!empty($user_answer)) {
-                    $this->checkbox = true;
+                    if (empty($items->radio_option)) {
+                        $this->checkbox = true;
+                        $this->checkbox_options = '';
+                    } else {
+                        $this->checkbox = false;
+                        $this->checkbox_options = $user_answer[0]->checkbox_options;
+                    }
+
                     $this->other_options = $user_answer[0]->other_options;
                     $this->multiple_checkbox = $user_answer[0]->multiple_checkbox;
                     $this->radio_confirmation = $user_answer[0]->radio_confirmation;
@@ -187,6 +194,7 @@ class DynamicQuestions extends Component
 
             if (!empty($items->subquestions)) {
                 $answer_object = (object)[
+                    'checkbox_options' => $this->checkbox_options,
                     'radio_confirmation' => $this->radio_confirmation,
                     'multiple_checkbox' => $this->multiple_checkbox,
                     'other_options' => $this->other_options,
