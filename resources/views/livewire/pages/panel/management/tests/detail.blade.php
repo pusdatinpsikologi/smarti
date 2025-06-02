@@ -2419,9 +2419,9 @@ new #[Layout('layouts.app')] class extends Component {
                                             name="total_duration"
                                             id="total_duration"
                                             autocomplete="off"
-                                            disabled
+                                            {{ empty($this->targeted_measuring_instrument) ? 'disabled' : '' }}
                                             wire:model.live="total_subtest_duration"
-                                            class="mt-[5px] w-full cursor-not-allowed select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
+                                            class="{{ empty($this->targeted_measuring_instrument) ? 'cursor-not-allowed' : 'cursor-text' }} mt-[5px] w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 text-sm shadow-text-input"
                                         />
                                         <x-forms.input-error
                                             :messages="$errors->get('total_subtest_duration')"
