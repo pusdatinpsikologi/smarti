@@ -1,4 +1,5 @@
 <div>
+    <x-toast-error />
     <div class="mt-10 flex w-full gap-x-10 pr-5">
         <div>
             <div class="mb-5 flex justify-between">

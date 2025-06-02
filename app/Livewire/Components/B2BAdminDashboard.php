@@ -6,12 +6,14 @@ use App\Services\DateService;
 use App\Services\Dashboard;
 use Livewire\Component;
 use App\Services\TestPaymentService;
+use App\Services\MyTestServices;
 
 class B2BAdminDashboard extends Component
 {
     private $dashboardService;
     private $dateService;
     private $testPaymentService;
+    private $myTestService;
 
     public $isB2B;
     public $isB2BUser;
@@ -30,6 +32,7 @@ class B2BAdminDashboard extends Component
         $this->dashboardService = new Dashboard();
         $this->dateService = new DateService();
         $this->testPaymentService = new TestPaymentService();
+        $this->myTestService = new MyTestServices();
     }
 
     public function mount()
@@ -96,6 +99,13 @@ class B2BAdminDashboard extends Component
         }
 
         if ($this->isB2C || $this->isB2BUser) {
+            $test_has_not_started =  $this->myTestService->checkStartTest($this->latest_test->start_time);
+
+            if ($test_has_not_started) {
+                $this->dispatch('show-toast-error', title: __('Tes'), description: __('Belum dapat mengakses tes'));
+                return;
+            }
+
             $this->redirectRoute('my-test/{id}/detail', $id, navigate: true);
         }
     }
