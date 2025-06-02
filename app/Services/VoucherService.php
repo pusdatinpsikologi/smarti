@@ -361,15 +361,17 @@ class VoucherService
             }
 
             $purchased_test_parent->subtests = array_map(function ($subtest) {
-                if ($subtest['settings']['is_random_questions'] === true) {
-                    shuffle($subtest['questions']);
-                    foreach ($subtest['questions'] as $index => &$question) {
-                        if ($subtest['settings']['is_random_answers'] === true) {
-                            shuffle($question['choices']['items']);
+                if (!isset($subtest['informed_question'])) {
+                    if ($subtest['settings']['is_random_questions'] === true) {
+                        shuffle($subtest['questions']);
+                        foreach ($subtest['questions'] as $index => &$question) {
+                            if ($subtest['settings']['is_random_answers'] === true) {
+                                shuffle($question['choices']['items']);
+                            }
+                            $question['order'] = $index + 1;
                         }
-                        $question['order'] = $index + 1;
+                        unset($question);
                     }
-                    unset($question);
                 }
                 return $subtest;
             }, $purchased_test_parent->subtests);
