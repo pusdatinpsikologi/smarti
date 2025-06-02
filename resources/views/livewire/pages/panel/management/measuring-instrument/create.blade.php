@@ -1513,7 +1513,26 @@ new #[Layout('layouts.app')] class extends Component {
                                         'flex-col' => $this->question->choices->items[0]->text !== null,
                                     ])
                                 >
-                                    @foreach ($this->question->choices->items as $item)
+                                    @foreach ($this->question->choices->items as $key => $item)
+                                        @php
+                                            $prefix = '';
+                                            if ($key === 0) {
+                                                $prefix = 'a.';
+                                            }
+                                            if ($key === 1) {
+                                                $prefix = 'b.';
+                                            }
+                                            if ($key === 2) {
+                                                $prefix = 'c.';
+                                            }
+                                            if ($key === 3) {
+                                                $prefix = 'd.';
+                                            }
+                                            if ($key === 4) {
+                                                $prefix = 'e.';
+                                            }
+                                        @endphp
+
                                         @if ($item->text !== null)
                                             <div class="flex w-full gap-x-2">
                                                 <div
@@ -1523,7 +1542,7 @@ new #[Layout('layouts.app')] class extends Component {
                                                         'font-bold text-dark-green' => $item->checked,
                                                     ])
                                                 >
-                                                    {{ ucfirst($item->text) }}
+                                                    {{ $prefix . ' ' . ucfirst($item->text) }}
                                                 </div>
                                                 <div>
                                                     @if ($item->checked)
