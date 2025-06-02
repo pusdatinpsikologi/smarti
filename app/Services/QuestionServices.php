@@ -117,6 +117,7 @@ class QuestionServices
                         : null,
                     'isSelected' => false,
                     'type' => $question->type,
+                    'settings' => $question->settings,
                 ]
             )
             ->all();

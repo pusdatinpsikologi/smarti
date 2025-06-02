@@ -1406,7 +1406,11 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div
                                             class="question-desc overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#1F2937]"
                                         >
-                                            {!! $question->description !!}
+                                            @if ($question->type === 'Skala Likert')
+                                                {!! $question->settings->level_description[1]->name !!}
+                                            @else
+                                                {!! $question->description !!}
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -1482,7 +1486,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <hr />
 
-                        @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
+                        @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert') && ! str_contains($this->questionType->value, 'Multi Pick'))
                             <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
