@@ -642,9 +642,11 @@ new #[Layout('layouts.test-base')] class extends Component {
     <script>
         setIntellectualPropertyProtection();
 
-        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
-        if (remainingTimeAfterRefresh !== null) {
-            localStorage.removeItem('remainingTime');
+        if (localStorage.getItem('remainingTime') !== undefined) {
+            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+            if (remainingTimeAfterRefresh !== null) {
+                localStorage.removeItem('remainingTime');
+            }
         }
 
         if ($wire.$get('is_use_camera') === false) {

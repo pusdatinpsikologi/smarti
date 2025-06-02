@@ -262,25 +262,29 @@ new #[Layout('layouts.test')] class extends Component {
 
         // if user close the tab, and back again to the page
         document.addEventListener('livewire:navigated', () => {
-            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
-            if (
-                remainingTimeAfterRefresh !== null &&
-                remainingTimeAfterRefresh.testId === testId &&
-                remainingTimeAfterRefresh.subtestId === subtestId
-            ) {
-                remainingTime = remainingTimeAfterRefresh.remainingTime;
+            if (localStorage.getItem('remainingTime') !== undefined) {
+                remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+                if (
+                    remainingTimeAfterRefresh !== null &&
+                    remainingTimeAfterRefresh.testId === testId &&
+                    remainingTimeAfterRefresh.subtestId === subtestId
+                ) {
+                    remainingTime = remainingTimeAfterRefresh.remainingTime;
+                }
             }
         });
 
         // if user still stay on page, but the browser is refreshed.
         document.addEventListener('livewire:initialized', () => {
-            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
-            if (
-                remainingTimeAfterRefresh !== null &&
-                remainingTimeAfterRefresh.testId === testId &&
-                remainingTimeAfterRefresh.subtestId === subtestId
-            ) {
-                remainingTime = remainingTimeAfterRefresh.remainingTime;
+            if (localStorage.getItem('remainingTime') !== undefined) {
+                remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+                if (
+                    remainingTimeAfterRefresh !== null &&
+                    remainingTimeAfterRefresh.testId === testId &&
+                    remainingTimeAfterRefresh.subtestId === subtestId
+                ) {
+                    remainingTime = remainingTimeAfterRefresh.remainingTime;
+                }
             }
         });
 

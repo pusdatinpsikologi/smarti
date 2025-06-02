@@ -130,9 +130,11 @@ new #[Layout('layouts.test-base')] class extends Component {
 
 @script
     <script>
-        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
-        if (remainingTimeAfterRefresh !== null && $wire.get('test_id') === remainingTimeAfterRefresh.testId) {
-            localStorage.removeItem('remainingTime');
+        if (localStorage.getItem('remainingTime') !== undefined) {
+            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+            if (remainingTimeAfterRefresh !== null && $wire.get('test_id') === remainingTimeAfterRefresh.testId) {
+                localStorage.removeItem('remainingTime');
+            }
         }
     </script>
 @endscript

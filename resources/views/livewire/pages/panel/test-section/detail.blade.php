@@ -400,13 +400,15 @@ new #[Layout('layouts.app')] class extends Component {
 
 @script
     <script>
-        remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
-        if (
-            remainingTimeAfterRefresh !== null &&
-            $wire.get('testId') === remainingTimeAfterRefresh.testId &&
-            $wire.get('test_status') === 'done'
-        ) {
-            localStorage.removeItem('remainingTime');
+        if (localStorage.getItem('remainingTime') !== undefined) {
+            remainingTimeAfterRefresh = JSON.parse(localStorage.getItem('remainingTime'));
+            if (
+                remainingTimeAfterRefresh !== null &&
+                $wire.get('testId') === remainingTimeAfterRefresh.testId &&
+                $wire.get('test_status') === 'done'
+            ) {
+                localStorage.removeItem('remainingTime');
+            }
         }
     </script>
 @endscript
