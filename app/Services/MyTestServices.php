@@ -616,6 +616,10 @@ class MyTestServices
                         $subtest_metadata->high_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation;
                     }
 
+                    if (!str_contains($subtest['measuring_instrument'], 'Minat') && !str_contains($subtest['measuring_instrument'], 'IQ')) {
+                        $subtest_metadata->interpretation = $subtest['interpretation'];
+                    }
+
                     return $subtest_metadata;
                 },
                 $filtered_subtest,

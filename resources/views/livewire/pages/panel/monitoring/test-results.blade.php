@@ -317,6 +317,28 @@ new #[Layout('layouts.app')] class extends Component {
         }, 'Career-Interest-Reports.pdf');
     }
 
+    public function generateGeneralReport()
+    {
+        $actual_date_object = new DateTime($this->test->actual_start_time);
+        $general_reports_data = [
+            (object) [
+                'participant_name' => $this->test->user_name,
+                'participant_birthdate' => $this->test->user_birthdate,
+                'actual_date' => $actual_date_object->format('d/m/Y'),
+                'participant_age' => $this->test->user_age,
+                'participant_gender' => $this->test->user_gender,
+                'participant_education' => $this->test->user_education,
+                'test_name' => $this->test->name,
+                'subtests' => $this->test->subtests,
+            ],
+        ];
+
+        $pdf = Pdf::loadView('general-report', ['general_reports_data' => $general_reports_data]);
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'General-Reports.pdf');
+    }
+
     public function downloadReport()
     {
         if (
@@ -334,6 +356,8 @@ new #[Layout('layouts.app')] class extends Component {
         ) {
             return $this->generateCareerInterestReports();
         }
+
+        return $this->generateGeneralReport();
     }
 };
 ?>
@@ -569,7 +593,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="rounded-xl border border-soft-grey bg-white">
                 @foreach ($this->subtest as $item)
                     <div
-                        class="grid grid-cols-[80%_20%] gap-x-2 px-4 py-3 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
+                        class="grid grid-cols-[75%_35%] gap-x-2 px-4 py-3 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
                     >
                         <div class="flex gap-2">
                             <div class="my-auto rounded-full bg-teal-100 p-[5px]">
@@ -588,7 +612,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         {{ $item->total_score['happiness'] }}
                                     </span>
                                     <x-badge
-                                        name="{{$item->category['happiness']}}"
+                                        name="{{$item->category['happiness']=== ''? 'Tidak ada kategori':$item->category['happiness']}}"
                                         class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                     />
                                 </div>
@@ -598,7 +622,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         {{ $item->total_score['loneliness'] }}
                                     </span>
                                     <x-badge
-                                        name="{{$item->category['loneliness']}}"
+                                        name="{{$item->category['loneliness'] === '' ? 'Tidak ada kategori' : $item->category['loneliness']}}"
                                         class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                     />
                                 </div>
@@ -607,7 +631,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex gap-3 text-xl font-semibold">
                                 <span>{{ $item->total_score }}</span>
                                 <x-badge
-                                    name="{{$item->category}}"
+                                    name="{{$item->category === '' ? 'Tidak ada kategori':$item->category}}"
                                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                 />
                             </div>
