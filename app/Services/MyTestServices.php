@@ -151,7 +151,6 @@ class MyTestServices
             return (object)$item;
         }, $purchased_test_user->careerInterestTestResult()->latest()->first()->normative_profile ?? []);
 
-
         $purchased_test_metadata = (object) [
             'id' => $purchased_test_user->app_id,
             'name' => $purchased_test_user->purchasedTest->name,
@@ -176,29 +175,24 @@ class MyTestServices
                         'instruction_description' => $subtest['questions'][0]['instruction_description'],
                     ];
 
-                    if ($subtest['questions'][0]['sample_question_choices'] !== null) {
-                        $subtest_metadata->sample_question_choices = $subtest['questions'][0]['sample_question_choices'];
-                    }
+                    $sample_question = array_find($subtest['questions'], function ($question) {
+                        return isset($question['sample_question_choices']) && $question['sample_question_choices'] !== null;
+                    });
 
-                    if ($subtest['questions'][0]['sample_question_attachment'] !== null) {
-                        $subtest_metadata->sample_question_attachment =
-                            $subtest['questions'][0]['sample_question_attachment'];
-                    }
+                    $subtest_metadata->sample_question_choices = $sample_question === null ? null : $sample_question['sample_question_choices'];
 
-                    if ($subtest['questions'][0]['sample_question_description'] !== '') {
-                        $subtest_metadata->sample_question_description =
-                            $subtest['questions'][0]['sample_question_description'];
-                    }
+                    $subtest_metadata->sample_question_attachment =
+                        $sample_question === null ? null : $sample_question['sample_question_attachment'];
 
-                    if ($subtest['questions'][0]['sample_question_literature_content'] !== null) {
-                        $subtest_metadata->sample_question_literature_content =
-                            $subtest['questions'][0]['sample_question_literature_content'];
-                    }
+                    $subtest_metadata->sample_question_description =
+                        $sample_question === null ? null : $sample_question['sample_question_description'];
 
-                    if ($subtest['questions'][0]['sample_question_literature_title'] !== null) {
-                        $subtest_metadata->sample_question_literature_title =
-                            $subtest['questions'][0]['sample_question_literature_title'];
-                    }
+                    $subtest_metadata->sample_question_literature_content =
+                        $sample_question === null ? null : $sample_question['sample_question_literature_content'];
+
+                    $subtest_metadata->sample_question_literature_title =
+                        $sample_question === null ? null : $sample_question['sample_question_literature_title'];
+
                     return $subtest_metadata;
                 } else {
                     return (object)[
@@ -222,7 +216,6 @@ class MyTestServices
                 }
             }, $purchased_test_user->subtests),
             'status' => $purchased_test_user->status,
-
         ];
 
         if ($purchased_test_user->purchasedTest->preface !== null) {
