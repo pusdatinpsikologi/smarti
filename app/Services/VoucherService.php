@@ -360,6 +360,20 @@ class VoucherService
                 return 'Partisipan sudah terdaftar, silahkan tambah peserta baru.';
             }
 
+            $purchased_test_parent->subtests = array_map(function ($subtest) {
+                if ($subtest['settings']['is_random_questions'] === true) {
+                    shuffle($subtest['questions']);
+                    foreach ($subtest['questions'] as $index => &$question) {
+                        if ($subtest['settings']['is_random_answers'] === true) {
+                            shuffle($question['choices']['items']);
+                        }
+                        $question['order'] = $index + 1;
+                    }
+                    unset($question);
+                }
+                return $subtest;
+            }, $purchased_test_parent->subtests);
+
             $existing_participant->purchasedTests()->attach($purchased_test_parent->id, [
                 'user_id' => $existing_participant->id,
                 'voucher_code' => $this->randomizeService->setVoucherCode(),
