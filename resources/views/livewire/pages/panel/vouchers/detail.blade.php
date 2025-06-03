@@ -845,6 +845,12 @@ new #[Layout('layouts.app')] class extends Component {
             return 'disabled';
         }
     }
+
+    #[On('link-copied!')]
+    public function linkCopied()
+    {
+        $this->dispatch('show-toast-success', title: __('Tautan'), description: __('Tautan berhasil disalin!'));
+    }
 }; ?>
 
 <section
@@ -1104,6 +1110,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <th
                             class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
                         >
+                            {{ __('Tautan') }}
+                        </th>
+                        <th
+                            class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
+                        >
                             {{ __('Aksi') }}
                         </th>
                     </tr>
@@ -1130,7 +1141,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{ $participant->name ?: 'N/A' }}
                             </td>
                             <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal lowercase text-gray-800"
+                                class="line-clamp-1 min-w-40 max-w-40 truncate text-left text-sm font-normal lowercase text-gray-800"
                             >
                                 {{ $participant->email ?: 'N/A' }}
                             </td>
@@ -1158,6 +1169,15 @@ new #[Layout('layouts.app')] class extends Component {
                                 ])
                             >
                                 {{ $participant->voucher_status === null ? 'Aktif' : $this->getVoucherStatus($participant) }}
+                            </td>
+                            <td
+                                class="line-clamp-1 min-w-24 max-w-24 cursor-pointer text-center text-blue-400"
+                                wire:click="$js.copyInvitationLink({{ $key }})"
+                            >
+                                <p class="{{ 'invitation_link' . $key }} hidden">
+                                    {{ $participant->invitation_link }}
+                                </p>
+                                Salin
                             </td>
                             <td class="line-clamp-1 min-w-24 max-w-24 text-center">
                                 @if ($participant->voucher_status === 'active')
@@ -1934,3 +1954,14 @@ new #[Layout('layouts.app')] class extends Component {
 
     <livewire:components.chat-drawer />
 </section>
+
+@script
+    <script>
+        $js('copyInvitationLink', (key) => {
+            const text = document.querySelector('.invitation_link' + key).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                Livewire.dispatch('link-copied!');
+            });
+        });
+    </script>
+@endscript

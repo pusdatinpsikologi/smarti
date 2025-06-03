@@ -140,6 +140,7 @@ class VoucherService
                 'voucher_code' => $participant->pivot->voucher_code,
                 'voucher_status' => $participant->pivot->voucher_status,
                 'user_test_id' => $participant->pivot->app_id,
+                'invitation_link' => $participant->pivot->invitation_link,
             ]
         )->all();
 
@@ -210,6 +211,7 @@ class VoucherService
             if ($existing_participant !== null) {
                 $existing_participant->purchasedTests()->updateExistingPivot($purchased_test_parent->id, [
                     'voucher_status' => 'sent',
+                    'invitation_link' => url('/my-test'),
                     'updated_by' => Auth::user()->email,
                 ]);
                 $existing_participant->notify(
@@ -231,6 +233,12 @@ class VoucherService
             if ($guest_participant !== null) {
                 $guest_participant->purchasedTests()->updateExistingPivot($purchased_test_parent->id, [
                     'voucher_status' => 'sent',
+                    'invitation_link' => url(
+                        'guest/register?test_id=' .
+                            $participant->user_test_id .
+                            '&test_code=' .
+                            $participant->voucher_code
+                    ),
                     'updated_by' => Auth::user()->email,
                 ]);
                 $guest_participant->notify(
