@@ -1520,7 +1520,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <hr />
 
-                        @if ($this->questionType->value === 'Pilihan Ganda Bacaan')
+                        @if ($this->questionType->value === 'Pilihan Ganda Bacaan' || $this->question_type->value === 'Pilihan Ganda Bacaan')
                             <div>
                                 <p class="mb-[10px] text-[15px] font-bold">{{ __('Detail Paragraf') }}</p>
 
@@ -1559,7 +1559,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <hr />
 
-                        @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert'))
+                        @if (! str_contains($this->questionType->value, 'Most-Least') && ! str_contains($this->questionType->value, 'Skala Likert') && ! str_contains($this->questionType->value, 'Multi Pick') && $this->question_type->value !== 'Multi Pick')
                             <p class="mb-[10px] text-[15px] font-bold">{{ __('Pilihan Jawaban') }}</p>
                         @endif
 
@@ -1583,7 +1583,10 @@ new #[Layout('layouts.app')] class extends Component {
                         @endif
 
                         @if ($this->question->choices->items)
-                            @if ($this->questionType->value === 'Pilihan Ganda' || $this->questionType->value === 'Pilihan Ganda Bacaan')
+                            @if ($this->questionType->value === 'Pilihan Ganda' ||
+                                $this->questionType->value === 'Pilihan Ganda Bacaan' ||
+                                $this->question_type->value === 'Pilihan Ganda Bacaan' ||
+                                $this->question_type->value === 'Pilihan Ganda')
                                 <div
                                     @class([
                                         'flex flex-wrap gap-3 gap-x-5 text-sm',
@@ -1657,7 +1660,10 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                             @endif
 
-                            @if ($this->questionType->value === 'Most-Least' || $this->questionType->value === 'Skala Likert')
+                            @if ($this->questionType->value === 'Most-Least' ||
+                                $this->questionType->value === 'Skala Likert' ||
+                                $this->question_type->value === 'Most-Least' ||
+                                $this->question_type->value === 'Skala Likert')
                                 <div class="flex flex-col flex-wrap gap-3 gap-x-5 text-sm">
                                     <p class="text-[15px] font-bold">Item</p>
 
