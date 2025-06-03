@@ -554,17 +554,15 @@ new #[Layout('layouts.app')] class extends Component {
         if (! $close) {
             if ($data === 'subtest-component') {
                 if (isset($this->list_of_component[$this->subtest_component_index])) {
-                    $this->subtractTestDuration(
-                        $this->list_of_component[$this->subtest_component_index]->subtest->duration,
-                    );
-
                     $this->dispatch(
                         'show-toast-success',
                         title: __('Subtes'),
                         description: __('Subtes berhasil dihapus'),
                     );
                     $this->isDeleteSubtestComponentModalOpen = false;
-                    return $this->list_of_component[$this->subtest_component_index]->subtest = null;
+                    $this->list_of_component[$this->subtest_component_index]->subtest = null;
+                    $this->calculateSubtestDuration();
+                    return $this->list_of_component[$this->subtest_component_index]->subtest;
                 }
             }
 
@@ -620,6 +618,19 @@ new #[Layout('layouts.app')] class extends Component {
         $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id, $query);
     }
 
+    public function calculateSubtestDuration()
+    {
+        if (! empty($this->list_of_component)) {
+            $this->test_duration = array_reduce(
+                $this->list_of_component,
+                function ($carry, $item) {
+                    return $carry + $item->subtest?->duration;
+                },
+                0,
+            );
+        }
+    }
+
     public function selectSubtest($subtest)
     {
         $selected_test_component = array_find($this->list_of_component, function ($item) {
@@ -628,21 +639,8 @@ new #[Layout('layouts.app')] class extends Component {
 
         $selected_test_component->subtest = json_decode($subtest);
 
-        $this->addTestDuration($selected_test_component->subtest->duration);
-
+        $this->calculateSubtestDuration();
         $this->selectSubtestModal = false;
-    }
-
-    public function addTestDuration($subtest_time)
-    {
-        $this->test_duration += $subtest_time;
-        return $this->test_duration;
-    }
-
-    public function subtractTestDuration($subtest_time)
-    {
-        $this->test_duration -= $subtest_time;
-        return $this->test_duration;
     }
 
     public function addTargetMeasuringInstrument()
