@@ -1174,10 +1174,14 @@ new #[Layout('layouts.app')] class extends Component {
                                 class="line-clamp-1 min-w-24 max-w-24 cursor-pointer text-center text-blue-400"
                                 wire:click="$js.copyInvitationLink({{ $key }})"
                             >
-                                <p class="{{ 'invitation_link' . $key }} hidden">
-                                    {{ $participant->invitation_link }}
-                                </p>
-                                Salin
+                                @if (isset($participant->invitation_link))
+                                    <p class="{{ 'invitation_link' . $key }} hidden">
+                                        {{ $participant->invitation_link }}
+                                    </p>
+                                    Salin
+                                @else
+                                    -
+                                @endif
                             </td>
                             <td class="line-clamp-1 min-w-24 max-w-24 text-center">
                                 @if ($participant->voucher_status === 'active')
