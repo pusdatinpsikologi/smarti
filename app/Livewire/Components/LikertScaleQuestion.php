@@ -538,6 +538,7 @@ class LikertScaleQuestion extends Component
         $this->list_of_scale = $this->all_scale;
         $this->reset('scale_code');
         $this->reset('scale_name');
+        $this->reset('scale_definition');
         $this->showScaleModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
@@ -547,6 +548,7 @@ class LikertScaleQuestion extends Component
     {
         $this->reset('scale_code');
         $this->reset('scale_name');
+        $this->reset('scale_definition');
         $this->showScaleModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
