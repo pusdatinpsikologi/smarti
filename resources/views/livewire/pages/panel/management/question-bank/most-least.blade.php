@@ -556,11 +556,14 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->item_group_description === 'dimension-scale') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(true);
+            $this->tab[0]->total_data = count($this->all_dimension);
         }
 
         if ($this->item_group_description === 'dimension') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+            $this->tab[0]->total_data = count($this->all_dimension);
         }
+        $this->reset('dimension_name');
         $this->showDimensionModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
@@ -668,7 +671,16 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
+        if ($this->selected_item_group->name === 'Berdasarkan Skala') {
+            $this->tab[0]->total_data = count($this->all_scale);
+        }
+
+        if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
+            $this->tab[1]->total_data = count($this->all_scale);
+        }
         $this->list_of_scale = $this->all_scale;
+        $this->reset('scale_code');
+        $this->reset('scale_name');
         $this->showScaleModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
@@ -688,6 +700,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function cancelAddScale()
     {
+        $this->reset('scale_code');
+        $this->reset('scale_name');
         $this->showScaleModal = false;
         $this->showScaleDimensionModal = true;
         $this->editing_mode = false;
