@@ -181,6 +181,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $input->image_url->storeAs('private/questions/choices', $input->image_url->getClientOriginalName());
                 $input->image_url = '/private/questions/choices/' . $input->image_url->getClientOriginalName();
             }
+            return $input;
         }, $this->inputs);
     }
 
@@ -253,9 +254,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->attachment->storeAs('private/questions', $this->attachment->getClientOriginalName());
         }
 
-        if ($this->question->attachment !== null) {
-            $this->getImageFileName();
-        }
+        $this->getImageFileName();
 
         $newQuestion = new UpdateMultipleChoice(
             $this->questionId,
