@@ -244,34 +244,40 @@ class MultiPickQuestion extends Component
 
                 if ($this->selected_option_type->name === 'Pilihan Lebih dari satu') {
                     if ($subquestion_before > 0) {
-                        $not_assigned_options = array_values(array_filter($this->all_options_questions[$subquestion_before], function ($item) use ($subquestion_before) {
-                            if (isset($this->subquestion_inputs[$subquestion_before]->option_question)) {
-                                return $item->name !== $this->subquestion_inputs[$subquestion_before]->option_question;
+                        $last_item_with_options = null;
+                        foreach (array_reverse($this->subquestion_inputs) as $item) {
+                            if (isset($item->option_question)) {
+                                $last_item_with_options = $item;
+                                break;
                             }
-                            return null;
+                        }
+
+                        $not_assigned_options = array_values(array_filter($this->all_options_questions[$last_item_with_options->id], function ($item) use ($last_item_with_options) {
+                            return $item->id !== $last_item_with_options->option_question;
                         }));
 
-                        if ($not_assigned_options) {
-                            foreach ($not_assigned_options as $options) {
-                                array_unshift($this->all_options_questions[$index], $options);
-                            }
+                        foreach ($not_assigned_options as $options) {
+                            array_unshift($this->all_options_questions[$index], $options);
                         }
                     }
                 }
 
                 if ($this->selected_option_type->name === 'Pilihan Tunggal') {
                     if ($subquestion_before >= 0) {
-                        $not_assigned_options = array_values(array_filter($this->all_options_questions[$subquestion_before], function ($item) use ($subquestion_before) {
-                            if (isset($this->subquestion_inputs[$subquestion_before]->option_question)) {
-                                return $item->name !== $this->subquestion_inputs[$subquestion_before]->option_question;
+                        $last_item_with_options = null;
+                        foreach (array_reverse($this->subquestion_inputs) as $item) {
+                            if (isset($item->option_question)) {
+                                $last_item_with_options = $item;
+                                break;
                             }
-                            return null;
+                        }
+
+                        $not_assigned_options = array_values(array_filter($this->all_options_questions[$last_item_with_options->id], function ($item) use ($last_item_with_options) {
+                            return $item->id !== $last_item_with_options->option_question;
                         }));
 
-                        if ($not_assigned_options) {
-                            foreach ($not_assigned_options as $options) {
-                                array_unshift($this->all_options_questions[$index], $options);
-                            }
+                        foreach ($not_assigned_options as $options) {
+                            array_unshift($this->all_options_questions[$index], $options);
                         }
                     }
                 }
