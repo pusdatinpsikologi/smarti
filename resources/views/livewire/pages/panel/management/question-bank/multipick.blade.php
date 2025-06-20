@@ -46,6 +46,8 @@ new #[Layout('layouts.app')] class extends Component {
     public $first_radio_button;
     public $second_radio_button;
     public $all_options_questions = [];
+    public $isDeleteModalOpen = false;
+    public $delete_message = '';
 
     public function boot(QuestionServices $questionServices)
     {
@@ -76,6 +78,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->updated_by = $this->question->updated_by;
 
         $this->getInitializeDataAfterMount();
+        $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
     }
 
     public function getInitializeDataAfterMount()
@@ -501,6 +504,21 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->redirectRoute('question-bank', navigate: true);
     }
+
+    public function showDeleteModal()
+    {
+        $this->isDeleteModalOpen = true;
+    }
+
+    #[On('delete')]
+    public function deleteQuestion($title, $data, $close)
+    {
+        if (! $close) {
+            $this->questionService->deleteQuestionById($data);
+            $this->redirectRoute('question-bank', navigate: true);
+        }
+        $this->isDeleteModalOpen = false;
+    }
 }; ?>
 
 <div class="w-full gap-5 overflow-y-auto pl-8 pr-[56px] pt-8">
@@ -522,7 +540,7 @@ new #[Layout('layouts.app')] class extends Component {
             </p>
         </div>
 
-        <div class="flex flex-col gap-20">
+        <div class="flex flex-col gap-14">
             <div class="flex flex-col gap-5">
                 <p class="text-sm text-secondary-gray">
                     {{ __('Multipick dapat berupa pilihan tunggal atau pilihan lebih dari satu.') }}
@@ -755,6 +773,26 @@ new #[Layout('layouts.app')] class extends Component {
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </div>
+
+            <hr class="mb-2" />
+            <div class="mx-auto my-4">
+                <x-buttons.primary-button
+                    type="button"
+                    wire:click="showDeleteModal"
+                    class="transition-300 flex h-fit items-center gap-x-[10px] rounded-lg border border-none bg-[#E9F5FF] bg-transparent px-3 py-3 text-[15px] text-medium-red hover:bg-red-200"
+                >
+                    <x-icon-trash-2 class="h-6 w-6" />
+                    <span class="text-[15px] font-semibold">{{ __('Hapus Soal') }}</span>
+                </x-buttons.primary-button>
+            </div>
         </div>
     </div>
+
+    @if ($this->isDeleteModalOpen)
+        <livewire:components.delete-modal
+            title="{{ __('Soal') }}"
+            :message="$this->delete_message"
+            :data="$this->questionId"
+        />
+    @endif
 </div>
