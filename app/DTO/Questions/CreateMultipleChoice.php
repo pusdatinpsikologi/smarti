@@ -14,7 +14,7 @@ class CreateMultipleChoice
         public string $questionType,
         public string $choiceType,
         public array $choices,
+        public string $option_type,
         public ?string $attachment = null
-    ) {
-    }
+    ) {}
 }

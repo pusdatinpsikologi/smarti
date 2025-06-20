@@ -43,8 +43,6 @@ new #[Layout('layouts.app')] class extends Component {
     public $delete_message;
 
     public $isShowAttachment = true;
-    public $all_inputs_is_image;
-    public $all_inputs_is_text;
 
     public function boot(QuestionServices $questionService)
     {
@@ -124,13 +122,6 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->delete_message = 'soal dengan kode' . ' ' . $this->questionCode;
-
-        $this->all_inputs_is_image = array_find($this->inputs, function ($input) {
-            return $input->image_url !== '';
-        });
-        $this->all_inputs_is_text = array_find($this->inputs, function ($input) {
-            return $input->image_url === '';
-        });
     }
 
     public function getAttachment()
@@ -363,7 +354,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <hr />
 
-            @if ($this->all_inputs_is_text)
+            @if ($this->question->option_type === 'text')
                 @foreach ($inputs as $index => $input)
                     <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
                         <input
@@ -400,7 +391,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             @endif
 
-            @if ($this->all_inputs_is_image)
+            @if ($this->question->option_type === 'image')
                 @foreach ($inputs as $index => $input)
                     <label for="image-uploader-{{ $index }}" class="flex w-full flex-col justify-between">
                         <input

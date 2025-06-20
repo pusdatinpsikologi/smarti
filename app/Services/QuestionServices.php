@@ -409,6 +409,7 @@ class QuestionServices
             'attachment' => $formData->attachment,
             'choices' => $choices,
             'section' => '',
+            'option_type' => $formData->option_type,
             'type' => 'Pilihan Ganda'
         ]);
 
@@ -834,6 +835,7 @@ class QuestionServices
             'code' => $question_query->code,
             'level' => $question_query->level,
             'type' => $question_query->questionCategories->type->value ?? $question_query->type,
+            'option_type' => $question_query->option_type,
             'description' => $question_query->description,
             'choices' => $question_query->choices,
             'attachment' => $question_query->attachment,

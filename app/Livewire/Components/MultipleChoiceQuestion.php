@@ -234,6 +234,7 @@ class MultipleChoiceQuestion extends Component
             $this->questionType,
             $this->selected_choice_type->id,
             $this->inputs,
+            $this->selected_choice_type->id === 'Gambar' ? 'image' : 'text',
             $this->attachment !== null ? '/private/questions/' . $this->attachment->getClientOriginalName() : null
         );
 
