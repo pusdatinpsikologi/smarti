@@ -172,6 +172,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         unset($this->inputs[$index]);
         $this->inputs = array_values($this->inputs);
+        foreach ($this->inputs as $i => $input) {
+            $this->inputs[$i]->id = $i;
+        }
     }
 
     public function getImageFileName()
@@ -192,7 +195,7 @@ new #[Layout('layouts.app')] class extends Component {
             return false;
         }
 
-        if ($this->question->attachment === null) {
+        if ($this->question->option_type === 'text') {
             foreach ($this->inputs as $input) {
                 if ($input->text === '') {
                     $this->showTextValidationMessage = true;
@@ -201,7 +204,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         }
 
-        if ($this->question->attachment !== null) {
+        if ($this->question->option_type === 'image') {
             foreach ($this->inputs as $input) {
                 if ($input->image_url === '' && $input->existing_image === '') {
                     $this->showImageValidationMessage = true;
