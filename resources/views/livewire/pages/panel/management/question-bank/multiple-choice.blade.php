@@ -354,7 +354,7 @@ new #[Layout('layouts.app')] class extends Component {
 
             <hr />
 
-            @if ($inputs[0]->image_url === null)
+            @if ($inputs[0]->image_url === '')
                 @foreach ($inputs as $index => $input)
                     <div class="mb-2 flex items-center space-x-2" wire:key="input-{{ $input->id }}">
                         <input
@@ -391,7 +391,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
             @endif
 
-            @if ($inputs[0]->image_url !== null)
+            @if ($inputs[0]->image_url !== '')
                 @foreach ($inputs as $index => $input)
                     <label for="image-uploader-{{ $index }}" class="flex w-full flex-col justify-between">
                         <input
