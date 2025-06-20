@@ -25,6 +25,7 @@ class DimensionScaleServices
         $dimension_query = Dimension::with('scales')
             ->when(isset($company_id), fn($query) => $query->where('company_id', $company_id))
             ->when(!isset($company_id), fn($query) => $query->whereNull('company_id'))
+            ->where('is_use_category', false)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -78,6 +79,7 @@ class DimensionScaleServices
         $scale_query = Scale::query()
             ->when(isset($company_id), fn($query) => $query->where('company_id', $company_id))
             ->when(!isset($company_id), fn($query) => $query->whereNull('company_id'))
+            ->where('is_use_category', false)
             ->orderBy('created_at', 'desc')
             ->get();
 
