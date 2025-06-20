@@ -431,7 +431,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     <p class="mt-5 font-medium text-gray-800">
                                         <span class="font-semibold text-blue-600">Browse File</span>
                                     </p>
-                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 50MB</p>
+                                    <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 5MB</p>
                                 </div>
                             </div>
                         </div>

@@ -85,6 +85,21 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function getQuestionLevel($level)
+    {
+        if ($level !== '-') {
+            if ($level === 'Easy') {
+                return __('Mudah');
+            } elseif ($level === 'Medium') {
+                return __('Sedang');
+            } else {
+                return __('Sulit');
+            }
+        } else {
+            return $level;
+        }
+    }
+
     public function getDimensionName($item_code): string
     {
         if (str_contains($item_code, 'MN') || str_contains($item_code, 'SF')) {
@@ -227,7 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="flex w-full gap-10">
         <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">{{ __('Level') }}</p>
-            <p class="text-sm font-semibold">{{ $this->question->level }}</p>
+            <p class="text-sm font-semibold">{{ $this->getQuestionLevel($this->question->level) }}</p>
         </div>
         <div class="flex flex-col gap-y-1">
             <p class="text-xs text-secondary-gray">{{ __('Tipe Soal') }}</p>
