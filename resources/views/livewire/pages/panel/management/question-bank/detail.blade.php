@@ -321,14 +321,10 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="absolute right-[66px] top-0 flex items-center gap-x-[10px]">
                 <p class="text-xs text-secondary-gray">{{ __('Tipe') }}</p>
                 <p class="text-sm font-semibold text-[#1F2937]">
-                    @if (empty($this->question->choices->items))
-                        {{ __('Teks') }}
+                    @if (str_contains($this->question->code, 'MI') || str_contains($this->question->code, 'MC'))
+                        {{ $this->question->option_type === 'text' ? __('Teks') : __('Gambar') }}
                     @else
-                        @if (! str_contains($this->question->code, 'LS') || ! str_contains($this->question->code, 'ML'))
-                            {{ __('Text') }}
-                        @else
-                            {{ $this->question->choices->items[0]->image_url === null ? 'Text' : 'Gambar' }}
-                        @endif
+                        {{ __('Teks') }}
                     @endif
                 </p>
             </div>
