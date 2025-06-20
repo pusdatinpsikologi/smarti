@@ -14,6 +14,7 @@ class CreateMostLeast
         public array $settings,
         public bool $isUseCategory,
         public string $itemGroup,
+        public string $categoryType,
         public ?string $description = null
     ) {}
 }

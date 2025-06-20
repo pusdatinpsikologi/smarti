@@ -39,12 +39,14 @@
                     class="transition-300 cursor-pointer text-sm text-blue-ui hover:font-semibold"
                     wire:click="openScaleDimensionModal"
                 >
-                    @if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala')
-                        {{ __('Daftar Dimensi dan Skala') }}
-                    @elseif ($this->selected_item_group->name === 'Berdasarkan Dimensi')
-                        {{ __('Daftar Dimensi') }}
-                    @elseif ($this->selected_item_group->name === 'Berdasarkan Skala')
-                        {{ __('Daftar Skala') }}
+                    @if ($this->selected_category->name === 'Tanpa Kategori')
+                        @if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala')
+                            {{ __('Daftar Dimensi dan Skala') }}
+                        @elseif ($this->selected_item_group->name === 'Berdasarkan Dimensi')
+                            {{ __('Daftar Dimensi') }}
+                        @elseif ($this->selected_item_group->name === 'Berdasarkan Skala')
+                            {{ __('Daftar Skala') }}
+                        @endif
                     @endif
                 </span>
             </div>

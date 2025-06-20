@@ -239,6 +239,7 @@ new #[Layout('layouts.app')] class extends Component {
                     'scale' => $this->getScaleName($item->item_code),
                     'item_code' => $item->item_code,
                     'item_name' => $item->text,
+                    'disabled' => true,
                 ];
             }
 
@@ -257,6 +258,7 @@ new #[Layout('layouts.app')] class extends Component {
                         'scale' => '',
                         'item_code' => $item->item_code,
                         'item_name' => $item->text,
+                        'disabled' => true,
                     ];
                 }
 
@@ -280,6 +282,7 @@ new #[Layout('layouts.app')] class extends Component {
                         'item_name' => $item->text,
                         'last_number_prefix' => $prefix_number,
                         'scale_code' => $scale_code,
+                        'disabled' => true,
                     ];
 
                     $this->dimensions[$index] = $this->questionServices->getListOfDimension(false);
@@ -301,6 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
                         'item_name' => $item->text,
                         'last_number_prefix' => $prefix_number,
                         'scale_code' => $scale_code,
+                        'disabled' => true,
                     ];
 
                     $this->scales[$index] = $this->questionServices->getListOfScalesWithoutDimension();
@@ -320,6 +324,7 @@ new #[Layout('layouts.app')] class extends Component {
                         'item_name' => $item->text,
                         'last_number_prefix' => $prefix_number,
                         'scale_code' => $scale_code,
+                        'disabled' => true,
                     ];
 
                     $this->dimensions[$index] = $this->questionServices->getListOfDimension(false, false);
@@ -556,11 +561,13 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->item_group_description === 'dimension-scale') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(true);
+            $this->dimensions[$index] = $this->questionServices->getListOfDimension(false);
             $this->tab[0]->total_data = count($this->all_dimension);
         }
 
         if ($this->item_group_description === 'dimension') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+            $this->dimensions[$index] = $this->questionServices->getListOfDimension(false, false);
             $this->tab[0]->total_data = count($this->all_dimension);
         }
         $this->reset('dimension_name');
@@ -671,11 +678,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $this->all_scale = $this->dimensionScaleService->getAllScaleByParams();
-        if ($this->selected_item_group->name === 'Berdasarkan Skala') {
+        if ($this->question->choices->item_group === 'scale') {
             $this->tab[0]->total_data = count($this->all_scale);
         }
 
-        if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
+        if ($this->question->choices->item_group === 'dimension-scale') {
             $this->tab[1]->total_data = count($this->all_scale);
         }
         $this->list_of_scale = $this->all_scale;
@@ -764,12 +771,12 @@ new #[Layout('layouts.app')] class extends Component {
             if (! empty($scale_name_equal_with_existing_scale)) {
                 $prefix_existing_scale = substr($scale_name_equal_with_existing_scale[0]->item_code, 0, 2);
 
-                if (str_contains($this->selected_category->name, $prefix_existing_scale)) {
+                if (str_contains($this->question->category_type, $prefix_existing_scale)) {
                     $this->inputs[$index]->item_code = $scale_name_equal_with_existing_scale[0]->item_code;
                 }
 
-                if (! str_contains($this->selected_category->name, $prefix_existing_scale)) {
-                    $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+                if (! str_contains($this->question->category_type, $prefix_existing_scale)) {
+                    $category_prefix = str_contains($this->question->category_type, 'Activity') ? 'AM' : 'PM';
                     $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
                         $category_prefix,
                         $this->getScaleAbbrevations($this->selected_scales[$index]->name),
@@ -778,7 +785,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             if (empty($scale_name_equal_with_existing_scale)) {
-                $category_prefix = str_contains($this->selected_category->name, 'Activity') ? 'AM' : 'PM';
+                $category_prefix = str_contains($this->question->category_type, 'Activity') ? 'AM' : 'PM';
                 $this->inputs[$index]->item_code = $this->questionServices->getLatestIpsativeActivityPrefix(
                     $category_prefix,
                     $this->getScaleAbbrevations($this->selected_scales[$index]->name),
@@ -869,27 +876,34 @@ new #[Layout('layouts.app')] class extends Component {
             'item_name' => '',
             'last_number_prefix' => 0,
             'scale_code' => '',
+            'disabled' => false,
         ];
 
-        if (! $this->question->is_use_category) {
-            if ($this->question->choices->item_group === 'without-dimension-scale') {
-                $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory(
-                    $this->latestNumberFromMLPrefix,
-                    $increment_index,
-                );
-            }
+        if ($this->question->choices->item_group === 'without-dimension-scale') {
+            $this->inputs[$increment_index]->item_code = $this->generateItemCodeWithoutCategory(
+                $this->latestNumberFromMLPrefix,
+                $increment_index,
+            );
+        }
 
-            if ($this->question->choices->item_group === 'dimension-scale') {
+        if ($this->question->choices->item_group === 'dimension-scale') {
+            if (! $this->question->is_use_category) {
                 $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension(false);
-                $this->scales[$increment_index] = [];
+            } else {
+                $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension();
             }
+            $this->scales[$increment_index] = [];
+        }
 
-            if ($this->question->choices->item_group === 'scale') {
-                $this->scales[$increment_index] = $this->questionServices->getListOfScalesWithoutDimension();
-            }
+        if ($this->question->choices->item_group === 'scale') {
+            $this->scales[$increment_index] = $this->questionServices->getListOfScalesWithoutDimension();
+        }
 
-            if ($this->question->choices->item_group === 'dimension') {
+        if ($this->question->choices->item_group === 'dimension') {
+            if (! $this->question->is_use_category) {
                 $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension(false, false);
+            } else {
+                $this->dimensions[$increment_index] = $this->questionServices->getListOfDimension(true, false);
             }
         }
     }
@@ -1150,12 +1164,14 @@ new #[Layout('layouts.app')] class extends Component {
                         class="transition-300 cursor-pointer text-sm text-blue-ui hover:font-semibold"
                         wire:click="openScaleDimensionModal"
                     >
-                        @if ($this->item_group_description === 'dimension-scale')
-                            {{ __('Daftar Dimensi dan Skala') }}
-                        @elseif ($this->item_group_description === 'dimension')
-                            {{ __('Daftar Dimensi') }}
-                        @elseif ($this->item_group_description === 'scale')
-                            {{ __('Daftar Skala') }}
+                        @if ($this->question->category_type === null)
+                            @if ($this->item_group_description === 'dimension-scale')
+                                {{ __('Daftar Dimensi dan Skala') }}
+                            @elseif ($this->item_group_description === 'dimension')
+                                {{ __('Daftar Dimensi') }}
+                            @elseif ($this->item_group_description === 'scale')
+                                {{ __('Daftar Skala') }}
+                            @endif
                         @endif
                     </span>
                 </div>
@@ -1172,7 +1188,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div x-data="{ isSelectBoxOpen: false }">
                                             <div
                                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                                class="relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-4 text-sm font-medium text-secondary-gray"
+                                                @class([
+                                                    'relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
+                                                    $inputs[$index]->disabled ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white',
+                                                ])
                                             >
                                                 <p>{{ $selected_dimension[$index]->name }}</p>
 
@@ -1202,7 +1221,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div x-data="{ isSelectBoxOpen: false }">
                                             <div
                                                 x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                                class="relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-4 text-sm font-medium text-secondary-gray"
+                                                @class([
+                                                    'relative flex h-[47px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-4 text-sm font-medium text-secondary-gray',
+                                                    $inputs[$index]->disabled ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white',
+                                                ])
                                             >
                                                 <p>{{ $selected_scales[$index]->name }}</p>
 

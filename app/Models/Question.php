@@ -20,7 +20,7 @@ class Question extends Model
         return 'app_id';
     }
 
-    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section', 'settings', 'type', 'is_use_category', 'option_type'];
+    protected $fillable = ['description', 'level', 'attachment', 'choices', 'code', 'section', 'settings', 'type', 'is_use_category', 'option_type', 'category_type'];
 
     protected function level(): Attribute
     {

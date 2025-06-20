@@ -304,11 +304,14 @@ class MostLeastQuestion extends Component
 
         if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams(true);
+            $this->dimensions = $this->questionServices->getListOfDimension(false);
             $this->tab[0]->total_data = count($this->all_dimension);
         }
 
         if ($this->selected_item_group->name === 'Berdasarkan Dimensi') {
             $this->all_dimension = $this->dimensionScaleService->getAllDimensionByParams();
+            $this->dimensions = $this->questionServices->getListOfDimension(false, false);
+
             $this->tab[0]->total_data = count($this->all_dimension);
         }
 
@@ -402,6 +405,7 @@ class MostLeastQuestion extends Component
 
         if ($this->selected_item_group->name === 'Berdasarkan Skala') {
             $this->tab[0]->total_data = count($this->all_scale);
+            $this->scales = $this->questionServices->getListOfScalesWithoutDimension();
         }
 
         if ($this->selected_item_group->name === 'Berdasarkan Dimensi dan Skala') {
@@ -903,7 +907,16 @@ class MostLeastQuestion extends Component
         $isUseCategory = $this->selected_category->name !== 'Tanpa Kategori' ? true : false;
         $item_group_description = $this->getItemGroupDescription();
 
-        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings, $isUseCategory, $item_group_description, $this->description);
+        $categoryType = '';
+        if (str_contains($this->selected_category->name, 'AM')) {
+            $categoryType = 'AM';
+        } else if (str_contains($this->selected_category->name, 'PM')) {
+            $categoryType = 'PM';
+        } else {
+            $categoryType = '';
+        }
+
+        $newQuestion = new CreateMostLeast($this->questionType, $this->inputs, $settings, $isUseCategory, $item_group_description, $categoryType, $this->description);
         $this->questionServices->createMostLeastQuestion($newQuestion);
         $this->backToPreviousPage();
     }

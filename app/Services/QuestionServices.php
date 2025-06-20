@@ -675,6 +675,7 @@ class QuestionServices
             'choices' => $choices,
             'description' => $this->getDescription($formData),
             'type' => 'Most-Least',
+            'category_type' => $formData->categoryType,
             'settings' => $formData->settings,
             'is_use_category' => $formData->isUseCategory,
         ]);
@@ -836,6 +837,7 @@ class QuestionServices
             'level' => $question_query->level,
             'type' => $question_query->questionCategories->type->value ?? $question_query->type,
             'option_type' => $question_query->option_type,
+            'category_type' => $question_query->category_type,
             'description' => $question_query->description,
             'choices' => $question_query->choices,
             'attachment' => $question_query->attachment,
