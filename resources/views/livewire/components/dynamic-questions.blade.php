@@ -159,20 +159,70 @@
                             >
                                 <x-icon-check class="h-full w-full text-white" />
                             </div>
+                            @if ($choice->text !== null)
+                                <input
+                                    type="radio"
+                                    name="{{ $choice->id }}"
+                                    id="{{ $choice->id }}"
+                                    wire:model.live="multiple_choice"
+                                    value="{{ $choice->text }}"
+                                    class="hidden"
+                                    {{ ($this->multiple_choice == $choice->text) !== null ? 'checked' : '' }}
+                                />
+                                {{ $choice->text }}
+                            @endif
 
-                            <input
-                                type="radio"
-                                name="{{ $choice->id }}"
-                                id="{{ $choice->id }}"
-                                wire:model.live="multiple_choice"
-                                value="{{ $choice->text }}"
-                                class="hidden"
-                                {{ $this->multiple_choice == $choice->text ? 'checked' : '' }}
-                            />
-                            {{ $choice->text }}
+                            @if ($choice->image_url !== null)
+                                <input
+                                    type="radio"
+                                    name="{{ $choice->id }}"
+                                    id="{{ $choice->id }}"
+                                    wire:model.live="multiple_choice"
+                                    value="{{ $choice->image_url }}"
+                                    class="hidden"
+                                    {{ ($this->multiple_choice == $choice->image_url) !== null ? 'checked' : '' }}
+                                />
+                                <img
+                                    src="{{ $choice->image_url }}"
+                                    class="h-24 w-24 object-contain object-center"
+                                    alt="Image Options"
+                                />
+                            @endif
                         </label>
                     @endforeach
                 @endif
+            </div>
+        @endif
+
+        @if ($this->question->type === 'Pilihan Ganda Bacaan')
+            <div class="flex max-h-[500px] w-[60%] flex-col gap-4 overflow-y-auto">
+                <p class="font-semibold">Judul Bacaan: {{ $question->literature_title }}</p>
+                <p class="font-semibold">Bacaan: {!! $question->literature_content !!}</p>
+                {!! $this->question->description !!}
+
+                @foreach ($question->choices->items as $choice)
+                    <label
+                        for="{{ $choice->id }}"
+                        wire:key="{{ $choice->id }}"
+                        class="group flex w-full shrink-0 select-none items-center gap-x-[20px] rounded-lg border px-3 py-[10px] transition-all duration-100 has-[:checked]:bg-[#C7E7FF]"
+                    >
+                        <div
+                            class="grid h-5 min-h-5 w-5 min-w-5 place-items-center rounded border bg-white group-has-[:checked]:border-badge-blue group-has-[:checked]:bg-badge-blue"
+                        >
+                            <x-icon-check class="h-full w-full text-white" />
+                        </div>
+                        <input
+                            type="radio"
+                            name="{{ $choice->id }}"
+                            id="{{ $choice->id }}"
+                            wire:model.live="multiple_choice"
+                            value="{{ $choice->text }}"
+                            class="hidden"
+                            {{ ($this->multiple_choice == $choice->text) !== null ? 'checked' : '' }}
+                        />
+                        {{ $choice->text }}
+                    </label>
+                @endforeach
             </div>
         @endif
 

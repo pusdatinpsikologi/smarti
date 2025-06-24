@@ -363,7 +363,7 @@ class DynamicQuestions extends Component
             }
         }
 
-        if ($this->question->type === 'Pilihan Ganda') {
+        if ($this->question->type === 'Pilihan Ganda' || $this->question->type === 'Pilihan Ganda Bacaan') {
             if ($this->multiple_choice !== '') {
                 return true;
             }
