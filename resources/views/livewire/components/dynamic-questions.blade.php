@@ -124,7 +124,11 @@
 
                 @if ($this->question->attachment !== null)
                     <div class="m-auto">
-                        <img src="{{ $this->question->attachment }}" alt="Image Question" class="h-full w-48" />
+                        <img
+                            src="{{ $this->question->attachment }}"
+                            alt="Image Question"
+                            class="h-full w-48 rounded-lg"
+                        />
                     </div>
                 @endif
 
@@ -190,7 +194,7 @@
                                 />
                                 <img
                                     src="{{ $choice->image_url }}"
-                                    class="h-24 w-24 object-contain object-center"
+                                    class="h-24 w-24 rounded-lg object-contain object-center"
                                     alt="Image Options"
                                 />
                             @endif
