@@ -122,6 +122,12 @@
             <div class="flex w-[60%] flex-col gap-4 text-center">
                 {!! $this->question->description !!}
 
+                @if ($this->question->attachment !== null)
+                    <div class="m-auto">
+                        <img src="{{ $this->question->attachment }}" alt="Image Question" class="h-full w-48" />
+                    </div>
+                @endif
+
                 @if ($this->question->type === 'Essay')
                     @php
                         $ellipsis_count = substr_count($this->question->description, '...');
