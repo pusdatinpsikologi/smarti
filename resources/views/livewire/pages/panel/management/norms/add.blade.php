@@ -550,6 +550,21 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function mappingNormIndicator($selected_norm_indicator)
+    {
+        if ($selected_norm_indicator->id !== '') {
+            if ($this->selected_norm_indicator->id === 'age') {
+                return 'Usia';
+            }
+            if ($this->selected_norm_indicator->id === 'gender') {
+                return 'Jenis Kelamin';
+            }
+            if ($this->selected_norm_indicator->id === 'age-and-gender') {
+                return 'Usia dan Jenis Kelamin';
+            }
+        }
+    }
+
     public function save()
     {
         $new_norm = new AddNorm(
@@ -557,7 +572,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selected_norm_type->name,
             $this->selected_norm_type->id === 'norm-without-calibration'
                 ? 'norm-without-calibration'
-                : $this->selected_norm_indicator->id,
+                : $this->mappingNormIndicator($this->selected_norm_indicator),
             $this->number_of_question_in_norm,
             $this->list_of_norms,
             $this->selected_test_category->id,
@@ -716,7 +731,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 download="Norm Template"
                             >
                                 <x-icon-download class="h-4 w-4" />
-                                <span>{{ __('Unduh Templat') }}</span>
+                                <span>{{ __('Unduh Format') }}</span>
                             </a>
 
                             <fieldset class="flex w-full flex-col justify-between gap-x-5">

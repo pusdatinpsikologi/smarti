@@ -1111,7 +1111,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="w-full">
-            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Unggah Kover Foto') }}</p>
+            <p class="mb-[10px] text-[14px] font-semibold">{{ __('Unggah Sampul Foto') }}</p>
             <div>
                 <livewire:components.image-uploader :image="$image" :withPreview="true" />
             </div>

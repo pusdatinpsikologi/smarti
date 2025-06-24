@@ -554,7 +554,7 @@ new #[Layout('layouts.app')] class extends Component {
                         download="Staff Template"
                     >
                         <x-icon-download class="size-3.5" />
-                        <span>{{ __('Unduh Templat') }}</span>
+                        <span>{{ __('Unduh Format') }}</span>
                     </a>
                 </div>
             </div>

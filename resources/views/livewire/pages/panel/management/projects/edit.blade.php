@@ -1670,7 +1670,7 @@ new #[Layout('layouts.app')] class extends Component {
     </x-cards.project-group-card>
 
     <div>
-        <p class="mb-2 text-lg font-semibold">{{ __('Unggah Kover Foto') }}</p>
+        <p class="mb-2 text-lg font-semibold">{{ __('Unggah Sampul Foto') }}</p>
         <livewire:components.image-uploader
             :image="$image"
             :withPreview="true"
