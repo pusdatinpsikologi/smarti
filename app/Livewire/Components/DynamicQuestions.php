@@ -26,7 +26,7 @@ class DynamicQuestions extends Component
 
     public int $subtestOrder;
     public $likert_scale = null;
-    public $most_least = null;
+    public array $most_least = [];
     public string $essay = '';
     public array|null $multiple_essay = [];
     public $multiple_choice = '';
@@ -96,13 +96,13 @@ class DynamicQuestions extends Component
             }
         }
 
-        if ($this->question->type === 'Pilihan Ganda') {
+        if ($this->question->type === 'Pilihan Ganda' || $this->question->type === 'Pilihan Ganda Bacaan') {
             $this->multiple_choice = $this->question->choices->userAnswer ?? null;
             return $this->multiple_choice;
         }
 
         if ($this->question->type === 'Most-Least') {
-            $this->most_least = $this->question->choices->userAnswer ?? null;
+            $this->most_least = (array) $this->question->choices->userAnswer ?? [];
             return $this->most_least;
         }
 
@@ -148,7 +148,7 @@ class DynamicQuestions extends Component
             $this->reset('essay', 'multiple_essay');
         }
 
-        if ($this->question->type === 'Pilihan Ganda') {
+        if ($this->question->type === 'Pilihan Ganda' || $this->question->type === 'Pilihan Ganda Bacaan') {
             $this->reset('multiple_choice');
         }
 
@@ -181,7 +181,7 @@ class DynamicQuestions extends Component
             }
         }
 
-        if ($this->question->type === 'Pilihan Ganda') {
+        if ($this->question->type === 'Pilihan Ganda' || $this->question->type === 'Pilihan Ganda Bacaan') {
             $user_answer = $this->multiple_choice;
         }
 
@@ -258,6 +258,7 @@ class DynamicQuestions extends Component
     {
         $user_answer = $this->setUserAnswer();
         $this->currentQuestionId = $this->question->id;
+
         $updated_subtest = $this->dynamicTestService->answerQuestion(
             $this->testId,
             $this->subtestId,
@@ -370,7 +371,7 @@ class DynamicQuestions extends Component
         }
 
         if ($this->question->type === 'Most-Least') {
-            if ($this->most_least !== null) {
+            if (!empty($this->most_least)) {
                 return true;
             }
         }

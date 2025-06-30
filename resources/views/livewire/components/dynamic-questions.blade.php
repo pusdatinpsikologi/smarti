@@ -3,8 +3,8 @@
         @if ($this->question->type === 'Skala Likert' || $this->question->type === 'Most-Least')
             <div class="grid w-full grid-cols-2 gap-10">
                 <div class="my-auto flex-1">
-                    @if (count($this->question->choices->items) > 0)
-                        {!! $this->question->choices->items[0]->text !!}
+                    @if ($this->question->description === 'Tidak Tersedia' && $this->question->instruction_description !== '')
+                        {!! $this->question->instruction_description !!}
                     @else
                         {!! $this->question->description !!}
                     @endif
@@ -79,40 +79,50 @@
                 @endif
 
                 @if ($this->question->type === 'Most-Least')
-                    <div>
-                        @if ($this->question->instruction_description !== '')
-                            {!! $this->question->instruction_description !!}
-                        @endif
+                    <div class="space-y-5 p-5">
+                        <h6 class="w-full text-right text-sm">
+                            <span class="inline-block w-1/5 text-center">{{ $this->question->settings->most }}</span>
+                            <span class="inline-block w-1/5 text-center">{{ $this->question->settings->least }}</span>
+                        </h6>
 
-                        <div class="grid select-none grid-cols-2">
-                            <span class="text-center">{{ $this->question->settings->most }}</span>
-                            <span class="text-center">{{ $this->question->settings->least }}</span>
-                        </div>
+                        @foreach ($this->question->choices->items as $key => $choice)
+                            <li
+                                wire:key="choice-{{ $choice->id }}"
+                                class="grid select-none grid-cols-5 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
+                            >
+                                <div class="col-span-3 bg-white px-5 py-2.5">
+                                    {!! $choice->text !!}
+                                </div>
 
-                        <div
-                            class="grid h-10 select-none grid-cols-2 divide-x overflow-hidden rounded-xl border text-sm text-gray-800"
-                        >
-                            <div class="flex items-center justify-center bg-blue-100">
-                                <input
-                                    type="radio"
-                                    class="h-6 w-6 cursor-pointer"
-                                    id="most"
-                                    name="most_least[{{ $currentQuestionId }}]"
-                                    value="0"
-                                    wire:model.live="most_least"
-                                />
-                            </div>
-                            <div class="flex items-center justify-center bg-red-100">
-                                <input
-                                    type="radio"
-                                    class="h-6 w-6 cursor-pointer"
-                                    id="least"
-                                    name="most_least[{{ $currentQuestionId }}]"
-                                    value="1"
-                                    wire:model.live="most_least"
-                                />
-                            </div>
-                        </div>
+                                <label
+                                    for="most-{{ $choice->id }}"
+                                    class="col-span-1 grid cursor-pointer place-items-center bg-blue-100 has-[:disabled]:cursor-not-allowed"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="most_least.{{ $choice->id }}"
+                                        id="most-{{ $choice->id }}"
+                                        value="0"
+                                        wire:model.live="most_least.{{ $choice->item_code }}"
+                                        class="h-6 w-6 cursor-pointer"
+                                    />
+                                </label>
+
+                                <label
+                                    for="least-{{ $choice->id }}"
+                                    class="col-span-1 grid cursor-pointer place-items-center bg-red-100 has-[:disabled]:cursor-not-allowed"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="most_least.{{ $choice->id }}"
+                                        id="least-{{ $choice->id }}"
+                                        value="1"
+                                        wire:model.live="most_least.{{ $choice->item_code }}"
+                                        class="h-6 w-6 cursor-pointer"
+                                    />
+                                </label>
+                            </li>
+                        @endforeach
                     </div>
                 @endif
             </div>
