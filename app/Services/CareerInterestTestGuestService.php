@@ -18,7 +18,7 @@ class CareerInterestTestGuestService
      */
     public function __construct()
     {
-        $this->myTestForGuestServices = new MyTestForGuestService();
+        $this->myTestForGuestServices = new MyTestServices();
         $this->userServices = new UserService();
         $this->careerInterstnormsService = new CareerInterestNormsService();
     }
