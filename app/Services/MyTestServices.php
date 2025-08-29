@@ -491,7 +491,10 @@ class MyTestServices
         if ($purchased_test_query->participantTests->isNotEmpty()) {
             $filtered_subtest = array_values(
                 array_filter($purchased_test_query->participantTests->first()->pivot->subtests, function ($subtest) {
-                    return $subtest['totalScore'] > 0 && isset($subtest['category']);
+                    if (isset($subtest['category'])) {
+                        return $subtest['totalScore'] > 0 && isset($subtest['category']);
+                    }
+                    return $subtest['totalScore'] > 0;
                 })
             );
         }
@@ -499,7 +502,10 @@ class MyTestServices
         if ($filtered_user->isNotEmpty()) {
             $filtered_subtest = array_values(
                 array_filter($purchased_test_query->users->first()->pivot->subtests, function ($subtest) {
-                    return $subtest['totalScore'] > 0 && isset($subtest['category']);
+                    if (isset($subtest['category'])) {
+                        return $subtest['totalScore'] > 0 && isset($subtest['category']);
+                    }
+                    return $subtest['totalScore'] > 0;
                 })
             );
         }
@@ -514,7 +520,7 @@ class MyTestServices
                     'id' => $subtest['id'],
                     'name' => $subtest['name'],
                 ];
-            }, $subtest_with_category_participant);
+            }, empty($subtest_with_category_participant) ? $purchased_test_query->participantTests->first()?->pivot->subtests : $subtest_with_category_participant);
         }
 
         if ($filtered_user->isNotEmpty()) {
@@ -591,26 +597,26 @@ class MyTestServices
             ),
             'list_of_subtest' => $list_of_subtest,
             'subtests' => array_map(
-                function ($subtest) {
+                function ($subtest) use ($purchased_test_query) {
                     $subtest_metadata = (object) [
                         'id' => $subtest['id'],
                         'order' => $subtest['order'],
                         'name' => $subtest['name'],
                         'total_score' => $subtest['totalScore'],
-                        'category' => $subtest['category']
+                        'category' => isset($subtest['category']) ? $subtest['category'] : null,
                     ];
 
                     if (isset($subtest['std_error'])) {
                         $subtest_metadata->std_error = $subtest['std_error'];
                     }
 
-                    if (str_contains($subtest['measuring_instrument'], 'IQ')) {
+                    if (str_contains($subtest['measuring_instrument'], 'IQ') || str_contains($purchased_test_query->name, 'IQ')) {
                         $subtest_metadata->low_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->low_interpretation;
                         $subtest_metadata->high_interpretation = $this->getIntelligenceInterpretation($subtest['measuring_instrument'])?->high_interpretation;
                     }
 
                     if (!str_contains($subtest['measuring_instrument'], 'Minat') && !str_contains($subtest['measuring_instrument'], 'IQ')) {
-                        $subtest_metadata->interpretation = $subtest['interpretation'];
+                        $subtest_metadata->interpretation = isset($subtest['interpretation']) ? $subtest['interpretation'] : null;
                     }
 
                     return $subtest_metadata;

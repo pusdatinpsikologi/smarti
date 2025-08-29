@@ -523,32 +523,6 @@ new #[Layout('layouts.app')] class extends Component {
                     </p>
                 </div>
             @endif
-
-            @if ($this->test->total_valid_subtest > 0)
-                <div class="flex w-full flex-col gap-y-4">
-                    <div class="rounded-xl border border-soft-grey bg-white">
-                        <ul class="space-y-2 rounded-xl">
-                            @foreach ($this->subtest as $item)
-                                <li
-                                    class="flex justify-between px-4 py-2 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
-                                >
-                                    <div class="flex gap-2">
-                                        <div class="my-auto rounded-full bg-teal-100 p-[5px]">
-                                            <x-icon-check class="h-4 w-4 text-teal-800" />
-                                        </div>
-                                        <div class="my-auto">
-                                            <span>{{ $item->name }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="my-auto">
-                                        <span class="text-xl font-semibold">{{ $item->total_score }}</span>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
         @endif
 
         @if (str_contains($this->test->category_name, 'Minat') || str_contains($this->test->category_name, 'Karir') || str_contains($this->test->category_name, 'Bakat'))
@@ -631,7 +605,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex gap-3 text-xl font-semibold">
                                 <span>{{ $item->total_score }}</span>
                                 <x-badge
-                                    name="{{$item->category === '' ? 'Tidak ada kategori':$item->category}}"
+                                    name="{{$item->category === null ? 'Tidak ada kategori':$item->category}}"
                                     class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
                                 />
                             </div>
