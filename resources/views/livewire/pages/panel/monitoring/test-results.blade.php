@@ -522,6 +522,58 @@ new #[Layout('layouts.app')] class extends Component {
                         {{ __('Maaf, usia peserta tidak masuk pada kriteria tes sehingga tes tidak dapat dikalkulasikan penilaiannya') }}
                     </p>
                 </div>
+            @else
+                <div class="flex w-full flex-col gap-y-4">
+                    <div class="rounded-xl border border-soft-grey bg-white">
+                        @foreach ($this->subtest as $item)
+                            <div
+                                class="grid grid-cols-[75%_35%] gap-x-2 px-4 py-3 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
+                            >
+                                <div class="flex gap-2">
+                                    <div class="my-auto rounded-full bg-teal-100 p-[5px]">
+                                        <x-icon-check class="h-4 w-4 text-teal-800" />
+                                    </div>
+                                    <p class="my-auto text-base font-medium text-black-ui">
+                                        {{ $item->name }}
+                                    </p>
+                                </div>
+
+                                @if (is_array($item->total_score))
+                                    <div class="flex flex-col">
+                                        <div class="flex gap-2">
+                                            <span class="font-semibold">Hap:</span>
+                                            <span class="text-xl font-semibold">
+                                                {{ $item->total_score['happiness'] }}
+                                            </span>
+                                            <x-badge
+                                                name="{{$item->category['happiness']=== ''? 'Tidak ada kategori':$item->category['happiness']}}"
+                                                class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
+                                            />
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <span class="font-semibold">Lon:</span>
+                                            <span class="text-xl font-semibold">
+                                                {{ $item->total_score['loneliness'] }}
+                                            </span>
+                                            <x-badge
+                                                name="{{$item->category['loneliness'] === '' ? 'Tidak ada kategori' : $item->category['loneliness']}}"
+                                                class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
+                                            />
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="flex gap-3 text-xl font-semibold">
+                                        <span>{{ $item->total_score }}</span>
+                                        <x-badge
+                                            name="{{$item->category === null ? 'Tidak ada kategori':$item->category}}"
+                                            class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
+                                        />
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             @endif
         @endif
 
@@ -562,58 +614,6 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
             </div>
         @endif
-
-        <div class="flex w-full flex-col gap-y-4">
-            <div class="rounded-xl border border-soft-grey bg-white">
-                @foreach ($this->subtest as $item)
-                    <div
-                        class="grid grid-cols-[75%_35%] gap-x-2 px-4 py-3 text-sm font-medium last:rounded-bl-xl last:rounded-br-xl even:bg-medium-gray"
-                    >
-                        <div class="flex gap-2">
-                            <div class="my-auto rounded-full bg-teal-100 p-[5px]">
-                                <x-icon-check class="h-4 w-4 text-teal-800" />
-                            </div>
-                            <p class="my-auto text-base font-medium text-black-ui">
-                                {{ $item->name }}
-                            </p>
-                        </div>
-
-                        @if (is_array($item->total_score))
-                            <div class="flex flex-col">
-                                <div class="flex gap-2">
-                                    <span class="font-semibold">Hap:</span>
-                                    <span class="text-xl font-semibold">
-                                        {{ $item->total_score['happiness'] }}
-                                    </span>
-                                    <x-badge
-                                        name="{{$item->category['happiness']=== ''? 'Tidak ada kategori':$item->category['happiness']}}"
-                                        class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
-                                    />
-                                </div>
-                                <div class="flex gap-2">
-                                    <span class="font-semibold">Lon:</span>
-                                    <span class="text-xl font-semibold">
-                                        {{ $item->total_score['loneliness'] }}
-                                    </span>
-                                    <x-badge
-                                        name="{{$item->category['loneliness'] === '' ? 'Tidak ada kategori' : $item->category['loneliness']}}"
-                                        class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
-                                    />
-                                </div>
-                            </div>
-                        @else
-                            <div class="flex gap-3 text-xl font-semibold">
-                                <span>{{ $item->total_score }}</span>
-                                <x-badge
-                                    name="{{$item->category === null ? 'Tidak ada kategori':$item->category}}"
-                                    class="border-badge-outline-blue bg-[#DBEAFE] px-3 py-1 font-inter text-xs font-medium text-blue-ui"
-                                />
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
     </div>
 
     @if (str_contains($this->test->category_name, 'IQ') || str_contains($this->test->category_name, 'Intelligence') || str_contains($this->test->category_name, 'Intelegensi'))
