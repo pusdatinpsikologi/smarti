@@ -153,8 +153,8 @@ class Dashboard
 
     public function getLatestDigitalPsychotest()
     {
-        $companyId = Auth::user()->companies->id;
-        $user_id = Auth::user()->id;
+        $companyId = Auth::user()?->companies?->id;
+        $user_id = Auth::user()?->id;
 
         $digital_psychotest_query = PurchasedTest::with('users.companies')->whereHas('users.companies', function ($query) use ($companyId, $user_id) {
             $query->where('company_id', $companyId)->where('user_id', $user_id);
