@@ -96,8 +96,8 @@ class Dashboard
 
     public function getLatestVoucher()
     {
-        $companyId = Auth::user()->companies->id;
-        $user_id = Auth::user()->id;
+        $companyId = Auth::user()?->companies?->id;
+        $user_id = Auth::user()?->id;
 
         $purchased_test_in_company = PurchasedTest::with('users.companies')
             ->whereHas('users.companies', function ($query) use ($companyId) {
