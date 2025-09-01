@@ -785,10 +785,10 @@ class TestPaymentService
 
     public function getLatestCompanyPurchasedTest()
     {
-        $company_id = Auth::user()->company_id;
-        $user_name = Auth::user()->name;
-        $user_id = Auth::user()->id;
-        $company_name = Auth::user()->companies->name;
+        $company_id = Auth::user()?->company_id;
+        $user_name = Auth::user()?->name;
+        $user_id = Auth::user()?->id;
+        $company_name = Auth::user()?->companies->name;
 
         $purchased_test_query = PurchasedTest::with([
             'scheduledTests.users',
