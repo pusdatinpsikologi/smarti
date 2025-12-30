@@ -1,0 +1,53 @@
+services:
+  app:
+    image: smarti-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smarti_app
+    restart: unless-stopped
+    working_dir: /var/www/smarti
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Jakarta
+    volumes:
+      - ./.env:/var/www/smarti/.env:ro
+      - smarti_storage:/var/www/smarti/storage
+      - smarti_build:/var/www/smarti/public/build
+    networks:
+      - proxy-net
+
+  web:
+    image: nginx:alpine
+    container_name: smarti_web
+    restart: unless-stopped
+    depends_on:
+      - app
+    volumes:
+      - .:/var/www/smarti
+      - smarti_storage:/var/www/smarti/storage
+      - smarti_build:/var/www/smarti/public/build
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - proxy-net
+  db:
+    image: postgres:17-alpine
+    container_name: smarti_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - proxy-net
+
+networks:
+  proxy-net:
+    external: true
+    name: nginx-proxy-manager_proxy-net
+
+volumes:
+  db_data:
+  smarti_storage:
+  smarti_build:
