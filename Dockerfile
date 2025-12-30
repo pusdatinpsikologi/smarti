@@ -17,6 +17,7 @@ WORKDIR /var/www/smarti
 COPY . .
 
 RUN composer install --no-dev --prefer-dist --optimize-autoloader
+RUN php artisan livewire:publish --assets
 RUN npm ci && npm run build && rm -rf node_modules
 
 RUN mkdir -p bootstrap/cache \
