@@ -1,43 +1,47 @@
 services:
   app:
-    image: smarti-app
+    image: smarti-app:latest
     build:
       context: .
       dockerfile: Dockerfile
+      target: php
+      no_cache: true
     container_name: smarti_app
     restart: unless-stopped
     working_dir: /var/www/smarti
     env_file:
       - .env
     environment:
-      - TZ=Asia/Jakarta
+      TZ: Asia/Jakarta
     volumes:
-      - ./.env:/var/www/smarti/.env:ro
-      - smarti_code:/var/www/smarti
       - smarti_storage:/var/www/smarti/storage
-      - smarti_build:/var/www/smarti/public/build
     networks:
       - proxy-net
 
   web:
-    image: nginx:alpine
+    image: smarti-web:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+      no_cache: true
     container_name: smarti_web
     restart: unless-stopped
     depends_on:
       - app
     volumes:
-      - smarti_code:/var/www/smarti:ro
-      - smarti_storage:/var/www/smarti/storage
-      - smarti_build:/var/www/smarti/public/build
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
       - proxy-net
+
   db:
     image: postgres:17-alpine
     container_name: smarti_db
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      TZ: Asia/Jakarta
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -51,5 +55,3 @@ networks:
 volumes:
   db_data:
   smarti_storage:
-  smarti_build:
-  smarti_code:
