@@ -22,6 +22,7 @@ class TestService
             ->when($query_params, function ($query) use ($query_params) {
                 $query->whereLike('name', '%' . $query_params . '%');
             })
+            ->where('status', 'activated')
             ->orderBy('created_at', 'desc')
             ->paginate($offset, ['*'], 'page', 1);
 

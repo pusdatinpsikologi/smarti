@@ -525,5 +525,6 @@
     "Test not done": "Tes tidak dikerjakan",
     "Test already done": "Tes sudah dilakukan",
     "See Report": "Lihat Laporan",
-    "Search Invoice Number": "Cari Nomor Tagihan"
+    "Search Invoice Number": "Cari Nomor Tagihan",
+    "Delete Project will delete all published tests and tests that have been done by participants. Are you sure you want to delete this project?": "Hapus Proyek akan menghapus seluruh tes yang sudah dipublikasi dan yang sudah dikerjakan oleh peserta. Apakah Anda yakin ingin menghapus Proyek ini?"
 }

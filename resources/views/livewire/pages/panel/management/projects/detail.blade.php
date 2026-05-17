@@ -154,22 +154,17 @@ new #[Layout('layouts.app')] class extends Component {
 };
 ?>
 
-<div
-    class="flex h-screen w-full flex-col overflow-y-auto pb-10 pl-8 pr-[38px] pt-10"
-    x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }"
->
+<div class="flex h-screen w-full flex-col overflow-y-auto pb-10 pl-8 pr-[38px] pt-10"
+    x-data="{ isTestDropdownOpen: false, isWarningDropdownOpen: true }">
     <x-toast-error />
 
     <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
     <p class="mt-[10px] font-quicksand text-3xl font-bold">{{ $this->project_name }}</p>
 
     <div class="mt-[26px] flex w-full gap-x-[30px]">
-        <div
-            class="h-[200px] w-[316px] overflow-hidden rounded-lg bg-cover bg-center"
-            style="
+        <div class="h-[200px] w-[316px] overflow-hidden rounded-lg bg-cover bg-center" style="
                 background-image: url('{{ $this->project->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
-            "
-        ></div>
+            "></div>
 
         <div class="flex-1">
             <div class="flex items-center gap-x-4">
@@ -201,22 +196,18 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         @if ($this->project->permission === 'edit-project')
-            <div class="flex w-fit flex-col items-center justify-center gap-y-4">
-                <button
-                    wire:click="showModalDelete"
-                    class="transition-300 flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red hover:bg-red-200"
-                >
-                    <x-icon-trash-2 class="text-tertiary-red" />
-                    {{ __('Hapus Proyek') }}
-                </button>
-                <button
-                    wire:click="goToEditPage"
-                    class="transition-300 flex w-full items-center justify-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200"
-                >
-                    <x-icon-pencil-line class="h-5 w-5 text-blue-ui" />
-                    {{ __('Ubah Proyek') }}
-                </button>
-            </div>
+        <div class="flex w-fit flex-col items-center justify-center gap-y-4">
+            <button wire:click="showModalDelete"
+                class="transition-300 flex items-center justify-center gap-x-[10px] rounded-lg border border-tertiary-red bg-transparent px-3 py-3 text-[15px] font-medium text-tertiary-red hover:bg-red-200">
+                <x-icon-trash-2 class="text-tertiary-red" />
+                {{ __('Hapus Proyek') }}
+            </button>
+            <button wire:click="goToEditPage"
+                class="transition-300 flex w-full items-center justify-center gap-x-[10px] rounded-lg border border-blue-ui bg-transparent px-3 py-3 text-[15px] font-medium text-blue-ui hover:bg-blue-200">
+                <x-icon-pencil-line class="h-5 w-5 text-blue-ui" />
+                {{ __('Ubah Proyek') }}
+            </button>
+        </div>
         @endif
     </div>
     <div class="mt-[30px] w-full">
@@ -267,42 +258,41 @@ new #[Layout('layouts.app')] class extends Component {
 
         <x-tables.table-body>
             @foreach ($this->project->list_of_scheduled_test as $scheduled_test)
-                <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
-                    <td class="px-4 py-4">{{ $scheduled_test->code }}</td>
-                    <td class="px-4 py-2">{{ $scheduled_test->title }}</td>
-                    <td class="px-4 py-2">@currency($scheduled_test->price)</td>
-                    <td class="px-4 py-2">{{ $scheduled_test->shift }}</td>
+            <tr class="border-b bg-[#F7FBFF] text-[#1F2937] even:bg-white">
+                <td class="px-4 py-4">{{ $scheduled_test->code }}</td>
+                <td class="px-4 py-2">{{ $scheduled_test->title }}</td>
+                <td class="px-4 py-2">@currency($scheduled_test->price)</td>
+                <td class="px-4 py-2">{{ $scheduled_test->shift }}</td>
 
-                    <td class="px-4 py-2">
-                        {{ $this->getScheduledTest($scheduled_test->start_time, $scheduled_test->start_time, $scheduled_test->end_time) }}
-                    </td>
-                    <td
-                        @class([
-                            'px-4 py-2 font-semibold',
-                            'text-tertiary-green' => $scheduled_test->status === 'activated',
-                            'text-tertiary-red' => $scheduled_test->status === 'deactivated',
-                        ])
+                <td class="px-4 py-2">
+                    {{ $this->getScheduledTest($scheduled_test->start_time, $scheduled_test->start_time,
+                    $scheduled_test->end_time) }}
+                </td>
+                <td @class([ 'px-4 py-2 font-semibold' , 'text-tertiary-green'=> $scheduled_test->status ===
+                    'activated',
+                    'text-tertiary-red' => $scheduled_test->status === 'deactivated',
+                    ])
                     >
-                        {{ $scheduled_test->status === 'activated' ? __('Aktif') : __('Tidak Aktif') }}
-                    </td>
-                </tr>
+                    {{ $scheduled_test->status === 'activated' ? __('Aktif') : __('Tidak Aktif') }}
+                </td>
+            </tr>
             @endforeach
         </x-tables.table-body>
     </table>
 
     @if ($this->isDeleteModalOpen)
-        <livewire:components.delete-modal :title="'Proyek'" :message="$project_name" />
+    <livewire:components.delete-modal :title="'Proyek'" :message="$project_name" :isproject=true />
     @endif
 
     <livewire:components.chat-drawer />
 </div>
 
 @script
-    <script>
-        Livewire.on('delete project success', () => {
+<script>
+    Livewire.on('delete project success', () => {
             setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 3000);
         });
-    </script>
+</script>
 @endscript

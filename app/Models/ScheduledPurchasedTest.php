@@ -9,7 +9,7 @@ use Parables\Cuid\GeneratesCuid;
 
 class ScheduledPurchasedTest extends Pivot
 {
-    use HasFactory, GeneratesCuid, SoftDeletes;
+    use HasFactory, GeneratesCuid;
 
     public static function cuidColumn(): string
     {

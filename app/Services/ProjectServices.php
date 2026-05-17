@@ -427,26 +427,34 @@ class ProjectServices
         $test_packages = TestPackage::where('app_id', $formdata->test_package_id)->first();
 
         if ($formdata->target_type === 'single') {
-            $company = Company::whereCuid($formdata->company_target[0]->id);
-            $company_pic_name = $company->pluck('pic_name')->first();
+            $company_ids = [];
+            $company_administrators = [];
 
-            $company_administrator = User::query()
-                ->where('company_id', $company->pluck('id')->first())
-                ->whereLike('name', '%' . $company_pic_name . '%')->first();
+            foreach ($formdata->company_target as $company_target) {
+                $company = Company::whereCuid($company_target->id);
+                $company_pic_name = $company->pluck('pic_name')->first();
 
-            if ($company_administrator !== null) {
-                $company->update(['phone_number' => $formdata->company_target[0]->phone_number]);
-                $company_administrator->update(['phone_number' => $formdata->company_target[0]->phone_number]);
+                $company_administrator = User::query()
+                    ->where('company_id', $company->pluck('id')->first())
+                    ->whereLike('name', '%' . $company_pic_name . '%')->first();
+
+                if ($company_administrator !== null) {
+                    $company->update(['phone_number' => $company_target->phone_number]);
+                    $company_administrator->update(['phone_number' => $company_target->phone_number]);
+
+                    $company_ids[] = $company->pluck('id')->first();
+                    $company_administrators[] = $company_administrator->id;
+                }
             }
 
-            $project_user_assignment->companies()->sync([$company->pluck('id')->first()]);
+            $project_user_assignment->companies()->sync($company_ids);
 
             foreach ($scheduled_tests as $scheduled_test) {
-                $scheduled_test->users()->sync($company_administrator->id);
+                $scheduled_test->users()->sync($company_administrators);
             }
 
             if ($formdata->isTestPackage) {
-                $test_packages->users()->sync($company_administrator->id);
+                $test_packages->users()->sync($company_administrators);
             }
         }
 
@@ -533,7 +541,7 @@ class ProjectServices
     public function deleteProjectById(string $project_id)
     {
         $deleted_project = Project::whereCuid($project_id)->first();
-        $scheduled_tests = ScheduledTest::with(['projects', 'users', 'tests'])
+        $scheduled_tests = ScheduledTest::with(['projects', 'users', 'tests', 'purchasedTests'])
             ->whereHas('projects', function ($query) use ($deleted_project) {
                 $query->where('project_id', $deleted_project->id);
             })
@@ -544,14 +552,15 @@ class ProjectServices
             $scheduled_test->tests()->detach();
             $scheduled_test->users()->detach();
             $scheduled_test->projects()->detach();
-            $scheduled_test->forceDelete();
-            $scheduled_test->testPackages()->forceDelete();
+            $scheduled_test->testPackages()->detach();
+            $scheduled_test->purchasedTests()->delete();
+            $scheduled_test->purchasedTests()->detach();
+            $scheduled_test->delete();
         }
 
         $deleted_project->companies()->detach();
         $deleted_project->users()->detach();
         $deleted_project->delete();
-
         return $deleted_project;
     }
 }

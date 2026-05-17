@@ -8,6 +8,7 @@ class DeleteModal extends Component
 {
     public $title;
     public $message;
+    public ?string $isproject = null;
     public $data;
 
     function delete($close)
