@@ -10,6 +10,7 @@ use App\Services\TestService;
 use App\Services\DateService;
 use App\DTO\Projects\CreateProject;
 use App\Services\ProjectServices;
+use Carbon\Carbon;
 
 new #[Layout('layouts.app')] class extends Component {
     private $companyService;
@@ -799,10 +800,16 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        $startime = new DateTime($this->selected_start_time);
-        $endtime = new DateTime($this->selected_end_time);
-        $interval = $startime->diff($endtime);
-        $total_duration_in_minutes = $interval->h * 60 + $interval->i;
+        $now = Carbon::now('Asia/Jakarta');
+        $startTime = Carbon::createFromFormat('Y-m-d H:i', $this->test_date . ' ' . $this->selected_start_time, 'Asia/Jakarta');
+        $endTime   = Carbon::createFromFormat('Y-m-d H:i', $this->test_date . ' ' . $this->selected_end_time, 'Asia/Jakarta');
+
+        $total_duration_in_minutes = $startTime->diffInMinutes($endTime);
+
+        if ($startTime->lte($now) ){
+            $this->dispatch('show-toast-error', title: 'Waktu Mulai', description: 'Anda membuat jadwal tes tidak sesuai, Tes hanya bisa dibeli oleh user H- 30 menit sebelum jadwal tes');
+            return;
+        }
 
         $formatted_test_price = str_replace(',', '', $this->test_price);
 
@@ -971,64 +978,46 @@ new #[Layout('layouts.app')] class extends Component {
 
     <div class="flex w-full flex-col gap-2">
         <x-forms.input-label for="project_name" :value="__('Nama Proyek')" class="font-semibold" />
-        <input
-            type="text"
-            name="project_name"
-            id="project_name"
-            wire:model.live="project_name"
-            autocomplete="off"
-            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0"
-        />
+        <input type="text" name="project_name" id="project_name" wire:model.live="project_name" autocomplete="off"
+            class="w-full border-b-[1px] border-l-0 border-r-0 border-t-0 border-[#E4E4E4] bg-transparent p-0 text-[30px] font-bold text-blue-ui outline-0 focus:outline-0 focus:ring-0" />
         <span class="space-y-1 text-sm text-red-600 dark:text-red-400">
             @error('project_name')
-                {{ $message }}
+            {{ $message }}
             @enderror
         </span>
     </div>
 
     <div class="flex flex-col gap-2">
-        <x-cards.project-group-card
-            title="{{ __('Target') }}"
-            description="{{ __('Masukkan detil perusahaan atau klien untuk proyek ini') }}"
-        >
+        <x-cards.project-group-card title="{{ __('Target') }}"
+            description="{{ __('Masukkan detil perusahaan atau klien untuk proyek ini') }}">
             <div class="flex flex-col gap-[15px]" id="target-company">
                 <div class="grid grid-cols-12 gap-5">
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
                         <p class="text-sm font-semibold">{{ __('Perusahaan') }}</p>
-                        <livewire:components.selectbox
-                            :data_source="$list_of_company"
-                            :selected_option="$selected_company->name"
-                        />
+                        <livewire:components.selectbox :data_source="$list_of_company"
+                            :selected_option="$selected_company->name" />
                     </div>
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
                         <p class="text-sm font-semibold">PIC</p>
-                        <livewire:components.selectbox
-                            :data_source="$list_of_pic_name"
+                        <livewire:components.selectbox :data_source="$list_of_pic_name"
                             :selected_option="$selected_pic_name->name"
-                            disabled="{{ $selected_company->id === '' || $selected_company->name === 'Semua Klien' ? 'disabled' : '' }}"
-                        />
+                            disabled="{{ $selected_company->id === '' || $selected_company->name === 'Semua Klien' ? 'disabled' : '' }}" />
                     </div>
                     <div class="col-span-4" x-data="{ isDropdownOpen: false }">
                         <p class="text-sm font-semibold">{{ __('Nomor Kontak') }}</p>
                         <div class="flex w-full">
                             <div x-data="{ isSelectBoxOpen: false }">
-                                <div
-                                    x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
-                                    class="{{ $selected_pic_name->id === '' ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border px-4 text-[15px] font-medium text-secondary-gray"
-                                >
+                                <div x-on:click="isSelectBoxOpen = !isSelectBoxOpen"
+                                    class="{{ $selected_pic_name->id === '' ? 'pointer-events-none bg-medium-gray' : 'cursor-pointer bg-white' }} relative z-10 flex h-[48px] items-center justify-between gap-2 rounded-l-lg border px-4 text-[15px] font-medium text-secondary-gray">
                                     <p>{{ $selected_country_code->name }}</p>
 
-                                    <ul
-                                        class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
-                                        x-show="isSelectBoxOpen"
-                                    >
+                                    <ul class="medium-scrollbar min-h-f it absolute left-0 top-[45px] z-40 flex max-h-[250px] w-full flex-col gap-y-2 overflow-y-auto rounded-lg border bg-white px-2 py-2"
+                                        x-show="isSelectBoxOpen">
                                         @foreach ($list_of_country_code as $item)
-                                            <li
-                                                class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
-                                                wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')"
-                                            >
-                                                {{ $item->name }}
-                                            </li>
+                                        <li class="transition-300 w-full cursor-pointer rounded-lg px-3 py-1 hover:bg-medium-gray"
+                                            wire:click="setOption('{{ $item->name }}', '{{ $item->id }}', '{{ $item->type }}')">
+                                            {{ $item->name }}
+                                        </li>
                                         @endforeach
                                     </ul>
                                     <x-icon-chevrons-up-down class="h-4 w-4" />
@@ -1036,21 +1025,18 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="flex gap-4">
-                                <input
-                                    type="text"
-                                    name="phone"
-                                    id="phone"
-                                    wire:model="pic_phone_number"
-                                    autocomplete="off"
-                                    value="{{ $pic_phone_number }}"
-                                    onkeypress="return /[0-9]/i.test(event.key)"
-                                    {{ $selected_pic_name->id === '' ? 'disabled' : '' }}
-                                    class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-sm text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200 focus:outline-none focus:ring-0"
+                                <input type="text" name="phone" id="phone" wire:model="pic_phone_number"
+                                    autocomplete="off" value="{{ $pic_phone_number }}"
+                                    onkeypress="return /[0-9]/i.test(event.key)" {{ $selected_pic_name->id === '' ?
+                                'disabled' : '' }}
+                                class="{{ $selected_pic_name->id === '' ? 'bg-medium-gray' : 'bg-white' }} h-12 w-full
+                                select-none rounded-r-lg border border-l-[0px] border-gray-200 px-4 py-2.5 text-sm
+                                text-gray-500 shadow-text-input outline-none ring-0 focus:border-gray-200
+                                focus:outline-none focus:ring-0"
                                 />
                                 <div class="my-auto" wire:click="addTargetCompany">
                                     <x-icon-plus
-                                        class="{{ $this->selected_company->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-8 w-8 text-[#14B8A6]"
-                                    />
+                                        class="{{ $this->selected_company->id === '' ? 'cursor-not-allowed' : 'cursor-pointer' }} h-8 w-8 text-[#14B8A6]" />
                                 </div>
                             </div>
                         </div>
@@ -1058,38 +1044,36 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @if (! empty($this->target_company))
-                    @foreach ($this->target_company as $index => $company)
-                        <div class="grid grid-cols-12 gap-5 text-sm">
-                            <div class="col-span-4">
-                                <p class="text pl-4">{{ $company->name }}</p>
-                                <hr class="my-3 border-light-blue" />
-                            </div>
-                            <div class="col-span-4">
-                                <p class="pl-4">{{ $company->pic_name }}</p>
-                                <hr class="my-3 border-light-blue" />
-                            </div>
-                            <div class="col-span-3">
-                                <p class="pl-4">{{ $company->phone_number }}</p>
-                                <hr class="my-3 border-light-blue" />
-                            </div>
-                            <div class="pl-7" wire:click="deleteCompany({{ $index }})">
-                                <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
-                            </div>
-                        </div>
-                    @endforeach
+                @foreach ($this->target_company as $index => $company)
+                <div class="grid grid-cols-12 gap-5 text-sm">
+                    <div class="col-span-4">
+                        <p class="text pl-4">{{ $company->name }}</p>
+                        <hr class="my-3 border-light-blue" />
+                    </div>
+                    <div class="col-span-4">
+                        <p class="pl-4">{{ $company->pic_name }}</p>
+                        <hr class="my-3 border-light-blue" />
+                    </div>
+                    <div class="col-span-3">
+                        <p class="pl-4">{{ $company->phone_number }}</p>
+                        <hr class="my-3 border-light-blue" />
+                    </div>
+                    <div class="pl-7" wire:click="deleteCompany({{ $index }})">
+                        <x-icon-trash-2 class="h-6 w-6 cursor-pointer text-solid-red" />
+                    </div>
+                </div>
+                @endforeach
                 @endif
             </div>
         </x-cards.project-group-card>
 
         @if ($this->showCompanyValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Target</p>
+        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Target</p>
         @endif
     </div>
 
-    <x-cards.project-group-card
-        title="{{ __('Staff Bertugas') }}"
-        description="{{ __('Pilih staff yang akan bertugas pada proyek ini') }}"
-    >
+    <x-cards.project-group-card title="{{ __('Staff Bertugas') }}"
+        description="{{ __('Pilih staff yang akan bertugas pada proyek ini') }}">
         <div class="grid grid-cols-12 gap-5 font-semibold">
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
                 <p class="text-sm">{{ __('Peran') }}</p>
@@ -1097,28 +1081,21 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
             <div class="col-span-3" x-data="{ isDropdownOpen: false }">
                 <p class="text-sm">{{ __('Akses') }}</p>
-                <livewire:components.selectbox
-                    :data_source="$list_of_access"
-                    :selected_option="$selected_access->name"
-                />
+                <livewire:components.selectbox :data_source="$list_of_access"
+                    :selected_option="$selected_access->name" />
             </div>
 
             <div class="col-span-6" x-data="{ isDropdownOpen: false }">
                 <p class="text-sm">{{ __('Nama') }}</p>
                 <div class="flex flex-1 gap-4">
                     <div class="w-full">
-                        <livewire:components.selectbox
-                            :data_source="$list_of_staff_UI"
-                            :selected_option="$selected_staff_UI->name"
-                        />
+                        <livewire:components.selectbox :data_source="$list_of_staff_UI"
+                            :selected_option="$selected_staff_UI->name" />
                     </div>
 
-                    <x-buttons.primary-button
-                        wire:click="addStaff"
-                        type="button"
+                    <x-buttons.primary-button wire:click="addStaff" type="button"
                         :disabled="$this->selected_role->id === '' || $this->selected_access->id === '' || $this->selected_staff_UI->id === '' ? true : false"
-                        class="transition-300 flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
-                    >
+                        class="transition-300 flex shrink-0 items-center gap-x-2 rounded-lg border border-blue-ui bg-[#E9F5FF] px-3 py-2 text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200">
                         <x-icon-plus class="h-6 w-6" />
 
                         {{ __('Tambah Staff') }}
@@ -1135,24 +1112,20 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_project_manager))
-                        @foreach ($this->list_of_project_manager as $index => $project_manager)
-                            <div wire:key="{{ $index }}" class="flex justify-between">
-                                <div class="flex gap-2">
-                                    <x-icon-user class="my-auto h-4 w-4" />
-                                    <p class="my-auto text-sm font-medium">{{ $project_manager->name }}</p>
-                                    <x-badge
-                                        name="{{ $project_manager->access }}"
-                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
-                                    />
-                                </div>
-                                @if (! $project_manager->is_default)
-                                    <x-icon-minus-circle
-                                        class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                        wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')"
-                                    />
-                                @endif
-                            </div>
-                        @endforeach
+                    @foreach ($this->list_of_project_manager as $index => $project_manager)
+                    <div wire:key="{{ $index }}" class="flex justify-between">
+                        <div class="flex gap-2">
+                            <x-icon-user class="my-auto h-4 w-4" />
+                            <p class="my-auto text-sm font-medium">{{ $project_manager->name }}</p>
+                            <x-badge name="{{ $project_manager->access }}"
+                                class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white" />
+                        </div>
+                        @if (! $project_manager->is_default)
+                        <x-icon-minus-circle class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                            wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $project_manager->name }}', 'Manager Proyek')" />
+                        @endif
+                    </div>
+                    @endforeach
                     @endif
                 </div>
                 <div class="flex flex-col gap-4">
@@ -1161,23 +1134,19 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_psychology_user))
-                        @foreach ($this->list_of_psychology_user as $index => $psychology_user)
-                            <div wire:key="{{ $index }}" class="flex justify-between">
-                                <div class="flex gap-2">
-                                    <x-icon-user class="my-auto h-4 w-4" />
-                                    <p class="my-auto text-sm font-medium">{{ $psychology_user->name }}</p>
-                                    <x-badge
-                                        name="{{ $psychology_user->access }}"
-                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
-                                    />
-                                </div>
+                    @foreach ($this->list_of_psychology_user as $index => $psychology_user)
+                    <div wire:key="{{ $index }}" class="flex justify-between">
+                        <div class="flex gap-2">
+                            <x-icon-user class="my-auto h-4 w-4" />
+                            <p class="my-auto text-sm font-medium">{{ $psychology_user->name }}</p>
+                            <x-badge name="{{ $psychology_user->access }}"
+                                class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white" />
+                        </div>
 
-                                <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $psychology_user->name }}', 'Psikolog')"
-                                />
-                            </div>
-                        @endforeach
+                        <x-icon-minus-circle class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                            wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $psychology_user->name }}', 'Psikolog')" />
+                    </div>
+                    @endforeach
                     @endif
                 </div>
             </div>
@@ -1188,22 +1157,18 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_supervisor))
-                        @foreach ($this->list_of_supervisor as $index => $supervisor)
-                            <div wire:key="{{ $index }}" class="flex justify-between">
-                                <div class="flex gap-2">
-                                    <x-icon-user class="my-auto h-4 w-4" />
-                                    <p class="my-auto text-sm font-medium">{{ $supervisor->name }}</p>
-                                    <x-badge
-                                        name="{{ $supervisor->access }}"
-                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
-                                    />
-                                </div>
-                                <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $supervisor->name }}', 'Supervisor')"
-                                />
-                            </div>
-                        @endforeach
+                    @foreach ($this->list_of_supervisor as $index => $supervisor)
+                    <div wire:key="{{ $index }}" class="flex justify-between">
+                        <div class="flex gap-2">
+                            <x-icon-user class="my-auto h-4 w-4" />
+                            <p class="my-auto text-sm font-medium">{{ $supervisor->name }}</p>
+                            <x-badge name="{{ $supervisor->access }}"
+                                class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white" />
+                        </div>
+                        <x-icon-minus-circle class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                            wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $supervisor->name }}', 'Supervisor')" />
+                    </div>
+                    @endforeach
                     @endif
                 </div>
                 <div class="flex flex-col gap-4">
@@ -1212,22 +1177,18 @@ new #[Layout('layouts.app')] class extends Component {
                         <hr class="m-auto block w-full" />
                     </div>
                     @if (isset($this->list_of_support))
-                        @foreach ($this->list_of_support as $index => $support)
-                            <div wire:key="{{ $index }}" class="flex justify-between">
-                                <div class="flex gap-2">
-                                    <x-icon-user class="my-auto h-4 w-4" />
-                                    <p class="my-auto text-sm font-medium">{{ $support->name }}</p>
-                                    <x-badge
-                                        name="{{ $support->access }}"
-                                        class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white"
-                                    />
-                                </div>
-                                <x-icon-minus-circle
-                                    class="my-auto h-6 w-6 cursor-pointer text-medium-red"
-                                    wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $support->name }}', 'Support')"
-                                />
-                            </div>
-                        @endforeach
+                    @foreach ($this->list_of_support as $index => $support)
+                    <div wire:key="{{ $index }}" class="flex justify-between">
+                        <div class="flex gap-2">
+                            <x-icon-user class="my-auto h-4 w-4" />
+                            <p class="my-auto text-sm font-medium">{{ $support->name }}</p>
+                            <x-badge name="{{ $support->access }}"
+                                class="border-badge-outline-blue bg-blue-ui px-2 py-1 font-inter text-xs font-medium text-white" />
+                        </div>
+                        <x-icon-minus-circle class="my-auto h-6 w-6 cursor-pointer text-medium-red"
+                            wire:click="deleteModalHandler('{{ $index }}' , 'Staff', '{{ $support->name }}', 'Support')" />
+                    </div>
+                    @endforeach
                     @endif
                 </div>
             </div>
@@ -1240,34 +1201,32 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="mt-[15px] w-full overflow-y-visible rounded-lg border bg-white p-6" id="scheduled-test-section">
                 <div class="flex w-full justify-between">
                     @if (is_null($this->selectedTest))
-                        <p class="text-sm font-semibold">{{ __('Anda harus memilih tes terlebih dahulu') }}</p>
+                    <p class="text-sm font-semibold">{{ __('Anda harus memilih tes terlebih dahulu') }}</p>
                     @else
-                        <p>{{ $this->selectedTest->title }}</p>
+                    <p>{{ $this->selectedTest->title }}</p>
                     @endif
-                    <x-buttons.primary-button
-                        type="button"
+                    <x-buttons.primary-button type="button"
                         disabled="{{ empty($this->target_company) ? 'disabled' : '' }}"
                         class="transition-300 shrink-0 rounded-lg border border-blue-ui bg-white px-3 py-2 text-center font-inter text-[15px] font-semibold text-blue-ui hover:bg-blue-200"
-                        wire:click="testModalHandler"
-                    >
+                        wire:click="testModalHandler">
                         {{ __('Pilih Tes') }}
                     </x-buttons.primary-button>
                 </div>
                 @if (! is_null($this->selectedTest))
-                    <div class="flex w-full">
-                        <div class="mr-[60px] w-[410px] text-sm text-secondary-gray">
-                            <p>{{ substr($this->selectedTest->desc, 0, 100) }}</p>
-                        </div>
-                        <div class="mr-[100px] text-sm text-secondary-gray">
-                            <p>{{ __('Jumlah Soal') }}</p>
-                            <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->totalQuestion }}</p>
-                        </div>
-                        <div class="text-sm text-secondary-gray">
-                            <p>{{ __('Durasi') }}</p>
-                            <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
-                            {{ __('Menit') }}
-                        </div>
+                <div class="flex w-full">
+                    <div class="mr-[60px] w-[410px] text-sm text-secondary-gray">
+                        <p>{{ substr($this->selectedTest->desc, 0, 100) }}</p>
                     </div>
+                    <div class="mr-[100px] text-sm text-secondary-gray">
+                        <p>{{ __('Jumlah Soal') }}</p>
+                        <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->totalQuestion }}</p>
+                    </div>
+                    <div class="text-sm text-secondary-gray">
+                        <p>{{ __('Durasi') }}</p>
+                        <p class="font-medium text-[#1F2937]">{{ $this->selectedTest->duration }}</p>
+                        {{ __('Menit') }}
+                    </div>
+                </div>
                 @endif
 
                 <hr class="mb-[30px] mt-5" />
@@ -1275,34 +1234,28 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex w-full gap-x-5">
                         <div class="flex-1 shrink-0" x-data="{ isDropdownOpen: false }">
                             <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Tanggal') }}</p>
-                            <input
-                                type="date"
-                                name="date"
-                                id="date"
-                                min="{{ $minimum_date }}"
-                                {{ $this->selectedTest === null ? 'disabled' : '' }}
-                                class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1 select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input outline-none ring-0"
-                                wire:model.live="test_date"
+                            <input type="date" name="date" id="date" min="{{ $minimum_date }}" {{ $this->selectedTest
+                            === null ? 'disabled' : '' }}
+                            class="{{ $this->selectedTest === null ? 'bg-medium-gray' : 'bg-white' }} w-full flex-1
+                            select-none rounded-lg border border-gray-200 px-4 py-2.5 text-gray-500 shadow-text-input
+                            outline-none ring-0"
+                            wire:model.live="test_date"
                             />
                             <x-forms.input-error :messages="$errors->get('test_date')" class="mt-2" />
                         </div>
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Jam Mulai') }}</p>
-                                <input
-                                    type="time"
-                                    wire:model.live="selected_start_time"
-                                    wire:input="setStartTime()"
-                                    @class([
-                                        'w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input',
-                                        'bg-medium-gray' => $this->selectedTest === null,
-                                        'bg-white' => $this->selectedTest !== null,
-                                    ])
+                                <input type="time" wire:model.live="selected_start_time" wire:input="setStartTime()"
+                                    @class([ 'w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input'
+                                    , 'bg-medium-gray'=> $this->selectedTest === null,
+                                'bg-white' => $this->selectedTest !== null,
+                                ])
                                 />
                                 <x-forms.input-error :messages="$errors->get('selected_start_time')" class="mt-2" />
                             </div>
                             @if ($this->showStartTimeValidationMessage)
-                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                             @endif
                         </div>
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
@@ -1310,28 +1263,23 @@ new #[Layout('layouts.app')] class extends Component {
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">
                                     {{ __('Jam Selesai') }}
                                 </p>
-                                <input
-                                    type="time"
-                                    wire:model="selected_end_time"
+                                <input type="time" wire:model="selected_end_time"
                                     class="w-full select-none rounded-lg border border-gray-200 bg-medium-gray px-4 py-2.5 shadow-text-input"
-                                    disabled
-                                />
+                                    disabled />
                             </div>
                             @if ($this->showEndTimeValidationMessage)
-                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                             @endif
                         </div>
                         <div class="flex flex-1 shrink-0 flex-col gap-2" x-data="{ isDropdownOpen: false }">
                             <div>
                                 <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">Shift</p>
-                                <livewire:components.selectbox
-                                    :data_source="$list_of_shift"
+                                <livewire:components.selectbox :data_source="$list_of_shift"
                                     :selected_option="$selected_shift->name"
-                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}"
-                                />
+                                    disabled="{{ $selectedTest === null ? 'disabled' : '' }}" />
                             </div>
                             @if ($this->showShiftValidationMessage)
-                                <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                             @endif
                         </div>
                     </div>
@@ -1339,17 +1287,10 @@ new #[Layout('layouts.app')] class extends Component {
 
                 <div class="mt-[30px] flex w-full gap-x-[100px]">
                     <div
-                        class="{{ $this->selectedTest == null ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit"
-                    >
+                        class="{{ $this->selectedTest == null ? 'opacity-20' : '' }} relative mt-[7.5px] inline-block w-fit">
                         <label for="free" class="flex items-center gap-x-4">
-                            <input
-                                type="radio"
-                                name="type"
-                                id="free"
-                                value="free"
-                                wire:model.live="pricing_category"
-                                wire:change="resetTestPrice"
-                            />
+                            <input type="radio" name="type" id="free" value="free" wire:model.live="pricing_category"
+                                wire:change="resetTestPrice" />
                             <p>{{ __('Gratis') }}</p>
                         </label>
                         <label for="paid" class="mt-[10px] flex items-center gap-x-4">
@@ -1361,129 +1302,116 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="price" class="flex flex-1 flex-col gap-1">
                         <div>
                             <p class="mb-[10px] text-[14px] font-semibold text-[#1F2937]">{{ __('Harga') }}</p>
-                            <input
-                                type="text"
-                                name="price"
-                                id="price"
-                                autocomplete="off"
-                                x-mask:dynamic="$money($input)"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                                {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'disabled' : '' }}
+                            <input type="text" name="price" id="price" autocomplete="off"
+                                x-mask:dynamic="$money($input)" onkeypress="return /[0-9]/i.test(event.key)" {{
+                                $selectedTest===null || $pricing_category===null || $pricing_category==='free'
+                                ? 'disabled' : '' }}
                                 class="texts-gray-500 {{ $selectedTest === null || $pricing_category === null || $pricing_category === 'free' ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
-                                wire:model.live="test_price"
-                            />
+                                wire:model.live="test_price" />
                         </div>
 
                         @if ($this->showTestPriceValidationMessage)
-                            <x-forms.input-error :messages="$errors->get('test_price')" />
+                        <x-forms.input-error :messages="$errors->get('test_price')" />
                         @endif
                     </label>
                 </div>
                 <hr class="mb-[30px] mt-5" />
-                <button
-                    wire:click="addScheduledTest"
-                    {{ $selectedTest === null ? 'disabled' : '' }}
-                    class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00] hover:bg-yellow-400' }} rounded-lg px-3 py-3 text-[15px] font-semibold"
-                >
+                <button wire:click="addScheduledTest" {{ $selectedTest===null ? 'disabled' : '' }}
+                    class="{{ $selectedTest === null ? 'bg-slate-400/10 text-medium-grey' : 'cursor-pointer bg-yellow-ui text-[#483E00] hover:bg-yellow-400' }} rounded-lg px-3 py-3 text-[15px] font-semibold">
                     {{ __('Tambah Tes') }}
                 </button>
             </div>
 
             <div id="scheduled-test-list">
                 @if (! empty($this->list_of_scheduled_test))
-                    <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
-                        <div class="h-[1px] w-full bg-[#1982D2]"></div>
-                        <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">{{ __('Daftar Tes') }}</p>
-                        <div class="h-[1px] w-full bg-[#1982D2]"></div>
-                    </div>
+                <div class="mb-[15px] mt-[35px] flex w-full items-center gap-x-4">
+                    <div class="h-[1px] w-full bg-[#1982D2]"></div>
+                    <p class="whitespace-nowrap text-[16px] font-medium text-blue-ui">{{ __('Daftar Tes') }}</p>
+                    <div class="h-[1px] w-full bg-[#1982D2]"></div>
+                </div>
 
-                    <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
-                        @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
-                            <div
-                                class="flex h-[350px] max-h-[350px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5"
-                            >
-                                <div class="flex w-full justify-between">
-                                    <p class="text-[16px] font-semibold text-[#1F2937]">
-                                        {{ $scheduled_test->title }}
+                <div class="thin-scrollbar flex w-full gap-x-5 overflow-x-auto">
+                    @foreach ($this->list_of_scheduled_test as $index => $scheduled_test)
+                    <div
+                        class="flex h-[350px] max-h-[350px] w-[305px] shrink-0 flex-col gap-y-4 rounded-xl border bg-white p-5">
+                        <div class="flex w-full justify-between">
+                            <p class="text-[16px] font-semibold text-[#1F2937]">
+                                {{ $scheduled_test->title }}
+                            </p>
+                            <x-icon-trash-2 class="cursor-pointer text-solid-red"
+                                wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')" />
+                        </div>
+                        <p class="text-sm text-secondary-gray">{{ substr($scheduled_test->desc, 0, 100) }}</p>
+                        <div class="flex w-full gap-x-[30px]">
+                            <div class="flex-1">
+                                <div class="mb-5">
+                                    <p class="text-xs text-secondary-gray">{{ __('Tanggal') }}</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
                                     </p>
-                                    <x-icon-trash-2
-                                        class="cursor-pointer text-solid-red"
-                                        wire:click="deleteModalHandler('{{ $index }}' , 'Tes', '{{ $scheduled_test->title }}')"
-                                    />
                                 </div>
-                                <p class="text-sm text-secondary-gray">{{ substr($scheduled_test->desc, 0, 100) }}</p>
-                                <div class="flex w-full gap-x-[30px]">
-                                    <div class="flex-1">
-                                        <div class="mb-5">
-                                            <p class="text-xs text-secondary-gray">{{ __('Tanggal') }}</p>
-                                            <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ date_format(new DateTime($scheduled_test->date), 'd/m/Y') }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs text-secondary-gray">{{ __('Waktu Pengerjaan') }}</p>
-                                            <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
-                                                {{ $this->dateService->getFormattedTimes($scheduled_test->start_time, $scheduled_test->end_time) }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="mb-5">
-                                            <p class="w-28 truncate text-xs text-secondary-gray">
-                                                {{ __('Jumlah Soal') }}
-                                            </p>
-                                            <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $scheduled_test->totalQuestion }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
-                                            <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $scheduled_test->duration }} {{ __('Menit') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <hr />
-                                <div class="flex w-full flex-1 items-end justify-between">
-                                    <div>
-                                        @if ($scheduled_test->price === 0)
-                                            <div>
-                                                <s class="text-gray-400">
-                                                    @currency($scheduled_test->price)
-                                                </s>
-                                                <span class="text-black-ui">Gratis</span>
-                                            </div>
-                                        @else
-                                            <p class="text-[20px] font-semibold text-blue-ui">
-                                                @currency($scheduled_test->price)
-                                            </p>
-                                            <p class="text-[9px] font-normal italic text-secondary-gray">
-                                                {{ __('Belum termasuk Ppn 10%') }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                    <div
-                                        class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui"
-                                    >
-                                        Shift {{ $scheduled_test->shift }}
-                                    </div>
+                                <div class="">
+                                    <p class="text-xs text-secondary-gray">{{ __('Waktu Pengerjaan') }}</p>
+                                    <p class="whitespace-nowrap text-[14px] font-medium text-[#1F2937]">
+                                        {{ $this->dateService->getFormattedTimes($scheduled_test->start_time,
+                                        $scheduled_test->end_time) }}
+                                    </p>
                                 </div>
                             </div>
-                        @endforeach
+                            <div class="flex-1">
+                                <div class="mb-5">
+                                    <p class="w-28 truncate text-xs text-secondary-gray">
+                                        {{ __('Jumlah Soal') }}
+                                    </p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ $scheduled_test->totalQuestion }}
+                                    </p>
+                                </div>
+                                <div class="">
+                                    <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
+                                    <p class="text-[14px] font-medium text-[#1F2937]">
+                                        {{ $scheduled_test->duration }} {{ __('Menit') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="flex w-full flex-1 items-end justify-between">
+                            <div>
+                                @if ($scheduled_test->price === 0)
+                                <div>
+                                    <s class="text-gray-400">
+                                        @currency($scheduled_test->price)
+                                    </s>
+                                    <span class="text-black-ui">Gratis</span>
+                                </div>
+                                @else
+                                <p class="text-[20px] font-semibold text-blue-ui">
+                                    @currency($scheduled_test->price)
+                                </p>
+                                <p class="text-[9px] font-normal italic text-secondary-gray">
+                                    {{ __('Belum termasuk Ppn 10%') }}
+                                </p>
+                                @endif
+                            </div>
+                            <div
+                                class="flex h-fit shrink-0 items-center justify-center rounded-3xl border border-blue-ui px-2 py-1 text-[12px] font-medium text-blue-ui">
+                                Shift {{ $scheduled_test->shift }}
+                            </div>
+                        </div>
                     </div>
+                    @endforeach
+                </div>
                 @endif
             </div>
         </x-cards.project-group-card>
         @if ($this->showScheduledTestValidationMessage)
-            <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Paket</p>
+        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi Paket</p>
         @endif
     </div>
 
-    <x-cards.project-group-card
-        title="{{__('Pengaturan Paket')}}"
-        description="{{__('Anda dapat mengelompokan semua tes')}}"
-    >
+    <x-cards.project-group-card title="{{__('Pengaturan Paket')}}"
+        description="{{__('Anda dapat mengelompokan semua tes')}}">
         <div class="flex flex-col gap-[15px]">
             <div class="flex w-full gap-x-[40px]">
                 <div class="">
@@ -1491,53 +1419,40 @@ new #[Layout('layouts.app')] class extends Component {
                     <p class="mb-4 text-xs text-[#1F2937]">
                         {{ __('Harga paket akan menggantikan harga dari tiap-tiap tes') }}
                     </p>
-                    <label
-                        for="group_test"
-                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]"
-                    >
-                        <label
-                            for="group_test"
-                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full"
-                        >
-                            <input
-                                type="checkbox"
-                                class="hidden"
-                                name="group_test"
-                                id="group_test"
-                                wire:model.live="isTestPackage"
-                                wire:change="resetPackagePrice"
-                            />
+                    <label for="group_test"
+                        class="transition-300 relative flex h-[28px] w-[50px] cursor-pointer items-center rounded-3xl bg-medium-gray p-[4px] has-[:checked]:bg-[#2563EB]">
+                        <label for="group_test"
+                            class="transition-300 h-[100%] w-1/2 cursor-pointer rounded-full bg-white has-[:checked]:translate-x-full">
+                            <input type="checkbox" class="hidden" name="group_test" id="group_test"
+                                wire:model.live="isTestPackage" wire:change="resetPackagePrice" />
                         </label>
                     </label>
                 </div>
                 @if ($this->isTestPackage)
-                    <div class="space-y-2">
-                        <h1 class="text-sm font-semibold text-[#1F2937]">{{ __('Total Harga Awal') }}</h1>
-                        <div>
-                            <p class="text-[20px] font-semibold text-blue-ui">
-                                @currency($this->total_initial_price)
-                            </p>
-                            <p class="text-[9px] font-normal italic text-secondary-gray">
-                                {{ __('Harga belum termasuk Ppn 10%') }}
-                            </p>
-                        </div>
+                <div class="space-y-2">
+                    <h1 class="text-sm font-semibold text-[#1F2937]">{{ __('Total Harga Awal') }}</h1>
+                    <div>
+                        <p class="text-[20px] font-semibold text-blue-ui">
+                            @currency($this->total_initial_price)
+                        </p>
+                        <p class="text-[9px] font-normal italic text-secondary-gray">
+                            {{ __('Harga belum termasuk Ppn 10%') }}
+                        </p>
                     </div>
+                </div>
                 @endif
 
                 <div class="flex flex-1 flex-col gap-2">
                     <p class="text-sm font-semibold">{{ __('Harga Paket') }}</p>
-                    <input
-                        type="text"
-                        name="price"
-                        id="package_price"
-                        wire:model.live="package_price"
-                        x-mask:dynamic="$money($input)"
-                        onkeypress="return /[0-9]/i.test(event.key)"
-                        {{ ! $this->isTestPackage || $this->total_initial_price == 0 ? 'disabled' : '' }}
-                        class="{{ ! $this->isTestPackage || $this->total_initial_price == 0 ? 'bg-medium-gray text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200 px-4 py-2.5 shadow-text-input"
+                    <input type="text" name="price" id="package_price" wire:model.live="package_price"
+                        x-mask:dynamic="$money($input)" onkeypress="return /[0-9]/i.test(event.key)" {{ !
+                        $this->isTestPackage || $this->total_initial_price == 0 ? 'disabled' : '' }}
+                    class="{{ ! $this->isTestPackage || $this->total_initial_price == 0 ? 'bg-medium-gray
+                    text-medium-grey' : 'bg-white text-gray-500' }} w-full select-none rounded-lg border border-gray-200
+                    px-4 py-2.5 shadow-text-input"
                     />
                     @if ($this->showPackagePriceValidationMessage)
-                        <x-forms.input-error :messages="$errors->get('package_price')" />
+                    <x-forms.input-error :messages="$errors->get('package_price')" />
                     @endif
                 </div>
             </div>
@@ -1555,111 +1470,97 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <div>
-        <x-buttons.primary-button
-            wire:click="addProject"
-            wire:loading.attr="disabled"
-            class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-        >
+        <x-buttons.primary-button wire:click="addProject" wire:loading.attr="disabled"
+            class="transition-300 w-fit rounded-lg bg-blue-ui px-3 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui">
             {{ __('Simpan Proyek') }}
         </x-buttons.primary-button>
 
         <x-buttons.primary-button
             class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-            wire:click="backToPreviousPage"
-        >
+            wire:click="backToPreviousPage">
             {{ __('Batal') }}
         </x-buttons.primary-button>
     </div>
 
     {{-- test modal --}}
     @if ($this->isTestDropdownOpen)
-        <div
-            class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
-            wire:click="testModalHandler(true)"
-        >
-            <div class="flex h-[620px] w-[1024px] flex-col rounded-3xl bg-white" onclick="event.stopPropagation()">
-                <div class="flex w-full justify-between p-[30px]">
-                    <p class="text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Tes') }}</p>
-                    <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
-                </div>
-                @if ($this->list_of_test)
-                    <div class="thin-scrollbar flex flex-1 flex-col gap-y-[30px] overflow-y-auto bg-white p-[30px]">
-                        @foreach ($this->list_of_test->tests as $test)
-                            <div class="flex h-fit w-full gap-x-5 border-b pb-[30px]">
-                                <div
-                                    class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center"
-                                    style="
-                                        background-image: url('{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
-                                    "
-                                ></div>
-                                <div class="flex flex-1 flex-col justify-between">
-                                    <div class="w-full">
-                                        <h1 class="tex-[#1F2937] font-quicksand text-[20px] font-semibold">
-                                            {{ $test->name }}
-                                        </h1>
-                                        <p class="text-sm text-secondary-gray">
-                                            {{ substr($test->description, 0, 100) }}
-                                        </p>
-                                    </div>
-                                    <div class="flex w-[287px] justify-between">
-                                        <div class="">
-                                            <p class="text-xs text-secondary-gray">{{ __('Total Soal') }}</p>
-                                            <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $test->total_questions }}
-                                            </p>
-                                        </div>
-                                        <div class="">
-                                            <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
-                                            <p class="text-[14px] font-medium text-[#1F2937]">
-                                                {{ $test->duration }} {{ __('Menit') }}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center">
-                                    <button
-                                        class="transition-300 w-auto rounded-lg border border-blue-ui px-4 py-2 text-center text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
-                                        wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace("\n", '', $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
-                                    >
-                                        {{ __('Pilih') }}
-                                    </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="pl-[30px]">{{ __('Tidak ada tes') }}</p>
-                @endif
+    <div class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
+        wire:click="testModalHandler(true)">
+        <div class="flex h-[620px] w-[1024px] flex-col rounded-3xl bg-white" onclick="event.stopPropagation()">
+            <div class="flex w-full justify-between p-[30px]">
+                <p class="text-2xl font-semibold text-[#1F2937]">{{ __('Pilih Tes') }}</p>
+                <livewire:components.search placeholder="{{ __('Cari Tes') }}" />
             </div>
+            @if ($this->list_of_test)
+            <div class="thin-scrollbar flex flex-1 flex-col gap-y-[30px] overflow-y-auto bg-white p-[30px]">
+                @foreach ($this->list_of_test->tests as $test)
+                <div class="flex h-fit w-full gap-x-5 border-b pb-[30px]">
+                    <div class="h-[200px] w-[340px] overflow-hidden rounded-lg bg-cover bg-center" style="
+                                        background-image: url('{{ $test->thumbnail ?? '/private/companies/company_default_thumbnail.jpg' }}');
+                                    "></div>
+                    <div class="flex flex-1 flex-col justify-between">
+                        <div class="w-full">
+                            <h1 class="tex-[#1F2937] font-quicksand text-[20px] font-semibold">
+                                {{ $test->name }}
+                            </h1>
+                            <p class="text-sm text-secondary-gray">
+                                {{ substr($test->description, 0, 100) }}
+                            </p>
+                        </div>
+                        <div class="flex w-[287px] justify-between">
+                            <div class="">
+                                <p class="text-xs text-secondary-gray">{{ __('Total Soal') }}</p>
+                                <p class="text-[14px] font-medium text-[#1F2937]">
+                                    {{ $test->total_questions }}
+                                </p>
+                            </div>
+                            <div class="">
+                                <p class="text-xs text-secondary-gray">{{ __('Durasi') }}</p>
+                                <p class="text-[14px] font-medium text-[#1F2937]">
+                                    {{ $test->duration }} {{ __('Menit') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <button
+                            class="transition-300 w-auto rounded-lg border border-blue-ui px-4 py-2 text-center text-[15px] text-sm font-semibold text-blue-ui hover:bg-blue-200"
+                            wire:click="selectTest('{{ $test->id }}', '{{ $test->name }}', '{{ str_replace(" \n", '' ,
+                            $test->description) }}', '{{ $test->duration }}', '{{ $test->total_questions }}')"
+                            >
+                            {{ __('Pilih') }}
+                        </button>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+            @else
+            <p class="pl-[30px]">{{ __('Tidak ada tes') }}</p>
+            @endif
         </div>
+    </div>
     @endif
 
     @if ($this->isModalDataOpen)
-        <livewire:components.delete-modal
-            :title="$modalMetadata->title"
-            :data="$modalMetadata->data"
-            :message="$modalMetadata->message"
-        />
+    <livewire:components.delete-modal :title="$modalMetadata->title" :data="$modalMetadata->data"
+        :message="$modalMetadata->message" />
     @endif
 
     @if ($this->isWarningModalOpen)
-        <livewire:components.warning-modal :message="$warning_message" />
+    <livewire:components.warning-modal :message="$warning_message" />
     @endif
 
     @if ($this->isConfirmationModalOpen)
-        <livewire:components.confirmation-modal
-            :message="$confirmation_message"
-            :positive_confirm_text="'Publikasikan'"
-            :negative_confirm_text="'Cek ulang data'"
-        />
+    <livewire:components.confirmation-modal :message="$confirmation_message" :positive_confirm_text="'Publikasikan'"
+        :negative_confirm_text="'Cek ulang data'" />
     @endif
 
     <livewire:components.chat-drawer />
 </div>
 
 @script
-    <script>
-        document.getElementById('project_name').focus();
+<script>
+    document.getElementById('project_name').focus();
 
         Livewire.on('project name failed', (invalidFieldId) => {
             const field = document.getElementById(invalidFieldId);
@@ -1689,5 +1590,5 @@ new #[Layout('layouts.app')] class extends Component {
                 field.scrollIntoView({ behavior: 'smooth' });
             }
         });
-    </script>
+</script>
 @endscript
