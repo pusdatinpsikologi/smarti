@@ -128,7 +128,6 @@ new #[Layout('layouts.app')] class extends Component {
             ->subYears(5)
             ->toDateString();
 
-        $this->participant_counter = $this->purchased_test->total_reedemed_voucher;
 
         if (count($this->purchased_test->all_participants->participants) === 0) {
             $this->first_load = true;
@@ -140,8 +139,10 @@ new #[Layout('layouts.app')] class extends Component {
             $this->participant_data = $this->purchased_test->all_participants->participants;
 
             $this->maximum_participants =
-                $this->purchased_test->total_voucher - $this->purchased_test->total_reedemed_voucher;
+                $this->purchased_test->total_voucher - $this->purchased_test->total_redeemed_voucher;
         }
+
+        $this->participant_counter = count($this->participant_data);
 
         $this->list_participant = array_fill(0, count($this->participant_data), false);
 
@@ -258,6 +259,12 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function extractExistingParticipantCandidate()
     {
+        // Reset state dulu sebelum load data
+        $this->isParticipantLimitReached = false;
+        $this->participant_limit_message = '';
+        $this->participant_counter = count($this->participant_data); // acuan aktual
+        $this->selectedExistingParticipantCandidate = [];
+
         $this->list_existing_participant_candidate = [];
         $list_existing_participant = $this->voucherService->getAllStaffInCompany();
 
@@ -400,44 +407,87 @@ new #[Layout('layouts.app')] class extends Component {
             $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
         }
 
+        $this->selectedExistingParticipantCandidate = array_fill(0, count($this->list_existing_participant_candidate), false);
+
         $this->participant_limit_message = '';
+        $this->isParticipantLimitReached = false;
         $this->showModalImportParticipants = false;
         $this->showModalExistingParticipants = false;
 
-        $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+        $this->participant_counter = count($this->participant_data);
     }
 
     public function cancelAddExistingParticipantCandidate()
     {
-        $is_selected_participant_candidate_exist = in_array(true, $this->selectedExistingParticipantCandidate);
-
-        if ($is_selected_participant_candidate_exist) {
-            $this->selectedParticipantCandidate = array_fill(
-                0,
-                count($this->list_existing_participant_candidate),
-                false,
-            );
-        }
+        $this->selectedExistingParticipantCandidate = array_fill(0, count($this->list_existing_participant_candidate), false);
+        $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
 
         $this->participant_limit_message = '';
+        $this->isParticipantLimitReached = false;
         $this->showModalExistingParticipants = false;
 
-        $this->participant_counter = $this->purchased_test->total_redeemed_voucher ?? 0;
+        $this->participant_counter = count($this->participant_data);
     }
 
-    public function selectAllParticipantCandidate()
+    public function selectAllParticipantCandidate(bool $shouldSelect)
     {
-        $checkedAll = ! in_array(false, $this->selectedParticipantCandidate);
+        $already_added = count($this->participant_data);
+        $remaining_slots = $this->purchased_test->total_voucher - $already_added;
 
-        if ($checkedAll) {
+        if (!$shouldSelect) {
             $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
-            $this->participant_counter = $this->purchased_test->total_reedemed_voucher;
+            $this->participant_counter = $already_added;
+            $this->isParticipantLimitReached = false;
+            $this->participant_limit_message = '';
         } else {
-            $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), true);
+            $this->selectedParticipantCandidate = array_fill(0, count($this->list_participant_candidate), false);
+            $count_to_select = min($remaining_slots, count($this->list_participant_candidate));
 
-            $this->participant_counter += count($this->list_participant_candidate);
-            if ($this->participant_counter === $this->purchased_test->total_voucher) {
+            for ($i = 0; $i < $count_to_select; $i++) {
+                $this->selectedParticipantCandidate[$i] = true;
+            }
+
+            $this->participant_counter = $already_added + $count_to_select;
+
+            if ($this->participant_counter >= $this->purchased_test->total_voucher) {
                 $this->isParticipantLimitReached = true;
+                $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
+            } else {
+                $this->isParticipantLimitReached = false;
+                $this->participant_limit_message = '';
+            }
+        }
+    }
+
+
+    public function selectAllExistingParticipantCandidate(bool $shouldSelect)
+    {
+        $already_added = count($this->participant_data);
+        $remaining_slots = $this->purchased_test->total_voucher - $already_added;
+
+        if (!$shouldSelect) {
+            // Uncheck semua
+            $this->selectedExistingParticipantCandidate = array_fill(0, count($this->list_existing_participant_candidate), false);
+            $this->participant_counter = $already_added;
+            $this->isParticipantLimitReached = false;
+            $this->participant_limit_message = '';
+        } else {
+            // Select sesuai sisa slot
+            $this->selectedExistingParticipantCandidate = array_fill(0, count($this->list_existing_participant_candidate), false);
+            $count_to_select = min($remaining_slots, count($this->list_existing_participant_candidate));
+
+            for ($i = 0; $i < $count_to_select; $i++) {
+                $this->selectedExistingParticipantCandidate[$i] = true;
+            }
+
+            $this->participant_counter = $already_added + $count_to_select;
+
+            if ($this->participant_counter >= $this->purchased_test->total_voucher) {
+                $this->isParticipantLimitReached = true;
+                $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
+            } else {
+                $this->isParticipantLimitReached = false;
+                $this->participant_limit_message = '';
             }
         }
     }
@@ -459,39 +509,38 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->selectedParticipantCandidate[$row_data] = ! $this->selectedParticipantCandidate[$row_data];
 
-        if ($this->selectedParticipantCandidate[$row_data]) {
-            $this->participant_counter++;
-            if ($this->participant_counter === $this->purchased_test->total_voucher) {
-                $this->isParticipantLimitReached = true;
-                $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
-            }
+        $already_added = count($this->participant_data);
+        $total_selected = count(array_filter($this->selectedParticipantCandidate));
+        $this->participant_counter = $already_added + $total_selected;
+
+        $remaining_slots = $this->purchased_test->total_voucher - $already_added;
+
+        if ($total_selected >= $remaining_slots) {
+            $this->isParticipantLimitReached = true;
+            $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
         } else {
-            $this->participant_counter--;
-            if ($this->participant_counter < $this->purchased_test->total_voucher) {
-                $this->isParticipantLimitReached = false;
-                $this->participant_limit_message = '';
-            }
+            $this->isParticipantLimitReached = false;
+            $this->participant_limit_message = '';
         }
     }
 
     public function selectExistingParticipantCandidateByRowId($row_data)
     {
-        $this->selectedExistingParticipantCandidate[$row_data] = ! $this->selectedExistingParticipantCandidate[
-            $row_data
-        ];
+        $this->selectedExistingParticipantCandidate[$row_data] = ! $this->selectedExistingParticipantCandidate[$row_data];
 
-        if ($this->selectedExistingParticipantCandidate[$row_data]) {
-            $this->participant_counter++;
-            if ($this->participant_counter === $this->purchased_test->total_voucher) {
-                $this->isParticipantLimitReached = true;
-                $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
-            }
+        // Hitung ulang dari state aktual, bukan increment manual
+        $already_added = count($this->participant_data);
+        $total_selected = count(array_filter($this->selectedExistingParticipantCandidate));
+        $this->participant_counter = $already_added + $total_selected;
+
+        $remaining_slots = $this->purchased_test->total_voucher - $already_added;
+
+        if ($total_selected >= $remaining_slots) {
+            $this->isParticipantLimitReached = true;
+            $this->participant_limit_message = "Jumlah Maksimum peserta yang dapat ditambahkan adalah {$this->purchased_test->total_voucher}";
         } else {
-            $this->participant_counter--;
-            if ($this->participant_counter < $this->purchased_test->total_voucher) {
-                $this->isParticipantLimitReached = false;
-                $this->participant_limit_message = '';
-            }
+            $this->isParticipantLimitReached = false;
+            $this->participant_limit_message = '';
         }
     }
 
@@ -566,6 +615,11 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $all_input_valid = $this->checkIfAllInputValid();
         if ($all_input_valid === false) {
+            return;
+        }
+
+        if (count($this->participant_data) >= $this->purchased_test->total_voucher) {
+            $this->dispatch('show-toast-error', title: __('Partisipan Tes'), description: __('Partisipan sudah full, tidak dapat menambahkan lagi'));
             return;
         }
 
@@ -837,7 +891,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function setDisableButtonAddParticipant()
     {
         if (
-            $this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher &&
+            $this->purchased_test->total_redeemed_voucher !== $this->purchased_test->total_voucher &&
             $this->purchased_test->total_voucher !== count($this->participant_data)
         ) {
             return '';
@@ -853,20 +907,16 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<section
-    x-data="{
+<section x-data="{
         'showModalImportParticipants': @entangle('showModalImportParticipants'),
         'showModalInputParticipants': @entangle('showModalInputParticipants'),
         'showModalExistingParticipants': @entangle('showModalExistingParticipants'),
         'showModalUpdateParticipants': @entangle('showModalUpdateParticipants'),
         'showDropdownItemsPerPage': false,
         'showDropdownFilterByStatus': false,
-    }"
-    class="grid grid-cols-12 gap-10 px-8 py-8"
-    x-bind:class="{
+    }" class="grid grid-cols-12 gap-10 px-8 py-8" x-bind:class="{
         'max-h-screen overflow-hidden': showModalInputParticipants,
-    }"
->
+    }">
     <blockquote class="col-span-12">
         <livewire:components.breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 
@@ -892,17 +942,16 @@ new #[Layout('layouts.app')] class extends Component {
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-clock-5 />
-                            {{ $this->dateService->getFormattedTimes($purchased_test->start_date, $purchased_test->end_date) }}
+                            {{ $this->dateService->getFormattedTimes($purchased_test->start_date,
+                            $purchased_test->end_date) }}
                         </li>
                         <li class="flex items-center gap-x-2">
                             <x-icon-file-check-2 />
                             {{ __('Kode Tes') }} : {{ $this->purchased_test->code }}
                         </li>
                     </ul>
-                    <x-badge
-                        class="border-badge-outline-blue px-2.5 py-1.5 text-xs text-badge-blue"
-                        name="Shift {{ $purchased_test->shift }}"
-                    />
+                    <x-badge class="border-badge-outline-blue px-2.5 py-1.5 text-xs text-badge-blue"
+                        name="Shift {{ $purchased_test->shift }}" />
                 </div>
             </li>
 
@@ -938,15 +987,15 @@ new #[Layout('layouts.app')] class extends Component {
                             {{ __('Berlaku sampai') }} :
                             {{ $this->dateService->getFormattedDates($purchased_test->end_date) }}
                         </li>
-                        <li
-                            @class([
-                                'flex items-center gap-x-2 font-medium',
-                                'text-blue-ui' => $this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher,
-                                'text-medium-red' => $this->purchased_test->total_reedemed_voucher === $this->purchased_test->total_voucher,
+                        <li @class([ 'flex items-center gap-x-2 font-medium' , 'text-blue-ui'=>
+                            $this->purchased_test->total_redeemed_voucher !== $this->purchased_test->total_voucher,
+                            'text-medium-red' => $this->purchased_test->total_redeemed_voucher ===
+                            $this->purchased_test->total_voucher,
                             ])
-                        >
+                            >
                             <x-icon-users />
-                            {{ $this->purchased_test->total_reedemed_voucher }}/{{ $this->purchased_test->total_voucher }}
+                            {{ $this->purchased_test->total_redeemed_voucher }}/{{ $this->purchased_test->total_voucher
+                            }}
                             {{ __('Peserta') }}
                         </li>
                     </ul>
@@ -958,465 +1007,349 @@ new #[Layout('layouts.app')] class extends Component {
     <hr class="col-span-12" />
 
     @if ($this->first_load)
-        <article class="col-span-12 mt-5 grid grid-cols-12 gap-x-4 px-8">
-            <label
-                for="new-participants-data-import"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <input
-                    id="new-participants-data-import"
-                    type="file"
-                    class="hidden"
-                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                    wire:model="file"
-                    wire:change.debounce.750="extractData"
-                    x-on:change="showModalImportParticipants = true"
-                />
-                <x-icon-new-participants-data-import class="h-32 w-32" />
-                <fieldset
-                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
-                    Import Data Peserta baru
-                </fieldset>
-            </label>
+    <article class="col-span-12 mt-5 grid grid-cols-12 gap-x-4 px-8">
+        <label for="new-participants-data-import"
+            class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+            <input id="new-participants-data-import" type="file" class="hidden"
+                accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                wire:model="file" wire:change.debounce.750="extractData"
+                x-on:change="showModalImportParticipants = true" />
+            <x-icon-new-participants-data-import class="h-32 w-32" />
+            <fieldset
+                class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                Import Data Peserta baru
+            </fieldset>
+        </label>
 
-            <button
-                x-on:click="showModalExistingParticipants = true"
-                wire:click="extractExistingParticipantCandidate"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <x-icon-send-to-registered-user class="h-36 w-36" />
-                <fieldset
-                    class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
-                    Kirim ke Pengguna Terdaftar
-                </fieldset>
-            </button>
+        <button x-on:click="showModalExistingParticipants = true" wire:click="extractExistingParticipantCandidate"
+            class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+            <x-icon-send-to-registered-user class="h-36 w-36" />
+            <fieldset
+                class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                Kirim ke Pengguna Terdaftar
+            </fieldset>
+        </button>
 
-            <button
-                x-on:click="showModalInputParticipants = true"
-                class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-            >
-                <x-icon-new-participants-data-input class="h-32 w-32" />
-                <fieldset
-                    class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
-                    Input Data Peserta baru
-                </fieldset>
-            </button>
+        <button x-on:click="showModalInputParticipants = true"
+            class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+            <x-icon-new-participants-data-input class="h-32 w-32" />
+            <fieldset
+                class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                Input Data Peserta baru
+            </fieldset>
+        </button>
 
-            <a
-                href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
-                class="transition-300 col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
-                download="Template Upload Data - Distribusi Voucher"
-            >
-                <x-icon-download class="size-3.5" />
-                <span>Download Template</span>
-            </a>
-        </article>
+        <a href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
+            class="transition-300 col-span-4 mt-6 flex flex-row items-center justify-center gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+            download="Template Upload Data - Distribusi Voucher">
+            <x-icon-download class="size-3.5" />
+            <span>Download Template</span>
+        </a>
+    </article>
     @endif
 
     @if (! $this->first_load)
-        <article
-            x-data="{
+    <article x-data="{
                 list_participant: @entangle('list_participant'),
-            }"
-            class="col-span-12 flex flex-col gap-y-8"
-        >
-            <hgroup class="flex w-full flex-row items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
-                    <livewire:components.selectbox
-                        :data_source="$filter_number"
-                        :selected_option="$selected_filter_number->name"
-                    />
-                </div>
+            }" class="col-span-12 flex flex-col gap-y-8">
+        <hgroup class="flex w-full flex-row items-center justify-between">
+            <div class="flex items-center gap-2">
+                <livewire:components.search placeholder="{{ __('Cari Nama Peserta') }}" />
+                <livewire:components.selectbox :data_source="$filter_number"
+                    :selected_option="$selected_filter_number->name" />
+            </div>
 
-                <div class="flex select-none flex-row items-center gap-x-2">
-                    <x-buttons.primary-button
-                        disabled="{{$this->setDisableButtonAddParticipant()}}"
-                        @class([
-                            'transition-300 rounded-xl px-4 py-[14px] text-sm font-semibold',
-                            'cursor-not-allowed bg-medium-gray font-semibold text-medium-grey' =>
-                                $this->purchased_test->total_reedemed_voucher === $this->purchased_test->total_voucher,
-                            'cursor-pointer bg-blue-ui text-white hover:bg-[#1774BD]' =>
-                                $this->purchased_test->total_reedemed_voucher !== $this->purchased_test->total_voucher,
+            <div class="flex select-none flex-row items-center gap-x-2">
+                <x-buttons.primary-button disabled="{{$this->setDisableButtonAddParticipant()}}"
+                    @class([ 'transition-300 rounded-xl px-4 py-[14px] text-sm font-semibold'
+                    , 'cursor-not-allowed bg-medium-gray font-semibold text-medium-grey'=>
+                    $this->purchased_test->total_redeemed_voucher === $this->purchased_test->total_voucher,
+                    'cursor-pointer bg-blue-ui text-white hover:bg-[#1774BD]' =>
+                    $this->purchased_test->total_redeemed_voucher !== $this->purchased_test->total_voucher,
+                    ])
+                    wire:click="showModalNewParticipant"
+                    >
+                    {{ __('Tambah Peserta') }}
+                </x-buttons.primary-button>
+            </div>
+        </hgroup>
+
+        <table class="min-w-full max-w-full text-[15px] font-medium">
+            <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                    <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
+                        <label for="check-all"
+                            class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white">
+                            <input id="check-all" type="checkbox" {{
+                                $this->checkIfAllVoucherStatusIsActive($this->participant_data) ? '' : 'disabled' }}
+                            class="peer cursor-pointer appearance-none border-0"
+                            x-bind:checked="list_participant.includes(true)"
+                            wire:input="selectAllParticipant"
+                            />
+                            <x-icon-minus stroke-width="4"
+                                class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                x-bind:class="{ 'peer-checked:hidden': !list_participant.includes(true) && list_participant.includes(false) }" />
+                            <x-icon-check stroke-width="3"
+                                class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                x-bind:class="{ 'peer-checked:hidden': list_participant.includes(false) }" />
+                        </label>
+                    </th>
+                    <th class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                        {{ __('Nama Peserta') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                        Email
+                    </th>
+                    <th class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Jenis Kelamin') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Usia') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Kode Voucher') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Status') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Tautan') }}
+                    </th>
+                    <th class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                        {{ __('Aksi') }}
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody class="min-w-fit">
+                @foreach ($this->participant_data as $key => $participant)
+                <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                    <td class="text-left">
+                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                            <input id="check-row-{{ $key }}" type="checkbox"
+                                class="cursor-pointer rounded border-gray-200 focus:ring-0"
+                                x-bind:checked="list_participant[{{ $key }}]"
+                                wire:change="selectParticipantByRowId({{ $key }})" {{ $participant->voucher_status !==
+                            'active' ? 'disabled' : '' }}
+                            />
+                        </label>
+                    </td>
+                    <td class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800">
+                        {{ $participant->name ?: 'N/A' }}
+                    </td>
+                    <td
+                        class="line-clamp-1 min-w-40 max-w-40 truncate text-left text-sm font-normal lowercase text-gray-800">
+                        {{ $participant->email ?: 'N/A' }}
+                    </td>
+                    <td class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800">
+                        {{ $participant->gender === 'pria' ? __('Pria') : __('Wanita') }}
+                    </td>
+                    <td class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800">
+                        {{ $this->userService->getParticipantAge($participant->birthdate) ?: 'N/A' }}
+                    </td>
+                    <td class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800">
+                        {{ $participant->voucher_code ?: 'N/A' }}
+                    </td>
+                    <td @class([ 'line-clamp-1 min-w-40 max-w-40 text-center text-sm' , 'text-blue-ui'=>
+                        $participant->voucher_status === 'active',
+                        'text-medium-red' => $participant->voucher_status === 'expired',
+                        'text-secondary-gray' => $participant->voucher_status === 'redeemed' ||
+                        $participant->voucher_status === 'sent',
                         ])
-                        wire:click="showModalNewParticipant"
-                    >
-                        {{ __('Tambah Peserta') }}
-                    </x-buttons.primary-button>
-                </div>
-            </hgroup>
+                        >
+                        {{ $participant->voucher_status === null ? 'Aktif' : $this->getVoucherStatus($participant) }}
+                    </td>
+                    <td class="line-clamp-1 min-w-24 max-w-24 cursor-pointer text-center text-blue-400"
+                        wire:click="$js.copyInvitationLink({{ $key }})">
+                        @if (isset($participant->invitation_link))
+                        <p class="{{ 'invitation_link' . $key }} hidden">
+                            {{ $participant->invitation_link }}
+                        </p>
+                        Salin
+                        @else
+                        -
+                        @endif
+                    </td>
+                    <td class="line-clamp-1 min-w-24 max-w-24 text-center">
+                        @if ($participant->voucher_status === 'active')
+                        <x-icon-pencil-line class="mx-auto h-5 w-5 cursor-pointer text-blue-ui"
+                            wire:click="showModalEditParticipant('{{ json_encode($participant) }}')" />
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
 
-            <table class="min-w-full max-w-full text-[15px] font-medium">
-                <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                    <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                        <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
-                            <label
-                                for="check-all"
-                                class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                            >
-                                <input
-                                    id="check-all"
-                                    type="checkbox"
-                                    {{ $this->checkIfAllVoucherStatusIsActive($this->participant_data) ? '' : 'disabled' }}
-                                    class="peer cursor-pointer appearance-none border-0"
-                                    x-bind:checked="list_participant.includes(true)"
-                                    wire:input="selectAllParticipant"
-                                />
-                                <x-icon-minus
-                                    stroke-width="4"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': !list_participant.includes(true) && list_participant.includes(false) }"
-                                />
-                                <x-icon-check
-                                    stroke-width="3"
-                                    class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                    x-bind:class="{ 'peer-checked:hidden': list_participant.includes(false) }"
-                                />
-                            </label>
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Nama Peserta') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                        >
-                            Email
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Jenis Kelamin') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Usia') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Kode Voucher') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Status') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Tautan') }}
-                        </th>
-                        <th
-                            class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                        >
-                            {{ __('Aksi') }}
-                        </th>
-                    </tr>
-                </thead>
+                @if (empty($this->participant_data))
+                <tr>
+                    <td colspan="6" class="py-4 text-center text-secondary-gray">
+                        {{ __('Peserta tidak ditemukan') }}
+                    </td>
+                </tr>
+                @endif
+            </tbody>
+        </table>
 
-                <tbody class="min-w-fit">
-                    @foreach ($this->participant_data as $key => $participant)
-                        <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                            <td class="text-left">
-                                <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                    <input
-                                        id="check-row-{{ $key }}"
-                                        type="checkbox"
-                                        class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                        x-bind:checked="list_participant[{{ $key }}]"
-                                        wire:change="selectParticipantByRowId({{ $key }})"
-                                        {{ $participant->voucher_status !== 'active' ? 'disabled' : '' }}
-                                    />
-                                </label>
-                            </td>
-                            <td
-                                class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800"
-                            >
-                                {{ $participant->name ?: 'N/A' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 truncate text-left text-sm font-normal lowercase text-gray-800"
-                            >
-                                {{ $participant->email ?: 'N/A' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                            >
-                                {{ $participant->gender === 'pria' ? __('Pria') : __('Wanita') }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                            >
-                                {{ $this->userService->getParticipantAge($participant->birthdate) ?: 'N/A' }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800"
-                            >
-                                {{ $participant->voucher_code ?: 'N/A' }}
-                            </td>
-                            <td
-                                @class([
-                                    'line-clamp-1 min-w-40 max-w-40 text-center text-sm',
-                                    'text-blue-ui' => $participant->voucher_status === 'active',
-                                    'text-medium-red' => $participant->voucher_status === 'expired',
-                                    'text-secondary-gray' => $participant->voucher_status === 'redeemed' || $participant->voucher_status === 'sent',
-                                ])
-                            >
-                                {{ $participant->voucher_status === null ? 'Aktif' : $this->getVoucherStatus($participant) }}
-                            </td>
-                            <td
-                                class="line-clamp-1 min-w-24 max-w-24 cursor-pointer text-center text-blue-400"
-                                wire:click="$js.copyInvitationLink({{ $key }})"
-                            >
-                                @if (isset($participant->invitation_link))
-                                    <p class="{{ 'invitation_link' . $key }} hidden">
-                                        {{ $participant->invitation_link }}
-                                    </p>
-                                    Salin
-                                @else
-                                    -
-                                @endif
-                            </td>
-                            <td class="line-clamp-1 min-w-24 max-w-24 text-center">
-                                @if ($participant->voucher_status === 'active')
-                                    <x-icon-pencil-line
-                                        class="mx-auto h-5 w-5 cursor-pointer text-blue-ui"
-                                        wire:click="showModalEditParticipant('{{ json_encode($participant) }}')"
-                                    />
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
+        @if (in_array(true, $this->list_participant))
+        <fieldset class="flex flex-row items-center gap-x-3">
+            <button wire:click="openConfirmationModal"
+                class="transition-300 rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-sm font-semibold text-blue-800 hover:bg-[#A3C3F3]">
+                Kirim Undangan tes
+            </button>
 
-                    @if (empty($this->participant_data))
-                        <tr>
-                            <td colspan="6" class="py-4 text-center text-secondary-gray">
-                                {{ __('Peserta tidak ditemukan') }}
-                            </td>
-                        </tr>
-                    @endif
-                </tbody>
-            </table>
+            <button wire:click="openDeleteConfirmationModal"
+                class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-1 text-red-500 hover:bg-red-200">
+                <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
+            </button>
+        </fieldset>
+        @endif
 
-            @if (in_array(true, $this->list_participant))
-                <fieldset class="flex flex-row items-center gap-x-3">
-                    <button
-                        wire:click="openConfirmationModal"
-                        class="transition-300 rounded-xl bg-[#DBEAFE] px-4 py-3.5 text-sm font-semibold text-blue-800 hover:bg-[#A3C3F3]"
-                    >
-                        Kirim Undangan tes
-                    </button>
-
-                    <button
-                        wire:click="openDeleteConfirmationModal"
-                        class="transition-300 grid aspect-square place-items-center rounded-xl border border-red-500 bg-transparent px-4 py-1 text-red-500 hover:bg-red-200"
-                    >
-                        <x-icon-trash-2 class="h-5 w-5 text-medium-red" />
-                    </button>
-                </fieldset>
-            @endif
-
-            <livewire:components.pagination
-                :current-page="$this->currentPage"
-                :items-per-page="$this->itemsPerPage"
-                :total-page="$this->purchased_test->all_participants->total"
-            />
-        </article>
+        <livewire:components.pagination :current-page="$this->currentPage" :items-per-page="$this->itemsPerPage"
+            :total-page="$this->purchased_test->all_participants->total" />
+    </article>
     @endif
 
     {{-- ================= IMPORT PARTICIPANTS VIA EXCEL MODAL ================= --}}
-    <form
-        x-data="{
+    <form x-data="{
             selectedParticipantCandidate: @entangle('selectedParticipantCandidate'),
-        }"
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
-        wire:submit="addSelectedParticipantCandidate"
-        x-bind:class="{
+        }" class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
+        wire:submit="addSelectedParticipantCandidate" x-bind:class="{
             'hidden': ! showModalImportParticipants,
             'grid': showModalImportParticipants,
-        }"
-        x-show="showModalImportParticipants"
-    >
+        }" x-show="showModalImportParticipants">
         <fieldset class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Peserta Baru</h3>
                 <p
-                    class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
-                >
+                    class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui">
                     Jumlah Peserta: {{ $this->participant_counter }}/{{ $this->purchased_test->total_voucher }}
                 </p>
             </hgroup>
 
             <div class="flex flex-col gap-2">
-                <table
-                    @class([
-                        'flex w-full select-none flex-col overflow-auto',
-                        'h-[300px]' => count($this->list_participant_candidate) > 5,
-                        'h-auto' => count($this->list_participant_candidate) <= 5,
-                    ])
-                >
-                    <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                        <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                            <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
-                                <label
-                                    for="import-all"
-                                    class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                >
-                                    <input
-                                        id="import-all"
-                                        type="checkbox"
-                                        class="peer cursor-pointer appearance-none border-0"
-                                        x-bind:disabled="{{ count($this->list_participant_candidate) }} === 0"
-                                        x-bind:checked="
-                                            {{ count($this->list_participant_candidate) }}
-                                                ? ! selectedParticipantCandidate.includes(false) ||
-                                                  (selectedParticipantCandidate.includes(true) &&
-                                                      selectedParticipantCandidate.includes(false))
-                                                : false
-                                        "
-                                        wire:input="selectAllParticipantCandidate"
-                                    />
-                                    <x-icon-minus
-                                        stroke-width="4"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !selectedParticipantCandidate.includes(true) && selectedParticipantCandidate.includes(false) }"
-                                    />
-                                    <x-icon-check
-                                        stroke-width="3"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': selectedParticipantCandidate.includes(false) }"
-                                    />
-                                </label>
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                Nama Peserta
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                Email
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                            >
-                                Gender
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
-                            >
-                                Tanggal Lahir
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="flex w-full flex-col">
-                        @if ($this->list_participant_candidate)
+                <table @class([ 'flex w-full select-none flex-col overflow-auto' , 'h-[300px]'=>
+                    count($this->list_participant_candidate) > 5,
+                    'h-auto' => count($this->list_participant_candidate) <= 5, ])>
+                        <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                                <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
+                                    <label for="import-all"
+                                        class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white">
+                                        <input id="import-all" type="checkbox"
+                                            class="peer cursor-pointer appearance-none border-0"
+                                            x-bind:disabled="{{ count($this->list_participant_candidate) }} === 0"
+                                            x-bind:checked="selectedParticipantCandidate.includes(true)"
+                                            x-on:click="$wire.selectAllParticipantCandidate(!selectedParticipantCandidate.includes(true))" />
+                                        <x-icon-minus stroke-width="4"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                            x-bind:class="{ 'peer-checked:hidden': !selectedParticipantCandidate.includes(true) && selectedParticipantCandidate.includes(false) }" />
+                                        <x-icon-check stroke-width="3"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                            x-bind:class="{ 'peer-checked:hidden': selectedParticipantCandidate.includes(false) }" />
+                                    </label>
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                                    Nama Peserta
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                                    Email
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                                    Gender
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500">
+                                    Tanggal Lahir
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="flex w-full flex-col">
+                            @if ($this->list_participant_candidate)
                             @foreach ($this->list_participant_candidate as $key => $item)
-                                <tr
-                                    @class([
-                                        'flex w-full items-center justify-between border-b px-5 py-4',
-                                        'cursor-not-allowed bg-light-gray' => $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key],
-                                    ])
+                            <tr @class([ 'flex w-full items-center justify-between border-b px-5 py-4'
+                                , 'cursor-not-allowed bg-light-gray'=> $isParticipantLimitReached && !
+                                $this->selectedParticipantCandidate[$key],
+                                ])
                                 >
-                                    <td class="text-left">
-                                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                            <input
-                                                id="check-row-{{ $key }}"
-                                                type="checkbox"
-                                                {{ $isParticipantLimitReached && ! $this->selectedParticipantCandidate[$key] ? 'disabled' : '' }}
-                                                @class([
-                                                    'rounded border-gray-200 focus:ring-0',
-                                                    'cursor-pointer' => $participant_counter < $this->purchased_test->total_voucher,
-                                                ])
-                                                x-bind:checked="selectedParticipantCandidate[{{ $key }}]"
-                                                wire:change="selectParticipantCandidateByRowId({{ $key }})"
+                                <td class="text-left">
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                        <input id="check-row-{{ $key }}" type="checkbox" {{ $isParticipantLimitReached
+                                            && ! $this->selectedParticipantCandidate[$key] ? 'disabled' : '' }}
+                                        @class([
+                                        'rounded border-gray-200 focus:ring-0',
+                                        'cursor-pointer' => $participant_counter < $this->purchased_test->total_voucher,
+                                            ])
+                                            x-bind:checked="selectedParticipantCandidate[{{ $key }}]"
+                                            wire:change="selectParticipantCandidateByRowId({{ $key }})"
                                             />
-                                        </label>
-                                    </td>
-                                    <td
-                                        class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->name }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal lowercase text-gray-800"
-                                    >
-                                        {{ $item->email }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->gender }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->birthdate }}
-                                    </td>
-                                </tr>
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->name }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal lowercase text-gray-800">
+                                    {{ $item->email }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->gender }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->birthdate }}
+                                </td>
+                            </tr>
                             @endforeach
-                        @else
+                            @else
                             @foreach (range(1, 4) as $key => $item)
-                                <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                                    <td class="text-left">
-                                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                            <input
-                                                id="check-row-{{ $key }}"
-                                                type="checkbox"
-                                                class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                                disabled
-                                            />
-                                        </label>
-                                    </td>
-                                    <td
-                                        class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                </tr>
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                                <td class="text-left">
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                        <input id="check-row-{{ $key }}" type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0" disabled />
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800">
+                                </td>
+                            </tr>
                             @endforeach
-                        @endif
-                    </tbody>
+                            @endif
+                        </tbody>
                 </table>
                 @if ($this->participant_limit_message !== '')
-                    <div class="flex justify-end">
-                        <span class="font-quicksand text-sm font-medium text-blue-ui">
-                            *{{ $this->participant_limit_message }}
-                        </span>
-                    </div>
+                <div class="flex justify-end">
+                    <span class="font-quicksand text-sm font-medium text-blue-ui">
+                        *{{ $this->participant_limit_message }}
+                    </span>
+                </div>
                 @endif
             </div>
 
             <menu class="space-x-2">
-                <x-buttons.primary-button
-                    wire:loading.attr="disabled"
-                    type="submit"
+                <x-buttons.primary-button wire:loading.attr="disabled" type="submit"
                     wire:target="addSelectedParticipantCandidate"
                     disabled="{{ array_filter($this->selectedParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
-                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Tambah Data Peserta') }}
                 </x-buttons.primary-button>
 
-                <x-buttons.primary-button
-                    type="button"
+                <x-buttons.primary-button type="button"
                     class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="cancelAddParticipantCandidate"
-                >
+                    wire:click="cancelAddParticipantCandidate">
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </menu>
@@ -1424,192 +1357,147 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     {{-- ================= ADD EXISTING PARTICIPANTS VIA EXCEL MODAL ================= --}}
-    <form
-        x-data="{
+    <form x-data="{
             selectedExistingParticipantCandidate: @entangle('selectedExistingParticipantCandidate'),
-        }"
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
-        wire:submit="addSelectedExistingParticipantCandidate"
-        x-bind:class="{
+        }" class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
+        wire:submit="addSelectedExistingParticipantCandidate" x-bind:class="{
             'hidden': ! showModalExistingParticipants,
             'grid': showModalExistingParticipants,
-        }"
-        x-show="showModalExistingParticipants"
-    >
+        }" x-show="showModalExistingParticipants">
         <fieldset class="w-full max-w-4xl space-y-8 rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap font-quicksand text-2xl font-bold">Import Data Pengguna Terdaftar</h3>
                 <p
-                    class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui"
-                >
+                    class="text-nowrap rounded-full border border-blue-ui px-2.5 py-1.5 text-xs font-medium text-blue-ui">
                     Jumlah Peserta: {{ $this->participant_counter }}/{{ $this->purchased_test->total_voucher }}
                 </p>
             </hgroup>
 
             <div class="flex flex-col gap-2">
-                <table
-                    @class([
-                        'flex w-full select-none flex-col overflow-auto',
-                        'h-[300px]' => count($this->list_existing_participant_candidate) > 5,
-                        'h-auto' => count($this->list_existing_participant_candidate) <= 5,
-                    ])
-                >
-                    <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
-                        <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                            <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
-                                <label
-                                    for="import-all"
-                                    class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white"
-                                >
-                                    <input
-                                        id="import-all"
-                                        type="checkbox"
-                                        class="peer cursor-pointer appearance-none border-0"
-                                        x-bind:disabled="{{ count($this->list_existing_participant_candidate) }} === 0"
-                                        x-bind:checked="
-                                            {{ count($this->list_existing_participant_candidate) }}
-                                                ? ! selectedExistingParticipantCandidate.includes(false) ||
-                                                  (selectedExistingParticipantCandidate.includes(true) &&
-                                                      selectedExistingParticipantCandidate.includes(false))
-                                                : false
-                                        "
-                                        wire:input="selectAllParticipantCandidate"
-                                    />
-                                    <x-icon-minus
-                                        stroke-width="4"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': !selectedExistingParticipantCandidate.includes(true) && selectedExistingParticipantCandidate.includes(false) }"
-                                    />
-                                    <x-icon-check
-                                        stroke-width="3"
-                                        class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
-                                        x-bind:class="{ 'peer-checked:hidden': selectedExistingParticipantCandidate.includes(false) }"
-                                    />
-                                </label>
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                Nama Peserta
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500"
-                            >
-                                Email
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500"
-                            >
-                                Gender
-                            </th>
-                            <th
-                                class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500"
-                            >
-                                Tanggal Lahir
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="flex w-full flex-col">
-                        @if (! empty($this->list_existing_participant_candidate))
+                <table @class([ 'flex w-full select-none flex-col overflow-auto' , 'h-[300px]'=>
+                    count($this->list_existing_participant_candidate) > 5,
+                    'h-auto' => count($this->list_existing_participant_candidate) <= 5, ])>
+                        <thead class="flex w-full flex-col bg-[#D9ECFB] p-0">
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                                <th class="p-0 text-left text-base font-medium capitalize text-gray-500">
+                                    <label for="import-all-existing"
+                                        class="relative grid aspect-square cursor-pointer place-items-center overflow-hidden rounded border border-gray-200 bg-white">
+                                        <input id="import-all-existing" type="checkbox"
+                                            class="peer cursor-pointer appearance-none border-0"
+                                            x-bind:disabled="{{ count($this->list_existing_participant_candidate) }} === 0"
+                                            x-bind:checked="selectedExistingParticipantCandidate.includes(true)"
+                                            x-on:click="$wire.selectAllExistingParticipantCandidate(!selectedExistingParticipantCandidate.includes(true))" />
+                                        <x-icon-minus stroke-width="4"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                            x-bind:class="{ 'peer-checked:hidden': !selectedExistingParticipantCandidate.includes(true) && selectedExistingParticipantCandidate.includes(false) }" />
+                                        <x-icon-check stroke-width="3"
+                                            class="absolute left-1/2 top-1/2 hidden h-4 w-4 -translate-x-1/2 -translate-y-1/2 bg-slightly-dark-blue-ui p-[2px] text-white peer-checked:block"
+                                            x-bind:class="{ 'peer-checked:hidden': selectedExistingParticipantCandidate.includes(false) }" />
+                                    </label>
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                                    Nama Peserta
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-medium capitalize text-gray-500">
+                                    Email
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-medium capitalize text-gray-500">
+                                    Gender
+                                </th>
+                                <th
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-medium capitalize text-gray-500">
+                                    Tanggal Lahir
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="flex w-full flex-col">
+                            @if (! empty($this->list_existing_participant_candidate))
                             @foreach ($this->list_existing_participant_candidate as $key => $item)
-                                <tr
-                                    @class([
-                                        'flex w-full items-center justify-between border-b px-5 py-4',
-                                        'cursor-not-allowed bg-light-gray' => $isParticipantLimitReached && ! $this->selectedExistingParticipantCandidate[$key],
-                                    ])
+                            <tr @class([ 'flex w-full items-center justify-between border-b px-5 py-4'
+                                , 'cursor-not-allowed bg-light-gray'=> $isParticipantLimitReached && !
+                                $this->selectedExistingParticipantCandidate[$key],
+                                ])
                                 >
-                                    <td class="text-left">
-                                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                            <input
-                                                id="check-row-{{ $key }}"
-                                                type="checkbox"
-                                                {{ $isParticipantLimitReached && ! $this->selectedExistingParticipantCandidate[$key] ? 'disabled' : '' }}
-                                                @class([
-                                                    'rounded border-gray-200 focus:ring-0',
-                                                    'cursor-pointer' => $participant_counter < $this->purchased_test->total_voucher,
-                                                ])
-                                                x-bind:checked="selectedExistingParticipantCandidate[{{ $key }}]"
-                                                wire:change="selectExistingParticipantCandidateByRowId({{ $key }})"
+                                <td class="text-left">
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                        <input id="check-row-{{ $key }}" type="checkbox" {{ $isParticipantLimitReached
+                                            && ! $this->selectedExistingParticipantCandidate[$key] ? 'disabled' : '' }}
+                                        @class([
+                                        'rounded border-gray-200 focus:ring-0',
+                                        'cursor-pointer' => $participant_counter < $this->purchased_test->total_voucher,
+                                            ])
+                                            x-bind:checked="selectedExistingParticipantCandidate[{{ $key }}]"
+                                            wire:change="selectExistingParticipantCandidateByRowId({{ $key }})"
                                             />
-                                        </label>
-                                    </td>
-                                    <td
-                                        class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->name }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal lowercase text-gray-800"
-                                    >
-                                        {{ $item->email }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->gender }}
-                                    </td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800"
-                                    >
-                                        {{ $item->birthdate }}
-                                    </td>
-                                </tr>
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 text-left text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->name }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-left text-sm font-normal lowercase text-gray-800">
+                                    {{ $item->email }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 text-center text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->gender }}
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 text-center text-sm font-normal capitalize text-gray-800">
+                                    {{ $item->birthdate }}
+                                </td>
+                            </tr>
                             @endforeach
-                        @endif
+                            @endif
 
-                        @if (empty($this->list_existing_participant_candidate))
+                            @if (empty($this->list_existing_participant_candidate))
                             @foreach (range(1, 4) as $key => $item)
-                                <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
-                                    <td class="text-left">
-                                        <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
-                                            <input
-                                                id="check-row-{{ $key }}"
-                                                type="checkbox"
-                                                class="cursor-pointer rounded border-gray-200 focus:ring-0"
-                                                disabled
-                                            />
-                                        </label>
-                                    </td>
-                                    <td
-                                        class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                    <td
-                                        class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800"
-                                    ></td>
-                                </tr>
+                            <tr class="flex w-full items-center justify-between border-b px-5 py-4 even:bg-white">
+                                <td class="text-left">
+                                    <label for="check-row-{{ $key }}" class="cursor-pointer pr-1">
+                                        <input id="check-row-{{ $key }}" type="checkbox"
+                                            class="cursor-pointer rounded border-gray-200 focus:ring-0" disabled />
+                                    </label>
+                                </td>
+                                <td
+                                    class="line-clamp-2 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal capitalize text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-left text-base font-normal lowercase text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-24 max-w-24 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800">
+                                </td>
+                                <td
+                                    class="line-clamp-1 min-w-40 max-w-40 rounded-full bg-slate-200 py-2.5 text-center text-base font-normal capitalize text-gray-800">
+                                </td>
+                            </tr>
                             @endforeach
-                        @endif
-                    </tbody>
+                            @endif
+                        </tbody>
                 </table>
                 @if ($this->participant_limit_message !== '')
-                    <div class="flex justify-end">
-                        <span class="font-quicksand text-sm font-medium text-blue-ui">
-                            *{{ $this->participant_limit_message }}
-                        </span>
-                    </div>
+                <div class="flex justify-end">
+                    <span class="font-quicksand text-sm font-medium text-blue-ui">
+                        *{{ $this->participant_limit_message }}
+                    </span>
+                </div>
                 @endif
             </div>
 
             <menu class="space-x-2">
-                <x-buttons.primary-button
-                    type="submit"
+                <x-buttons.primary-button type="submit"
                     disabled="{{ array_filter($this->selectedExistingParticipantCandidate, fn ($item) => $item === true) ? false : true }}"
-                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Tambah Data Peserta') }}
                 </x-buttons.primary-button>
 
-                <x-buttons.primary-button
-                    type="button"
-                    wire:click="cancelAddParticipantCandidate"
-                    class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                >
+                <x-buttons.primary-button type="button" wire:click="cancelAddParticipantCandidate"
+                    class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200">
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </menu>
@@ -1617,98 +1505,65 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     {{-- ================= ADD PARTICIPANTS VIA FORM MODAL ================= --}}
-    <form
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
-        wire:submit="addNewParticipantTest"
-        x-bind:class="{
+    <form class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
+        wire:submit="addNewParticipantTest" x-bind:class="{
             'hidden': ! showModalInputParticipants,
             'grid': showModalInputParticipants,
-        }"
-        x-show="showModalInputParticipants"
-    >
+        }" x-show="showModalInputParticipants">
         <fieldset class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow">
             <h4 class="font-quicksand text-3xl font-bold">Data Peserta Baru</h4>
             <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
                 <label for="full_name" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Nama Peserta</h6>
-                    <input
-                        id="full_name"
-                        wire:model.live="full_name"
-                        type="text"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                    <input id="full_name" wire:model.live="full_name" type="text"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     <x-forms.input-error :messages="$errors->get('full_name')" class="mt-2" />
                 </label>
 
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
-                    <input
-                        id="email_address"
-                        wire:model.live="email_address"
-                        type="email"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                    <input id="email_address" wire:model.live="email_address" type="email"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     <x-forms.input-error :messages="$errors->get('email_address')" class="mt-2" />
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
-                    <input
-                        id="birth_date"
-                        wire:model="birth_date"
-                        type="date"
-                        max="{{ $maximumDate }}"
+                    <input id="birth_date" wire:model="birth_date" type="date" max="{{ $maximumDate }}"
                         wire:change="changeBirthdate"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     @if ($this->showBirthdateValidationMessage)
-                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                     @endif
                 </label>
-                <label
-                    for="gender_type"
-                    x-data="{ showList: false, genderType: @entangle('gender_type') }"
-                    class="relative col-span-1 space-y-2.5"
-                >
+                <label for="gender_type" x-data="{ showList: false, genderType: @entangle('gender_type') }"
+                    class="relative col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
-                    <button
-                        type="button"
-                        x-on:click="showList = !showList"
-                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-sm text-gray-500 shadow-text-input"
-                    >
+                    <button type="button" x-on:click="showList = !showList"
+                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-sm text-gray-500 shadow-text-input">
                         <span x-text="genderType || 'Pilih'" x-bind:class="{ 'text-black': genderType }"></span>
                         <x-icon-chevron-down class="ml-auto text-black" />
                     </button>
                     <input id="gender_type" wire:model="gender_type" type="hidden" />
                     @if ($this->showGenderValidationMessage)
-                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                     @endif
 
-                    <ul
-                        x-show="showList"
-                        class="absolute top-[75px] z-20 w-full rounded-lg border bg-white text-sm shadow-text-input"
-                    >
-                        <li
-                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                            x-on:click="
+                    <ul x-show="showList"
+                        class="absolute top-[75px] z-20 w-full rounded-lg border bg-white text-sm shadow-text-input">
+                        <li class="cursor-pointer px-4 py-3.5 hover:bg-gray-100" x-on:click="
                                 genderType = 'Pria'
                                 showList = false
                                 document.getElementById('gender_type').value = 'Pria'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                            "
-                            wire:change="changeGender"
-                        >
+                            " wire:change="changeGender">
                             Pria
                         </li>
-                        <li
-                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                            x-on:click="
+                        <li class="cursor-pointer px-4 py-3.5 hover:bg-gray-100" x-on:click="
                                 genderType = 'Wanita'
                                 showList = false
                                 document.getElementById('gender_type').value = 'Wanita'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                            "
-                            wire:change="changeGender"
-                        >
+                            " wire:change="changeGender">
                             Wanita
                         </li>
                     </ul>
@@ -1717,16 +1572,13 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div class="flex flex-col gap-2">
                 <button
-                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Tambah Peserta') }}
                 </button>
 
-                <x-buttons.primary-button
-                    type="button"
+                <x-buttons.primary-button type="button"
                     class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="cancelAddNewParticipant"
-                >
+                    wire:click="cancelAddNewParticipant">
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </div>
@@ -1734,108 +1586,70 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     {{-- ================= EDIT PARTICIPANTS VIA FORM MODAL ================= --}}
-    <form
-        class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
-        wire:submit="updateParticipantTest"
-        x-bind:class="{
+    <form class="absolute left-0 top-0 z-10 hidden h-full w-full select-none place-items-center bg-black/40"
+        wire:submit="updateParticipantTest" x-bind:class="{
             'hidden': ! showModalUpdateParticipants,
             'grid': showModalUpdateParticipants,
-        }"
-        x-show="showModalUpdateParticipants"
-    >
+        }" x-show="showModalUpdateParticipants">
         <fieldset class="w-full max-w-lg space-y-8 rounded-[20px] bg-white p-10 shadow">
             <h4 class="font-quicksand text-3xl font-bold">Edit Data Peserta</h4>
             <menu class="grid grid-cols-2 gap-x-2.5 gap-y-8">
                 <label for="full_name" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Nama Peserta</h6>
-                    <input
-                        id="full_name"
-                        wire:model.live="full_name"
-                        type="text"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                    <input id="full_name" wire:model.live="full_name" type="text"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     <x-forms.input-error :messages="$errors->get('full_name')" class="mt-2" />
                 </label>
 
                 <label for="email_address" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Alamat Email</h6>
-                    <input
-                        id="email_address"
-                        wire:model.live="email_address"
-                        type="email"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                    <input id="email_address" wire:model.live="email_address" type="email"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     <x-forms.input-error :messages="$errors->get('email_address')" class="mt-2" />
                 </label>
                 <label for="birth_date" class="col-span-2 space-y-2.5">
                     <h6 class="text-sm font-semibold">Tanggal Lahir</h6>
-                    <input
-                        id="birth_date"
-                        wire:model="birth_date"
-                        type="date"
-                        max="{{ $maximumDate }}"
+                    <input id="birth_date" wire:model="birth_date" type="date" max="{{ $maximumDate }}"
                         wire:change="changeBirthdate"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                     @if ($this->showBirthdateValidationMessage)
-                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                     @endif
                 </label>
                 <label for="birth_date" class="col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Usia</h6>
-                    <input
-                        id="age"
-                        type="text"
-                        value="{{ $this->age }}"
-                        disabled
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input"
-                    />
+                    <input id="age" type="text" value="{{ $this->age }}" disabled
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm shadow-text-input" />
                 </label>
-                <label
-                    for="gender_type"
-                    x-data="{ showList: false, genderType: @entangle('gender_type') }"
-                    class="relative col-span-1 space-y-2.5"
-                >
+                <label for="gender_type" x-data="{ showList: false, genderType: @entangle('gender_type') }"
+                    class="relative col-span-1 space-y-2.5">
                     <h6 class="text-sm font-semibold">Jenis Kelamin</h6>
-                    <button
-                        type="button"
-                        x-on:click="showList = !showList"
-                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-sm text-gray-500 shadow-text-input"
-                    >
+                    <button type="button" x-on:click="showList = !showList"
+                        class="inline-flex w-full items-center rounded-lg border border-gray-200 bg-white px-4 py-3.5 text-left text-sm text-gray-500 shadow-text-input">
                         <span x-text="genderType || 'Pilih'" x-bind:class="{ 'text-black': genderType }"></span>
                         <x-icon-chevron-down class="ml-auto text-black" />
                     </button>
                     <input id="gender_type" wire:model="gender_type" type="hidden" />
                     @if ($this->showGenderValidationMessage)
-                        <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
+                    <p class="space-y-1 text-sm text-red-600 dark:text-red-400">Silahkan isi</p>
                     @endif
 
-                    <ul
-                        x-show="showList"
-                        class="absolute top-[75px] z-20 w-full rounded-lg border bg-white text-sm shadow-text-input"
-                    >
-                        <li
-                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                            x-on:click="
+                    <ul x-show="showList"
+                        class="absolute top-[75px] z-20 w-full rounded-lg border bg-white text-sm shadow-text-input">
+                        <li class="cursor-pointer px-4 py-3.5 hover:bg-gray-100" x-on:click="
                                 genderType = 'Pria'
                                 showList = false
                                 document.getElementById('gender_type').value = 'Pria'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                            "
-                            wire:change="changeGender"
-                        >
+                            " wire:change="changeGender">
                             Pria
                         </li>
-                        <li
-                            class="cursor-pointer px-4 py-3.5 hover:bg-gray-100"
-                            x-on:click="
+                        <li class="cursor-pointer px-4 py-3.5 hover:bg-gray-100" x-on:click="
                                 genderType = 'Wanita'
                                 showList = false
                                 document.getElementById('gender_type').value = 'Wanita'
                                 document.getElementById('gender_type').dispatchEvent(new Event('input'))
-                            "
-                            wire:change="changeGender"
-                        >
+                            " wire:change="changeGender">
                             Wanita
                         </li>
                     </ul>
@@ -1844,16 +1658,13 @@ new #[Layout('layouts.app')] class extends Component {
 
             <div class="flex flex-col gap-2">
                 <button
-                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                    class="transition-300 w-full rounded-lg bg-blue-ui py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Simpan Data') }}
                 </button>
 
-                <x-buttons.primary-button
-                    type="button"
+                <x-buttons.primary-button type="button"
                     class="transition-300 h-fit w-full border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="cancelUpdateParticipant"
-                >
+                    wire:click="cancelUpdateParticipant">
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </div>
@@ -1861,111 +1672,80 @@ new #[Layout('layouts.app')] class extends Component {
     </form>
 
     @if ($isShowModalNewParticipant)
-        <div
-            x-data="{
+    <div x-data="{
                 isShowModalNewParticipant: $wire.entangle('isShowModalNewParticipant'),
-            }"
-            x-show="isShowModalNewParticipant"
-            class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40"
-        >
-            <div
-                class="rouded-xl relative flex flex-col items-center justify-center gap-5 rounded-xl bg-white p-5"
-                onclick="event.stopPropagation()"
-            >
-                <div
-                    class="transition-300 absolute -right-1 -top-4 cursor-pointer rounded-full bg-gray-200 p-2"
-                    wire:click="isShowModalNewParticipant=false"
-                >
-                    <x-icon-x class="h-5 w-5" />
-                </div>
-                <article class="col-span-12 grid grid-cols-12 gap-x-4">
-                    <label
-                        for="new-participants-data-import"
-                        class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-                    >
-                        <input
-                            id="new-participants-data-import"
-                            type="file"
-                            class="hidden"
-                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                            wire:model="file"
-                            wire:change.debounce.750="extractData"
-                            x-on:change="showModalImportParticipants = true"
-                        />
-                        <x-icon-new-participants-data-import class="h-32 w-32" />
-                        <fieldset
-                            class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                        >
-                            Import Data Peserta baru
-                        </fieldset>
-                    </label>
-
-                    <button
-                        x-on:click="showModalExistingParticipants = true"
-                        wire:click="extractExistingParticipantCandidate"
-                        class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-                    >
-                        <x-icon-send-to-registered-user class="h-36 w-36" />
-                        <fieldset
-                            class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                        >
-                            Kirim ke Pengguna Terdaftar
-                        </fieldset>
-                    </button>
-
-                    <button
-                        x-on:click="showModalInputParticipants = true"
-                        class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm"
-                    >
-                        <x-icon-new-participants-data-input class="h-32 w-32" />
-                        <fieldset
-                            class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                        >
-                            Input Data Peserta baru
-                        </fieldset>
-                    </button>
-
-                    <a
-                        href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
-                        class="transition-300 col-span-4 mt-3 flex flex-row gap-2 bg-transparent p-2 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
-                        download="Template Upload Data - Distribusi Voucher"
-                    >
-                        <x-icon-download class="my-auto size-3.5" />
-                        <span>Download Template</span>
-                    </a>
-                </article>
+            }" x-show="isShowModalNewParticipant"
+        class="absolute bottom-0 left-0 right-0 top-0 flex h-screen w-full items-center justify-center bg-black/40">
+        <div class="rouded-xl relative flex flex-col items-center justify-center gap-5 rounded-xl bg-white p-5"
+            onclick="event.stopPropagation()">
+            <div class="transition-300 absolute -right-1 -top-4 cursor-pointer rounded-full bg-gray-200 p-2"
+                wire:click="isShowModalNewParticipant=false">
+                <x-icon-x class="h-5 w-5" />
             </div>
+            <article class="col-span-12 grid grid-cols-12 gap-x-4">
+                <label for="new-participants-data-import"
+                    class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+                    <input id="new-participants-data-import" type="file" class="hidden"
+                        accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                        wire:model="file" wire:change.debounce.750="extractData"
+                        x-on:change="showModalImportParticipants = true" />
+                    <x-icon-new-participants-data-import class="h-32 w-32" />
+                    <fieldset
+                        class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                        Import Data Peserta baru
+                    </fieldset>
+                </label>
+
+                <button x-on:click="showModalExistingParticipants = true"
+                    wire:click="extractExistingParticipantCandidate"
+                    class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+                    <x-icon-send-to-registered-user class="h-36 w-36" />
+                    <fieldset
+                        class="transition-300 mt-8 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                        Kirim ke Pengguna Terdaftar
+                    </fieldset>
+                </button>
+
+                <button x-on:click="showModalInputParticipants = true"
+                    class="col-span-4 flex aspect-[80/72] cursor-pointer select-none flex-col items-center justify-center overflow-hidden rounded-xl border bg-[radial-gradient(50%_50%_at_50%_50%,#FFFFFF_0%,#E1EFFD_100%)] p-8 text-blue-ui drop-shadow-sm">
+                    <x-icon-new-participants-data-input class="h-32 w-32" />
+                    <fieldset
+                        class="transition-300 mt-11 rounded-lg bg-blue-ui px-4 py-3.5 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
+                        Input Data Peserta baru
+                    </fieldset>
+                </button>
+
+                <a href="/private/downloadable/template-upload-data-distribusi-voucher.xlsx"
+                    class="transition-300 col-span-4 mt-3 flex flex-row gap-2 bg-transparent p-2 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                    download="Template Upload Data - Distribusi Voucher">
+                    <x-icon-download class="my-auto size-3.5" />
+                    <span>Download Template</span>
+                </a>
+            </article>
         </div>
+    </div>
     @endif
 
     @if ($this->isConfirmationModalOpen)
-        <livewire:components.confirmation-modal
-            data="sentInvitation"
-            :message="$confirmation_message"
-            :positive_confirm_text="'Distribusikan'"
-            :negative_confirm_text="'Cek ulang data'"
-        />
+    <livewire:components.confirmation-modal data="sentInvitation" :message="$confirmation_message"
+        :positive_confirm_text="'Distribusikan'" :negative_confirm_text="'Cek ulang data'" />
     @endif
 
     @if ($this->isDeleteConfirmationModalOpen)
-        <livewire:components.confirmation-modal
-            data="deleteParticipant"
-            :message="$confirmation_message"
-            :positive_confirm_text="'Ya'"
-            :negative_confirm_text="'Batal'"
-        />
+    <livewire:components.confirmation-modal data="deleteParticipant" :message="$confirmation_message"
+        :positive_confirm_text="'Ya'" :negative_confirm_text="'Batal'" />
     @endif
 
     <livewire:components.chat-drawer />
 </section>
 
 @script
-    <script>
-        $js('copyInvitationLink', (key) => {
+<script>
+    $js('copyInvitationLink', (key) => {
             const text = document.querySelector('.invitation_link' + key).innerText;
             navigator.clipboard.writeText(text).then(() => {
                 Livewire.dispatch('link-copied!');
             });
         });
-    </script>
+</script>
 @endscript

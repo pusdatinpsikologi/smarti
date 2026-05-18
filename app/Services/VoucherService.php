@@ -11,6 +11,7 @@ use App\Notifications\TestInvitationForRegisteredParticipants;
 use DateTime;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class VoucherService
 {
@@ -67,7 +68,7 @@ class VoucherService
                     'total_voucher' => $purchase_test->quantity,
                     'invoice_transaction_code_single_test' => $purchase_test->invoices->pluck('transaction_code')->first(),
                     'invoice_transaction_code_test_package' => $purchase_test->invoices->pluck('transaction_code')->first(),
-                    'total_reedemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() + $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
+                    'total_redeemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() + $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
                     'total_available_voucher' => $purchase_test->quantity -
                         ($existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
                             $purchase_test->participantTests()->wherePivot('voucher_status', 'redeemed')->count()),
@@ -106,9 +107,14 @@ class VoucherService
             })
             ->first();
 
-        $existing_participant_at_company = $purchased_test_query->users()->where('user_id', '!=', $user_id);
-        $participantTests = $purchased_test_query->participantTests;
+        $existing_participant_at_company = $purchased_test_query->users()
+            ->where('user_id', '!=', $user_id)
+            ->whereHas('purchasedTests', function ($query) use ($purchased_test_query) {
+                $query->where('purchased_test_id', $purchased_test_query->id)
+                    ->whereNull('purchased_test_users.deleted_at');
+            });
 
+        $participantTests = $purchased_test_query->participantTests;
 
         $all_participant_collections = collect($existing_participant_at_company->get())
             ->merge($participantTests)
@@ -168,13 +174,13 @@ class VoucherService
             'voucher' => $purchased_test_query->vouchers()->pluck('voucher_status')->first(),
             'voucher_code' => $purchased_test_query->vouchers()->pluck('code')->first(),
             'total_voucher' => $purchased_test_query->vouchers()->pluck('quantity')->first(),
-            'total_reedemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
+            'total_redeemed_voucher' => $existing_participant_at_company->wherePivot('voucher_status', 'redeemed')->count() +
                 $purchased_test_query->participantTests()->wherePivot('voucher_status', 'redeemed')->count(),
             'all_participants' => $participants,
         ];
     }
 
-    public function deleteParticipant($participant_ids)
+    public function deleteParticipant(array $participant_ids)
     {
         foreach ($participant_ids as $participant_id) {
             $existing_participant = User::whereCuid($participant_id)->first();
@@ -185,7 +191,12 @@ class VoucherService
             }
 
             if ($participant_guest !== null) {
+                $participant_guest->update([
+                    'email' => 'deleted_email' . '_' . Str::uuid(),
+                    'updated_by' => Auth::user()->email,
+                ]);
                 $participant_guest->purchasedTests()->detach();
+                $participant_guest->delete();
             }
         }
 
@@ -361,7 +372,8 @@ class VoucherService
         foreach ($participants as $participant) {
             $existing_participant = User::where('email', $participant->email)->first();
             $existing_participant_based_on_purchased_test = User::where('email', $participant->email)->whereHas('purchasedTests', function ($query) use ($purchased_test_parent) {
-                $query->where('purchased_tests.id', $purchased_test_parent->id);
+                $query->where('purchased_tests.id', $purchased_test_parent->id)
+                    ->whereNull('purchased_test_users.deleted_at');
             })->first();
 
             if ($existing_participant_based_on_purchased_test !== null) {
