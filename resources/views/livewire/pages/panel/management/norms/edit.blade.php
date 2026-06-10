@@ -115,7 +115,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->selected_norm_indicator = (object) [
             'id' => $this->norm->indicator !== 'norm-without-calibration' ? $this->norm->indicator : '',
-            'name' => $this->setNormIndicatorName($this->norm->indicator),
+            'name' => $this->norm->indicator,
             'type' => 'norm-indicator',
         ];
 
@@ -146,19 +146,6 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $this->show_button_field = $this->selected_test_component->id !== '' ? true : false;
-    }
-
-    public function setNormIndicatorName($indicator_name)
-    {
-        if ($indicator_name === 'age') {
-            return 'Usia';
-        }
-        if ($indicator_name === 'gender') {
-            return 'Jenis Kelamin';
-        }
-        if ($indicator_name === 'age-and-gender') {
-            return 'Usia dan Jenis Kelamin';
-        }
     }
 
     public function mount($id)
