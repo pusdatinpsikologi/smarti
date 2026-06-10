@@ -677,15 +677,14 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex w-full gap-4">
             <div class="flex w-[30%] flex-col gap-1">
                 <x-forms.input-label :value="__('Tipe Norma')" class="font-semibold" />
-                <livewire:components.selectbox
-                    :data_source="$norm_types"
-                    :selected_option="$selected_norm_type->name"
-                />
+                <livewire:components.selectbox :data_source="$norm_types"
+                    :selected_option="$selected_norm_type->name" />
 
                 <div class="text-sm text-light-grey">
                     <p>{{ __('Info:') }}</p>
                     <p>
-                        {{ __('Norma Kalibrasi: poin awal dikalibrasi dengan variabel usia dan/atau jenis kelamin untuk menghasilkan penilaian akhir.') }}
+                        {{ __('Norma Kalibrasi: poin awal dikalibrasi dengan variabel usia dan/atau jenis kelamin untuk
+                        menghasilkan penilaian akhir.') }}
                     </p>
                     <p>
                         {{ __('Norma tanpa Kalibrasi: poin awal menjadi penilaian akhir.') }}
@@ -694,23 +693,16 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div class="flex w-[20%] flex-col gap-1">
-                <x-forms.input-label
-                    for="number_of_question_in_norm"
-                    :value="__('Jumlah Soal Pada Norma')"
-                    class="font-semibold"
-                />
-                <x-forms.text-input
-                    wire:model.live="number_of_question_in_norm"
-                    id="number_of_question_in_norm"
-                    name="number_of_question_in_norm"
-                    class="block w-full"
-                    type="text"
-                    onkeypress="return /[0-9]/i.test(event.key)"
-                />
+                <x-forms.input-label for="number_of_question_in_norm" :value="__('Jumlah Soal Pada Norma')"
+                    class="font-semibold" />
+                <x-forms.text-input wire:model.live="number_of_question_in_norm" id="number_of_question_in_norm"
+                    name="number_of_question_in_norm" class="block w-full" type="text"
+                    onkeypress="return /[0-9]/i.test(event.key)" />
 
                 <div class="text-sm text-light-grey">
                     <p>
-                        {{ __('Setiap norma memiliki batasan jumlah soal yang akan dihitung menjadi penilaian akhir.') }}
+                        {{ __('Setiap norma memiliki batasan jumlah soal yang akan dihitung menjadi penilaian akhir.')
+                        }}
                     </p>
                 </div>
             </div>
@@ -725,10 +717,8 @@ new #[Layout('layouts.app')] class extends Component {
             <div wire:show="show_norm_with_calibration" class="flex gap-24" wire:cloak>
                 <div class="flex w-[350px] flex-col gap-1">
                     <x-forms.input-label :value="__('Perhitungan Norma Berdasarkan')" class="font-semibold" />
-                    <livewire:components.selectbox
-                        :data_source="$norms_indicator"
-                        :selected_option="$selected_norm_indicator->name"
-                    />
+                    <livewire:components.selectbox :data_source="$norms_indicator"
+                        :selected_option="$selected_norm_indicator->name" />
                 </div>
 
                 <div class="flex flex-1 gap-8">
@@ -739,31 +729,17 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex gap-x-4">
                         <div class="w-full">
                             <x-forms.input-label for="minimum_age" :value="__('Usia Minimal')" class="font-semibold" />
-                            <x-forms.text-input
-                                wire:model.live="minimum_age"
-                                id="minimum_age"
-                                name="minimum_age"
-                                class="mt-1 block"
-                                type="text"
+                            <x-forms.text-input wire:model.live="minimum_age" id="minimum_age" name="minimum_age"
+                                class="mt-1 block" type="text"
                                 disabled="{{ $this->selected_norm_indicator->id === 'gender' }}"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                            />
+                                onkeypress="return /[0-9]/i.test(event.key)" />
                         </div>
                         <div class="w-full">
-                            <x-forms.input-label
-                                for="maximum_age"
-                                :value="__('Usia Maksimal')"
-                                class="font-semibold"
-                            />
-                            <x-forms.text-input
-                                wire:model.live="maximum_age"
-                                id="maximum_age"
-                                name="maximum_age"
-                                class="mt-1 block"
-                                type="text"
+                            <x-forms.input-label for="maximum_age" :value="__('Usia Maksimal')" class="font-semibold" />
+                            <x-forms.text-input wire:model.live="maximum_age" id="maximum_age" name="maximum_age"
+                                class="mt-1 block" type="text"
                                 disabled="{{ $this->selected_norm_indicator->id === 'gender' }}"
-                                onkeypress="return /[0-9]/i.test(event.key)"
-                            />
+                                onkeypress="return /[0-9]/i.test(event.key)" />
                         </div>
                     </div>
                 </div>
@@ -774,180 +750,147 @@ new #[Layout('layouts.app')] class extends Component {
                     <span class="text-lg font-semibold text-black-ui">{{ __('Unggah Norma') }}</span>
 
                     @if (empty($this->list_of_norms))
-                        <div>
-                            <a
-                                href="{{ $this->template_path }}"
-                                class="transition-300 col-span-4 flex justify-end gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
-                                download="Norm Template"
-                            >
-                                <x-icon-download class="h-4 w-4" />
-                                <span>{{ __('Unduh Format') }}</span>
-                            </a>
+                    <div>
+                        <a href="{{ $this->template_path }}"
+                            class="transition-300 col-span-4 flex justify-end gap-2 bg-transparent px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                            download="Norm Template">
+                            <x-icon-download class="h-4 w-4" />
+                            <span>{{ __('Unduh Format') }}</span>
+                        </a>
 
-                            <fieldset class="flex w-full flex-col justify-between gap-x-5">
-                                <label for="sheet-uploader" class="flex flex-1 flex-col gap-1">
-                                    <input
-                                        id="sheet-uploader"
-                                        type="file"
-                                        hidden
-                                        class="hidden"
-                                        accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-                                        wire:model="file"
-                                        wire:change.debounce.750="extractData"
-                                        wire:change="showModalImportWhenUpload"
-                                    />
+                        <fieldset class="flex w-full flex-col justify-between gap-x-5">
+                            <label for="sheet-uploader" class="flex flex-1 flex-col gap-1">
+                                <input id="sheet-uploader" type="file" hidden class="hidden"
+                                    accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                                    wire:model="file" wire:change.debounce.750="extractData"
+                                    wire:change="showModalImportWhenUpload" />
 
+                                <div
+                                    class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer">
                                     <div
-                                        class="mt-1 flex w-full flex-1 flex-col gap-1 rounded-xl border bg-slate-50 p-5 hover:cursor-pointer"
-                                    >
-                                        <div
-                                            class="grid h-60 place-items-center rounded-lg border border-dashed border-gray-200 bg-white"
-                                        >
-                                            <div class="flex flex-col items-center">
-                                                <figure class="w-[70px]">
-                                                    <img src="/private/empty-illustration/image_group.jpg" alt="" />
-                                                </figure>
-                                                <p class="mt-5 font-medium text-gray-800">
-                                                    <span class="font-semibold text-blue-600">Browse File</span>
-                                                </p>
-                                                <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 5MB</p>
-                                            </div>
+                                        class="grid h-60 place-items-center rounded-lg border border-dashed border-gray-200 bg-white">
+                                        <div class="flex flex-col items-center">
+                                            <figure class="w-[70px]">
+                                                <img src="/private/empty-illustration/image_group.jpg" alt="" />
+                                            </figure>
+                                            <p class="mt-5 font-medium text-gray-800">
+                                                <span class="font-semibold text-blue-600">Browse File</span>
+                                            </p>
+                                            <p class="mt-1 text-sm font-medium text-gray-400">Maximum size: 5MB</p>
                                         </div>
                                     </div>
-                                </label>
-                            </fieldset>
-                        </div>
+                                </div>
+                            </label>
+                        </fieldset>
+                    </div>
                     @endif
 
                     @if (! empty($this->list_of_norms))
-                        <p
-                            class="transition-300 col-span-4 flex cursor-pointer justify-end px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
-                            wire:click="reuploadNorm"
-                        >
-                            <span>{{ __('Unggah Ulang Norma') }}</span>
-                        </p>
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full text-[15px] font-medium">
-                                <thead>
-                                    <tr class="bg-[#D9ECFB]">
-                                        @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                            <th
-                                                class="min-w-[280px] max-w-fit py-4 pl-4 text-start font-medium text-secondary-gray"
-                                            >
-                                                {{ __('Minimum Score') }}
-                                            </th>
-                                            <th
-                                                class="min-w-[280px] max-w-fit pl-4 text-start font-medium text-secondary-gray"
-                                            >
-                                                {{ __('Maximum Score') }}
-                                            </th>
-                                        @endif
+                    <p class="transition-300 col-span-4 flex cursor-pointer justify-end px-3 py-2.5 text-input/semi-bold text-blue-ui hover:font-bold hover:text-slightly-dark-blue-ui"
+                        wire:click="reuploadNorm">
+                        <span>{{ __('Unggah Ulang Norma') }}</span>
+                    </p>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-[15px] font-medium">
+                            <thead>
+                                <tr class="bg-[#D9ECFB]">
+                                    @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                    <th
+                                        class="min-w-[280px] max-w-fit py-4 pl-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Minimum Score') }}
+                                    </th>
+                                    <th class="min-w-[280px] max-w-fit pl-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Maximum Score') }}
+                                    </th>
+                                    @endif
 
-                                        @if ($this->selected_norm_type->id === 'norm-with-calibration')
-                                            @if ($this->selected_norm_indicator->id === 'age-and-gender')
-                                                <th
-                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                                >
-                                                    {{ __('Jenis Kelamin') }}
-                                                </th>
-                                                <th
-                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                                >
-                                                    {{ __('Usia') }}
-                                                </th>
-                                            @endif
+                                    @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                    @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Jenis Kelamin') }}
+                                    </th>
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Usia') }}
+                                    </th>
+                                    @endif
 
-                                            @if ($this->selected_norm_indicator->id === 'age')
-                                                <th
-                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                                >
-                                                    {{ __('Usia') }}
-                                                </th>
-                                            @endif
+                                    @if ($this->selected_norm_indicator->id === 'age')
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Usia') }}
+                                    </th>
+                                    @endif
 
-                                            @if ($this->selected_norm_indicator->id === 'gender')
-                                                <th
-                                                    class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                                >
-                                                    {{ __('Jenis Kelamin') }}
-                                                </th>
-                                            @endif
+                                    @if ($this->selected_norm_indicator->id === 'gender')
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Jenis Kelamin') }}
+                                    </th>
+                                    @endif
 
-                                            <th
-                                                class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                            >
-                                                {{ __('Raw Score') }}
-                                            </th>
-                                            <th
-                                                class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                            >
-                                                {{ __('Final Score') }}
-                                            </th>
-                                        @endif
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Raw Score') }}
+                                    </th>
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Final Score') }}
+                                    </th>
+                                    @endif
 
-                                        <th
-                                            class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                        >
-                                            {{ __('Kategori') }}
-                                        </th>
-                                        <th
-                                            class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray"
-                                        >
-                                            {{ __('Intepretasi') }}
-                                        </th>
-                                    </tr>
-                                </thead>
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Kategori') }}
+                                    </th>
+                                    <th class="min-w-[240px] max-w-fit p-4 text-start font-medium text-secondary-gray">
+                                        {{ __('Intepretasi') }}
+                                    </th>
+                                </tr>
+                            </thead>
 
-                                <tbody class="min-w-fit">
-                                    @foreach ($this->list_of_norms as $key => $norm)
-                                        <tr
-                                            class="transition-300 border-b bg-soft-blue-ui px-5 py-4 text-black-ui even:bg-white hover:bg-gray-50"
-                                            wire:key="{{ $norm->id }}"
-                                        >
-                                            @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                                <td class="px-4 py-2">
-                                                    {{ $norm->minimum_score }}
-                                                </td>
-                                                <td class="px-4 py-4">{{ $norm->maximum_score }}</td>
-                                            @endif
+                            <tbody class="min-w-fit">
+                                @foreach ($this->list_of_norms as $key => $norm)
+                                <tr class="transition-300 border-b bg-soft-blue-ui px-5 py-4 text-black-ui even:bg-white hover:bg-gray-50"
+                                    wire:key="{{ $norm->id }}">
+                                    @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                                    <td class="px-4 py-2">
+                                        {{ $norm->minimum_score }}
+                                    </td>
+                                    <td class="px-4 py-4">{{ $norm->maximum_score }}</td>
+                                    @endif
 
-                                            @if ($this->selected_norm_type->id === 'norm-with-calibration')
-                                                @if ($this->selected_norm_indicator->id === 'age-and-gender')
-                                                    <td class="px-4 py-2">
-                                                        {{ $norm->gender }}
-                                                    </td>
-                                                    <td class="px-4 py-2">
-                                                        {{ $norm->age }}
-                                                    </td>
-                                                @endif
+                                    @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                                    @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                                    <td class="px-4 py-2">
+                                        {{ $norm->gender }}
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ $norm->age }}
+                                    </td>
+                                    @endif
 
-                                                @if ($this->selected_norm_indicator->id === 'age')
-                                                    <td class="px-4 py-2">
-                                                        {{ $norm->age }}
-                                                    </td>
-                                                @endif
+                                    @if ($this->selected_norm_indicator->id === 'age')
+                                    <td class="px-4 py-2">
+                                        {{ $norm->age }}
+                                    </td>
+                                    @endif
 
-                                                @if ($this->selected_norm_indicator->id === 'gender')
-                                                    <td class="px-4 py-2">
-                                                        {{ $norm->gender }}
-                                                    </td>
-                                                @endif
+                                    @if ($this->selected_norm_indicator->id === 'gender')
+                                    <td class="px-4 py-2">
+                                        {{ $norm->gender }}
+                                    </td>
+                                    @endif
 
-                                                <td class="px-4 py-2">
-                                                    {{ $norm->raw_score }}
-                                                </td>
-                                                <td class="px-4 py-2">
-                                                    {{ $norm->final_score }}
-                                                </td>
-                                            @endif
+                                    <td class="px-4 py-2">
+                                        {{ $norm->raw_score }}
+                                    </td>
+                                    <td class="px-4 py-2">
+                                        {{ $norm->final_score }}
+                                    </td>
+                                    @endif
 
-                                            <td class="px-4 py-4">{{ $norm->category }}</td>
-                                            <td class="px-4 py-4">{{ $norm->interpretation }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                                    <td class="px-4 py-4">{{ $norm->category }}</td>
+                                    <td class="px-4 py-4">{{ $norm->interpretation }}</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                     @endif
                 </div>
 
@@ -958,39 +901,26 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="flex gap-2">
                         <div class="flex w-1/2 flex-1 flex-col gap-1">
                             <x-forms.input-label :value="__('Kategori Tes')" class="font-semibold" />
-                            <livewire:components.selectbox
-                                :data_source="$test_category"
-                                :selected_option="$selected_test_category->name"
-                            />
+                            <livewire:components.selectbox :data_source="$test_category"
+                                :selected_option="$selected_test_category->name" />
                         </div>
                         <div class="flex w-1/2 flex-1 flex-col gap-1">
                             <x-forms.input-label :value="__('Komponen Tes')" class="font-semibold" />
-                            <livewire:components.selectbox
-                                disabled="{{ $this->selected_test_category->id === '' }}"
-                                :data_source="$list_of_component"
-                                :selected_option="$selected_test_component->name"
-                            />
+                            <livewire:components.selectbox disabled="{{ $this->selected_test_category->id === '' }}"
+                                :data_source="$list_of_component" :selected_option="$selected_test_component->name" />
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="my-4 flex gap-2" wire:show="show_button_field" wire:cloak>
-                <x-buttons.primary-button
-                    type="button"
-                    :disabled="$this->setDisabledButtonSave()"
-                    wire:click="save"
-                    class="transition-300 mr-[10px] w-fit rounded-md bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                <x-buttons.primary-button type="button" :disabled="$this->setDisabledButtonSave()" wire:click="save"
+                    class="transition-300 mr-[10px] w-fit rounded-md bg-blue-ui px-4 py-3 text-[15px] font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Simpan Norma') }}
                 </x-buttons.primary-button>
 
-                <x-buttons.primary-button
-                    type="button"
-                    :disabled="false"
-                    wire:click="backToPreviousPage"
-                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                >
+                <x-buttons.primary-button type="button" :disabled="false" wire:click="backToPreviousPage"
+                    class="transition-300 h-fit border-none px-4 py-3 text-[15px] font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200">
                     {{ __('Batal') }}
                 </x-buttons.primary-button>
             </div>
@@ -998,12 +928,8 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     {{-- ================= IMPORT PARTICIPANTS VIA EXCEL MODAL ================= --}}
-    <form
-        class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
-        wire:submit="addSelectedNorms"
-        wire:show="showModalImportNorm"
-        wire:cloak
-    >
+    <form class="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/40"
+        wire:submit="addSelectedNorms" wire:show="showModalImportNorm" wire:cloak>
         <fieldset class="space-y-8 overflow-x-auto rounded-[20px] bg-white p-10 shadow">
             <hgroup class="flex w-full flex-row items-center justify-between">
                 <h3 class="text-nowrap font-quicksand text-2xl font-bold">{{ __('Pratinjau Norma') }}</h3>
@@ -1014,42 +940,42 @@ new #[Layout('layouts.app')] class extends Component {
                     <thead class="bg-[#D9ECFB] normal-case">
                         <tr>
                             @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
-                                    {{ __('Minimum Score') }}
-                                </th>
-                                <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
-                                    {{ __('Maximum Score') }}
-                                </th>
+                            <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Minimum Score') }}
+                            </th>
+                            <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Maximum Score') }}
+                            </th>
                             @endif
 
                             @if ($this->selected_norm_type->id === 'norm-with-calibration')
-                                @if ($this->selected_norm_indicator->id === 'age-and-gender')
-                                    <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
-                                        {{ __('Jenis Kelamin') }}
-                                    </th>
-                                    <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
-                                        {{ __('Usia') }}
-                                    </th>
-                                @endif
+                            @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                            <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Jenis Kelamin') }}
+                            </th>
+                            <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Usia') }}
+                            </th>
+                            @endif
 
-                                @if ($this->selected_norm_indicator->id === 'age')
-                                    <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
-                                        {{ __('Usia') }}
-                                    </th>
-                                @endif
+                            @if ($this->selected_norm_indicator->id === 'age')
+                            <th class="min-w-[100px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Usia') }}
+                            </th>
+                            @endif
 
-                                @if ($this->selected_norm_indicator->id === 'gender')
-                                    <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
-                                        {{ __('Jenis Kelamin') }}
-                                    </th>
-                                @endif
+                            @if ($this->selected_norm_indicator->id === 'gender')
+                            <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Jenis Kelamin') }}
+                            </th>
+                            @endif
 
-                                <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
-                                    {{ __('Raw Score') }}
-                                </th>
-                                <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
-                                    {{ __('Final Score') }}
-                                </th>
+                            <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Raw Score') }}
+                            </th>
+                            <th class="min-w-[150px] p-4 text-start font-medium text-secondary-gray">
+                                {{ __('Final Score') }}
+                            </th>
                             @endif
 
                             <th class="min-w-[200px] p-4 text-start font-medium text-secondary-gray">
@@ -1063,87 +989,78 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <tbody class="min-w-fit">
                         @if (! empty($this->imported_norms))
-                            @foreach ($this->imported_norms as $key => $item)
-                                <tr
-                                    wire:key="{{ $item->id }}"
-                                    class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
-                                >
-                                    @if ($this->selected_norm_type->id === 'norm-without-calibration')
-                                        <td class="px-4 py-2">
-                                            {{ $item->minimum_score }}
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            {{ $item->maximum_score }}
-                                        </td>
-                                    @endif
+                        @foreach ($this->imported_norms as $key => $item)
+                        <tr wire:key="{{ $item->id }}"
+                            class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50">
+                            @if ($this->selected_norm_type->id === 'norm-without-calibration')
+                            <td class="px-4 py-2">
+                                {{ $item->minimum_score }}
+                            </td>
+                            <td class="px-4 py-2">
+                                {{ $item->maximum_score }}
+                            </td>
+                            @endif
 
-                                    @if ($this->selected_norm_type->id === 'norm-with-calibration')
-                                        @if ($this->selected_norm_indicator->id === 'age-and-gender')
-                                            <td class="px-4 py-2">
-                                                {{ $item->gender }}
-                                            </td>
-                                            <td class="px-4 py-2">
-                                                {{ $item->age }}
-                                            </td>
-                                        @endif
+                            @if ($this->selected_norm_type->id === 'norm-with-calibration')
+                            @if ($this->selected_norm_indicator->id === 'age-and-gender')
+                            <td class="px-4 py-2">
+                                {{ $item->gender }}
+                            </td>
+                            <td class="px-4 py-2">
+                                {{ $item->age }}
+                            </td>
+                            @endif
 
-                                        @if ($this->selected_norm_indicator->id === 'age')
-                                            <td class="px-4 py-2">
-                                                {{ $item->age }}
-                                            </td>
-                                        @endif
+                            @if ($this->selected_norm_indicator->id === 'age')
+                            <td class="px-4 py-2">
+                                {{ $item->age }}
+                            </td>
+                            @endif
 
-                                        @if ($this->selected_norm_indicator->id === 'gender')
-                                            <td class="px-4 py-2">
-                                                {{ $item->gender }}
-                                            </td>
-                                        @endif
+                            @if ($this->selected_norm_indicator->id === 'gender')
+                            <td class="px-4 py-2">
+                                {{ $item->gender }}
+                            </td>
+                            @endif
 
-                                        <td class="px-4 py-2">
-                                            {{ $item->raw_score }}
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            {{ $item->final_score }}
-                                        </td>
-                                    @endif
+                            <td class="px-4 py-2">
+                                {{ $item->raw_score }}
+                            </td>
+                            <td class="px-4 py-2">
+                                {{ $item->final_score }}
+                            </td>
+                            @endif
 
-                                    <td class="px-4 py-4">{{ $item->category }}</td>
-                                    <td class="px-4 py-4">{{ $item->interpretation }}</td>
-                                </tr>
-                            @endforeach
+                            <td class="px-4 py-4">{{ $item->category }}</td>
+                            <td class="px-4 py-4">{{ $item->interpretation }}</td>
+                        </tr>
+                        @endforeach
                         @else
+                        @foreach (range(1, $this->setSkeletonNumberBasedOnNormType()) as $key => $item)
+                        <tr wire:key="{{ $key }}"
+                            class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50">
                             @foreach (range(1, $this->setSkeletonNumberBasedOnNormType()) as $key => $item)
-                                <tr
-                                    wire:key="{{ $key }}"
-                                    class="transition-300 border-b bg-soft-blue-ui text-black-ui even:bg-white hover:bg-gray-50"
-                                >
-                                    @foreach (range(1, $this->setSkeletonNumberBasedOnNormType()) as $key => $item)
-                                        <td class="px-1 py-1">
-                                            <div class="rounded-full bg-slate-200 p-3"></div>
-                                        </td>
-                                    @endforeach
-                                </tr>
+                            <td class="px-1 py-1">
+                                <div class="rounded-full bg-slate-200 p-3"></div>
+                            </td>
                             @endforeach
+                        </tr>
+                        @endforeach
                         @endif
                     </tbody>
                 </table>
             </div>
 
             <menu class="space-x-5">
-                <x-buttons.primary-button
-                    wire:loading.attr="disabled"
-                    type="submit"
+                <x-buttons.primary-button wire:loading.attr="disabled" type="submit"
                     disabled="{{ empty($this->imported_norms) }}"
-                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui"
-                >
+                    class="transition-300 h-fit rounded-lg bg-blue-ui px-4 py-3 text-sm font-semibold text-white hover:bg-slightly-dark-blue-ui">
                     {{ __('Unggah') }}
                 </x-buttons.primary-button>
 
-                <x-buttons.primary-button
-                    type="button"
+                <x-buttons.primary-button type="button"
                     class="transition-300 h-fit border-none px-4 py-3 text-sm font-semibold text-secondary-gray hover:rounded-lg hover:bg-gray-200"
-                    wire:click="cancelUploadNorm"
-                >
+                    wire:click="cancelUploadNorm">
                     {{ __('Unggah Ulang') }}
                 </x-buttons.primary-button>
             </menu>
@@ -1152,11 +1069,11 @@ new #[Layout('layouts.app')] class extends Component {
 </div>
 
 @script
-    <script>
-        Livewire.on('updated norms', () => {
+<script>
+    Livewire.on('updated norms', () => {
             setTimeout(() => {
                 $wire.backToPreviousPage();
             }, 2000);
         });
-    </script>
+</script>
 @endscript
