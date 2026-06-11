@@ -583,6 +583,7 @@ class LikertScaleQuestion extends Component
                 $this->dimensions = $this->questionServices->getListOfDimension();
                 $this->show_dimensions = true;
                 $this->show_scales = true;
+                $this->show_items_table = true;
             }
 
             if (count($this->inputs) > 1 || $this->inputs[0]->item_code !== '') {
