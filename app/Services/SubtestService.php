@@ -47,7 +47,7 @@ class SubtestService
         return $new_subtest;
     }
 
-    public function getAllSubtest($component_id = null, $query_params = null)
+    public function getAllSubtest($calculation_type = null, $component_id = null, $query_params = null)
     {
         $subtest_query = Subtest::with(['testComponents', 'measuringInstruments.questionCategories', 'measuringInstruments.questions', 'norm'])
             ->whereHas('testComponents', function ($query) use ($query_params, $component_id) {
@@ -55,6 +55,14 @@ class SubtestService
 
                 if ($query_params) {
                     $query->whereLike('title', '%' . $query_params . '%');
+                }
+            })
+            ->when($calculation_type, function ($query) use ($calculation_type) {
+                if ($calculation_type === 'Norma tanpa Kalibrasi') {
+                    $query->whereNull('norm_id');
+                }
+                if ($calculation_type === 'Norma Kalibrasi') {
+                    $query->whereNotNull('norm_id');
                 }
             })
             ->orderBy('created_at', 'desc')

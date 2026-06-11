@@ -110,7 +110,7 @@ class TestService
         $selected_test->name = $formdata->test_name;
         $selected_test->type = $formdata->test_type;
         $selected_test->description = $formdata->test_description;
-        $selected_test->thumbnail = $formdata->test_thumbnail ?? '/private/thumbnails/' . $formdata->test_thumbnail;
+        $selected_test->thumbnail = '/private/thumbnails/' . $formdata->test_thumbnail;
         $selected_test->duration = $formdata->test_duration;
         $selected_test->total_score = $formdata->total_score;
         $selected_test->is_use_camera = $formdata->is_use_camera;

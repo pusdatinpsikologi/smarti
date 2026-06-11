@@ -455,7 +455,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->component_id = (int) $index;
 
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->selected_test_calculation_type->name, $this->component_id);
         $this->selected_test_component = $this->testComponentService->getAllTestComponent($this->component_id)[0]->name;
 
         if (! empty($this->list_of_subtest)) {
@@ -589,7 +589,7 @@ new #[Layout('layouts.app')] class extends Component {
                 }
 
                 $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil dihapus'));
-                $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+                $this->list_of_subtest = $this->subtestService->getAllSubtest($this->selected_test_calculation_type->name, $this->component_id);
 
                 if (! empty($this->list_of_component)) {
                     $subtest_target = array_filter($this->list_of_component, function ($item) {
@@ -615,7 +615,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function searchSubtest($query)
     {
         $this->queryParamSubtest = $query;
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id, $query);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->selected_test_calculation_type->name, $this->component_id, $query);
     }
 
     public function calculateSubtestDuration()
@@ -768,7 +768,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->subtestService->createSubtest($new_subtest);
         $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil ditambah!'));
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->selected_test_calculation_type->name, $this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
         $this->resetSelectedNorm();
@@ -810,7 +810,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $this->subtestService->editSubtest($this->subtest_id, $new_subtest);
         $this->dispatch('show-toast-success', title: __('Subtes'), description: __('Subtes berhasil diubah!'));
-        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->component_id);
+        $this->list_of_subtest = $this->subtestService->getAllSubtest($this->selected_test_calculation_type->name, $this->component_id);
 
         $this->resetSelectedMeasuringInstrument();
         $this->resetSelectedNorm();
