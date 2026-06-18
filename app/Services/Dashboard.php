@@ -134,6 +134,7 @@ class Dashboard
         $latest_test = PurchasedTestUser::with('purchasedTest')
             ->whereNot('status', 'done')
             ->where('user_id', $participant->id)
+            ->whereNull('deleted_at')
             ->latest()
             ->first();
 
